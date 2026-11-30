@@ -40,7 +40,7 @@
 ![多語系在地化 RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
 
 <details>
-<summary>🌍 查看更多語系（<code>한국어</code>、<code>Deutsch</code>、<code>Français</code>、<code>Português (BR)</code>）</summary>
+<summary>🌍 查看更多語系（<code>한국어</code>、<code>Deutsch</code>、<code>Français</code>、<code>Português (BR)</code>、<code>繁體中文</code>、<code>Українська</code>、<code>Türkçe</code>）</summary>
 
 ![多語系在地化 KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
 

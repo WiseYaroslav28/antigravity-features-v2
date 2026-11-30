@@ -40,7 +40,7 @@
 ![Çoklu Dil Yerelleştirmesi RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
 
 <details>
-<summary>🌍 Diğer dilleri görüntüle (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>)</summary>
+<summary>🌍 Diğer dilleri görüntüle (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>, <code>繁體中文</code>, <code>Українська</code>, <code>Türkçe</code>)</summary>
 
 ![Çoklu Dil Yerelleştirmesi KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
 

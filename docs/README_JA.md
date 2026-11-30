@@ -40,7 +40,7 @@
 ![多言語ローカライズ RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
 
 <details>
-<summary>🌍 その他の言語を見る（<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>）</summary>
+<summary>🌍 その他の言語を見る（<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>, <code>繁體中文</code>, <code>Українська</code>, <code>Türkçe</code>）</summary>
 
 ![多言語ローカライズ KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
 

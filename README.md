@@ -42,7 +42,7 @@
 ![Multi-Language Localization RU, ZH-CN, JA, ES](assets/preview-multilang.png)
 
 <details>
-<summary>🌍 View more languages (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>)</summary>
+<summary>🌍 View more languages (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>, <code>繁體中文</code>, <code>Українська</code>, <code>Türkçe</code>)</summary>
 
 ![Multi-Language Localization KO, DE, FR, PT-BR](assets/preview-multilang-more.png)
 

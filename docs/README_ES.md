@@ -40,7 +40,7 @@
 ![Localización multilingüe RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
 
 <details>
-<summary>🌍 Ver más idiomas (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>)</summary>
+<summary>🌍 Ver más idiomas (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>, <code>繁體中文</code>, <code>Українська</code>, <code>Türkçe</code>)</summary>
 
 ![Localización multilingüe KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
 
