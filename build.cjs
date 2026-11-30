@@ -33,7 +33,7 @@ parts.push('// Do not edit this bundle directly — edit files in src/ and run: 
 parts.push('');
 parts.push('(() => {');
 parts.push(`
-// Main-World WCV Portal Overlay Bridge (allows hot-reloaded preload builds to lower
+// Main-World WCV Portal Overlay Bridge v2 (allows hot-reloaded preload builds to lower
 // AntiGravity's native built-in Browser WebContentsView below Hub UI without restart).
 if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     window.self === window.top &&
@@ -41,22 +41,39 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     delete document.documentElement.dataset.agyMainBridgeOnly;
     if (window.electronNative && window.electronNative.wcvBrowser &&
         typeof window.electronNative.wcvBrowser.setPortalOverlayOpen === 'function') {
-        if (!window.__agy_main_portal_bridge_v1) {
-            window.__agy_main_portal_bridge_v1 = true;
+        const isAnyAgyPopupOpenInDom = () => {
+            const tw = document.getElementById('antigravity-topbar-controls');
+            const ld = document.getElementById('agy-lang-dropdown');
+            const cp = document.getElementById('agy-ctx-popover');
+            const bp = document.getElementById('agy-bm-popover');
+            const ct = document.getElementById('agy-ctx-alert-toast');
+            const bi = document.getElementById('agy-bm-inline-popover');
+            return !!(
+                (tw && tw.classList.contains('show-popup')) ||
+                (ld && ld.classList.contains('open')) ||
+                (cp && cp.classList.contains('open')) ||
+                (bp && bp.classList.contains('open')) ||
+                (ct && ct.classList.contains('visible')) ||
+                (bi && bi.classList.contains('open'))
+            );
+        };
+        if (!window.__agy_main_portal_bridge_v2) {
+            window.__agy_main_portal_bridge_v2 = true;
             let lastReassertTs = 0;
             let reassertBurst = 0;
             const applyPortalFromDom = () => {
                 try {
-                    const wantOpen = document.documentElement.dataset.agyPortalOpen === '1';
+                    const wantOpen = document.documentElement.dataset.agyPortalOpen === '1' && isAnyAgyPopupOpenInDom();
+                    if (!wantOpen) document.documentElement.dataset.agyPortalOpen = '0';
                     const res = window.electronNative.wcvBrowser.setPortalOverlayOpen(wantOpen);
                     if (res && typeof res.catch === 'function') res.catch(() => {});
                 } catch (e) {}
             };
-            document.addEventListener('agy-portal-overlay-sync', applyPortalFromDom);
+            document.addEventListener('agy-portal-overlay-sync-v2', applyPortalFromDom);
             if (typeof window.electronNative.wcvBrowser.onZOrderChanged === 'function') {
                 try {
                     window.electronNative.wcvBrowser.onZOrderChanged((st) => {
-                        if (document.documentElement.dataset.agyPortalOpen === '1' && st && st.zOrder === 1) {
+                        if (document.documentElement.dataset.agyPortalOpen === '1' && isAnyAgyPopupOpenInDom() && st && st.zOrder === 1) {
                             const now = Date.now();
                             if (now - lastReassertTs > 1000) {
                                 lastReassertTs = now;
@@ -70,13 +87,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 } catch (e) {}
             }
         }
-        document.documentElement.dataset.agyMainBridgeVer = '1';
-        if (document.documentElement.dataset.agyPortalOpen === '1') {
-            try {
-                const res = window.electronNative.wcvBrowser.setPortalOverlayOpen(true);
-                if (res && typeof res.catch === 'function') res.catch(() => {});
-            } catch (e) {}
-        }
+        document.documentElement.dataset.agyMainBridgeVer = '2';
+        try {
+            const wantNow = document.documentElement.dataset.agyPortalOpen === '1' && isAnyAgyPopupOpenInDom();
+            if (!wantNow) document.documentElement.dataset.agyPortalOpen = '0';
+            const res = window.electronNative.wcvBrowser.setPortalOverlayOpen(wantNow);
+            if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (e) {}
     }
     return;
 }

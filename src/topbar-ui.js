@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.2: все всплывающие окна ((i) Toolkit, % памяти чата, закладки и выбор языка) теперь раскрываются ровно под своей кнопкой поверх встроенного браузера AntiGravity; кнопка закладок в шапке всегда на месте; убран лишний тумблер компактного режима.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.3: критический хотфикс встроенного браузера — после закрытия любых всплывающих меню ((i), %, закладки, выбор языка) оверлей снимается безусловно, клики и скролл в браузере возвращаются мгновенно и больше не залипают.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;

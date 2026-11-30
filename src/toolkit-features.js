@@ -1090,10 +1090,23 @@ function initToolkitFeatures() {
         );
     }
 
+    function isAnyAgyPopupOpen() {
+        const topWrap = document.getElementById('antigravity-topbar-controls');
+        const langDrop = document.getElementById('agy-lang-dropdown');
+        return !!(
+            (topWrap && topWrap.classList.contains('show-popup')) ||
+            (langDrop && langDrop.classList.contains('open')) ||
+            ctxPopover.classList.contains('open') ||
+            bmPopover.classList.contains('open') ||
+            ctxToast.classList.contains('visible') ||
+            bmInlinePop.classList.contains('open')
+        );
+    }
+
     function ensureNativePortalBridge() {
         if (typeof window === 'undefined' || window.self !== window.top) return Promise.resolve(false);
         if (hasDirectPortalOverlayApi()) return Promise.resolve(true);
-        if (document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '1') {
+        if (document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '2') {
             return Promise.resolve(true);
         }
         if (typeof window.__antigravity_reload_main !== 'function') return Promise.resolve(false);
@@ -1101,8 +1114,8 @@ function initToolkitFeatures() {
         portalBridgePromise = (async () => {
             try {
                 let code = typeof window.__antigravity_last_loc_code === 'string' ? window.__antigravity_last_loc_code : '';
-                if (!code || code.length < 50000 || !code.includes('ANTIGRAVITY_LOC_SUPERSEDED')) {
-                    const resp = await fetch('http://127.0.0.1:39228/localization.js?bridge=1&cb=' + Date.now(), { cache: 'no-store' });
+                if (!code || code.length < 50000 || !code.includes('agy-portal-overlay-sync-v2')) {
+                    const resp = await fetch('http://127.0.0.1:39228/localization.js?bridge=2&cb=' + Date.now(), { cache: 'no-store' });
                     if (!resp.ok) return false;
                     code = await resp.text();
                 }
@@ -1113,7 +1126,7 @@ function initToolkitFeatures() {
                 }
                 try {
                     const res = await window.__antigravity_reload_main(code);
-                    return !!(res && res.ok && document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '1');
+                    return !!(res && res.ok && document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '2');
                 } finally {
                     if (document.documentElement) {
                         delete document.documentElement.dataset.agyMainBridgeOnly;
@@ -1145,28 +1158,17 @@ function initToolkitFeatures() {
                 if (res && typeof res.catch === 'function') res.catch(() => {});
                 return true;
             }
-            if (document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '1') {
-                document.dispatchEvent(new Event('agy-portal-overlay-sync'));
+            if (document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '2') {
+                document.dispatchEvent(new Event('agy-portal-overlay-sync-v2'));
                 return true;
             }
-            if (want) {
-                void ensureNativePortalBridge();
-            }
+            void ensureNativePortalBridge();
         } catch (e) {}
         return false;
     }
 
     function syncNativePortalOverlay() {
-        const topWrap = document.getElementById('antigravity-topbar-controls');
-        const langDrop = document.getElementById('agy-lang-dropdown');
-        const anyAgyOpen = !!(
-            (topWrap && topWrap.classList.contains('show-popup')) ||
-            (langDrop && langDrop.classList.contains('open')) ||
-            ctxPopover.classList.contains('open') ||
-            bmPopover.classList.contains('open') ||
-            ctxToast.classList.contains('visible') ||
-            bmInlinePop.classList.contains('open')
-        );
+        const anyAgyOpen = isAnyAgyPopupOpen();
         if (anyAgyOpen) {
             const wasActive = agyPortalOverlayActive;
             agyPortalOverlayActive = true;
@@ -1175,21 +1177,24 @@ function initToolkitFeatures() {
                 if (portalReassertTimer) clearTimeout(portalReassertTimer);
                 portalReassertTimer = setTimeout(() => {
                     portalReassertTimer = null;
-                    if (agyPortalOverlayActive) invokeNativePortalOverlay(true);
+                    if (agyPortalOverlayActive && isAnyAgyPopupOpen()) {
+                        invokeNativePortalOverlay(true);
+                    } else if (agyPortalOverlayActive) {
+                        agyPortalOverlayActive = false;
+                        invokeNativePortalOverlay(false);
+                    }
                 }, 45);
             }
-        } else if (agyPortalOverlayActive) {
-            agyPortalOverlayActive = false;
-            if (portalReassertTimer) {
-                clearTimeout(portalReassertTimer);
-                portalReassertTimer = null;
-            }
-            if (document.documentElement) {
-                document.documentElement.dataset.agyPortalOpen = '0';
-            }
-            // Don't drop overlay if AntiGravity's own modal/portal is open simultaneously
-            const nativePortalOpen = !!(document.querySelector('[data-base-ui-portal]') || hasVisibleBlockingModal());
-            if (!nativePortalOpen) {
+        } else {
+            const wasStuckInDom = !!(document.documentElement && document.documentElement.dataset.agyPortalOpen === '1');
+            if (agyPortalOverlayActive || wasStuckInDom) {
+                agyPortalOverlayActive = false;
+                if (portalReassertTimer) {
+                    clearTimeout(portalReassertTimer);
+                    portalReassertTimer = null;
+                }
+                // Always release native portal overlay unconditionally so Built-in Browser
+                // immediately regains clicks & scrolling (Base-UI keeps empty [data-base-ui-portal] nodes in DOM!)
                 invokeNativePortalOverlay(false);
             }
         }
@@ -2170,15 +2175,21 @@ function initToolkitFeatures() {
         });
     } catch (e) {}
 
-    // Pre-warm Main-World portal overlay bridge (for live hot-reloaded preloads) & subscribe to z-order changes
-    void ensureNativePortalBridge();
+    // Pre-warm Main-World portal overlay bridge (for live hot-reloaded preloads),
+    // auto-release any stale overlay state on boot, & subscribe to z-order changes
+    ensureNativePortalBridge().then(() => {
+        if (!isAnyAgyPopupOpen()) {
+            agyPortalOverlayActive = false;
+            invokeNativePortalOverlay(false);
+        }
+    });
     let unsubWcvZOrder = null;
     if (typeof window.__antigravity_on_wcv_zorder === 'function') {
         let lastReassertTs = 0;
         let reassertBurst = 0;
         try {
             unsubWcvZOrder = window.__antigravity_on_wcv_zorder((st) => {
-                if (agyPortalOverlayActive && st && st.zOrder === 1) {
+                if (agyPortalOverlayActive && isAnyAgyPopupOpen() && st && st.zOrder === 1) {
                     const now = Date.now();
                     if (now - lastReassertTs > 1000) {
                         lastReassertTs = now;
@@ -2194,7 +2205,12 @@ function initToolkitFeatures() {
 
     const routeWatchTimer = setInterval(handleConversationRouteChange, 150);
     const ctxPollTimer = setInterval(() => pollContextUsage(0), 4000);
-    const navSyncTimer = setInterval(() => syncPromptNavigator(false, false), 2500);
+    const navSyncTimer = setInterval(() => {
+        syncPromptNavigator(false, false);
+        if (agyPortalOverlayActive && !isAnyAgyPopupOpen()) {
+            syncNativePortalOverlay();
+        }
+    }, 2500);
 
     if (typeof window.__ag_register_disposer === 'function') {
         window.__ag_register_disposer(() => {
