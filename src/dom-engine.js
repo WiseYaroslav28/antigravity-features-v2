@@ -6,7 +6,8 @@ window.__antigravity_translate_string = function(str) {
     const lower = norm.toLowerCase();
     const activeLang = getSavedLanguage();
     const activeDict = getActiveDictionary();
-    if (activeDict && activeDict[lower]) return activeDict[lower];
+    const dictHit = lookupDictValue(activeDict, lower);
+    if (dictHit) return dictHit;
     if (activeLang === 'ru') {
         for (const rule of regexTranslations) {
             const m = norm.match(rule.pattern);
@@ -93,7 +94,7 @@ function shouldIgnore(node) {
     const isMatchSpecial = (val) => {
         if (!val) return false;
         const activeDict = getActiveDictionary();
-        if (!isInsideCodeOrPre && (val.includes(' ') || (isPluginFrame && !isInsideSwarmPostOrCode) || isPluginMarketplaceOverlay || (typeof window !== 'undefined' && window.location && window.location.pathname && window.location.pathname.startsWith('/customizations'))) && activeDict && activeDict[val]) return true;
+        if (!isInsideCodeOrPre && (val.includes(' ') || (isPluginFrame && !isInsideSwarmPostOrCode) || isPluginMarketplaceOverlay || (typeof window !== 'undefined' && window.location && window.location.pathname && window.location.pathname.startsWith('/customizations'))) && lookupDictValue(activeDict, val)) return true;
         return (
             /^\d+\s*(?:s|sec|m|min|h|hr|d|w|wk|mo|mos|yr|y)$/.test(val) ||
             /^\d+\s*(?:h|hr)\s+\d+\s*(?:m|min)$/.test(val) ||
@@ -1314,7 +1315,7 @@ function isFileName(text, parent) {
     const inCode = !!(parent && typeof parent.closest === 'function' && parent.closest('code, pre'));
     const inChatMsg = !!(parent && typeof parent.closest === 'function' && parent.closest('.message-content, .message-text, .chat-output'));
     const activeDictFn = getActiveDictionary();
-    if (!inCode && (lowerTrimmed.includes(' ') || (typeof window !== 'undefined' && window.location && ((window.location.pathname && window.location.pathname.startsWith('/customizations')) || (!inChatMsg && window.location.search && window.location.search.includes('marketplace='))))) && activeDictFn && activeDictFn[lowerTrimmed]) return false;
+    if (!inCode && (lowerTrimmed.includes(' ') || (typeof window !== 'undefined' && window.location && ((window.location.pathname && window.location.pathname.startsWith('/customizations')) || (!inChatMsg && window.location.search && window.location.search.includes('marketplace='))))) && lookupDictValue(activeDictFn, lowerTrimmed)) return false;
     
     if (
         lowerTrimmed === 'troubleshooting_guide' || 
@@ -2473,7 +2474,7 @@ function translateTextNode(node) {
                 const isProse = proseContainer.tagName === 'P' || /[a-z][.!?]$/.test(encText);
                 const wordCount = normalized.split(/\s+/).length;
                 const encWordCount = encText.split(/\s+/).length;
-                if (isProse && !/[а-яА-ЯёЁ]/.test(encText) && wordCount <= 2 && encWordCount >= 5) {
+                if (isRussianMode() && isProse && !/[а-яА-ЯёЁ]/.test(encText) && wordCount <= 2 && encWordCount >= 5) {
                     return;
                 }
                 // Защита одиночного <span>-слова (например, пословного рендера Gkc) внутри смешанного русско-английского предложения вне страниц плагинов
@@ -2502,8 +2503,9 @@ function translateTextNode(node) {
         const activeDict = getActiveDictionary();
 
         if (!isRuLang) {
-            if (activeDict && activeDict[lowerText]) {
-                translated = activeDict[lowerText];
+            const dictHit = lookupDictValue(activeDict, lowerText);
+            if (dictHit) {
+                translated = dictHit;
             } else {
                 const cacheKey = activeLang + '\x00' + normalized;
                 if (regexTranslationCache.has(cacheKey)) {
@@ -2665,7 +2667,7 @@ function translateTextNode(node) {
         }
         }
         
-        if (!translated) {
+        if (!translated && isRuLang) {
             if (/\bin this conversation\b/i.test(normalized) || /files modified by the agent/i.test(normalized)) {
                 translated = normalized
                     .replace(/files modified by the agent/gi, 'Файлы, измененные агентом')
@@ -2956,16 +2958,16 @@ function translateTextNode(node) {
                     return;
                 }
                 
-                if (!parent.hasAttribute('data-original-nodes') || !/[а-яА-ЯёЁ]/.test(text)) {
+                if (!parent.hasAttribute('data-original-nodes') || (isRuLang && !/[а-яА-ЯёЁ]/.test(text) && !parent.hasAttribute('data-translated'))) {
                     try {
                         const origNodes = Array.from(parent.childNodes).filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.nodeValue);
                         parent.setAttribute('data-original-nodes', JSON.stringify(origNodes));
                     } catch (e) {}
                 }
-                parent.setAttribute('data-translated', 'true');
-                if (!parent.hasAttribute('data-original-text') || !/[а-яА-ЯёЁ]/.test(text)) {
+                if (!parent.hasAttribute('data-original-text') || (isRuLang && !/[а-яА-ЯёЁ]/.test(text) && !parent.hasAttribute('data-translated'))) {
                     parent.setAttribute('data-original-text', text);
                 }
+                parent.setAttribute('data-translated', 'true');
             }
 
             
@@ -3000,10 +3002,8 @@ function translatePlaceholder(element) {
         
         const activeLang = getSavedLanguage();
         const activeDict = getActiveDictionary();
-        let translatedValue = null;
-        if (activeDict && activeDict[lowerPlaceholder]) {
-            translatedValue = activeDict[lowerPlaceholder];
-        } else if (activeLang === 'ru') {
+        let translatedValue = lookupDictValue(activeDict, lowerPlaceholder);
+        if (!translatedValue && activeLang === 'ru') {
             for (const rule of regexTranslations) {
                 const match = normalized.match(rule.pattern);
                 if (match) {
@@ -3014,7 +3014,7 @@ function translatePlaceholder(element) {
                     }
                 }
             }
-        } else {
+        } else if (!translatedValue) {
             translatedValue = translateDynamicGeneric(activeLang, normalized);
         }
         
@@ -3050,9 +3050,10 @@ function translateTitle(element) {
                     translated = brStep;
                 }
             }
-            if (!translated && activeDict && activeDict[lowerTitle]) {
-                translated = activeDict[lowerTitle];
-            } else if (!translated && activeLang === 'ru') {
+            if (!translated) {
+                translated = lookupDictValue(activeDict, lowerTitle);
+            }
+            if (!translated && activeLang === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -3099,10 +3100,8 @@ function translateTitle(element) {
             const activeLangTip = getSavedLanguage();
             const activeDictTip = getActiveDictionary();
             
-            let translated = null;
-            if (activeDictTip && activeDictTip[lowerTooltip]) {
-                translated = activeDictTip[lowerTooltip];
-            } else if (activeLangTip === 'ru') {
+            let translated = lookupDictValue(activeDictTip, lowerTooltip);
+            if (!translated && activeLangTip === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -3113,7 +3112,7 @@ function translateTitle(element) {
                         }
                     }
                 }
-            } else {
+            } else if (!translated) {
                 translated = translateDynamicGeneric(activeLangTip, normalized);
             }
             
@@ -3142,10 +3141,8 @@ function translateAriaLabel(element) {
             
             const activeLangAria = getSavedLanguage();
             const activeDictAria = getActiveDictionary();
-            let translated = null;
-            if (activeDictAria && activeDictAria[lower]) {
-                translated = activeDictAria[lower];
-            } else if (activeLangAria === 'ru') {
+            let translated = lookupDictValue(activeDictAria, lower);
+            if (!translated && activeLangAria === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -3156,7 +3153,7 @@ function translateAriaLabel(element) {
                         }
                     }
                 }
-            } else {
+            } else if (!translated) {
                 translated = translateDynamicGeneric(activeLangAria, normalized);
             }
             

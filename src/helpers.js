@@ -126,10 +126,8 @@ function translateText(text) {
     const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'ru';
     const activeDict = typeof getActiveDictionary === 'function' ? getActiveDictionary() : translationDictionary;
 
-    let translated = null;
-    if (activeDict && activeDict[lowerText]) {
-        translated = activeDict[lowerText];
-    } else if (activeLang === 'ru') {
+    let translated = typeof lookupDictValue === 'function' ? lookupDictValue(activeDict, lowerText) : (activeDict && activeDict[lowerText]);
+    if (!translated && activeLang === 'ru') {
         for (const rule of regexTranslations) {
             const match = normalized.match(rule.pattern);
             if (match) {
@@ -140,7 +138,7 @@ function translateText(text) {
                 }
             }
         }
-    } else if (typeof translateDynamicGeneric === 'function') {
+    } else if (!translated && typeof translateDynamicGeneric === 'function') {
         translated = translateDynamicGeneric(activeLang, normalized);
     }
 

@@ -1,5 +1,6 @@
 // Core IDE UI, Settings, Menus, Models, Terminals, Automations, Swarm & Dialogs
 const dictUi = {
+    "search shortcuts...": "Поиск сочетаний клавиш...",
     "stop": "Остановить",
     "stop subagent": "Остановить субагента",
     "stop task": "Остановить задачу",

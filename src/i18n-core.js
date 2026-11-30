@@ -2,6 +2,7 @@
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_VERSION = '3.0.0';
+const AGY_LOCALE_CACHE_REV = 2;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
@@ -179,20 +180,35 @@ async function readLocaleFromDb(code) {
     });
 }
 
-async function writeLocaleToDb(code, dict, ver) {
+async function writeLocaleToDb(code, dict, rev) {
     const db = await openLocaleDb();
     if (!db) return;
     return new Promise((resolve) => {
         try {
             const tx = db.transaction('locales', 'readwrite');
             const store = tx.objectStore('locales');
-            store.put({ code, dict, ver: ver || AGY_TOOLKIT_VERSION, savedAt: Date.now() });
+            store.put({ code, dict, rev: rev || AGY_LOCALE_CACHE_REV, ver: AGY_TOOLKIT_VERSION, savedAt: Date.now() });
             tx.oncomplete = () => resolve();
             tx.onerror = () => resolve();
         } catch (e) {
             resolve();
         }
     });
+}
+
+function lookupDictValue(dict, lowerKey) {
+    if (!dict || !lowerKey) return null;
+    if (dict[lowerKey]) return dict[lowerKey];
+    const normApos = lowerKey.replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d]/g, '"');
+    if (normApos !== lowerKey && dict[normApos]) return dict[normApos];
+    if (normApos.includes('…')) {
+        const dots = normApos.replace(/…/g, '...');
+        if (dict[dots]) return dict[dots];
+    } else if (normApos.includes('...')) {
+        const ellip = normApos.replace(/\.\.\./g, '…');
+        if (dict[ellip]) return dict[ellip];
+    }
+    return null;
 }
 
 function getActiveDictionary() {
@@ -205,7 +221,7 @@ function getActiveDictionary() {
 async function ensureLocaleLoaded(langCode, onFreshLoaded) {
     if (!langCode || langCode === 'en' || langCode === 'ru') return true;
     if (!SUPPORTED_LOCALE_CODES.has(langCode)) return false;
-    if (__agyLocaleCache[langCode] && Object.keys(__agyLocaleCache[langCode]).length > 50) {
+    if (__agyLocaleCache[langCode] && __agyLocaleCache[langCode].__rev === AGY_LOCALE_CACHE_REV && Object.keys(__agyLocaleCache[langCode]).length > 5000) {
         return true;
     }
     if (__agyLocalePromises[langCode]) {
@@ -216,7 +232,8 @@ async function ensureLocaleLoaded(langCode, onFreshLoaded) {
         let loadedFromCache = false;
         try {
             const cached = await readLocaleFromDb(langCode);
-            if (cached && cached.dict && Object.keys(cached.dict).length > 50) {
+            if (cached && cached.rev === AGY_LOCALE_CACHE_REV && cached.dict && Object.keys(cached.dict).length > 5000) {
+                cached.dict.__rev = AGY_LOCALE_CACHE_REV;
                 __agyLocaleCache[langCode] = cached.dict;
                 loadedFromCache = true;
                 if (typeof onFreshLoaded === 'function') {
@@ -227,8 +244,8 @@ async function ensureLocaleLoaded(langCode, onFreshLoaded) {
 
         // Fetch fresh locale pack from local HTTP daemon first, then GitHub raw fallback
         const urls = [
-            `http://127.0.0.1:39228/locales/${encodeURIComponent(langCode)}.json`,
-            `https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/locales/${encodeURIComponent(langCode)}.json`
+            `http://127.0.0.1:39228/locales/${encodeURIComponent(langCode)}.json?rev=${AGY_LOCALE_CACHE_REV}`,
+            `https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/locales/${encodeURIComponent(langCode)}.json?rev=${AGY_LOCALE_CACHE_REV}`
         ];
         for (const url of urls) {
             try {
@@ -243,8 +260,10 @@ async function ensureLocaleLoaded(langCode, onFreshLoaded) {
                             normalizedDict[k.toLowerCase()] = v.trim();
                         }
                     }
+                    const packRev = (payload && payload.meta && payload.meta.rev) || AGY_LOCALE_CACHE_REV;
+                    normalizedDict.__rev = packRev;
                     __agyLocaleCache[langCode] = normalizedDict;
-                    writeLocaleToDb(langCode, normalizedDict, (payload && payload.meta && payload.meta.version) || AGY_TOOLKIT_VERSION);
+                    writeLocaleToDb(langCode, normalizedDict, packRev);
                     if (typeof onFreshLoaded === 'function') {
                         try { onFreshLoaded(langCode, false); } catch (e) {}
                     }
@@ -272,10 +291,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `剩余 ${p}%`, resetsIn: (t) => `${t}后重置`,
         weeklyLimit: '每周限额', weeklyResets: (t) => `每周限额，${t}后重置`,
         fiveHourLimit: '5小时限额',
+        usedWeekly: (t) => `您已使用部分每周限额，将在 ${t} 后完全刷新。`,
+        usedFiveHour: (t) => `您已使用部分 5 小时限额，将在 ${t} 后完全刷新。`,
+        hitWeekly: (t) => `您已达到每周限额，将在 ${t} 后刷新。`,
+        sendFeedbackAs: (e) => `以 ${e} 身份发送反馈`,
+        updatedAt: (t) => `更新于 ${t}`,
         thoughtFor: (t) => `思考了 ${t}`, workedFor: (t) => `运行了 ${t}`,
         showEarlier: (n) => `显示前 ${n} 个步骤`, viewMore: (n) => `查看更多 (${n})`,
         leavingOn: (m, d) => `将于 ${m} ${d} 日下线。`,
         useBetter: (mdl) => `使用 ${mdl} 可获得更高质量并消耗更少配额。`,
+        quotaReached: (mdl) => `您的 ${mdl} 配额已用尽。请切换到其他可用模型继续。`,
+        quotaResetOn: (mdl, dt) => `您的 ${mdl} 配额将于 ${dt} 重置。请切换到其他可用模型继续。`,
+        baselineRefresh: (dt) => `您的套餐基础配额将于 ${dt} 刷新。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '极高', max: '最高', minimal: '极简' },
         files: (n) => `${n} 个文件`, comments: (n) => `${n} 条评论`, pinned: (n) => `${n} 个已置顶`,
         stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 轮`
@@ -286,10 +313,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `剩餘 ${p}%`, resetsIn: (t) => `${t}後重設`,
         weeklyLimit: '每週限額', weeklyResets: (t) => `每週限額，${t}後重設`,
         fiveHourLimit: '5小時限額',
+        usedWeekly: (t) => `您已使用部分每週限額，將在 ${t} 後完全重新整理。`,
+        usedFiveHour: (t) => `您已使用部分 5 小時限額，將在 ${t} 後完全重新整理。`,
+        hitWeekly: (t) => `您已達到每週限額，將在 ${t} 後重新整理。`,
+        sendFeedbackAs: (e) => `以 ${e} 身分傳送意見回饋`,
+        updatedAt: (t) => `更新於 ${t}`,
         thoughtFor: (t) => `思考了 ${t}`, workedFor: (t) => `執行了 ${t}`,
         showEarlier: (n) => `顯示前 ${n} 個步驟`, viewMore: (n) => `檢視更多 (${n})`,
         leavingOn: (m, d) => `將於 ${m} ${d} 日下線。`,
         useBetter: (mdl) => `使用 ${mdl} 可獲得更佳品質並消耗更少配額。`,
+        quotaReached: (mdl) => `您的 ${mdl} 配額已用完。請切換至其他可用模型繼續。`,
+        quotaResetOn: (mdl, dt) => `您的 ${mdl} 配額將於 ${dt} 重設。請切換至其他可用模型繼續。`,
+        baselineRefresh: (dt) => `您的方案基礎配額將於 ${dt} 重新整理。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '極高', max: '最高', minimal: '極簡' },
         files: (n) => `${n} 個檔案`, comments: (n) => `${n} 則評論`, pinned: (n) => `${n} 個已釘選`,
         stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 輪`
@@ -300,10 +335,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `${p}% restante`, resetsIn: (t) => `Se restablece en ${t}`,
         weeklyLimit: 'Límite semanal', weeklyResets: (t) => `Límite semanal, se restablece en ${t}`,
         fiveHourLimit: 'Límite de 5 horas',
+        usedWeekly: (t) => `Has usado parte de tu límite semanal; se renovará por completo en ${t}.`,
+        usedFiveHour: (t) => `Has usado parte de tu límite de 5 horas; se renovará por completo en ${t}.`,
+        hitWeekly: (t) => `Has alcanzado tu límite semanal; se renovará en ${t}.`,
+        sendFeedbackAs: (e) => `Enviar comentarios como ${e}`,
+        updatedAt: (t) => `Actualizado ${t}`,
         thoughtFor: (t) => `Pensó durante ${t}`, workedFor: (t) => `Trabajó durante ${t}`,
         showEarlier: (n) => `Mostrar ${n} pasos anteriores`, viewMore: (n) => `Ver ${n} más`,
         leavingOn: (m, d) => `Se retirará el ${d} de ${m}.`,
         useBetter: (mdl) => `Usa ${mdl} para mejor calidad y menor consumo de cuota.`,
+        quotaReached: (mdl) => `Se alcanzó tu cuota de ${mdl}. Cambia a otro modelo disponible para continuar.`,
+        quotaResetOn: (mdl, dt) => `Tu cuota de ${mdl} se restablecerá el ${dt}. Cambia a otro modelo para continuar.`,
+        baselineRefresh: (dt) => `La cuota base de tu plan se renovará el ${dt}.`,
         effort: { low: 'Bajo', medium: 'Medio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
         files: (n) => `${n} archivos`, comments: (n) => `${n} comentarios`, pinned: (n) => `${n} fijados`,
         stepOf: (a, b) => `Paso ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
@@ -314,10 +357,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `${p}% restante`, resetsIn: (t) => `Redefine em ${t}`,
         weeklyLimit: 'Limite semanal', weeklyResets: (t) => `Limite semanal, redefine em ${t}`,
         fiveHourLimit: 'Limite de 5 horas',
+        usedWeekly: (t) => `Você usou parte do seu limite semanal; ele será totalmente renovado em ${t}.`,
+        usedFiveHour: (t) => `Você usou parte do seu limite de 5 horas; ele será totalmente renovado em ${t}.`,
+        hitWeekly: (t) => `Você atingiu seu limite semanal; ele será renovado em ${t}.`,
+        sendFeedbackAs: (e) => `Enviar feedback como ${e}`,
+        updatedAt: (t) => `Atualizado ${t}`,
         thoughtFor: (t) => `Pensou por ${t}`, workedFor: (t) => `Trabalhou por ${t}`,
         showEarlier: (n) => `Mostrar ${n} etapas anteriores`, viewMore: (n) => `Ver mais ${n}`,
         leavingOn: (m, d) => `Será removido em ${d} de ${m}.`,
         useBetter: (mdl) => `Use ${mdl} para melhor qualidade com menor uso de cota.`,
+        quotaReached: (mdl) => `Sua cota para ${mdl} foi atingida. Troque para outro modelo disponível para continuar.`,
+        quotaResetOn: (mdl, dt) => `Sua cota para ${mdl} será redefinida em ${dt}. Troque para outro modelo para continuar.`,
+        baselineRefresh: (dt) => `A cota base do seu plano será renovada em ${dt}.`,
         effort: { low: 'Baixo', medium: 'Médio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
         files: (n) => `${n} arquivos`, comments: (n) => `${n} comentários`, pinned: (n) => `${n} fixados`,
         stepOf: (a, b) => `Etapa ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
@@ -328,10 +379,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `残り ${p}%`, resetsIn: (t) => `${t}後にリセット`,
         weeklyLimit: '週間制限', weeklyResets: (t) => `週間制限（${t}後にリセット）`,
         fiveHourLimit: '5時間制限',
+        usedWeekly: (t) => `週間制限の一部を使用しました。${t}後に完全にリセットされます。`,
+        usedFiveHour: (t) => `5時間制限の一部を使用しました。${t}後に完全にリセットされます。`,
+        hitWeekly: (t) => `週間制限に達しました。${t}後にリセットされます。`,
+        sendFeedbackAs: (e) => `${e} としてフィードバックを送信`,
+        updatedAt: (t) => `${t}に更新`,
         thoughtFor: (t) => `${t}思考`, workedFor: (t) => `${t}処理`,
         showEarlier: (n) => `前の ${n} ステップを表示`, viewMore: (n) => `他 ${n} 件を表示`,
         leavingOn: (m, d) => `${m} ${d}日に提供終了予定。`,
         useBetter: (mdl) => `${mdl} を使うと高品質かつクォータ消費を抑えられます。`,
+        quotaReached: (mdl) => `${mdl} のクォータ上限に達しました。別のモデルに切り替えて続行してください。`,
+        quotaResetOn: (mdl, dt) => `${mdl} のクォータは ${dt} にリセットされます。別のモデルに切り替えて続行してください。`,
+        baselineRefresh: (dt) => `プランの基本クォータは ${dt} にリセットされます。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '特高', extra: 'エクストラ', max: '最大', minimal: '最小' },
         files: (n) => `${n} 件のファイル`, comments: (n) => `${n} 件のコメント`, pinned: (n) => `${n} 件ピン留め`,
         stepOf: (a, b) => `ステップ ${a}/${b}`, turnOf: (a, b) => `${a}/${b}`
@@ -342,10 +401,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `${p}% 남음`, resetsIn: (t) => `${t} 후 초기화`,
         weeklyLimit: '주간 한도', weeklyResets: (t) => `주간 한도, ${t} 후 초기화`,
         fiveHourLimit: '5시간 한도',
+        usedWeekly: (t) => `주간 한도의 일부를 사용했으며 ${t} 후 완전히 초기화됩니다.`,
+        usedFiveHour: (t) => `5시간 한도의 일부를 사용했으며 ${t} 후 완전히 초기화됩니다.`,
+        hitWeekly: (t) => `주간 한도에 도달했으며 ${t} 후 초기화됩니다.`,
+        sendFeedbackAs: (e) => `${e} 계정으로 피드백 보내기`,
+        updatedAt: (t) => `${t} 업데이트됨`,
         thoughtFor: (t) => `${t} 동안 생각함`, workedFor: (t) => `${t} 동안 작업함`,
         showEarlier: (n) => `이전 단계 ${n}개 표시`, viewMore: (n) => `${n}개 더 보기`,
         leavingOn: (m, d) => `${m} ${d}일 지원 종료 예정.`,
         useBetter: (mdl) => `${mdl}을(를) 사용하면 더 높은 품질과 적은 할당량으로 작업할 수 있습니다.`,
+        quotaReached: (mdl) => `${mdl} 할당량에 도달했습니다. 계속하려면 다른 모델로 전환하세요.`,
+        quotaResetOn: (mdl, dt) => `${mdl} 할당량이 ${dt}에 초기화됩니다. 계속하려면 다른 모델로 전환하세요.`,
+        baselineRefresh: (dt) => `요금제의 기본 할당량이 ${dt}에 새로고침됩니다.`,
         effort: { low: '낮음', medium: '중간', high: '높음', 'extra high': '매우 높음', extra: '엑스트라', max: '최대', minimal: '최소' },
         files: (n) => `파일 ${n}개`, comments: (n) => `댓글 ${n}개`, pinned: (n) => `고정됨 ${n}개`,
         stepOf: (a, b) => `${a}/${b} 단계`, turnOf: (a, b) => `${a}/${b}`
@@ -356,10 +423,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `${p}% übrig`, resetsIn: (t) => `Zurücksetzung in ${t}`,
         weeklyLimit: 'Wochenlimit', weeklyResets: (t) => `Wochenlimit, Zurücksetzung in ${t}`,
         fiveHourLimit: '5-Stunden-Limit',
+        usedWeekly: (t) => `Du hast einen Teil deines Wochenlimits verbraucht; es wird in ${t} vollständig zurückgesetzt.`,
+        usedFiveHour: (t) => `Du hast einen Teil deines 5-Stunden-Limits verbraucht; es wird in ${t} vollständig zurückgesetzt.`,
+        hitWeekly: (t) => `Du hast dein Wochenlimit erreicht; es wird in ${t} zurückgesetzt.`,
+        sendFeedbackAs: (e) => `Feedback senden als ${e}`,
+        updatedAt: (t) => `Aktualisiert ${t}`,
         thoughtFor: (t) => `Nachgedacht (${t})`, workedFor: (t) => `Bearbeitet (${t})`,
         showEarlier: (n) => `${n} frühere Schritte anzeigen`, viewMore: (n) => `${n} weitere anzeigen`,
         leavingOn: (m, d) => `Wird am ${d}. ${m} entfernt.`,
         useBetter: (mdl) => `Nutze ${mdl} für höhere Qualität bei geringerem Kontingentverbrauch.`,
+        quotaReached: (mdl) => `Dein Kontingent für ${mdl} ist erschöpft. Wechsle zu einem anderen Modell, um fortzufahren.`,
+        quotaResetOn: (mdl, dt) => `Dein Kontingent für ${mdl} wird am ${dt} zurückgesetzt. Wechsle zum Fortfahren das Modell.`,
+        baselineRefresh: (dt) => `Das Basiskontingent deines Plans wird am ${dt} aktualisiert.`,
         effort: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', 'extra high': 'Extra hoch', extra: 'Extra', max: 'Max.', minimal: 'Minimal' },
         files: (n) => `${n} Dateien`, comments: (n) => `${n} Kommentare`, pinned: (n) => `${n} angeheftet`,
         stepOf: (a, b) => `Schritt ${a} von ${b}`, turnOf: (a, b) => `${a} von ${b}`
@@ -370,10 +445,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `${p}% restant`, resetsIn: (t) => `Réinitialisation dans ${t}`,
         weeklyLimit: 'Limite hebdomadaire', weeklyResets: (t) => `Limite hebdomadaire, réinitialisation dans ${t}`,
         fiveHourLimit: 'Limite de 5 heures',
+        usedWeekly: (t) => `Vous avez utilisé une partie de votre limite hebdomadaire ; elle sera réinitialisée dans ${t}.`,
+        usedFiveHour: (t) => `Vous avez utilisé une partie de votre limite de 5 heures ; elle sera réinitialisée dans ${t}.`,
+        hitWeekly: (t) => `Vous avez atteint votre limite hebdomadaire ; elle sera réinitialisée dans ${t}.`,
+        sendFeedbackAs: (e) => `Envoyer un commentaire en tant que ${e}`,
+        updatedAt: (t) => `Mis à jour ${t}`,
         thoughtFor: (t) => `A réfléchi pendant ${t}`, workedFor: (t) => `A travaillé pendant ${t}`,
         showEarlier: (n) => `Afficher ${n} étapes précédentes`, viewMore: (n) => `Voir ${n} de plus`,
         leavingOn: (m, d) => `Retrait prévu le ${d} ${m}.`,
         useBetter: (mdl) => `Utilisez ${mdl} pour une meilleure qualité avec moins de quota.`,
+        quotaReached: (mdl) => `Votre quota pour ${mdl} est atteint. Changez de modèle pour continuer.`,
+        quotaResetOn: (mdl, dt) => `Votre quota pour ${mdl} sera réinitialisé le ${dt}. Changez de modèle pour continuer.`,
+        baselineRefresh: (dt) => `Le quota de base de votre forfait sera renouvelé le ${dt}.`,
         effort: { low: 'Faible', medium: 'Moyen', high: 'Élevé', 'extra high': 'Très élevé', extra: 'Extra', max: 'Max', minimal: 'Minimal' },
         files: (n) => `${n} fichiers`, comments: (n) => `${n} commentaires`, pinned: (n) => `${n} épinglés`,
         stepOf: (a, b) => `Étape ${a} sur ${b}`, turnOf: (a, b) => `${a} sur ${b}`
@@ -384,10 +467,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `Залишилось ${p}%`, resetsIn: (t) => `Скидання через ${t}`,
         weeklyLimit: 'Тижневий ліміт', weeklyResets: (t) => `Тижневий ліміт, скидання через ${t}`,
         fiveHourLimit: '5-годинний ліміт',
+        usedWeekly: (t) => `Ви використали частину тижневого ліміту; він повністю оновиться через ${t}.`,
+        usedFiveHour: (t) => `Ви використали частину 5-годинного ліміту; він повністю оновиться через ${t}.`,
+        hitWeekly: (t) => `Ви вичерпали тижневий ліміт; він оновиться через ${t}.`,
+        sendFeedbackAs: (e) => `Надіслати відгук від імені ${e}`,
+        updatedAt: (t) => `Оновлено ${t}`,
         thoughtFor: (t) => `Міркував ${t}`, workedFor: (t) => `Працював ${t}`,
         showEarlier: (n) => `Показати попередні кроки (${n})`, viewMore: (n) => `Показати ще ${n}`,
         leavingOn: (m, d) => `Буде прибрано ${d} ${m}.`,
         useBetter: (mdl) => `Використовуйте ${mdl} для кращої якості та меншої витрати квоти.`,
+        quotaReached: (mdl) => `Ваш ліміт для ${mdl} вичерпано. Перемкніться на іншу модель, щоб продовжити.`,
+        quotaResetOn: (mdl, dt) => `Ваш ліміт для ${mdl} оновиться ${dt}. Перемкніться на іншу модель, щоб продовжити.`,
+        baselineRefresh: (dt) => `Базова квота вашого тарифу оновиться ${dt}.`,
         effort: { low: 'Низький', medium: 'Середній', high: 'Високий', 'extra high': 'Екстра', extra: 'Екстра', max: 'Макс.', minimal: 'Мінімальний' },
         files: (n) => `${n} файлів`, comments: (n) => `${n} коментарів`, pinned: (n) => `${n} закріплено`,
         stepOf: (a, b) => `Крок ${a} з ${b}`, turnOf: (a, b) => `${a} з ${b}`
@@ -398,10 +489,18 @@ const GENERIC_DYN_PACKS = {
         left: (p) => `%${p} kaldı`, resetsIn: (t) => `${t} içinde sıfırlanır`,
         weeklyLimit: 'Haftalık limit', weeklyResets: (t) => `Haftalık limit, ${t} içinde sıfırlanır`,
         fiveHourLimit: '5 saatlik limit',
+        usedWeekly: (t) => `Haftalık limitinizin bir kısmını kullandınız; ${t} içinde tamamen yenilenecek.`,
+        usedFiveHour: (t) => `5 saatlik limitinizin bir kısmını kullandınız; ${t} içinde tamamen yenilenecek.`,
+        hitWeekly: (t) => `Haftalık limitinize ulaştınız; ${t} içinde yenilenecek.`,
+        sendFeedbackAs: (e) => `${e} olarak geri bildirim gönder`,
+        updatedAt: (t) => `${t} güncellendi`,
         thoughtFor: (t) => `${t} düşündü`, workedFor: (t) => `${t} çalıştı`,
         showEarlier: (n) => `Önceki ${n} adımı göster`, viewMore: (n) => `${n} tane daha göster`,
         leavingOn: (m, d) => `${m} ${d} tarihinde kaldırılacak.`,
         useBetter: (mdl) => `Daha az kota ile daha iyi kalite için ${mdl} kullanın.`,
+        quotaReached: (mdl) => `${mdl} kotanıza ulaşıldı. Devam etmek için başka bir modele geçin.`,
+        quotaResetOn: (mdl, dt) => `${mdl} kotanız ${dt} tarihinde sıfırlanacak. Devam etmek için başka bir modele geçin.`,
+        baselineRefresh: (dt) => `Planınızın temel kotası ${dt} tarihinde yenilenecek.`,
         effort: { low: 'Düşük', medium: 'Orta', high: 'Yüksek', 'extra high': 'Çok Yüksek', extra: 'Ekstra', max: 'Maks.', minimal: 'Minimal' },
         files: (n) => `${n} dosya`, comments: (n) => `${n} yorum`, pinned: (n) => `${n} sabitlendi`,
         stepOf: (a, b) => `Adım ${a} / ${b}`, turnOf: (a, b) => `${a} / ${b}`
@@ -410,6 +509,7 @@ const GENERIC_DYN_PACKS = {
 
 function formatGenericDuration(pack, raw) {
     return raw
+        .replace(/,\s*/g, ' ')
         .replace(/(\d+)\s*(?:days?|d)\b/gi, `$1 ${pack.d}`)
         .replace(/(\d+)\s*(?:hours?|hrs?|h)\b/gi, `$1 ${pack.h}`)
         .replace(/(\d+)\s*(?:minutes?|mins?|m)\b/gi, `$1 ${pack.m}`)
@@ -418,6 +518,7 @@ function formatGenericDuration(pack, raw) {
         .replace(/(\d+)\s*(?:months?|mos?)\b/gi, `$1 ${pack.mo}`)
         .replace(/(\d+)\s*(?:years?|yrs?|y)\b/gi, `$1 ${pack.y}`)
         .replace(/\s+/g, ' ')
+        .replace(/\.$/, '')
         .trim();
 }
 
@@ -435,6 +536,22 @@ function translateDynamicGeneric(langCode, norm) {
     let m;
     if ((m = norm.match(/^(\d+(?:\.\d+)?)%\s+left$/i))) {
         return pack.left(m[1]);
+    }
+    if ((m = norm.match(/^You have used some of your weekly limit,?\s+it will fully refresh in\s+(.+?)\.?$/i))) {
+        return pack.usedWeekly(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^You have used some of your 5-hour limit,?\s+it will fully refresh in\s+(.+?)\.?$/i))) {
+        return pack.usedFiveHour(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^You have hit your weekly limit.*?(?:fully\s+)?refresh(?:es)?\s+in\s+(.+?)(?:\.\s*If on.*)?\.?$/i))) {
+        return pack.hitWeekly(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Send feedback as\s+(.+)$/i))) {
+        return pack.sendFeedbackAs(m[1].trim());
+    }
+    if ((m = norm.match(/^Updated\s+(\d+\s*(?:s|sec|secs|seconds?|m|min|mins|minutes?|h|hr|hrs|hours?|d|days?|w|wk|wks|weeks?)\s+ago|just now|yesterday|today)$/i))) {
+        const rel = translateDynamicGeneric(langCode, m[1]) || m[1];
+        return pack.updatedAt(rel);
     }
     if ((m = norm.match(/^Weekly limit,?\s+resets in\s+(.+)$/i))) {
         return pack.weeklyResets(formatGenericDuration(pack, m[1]));
@@ -454,11 +571,21 @@ function translateDynamicGeneric(langCode, norm) {
     if ((m = norm.match(/^(?:View|Show)\s+(\d+)\s+more(?:\.{3}|…)?$/i))) {
         return pack.viewMore(m[1]);
     }
-    if ((m = norm.match(/^Leaving on\s+([A-Za-z]+)\s+(\d+)\.?$/i))) {
+    if ((m = norm.match(/^Use\s+(.+?)\s+for better quality with lower quota usage\.?(?:\s+Leaving on\s+([A-Za-z]+)\s+(\d+)(?:,\s*(\d{4}))?\.?)?$/i))) {
+        const part1 = pack.useBetter(m[1].trim());
+        return m[2] ? `${part1} ${pack.leavingOn(m[2], m[3])}` : part1;
+    }
+    if ((m = norm.match(/^Leaving on\s+([A-Za-z]+)\s+(\d+)(?:,\s*\d{4})?\.?$/i))) {
         return pack.leavingOn(m[1], m[2]);
     }
-    if ((m = norm.match(/^Use\s+(.+?)\s+for better quality with lower quota usage\.?$/i))) {
-        return pack.useBetter(m[1]);
+    if ((m = norm.match(/^Your quota for\s+(.+?)\s+has been reached\.\s*Switch to another available model to continue\.?$/i))) {
+        return pack.quotaReached(m[1].trim());
+    }
+    if ((m = norm.match(/^Your quota for\s+(.+?)\s+will reset on\s+(.+?)\.\s*Switch to another available model to continue\.?$/i))) {
+        return pack.quotaResetOn(m[1].trim(), m[2].trim());
+    }
+    if ((m = norm.match(/^Your plan['’]s baseline quota will refresh on\s+(.+?)\.?$/i))) {
+        return pack.baselineRefresh(m[1].trim());
     }
     if ((m = norm.match(/^((?:Gemini|Claude)\s+[^\n()]+?)\s+(Extra\s+High|Low|Medium|High|Extra|Max|Minimal)$/i))) {
         const effKey = m[2].toLowerCase().replace(/\s+/g, ' ');

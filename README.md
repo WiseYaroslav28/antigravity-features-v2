@@ -26,22 +26,22 @@ Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)**
 - **Japanese OS** → opens directly in Japanese (`[ EN | JA ▾ ]`)
 - **Russian OS** → opens directly in flagship 100%-polished Russian (`[ EN | RU ▾ ]`)
 - **English OS** → stays in original English (`[ 🌐 EN ▾ ]`) with all UX Toolkit features active, never forcing translation
-- **Instant switching & zero bloat:** non-English locale packs (`4,700+` UI strings each) are loaded lazily on demand and cached in `IndexedDB` — only **one** active language stays in memory.
+- **Instant switching & zero bloat:** non-English locale packs (`7,000+` UI & plugin strings each) are loaded lazily on demand and cached in `IndexedDB` — only **one** active language stays in memory.
 
 | Code | Language | Coverage |
 | :--- | :--- | :--- |
 | `en` | **English** | Native original + full Toolkit UI |
 | `ru` | **Русский** | Flagship 100% hand-polished UI + 109 Marketplace plugins + dynamic step engine |
-| `zh-CN` | **简体中文** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `zh-TW` | **繁體中文** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `es` | **Español** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `pt-BR` | **Português (BR)** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `ja` | **日本語** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `ko` | **한국어** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `de` | **Deutsch** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `fr` | **Français** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `uk` | **Українська** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
-| `tr` | **Türkçe** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `zh-CN` | **简体中文** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `zh-TW` | **繁體中文** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `es` | **Español** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `pt-BR` | **Português (BR)** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `ja` | **日本語** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `ko` | **한국어** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `de` | **Deutsch** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `fr` | **Français** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `uk` | **Українська** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| `tr` | **Türkçe** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
 
 ---
 
