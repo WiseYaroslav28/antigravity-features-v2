@@ -840,7 +840,14 @@ function initLanguageSwitcher() {
         }
         if (subCtx) subCtx.classList.toggle('disabled', !cfg.contextEnabled);
         if (chkMini) chkMini.checked = !!cfg.contextShowMiniBar;
-        if (chkAuto) chkAuto.checked = !!cfg.contextAutoPopup;
+        if (chkAuto) {
+            chkAuto.checked = !!cfg.contextAutoPopup;
+            const autoRow = chkAuto.closest('.agy-check-row');
+            if (autoRow) {
+                autoRow.style.opacity = cfg.contextShowMiniBar ? '0.48' : '1';
+                autoRow.style.pointerEvents = cfg.contextShowMiniBar ? 'none' : '';
+            }
+        }
         if (rngThr) rngThr.value = String(cfg.contextThreshold);
         if (valThr) valThr.textContent = cfg.contextThreshold + '%';
         if (swComp) {
@@ -905,6 +912,7 @@ function initLanguageSwitcher() {
             e.stopPropagation();
             if (!window.__agy_toolkit_api) return;
             window.__agy_toolkit_api.saveSettings({ contextShowMiniBar: !!chkMiniEl.checked });
+            renderToolkitControls();
             startTopbarTrackingBurst(350);
         });
     }

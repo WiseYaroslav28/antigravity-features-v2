@@ -307,8 +307,8 @@ function initToolkitFeatures() {
         }
         .agy-mini-btn {
             flex: 1;
-            padding: 5px 8px;
-            border-radius: 6px;
+            padding: 6px 10px;
+            border-radius: 7px;
             border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
             background: var(--secondary, rgba(128, 128, 128, 0.12));
             color: var(--foreground, #e8eaed);
@@ -316,50 +316,60 @@ function initToolkitFeatures() {
             font-weight: 600;
             cursor: pointer;
             text-align: center;
+            white-space: nowrap;
             transition: background 0.15s ease;
         }
         .agy-mini-btn:hover { background: var(--onyx-selected, rgba(128, 128, 128, 0.24)); }
         .agy-mini-btn.accent {
-            background: rgba(245, 158, 11, 0.16);
-            border-color: rgba(245, 158, 11, 0.4);
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.32);
             color: #fbbf24;
         }
-        .agy-mini-btn.accent:hover { background: rgba(245, 158, 11, 0.26); }
+        .agy-mini-btn.accent:hover { background: rgba(245, 158, 11, 0.22); }
 
-        /* Threshold Auto-Popup Alert Toast */
+        /* Threshold Auto-Popup Dropdown (only when mini-bar is hidden; anchored strictly below topbar controls) */
         .agy-ctx-alert-toast {
             position: fixed;
             top: 44px;
-            right: 20px;
-            width: 310px;
+            left: 16px;
+            width: 316px;
             background: var(--card, var(--background, #1e1f22));
-            border: 1px solid rgba(245, 158, 11, 0.55);
-            border-radius: 12px;
-            padding: 12px 13px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+            border: 1px solid var(--card-border, var(--border, #3c4043));
+            border-radius: 11px;
+            padding: 11px 12px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
             color: var(--foreground, #e8eaed);
-            z-index: 6700;
+            z-index: 6620;
             display: none;
             flex-direction: column;
             gap: 8px;
             font-family: inherit;
             backdrop-filter: blur(14px);
             -webkit-app-region: no-drag;
-            animation: agy-toast-in 0.22s ease-out;
+            animation: agy-toast-in 0.18s ease-out;
         }
         .agy-ctx-alert-toast.visible { display: flex; }
         @keyframes agy-toast-in {
-            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .agy-ctx-alert-title {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
-            color: #fbbf24;
+            color: var(--foreground, #e8eaed);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+        }
+        .agy-ctx-alert-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #f59e0b;
+            margin-right: 6px;
+            vertical-align: middle;
         }
         .agy-ctx-alert-body {
             font-size: 10.5px;
@@ -640,9 +650,42 @@ function initToolkitFeatures() {
         }
     }
 
+    function positionDropdownUnderAnchor(panelEl, preferredAnchor, panelWidth) {
+        if (!panelEl) return;
+        const miniEl = document.getElementById('agy-ctx-mini-bar');
+        const controlsEl = document.getElementById('antigravity-topbar-controls');
+        let anchor = preferredAnchor;
+        if (!anchor || anchor.getBoundingClientRect().width === 0) {
+            anchor = (miniEl && miniEl.getBoundingClientRect().width > 0) ? miniEl : controlsEl;
+        }
+        if (!anchor) return;
+        const r = anchor.getBoundingClientRect();
+        if (!r || r.width === 0) return;
+        const w = panelWidth || panelEl.offsetWidth || 300;
+        const top = Math.min(Math.max(8, window.innerHeight - 210), Math.round(r.bottom + 8));
+        const left = Math.min(Math.max(12, Math.round(r.left)), Math.max(12, window.innerWidth - w - 12));
+        panelEl.style.top = top + 'px';
+        panelEl.style.left = left + 'px';
+        panelEl.style.right = 'auto';
+    }
+
     function maybeTriggerThresholdToast(data) {
         const cfg = getToolkitSettings();
-        if (!cfg.contextEnabled || !cfg.contextAutoPopup || !data || !data.available) {
+        const curConvId = getActiveConversationId();
+        const inChatView = !!document.querySelector('[data-testid="autoscroll-viewport"]');
+        // Never show floating auto-popup when the topbar mini-bar is already visible,
+        // or when viewing another chat / non-chat screen / while switching chats
+        if (
+            !cfg.contextEnabled ||
+            cfg.contextShowMiniBar ||
+            !cfg.contextAutoPopup ||
+            isLoadingContext ||
+            !curConvId ||
+            !inChatView ||
+            !data ||
+            !data.available ||
+            data.convId !== curConvId
+        ) {
             ctxToast.classList.remove('visible');
             return;
         }
@@ -657,7 +700,7 @@ function initToolkitFeatures() {
         const color = getLevelColor(data.percent, cfg.contextThreshold);
         ctxToast.innerHTML = `
             <div class="agy-ctx-alert-title">
-                <span>⚠️ ${tk('ctxAlertTitle', { pct: data.percent })}</span>
+                <span><span class="agy-ctx-alert-dot" style="background:${color};"></span>${tk('ctxAlertTitle', { pct: data.percent })}</span>
                 <span class="agy-ctx-pop-close" id="agy-toast-x">✕</span>
             </div>
             <div class="agy-ctx-bar-lg">
@@ -669,6 +712,7 @@ function initToolkitFeatures() {
                 <button type="button" class="agy-mini-btn" id="agy-toast-dismiss">${tk('ctxDismiss')}</button>
             </div>
         `;
+        positionDropdownUnderAnchor(ctxToast, null, 316);
         ctxToast.classList.add('visible');
 
         const dismissFn = () => {
@@ -767,13 +811,7 @@ function initToolkitFeatures() {
             ctxPopover.classList.remove('open');
             return;
         }
-        if (anchorEl) {
-            const r = anchorEl.getBoundingClientRect();
-            const top = Math.min(window.innerHeight - 220, Math.round(r.bottom + 8));
-            const right = Math.max(12, Math.round(window.innerWidth - r.right));
-            ctxPopover.style.top = top + 'px';
-            ctxPopover.style.right = right + 'px';
-        }
+        positionDropdownUnderAnchor(ctxPopover, anchorEl, 268);
         ctxPopover.classList.add('open');
         renderContextPopover();
     }
@@ -876,12 +914,14 @@ function initToolkitFeatures() {
             if (!next.contextEnabled) {
                 ctxPopover.classList.remove('open');
                 ctxToast.classList.remove('visible');
+            } else if (next.contextShowMiniBar || !next.contextAutoPopup) {
+                ctxToast.classList.remove('visible');
             }
             renderContextMiniBar();
             renderContextPopover();
             if (next.contextEnabled && lastContextData) maybeTriggerThresholdToast(lastContextData);
             syncPromptNavigator();
-            if (next.contextEnabled) pollContextUsage();
+            if (next.contextEnabled) pollContextUsage(0);
             return next;
         },
         refreshI18n: () => {
