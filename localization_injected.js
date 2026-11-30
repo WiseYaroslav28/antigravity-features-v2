@@ -626,6 +626,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'Auto-alert when threshold reached',
         ctxThreshold: 'Alert threshold',
         ctxTitle: 'Chat Context Memory',
+        ctxLoading: 'Updating chat context…',
         ctxNoChat: 'Open a chat to see live context usage',
         ctxTokens: 'Tokens',
         ctxModel: 'Model',
@@ -683,6 +684,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'Авто-предупреждение у порога',
         ctxThreshold: 'Порог срабатывания',
         ctxTitle: 'Память текущего чата',
+        ctxLoading: 'Обновление данных чата…',
         ctxNoChat: 'Откройте диалог для отслеживания контекста',
         ctxTokens: 'Токены',
         ctxModel: 'Модель',
@@ -740,6 +742,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: '达到阈值时自动弹窗提醒',
         ctxThreshold: '提醒阈值',
         ctxTitle: '当前对话上下文',
+        ctxLoading: '正在加载对话上下文…',
         ctxNoChat: '打开对话即可查看实时上下文占用',
         ctxTokens: 'Tokens',
         ctxModel: '模型',
@@ -797,6 +800,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: '達到閾值時自動彈窗提醒',
         ctxThreshold: '提醒閾值',
         ctxTitle: '目前對話上下文',
+        ctxLoading: '正在載入對話上下文…',
         ctxNoChat: '開啟對話即可檢視即時上下文佔用',
         ctxTokens: 'Tokens',
         ctxModel: '模型',
@@ -854,6 +858,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'Aviso automático al alcanzar umbral',
         ctxThreshold: 'Umbral de alerta',
         ctxTitle: 'Contexto del chat actual',
+        ctxLoading: 'Actualizando contexto…',
         ctxNoChat: 'Abre un chat para ver el contexto en vivo',
         ctxTokens: 'Tokens',
         ctxModel: 'Modelo',
@@ -911,6 +916,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'Alerta automático no limite',
         ctxThreshold: 'Limite de alerta',
         ctxTitle: 'Contexto do chat atual',
+        ctxLoading: 'Atualizando contexto…',
         ctxNoChat: 'Abra um chat para ver o contexto ao vivo',
         ctxTokens: 'Tokens',
         ctxModel: 'Modelo',
@@ -968,6 +974,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'しきい値到達時に自動通知',
         ctxThreshold: '通知しきい値',
         ctxTitle: '現在のチャットコンテキスト',
+        ctxLoading: 'コンテキストを読み込み中…',
         ctxNoChat: 'チャットを開くと使用量を表示します',
         ctxTokens: 'トークン',
         ctxModel: 'モデル',
@@ -1025,6 +1032,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: '임계값 도달 시 자동 알림',
         ctxThreshold: '알림 임계값',
         ctxTitle: '현재 채팅 컨텍스트',
+        ctxLoading: '컨텍스트 불러오는 중…',
         ctxNoChat: '채팅을 열면 실시간 사용량이 표시됩니다',
         ctxTokens: '토큰',
         ctxModel: '모델',
@@ -1082,6 +1090,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'Auto-Warnung bei Schwellenwert',
         ctxThreshold: 'Warnschwelle',
         ctxTitle: 'Aktueller Chat-Kontext',
+        ctxLoading: 'Kontext wird aktualisiert…',
         ctxNoChat: 'Chat öffnen für Live-Kontextdaten',
         ctxTokens: 'Tokens',
         ctxModel: 'Modell',
@@ -1139,6 +1148,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'Alerte auto au seuil choisi',
         ctxThreshold: "Seuil d'alerte",
         ctxTitle: 'Contexte du chat actuel',
+        ctxLoading: 'Mise à jour du contexte…',
         ctxNoChat: 'Ouvrez un chat pour voir le contexte',
         ctxTokens: 'Tokens',
         ctxModel: 'Modèle',
@@ -1196,6 +1206,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'Авто-попередження на порозі',
         ctxThreshold: 'Поріг сповіщення',
         ctxTitle: 'Памʼять поточного чату',
+        ctxLoading: 'Оновлення даних чату…',
         ctxNoChat: 'Відкрийте діалог для перегляду контексту',
         ctxTokens: 'Токени',
         ctxModel: 'Модель',
@@ -1253,6 +1264,7 @@ const TOOLKIT_I18N = {
         ctxAutoPopup: 'Eşiğe ulaşınca otomatik uyar',
         ctxThreshold: 'Uyarı eşiği',
         ctxTitle: 'Mevcut Sohbet Bağlamı',
+        ctxLoading: 'Bağlam güncelleniyor…',
         ctxNoChat: 'Canlı bağlam için bir sohbet açın',
         ctxTokens: 'Token',
         ctxModel: 'Model',
@@ -22139,6 +22151,24 @@ function initToolkitFeatures() {
             border-color: rgba(248, 113, 113, 0.48);
             animation: agy-ctx-pulse 2s infinite;
         }
+        .agy-ctx-mini-bar.is-loading {
+            color: var(--muted-foreground, #9aa0a6);
+            border-color: var(--border, rgba(128, 128, 128, 0.28));
+            animation: none;
+        }
+        .agy-ctx-mini-bar.is-loading .agy-ctx-mini-track {
+            position: relative;
+        }
+        .agy-ctx-mini-bar.is-loading .agy-ctx-mini-fill {
+            width: 45% !important;
+            background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.75), transparent);
+            transition: none;
+            animation: agy-ctx-shimmer 0.9s linear infinite;
+        }
+        @keyframes agy-ctx-shimmer {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(240%); }
+        }
         @keyframes agy-ctx-pulse {
             0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); }
             50% { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18); }
@@ -22426,6 +22456,9 @@ function initToolkitFeatures() {
     document.body.appendChild(promptNav);
 
     let lastContextData = null;
+    let activeConvId = getActiveConversationId();
+    let isLoadingContext = !!activeConvId;
+    let ctxReqSeq = 0;
     const dismissedAlertKeys = new Set();
 
     function getLevelColor(pct, threshold) {
@@ -22440,18 +22473,37 @@ function initToolkitFeatures() {
         if (!miniEl) return;
 
         const convId = getActiveConversationId();
-        if (!cfg.contextEnabled || !cfg.contextShowMiniBar || !convId || !lastContextData || !lastContextData.available || lastContextData.convId !== convId) {
-            miniEl.classList.remove('visible');
+        if (!cfg.contextEnabled || !cfg.contextShowMiniBar || !convId) {
+            miniEl.classList.remove('visible', 'is-loading', 'level-warn', 'level-danger');
+            return;
+        }
+
+        const fillEl = miniEl.querySelector('.agy-ctx-mini-fill');
+        const pctEl = miniEl.querySelector('.agy-ctx-mini-pct');
+
+        if (isLoadingContext || !lastContextData || lastContextData.convId !== convId) {
+            if (isLoadingContext) {
+                miniEl.classList.remove('level-warn', 'level-danger');
+                miniEl.classList.add('visible', 'is-loading');
+                if (pctEl) pctEl.textContent = '…';
+                miniEl.title = tk('ctxLoading');
+                if (typeof window.__agy_sync_topbar === 'function') window.__agy_sync_topbar();
+            } else {
+                miniEl.classList.remove('visible', 'is-loading', 'level-warn', 'level-danger');
+            }
+            return;
+        }
+
+        if (!lastContextData.available) {
+            miniEl.classList.remove('visible', 'is-loading', 'level-warn', 'level-danger');
             return;
         }
 
         const pct = Math.min(100, Math.max(0, Number(lastContextData.percent || 0)));
-        const fillEl = miniEl.querySelector('.agy-ctx-mini-fill');
-        const pctEl = miniEl.querySelector('.agy-ctx-mini-pct');
+        miniEl.classList.remove('is-loading', 'level-warn', 'level-danger');
         if (fillEl) fillEl.style.width = pct + '%';
         if (pctEl) pctEl.textContent = pct + '%';
 
-        miniEl.classList.remove('level-warn', 'level-danger');
         if (pct >= cfg.contextThreshold) miniEl.classList.add('level-danger');
         else if (pct >= Math.max(40, cfg.contextThreshold - 15)) miniEl.classList.add('level-warn');
 
@@ -22465,8 +22517,20 @@ function initToolkitFeatures() {
     function renderContextPopover() {
         if (!ctxPopover.classList.contains('open')) return;
         const cfg = getToolkitSettings();
-        const d = lastContextData;
-        if (!d || !d.available) {
+        const convId = getActiveConversationId();
+        const d = (lastContextData && lastContextData.convId === convId) ? lastContextData : null;
+        if (isLoadingContext && convId) {
+            ctxPopover.innerHTML = `
+                <div class="agy-ctx-pop-head">
+                    <span>🧠 ${tk('ctxTitle')}</span>
+                    <span class="agy-ctx-pop-close" id="agy-ctx-pop-close">✕</span>
+                </div>
+                <div class="agy-ctx-bar-lg" style="position:relative;">
+                    <div class="agy-ctx-bar-lg-fill" style="width:45%;background:linear-gradient(90deg,transparent,rgba(148,163,184,0.75),transparent);animation:agy-ctx-shimmer 0.9s linear infinite;"></div>
+                </div>
+                <div style="color:var(--muted-foreground,#9aa0a6);font-size:10.5px;">⏳ ${tk('ctxLoading')}</div>
+            `;
+        } else if (!d || !d.available) {
             ctxPopover.innerHTML = `
                 <div class="agy-ctx-pop-head">
                     <span>🧠 ${tk('ctxTitle')}</span>
@@ -22562,28 +22626,75 @@ function initToolkitFeatures() {
         }
     }
 
-    async function pollContextUsage() {
+    async function pollContextUsage(showLoadingMinMs = 0) {
         const cfg = getToolkitSettings();
         if (!cfg.contextEnabled || document.hidden) {
+            isLoadingContext = false;
             renderContextMiniBar();
             return;
         }
         const convId = getActiveConversationId();
         if (!convId) {
+            activeConvId = null;
+            isLoadingContext = false;
             lastContextData = null;
             renderContextMiniBar();
+            renderContextPopover();
             ctxToast.classList.remove('visible');
             return;
         }
+        const mySeq = ++ctxReqSeq;
+        const startedAt = Date.now();
         try {
             const resp = await fetch('http://127.0.0.1:39228/context-usage?convId=' + encodeURIComponent(convId), { cache: 'no-store' });
-            if (!resp.ok) return;
+            if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return;
+            if (!resp.ok) {
+                isLoadingContext = false;
+                renderContextMiniBar();
+                renderContextPopover();
+                return;
+            }
             const data = await resp.json();
+            if (showLoadingMinMs > 0) {
+                const elapsed = Date.now() - startedAt;
+                if (elapsed < showLoadingMinMs) {
+                    await new Promise((r) => setTimeout(r, showLoadingMinMs - elapsed));
+                }
+            }
+            if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return;
+            isLoadingContext = false;
             lastContextData = data;
             renderContextMiniBar();
             renderContextPopover();
             maybeTriggerThresholdToast(data);
-        } catch (e) {}
+        } catch (e) {
+            if (mySeq !== ctxReqSeq) return;
+            isLoadingContext = false;
+            renderContextMiniBar();
+            renderContextPopover();
+        }
+    }
+
+    function handleConversationRouteChange() {
+        const nextConvId = getActiveConversationId();
+        if (nextConvId === activeConvId) return;
+        activeConvId = nextConvId;
+        lastContextData = null;
+        ctxReqSeq++;
+        ctxToast.classList.remove('visible');
+
+        const cfg = getToolkitSettings();
+        if (nextConvId && cfg.contextEnabled) {
+            isLoadingContext = true;
+            renderContextMiniBar();
+            renderContextPopover();
+            pollContextUsage(240);
+        } else {
+            isLoadingContext = false;
+            renderContextMiniBar();
+            renderContextPopover();
+        }
+        syncPromptNavigator();
     }
 
     function openContextPopoverNearMiniBar(anchorEl) {
@@ -22723,16 +22834,43 @@ function initToolkitFeatures() {
     };
 
     applyToolkitLayoutCss();
-    pollContextUsage();
+    renderContextMiniBar();
+    pollContextUsage(180);
     syncPromptNavigator();
 
-    const ctxPollTimer = setInterval(pollContextUsage, 4000);
+    // Instant SPA route-change hooks so switching chats NEVER flashes previous chat's token %
+    const origPushState = history.pushState;
+    const origReplaceState = history.replaceState;
+    const wrappedPushState = function() {
+        const r = origPushState.apply(this, arguments);
+        setTimeout(handleConversationRouteChange, 0);
+        return r;
+    };
+    const wrappedReplaceState = function() {
+        const r = origReplaceState.apply(this, arguments);
+        setTimeout(handleConversationRouteChange, 0);
+        return r;
+    };
+    try {
+        history.pushState = wrappedPushState;
+        history.replaceState = wrappedReplaceState;
+    } catch (e) {}
+    window.addEventListener('popstate', handleConversationRouteChange);
+
+    const routeWatchTimer = setInterval(handleConversationRouteChange, 150);
+    const ctxPollTimer = setInterval(() => pollContextUsage(0), 4000);
     const navSyncTimer = setInterval(syncPromptNavigator, 2500);
 
     if (typeof window.__ag_register_disposer === 'function') {
         window.__ag_register_disposer(() => {
+            clearInterval(routeWatchTimer);
             clearInterval(ctxPollTimer);
             clearInterval(navSyncTimer);
+            try { window.removeEventListener('popstate', handleConversationRouteChange); } catch (e) {}
+            try {
+                if (history.pushState === wrappedPushState) history.pushState = origPushState;
+                if (history.replaceState === wrappedReplaceState) history.replaceState = origReplaceState;
+            } catch (e) {}
             try { document.removeEventListener('pointerdown', onOutsideClick, true); } catch (e) {}
             try { featStyle.remove(); } catch (e) {}
             const lay = document.getElementById('agy-toolkit-layout-style');
