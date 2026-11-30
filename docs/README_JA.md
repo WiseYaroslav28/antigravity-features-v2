@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,7 +27,7 @@
 </p>
 
 > **Google AntiGravity 2.0（Windows / macOS）向けのクリーン・軽量・100% ローカル動作の UI ＆ UX ツールキット：**
-> **OS 言語を自動検出する 12 の UI 言語（各ロケール 7,077 語彙）**、**ローカル・リアルタイムのチャットコンテキストウィンドウモニター**（トップバーのミニプログレスバー＋圧縮前のしきい値自動アラート）、**チャット幅調整＆コンパクトモード**、**クイックプロンプトナビゲーター**、**ワンクリック Markdown チャットエクスポート**、**マルチモニター＆システムトレイの不具合修正**、そして **Zero-CDP ライブ自動アップデート**を搭載しています。
+> **OS 言語を自動検出する 12 の UI 言語（各ロケール 7,077 語彙）**、**ローカル・リアルタイムのチャットコンテキストウィンドウモニター**（トップバーのミニプログレスバー＋圧縮前のしきい値自動アラート）、**チャット幅調整＆コンパクトモード**、**チャットメッセージのブックマーク**、**ワンクリック Markdown チャットエクスポート**、**マルチモニター＆システムトレイの不具合修正**、そして **Zero-CDP ライブ自動アップデート**を搭載しています。
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## ✨ `v3.0.0` の新機能
+## ✨ `v3.0.1` の新機能
 
 ### 1. 🌍 OS自動検出＆遅延読み込み対応の12言語
 Google AntiGravity 2.0 は本来英語のみに対応しています。**AntiGravity Features (Toolkit)** は初回起動時に OS の言語設定（`navigator.languages` / `Intl`）を自動検出し、手動設定なしで即座に適用します：
@@ -86,7 +86,7 @@ Google AntiGravity 2.0 は本来英語のみに対応しています。**AntiGra
 カラーテーマやフォントサイズは AntiGravity 標準機能で調整できるため、**Toolkit** は機能の重複を避け、本当に不足している機能だけを追加しています：
 - **チャットカラム幅：** `Std`、`960px`、`1200px`、ウルトラワイドモニター向けの `Full (94%)` から切り替え可能。
 - **コンパクトチャットモード：** ターン間・ステップ間の縦余白を詰め、1 画面により多くの会話履歴を表示。
-- **クイックプロンプトナビゲーター：** 控えめなフローティングピル（`↑ | ☰ N | ↓`）から先頭・末尾へ即座にジャンプしたり、プロンプト一覧（アウトライン）を開いて長いチャット内の過去メッセージへ直接移動可能。
+- **チャットメッセージのブックマーク：** 自分の送信内容や AI の回答にカーソルを合わせて右側のしおりアイコンをクリックすると即保存（任意のメモ付き可）。トップバーのブックマークボタンからいつでも重要箇所へ1クリックで移動できます（Toolkitでオン/オフ可能）。
 - **ワンクリック Markdown（`.md`）チャットエクスポート：** スクロールアウトされたターンも含め、アクティブな会話全体をディスクから取得し、整理された Markdown ファイルとして出力。
 - **UI ＆ OS の不具合修正：** モデルセレクターパネルの幅拡張（モデル名やバッジの見切れを防止）、マルチモニター環境でのウィンドウ位置・サイズ復元、Windows システムトレイの左クリック復元、さらに macOS の安全な `codesign` ＆ `mac_updater.cjs` サポートを搭載。
 

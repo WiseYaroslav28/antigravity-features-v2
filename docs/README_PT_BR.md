@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Versão](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![Versão](https://img.shields.io/badge/version-v3.0.1-blue.svg)](../version.json)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Alvo](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,7 +27,7 @@
 </p>
 
 > **Um Toolkit de UI e UX limpo, leve e 100% local para o Google AntiGravity 2.0 (Windows e macOS):**
-> **12 idiomas de interface com detecção automática do idioma do sistema operacional (7.077 termos por idioma)**, **Monitor Local da Janela de Contexto do Chat em tempo real** (barra de progresso em miniatura na barra superior + alerta automático com limite personalizável antes da compactação), **Largura do Chat e Modo Compacto**, **Navegador Rápido de Prompts**, **Exportação de Chat para Markdown em 1 Clique**, **correções para múltiplos monitores e bandeja do sistema (Tray)** e **atualizações automáticas em tempo real sem CDP (Zero-CDP)**.
+> **12 idiomas de interface com detecção automática do idioma do sistema operacional (7.077 termos por idioma)**, **Monitor Local da Janela de Contexto do Chat em tempo real** (barra de progresso em miniatura na barra superior + alerta automático com limite personalizável antes da compactação), **Largura do Chat e Modo Compacto**, **Favoritos de Mensagens**, **Exportação de Chat para Markdown em 1 Clique**, **correções para múltiplos monitores e bandeja do sistema (Tray)** e **atualizações automáticas em tempo real sem CDP (Zero-CDP)**.
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## ✨ Novidades da versão `v3.0.0`
+## ✨ Novidades da versão `v3.0.1`
 
 ### 1. 🌍 12 Idiomas com Detecção Automática do SO e Lazy Loading
 O Google AntiGravity 2.0 vem apenas em inglês por padrão. O **AntiGravity Features (Toolkit)** detecta automaticamente o idioma do seu sistema operacional na primeira inicialização (`navigator.languages` / `Intl`) — sem precisar configurar nada manualmente:
@@ -86,7 +86,7 @@ Nunca mais seja pego de surpresa por uma compactação automática no meio de um
 O AntiGravity já cuida de temas de cores e tamanho de fonte nativamente — por isso, o **Toolkit** evita duplicações e adiciona apenas o que realmente faz falta:
 - **Largura da Coluna do Chat:** alterne entre `Std`, `960px`, `1200px` e `Full (94%)` para monitores ultrawide.
 - **Modo de Chat Compacto:** espaçamento vertical mais enxuto entre turnos e etapas para exibir mais da conversa na tela.
-- **Navegador Rápido de Prompts:** pílula flutuante discreta (`↑ | ☰ N | ↓`) para ir direto ao topo/rodapé ou abrir um índice de prompts e pular diretamente para qualquer mensagem anterior em chats longos.
+- **Favoritos de Mensagens:** passe o mouse sobre qualquer mensagem sua ou resposta da IA e clique no marcador à direita para salvar (com rótulo opcional), voltando direto a qualquer tópico pelo botão de favoritos na barra superior. Pode ser ativado/desativado no Toolkit.
 - **Exportação de Chat para Markdown (`.md`) em 1 Clique:** exporta toda a conversa ativa diretamente do disco (incluindo turnos que saíram da área visível) para um arquivo Markdown estruturado.
 - **Correções de UI e SO:** painel de Seleção de Modelos mais largo (evita nomes e selos de modelos truncados), persistência de geometria de janela em múltiplos monitores, restauração com clique esquerdo na bandeja do sistema (Tray) do Windows e suporte seguro a `codesign` e `mac_updater.cjs` no macOS.
 

@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,7 +27,7 @@
 </p>
 
 > **Ein schlankes, leichtgewichtiges, zu 100 % lokales UI- & UX-Toolkit für Google AntiGravity 2.0 (Windows & macOS):**
-> **12 Oberflächensprachen mit automatischer OS-Spracherkennung (7.077 Begriffe pro Locale)**, ein **lokaler Echtzeit-Monitor für das Chat-Kontextfenster** (Miniatur-Fortschrittsbalken in der Topbar + anpassbare automatische Schwellenwert-Warnung vor der Komprimierung), **Chat-Breite & Kompaktmodus**, **Schnell-Prompt-Navigator**, **1-Klick-Markdown-Chat-Export**, **Multi-Monitor- & Tray-Fixes** sowie **Live-Auto-Updates ohne CDP**.
+> **12 Oberflächensprachen mit automatischer OS-Spracherkennung (7.077 Begriffe pro Locale)**, ein **lokaler Echtzeit-Monitor für das Chat-Kontextfenster** (Miniatur-Fortschrittsbalken in der Topbar + anpassbare automatische Schwellenwert-Warnung vor der Komprimierung), **Chat-Breite & Kompaktmodus**, **Chat-Lesezeichen**, **1-Klick-Markdown-Chat-Export**, **Multi-Monitor- & Tray-Fixes** sowie **Live-Auto-Updates ohne CDP**.
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## ✨ Neu in `v3.0.0`
+## ✨ Neu in `v3.0.1`
 
 ### 1. 🌍 12 Sprachen mit automatischer OS-Erkennung & Lazy Loading
 Google AntiGravity 2.0 wird standardmäßig nur auf Englisch ausgeliefert. **AntiGravity Features (Toolkit)** erkennt beim ersten Start automatisch deine Betriebssystemsprache (`navigator.languages` / `Intl`) — ganz ohne manuelle Einrichtung:
@@ -86,7 +86,7 @@ Lass dich nie wieder mitten in einer Aufgabe von einer plötzlichen automatische
 Farbdesigns und Schriftgrößen verwaltet AntiGravity bereits nativ — daher vermeidet das **Toolkit** Redundanzen und ergänzt nur das, was wirklich fehlt:
 - **Chat-Spaltenbreite:** Wechsel zwischen `Std`, `960px`, `1200px` und `Full (94%)` für Ultrawide-Monitore.
 - **Kompakter Chat-Modus:** Engere vertikale Abstände zwischen Turns und Arbeitsschritten, damit mehr Konversation auf den Bildschirm passt.
-- **Schnell-Prompt-Navigator:** Dezentes schwebendes Pill-Menü (`↑ | ☰ N | ↓`), um an den Anfang/das Ende zu springen oder eine Prompt-Übersicht zu öffnen und in langen Chats direkt zu jeder früheren Nachricht zu springen.
+- **Chat-Lesezeichen:** Fahre über eine eigene Nachricht oder KI-Antwort und klicke rechts auf das Lesezeichen-Symbol (optional mit eigener Notiz), um jederzeit über den Lesezeichen-Button in der oberen Leiste direkt dorthin zurückzuspringen. Im Toolkit ein-/ausschaltbar.
 - **1-Klick-Chat-Export nach Markdown (`.md`):** Exportiert die vollständige aktive Konversation sauber direkt von der Festplatte (inklusive herausgescrollter Turns) in eine strukturierte Markdown-Datei.
 - **UI- & OS-Fixes:** Verbreitertes Modellauswahl-Panel (verhindert abgeschnittene Modellnamen/Badges), Speicherung der Fenstergeometrie über mehrere Monitore hinweg, Wiederherstellung per Linksklick auf das Windows-System-Tray-Symbol sowie sichere Unterstützung für macOS `codesign` und `mac_updater.cjs`.
 

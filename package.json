@@ -1,7 +1,7 @@
 {
   "name": "antigravity-features-v2",
-  "version": "3.0.0",
-  "description": "AntiGravity Features (Toolkit) — 12-Language UI Localization with OS Auto-Detection, Local Context Window Monitor, Chat Width & Compact Mode, Markdown Export, Prompt Navigator & Zero-CDP Auto-Updater for Google AntiGravity 2.0 (Windows & macOS)",
+  "version": "3.0.1",
+  "description": "AntiGravity Features (Toolkit) — 12-Language UI Localization with OS Auto-Detection, Local Context Window Monitor, Chat Message Bookmarks with Optional Labels, Chat Width & Compact Mode, Markdown Export & Zero-CDP Auto-Updater for Google AntiGravity 2.0 (Windows & macOS)",
   "keywords": [
     "google-antigravity",
     "antigravity-ide",

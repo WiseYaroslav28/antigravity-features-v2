@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![Sürüm](https://img.shields.io/badge/version-v3.0.1-blue.svg)](../version.json)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Hedef](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -48,7 +48,7 @@
 
 ---
 
-## ✨ `v3.0.0` Sürümündeki Yenilikler
+## ✨ `v3.0.1` Sürümündeki Yenilikler
 
 ### 1. 🌍 12 Dil: OS Otomatik Algılama ve Lazy Loading
 Google AntiGravity 2.0 varsayılan olarak yalnızca İngilizce gelir. **AntiGravity Features (Toolkit)**, ilk açılışta işletim sisteminizin dilini (`navigator.languages` / `Intl`) hiçbir manuel ayar gerektirmeden otomatik olarak algılar:
@@ -86,7 +86,7 @@ Bir görevin tam ortasında beklenmedik otomatik sıkıştırmalara (auto-compac
 AntiGravity renk temalarını ve yazı tipi boyutunu zaten yerleşik olarak yönetir; bu nedenle **Toolkit** tekrara düşmez ve yalnızca gerçekten eksik olanları ekler:
 - **Sohbet Sütunu Genişliği:** Ultra geniş monitörler için `Std`, `960px`, `1200px` ve `Full (94%)` seçenekleri arasında geçiş yapın.
 - **Kompakt Sohbet Modu:** Ekrana daha fazla konuşma sığdırmak için daha sıkı dikey mesaj ve adım aralığı.
-- **Hızlı İstem (Prompt) Gezgini:** En üste/alta atlamak veya istem taslağını açıp uzun sohbetlerdeki önceki herhangi bir mesaja doğrudan gitmek için sade bir kayan kontrol (`↑ | ☰ N | ↓`).
+- **Sohbet Mesajı Yer İmleri:** Herhangi bir mesajınızın veya yapay zeka yanıtının üzerine gelip sağdaki yer imi simgesine tıklayarak kaydedin (isteğe bağlı özel etiketle) ve üst çubuktaki yer imi düğmesinden tek tıkla o konuya geri dönün. Toolkit içinden açılıp kapatılabilir.
 - **Tek Tıkla Markdown (`.md`) Sohbet Dışa Aktarımı:** Aktif konuşmanın tamamını (yukarıda kalan/kaydırılmış mesajlar dahil) doğrudan diskten okuyarak düzenli bir Markdown dosyasına aktarır.
 - **Arayüz ve OS İyileştirmeleri:** Genişletilmiş Model Seçici paneli (model adlarının ve rozetlerinin kesilmesini önler), çoklu monitör pencere geometrisi kalıcılığı, Windows sistem tepsisi sol tıkla geri yükleme ve güvenli macOS `codesign` & `mac_updater.cjs` desteği.
 

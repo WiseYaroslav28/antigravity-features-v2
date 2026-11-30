@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.1-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,9 +27,9 @@
 </p>
 
 > **A clean, lightweight, 100% local UI & UX Toolkit for Google AntiGravity 2.0 (Windows & macOS):**
-> **12 interface languages with automatic OS language detection (7,077 terms/locale)**, a **local real-time Chat Context Window Monitor** (miniature topbar progress bar + customizable threshold auto-alert before compaction), **Chat Width & Compact Mode**, **Quick Prompt Navigator**, **1-Click Markdown Chat Export**, **Multi-Monitor & Tray fixes**, and **Zero-CDP Live Auto-Updates**.
+> **12 interface languages with automatic OS language detection (7,077 terms/locale)**, a **local real-time Chat Context Window Monitor** (miniature topbar progress bar + customizable threshold auto-alert before compaction), **Chat Width & Compact Mode**, **Chat Message Bookmarks**, **1-Click Markdown Chat Export**, **Multi-Monitor & Tray fixes**, and **Zero-CDP Live Auto-Updates**.
 >
-> **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все 109 плагинов и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились ещё 10 языков мира, локальный монитор контекста чата, управление шириной чата, навигатор по сообщениям и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
+> **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все 109 плагинов и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились ещё 10 языков мира, локальный монитор контекста чата, управление шириной чата, закладки сообщений в чате с подписями и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
 
 ---
 
@@ -50,7 +50,7 @@
 
 ---
 
-## ✨ What's New in `v3.0.0`
+## ✨ What's New in `v3.0.1`
 
 ### 1. 🌍 12 Languages with OS Auto-Detection & Lazy Loading
 Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)** automatically detects your OS language on first launch (`navigator.languages` / `Intl`) — with zero manual setup:
@@ -88,7 +88,7 @@ Never get blindsided by sudden auto-compaction mid-task again. Reads your active
 AntiGravity already handles color themes & font size natively — so **Toolkit** avoids duplication and adds only what's genuinely missing:
 - **Chat Column Width:** switch between `Std`, `960px`, `1200px`, and `Full (94%)` for ultrawide monitors.
 - **Compact Chat Mode:** tighter vertical turn & step spacing to fit more conversation on screen.
-- **Quick Prompt Navigator:** subtle floating pill (`↑ | ☰ N | ↓`) to jump to top/bottom or open a prompt outline and click straight to any earlier message in long chats.
+- **Chat Message Bookmarks:** hover any of your messages or AI replies and click the bookmark ribbon on the right to save it (with an optional custom label), then jump straight back to any bookmarked topic from the compact bookmark button in the topbar. Toggleable On/Off in Toolkit.
 - **1-Click Chat Export to Markdown (`.md`):** exports the full active conversation cleanly from disk (including scrolled-out turns) into a structured Markdown file.
 - **UI & OS Fixes:** widened Model Selector panel (prevents truncated model names/badges), multi-monitor window geometry persistence, Windows system tray left-click restore, and safe macOS `codesign` & `mac_updater.cjs` support.
 

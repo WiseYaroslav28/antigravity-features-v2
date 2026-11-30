@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,7 +27,7 @@
 </p>
 
 > **轻量、纯净、100% 本地运行的 Google AntiGravity 2.0 UI 与 UX 增强工具包（支持 Windows 与 macOS）：**
-> **支持 12 种界面语言与系统语言自动检测（每套语言含 7,077 条词条）**、**本地实时聊天上下文窗口监控器**（顶部栏迷你进度条 + 压缩前可自定义阈值自动提醒）、**聊天栏宽度调节与紧凑模式**、**提示词快速导航器**、**一键导出对话为 Markdown**、**多显示器与系统托盘修复**，以及 **零 CDP 实时热更新**。
+> **支持 12 种界面语言与系统语言自动检测（每套语言含 7,077 条词条）**、**本地实时聊天上下文窗口监控器**（顶部栏迷你进度条 + 压缩前可自定义阈值自动提醒）、**聊天栏宽度调节与紧凑模式**、**对话消息书签**、**一键导出对话为 Markdown**、**多显示器与系统托盘修复**，以及 **零 CDP 实时热更新**。
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## ✨ `v3.0.0` 新增功能
+## ✨ `v3.0.1` 新增功能
 
 ### 1. 🌍 12 种语言支持、系统语言自动检测与按需懒加载
 Google AntiGravity 2.0 原生仅提供英文界面。**AntiGravity Features (Toolkit)** 会在首次启动时自动检测你的操作系统语言（`navigator.languages` / `Intl`），无需任何手动配置：
@@ -86,7 +86,7 @@ Google AntiGravity 2.0 原生仅提供英文界面。**AntiGravity Features (Too
 AntiGravity 原生已经内置了配色主题和字体大小调节，因此 **Toolkit** 不做重复功能，只补齐真正欠缺的实用体验：
 - **聊天栏宽度：** 支持在 `Std`（标准）、`960px`、`1200px` 以及适合超宽屏显示器的 `Full (94%)` 之间自由切换。
 - **紧凑聊天模式：** 收紧对话轮次与步骤区块的垂直间距，同屏显示更多对话内容。
-- **提示词快速导航器：** 小巧的悬浮胶囊（`↑ | ☰ N | ↓`），支持一键跳转到顶部/底部，或在长对话中打开提示词大纲直接点击定位到任意历史消息。
+- **对话消息书签：** 将鼠标悬停在你的消息或 AI 回复上并点击右侧书签图标即可收藏（支持可选自定义备注），随时从顶部栏书签按钮一键跳转回重要讨论，可在 Toolkit 设置中自由开关。
 - **一键导出对话为 Markdown（`.md`）：** 直接从磁盘完整读取当前对话（包含已滚出可视区域的历史轮次），干净导出为结构化 Markdown 文件。
 - **界面与系统修复：** 加宽模型选择面板（避免模型名称和徽章被截断）、多显示器窗口几何位置持久化、Windows 系统托盘左键单击恢复窗口，以及完善的 macOS `codesign` 与 `mac_updater.cjs` 支持。
 

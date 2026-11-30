@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.0.0';
+const AGY_TOOLKIT_VERSION = '3.0.1';
 const AGY_LOCALE_CACHE_REV = 2;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -644,7 +644,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Full',
         compactMode: 'Compact chat spacing',
-        promptNav: 'Quick prompt navigator',
+        promptNav: 'Chat message bookmarks',
         exportChat: 'Export chat to Markdown (.md)',
         exporting: 'Exporting…',
         exported: 'Exported!',
@@ -652,6 +652,16 @@ const TOOLKIT_I18N = {
         navTitle: 'Conversation Prompts',
         navTop: 'Top',
         navBottom: 'Bottom',
+        navAll: 'All',
+        navBookmarks: 'Bookmarks',
+        navNoBookmarks: 'No bookmarks yet — hover any message or AI reply in the chat and click the bookmark icon.',
+        navBmAdd: 'Bookmark message',
+        navBmRemove: 'Remove bookmark',
+        navBmEditNote: 'Add / edit label',
+        navBmNotePlaceholder: 'Optional label (Enter to save)…',
+        navBmSave: 'Save',
+        navRoleUser: 'You',
+        navRoleAgent: 'AI',
         updLatest: 'Up to date',
         updAvailable: 'Update available v{ver}',
         updPending: 'Restart required',
@@ -702,7 +712,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Макс',
         compactMode: 'Компактный режим чата',
-        promptNav: 'Навигатор по сообщениям',
+        promptNav: 'Закладки сообщений в чате',
         exportChat: 'Экспорт диалога в Markdown (.md)',
         exporting: 'Экспорт…',
         exported: 'Сохранено!',
@@ -710,6 +720,16 @@ const TOOLKIT_I18N = {
         navTitle: 'Ваши сообщения в чате',
         navTop: 'Вверх',
         navBottom: 'Вниз',
+        navAll: 'Все',
+        navBookmarks: 'Закладки',
+        navNoBookmarks: 'Закладок пока нет — наведите на любое сообщение или ответ в чате и нажмите флажок справа.',
+        navBmAdd: 'Добавить в закладки',
+        navBmRemove: 'Убрать из закладок',
+        navBmEditNote: 'Добавить или изменить подпись',
+        navBmNotePlaceholder: 'Подпись к закладке (необязательно)…',
+        navBmSave: 'Сохранить',
+        navRoleUser: 'Вы',
+        navRoleAgent: 'ИИ',
         updLatest: 'Установлена последняя версия',
         updAvailable: 'Доступно обновление v{ver}',
         updPending: 'Требуется перезапуск',
@@ -760,7 +780,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: '宽屏',
         compactMode: '紧凑排版模式',
-        promptNav: '快速提问导航',
+        promptNav: '对话消息书签',
         exportChat: '导出对话为 Markdown (.md)',
         exporting: '正在导出…',
         exported: '已导出!',
@@ -768,6 +788,16 @@ const TOOLKIT_I18N = {
         navTitle: '对话提问目录',
         navTop: '顶部',
         navBottom: '底部',
+        navAll: '全部',
+        navBookmarks: '书签',
+        navNoBookmarks: '暂无书签 — 将鼠标悬停在聊天中的任意消息或回复上，点击右侧书签图标即可添加。',
+        navBmAdd: '添加书签',
+        navBmRemove: '移除书签',
+        navBmEditNote: '添加或编辑备注',
+        navBmNotePlaceholder: '可选备注（回车保存）…',
+        navBmSave: '保存',
+        navRoleUser: '我',
+        navRoleAgent: 'AI',
         updLatest: '已是最新版本',
         updAvailable: '发现新版本 v{ver}',
         updPending: '需要重启生效',
@@ -818,7 +848,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: '全寬',
         compactMode: '精簡排版模式',
-        promptNav: '快速提問導覽',
+        promptNav: '對話訊息書籤',
         exportChat: '匯出對話為 Markdown (.md)',
         exporting: '正在匯出…',
         exported: '已匯出!',
@@ -826,6 +856,16 @@ const TOOLKIT_I18N = {
         navTitle: '對話提問目錄',
         navTop: '頂部',
         navBottom: '底部',
+        navAll: '全部',
+        navBookmarks: '書籤',
+        navNoBookmarks: '尚無書籤 — 將游標移至對話中的任意訊息或回覆上，點擊右側書籤圖示即可加入。',
+        navBmAdd: '加入書籤',
+        navBmRemove: '移除書籤',
+        navBmEditNote: '新增或編輯備註',
+        navBmNotePlaceholder: '選填備註（按 Enter 儲存）…',
+        navBmSave: '儲存',
+        navRoleUser: '我',
+        navRoleAgent: 'AI',
         updLatest: '已是最新版本',
         updAvailable: '有可用更新 v{ver}',
         updPending: '需要重新啟動',
@@ -876,7 +916,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Máx',
         compactMode: 'Modo compacto del chat',
-        promptNav: 'Navegador rápido de mensajes',
+        promptNav: 'Marcadores de mensajes',
         exportChat: 'Exportar chat a Markdown (.md)',
         exporting: 'Exportando…',
         exported: '¡Exportado!',
@@ -884,6 +924,16 @@ const TOOLKIT_I18N = {
         navTitle: 'Tus mensajes en el chat',
         navTop: 'Arriba',
         navBottom: 'Abajo',
+        navAll: 'Todos',
+        navBookmarks: 'Marcadores',
+        navNoBookmarks: 'Sin marcadores aún — pasa el cursor sobre cualquier mensaje o respuesta y pulsa el marcador.',
+        navBmAdd: 'Guardar marcador',
+        navBmRemove: 'Quitar marcador',
+        navBmEditNote: 'Añadir / editar etiqueta',
+        navBmNotePlaceholder: 'Etiqueta opcional (Enter para guardar)…',
+        navBmSave: 'Guardar',
+        navRoleUser: 'Tú',
+        navRoleAgent: 'IA',
         updLatest: 'Versión actualizada',
         updAvailable: 'Actualización disponible v{ver}',
         updPending: 'Reinicio necesario',
@@ -934,7 +984,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Máx',
         compactMode: 'Modo compacto do chat',
-        promptNav: 'Navegador rápido de prompts',
+        promptNav: 'Favoritos de mensagens',
         exportChat: 'Exportar chat para Markdown (.md)',
         exporting: 'Exportando…',
         exported: 'Exportado!',
@@ -942,6 +992,16 @@ const TOOLKIT_I18N = {
         navTitle: 'Seus prompts no chat',
         navTop: 'Topo',
         navBottom: 'Fim',
+        navAll: 'Todos',
+        navBookmarks: 'Favoritos',
+        navNoBookmarks: 'Sem favoritos ainda — passe o mouse sobre qualquer mensagem ou resposta e clique no marcador.',
+        navBmAdd: 'Salvar marcador',
+        navBmRemove: 'Remover marcador',
+        navBmEditNote: 'Adicionar / editar rótulo',
+        navBmNotePlaceholder: 'Rótulo opcional (Enter para salvar)…',
+        navBmSave: 'Salvar',
+        navRoleUser: 'Você',
+        navRoleAgent: 'IA',
         updLatest: 'Tudo atualizado',
         updAvailable: 'Atualização disponível v{ver}',
         updPending: 'Reinicialização necessária',
@@ -992,7 +1052,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: '最大',
         compactMode: 'コンパクト表示',
-        promptNav: 'プロンプト目次ナビ',
+        promptNav: 'チャットメッセージのブックマーク',
         exportChat: 'チャットを Markdown (.md) で保存',
         exporting: '書き出し中…',
         exported: '保存しました!',
@@ -1000,6 +1060,16 @@ const TOOLKIT_I18N = {
         navTitle: 'このチャットの送信履歴',
         navTop: '先頭',
         navBottom: '末尾',
+        navAll: 'すべて',
+        navBookmarks: 'ブックマーク',
+        navNoBookmarks: 'ブックマークはまだありません — チャットのメッセージや回答にカーソルを合わせて右のしおりを押してください。',
+        navBmAdd: 'ブックマークに追加',
+        navBmRemove: 'ブックマークを解除',
+        navBmEditNote: 'メモを追加・編集',
+        navBmNotePlaceholder: '任意のメモ（Enterで保存）…',
+        navBmSave: '保存',
+        navRoleUser: 'あなた',
+        navRoleAgent: 'AI',
         updLatest: '最新バージョンです',
         updAvailable: 'アップデートあり v{ver}',
         updPending: '再起動が必要です',
@@ -1050,7 +1120,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: '최대',
         compactMode: '컴팩트 채팅 간격',
-        promptNav: '빠른 프롬프트 탐색기',
+        promptNav: '채팅 메시지 북마크',
         exportChat: '채팅을 Markdown (.md)으로 내보내기',
         exporting: '내보내는 중…',
         exported: '내보내기 완료!',
@@ -1058,6 +1128,16 @@ const TOOLKIT_I18N = {
         navTitle: '대화 프롬프트 목록',
         navTop: '맨 위',
         navBottom: '맨 아래',
+        navAll: '전체',
+        navBookmarks: '북마크',
+        navNoBookmarks: '아직 북마크가 없습니다 — 채팅 메시지나 AI 답변 위에 마우스를 올리고 오른쪽 북마크 아이콘을 누르세요.',
+        navBmAdd: '북마크 추가',
+        navBmRemove: '북마크 제거',
+        navBmEditNote: '메모 추가 / 편집',
+        navBmNotePlaceholder: '선택 메모 (Enter로 저장)…',
+        navBmSave: '저장',
+        navRoleUser: '나',
+        navRoleAgent: 'AI',
         updLatest: '최신 버전입니다',
         updAvailable: '업데이트 가능 v{ver}',
         updPending: '재시작 필요',
@@ -1108,7 +1188,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Voll',
         compactMode: 'Kompakter Chat-Modus',
-        promptNav: 'Schnellnavigation für Prompts',
+        promptNav: 'Chat-Lesezeichen',
         exportChat: 'Chat als Markdown (.md) exportieren',
         exporting: 'Exportiere…',
         exported: 'Exportiert!',
@@ -1116,6 +1196,16 @@ const TOOLKIT_I18N = {
         navTitle: 'Deine Prompts im Chat',
         navTop: 'Oben',
         navBottom: 'Unten',
+        navAll: 'Alle',
+        navBookmarks: 'Lesezeichen',
+        navNoBookmarks: 'Noch keine Lesezeichen — fahre über eine Nachricht oder Antwort im Chat und klicke rechts auf das Lesezeichen.',
+        navBmAdd: 'Lesezeichen setzen',
+        navBmRemove: 'Lesezeichen entfernen',
+        navBmEditNote: 'Notiz hinzufügen / bearbeiten',
+        navBmNotePlaceholder: 'Optionale Notiz (Enter zum Speichern)…',
+        navBmSave: 'Speichern',
+        navRoleUser: 'Du',
+        navRoleAgent: 'KI',
         updLatest: 'Aktuelle Version installiert',
         updAvailable: 'Update verfügbar v{ver}',
         updPending: 'Neustart erforderlich',
@@ -1166,7 +1256,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Max',
         compactMode: 'Mode chat compact',
-        promptNav: 'Navigation rapide des messages',
+        promptNav: 'Signets des messages du chat',
         exportChat: 'Exporter le chat en Markdown (.md)',
         exporting: 'Export…',
         exported: 'Exporté !',
@@ -1174,6 +1264,16 @@ const TOOLKIT_I18N = {
         navTitle: 'Vos messages dans ce chat',
         navTop: 'Haut',
         navBottom: 'Bas',
+        navAll: 'Tous',
+        navBookmarks: 'Signets',
+        navNoBookmarks: 'Aucun signet — survolez un message ou une réponse dans le chat et cliquez sur le marque-page à droite.',
+        navBmAdd: 'Ajouter aux signets',
+        navBmRemove: 'Retirer des signets',
+        navBmEditNote: 'Ajouter / modifier un libellé',
+        navBmNotePlaceholder: 'Libellé facultatif (Entrée pour enregistrer)…',
+        navBmSave: 'Enregistrer',
+        navRoleUser: 'Vous',
+        navRoleAgent: 'IA',
         updLatest: 'À jour',
         updAvailable: 'Mise à jour disponible v{ver}',
         updPending: 'Redémarrage requis',
@@ -1224,7 +1324,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Макс',
         compactMode: 'Компактний режим чату',
-        promptNav: 'Навігатор по повідомленнях',
+        promptNav: 'Закладки повідомлень у чаті',
         exportChat: 'Експорт діалогу в Markdown (.md)',
         exporting: 'Експорт…',
         exported: 'Збережено!',
@@ -1232,6 +1332,16 @@ const TOOLKIT_I18N = {
         navTitle: 'Ваші повідомлення у чаті',
         navTop: 'Вгору',
         navBottom: 'Вниз',
+        navAll: 'Усі',
+        navBookmarks: 'Закладки',
+        navNoBookmarks: 'Закладок поки немає — наведіть на будь-яке повідомлення чи відповідь у чаті та натисніть прапорець праворуч.',
+        navBmAdd: 'Додати до закладок',
+        navBmRemove: 'Прибрати із закладок',
+        navBmEditNote: 'Додати або змінити підпис',
+        navBmNotePlaceholder: 'Підпис до закладки (необов\'язково)…',
+        navBmSave: 'Зберегти',
+        navRoleUser: 'Ви',
+        navRoleAgent: 'ШІ',
         updLatest: 'Встановлено останню версію',
         updAvailable: 'Доступне оновлення v{ver}',
         updPending: 'Потрібен перезапуск',
@@ -1282,7 +1392,7 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Tam',
         compactMode: 'Kompakt sohbet aralığı',
-        promptNav: 'Hızlı mesaj gezgini',
+        promptNav: 'Sohbet mesajı yer imleri',
         exportChat: 'Sohbeti Markdown (.md) olarak dışa aktar',
         exporting: 'Dışa aktarılıyor…',
         exported: 'Kaydedildi!',
@@ -1290,6 +1400,16 @@ const TOOLKIT_I18N = {
         navTitle: 'Sohbetteki Mesajlarınız',
         navTop: 'Yukarı',
         navBottom: 'Aşağı',
+        navAll: 'Tümü',
+        navBookmarks: 'Yer İmleri',
+        navNoBookmarks: 'Henüz yer imi yok — sohbetteki herhangi bir mesajın veya yanıtın üzerine gelip sağdaki yer imi simgesine tıklayın.',
+        navBmAdd: 'Yer imi ekle',
+        navBmRemove: 'Yer imini kaldır',
+        navBmEditNote: 'Etiket ekle / düzenle',
+        navBmNotePlaceholder: 'İsteğe bağlı etiket (Kaydetmek için Enter)…',
+        navBmSave: 'Kaydet',
+        navRoleUser: 'Sen',
+        navRoleAgent: 'YZ',
         updLatest: 'Güncel sürüm yüklü',
         updAvailable: 'Yeni sürüm mevcut v{ver}',
         updPending: 'Yeniden başlatma gerekli',
@@ -19703,7 +19823,7 @@ function shouldIgnore(node) {
     const isSpecialUiText = isMatchSpecial(textVal) || isMatchSpecial(ariaVal) || isMatchSpecial(titleVal) || isMatchSpecial(tooltipVal) || isMatchSpecial(placeholderVal);
 
     if (checkEl && typeof checkEl.closest === 'function') {
-        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-lang-dropdown, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-lang-dropdown, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
             return true;
         }
         // Защита терминальных команд внутри карточек run-command / terminal-card (не затрагивая кнопки и тултипы)
@@ -21934,9 +22054,106 @@ function compareSemverClient(vA, vB) {
 
 // ===== [MODULE: src/toolkit-features.js] =====
 // ---------------------------------------------------------------------------
-// AntiGravity Features (Toolkit) v3.0 — Context Monitor, Chat Layout, Export & Prompt Navigator
+// AntiGravity Features (Toolkit) v3.0 — Context Monitor, Chat Layout, Export & Prompt Navigator + Bookmarks
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_SETTINGS_KEY = 'antigravity_toolkit_settings';
+const AGY_BOOKMARKS_KEY = 'antigravity_prompt_bookmarks_v1';
+
+const AGY_BM_SVG_OUTLINE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+const AGY_BM_SVG_FILLED = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+const AGY_BM_SVG_SM = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+const AGY_EDIT_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+const AGY_TRASH_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+function extractMessagePreview(el, role) {
+    if (!el) return '';
+    if (role === 'agent') {
+        try {
+            const parts = [];
+            const nodes = el.querySelectorAll('p, h1, h2, h3, li');
+            for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                if (n.closest('[data-step-list="true"], button, [role="button"], pre')) continue;
+                const t = (n.innerText || n.textContent || '').replace(/\s+/g, ' ').trim();
+                if (t) {
+                    parts.push(t);
+                    if (parts.join(' ').length >= 200) break;
+                }
+            }
+            const joined = parts.join(' ').trim();
+            if (joined) return joined;
+        } catch (e) {}
+    }
+    return (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+function hashPromptKey(str) {
+    let h = 2166136261;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+}
+
+function loadAllBookmarksStore() {
+    try {
+        const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(AGY_BOOKMARKS_KEY) : null;
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+        }
+    } catch (e) {}
+    return {};
+}
+
+function saveAllBookmarksStore(store) {
+    try {
+        if (typeof localStorage === 'undefined') return;
+        const keys = Object.keys(store);
+        if (keys.length > 200) {
+            keys.sort((a, b) => ((store[b] && store[b].updatedAt) || 0) - ((store[a] && store[a].updatedAt) || 0));
+            const trimmed = {};
+            for (let i = 0; i < 200; i++) trimmed[keys[i]] = store[keys[i]];
+            localStorage.setItem(AGY_BOOKMARKS_KEY, JSON.stringify(trimmed));
+        } else {
+            localStorage.setItem(AGY_BOOKMARKS_KEY, JSON.stringify(store));
+        }
+    } catch (e) {}
+}
+
+function getConvBookmarks(convId) {
+    if (!convId) return {};
+    const store = loadAllBookmarksStore();
+    const rec = store[convId];
+    return (rec && rec.items && typeof rec.items === 'object') ? rec.items : {};
+}
+
+function setConvBookmark(convId, bmKey, data) {
+    if (!convId || !bmKey) return;
+    const store = loadAllBookmarksStore();
+    if (!store[convId] || typeof store[convId] !== 'object') {
+        store[convId] = { updatedAt: Date.now(), items: {} };
+    }
+    if (!store[convId].items || typeof store[convId].items !== 'object') {
+        store[convId].items = {};
+    }
+    store[convId].updatedAt = Date.now();
+    store[convId].items[bmKey] = Object.assign({ note: '', preview: '', createdAt: Date.now() }, store[convId].items[bmKey] || {}, data || {});
+    saveAllBookmarksStore(store);
+}
+
+function removeConvBookmark(convId, bmKey) {
+    if (!convId || !bmKey) return;
+    const store = loadAllBookmarksStore();
+    if (store[convId] && store[convId].items && Object.prototype.hasOwnProperty.call(store[convId].items, bmKey)) {
+        delete store[convId].items[bmKey];
+        store[convId].updatedAt = Date.now();
+        if (Object.keys(store[convId].items).length === 0) delete store[convId];
+        saveAllBookmarksStore(store);
+    }
+}
 
 const DEFAULT_TOOLKIT_SETTINGS = {
     contextEnabled: true,
@@ -22014,13 +22231,31 @@ function applyToolkitLayoutCss() {
 
     if (cfg.compactMode) {
         rules.push(`
-            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] { gap: 2px !important; }
-            [data-testid="autoscroll-viewport"] [data-step-list="true"] { gap: 6px !important; }
-            [data-testid="autoscroll-viewport"] .py-4 { padding-top: 8px !important; padding-bottom: 8px !important; }
-            [data-testid="autoscroll-viewport"] .py-3 { padding-top: 6px !important; padding-bottom: 6px !important; }
-            [data-testid="autoscroll-viewport"] .my-4 { margin-top: 6px !important; margin-bottom: 6px !important; }
-            [data-testid="autoscroll-viewport"] .gap-6 { gap: 12px !important; }
-            [data-testid="autoscroll-viewport"] .gap-4 { gap: 8px !important; }
+            [data-testid="autoscroll-viewport"] > div.mx-auto.w-full { gap: 8px !important; }
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] { gap: 2px !important; line-height: 1.4 !important; }
+            [data-testid="autoscroll-viewport"] [data-testid="user-message-content"] { padding-top: 6px !important; padding-bottom: 6px !important; line-height: 1.4 !important; }
+            [data-testid="autoscroll-viewport"] [data-step-list="true"] { gap: 4px !important; margin-top: 2px !important; margin-bottom: 2px !important; }
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] p { margin-top: 4px !important; margin-bottom: 4px !important; }
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] ul,
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] ol { margin-top: 4px !important; margin-bottom: 4px !important; }
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] li { margin-top: 1px !important; margin-bottom: 1px !important; }
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] h1,
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] h2,
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] h3,
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] h4 { margin-top: 8px !important; margin-bottom: 4px !important; }
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] hr { margin-top: 8px !important; margin-bottom: 8px !important; }
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] pre { margin-top: 5px !important; margin-bottom: 5px !important; }
+            [data-testid="autoscroll-viewport"] .py-6 { padding-top: 8px !important; padding-bottom: 8px !important; }
+            [data-testid="autoscroll-viewport"] .py-4 { padding-top: 6px !important; padding-bottom: 6px !important; }
+            [data-testid="autoscroll-viewport"] .py-3 { padding-top: 5px !important; padding-bottom: 5px !important; }
+            [data-testid="autoscroll-viewport"] .my-4 { margin-top: 5px !important; margin-bottom: 5px !important; }
+            [data-testid="autoscroll-viewport"] .my-3 { margin-top: 4px !important; margin-bottom: 4px !important; }
+            [data-testid="autoscroll-viewport"] .gap-8 { gap: 10px !important; }
+            [data-testid="autoscroll-viewport"] .gap-6 { gap: 8px !important; }
+            [data-testid="autoscroll-viewport"] .gap-5 { gap: 7px !important; }
+            [data-testid="autoscroll-viewport"] .gap-4 { gap: 6px !important; }
+            [data-testid="autoscroll-viewport"] .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 8px !important; }
+            [data-testid="autoscroll-viewport"] .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 6px !important; }
         `);
     }
 
@@ -22093,7 +22328,7 @@ async function exportActiveChatMarkdown() {
 
 function initToolkitFeatures() {
     // Cleanup prior hot-reload instances
-    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-prompt-nav'].forEach(id => {
+    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
@@ -22312,95 +22547,158 @@ function initToolkitFeatures() {
             color: var(--muted-foreground, #9aa0a6);
         }
 
-        /* Floating Quick Prompt Navigator */
-        .agy-prompt-nav {
-            position: fixed;
-            right: 18px;
-            bottom: 92px;
-            z-index: 54;
+        /* Topbar Bookmarks & Chat Navigator Button (right before Context Mini-Bar) */
+        .agy-bm-topbar-btn {
             display: none;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 6px;
-            font-family: inherit;
-            -webkit-app-region: no-drag;
-            user-select: none;
-        }
-        .agy-prompt-nav.visible { display: flex; }
-        .agy-prompt-nav-pill {
-            display: inline-flex;
             align-items: center;
-            gap: 2px;
-            padding: 3px;
+            justify-content: center;
+            gap: 4px;
+            height: 28px;
+            min-width: 28px;
+            box-sizing: border-box;
+            padding: 0 7px;
             border-radius: 9999px;
-            background: var(--card, rgba(24, 24, 27, 0.88));
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.24));
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
-            backdrop-filter: blur(10px);
-            opacity: 0.72;
-            transition: opacity 0.15s ease;
-        }
-        .agy-prompt-nav:hover .agy-prompt-nav-pill,
-        .agy-prompt-nav.drawer-open .agy-prompt-nav-pill {
-            opacity: 1;
-        }
-        .agy-pnav-btn {
-            height: 24px;
-            min-width: 24px;
-            padding: 0 6px;
-            border: none;
-            border-radius: 9999px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
             background: transparent;
             color: var(--muted-foreground, #9aa0a6);
-            font-size: 11px;
-            font-weight: 600;
+            font-size: 10.5px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
             cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+        }
+        .agy-bm-topbar-btn.visible { display: inline-flex; }
+        .agy-bm-topbar-btn:hover {
+            border-color: var(--glass-border, rgba(128, 128, 128, 0.4));
+            background: var(--secondary, rgba(128, 128, 128, 0.12));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-bm-topbar-btn.has-bm {
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.38);
+            padding: 0 8px;
+        }
+        .agy-bm-topbar-btn.has-bm:hover {
+            border-color: rgba(251, 191, 36, 0.62);
+            background: rgba(251, 191, 36, 0.12);
+            color: #fcd34d;
+        }
+        .agy-bm-topbar-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 3px;
-            transition: background 0.15s ease, color 0.15s ease;
         }
-        .agy-pnav-btn:hover {
-            background: var(--secondary, rgba(128, 128, 128, 0.18));
-            color: var(--foreground, #e8eaed);
-        }
-        .agy-prompt-drawer {
-            display: none;
-            flex-direction: column;
-            width: 270px;
-            max-height: 290px;
+
+        /* Topbar-Anchored Bookmarks & Navigator Dropdown */
+        .agy-bm-popover {
+            position: fixed;
+            top: 40px;
+            left: 16px;
+            width: 320px;
+            max-height: 410px;
             background: var(--card, var(--background, #1e1f22));
             border: 1px solid var(--card-border, var(--border, #3c4043));
-            border-radius: 10px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            border-radius: 11px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
             overflow: hidden;
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(14px);
+            z-index: 6600;
+            display: none;
+            flex-direction: column;
+            font-family: inherit;
+            -webkit-app-region: no-drag;
+            user-select: none;
+            animation: agy-toast-in 0.14s ease-out;
         }
-        .agy-prompt-nav.drawer-open .agy-prompt-drawer { display: flex; }
+        .agy-bm-popover.open { display: flex; }
         .agy-prompt-drawer-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 8px 10px;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--foreground, #e8eaed);
+            gap: 6px;
+            padding: 7px 8px;
             border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+        }
+        .agy-pnav-tabs {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            border-radius: 7px;
+            padding: 2px;
+        }
+        .agy-pnav-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: none;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .agy-pnav-tab:hover {
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-pnav-tab.active {
+            background: var(--card, var(--background, #26282e));
+            color: var(--foreground, #ffffff);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+        }
+        .agy-pnav-tab.active.bm-tab {
+            color: #fbbf24;
         }
         .agy-prompt-drawer-list {
             overflow-y: auto;
-            padding: 4px;
+            flex: 1;
+            min-height: 48px;
+            max-height: 344px;
+            padding: 5px;
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 3px;
+        }
+        .agy-prompt-row-wrap {
+            display: flex;
+            flex-direction: column;
+            border-radius: 7px;
+            border-left: 2px solid transparent;
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+        .agy-prompt-row-wrap.is-current {
+            border-left-color: #818cf8;
+            background: rgba(129, 140, 248, 0.08);
+        }
+        .agy-prompt-row-wrap.is-bookmarked {
+            background: rgba(251, 191, 36, 0.06);
+        }
+        .agy-prompt-row-wrap.is-current.is-bookmarked {
+            border-left-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.10);
+        }
+        .agy-prompt-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            padding: 5px 6px 5px 7px;
+            border-radius: 7px;
+        }
+        .agy-prompt-row:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.15));
         }
         .agy-prompt-item {
+            flex: 1;
+            min-width: 0;
             display: flex;
             align-items: flex-start;
             gap: 6px;
-            padding: 5px 7px;
-            border-radius: 6px;
+            padding: 0;
             border: none;
             background: transparent;
             color: var(--foreground, #e8eaed);
@@ -22409,13 +22707,28 @@ function initToolkitFeatures() {
             cursor: pointer;
             line-height: 1.35;
         }
-        .agy-prompt-item:hover { background: var(--secondary, rgba(128, 128, 128, 0.16)); }
         .agy-prompt-num {
             color: var(--muted-foreground, #9aa0a6);
             font-size: 10px;
             font-weight: 700;
-            min-width: 18px;
+            min-width: 19px;
+            padding-top: 1px;
             font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+        .agy-prompt-body {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .agy-bm-note-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #fbbf24;
+            line-height: 1.25;
+            word-break: break-word;
         }
         .agy-prompt-text {
             overflow: hidden;
@@ -22424,11 +22737,258 @@ function initToolkitFeatures() {
             -webkit-box-orient: vertical;
             word-break: break-word;
         }
+        .agy-prompt-row-wrap.has-note .agy-prompt-text {
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+            -webkit-line-clamp: 1;
+        }
+        .agy-prompt-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+            margin-left: 2px;
+        }
+        .agy-bm-icon-btn {
+            width: 22px;
+            height: 22px;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.55;
+            transition: opacity 0.14s ease, color 0.14s ease, background 0.14s ease;
+        }
+        .agy-prompt-row:hover .agy-bm-icon-btn { opacity: 0.95; }
+        .agy-bm-icon-btn:hover {
+            opacity: 1;
+            background: var(--secondary, rgba(128, 128, 128, 0.22));
+            color: var(--foreground, #ffffff);
+        }
+        .agy-bm-icon-btn.active {
+            opacity: 1;
+            color: #fbbf24;
+        }
+        .agy-bm-icon-btn.active:hover {
+            color: #fcd34d;
+            background: rgba(251, 191, 36, 0.16);
+        }
+        .agy-bm-note-editor {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 7px 7px 28px;
+        }
+        .agy-bm-note-input {
+            flex: 1;
+            min-width: 0;
+            height: 24px;
+            padding: 0 7px;
+            border-radius: 6px;
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            background: var(--background, rgba(12, 13, 18, 0.72));
+            color: var(--foreground, #f8fafc);
+            font-family: inherit;
+            font-size: 10.5px;
+            outline: none;
+            user-select: text;
+        }
+        .agy-bm-note-input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16);
+        }
+        .agy-bm-note-save {
+            height: 24px;
+            padding: 0 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            background: rgba(251, 191, 36, 0.16);
+            color: #fbbf24;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.14s ease;
+        }
+        .agy-bm-note-save:hover {
+            background: rgba(251, 191, 36, 0.28);
+        }
+        .agy-bm-empty {
+            padding: 18px 14px;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.45;
+            color: var(--muted-foreground, #9aa0a6);
+        }
         .agy-prompt-flash {
-            outline: 2px solid rgba(99, 102, 241, 0.7) !important;
+            outline: 2px solid rgba(251, 191, 36, 0.75) !important;
             outline-offset: 4px;
             border-radius: 8px;
             transition: outline-color 0.6s ease;
+        }
+        .agy-role-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            margin-top: 1px;
+            letter-spacing: 0.02em;
+        }
+        .agy-role-pill.user {
+            background: rgba(129, 140, 248, 0.16);
+            color: #a5b4fc;
+        }
+        .agy-role-pill.agent {
+            background: rgba(52, 211, 153, 0.14);
+            color: #6ee7b7;
+        }
+
+        /* React-Safe On-Message Bookmark Overlay Stage (clipped strictly to chat viewport) */
+        .agy-bm-stage {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 45;
+            font-family: inherit;
+            user-select: none;
+        }
+        .agy-msg-bm-hover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid rgba(160, 174, 192, 0.38);
+            background: var(--card, rgba(24, 25, 31, 0.94));
+            color: var(--foreground, #cbd5e1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+            opacity: 0.94;
+            -webkit-app-region: no-drag;
+        }
+        .agy-msg-bm-hover.visible { display: inline-flex; }
+        .agy-msg-bm-hover:hover {
+            opacity: 1;
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.65);
+            background: rgba(34, 29, 18, 0.96);
+        }
+        .agy-msg-bm-badge {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 24px;
+            max-width: 168px;
+            padding: 0 7px;
+            border-radius: 7px;
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            background: rgba(30, 25, 16, 0.90);
+            color: #fbbf24;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(8px);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.08s ease;
+            -webkit-app-region: no-drag;
+        }
+        .agy-msg-bm-badge.icon-only {
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            justify-content: center;
+        }
+        .agy-msg-bm-badge:hover {
+            border-color: #fbbf24;
+            background: rgba(45, 36, 18, 0.96);
+            color: #fcd34d;
+        }
+        .agy-msg-bm-badge-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .agy-bm-inline-popover {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 266px;
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(251, 191, 36, 0.40);
+            background: var(--card, var(--background, #1c1d22));
+            color: var(--foreground, #e8eaed);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+            backdrop-filter: blur(14px);
+            z-index: 58;
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            font-family: inherit;
+            -webkit-app-region: no-drag;
+            animation: agy-toast-in 0.14s ease-out;
+        }
+        .agy-bm-inline-popover.open { display: flex; }
+        .agy-bm-inpop-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        .agy-bm-inpop-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .agy-bm-inpop-del {
+            height: 22px;
+            padding: 0 6px;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .agy-bm-inpop-del:hover {
+            background: rgba(248, 113, 113, 0.16);
+            color: #f87171;
+        }
+        .agy-bm-inpop-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
     `;
     document.head.appendChild(featStyle);
@@ -22445,25 +23005,40 @@ function initToolkitFeatures() {
     ctxToast.className = 'agy-ctx-alert-toast';
     document.body.appendChild(ctxToast);
 
-    // Floating Quick Prompt Navigator
-    const promptNav = document.createElement('div');
-    promptNav.id = 'agy-prompt-nav';
-    promptNav.className = 'agy-prompt-nav';
-    promptNav.innerHTML = `
-        <div class="agy-prompt-drawer" id="agy-prompt-drawer">
-            <div class="agy-prompt-drawer-head">
-                <span id="agy-prompt-drawer-title"></span>
-                <span class="agy-ctx-pop-close" id="agy-prompt-drawer-close">✕</span>
-            </div>
-            <div class="agy-prompt-drawer-list" id="agy-prompt-drawer-list"></div>
+    // React-safe On-Message Bookmark Overlay Stage & Inline Note Popover
+    const bmStage = document.createElement('div');
+    bmStage.id = 'agy-bm-stage';
+    bmStage.className = 'agy-bm-stage';
+    const bmBadgesLayer = document.createElement('div');
+    bmStage.appendChild(bmBadgesLayer);
+    const bmHoverBtn = document.createElement('button');
+    bmHoverBtn.type = 'button';
+    bmHoverBtn.id = 'agy-msg-bm-hover';
+    bmHoverBtn.className = 'agy-msg-bm-hover';
+    bmHoverBtn.innerHTML = AGY_BM_SVG_OUTLINE;
+    bmStage.appendChild(bmHoverBtn);
+    document.body.appendChild(bmStage);
+
+    const bmInlinePop = document.createElement('div');
+    bmInlinePop.id = 'agy-bm-inline-popover';
+    bmInlinePop.className = 'agy-bm-inline-popover';
+    document.body.appendChild(bmInlinePop);
+
+    // Topbar-Anchored Bookmarks Popover (Bookmarks-only, clean & focused)
+    const bmPopover = document.createElement('div');
+    bmPopover.id = 'agy-bm-popover';
+    bmPopover.className = 'agy-bm-popover';
+    bmPopover.innerHTML = `
+        <div class="agy-prompt-drawer-head">
+            <span class="agy-bm-inpop-left" style="font-size:11.5px;font-weight:700;color:#fbbf24;">
+                ${AGY_BM_SVG_SM}
+                <span id="agy-bm-pop-title" style="color:var(--foreground,#e8eaed);"></span>
+            </span>
+            <span class="agy-ctx-pop-close" id="agy-prompt-drawer-close">✕</span>
         </div>
-        <div class="agy-prompt-nav-pill">
-            <button type="button" class="agy-pnav-btn" id="agy-pnav-top">↑</button>
-            <button type="button" class="agy-pnav-btn" id="agy-pnav-list">☰ <span id="agy-pnav-count">0</span></button>
-            <button type="button" class="agy-pnav-btn" id="agy-pnav-bottom">↓</button>
-        </div>
+        <div class="agy-prompt-drawer-list" id="agy-prompt-drawer-list"></div>
     `;
-    document.body.appendChild(promptNav);
+    document.body.appendChild(bmPopover);
 
     let lastContextData = null;
     let activeConvId = getActiveConversationId();
@@ -22719,13 +23294,157 @@ function initToolkitFeatures() {
         }
     }
 
+    let navTab = 'all'; // 'all' | 'bookmarks'
+    let editingBmKey = null;
+    let lastNavRenderSig = '';
+    let cachedAllMsgs = [];
+    let hoveredMsgItem = null;
+    let hoverHideTimer = null;
+    let inlinePopState = null; // { convId, key, role, anchorEl, msgEl }
+    let attachedViewport = null;
+    let vpResizeObserver = null;
+    let overlayRafId = 0;
+    const badgeNodeMap = new Map(); // key -> HTMLElement
+
+    function commitInlinePopover(cancelOnly) {
+        if (!inlinePopState) return;
+        const inp = bmInlinePop.querySelector('.agy-bm-note-input');
+        if (!cancelOnly && inp && inlinePopState.convId && inlinePopState.key) {
+            const val = String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+            const existing = getConvBookmarks(inlinePopState.convId)[inlinePopState.key];
+            if (existing) {
+                setConvBookmark(inlinePopState.convId, inlinePopState.key, { note: val });
+            }
+        }
+        inlinePopState = null;
+        bmInlinePop.classList.remove('open');
+    }
+
+    function commitActiveNoteEditor(cancelOnly) {
+        if (!editingBmKey) return;
+        const inputEl = bmPopover.querySelector('.agy-bm-note-input');
+        const convId = getActiveConversationId();
+        if (!cancelOnly && inputEl && convId) {
+            const val = String(inputEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+            const existing = getConvBookmarks(convId)[editingBmKey];
+            if (existing) {
+                setConvBookmark(convId, editingBmKey, { note: val });
+            }
+        }
+        editingBmKey = null;
+    }
+
+    function closePromptDrawer() {
+        commitActiveNoteEditor(false);
+        bmPopover.classList.remove('open');
+    }
+
+    function positionInlinePopoverNearRect(anchorRect) {
+        if (!anchorRect) return;
+        const popW = 266;
+        const popH = 78;
+        let left = anchorRect.right - popW;
+        if (left < 10) left = Math.max(10, anchorRect.left);
+        if (left + popW > window.innerWidth - 10) left = Math.max(10, window.innerWidth - popW - 10);
+        let top = anchorRect.bottom + 6;
+        if (top + popH > window.innerHeight - 12) {
+            top = Math.max(46, anchorRect.top - popH - 6);
+        }
+        bmInlinePop.style.left = Math.round(left) + 'px';
+        bmInlinePop.style.top = Math.round(top) + 'px';
+    }
+
+    function openInlineBookmarkPopover(convId, item, anchorRect) {
+        commitInlinePopover(false);
+        const bmData = getConvBookmarks(convId)[item.key];
+        if (!bmData) return;
+        const role = item.role || bmData.role || 'user';
+        const noteText = String(bmData.note || '').trim();
+        inlinePopState = { convId, key: item.key, role, msgEl: item.el || null };
+
+        bmInlinePop.innerHTML = `
+            <div class="agy-bm-inpop-head">
+                <span class="agy-bm-inpop-left">
+                    ${AGY_BM_SVG_SM}
+                    <span class="agy-bm-inpop-title"></span>
+                    <span class="agy-role-pill ${role === 'agent' ? 'agent' : 'user'}"></span>
+                </span>
+                <button type="button" class="agy-bm-inpop-del" id="agy-bm-inpop-del">${AGY_TRASH_SVG}</button>
+            </div>
+            <div class="agy-bm-inpop-row">
+                <input type="text" class="agy-bm-note-input" id="agy-bm-inpop-input" maxlength="80" />
+                <button type="button" class="agy-bm-note-save" id="agy-bm-inpop-save">✓</button>
+            </div>
+        `;
+        bmInlinePop.querySelector('.agy-bm-inpop-title').textContent = tk('navBookmarks');
+        bmInlinePop.querySelector('.agy-role-pill').textContent = role === 'agent' ? tk('navRoleAgent') : tk('navRoleUser');
+        const delBtn = bmInlinePop.querySelector('#agy-bm-inpop-del');
+        delBtn.title = tk('navBmRemove');
+        const inp = bmInlinePop.querySelector('#agy-bm-inpop-input');
+        inp.placeholder = tk('navBmNotePlaceholder');
+        inp.value = noteText;
+        const saveBtn = bmInlinePop.querySelector('#agy-bm-inpop-save');
+        saveBtn.title = tk('navBmSave');
+
+        const saveAndClose = () => {
+            const val = String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+            setConvBookmark(convId, item.key, { note: val });
+            inlinePopState = null;
+            bmInlinePop.classList.remove('open');
+            syncPromptNavigator(true, false);
+        };
+
+        delBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            removeConvBookmark(convId, item.key);
+            inlinePopState = null;
+            bmInlinePop.classList.remove('open');
+            syncPromptNavigator(true, false);
+        });
+        saveBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            saveAndClose();
+        });
+        inp.addEventListener('keydown', (ev) => {
+            ev.stopPropagation();
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                saveAndClose();
+            } else if (ev.key === 'Escape') {
+                ev.preventDefault();
+                inlinePopState = null;
+                bmInlinePop.classList.remove('open');
+                scheduleOverlayUpdate();
+            }
+        });
+        inp.addEventListener('keyup', (ev) => ev.stopPropagation());
+        inp.addEventListener('keypress', (ev) => ev.stopPropagation());
+        inp.addEventListener('click', (ev) => ev.stopPropagation());
+
+        positionInlinePopoverNearRect(anchorRect);
+        bmInlinePop.classList.add('open');
+        setTimeout(() => {
+            try {
+                inp.focus();
+                if (noteText) inp.select();
+            } catch (e) {}
+        }, 0);
+    }
+
     function handleConversationRouteChange() {
         const nextConvId = getActiveConversationId();
         if (nextConvId === activeConvId) return;
+        commitActiveNoteEditor(false);
+        commitInlinePopover(false);
         activeConvId = nextConvId;
         lastContextData = null;
         ctxReqSeq++;
+        navTab = 'all';
+        lastNavRenderSig = '';
+        hoveredMsgItem = null;
+        bmHoverBtn.classList.remove('visible');
         ctxToast.classList.remove('visible');
+        bmPopover.classList.remove('open');
 
         const cfg = getToolkitSettings();
         if (nextConvId && cfg.contextEnabled) {
@@ -22738,10 +23457,12 @@ function initToolkitFeatures() {
             renderContextMiniBar();
             renderContextPopover();
         }
-        syncPromptNavigator();
+        syncPromptNavigator(true, false);
     }
 
     function openContextPopoverNearMiniBar(anchorEl) {
+        closePromptDrawer();
+        commitInlinePopover(false);
         if (ctxPopover.classList.contains('open')) {
             ctxPopover.classList.remove('open');
             return;
@@ -22751,80 +23472,572 @@ function initToolkitFeatures() {
         renderContextPopover();
     }
 
-    // Prompt Navigator logic
-    function syncPromptNavigator() {
+    const AGY_MSG_SELECTOR = '[data-testid="user-message-content"], [data-testid="voice-user-message"], [data-testid="agent-response"], [data-bubble-side="agent"], [data-testid="voice-agent-message"]';
+
+    function toggleBookmarksPopover(anchorEl) {
+        ctxPopover.classList.remove('open');
+        commitInlinePopover(false);
+        if (bmPopover.classList.contains('open')) {
+            closePromptDrawer();
+            return;
+        }
+        positionDropdownUnderAnchor(bmPopover, anchorEl, 320);
+        bmPopover.classList.add('open');
+        syncPromptNavigator(true, false);
+    }
+
+    function collectAllChatMessages(viewport) {
+        const rawEls = Array.from(viewport.querySelectorAll(AGY_MSG_SELECTOR));
+        const occMap = Object.create(null);
+        let userCount = 0;
+
+        const allItems = [];
+        const userItems = [];
+
+        for (let i = 0; i < rawEls.length; i++) {
+            const el = rawEls[i];
+            // Skip nested duplicates
+            if (el.parentElement && el.parentElement.closest(AGY_MSG_SELECTOR)) {
+                continue;
+            }
+            const tid = el.getAttribute('data-testid') || '';
+            const role = (tid === 'user-message-content' || tid === 'voice-user-message') ? 'user' : 'agent';
+            const text = extractMessagePreview(el, role);
+            const prefix = role === 'agent' ? 'a:' : '';
+            const normKey = prefix + hashPromptKey(text.slice(0, 180) || ('__' + role + '_' + i));
+            const occ = occMap[normKey] || 0;
+            occMap[normKey] = occ + 1;
+            const key = normKey + '#' + occ;
+
+            const userIdx = role === 'user' ? userCount++ : -1;
+            const item = { el, role, idx: allItems.length, userIdx, key, text };
+            allItems.push(item);
+            if (role === 'user') userItems.push(item);
+        }
+
+        return { allItems, userItems };
+    }
+
+    function hasVisibleBlockingModal() {
+        try {
+            const dialogs = document.querySelectorAll('[role="dialog"], [aria-modal="true"]');
+            for (let i = 0; i < dialogs.length; i++) {
+                const d = dialogs[i];
+                if (!d || d.closest('#agy-bm-popover, #agy-ctx-popover, #agy-bm-inline-popover, #antigravity-topbar-controls')) continue;
+                const cs = getComputedStyle(d);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) continue;
+                const r = d.getBoundingClientRect();
+                if (r.width > 240 && r.height > 200) return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    function bindViewportListeners(viewport) {
+        if (attachedViewport === viewport) return;
+        if (attachedViewport) {
+            try { attachedViewport.removeEventListener('scroll', scheduleOverlayUpdate); } catch (e) {}
+        }
+        if (vpResizeObserver) {
+            try { vpResizeObserver.disconnect(); } catch (e) {}
+            vpResizeObserver = null;
+        }
+        attachedViewport = viewport;
+        if (viewport) {
+            viewport.addEventListener('scroll', scheduleOverlayUpdate, { passive: true });
+            try {
+                if (typeof ResizeObserver !== 'undefined') {
+                    vpResizeObserver = new ResizeObserver(scheduleOverlayUpdate);
+                    vpResizeObserver.observe(viewport);
+                }
+            } catch (e) {}
+        }
+    }
+
+    function updateMessageBookmarkOverlays() {
+        overlayRafId = 0;
         const cfg = getToolkitSettings();
         const convId = getActiveConversationId();
         const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
-        if (!cfg.promptNavEnabled || !convId || !viewport) {
-            promptNav.classList.remove('visible', 'drawer-open');
-            return;
-        }
-        const msgs = Array.from(viewport.querySelectorAll('[data-testid="user-message-content"]'));
-        if (msgs.length < 2) {
-            promptNav.classList.remove('visible', 'drawer-open');
-            return;
-        }
-        promptNav.classList.add('visible');
-        const cntEl = document.getElementById('agy-pnav-count');
-        const titleEl = document.getElementById('agy-prompt-drawer-title');
-        const topBtn = document.getElementById('agy-pnav-top');
-        const botBtn = document.getElementById('agy-pnav-bottom');
-        if (cntEl) cntEl.textContent = String(msgs.length);
-        if (titleEl) titleEl.textContent = `${tk('navTitle')} (${msgs.length})`;
-        if (topBtn) topBtn.title = tk('navTop');
-        if (botBtn) botBtn.title = tk('navBottom');
+        const hasOpenModal = hasVisibleBlockingModal();
 
-        if (promptNav.classList.contains('drawer-open')) {
-            const listEl = document.getElementById('agy-prompt-drawer-list');
-            if (listEl) {
-                listEl.innerHTML = '';
-                msgs.forEach((el, idx) => {
-                    const txt = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'agy-prompt-item';
-                    btn.innerHTML = `<span class="agy-prompt-num">#${idx + 1}</span><span class="agy-prompt-text"></span>`;
-                    btn.querySelector('.agy-prompt-text').textContent = txt.slice(0, 120) || '(attachment)';
-                    btn.addEventListener('click', () => {
-                        try {
-                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            el.classList.add('agy-prompt-flash');
-                            setTimeout(() => el.classList.remove('agy-prompt-flash'), 1200);
-                        } catch (e) {}
-                        promptNav.classList.remove('drawer-open');
-                    });
-                    listEl.appendChild(btn);
+        if (!cfg.promptNavEnabled || !convId || !viewport || hasOpenModal) {
+            bmStage.style.display = 'none';
+            bmHoverBtn.classList.remove('visible');
+            return;
+        }
+
+        const vpRect = viewport.getBoundingClientRect();
+        if (vpRect.width < 120 || vpRect.height < 120) {
+            bmStage.style.display = 'none';
+            bmHoverBtn.classList.remove('visible');
+            return;
+        }
+
+        bindViewportListeners(viewport);
+        bmStage.style.display = 'block';
+        bmStage.style.top = Math.round(vpRect.top) + 'px';
+        bmStage.style.left = Math.round(vpRect.left) + 'px';
+        bmStage.style.width = Math.round(vpRect.width) + 'px';
+        bmStage.style.height = Math.round(vpRect.height) + 'px';
+
+        // Consistent vertical right rail aligned to the chat content column
+        const colEl = viewport.querySelector(':scope > div.mx-auto.w-full') || viewport.firstElementChild;
+        const colRect = colEl ? colEl.getBoundingClientRect() : null;
+        const colRight = (colRect && colRect.width > 120) ? colRect.right : 0;
+
+        const computeAnchorPos = (r, btnW, btnH) => {
+            const anchorRight = Math.max(r.right, colRight || r.right);
+            const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 10, vpRect.width - btnW - 14));
+            const bottomVisible = r.bottom <= vpRect.bottom - 6 && r.bottom >= vpRect.top + btnH + 4;
+            let relY;
+            if (bottomVisible) {
+                if (r.height <= btnH + 14) {
+                    relY = (r.top + r.bottom) / 2 - vpRect.top - btnH / 2;
+                } else {
+                    relY = r.bottom - vpRect.top - btnH - 2;
+                }
+            } else {
+                const visTop = Math.max(r.top, vpRect.top + 6);
+                const visBottom = Math.min(r.bottom, vpRect.bottom - 6);
+                relY = (visTop + visBottom) / 2 - vpRect.top - btnH / 2;
+            }
+            relY = Math.max(6, Math.min(relY, vpRect.height - btnH - 6));
+            return { x: Math.round(relX), y: Math.round(relY) };
+        };
+
+        const convBms = getConvBookmarks(convId);
+        const seenKeys = new Set();
+
+        for (let i = 0; i < cachedAllMsgs.length; i++) {
+            const it = cachedAllMsgs[i];
+            const bm = convBms[it.key];
+            if (!bm || !it.el || !it.el.isConnected) continue;
+
+            const r = it.el.getBoundingClientRect();
+            const isVisible = r.height > 0 && r.bottom > vpRect.top + 8 && r.top < vpRect.bottom - 8;
+            if (!isVisible) continue;
+
+            seenKeys.add(it.key);
+            const noteText = String(bm.note || '').trim();
+            let badge = badgeNodeMap.get(it.key);
+            if (!badge) {
+                badge = document.createElement('button');
+                badge.type = 'button';
+                badge.className = 'agy-msg-bm-badge';
+                badge.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    const curConvId = getActiveConversationId();
+                    if (!curConvId) return;
+                    const itemRef = cachedAllMsgs.find((m) => m.key === badge.dataset.bmKey);
+                    if (itemRef) {
+                        openInlineBookmarkPopover(curConvId, itemRef, badge.getBoundingClientRect());
+                    }
                 });
+                bmBadgesLayer.appendChild(badge);
+                badgeNodeMap.set(it.key, badge);
+            }
+            badge.dataset.bmKey = it.key;
+            const prevNote = badge.dataset.noteVal || '';
+            if (prevNote !== noteText || !badge.innerHTML) {
+                badge.dataset.noteVal = noteText;
+                if (noteText) {
+                    badge.classList.remove('icon-only');
+                    badge.innerHTML = `${AGY_BM_SVG_SM}<span class="agy-msg-bm-badge-text"></span>`;
+                    badge.querySelector('.agy-msg-bm-badge-text').textContent = noteText;
+                    badge.title = `${noteText} — ${tk('navBmEditNote')}`;
+                } else {
+                    badge.classList.add('icon-only');
+                    badge.innerHTML = AGY_BM_SVG_FILLED;
+                    badge.title = tk('navBmEditNote');
+                }
+            }
+
+            const badgeW = badge.offsetWidth || (noteText ? Math.min(168, 34 + noteText.length * 6.5) : 26);
+            const badgeH = badge.offsetHeight || (noteText ? 24 : 26);
+            const pos = computeAnchorPos(r, badgeW, badgeH);
+            badge.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+        }
+
+        // Remove stale badges not currently visible or deleted
+        badgeNodeMap.forEach((node, key) => {
+            if (!seenKeys.has(key)) {
+                try { node.remove(); } catch (e) {}
+                badgeNodeMap.delete(key);
+            }
+        });
+
+        // Position hover button for unbookmarked hovered message
+        if (hoveredMsgItem && hoveredMsgItem.el && hoveredMsgItem.el.isConnected && !Object.prototype.hasOwnProperty.call(convBms, hoveredMsgItem.key)) {
+            const r = hoveredMsgItem.el.getBoundingClientRect();
+            const isVisible = r.height > 0 && r.bottom > vpRect.top + 12 && r.top < vpRect.bottom - 12;
+            if (isVisible) {
+                const pos = computeAnchorPos(r, 28, 28);
+                bmHoverBtn.title = tk('navBmAdd');
+                bmHoverBtn.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+                bmHoverBtn.classList.add('visible');
+            } else {
+                bmHoverBtn.classList.remove('visible');
+            }
+        } else {
+            bmHoverBtn.classList.remove('visible');
+        }
+    }
+
+    function scheduleOverlayUpdate() {
+        if (overlayRafId) return;
+        overlayRafId = requestAnimationFrame(updateMessageBookmarkOverlays);
+    }
+
+    bmHoverBtn.addEventListener('pointerenter', () => {
+        if (hoverHideTimer) { clearTimeout(hoverHideTimer); hoverHideTimer = null; }
+    });
+    bmHoverBtn.addEventListener('pointerleave', () => {
+        if (hoverHideTimer) clearTimeout(hoverHideTimer);
+        hoverHideTimer = setTimeout(() => {
+            hoveredMsgItem = null;
+            scheduleOverlayUpdate();
+        }, 260);
+    });
+    bmHoverBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const convId = getActiveConversationId();
+        if (!convId || !hoveredMsgItem) return;
+        const targetItem = hoveredMsgItem;
+        const anchorRect = bmHoverBtn.getBoundingClientRect();
+        setConvBookmark(convId, targetItem.key, {
+            note: '',
+            preview: (targetItem.text || '').slice(0, 120),
+            role: targetItem.role
+        });
+        hoveredMsgItem = null;
+        syncPromptNavigator(true, false);
+        openInlineBookmarkPopover(convId, targetItem, anchorRect);
+    });
+
+    const onChatPointerMove = (e) => {
+        const cfg = getToolkitSettings();
+        if (!cfg.promptNavEnabled) return;
+        const rawT = e.target;
+        const t = (rawT && rawT.nodeType === 1) ? rawT : (rawT && rawT.parentElement);
+        if (!t || typeof t.closest !== 'function') return;
+        if (t.closest('#agy-msg-bm-hover, .agy-msg-bm-badge, #agy-bm-inline-popover')) {
+            if (hoverHideTimer) { clearTimeout(hoverHideTimer); hoverHideTimer = null; }
+            return;
+        }
+        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        if (!viewport || !viewport.contains(t)) {
+            if (hoveredMsgItem && !hoverHideTimer) {
+                hoverHideTimer = setTimeout(() => {
+                    hoveredMsgItem = null;
+                    hoverHideTimer = null;
+                    scheduleOverlayUpdate();
+                }, 260);
+            }
+            return;
+        }
+
+        let msgEl = t.closest(AGY_MSG_SELECTOR);
+        let found = null;
+        if (msgEl) {
+            found = cachedAllMsgs.find((m) => m.el === msgEl) || null;
+            if (!found) {
+                cachedAllMsgs = collectAllChatMessages(viewport).allItems;
+                found = cachedAllMsgs.find((m) => m.el === msgEl) || null;
             }
         }
+        // Margin-friendly fallback: hovering right next to a message inside the chat viewport
+        if (!found) {
+            if (cachedAllMsgs.length === 0) {
+                cachedAllMsgs = collectAllChatMessages(viewport).allItems;
+            }
+            const colEl = viewport.querySelector(':scope > div.mx-auto.w-full') || viewport.firstElementChild;
+            const colRight = colEl ? colEl.getBoundingClientRect().right : 0;
+            const cy = e.clientY;
+            const cx = e.clientX;
+            for (let i = 0; i < cachedAllMsgs.length; i++) {
+                const m = cachedAllMsgs[i];
+                if (!m.el || !m.el.isConnected) continue;
+                const r = m.el.getBoundingClientRect();
+                const rightEdge = Math.max(r.right, colRight || r.right);
+                if (cy >= r.top - 4 && cy <= r.bottom + 4 && cx >= r.left - 24 && cx <= rightEdge + 72) {
+                    found = m;
+                    break;
+                }
+            }
+        }
+
+        if (found) {
+            if (hoverHideTimer) { clearTimeout(hoverHideTimer); hoverHideTimer = null; }
+            if (!hoveredMsgItem || hoveredMsgItem.key !== found.key) {
+                hoveredMsgItem = found;
+                scheduleOverlayUpdate();
+            }
+        } else if (hoveredMsgItem && !hoverHideTimer) {
+            hoverHideTimer = setTimeout(() => {
+                hoveredMsgItem = null;
+                hoverHideTimer = null;
+                scheduleOverlayUpdate();
+            }, 260);
+        }
+    };
+    document.addEventListener('pointermove', onChatPointerMove, { passive: true });
+    window.addEventListener('resize', scheduleOverlayUpdate, { passive: true });
+
+    // Topbar Bookmarks Button + Dropdown Sync (User Prompts + AI Responses)
+    let lastTopbarBmSig = '';
+    function syncPromptNavigator(forceRender, scrollToCurrent) {
+        const cfg = getToolkitSettings();
+        const convId = getActiveConversationId();
+        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        const bmTopBtn = document.getElementById('agy-bm-topbar-btn');
+
+        if (!cfg.promptNavEnabled || !convId || !viewport) {
+            cachedAllMsgs = [];
+            bmPopover.classList.remove('open');
+            editingBmKey = null;
+            if (bmTopBtn) {
+                const wasVis = bmTopBtn.classList.contains('visible');
+                bmTopBtn.classList.remove('visible', 'has-bm');
+                if (wasVis && typeof window.__agy_sync_topbar === 'function') window.__agy_sync_topbar();
+            }
+            lastTopbarBmSig = '';
+            scheduleOverlayUpdate();
+            return;
+        }
+
+        const { allItems } = collectAllChatMessages(viewport);
+        cachedAllMsgs = allItems;
+        scheduleOverlayUpdate();
+
+        const convBms = getConvBookmarks(convId);
+        const matchedKeys = new Set();
+        const liveBmItems = [];
+        allItems.forEach((it) => {
+            if (Object.prototype.hasOwnProperty.call(convBms, it.key)) {
+                matchedKeys.add(it.key);
+                liveBmItems.push(it);
+            }
+        });
+        const orphanBms = [];
+        Object.keys(convBms).forEach((k) => {
+            if (!matchedKeys.has(k)) {
+                orphanBms.push({ key: k, data: convBms[k] });
+            }
+        });
+        const bmTotal = liveBmItems.length + orphanBms.length;
+
+        // Show topbar bookmark button in any active chat with at least 1 message (or any saved bookmark)
+        const showTopBtn = allItems.length > 0 || bmTotal > 0;
+        if (bmTopBtn) {
+            const topSig = `${showTopBtn ? 1 : 0}|${bmTotal}|${getSavedLanguage()}`;
+            if (topSig !== lastTopbarBmSig) {
+                lastTopbarBmSig = topSig;
+                bmTopBtn.classList.toggle('visible', showTopBtn);
+                bmTopBtn.classList.toggle('has-bm', bmTotal > 0);
+                const iconEl = bmTopBtn.querySelector('.agy-bm-topbar-icon');
+                const cntSpan = bmTopBtn.querySelector('.agy-bm-topbar-count');
+                if (iconEl) iconEl.innerHTML = bmTotal > 0 ? AGY_BM_SVG_FILLED : AGY_BM_SVG_OUTLINE;
+                if (cntSpan) {
+                    cntSpan.textContent = String(bmTotal);
+                    cntSpan.style.display = bmTotal > 0 ? 'inline' : 'none';
+                }
+                bmTopBtn.title = bmTotal > 0
+                    ? `${tk('navBookmarks')} (${bmTotal})`
+                    : tk('promptNav');
+                if (typeof window.__agy_sync_topbar === 'function') window.__agy_sync_topbar();
+            }
+        }
+
+        if (!showTopBtn) {
+            bmPopover.classList.remove('open');
+            editingBmKey = null;
+            return;
+        }
+
+        const popTitleEl = document.getElementById('agy-bm-pop-title');
+        if (popTitleEl) popTitleEl.textContent = `${tk('navBookmarks')} (${bmTotal})`;
+
+        if (!bmPopover.classList.contains('open')) return;
+
+        // Never destroy an active inline note editor during background 2.5s sync
+        const activeInput = bmPopover.querySelector('.agy-bm-note-input');
+        if (!forceRender && activeInput && document.activeElement === activeInput) return;
+
+        const renderSig = `${convId}|${bmTotal}|${editingBmKey || ''}|${getSavedLanguage()}`;
+        if (!forceRender && renderSig === lastNavRenderSig) return;
+        lastNavRenderSig = renderSig;
+
+        const listEl = document.getElementById('agy-prompt-drawer-list');
+        if (!listEl) return;
+        const prevScrollTop = listEl.scrollTop;
+        listEl.innerHTML = '';
+
+        if (liveBmItems.length === 0 && orphanBms.length === 0) {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'agy-bm-empty';
+            emptyDiv.textContent = tk('navNoBookmarks');
+            listEl.appendChild(emptyDiv);
+            return;
+        }
+
+        const renderRow = (entry, isOrphan) => {
+            const bmData = convBms[entry.key] || null;
+            if (!bmData) return;
+            const role = entry.role || bmData.role || (entry.key.startsWith('a:') ? 'agent' : 'user');
+            const noteText = String(bmData.note || '').trim();
+            const isEditing = editingBmKey === entry.key;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'agy-prompt-row-wrap is-bookmarked' + (noteText ? ' has-note' : '');
+
+            const row = document.createElement('div');
+            row.className = 'agy-prompt-row';
+
+            const jumpBtn = document.createElement('button');
+            jumpBtn.type = 'button';
+            jumpBtn.className = 'agy-prompt-item';
+            if (isOrphan) {
+                jumpBtn.style.opacity = '0.62';
+                jumpBtn.style.cursor = 'default';
+            }
+
+            const rolePill = document.createElement('span');
+            rolePill.className = 'agy-role-pill ' + (role === 'agent' ? 'agent' : 'user');
+            rolePill.textContent = role === 'agent' ? tk('navRoleAgent') : tk('navRoleUser');
+            jumpBtn.appendChild(rolePill);
+
+            const bodySpan = document.createElement('span');
+            bodySpan.className = 'agy-prompt-body';
+            if (noteText) {
+                const noteSpan = document.createElement('span');
+                noteSpan.className = 'agy-bm-note-label';
+                noteSpan.textContent = noteText;
+                bodySpan.appendChild(noteSpan);
+            }
+            const textSpan = document.createElement('span');
+            textSpan.className = 'agy-prompt-text';
+            const displayPreview = isOrphan
+                ? (String(bmData.preview || '').slice(0, 120) || '(saved bookmark)')
+                : (entry.text.slice(0, 120) || '(attachment)');
+            textSpan.textContent = displayPreview;
+            bodySpan.appendChild(textSpan);
+            jumpBtn.appendChild(bodySpan);
+
+            if (!isOrphan && entry.el) {
+                jumpBtn.addEventListener('click', () => {
+                    commitActiveNoteEditor(false);
+                    try {
+                        entry.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        entry.el.classList.add('agy-prompt-flash');
+                        setTimeout(() => entry.el.classList.remove('agy-prompt-flash'), 1200);
+                    } catch (e) {}
+                    bmPopover.classList.remove('open');
+                });
+            }
+            row.appendChild(jumpBtn);
+
+            const actions = document.createElement('div');
+            actions.className = 'agy-prompt-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'agy-bm-icon-btn';
+            editBtn.title = tk('navBmEditNote');
+            editBtn.innerHTML = AGY_EDIT_SVG;
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (editingBmKey === entry.key) {
+                    commitActiveNoteEditor(false);
+                } else {
+                    commitActiveNoteEditor(false);
+                    editingBmKey = entry.key;
+                }
+                syncPromptNavigator(true, false);
+            });
+            actions.appendChild(editBtn);
+
+            const bmBtn = document.createElement('button');
+            bmBtn.type = 'button';
+            bmBtn.className = 'agy-bm-icon-btn active';
+            bmBtn.title = tk('navBmRemove');
+            bmBtn.innerHTML = AGY_BM_SVG_FILLED;
+            bmBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (editingBmKey === entry.key) editingBmKey = null;
+                removeConvBookmark(convId, entry.key);
+                syncPromptNavigator(true, false);
+            });
+            actions.appendChild(bmBtn);
+            row.appendChild(actions);
+            wrap.appendChild(row);
+
+            if (isEditing) {
+                const editor = document.createElement('div');
+                editor.className = 'agy-bm-note-editor';
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'agy-bm-note-input';
+                inp.maxLength = 80;
+                inp.placeholder = tk('navBmNotePlaceholder');
+                inp.value = noteText;
+
+                const saveNoteNow = () => {
+                    const val = String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+                    setConvBookmark(convId, entry.key, { note: val });
+                    editingBmKey = null;
+                    syncPromptNavigator(true, false);
+                };
+
+                inp.addEventListener('keydown', (ev) => {
+                    ev.stopPropagation();
+                    if (ev.key === 'Enter') {
+                        ev.preventDefault();
+                        saveNoteNow();
+                    } else if (ev.key === 'Escape') {
+                        ev.preventDefault();
+                        editingBmKey = null;
+                        syncPromptNavigator(true, false);
+                    }
+                });
+                inp.addEventListener('keyup', (ev) => ev.stopPropagation());
+                inp.addEventListener('keypress', (ev) => ev.stopPropagation());
+                inp.addEventListener('click', (ev) => ev.stopPropagation());
+
+                const saveBtn = document.createElement('button');
+                saveBtn.type = 'button';
+                saveBtn.className = 'agy-bm-note-save';
+                saveBtn.title = tk('navBmSave');
+                saveBtn.textContent = '✓';
+                saveBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    saveNoteNow();
+                });
+
+                editor.appendChild(inp);
+                editor.appendChild(saveBtn);
+                wrap.appendChild(editor);
+
+                setTimeout(() => {
+                    try {
+                        inp.focus();
+                        if (noteText) inp.select();
+                        wrap.scrollIntoView({ block: 'nearest' });
+                    } catch (e) {}
+                }, 0);
+            }
+
+            listEl.appendChild(wrap);
+        };
+
+        liveBmItems.forEach((it) => renderRow(it, false));
+        orphanBms.forEach((ob) => renderRow({ key: ob.key, role: (ob.data && ob.data.role) || 'user', userIdx: -1, text: '', el: null }, true));
+        listEl.scrollTop = prevScrollTop;
     }
 
-    const pnavTop = document.getElementById('agy-pnav-top');
-    const pnavBot = document.getElementById('agy-pnav-bottom');
-    const pnavList = document.getElementById('agy-pnav-list');
     const pnavClose = document.getElementById('agy-prompt-drawer-close');
-    if (pnavTop) {
-        pnavTop.addEventListener('click', () => {
-            const vp = document.querySelector('[data-testid="autoscroll-viewport"]');
-            if (vp) vp.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-    }
-    if (pnavBot) {
-        pnavBot.addEventListener('click', () => {
-            const vp = document.querySelector('[data-testid="autoscroll-viewport"]');
-            if (vp) vp.scrollTo({ top: vp.scrollHeight, behavior: 'smooth' });
-        });
-    }
-    if (pnavList) {
-        pnavList.addEventListener('click', (e) => {
-            e.stopPropagation();
-            promptNav.classList.toggle('drawer-open');
-            syncPromptNavigator();
-        });
-    }
     if (pnavClose) {
-        pnavClose.addEventListener('click', () => promptNav.classList.remove('drawer-open'));
+        pnavClose.addEventListener('click', () => closePromptDrawer());
     }
 
     const onOutsideClick = (e) => {
@@ -22834,8 +24047,15 @@ function initToolkitFeatures() {
                 ctxPopover.classList.remove('open');
             }
         }
-        if (promptNav.classList.contains('drawer-open') && !promptNav.contains(e.target)) {
-            promptNav.classList.remove('drawer-open');
+        if (bmPopover.classList.contains('open')) {
+            const bmTop = document.getElementById('agy-bm-topbar-btn');
+            if (!bmPopover.contains(e.target) && (!bmTop || !bmTop.contains(e.target))) {
+                closePromptDrawer();
+            }
+        }
+        if (bmInlinePop.classList.contains('open') && !bmInlinePop.contains(e.target) && !bmStage.contains(e.target)) {
+            commitInlinePopover(false);
+            syncPromptNavigator(true, false);
         }
     };
     document.addEventListener('pointerdown', onOutsideClick, true);
@@ -22852,22 +24072,33 @@ function initToolkitFeatures() {
             } else if (next.contextShowMiniBar || !next.contextAutoPopup) {
                 ctxToast.classList.remove('visible');
             }
+            if (!next.promptNavEnabled) {
+                closePromptDrawer();
+                commitInlinePopover(false);
+                hoveredMsgItem = null;
+            }
             renderContextMiniBar();
             renderContextPopover();
             if (next.contextEnabled && lastContextData) maybeTriggerThresholdToast(lastContextData);
-            syncPromptNavigator();
+            syncPromptNavigator(true, false);
             if (next.contextEnabled) pollContextUsage(0);
             return next;
         },
         refreshI18n: () => {
             renderContextMiniBar();
             renderContextPopover();
-            syncPromptNavigator();
+            syncPromptNavigator(true, false);
             if (ctxToast.classList.contains('visible') && lastContextData) {
                 maybeTriggerThresholdToast(lastContextData);
             }
         },
         openContextPopover: openContextPopoverNearMiniBar,
+        toggleBookmarksPopover: toggleBookmarksPopover,
+        closePopovers: () => {
+            ctxPopover.classList.remove('open');
+            closePromptDrawer();
+            commitInlinePopover(false);
+        },
         exportChat: exportActiveChatMarkdown,
         pollContextNow: pollContextUsage,
         getLastContextData: () => lastContextData
@@ -22876,7 +24107,7 @@ function initToolkitFeatures() {
     applyToolkitLayoutCss();
     renderContextMiniBar();
     pollContextUsage(180);
-    syncPromptNavigator();
+    syncPromptNavigator(false, false);
 
     // Instant SPA route-change hooks so switching chats NEVER flashes previous chat's token %
     const origPushState = history.pushState;
@@ -22899,13 +24130,23 @@ function initToolkitFeatures() {
 
     const routeWatchTimer = setInterval(handleConversationRouteChange, 150);
     const ctxPollTimer = setInterval(() => pollContextUsage(0), 4000);
-    const navSyncTimer = setInterval(syncPromptNavigator, 2500);
+    const navSyncTimer = setInterval(() => syncPromptNavigator(false, false), 2500);
 
     if (typeof window.__ag_register_disposer === 'function') {
         window.__ag_register_disposer(() => {
             clearInterval(routeWatchTimer);
             clearInterval(ctxPollTimer);
             clearInterval(navSyncTimer);
+            if (hoverHideTimer) clearTimeout(hoverHideTimer);
+            if (overlayRafId) cancelAnimationFrame(overlayRafId);
+            if (attachedViewport) {
+                try { attachedViewport.removeEventListener('scroll', scheduleOverlayUpdate); } catch (e) {}
+            }
+            if (vpResizeObserver) {
+                try { vpResizeObserver.disconnect(); } catch (e) {}
+            }
+            try { document.removeEventListener('pointermove', onChatPointerMove); } catch (e) {}
+            try { window.removeEventListener('resize', scheduleOverlayUpdate); } catch (e) {}
             try { window.removeEventListener('popstate', handleConversationRouteChange); } catch (e) {}
             try {
                 if (history.pushState === wrappedPushState) history.pushState = origPushState;
@@ -22917,7 +24158,9 @@ function initToolkitFeatures() {
             if (lay) try { lay.remove(); } catch (e) {}
             try { ctxPopover.remove(); } catch (e) {}
             try { ctxToast.remove(); } catch (e) {}
-            try { promptNav.remove(); } catch (e) {}
+            try { bmPopover.remove(); } catch (e) {}
+            try { bmStage.remove(); } catch (e) {}
+            try { bmInlinePop.remove(); } catch (e) {}
         });
     }
 }
@@ -22944,7 +24187,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.0: 12 языков интерфейса с автоопределением языка ОС и ленивой загрузкой, локальный монитор контекстного окна чата с мини-шкалой и авто-уведомлением у порога, ширина колонки чата, компактный режим, быстрый навигатор по промптам и экспорт диалогов в Markdown.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.1: закладки сообщений прямо в чате (флажок при наведении на любой ваш запрос или ответ ИИ с опциональной подписью + компактная кнопка закладок в шапке с отключением в настройках) и усиленный компактный режим чата.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -22990,6 +24233,10 @@ function initLanguageSwitcher() {
     wrapper.id = 'antigravity-topbar-controls';
     wrapper.className = 'topbar-controls-wrapper';
     wrapper.innerHTML = `
+        <div id="agy-bm-topbar-btn" class="agy-bm-topbar-btn" role="button" tabindex="0">
+            <span class="agy-bm-topbar-icon"></span>
+            <span class="agy-bm-topbar-count" style="display:none;">0</span>
+        </div>
         <div id="agy-ctx-mini-bar" class="agy-ctx-mini-bar" role="button" tabindex="0">
             <div class="agy-ctx-mini-track"><div class="agy-ctx-mini-fill"></div></div>
             <span class="agy-ctx-mini-pct">0%</span>
@@ -23706,6 +24953,7 @@ function initLanguageSwitcher() {
     document.body.appendChild(langDropdown);
     document.body.appendChild(wrapper);
 
+    const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
     const ctxMiniBar = document.getElementById('agy-ctx-mini-bar');
     const btnEn = document.getElementById('lang-btn-en');
     const btnAlt = document.getElementById('lang-btn-alt');
@@ -23907,6 +25155,17 @@ function initLanguageSwitcher() {
         });
     }
 
+    if (bmTopbarBtn) {
+        bmTopbarBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeLangDropdown();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.toggleBookmarksPopover === 'function') {
+                window.__agy_toolkit_api.toggleBookmarksPopover(bmTopbarBtn);
+            }
+        });
+    }
+
     if (ctxMiniBar) {
         ctxMiniBar.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -24012,6 +25271,9 @@ function initLanguageSwitcher() {
             return;
         }
         closePopup();
+        if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
+            window.__agy_toolkit_api.closePopovers();
+        }
         renderLangPillAndMenu();
         const swRect = document.getElementById('antigravity-lang-switcher').getBoundingClientRect();
         langDropdown.style.top = Math.round(swRect.bottom + 6) + 'px';
@@ -24302,6 +25564,10 @@ function initLanguageSwitcher() {
         wrapper.classList.toggle('show-popup', !!pinned);
         if (popupBackdrop) popupBackdrop.classList.toggle('active', !!pinned);
         if (pinned) {
+            closeLangDropdown();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
+                window.__agy_toolkit_api.closePopovers();
+            }
             renderToolkitControls();
             applyToolkitUiTranslations();
         }

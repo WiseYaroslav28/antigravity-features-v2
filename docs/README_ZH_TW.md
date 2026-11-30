@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,7 +27,7 @@
 </p>
 
 > **專為 Google AntiGravity 2.0（Windows 與 macOS）設計的純淨、輕量、100% 本地端 UI 與 UX 增強套件：**
-> 支援 **12 種介面語言與作業系統語言自動偵測（每語系含 7,077 個詞彙）**、**本地端即時對話 Context Window 監控器**（頂部工具列迷你進度條＋可在壓縮前觸發的自訂臨界值自動提醒）、**對話欄寬與精簡模式**、**快速 Prompt 導覽器**、**一鍵匯出 Markdown 對話紀錄**、**多螢幕與系統匣修復**，以及**免 CDP 即時熱更新（Zero-CDP Live Auto-Updates）**。
+> 支援 **12 種介面語言與作業系統語言自動偵測（每語系含 7,077 個詞彙）**、**本地端即時對話 Context Window 監控器**（頂部工具列迷你進度條＋可在壓縮前觸發的自訂臨界值自動提醒）、**對話欄寬與精簡模式**、**對話訊息書籤**、**一鍵匯出 Markdown 對話紀錄**、**多螢幕與系統匣修復**，以及**免 CDP 即時熱更新（Zero-CDP Live Auto-Updates）**。
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## ✨ `v3.0.0` 新增功能
+## ✨ `v3.0.1` 新增功能
 
 ### 1. 🌍 12 種語言支援：作業系統自動偵測與延遲載入
 Google AntiGravity 2.0 原生僅提供英文介面。**AntiGravity Features (Toolkit)** 會在首次啟動時自動偵測您的作業系統語言（`navigator.languages` / `Intl`），無需任何手動設定：
@@ -86,7 +86,7 @@ Google AntiGravity 2.0 原生僅提供英文介面。**AntiGravity Features (Too
 AntiGravity 原生已提供色彩主題與字體大小設定，因此 **Toolkit** 避免重複造輪，專注於補足真正缺少的實用功能：
 - **對話欄寬調整：** 可在 `Std`、`960px`、`1200px` 與 `Full (94%)` 之間切換，完美適配超寬螢幕。
 - **精簡對話模式（Compact Chat Mode）：** 縮小每輪對話與步驟間的垂直間距，讓單一畫面容納更多上下文。
-- **快速 Prompt 導覽器：** 低調的懸浮膠囊工具列（`↑ | ☰ N | ↓`），支援一鍵跳轉至頂部／底部，或開啟 Prompt 大綱目錄，在長對話中直接點擊跳轉至任一歷史訊息。
+- **對話訊息書籤：** 將游標移至你的訊息或 AI 回覆上並點擊右側書籤圖示即可收藏（支援選填自訂備註），隨時從頂部工具列書籤按鈕一鍵跳轉回重點內容，可在 Toolkit 設定中自由開關。
 - **一鍵匯出對話為 Markdown（`.md`）：** 直接從磁碟完整匯出目前對話（包含已捲動出畫面的歷史回合），輸出為結構清晰的 Markdown 檔案。
 - **UI 與系統層級修復：** 加寬模型選擇器面板（避免模型名稱／標籤被截斷）、多螢幕視窗位置與幾何尺寸記憶、Windows 系統匣左鍵點擊還原視窗，以及安全的 macOS `codesign` 與 `mac_updater.cjs` 支援。
 

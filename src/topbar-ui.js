@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.0: 12 языков интерфейса с автоопределением языка ОС и ленивой загрузкой, локальный монитор контекстного окна чата с мини-шкалой и авто-уведомлением у порога, ширина колонки чата, компактный режим, быстрый навигатор по промптам и экспорт диалогов в Markdown.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.1: закладки сообщений прямо в чате (флажок при наведении на любой ваш запрос или ответ ИИ с опциональной подписью + компактная кнопка закладок в шапке с отключением в настройках) и усиленный компактный режим чата.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -65,6 +65,10 @@ function initLanguageSwitcher() {
     wrapper.id = 'antigravity-topbar-controls';
     wrapper.className = 'topbar-controls-wrapper';
     wrapper.innerHTML = `
+        <div id="agy-bm-topbar-btn" class="agy-bm-topbar-btn" role="button" tabindex="0">
+            <span class="agy-bm-topbar-icon"></span>
+            <span class="agy-bm-topbar-count" style="display:none;">0</span>
+        </div>
         <div id="agy-ctx-mini-bar" class="agy-ctx-mini-bar" role="button" tabindex="0">
             <div class="agy-ctx-mini-track"><div class="agy-ctx-mini-fill"></div></div>
             <span class="agy-ctx-mini-pct">0%</span>
@@ -781,6 +785,7 @@ function initLanguageSwitcher() {
     document.body.appendChild(langDropdown);
     document.body.appendChild(wrapper);
 
+    const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
     const ctxMiniBar = document.getElementById('agy-ctx-mini-bar');
     const btnEn = document.getElementById('lang-btn-en');
     const btnAlt = document.getElementById('lang-btn-alt');
@@ -982,6 +987,17 @@ function initLanguageSwitcher() {
         });
     }
 
+    if (bmTopbarBtn) {
+        bmTopbarBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeLangDropdown();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.toggleBookmarksPopover === 'function') {
+                window.__agy_toolkit_api.toggleBookmarksPopover(bmTopbarBtn);
+            }
+        });
+    }
+
     if (ctxMiniBar) {
         ctxMiniBar.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1087,6 +1103,9 @@ function initLanguageSwitcher() {
             return;
         }
         closePopup();
+        if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
+            window.__agy_toolkit_api.closePopovers();
+        }
         renderLangPillAndMenu();
         const swRect = document.getElementById('antigravity-lang-switcher').getBoundingClientRect();
         langDropdown.style.top = Math.round(swRect.bottom + 6) + 'px';
@@ -1377,6 +1396,10 @@ function initLanguageSwitcher() {
         wrapper.classList.toggle('show-popup', !!pinned);
         if (popupBackdrop) popupBackdrop.classList.toggle('active', !!pinned);
         if (pinned) {
+            closeLangDropdown();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
+                window.__agy_toolkit_api.closePopovers();
+            }
             renderToolkitControls();
             applyToolkitUiTranslations();
         }
