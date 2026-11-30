@@ -1,7 +1,1188 @@
-// AntiGravity 2.0 Russian Localization (auto-assembled by build.cjs from src/*.js)
+// AntiGravity Features (Toolkit) v3.0 (auto-assembled by build.cjs from src/*.js)
 // Do not edit this bundle directly — edit files in src/ and run: node build.cjs
 
 (() => {
+
+// ===== [MODULE: src/i18n-core.js] =====
+// ---------------------------------------------------------------------------
+// AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
+// ---------------------------------------------------------------------------
+const AGY_TOOLKIT_VERSION = '3.0.0';
+const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
+const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
+
+const SUPPORTED_LOCALES = [
+    { code: 'en',    short: 'EN',    native: 'English',           english: 'English' },
+    { code: 'ru',    short: 'RU',    native: 'Русский',           english: 'Russian' },
+    { code: 'zh-CN', short: '简体',  native: '简体中文',          english: 'Chinese (Simplified)' },
+    { code: 'zh-TW', short: '繁體',  native: '繁體中文',          english: 'Chinese (Traditional)' },
+    { code: 'es',    short: 'ES',    native: 'Español',           english: 'Spanish' },
+    { code: 'pt-BR', short: 'PT',    native: 'Português (BR)',    english: 'Portuguese (Brazil)' },
+    { code: 'ja',    short: 'JA',    native: '日本語',            english: 'Japanese' },
+    { code: 'ko',    short: 'KO',    native: '한국어',            english: 'Korean' },
+    { code: 'de',    short: 'DE',    native: 'Deutsch',           english: 'German' },
+    { code: 'fr',    short: 'FR',    native: 'Français',          english: 'French' },
+    { code: 'uk',    short: 'UK',    native: 'Українська',        english: 'Ukrainian' },
+    { code: 'tr',    short: 'TR',    native: 'Türkçe',            english: 'Turkish' }
+];
+
+const SUPPORTED_LOCALE_CODES = new Set(SUPPORTED_LOCALES.map(l => l.code));
+
+function getLocaleMeta(code) {
+    return SUPPORTED_LOCALES.find(l => l.code === code) || SUPPORTED_LOCALES[0];
+}
+
+function normalizeSystemLocaleTag(rawTag) {
+    if (!rawTag || typeof rawTag !== 'string') return null;
+    const tag = rawTag.trim().replace(/_/g, '-').toLowerCase();
+    if (!tag) return null;
+    if (tag.startsWith('zh')) {
+        if (tag.includes('hant') || tag.includes('-tw') || tag.includes('-hk') || tag.includes('-mo')) {
+            return 'zh-TW';
+        }
+        return 'zh-CN';
+    }
+    if (tag.startsWith('pt')) return 'pt-BR';
+    if (tag.startsWith('ru') || tag.startsWith('be')) return 'ru';
+    if (tag.startsWith('uk')) return 'uk';
+    if (tag.startsWith('ja')) return 'ja';
+    if (tag.startsWith('ko')) return 'ko';
+    if (tag.startsWith('es')) return 'es';
+    if (tag.startsWith('de')) return 'de';
+    if (tag.startsWith('fr')) return 'fr';
+    if (tag.startsWith('tr')) return 'tr';
+    if (tag.startsWith('en')) return 'en';
+    return null;
+}
+
+function detectSystemLocale() {
+    try {
+        const candidates = [];
+        if (typeof navigator !== 'undefined') {
+            if (Array.isArray(navigator.languages)) {
+                for (const l of navigator.languages) candidates.push(l);
+            }
+            if (navigator.language) candidates.push(navigator.language);
+        }
+        try {
+            const intlLoc = Intl.DateTimeFormat().resolvedOptions().locale;
+            if (intlLoc) candidates.push(intlLoc);
+        } catch (e) {}
+
+        for (const cand of candidates) {
+            const matched = normalizeSystemLocaleTag(cand);
+            if (matched && SUPPORTED_LOCALE_CODES.has(matched)) {
+                return matched;
+            }
+        }
+    } catch (e) {}
+    return 'en';
+}
+
+const DETECTED_OS_LOCALE = detectSystemLocale();
+
+function getSavedLanguage() {
+    try {
+        if (window !== window.top && window.__antigravity_subframe_lang) {
+            if (SUPPORTED_LOCALE_CODES.has(window.__antigravity_subframe_lang)) {
+                return window.__antigravity_subframe_lang;
+            }
+        }
+    } catch (e) {}
+    try {
+        if (window.name && window.name.includes('antigravity_lang=')) {
+            const m = window.name.match(/antigravity_lang=([a-zA-Z0-9-]+)/);
+            if (m && SUPPORTED_LOCALE_CODES.has(m[1])) return m[1];
+        }
+    } catch (e) {}
+    try {
+        if (typeof localStorage !== 'undefined') {
+            const explicit = localStorage.getItem('antigravity_ui_lang');
+            if (explicit && SUPPORTED_LOCALE_CODES.has(explicit)) return explicit;
+            // Backward compatibility for existing v2.x users
+            const legacy = localStorage.getItem('antigravity_lang');
+            if (legacy && SUPPORTED_LOCALE_CODES.has(legacy)) return legacy;
+        }
+    } catch (e) {}
+    // First-time launch with no manual choice yet -> automatically match OS language
+    return DETECTED_OS_LOCALE;
+}
+
+function getPreferredNonEnLanguage() {
+    try {
+        const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('antigravity_preferred_locale') : null;
+        if (saved && saved !== 'en' && SUPPORTED_LOCALE_CODES.has(saved)) return saved;
+    } catch (e) {}
+    const active = getSavedLanguage();
+    if (active && active !== 'en') return active;
+    if (DETECTED_OS_LOCALE && DETECTED_OS_LOCALE !== 'en') return DETECTED_OS_LOCALE;
+    return null;
+}
+
+function setSavedLanguage(lang) {
+    const safeLang = SUPPORTED_LOCALE_CODES.has(lang) ? lang : 'en';
+    try {
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('antigravity_ui_lang', safeLang);
+            localStorage.setItem('antigravity_lang', safeLang);
+            if (safeLang !== 'en') {
+                localStorage.setItem('antigravity_preferred_locale', safeLang);
+            }
+        }
+        window.name = 'antigravity_lang=' + safeLang;
+    } catch (e) {}
+    return safeLang;
+}
+
+function isEnglishMode() {
+    return getSavedLanguage() === 'en';
+}
+
+function isRussianMode() {
+    return getSavedLanguage() === 'ru';
+}
+
+// ---------------------------------------------------------------------------
+// Lazy Locale Pack Cache (Memory + IndexedDB + Local HTTP Server + GitHub Fallback)
+// ---------------------------------------------------------------------------
+const __agyLocaleCache = window.__agy_locale_cache || (window.__agy_locale_cache = {});
+const __agyLocalePromises = {};
+
+function openLocaleDb() {
+    return new Promise((resolve) => {
+        try {
+            if (typeof indexedDB === 'undefined') return resolve(null);
+            const req = indexedDB.open('antigravity_toolkit_i18n', 1);
+            req.onupgradeneeded = () => {
+                try {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('locales')) {
+                        db.createObjectStore('locales', { keyPath: 'code' });
+                    }
+                } catch (e) {}
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+        } catch (e) {
+            resolve(null);
+        }
+    });
+}
+
+async function readLocaleFromDb(code) {
+    const db = await openLocaleDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction('locales', 'readonly');
+            const store = tx.objectStore('locales');
+            const req = store.get(code);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+        } catch (e) {
+            resolve(null);
+        }
+    });
+}
+
+async function writeLocaleToDb(code, dict, ver) {
+    const db = await openLocaleDb();
+    if (!db) return;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction('locales', 'readwrite');
+            const store = tx.objectStore('locales');
+            store.put({ code, dict, ver: ver || AGY_TOOLKIT_VERSION, savedAt: Date.now() });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+        } catch (e) {
+            resolve();
+        }
+    });
+}
+
+function getActiveDictionary() {
+    const lang = getSavedLanguage();
+    if (lang === 'en') return null;
+    if (lang === 'ru') return typeof translationDictionary !== 'undefined' ? translationDictionary : null;
+    return __agyLocaleCache[lang] || null;
+}
+
+async function ensureLocaleLoaded(langCode, onFreshLoaded) {
+    if (!langCode || langCode === 'en' || langCode === 'ru') return true;
+    if (!SUPPORTED_LOCALE_CODES.has(langCode)) return false;
+    if (__agyLocaleCache[langCode] && Object.keys(__agyLocaleCache[langCode]).length > 50) {
+        return true;
+    }
+    if (__agyLocalePromises[langCode]) {
+        return __agyLocalePromises[langCode];
+    }
+
+    __agyLocalePromises[langCode] = (async () => {
+        let loadedFromCache = false;
+        try {
+            const cached = await readLocaleFromDb(langCode);
+            if (cached && cached.dict && Object.keys(cached.dict).length > 50) {
+                __agyLocaleCache[langCode] = cached.dict;
+                loadedFromCache = true;
+                if (typeof onFreshLoaded === 'function') {
+                    try { onFreshLoaded(langCode, true); } catch (e) {}
+                }
+            }
+        } catch (e) {}
+
+        // Fetch fresh locale pack from local HTTP daemon first, then GitHub raw fallback
+        const urls = [
+            `http://127.0.0.1:39228/locales/${encodeURIComponent(langCode)}.json`,
+            `https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/locales/${encodeURIComponent(langCode)}.json`
+        ];
+        for (const url of urls) {
+            try {
+                const resp = await fetch(url, { cache: 'no-store' });
+                if (!resp.ok) continue;
+                const payload = await resp.json();
+                const dict = (payload && typeof payload.dict === 'object' && payload.dict) ? payload.dict : payload;
+                if (dict && typeof dict === 'object' && Object.keys(dict).length > 50) {
+                    const normalizedDict = {};
+                    for (const [k, v] of Object.entries(dict)) {
+                        if (k && typeof v === 'string' && v.trim()) {
+                            normalizedDict[k.toLowerCase()] = v.trim();
+                        }
+                    }
+                    __agyLocaleCache[langCode] = normalizedDict;
+                    writeLocaleToDb(langCode, normalizedDict, (payload && payload.meta && payload.meta.version) || AGY_TOOLKIT_VERSION);
+                    if (typeof onFreshLoaded === 'function') {
+                        try { onFreshLoaded(langCode, false); } catch (e) {}
+                    }
+                    return true;
+                }
+            } catch (e) {}
+        }
+        return loadedFromCache;
+    })();
+
+    try {
+        return await __agyLocalePromises[langCode];
+    } finally {
+        delete __agyLocalePromises[langCode];
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Universal Dynamic Templates for Non-Russian Locales
+// ---------------------------------------------------------------------------
+const GENERIC_DYN_PACKS = {
+    'zh-CN': {
+        d: '天', h: '小时', m: '分钟', s: '秒', w: '周', mo: '个月', y: '年',
+        justNow: '刚刚', yesterday: '昨天', today: '今天', ago: (v) => `${v}前`,
+        left: (p) => `剩余 ${p}%`, resetsIn: (t) => `${t}后重置`,
+        weeklyLimit: '每周限额', weeklyResets: (t) => `每周限额，${t}后重置`,
+        fiveHourLimit: '5小时限额',
+        thoughtFor: (t) => `思考了 ${t}`, workedFor: (t) => `运行了 ${t}`,
+        showEarlier: (n) => `显示前 ${n} 个步骤`, viewMore: (n) => `查看更多 (${n})`,
+        leavingOn: (m, d) => `将于 ${m} ${d} 日下线。`,
+        useBetter: (mdl) => `使用 ${mdl} 可获得更高质量并消耗更少配额。`,
+        effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '极高', max: '最高', minimal: '极简' },
+        files: (n) => `${n} 个文件`, comments: (n) => `${n} 条评论`, pinned: (n) => `${n} 个已置顶`,
+        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 轮`
+    },
+    'zh-TW': {
+        d: '天', h: '小時', m: '分鐘', s: '秒', w: '週', mo: '個月', y: '年',
+        justNow: '剛剛', yesterday: '昨天', today: '今天', ago: (v) => `${v}前`,
+        left: (p) => `剩餘 ${p}%`, resetsIn: (t) => `${t}後重設`,
+        weeklyLimit: '每週限額', weeklyResets: (t) => `每週限額，${t}後重設`,
+        fiveHourLimit: '5小時限額',
+        thoughtFor: (t) => `思考了 ${t}`, workedFor: (t) => `執行了 ${t}`,
+        showEarlier: (n) => `顯示前 ${n} 個步驟`, viewMore: (n) => `檢視更多 (${n})`,
+        leavingOn: (m, d) => `將於 ${m} ${d} 日下線。`,
+        useBetter: (mdl) => `使用 ${mdl} 可獲得更佳品質並消耗更少配額。`,
+        effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '極高', max: '最高', minimal: '極簡' },
+        files: (n) => `${n} 個檔案`, comments: (n) => `${n} 則評論`, pinned: (n) => `${n} 個已釘選`,
+        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 輪`
+    },
+    es: {
+        d: 'd', h: 'h', m: 'min', s: 's', w: 'sem', mo: 'mes', y: 'a',
+        justNow: 'ahora mismo', yesterday: 'ayer', today: 'hoy', ago: (v) => `hace ${v}`,
+        left: (p) => `${p}% restante`, resetsIn: (t) => `Se restablece en ${t}`,
+        weeklyLimit: 'Límite semanal', weeklyResets: (t) => `Límite semanal, se restablece en ${t}`,
+        fiveHourLimit: 'Límite de 5 horas',
+        thoughtFor: (t) => `Pensó durante ${t}`, workedFor: (t) => `Trabajó durante ${t}`,
+        showEarlier: (n) => `Mostrar ${n} pasos anteriores`, viewMore: (n) => `Ver ${n} más`,
+        leavingOn: (m, d) => `Se retirará el ${d} de ${m}.`,
+        useBetter: (mdl) => `Usa ${mdl} para mejor calidad y menor consumo de cuota.`,
+        effort: { low: 'Bajo', medium: 'Medio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
+        files: (n) => `${n} archivos`, comments: (n) => `${n} comentarios`, pinned: (n) => `${n} fijados`,
+        stepOf: (a, b) => `Paso ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
+    },
+    'pt-BR': {
+        d: 'd', h: 'h', m: 'min', s: 's', w: 'sem', mo: 'mês', y: 'a',
+        justNow: 'agora mesmo', yesterday: 'ontem', today: 'hoje', ago: (v) => `há ${v}`,
+        left: (p) => `${p}% restante`, resetsIn: (t) => `Redefine em ${t}`,
+        weeklyLimit: 'Limite semanal', weeklyResets: (t) => `Limite semanal, redefine em ${t}`,
+        fiveHourLimit: 'Limite de 5 horas',
+        thoughtFor: (t) => `Pensou por ${t}`, workedFor: (t) => `Trabalhou por ${t}`,
+        showEarlier: (n) => `Mostrar ${n} etapas anteriores`, viewMore: (n) => `Ver mais ${n}`,
+        leavingOn: (m, d) => `Será removido em ${d} de ${m}.`,
+        useBetter: (mdl) => `Use ${mdl} para melhor qualidade com menor uso de cota.`,
+        effort: { low: 'Baixo', medium: 'Médio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
+        files: (n) => `${n} arquivos`, comments: (n) => `${n} comentários`, pinned: (n) => `${n} fixados`,
+        stepOf: (a, b) => `Etapa ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
+    },
+    ja: {
+        d: '日', h: '時間', m: '分', s: '秒', w: '週間', mo: 'か月', y: '年',
+        justNow: 'たった今', yesterday: '昨日', today: '今日', ago: (v) => `${v}前`,
+        left: (p) => `残り ${p}%`, resetsIn: (t) => `${t}後にリセット`,
+        weeklyLimit: '週間制限', weeklyResets: (t) => `週間制限（${t}後にリセット）`,
+        fiveHourLimit: '5時間制限',
+        thoughtFor: (t) => `${t}思考`, workedFor: (t) => `${t}処理`,
+        showEarlier: (n) => `前の ${n} ステップを表示`, viewMore: (n) => `他 ${n} 件を表示`,
+        leavingOn: (m, d) => `${m} ${d}日に提供終了予定。`,
+        useBetter: (mdl) => `${mdl} を使うと高品質かつクォータ消費を抑えられます。`,
+        effort: { low: '低', medium: '中', high: '高', 'extra high': '特高', extra: 'エクストラ', max: '最大', minimal: '最小' },
+        files: (n) => `${n} 件のファイル`, comments: (n) => `${n} 件のコメント`, pinned: (n) => `${n} 件ピン留め`,
+        stepOf: (a, b) => `ステップ ${a}/${b}`, turnOf: (a, b) => `${a}/${b}`
+    },
+    ko: {
+        d: '일', h: '시간', m: '분', s: '초', w: '주', mo: '개월', y: '년',
+        justNow: '방금 전', yesterday: '어제', today: '오늘', ago: (v) => `${v} 전`,
+        left: (p) => `${p}% 남음`, resetsIn: (t) => `${t} 후 초기화`,
+        weeklyLimit: '주간 한도', weeklyResets: (t) => `주간 한도, ${t} 후 초기화`,
+        fiveHourLimit: '5시간 한도',
+        thoughtFor: (t) => `${t} 동안 생각함`, workedFor: (t) => `${t} 동안 작업함`,
+        showEarlier: (n) => `이전 단계 ${n}개 표시`, viewMore: (n) => `${n}개 더 보기`,
+        leavingOn: (m, d) => `${m} ${d}일 지원 종료 예정.`,
+        useBetter: (mdl) => `${mdl}을(를) 사용하면 더 높은 품질과 적은 할당량으로 작업할 수 있습니다.`,
+        effort: { low: '낮음', medium: '중간', high: '높음', 'extra high': '매우 높음', extra: '엑스트라', max: '최대', minimal: '최소' },
+        files: (n) => `파일 ${n}개`, comments: (n) => `댓글 ${n}개`, pinned: (n) => `고정됨 ${n}개`,
+        stepOf: (a, b) => `${a}/${b} 단계`, turnOf: (a, b) => `${a}/${b}`
+    },
+    de: {
+        d: 'T.', h: 'Std.', m: 'Min.', s: 'Sek.', w: 'Wo.', mo: 'Mon.', y: 'J.',
+        justNow: 'gerade eben', yesterday: 'gestern', today: 'heute', ago: (v) => `vor ${v}`,
+        left: (p) => `${p}% übrig`, resetsIn: (t) => `Zurücksetzung in ${t}`,
+        weeklyLimit: 'Wochenlimit', weeklyResets: (t) => `Wochenlimit, Zurücksetzung in ${t}`,
+        fiveHourLimit: '5-Stunden-Limit',
+        thoughtFor: (t) => `Nachgedacht (${t})`, workedFor: (t) => `Bearbeitet (${t})`,
+        showEarlier: (n) => `${n} frühere Schritte anzeigen`, viewMore: (n) => `${n} weitere anzeigen`,
+        leavingOn: (m, d) => `Wird am ${d}. ${m} entfernt.`,
+        useBetter: (mdl) => `Nutze ${mdl} für höhere Qualität bei geringerem Kontingentverbrauch.`,
+        effort: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', 'extra high': 'Extra hoch', extra: 'Extra', max: 'Max.', minimal: 'Minimal' },
+        files: (n) => `${n} Dateien`, comments: (n) => `${n} Kommentare`, pinned: (n) => `${n} angeheftet`,
+        stepOf: (a, b) => `Schritt ${a} von ${b}`, turnOf: (a, b) => `${a} von ${b}`
+    },
+    fr: {
+        d: 'j', h: 'h', m: 'min', s: 's', w: 'sem.', mo: 'mois', y: 'an',
+        justNow: "à l'instant", yesterday: 'hier', today: "aujourd'hui", ago: (v) => `il y a ${v}`,
+        left: (p) => `${p}% restant`, resetsIn: (t) => `Réinitialisation dans ${t}`,
+        weeklyLimit: 'Limite hebdomadaire', weeklyResets: (t) => `Limite hebdomadaire, réinitialisation dans ${t}`,
+        fiveHourLimit: 'Limite de 5 heures',
+        thoughtFor: (t) => `A réfléchi pendant ${t}`, workedFor: (t) => `A travaillé pendant ${t}`,
+        showEarlier: (n) => `Afficher ${n} étapes précédentes`, viewMore: (n) => `Voir ${n} de plus`,
+        leavingOn: (m, d) => `Retrait prévu le ${d} ${m}.`,
+        useBetter: (mdl) => `Utilisez ${mdl} pour une meilleure qualité avec moins de quota.`,
+        effort: { low: 'Faible', medium: 'Moyen', high: 'Élevé', 'extra high': 'Très élevé', extra: 'Extra', max: 'Max', minimal: 'Minimal' },
+        files: (n) => `${n} fichiers`, comments: (n) => `${n} commentaires`, pinned: (n) => `${n} épinglés`,
+        stepOf: (a, b) => `Étape ${a} sur ${b}`, turnOf: (a, b) => `${a} sur ${b}`
+    },
+    uk: {
+        d: 'дн', h: 'год', m: 'хв', s: 'сек', w: 'тиж', mo: 'міс', y: 'р.',
+        justNow: 'щойно', yesterday: 'вчора', today: 'сьогодні', ago: (v) => `${v} тому`,
+        left: (p) => `Залишилось ${p}%`, resetsIn: (t) => `Скидання через ${t}`,
+        weeklyLimit: 'Тижневий ліміт', weeklyResets: (t) => `Тижневий ліміт, скидання через ${t}`,
+        fiveHourLimit: '5-годинний ліміт',
+        thoughtFor: (t) => `Міркував ${t}`, workedFor: (t) => `Працював ${t}`,
+        showEarlier: (n) => `Показати попередні кроки (${n})`, viewMore: (n) => `Показати ще ${n}`,
+        leavingOn: (m, d) => `Буде прибрано ${d} ${m}.`,
+        useBetter: (mdl) => `Використовуйте ${mdl} для кращої якості та меншої витрати квоти.`,
+        effort: { low: 'Низький', medium: 'Середній', high: 'Високий', 'extra high': 'Екстра', extra: 'Екстра', max: 'Макс.', minimal: 'Мінімальний' },
+        files: (n) => `${n} файлів`, comments: (n) => `${n} коментарів`, pinned: (n) => `${n} закріплено`,
+        stepOf: (a, b) => `Крок ${a} з ${b}`, turnOf: (a, b) => `${a} з ${b}`
+    },
+    tr: {
+        d: 'g', h: 'sa', m: 'dk', s: 'sn', w: 'hf', mo: 'ay', y: 'yıl',
+        justNow: 'az önce', yesterday: 'dün', today: 'bugün', ago: (v) => `${v} önce`,
+        left: (p) => `%${p} kaldı`, resetsIn: (t) => `${t} içinde sıfırlanır`,
+        weeklyLimit: 'Haftalık limit', weeklyResets: (t) => `Haftalık limit, ${t} içinde sıfırlanır`,
+        fiveHourLimit: '5 saatlik limit',
+        thoughtFor: (t) => `${t} düşündü`, workedFor: (t) => `${t} çalıştı`,
+        showEarlier: (n) => `Önceki ${n} adımı göster`, viewMore: (n) => `${n} tane daha göster`,
+        leavingOn: (m, d) => `${m} ${d} tarihinde kaldırılacak.`,
+        useBetter: (mdl) => `Daha az kota ile daha iyi kalite için ${mdl} kullanın.`,
+        effort: { low: 'Düşük', medium: 'Orta', high: 'Yüksek', 'extra high': 'Çok Yüksek', extra: 'Ekstra', max: 'Maks.', minimal: 'Minimal' },
+        files: (n) => `${n} dosya`, comments: (n) => `${n} yorum`, pinned: (n) => `${n} sabitlendi`,
+        stepOf: (a, b) => `Adım ${a} / ${b}`, turnOf: (a, b) => `${a} / ${b}`
+    }
+};
+
+function formatGenericDuration(pack, raw) {
+    return raw
+        .replace(/(\d+)\s*(?:days?|d)\b/gi, `$1 ${pack.d}`)
+        .replace(/(\d+)\s*(?:hours?|hrs?|h)\b/gi, `$1 ${pack.h}`)
+        .replace(/(\d+)\s*(?:minutes?|mins?|m)\b/gi, `$1 ${pack.m}`)
+        .replace(/(\d+)\s*(?:seconds?|secs?|s)\b/gi, `$1 ${pack.s}`)
+        .replace(/(\d+)\s*(?:weeks?|wks?|w)\b/gi, `$1 ${pack.w}`)
+        .replace(/(\d+)\s*(?:months?|mos?)\b/gi, `$1 ${pack.mo}`)
+        .replace(/(\d+)\s*(?:years?|yrs?|y)\b/gi, `$1 ${pack.y}`)
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function translateDynamicGeneric(langCode, norm) {
+    const pack = GENERIC_DYN_PACKS[langCode];
+    if (!pack || !norm) return null;
+    const low = norm.toLowerCase();
+
+    if (low === 'just now' || low === 'now') return pack.justNow;
+    if (low === 'yesterday') return pack.yesterday;
+    if (low === 'today') return pack.today;
+    if (low === 'weekly limit') return pack.weeklyLimit;
+    if (low === '5-hour limit' || low === '5 hour limit') return pack.fiveHourLimit;
+
+    let m;
+    if ((m = norm.match(/^(\d+(?:\.\d+)?)%\s+left$/i))) {
+        return pack.left(m[1]);
+    }
+    if ((m = norm.match(/^Weekly limit,?\s+resets in\s+(.+)$/i))) {
+        return pack.weeklyResets(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Resets in\s+(.+)$/i))) {
+        return pack.resetsIn(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Thought for\s+(.+)$/i))) {
+        return pack.thoughtFor(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Worked for\s+(.+)$/i))) {
+        return pack.workedFor(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Show\s+(\d+)\s+earlier\s+steps?$/i))) {
+        return pack.showEarlier(m[1]);
+    }
+    if ((m = norm.match(/^(?:View|Show)\s+(\d+)\s+more(?:\.{3}|…)?$/i))) {
+        return pack.viewMore(m[1]);
+    }
+    if ((m = norm.match(/^Leaving on\s+([A-Za-z]+)\s+(\d+)\.?$/i))) {
+        return pack.leavingOn(m[1], m[2]);
+    }
+    if ((m = norm.match(/^Use\s+(.+?)\s+for better quality with lower quota usage\.?$/i))) {
+        return pack.useBetter(m[1]);
+    }
+    if ((m = norm.match(/^((?:Gemini|Claude)\s+[^\n()]+?)\s+(Extra\s+High|Low|Medium|High|Extra|Max|Minimal)$/i))) {
+        const effKey = m[2].toLowerCase().replace(/\s+/g, ' ');
+        return `${m[1].trim()} ${pack.effort[effKey] || m[2]}`;
+    }
+    if ((m = norm.match(/^(\d+\s*(?:s|sec|secs|seconds?|m|min|mins|minutes?|h|hr|hrs|hours?|d|days?|w|wk|wks|weeks?|mo|mos|months?|y|yr|yrs|years?))\s+ago$/i))) {
+        return pack.ago(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^(\d+)\s+files?$/i))) return pack.files(m[1]);
+    if ((m = norm.match(/^(\d+)\s+comments?$/i))) return pack.comments(m[1]);
+    if ((m = norm.match(/^(\d+)\s+pinned(?:\s+conversations?)?$/i))) return pack.pinned(m[1]);
+    if ((m = norm.match(/^Step\s+(\d+)\s+of\s+(\d+)$/i))) return pack.stepOf(m[1], m[2]);
+    if ((m = norm.match(/^(\d+)\s+of\s+(\d+)$/i))) return pack.turnOf(m[1], m[2]);
+
+    return null;
+}
+
+// ---------------------------------------------------------------------------
+// Localized UI Strings for AntiGravity Features (Toolkit) own controls (12 locales)
+// ---------------------------------------------------------------------------
+const TOOLKIT_I18N = {
+    en: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Toolkit',
+        tabUpdates: 'Updates',
+        langMenuTitle: 'Interface Language',
+        langAutoOs: 'OS auto',
+        langLoading: 'Loading language…',
+        ctxSection: 'Context Window Monitor',
+        ctxEnable: 'Monitor chat context usage',
+        ctxShowMiniBar: 'Show mini bar before language pill',
+        ctxAutoPopup: 'Auto-alert when threshold reached',
+        ctxThreshold: 'Alert threshold',
+        ctxTitle: 'Chat Context Memory',
+        ctxNoChat: 'Open a chat to see live context usage',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Model',
+        ctxCacheHit: 'Cache hit',
+        ctxLastOut: 'Last reply',
+        ctxCopyCompact: 'Copy /compact',
+        ctxCopied: 'Copied /compact!',
+        ctxAlertTitle: 'Chat context at {pct}%',
+        ctxAlertBody: '{used} / {limit} tokens used. Auto-compaction will trigger soon — you can wrap up or run /compact.',
+        ctxDismiss: 'Dismiss',
+        uxSection: 'Chat Layout & Tools',
+        chatWidth: 'Chat column width',
+        wDefault: 'Std',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Full',
+        compactMode: 'Compact chat spacing',
+        promptNav: 'Quick prompt navigator',
+        exportChat: 'Export chat to Markdown (.md)',
+        exporting: 'Exporting…',
+        exported: 'Exported!',
+        exportEmpty: 'No messages to export',
+        navTitle: 'Conversation Prompts',
+        navTop: 'Top',
+        navBottom: 'Bottom',
+        updLatest: 'Up to date',
+        updAvailable: 'Update available v{ver}',
+        updPending: 'Restart required',
+        updHotDone: 'Updated to v{ver}',
+        updChecking: 'Checking GitHub…',
+        updVersionBadge: 'Version: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Check & install updates',
+        btnRestart: 'Restart AntiGravity',
+        btnStar: 'Star on GitHub',
+        btnSupport: 'Support project (Tribute)',
+        btnFeedback: 'Suggest feature / Report bug',
+        autoUpdate: 'Auto-update from GitHub',
+        on: 'On',
+        off: 'Off',
+        btnUninstall: 'Uninstall toolkit…',
+        uninstallWarn: 'Click EN above to switch back temporarily. Full uninstall removes the toolkit, app.asar patch and MCP service, then restarts clean AntiGravity.',
+        btnConfirmUninstall: 'Yes, uninstall',
+        btnCancel: 'Cancel'
+    },
+    ru: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Инструменты',
+        tabUpdates: 'Обновления',
+        langMenuTitle: 'Язык интерфейса',
+        langAutoOs: 'язык ОС',
+        langLoading: 'Загрузка языка…',
+        ctxSection: 'Монитор контекста чата',
+        ctxEnable: 'Отслеживать память чата',
+        ctxShowMiniBar: 'Мини-шкала перед выбором языка',
+        ctxAutoPopup: 'Авто-предупреждение у порога',
+        ctxThreshold: 'Порог срабатывания',
+        ctxTitle: 'Память текущего чата',
+        ctxNoChat: 'Откройте диалог для отслеживания контекста',
+        ctxTokens: 'Токены',
+        ctxModel: 'Модель',
+        ctxCacheHit: 'Кэш-хит',
+        ctxLastOut: 'Последний ответ',
+        ctxCopyCompact: 'Скопировать /compact',
+        ctxCopied: '/compact скопирован!',
+        ctxAlertTitle: 'Контекст чата заполнен на {pct}%',
+        ctxAlertBody: 'Использовано {used} из {limit} токенов. Скоро сработает авто-сжатие истории — можно завершить этап или вызвать /compact.',
+        ctxDismiss: 'Понятно',
+        uxSection: 'Удобство и вёрстка чата',
+        chatWidth: 'Ширина колонки чата',
+        wDefault: 'Станд.',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Макс',
+        compactMode: 'Компактный режим чата',
+        promptNav: 'Навигатор по сообщениям',
+        exportChat: 'Экспорт диалога в Markdown (.md)',
+        exporting: 'Экспорт…',
+        exported: 'Сохранено!',
+        exportEmpty: 'В этом чате пока нет сообщений',
+        navTitle: 'Ваши сообщения в чате',
+        navTop: 'Вверх',
+        navBottom: 'Вниз',
+        updLatest: 'Установлена последняя версия',
+        updAvailable: 'Доступно обновление v{ver}',
+        updPending: 'Требуется перезапуск',
+        updHotDone: 'Обновлено до v{ver}',
+        updChecking: 'Проверка GitHub…',
+        updVersionBadge: 'Версия: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Проверить и установить обновления',
+        btnRestart: 'Перезапустить AntiGravity',
+        btnStar: 'Поддержать звездой на GitHub',
+        btnSupport: 'Поддержать проект (Tribute)',
+        btnFeedback: 'Предложить идею / Сообщить об ошибке',
+        autoUpdate: 'Автообновление с GitHub',
+        on: 'Вкл',
+        off: 'Выкл',
+        btnUninstall: 'Удалить AntiGravity Features…',
+        uninstallWarn: 'Для временного возврата оригинала нажмите EN сверху. Полное удаление уберёт перевод, патч app.asar и MCP-сервер и перезапустит чистую IDE.',
+        btnConfirmUninstall: 'Да, удалить',
+        btnCancel: 'Отмена'
+    },
+    'zh-CN': {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: '工具箱',
+        tabUpdates: '更新',
+        langMenuTitle: '界面语言',
+        langAutoOs: '跟随系统',
+        langLoading: '正在加载语言…',
+        ctxSection: '上下文窗口监控',
+        ctxEnable: '监控对话上下文占用',
+        ctxShowMiniBar: '在语言切换前显示迷你进度条',
+        ctxAutoPopup: '达到阈值时自动弹窗提醒',
+        ctxThreshold: '提醒阈值',
+        ctxTitle: '当前对话上下文',
+        ctxNoChat: '打开对话即可查看实时上下文占用',
+        ctxTokens: 'Tokens',
+        ctxModel: '模型',
+        ctxCacheHit: '缓存命中',
+        ctxLastOut: '上次输出',
+        ctxCopyCompact: '复制 /compact',
+        ctxCopied: '已复制 /compact!',
+        ctxAlertTitle: '对话上下文已达 {pct}%',
+        ctxAlertBody: '已使用 {used} / {limit} tokens，即将触发自动压缩。可提前总结或运行 /compact。',
+        ctxDismiss: '知道了',
+        uxSection: '对话排版与工具',
+        chatWidth: '对话列宽',
+        wDefault: '默认',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: '宽屏',
+        compactMode: '紧凑排版模式',
+        promptNav: '快速提问导航',
+        exportChat: '导出对话为 Markdown (.md)',
+        exporting: '正在导出…',
+        exported: '已导出!',
+        exportEmpty: '当前对话暂无消息',
+        navTitle: '对话提问目录',
+        navTop: '顶部',
+        navBottom: '底部',
+        updLatest: '已是最新版本',
+        updAvailable: '发现新版本 v{ver}',
+        updPending: '需要重启生效',
+        updHotDone: '已更新至 v{ver}',
+        updChecking: '正在检查 GitHub…',
+        updVersionBadge: '当前: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: '检查并安装更新',
+        btnRestart: '重启 AntiGravity',
+        btnStar: '在 GitHub 上点 Star',
+        btnSupport: '赞助支持项目 (Tribute)',
+        btnFeedback: '提交建议 / 反馈问题',
+        autoUpdate: '从 GitHub 自动更新',
+        on: '开',
+        off: '关',
+        btnUninstall: '卸载工具箱…',
+        uninstallWarn: '点击上方 EN 可临时切回英文。完全卸载将移除翻译、app.asar 补丁和 MCP 服务并重启原版 IDE。',
+        btnConfirmUninstall: '确认卸载',
+        btnCancel: '取消'
+    },
+    'zh-TW': {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: '工具箱',
+        tabUpdates: '更新',
+        langMenuTitle: '介面語言',
+        langAutoOs: '跟隨系統',
+        langLoading: '正在載入語言…',
+        ctxSection: '上下文視窗監控',
+        ctxEnable: '監控對話上下文佔用',
+        ctxShowMiniBar: '在語言切換前顯示迷你進度條',
+        ctxAutoPopup: '達到閾值時自動彈窗提醒',
+        ctxThreshold: '提醒閾值',
+        ctxTitle: '目前對話上下文',
+        ctxNoChat: '開啟對話即可檢視即時上下文佔用',
+        ctxTokens: 'Tokens',
+        ctxModel: '模型',
+        ctxCacheHit: '快取命中',
+        ctxLastOut: '上次輸出',
+        ctxCopyCompact: '複製 /compact',
+        ctxCopied: '已複製 /compact!',
+        ctxAlertTitle: '對話上下文已達 {pct}%',
+        ctxAlertBody: '已使用 {used} / {limit} tokens，即將觸發自動壓縮。可提前整理或執行 /compact。',
+        ctxDismiss: '知道了',
+        uxSection: '對話排版與工具',
+        chatWidth: '對話欄寬',
+        wDefault: '預設',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: '全寬',
+        compactMode: '精簡排版模式',
+        promptNav: '快速提問導覽',
+        exportChat: '匯出對話為 Markdown (.md)',
+        exporting: '正在匯出…',
+        exported: '已匯出!',
+        exportEmpty: '目前對話尚無訊息',
+        navTitle: '對話提問目錄',
+        navTop: '頂部',
+        navBottom: '底部',
+        updLatest: '已是最新版本',
+        updAvailable: '有可用更新 v{ver}',
+        updPending: '需要重新啟動',
+        updHotDone: '已更新至 v{ver}',
+        updChecking: '正在檢查 GitHub…',
+        updVersionBadge: '版本: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: '檢查並安裝更新',
+        btnRestart: '重新啟動 AntiGravity',
+        btnStar: '在 GitHub 給顆星',
+        btnSupport: '贊助支持專案 (Tribute)',
+        btnFeedback: '提出建議 / 回報問題',
+        autoUpdate: '從 GitHub 自動更新',
+        on: '開',
+        off: '關',
+        btnUninstall: '解除安裝工具箱…',
+        uninstallWarn: '點選上方 EN 可暫時切回英文。完整移除將清除翻譯、app.asar 修補與 MCP 服務並重啟原版 IDE。',
+        btnConfirmUninstall: '確認移除',
+        btnCancel: '取消'
+    },
+    es: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Herramientas',
+        tabUpdates: 'Actualizaciones',
+        langMenuTitle: 'Idioma de la interfaz',
+        langAutoOs: 'auto SO',
+        langLoading: 'Cargando idioma…',
+        ctxSection: 'Monitor de contexto',
+        ctxEnable: 'Supervisar memoria del chat',
+        ctxShowMiniBar: 'Mostrar barra antes del idioma',
+        ctxAutoPopup: 'Aviso automático al alcanzar umbral',
+        ctxThreshold: 'Umbral de alerta',
+        ctxTitle: 'Contexto del chat actual',
+        ctxNoChat: 'Abre un chat para ver el contexto en vivo',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Modelo',
+        ctxCacheHit: 'Caché',
+        ctxLastOut: 'Última respuesta',
+        ctxCopyCompact: 'Copiar /compact',
+        ctxCopied: '¡/compact copiado!',
+        ctxAlertTitle: 'Contexto del chat al {pct}%',
+        ctxAlertBody: '{used} / {limit} tokens usados. Pronto se compactará el historial — puedes ejecutar /compact.',
+        ctxDismiss: 'Entendido',
+        uxSection: 'Diseño y utilidades',
+        chatWidth: 'Ancho de columna del chat',
+        wDefault: 'Est.',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Máx',
+        compactMode: 'Modo compacto del chat',
+        promptNav: 'Navegador rápido de mensajes',
+        exportChat: 'Exportar chat a Markdown (.md)',
+        exporting: 'Exportando…',
+        exported: '¡Exportado!',
+        exportEmpty: 'No hay mensajes para exportar',
+        navTitle: 'Tus mensajes en el chat',
+        navTop: 'Arriba',
+        navBottom: 'Abajo',
+        updLatest: 'Versión actualizada',
+        updAvailable: 'Actualización disponible v{ver}',
+        updPending: 'Reinicio necesario',
+        updHotDone: 'Actualizado a v{ver}',
+        updChecking: 'Comprobando GitHub…',
+        updVersionBadge: 'Versión: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Buscar e instalar actualizaciones',
+        btnRestart: 'Reiniciar AntiGravity',
+        btnStar: 'Dar estrella en GitHub',
+        btnSupport: 'Apoyar el proyecto (Tribute)',
+        btnFeedback: 'Sugerir mejora / Reportar error',
+        autoUpdate: 'Actualización automática',
+        on: 'Sí',
+        off: 'No',
+        btnUninstall: 'Desinstalar toolkit…',
+        uninstallWarn: 'Pulsa EN arriba para volver temporalmente al inglés. La desinstalación completa elimina el parche y reinicia AntiGravity limpio.',
+        btnConfirmUninstall: 'Sí, desinstalar',
+        btnCancel: 'Cancelar'
+    },
+    'pt-BR': {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Ferramentas',
+        tabUpdates: 'Atualizações',
+        langMenuTitle: 'Idioma da interface',
+        langAutoOs: 'auto SO',
+        langLoading: 'Carregando idioma…',
+        ctxSection: 'Monitor de contexto',
+        ctxEnable: 'Monitorar memória do chat',
+        ctxShowMiniBar: 'Mostrar mini barra antes do idioma',
+        ctxAutoPopup: 'Alerta automático no limite',
+        ctxThreshold: 'Limite de alerta',
+        ctxTitle: 'Contexto do chat atual',
+        ctxNoChat: 'Abra um chat para ver o contexto ao vivo',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Modelo',
+        ctxCacheHit: 'Cache',
+        ctxLastOut: 'Última resposta',
+        ctxCopyCompact: 'Copiar /compact',
+        ctxCopied: '/compact copiado!',
+        ctxAlertTitle: 'Contexto do chat em {pct}%',
+        ctxAlertBody: '{used} / {limit} tokens usados. A compactação automática acontecerá em breve — use /compact.',
+        ctxDismiss: 'Entendi',
+        uxSection: 'Layout e utilitários',
+        chatWidth: 'Largura da coluna do chat',
+        wDefault: 'Padrão',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Máx',
+        compactMode: 'Modo compacto do chat',
+        promptNav: 'Navegador rápido de prompts',
+        exportChat: 'Exportar chat para Markdown (.md)',
+        exporting: 'Exportando…',
+        exported: 'Exportado!',
+        exportEmpty: 'Nenhuma mensagem para exportar',
+        navTitle: 'Seus prompts no chat',
+        navTop: 'Topo',
+        navBottom: 'Fim',
+        updLatest: 'Tudo atualizado',
+        updAvailable: 'Atualização disponível v{ver}',
+        updPending: 'Reinicialização necessária',
+        updHotDone: 'Atualizado para v{ver}',
+        updChecking: 'Verificando GitHub…',
+        updVersionBadge: 'Versão: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Verificar e instalar atualizações',
+        btnRestart: 'Reiniciar AntiGravity',
+        btnStar: 'Dar estrela no GitHub',
+        btnSupport: 'Apoiar o projeto (Tribute)',
+        btnFeedback: 'Sugerir ideia / Reportar erro',
+        autoUpdate: 'Atualização automática',
+        on: 'Ativ.',
+        off: 'Desl.',
+        btnUninstall: 'Desinstalar toolkit…',
+        uninstallWarn: 'Clique em EN acima para voltar ao inglês temporariamente. A desinstalação completa remove o patch e reinicia o IDE limpo.',
+        btnConfirmUninstall: 'Sim, desinstalar',
+        btnCancel: 'Cancelar'
+    },
+    ja: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'ツール',
+        tabUpdates: '更新',
+        langMenuTitle: '表示言語',
+        langAutoOs: 'OS自動',
+        langLoading: '言語を読み込み中…',
+        ctxSection: 'コンテキスト使用量モニター',
+        ctxEnable: 'チャットのコンテキストを監視',
+        ctxShowMiniBar: '言語切替の前にミニバーを表示',
+        ctxAutoPopup: 'しきい値到達時に自動通知',
+        ctxThreshold: '通知しきい値',
+        ctxTitle: '現在のチャットコンテキスト',
+        ctxNoChat: 'チャットを開くと使用量を表示します',
+        ctxTokens: 'トークン',
+        ctxModel: 'モデル',
+        ctxCacheHit: 'キャッシュ率',
+        ctxLastOut: '前回の出力',
+        ctxCopyCompact: '/compact をコピー',
+        ctxCopied: '/compact をコピーしました',
+        ctxAlertTitle: 'コンテキスト使用率 {pct}%',
+        ctxAlertBody: '{used} / {limit} トークン使用中。まもなく自動圧縮されます。/compact の実行をおすすめします。',
+        ctxDismiss: '閉じる',
+        uxSection: 'チャット表示とツール',
+        chatWidth: 'チャット欄の幅',
+        wDefault: '標準',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: '最大',
+        compactMode: 'コンパクト表示',
+        promptNav: 'プロンプト目次ナビ',
+        exportChat: 'チャットを Markdown (.md) で保存',
+        exporting: '書き出し中…',
+        exported: '保存しました!',
+        exportEmpty: 'エクスポートするメッセージがありません',
+        navTitle: 'このチャットの送信履歴',
+        navTop: '先頭',
+        navBottom: '末尾',
+        updLatest: '最新バージョンです',
+        updAvailable: 'アップデートあり v{ver}',
+        updPending: '再起動が必要です',
+        updHotDone: 'v{ver} に更新しました',
+        updChecking: 'GitHubを確認中…',
+        updVersionBadge: '現在: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: '更新を確認してインストール',
+        btnRestart: 'AntiGravity を再起動',
+        btnStar: 'GitHub でスターを付ける',
+        btnSupport: 'プロジェクトを支援 (Tribute)',
+        btnFeedback: '機能提案 / バグ報告',
+        autoUpdate: 'GitHub から自動更新',
+        on: 'オン',
+        off: 'オフ',
+        btnUninstall: 'ツールキットをアンインストール…',
+        uninstallWarn: '一時的に英語へ戻すには上の EN を押してください。完全アンインストールはパッチとMCPを削除して再起動します。',
+        btnConfirmUninstall: 'アンインストールする',
+        btnCancel: 'キャンセル'
+    },
+    ko: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: '도구',
+        tabUpdates: '업데이트',
+        langMenuTitle: '인터페이스 언어',
+        langAutoOs: 'OS 자동',
+        langLoading: '언어 불러오는 중…',
+        ctxSection: '컨텍스트 창 모니터',
+        ctxEnable: '채팅 컨텍스트 사용량 추적',
+        ctxShowMiniBar: '언어 버튼 앞에 미니 바 표시',
+        ctxAutoPopup: '임계값 도달 시 자동 알림',
+        ctxThreshold: '알림 임계값',
+        ctxTitle: '현재 채팅 컨텍스트',
+        ctxNoChat: '채팅을 열면 실시간 사용량이 표시됩니다',
+        ctxTokens: '토큰',
+        ctxModel: '모델',
+        ctxCacheHit: '캐시 적중',
+        ctxLastOut: '마지막 응답',
+        ctxCopyCompact: '/compact 복사',
+        ctxCopied: '/compact 복사됨!',
+        ctxAlertTitle: '채팅 컨텍스트 {pct}% 도달',
+        ctxAlertBody: '{used} / {limit} 토큰 사용 중. 곧 자동 압축이 실행됩니다 — /compact 를 실행할 수 있습니다.',
+        ctxDismiss: '닫기',
+        uxSection: '채팅 레이아웃 및 도구',
+        chatWidth: '채팅 열 너비',
+        wDefault: '기본',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: '최대',
+        compactMode: '컴팩트 채팅 간격',
+        promptNav: '빠른 프롬프트 탐색기',
+        exportChat: '채팅을 Markdown (.md)으로 내보내기',
+        exporting: '내보내는 중…',
+        exported: '내보내기 완료!',
+        exportEmpty: '내보낼 메시지가 없습니다',
+        navTitle: '대화 프롬프트 목록',
+        navTop: '맨 위',
+        navBottom: '맨 아래',
+        updLatest: '최신 버전입니다',
+        updAvailable: '업데이트 가능 v{ver}',
+        updPending: '재시작 필요',
+        updHotDone: 'v{ver} 업데이트 완료',
+        updChecking: 'GitHub 확인 중…',
+        updVersionBadge: '버전: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: '업데이트 확인 및 설치',
+        btnRestart: 'AntiGravity 재시작',
+        btnStar: 'GitHub에서 스타 누르기',
+        btnSupport: '프로젝트 후원 (Tribute)',
+        btnFeedback: '기능 제안 / 버그 신고',
+        autoUpdate: 'GitHub 자동 업데이트',
+        on: '켜짐',
+        off: '꺼짐',
+        btnUninstall: '툴킷 제거…',
+        uninstallWarn: '일시적으로 영어로 돌리려면 상단 EN을 누르세요. 완전 제거 시 패치와 MCP 서버가 삭제되고 재시작됩니다.',
+        btnConfirmUninstall: '제거 확인',
+        btnCancel: '취소'
+    },
+    de: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Werkzeuge',
+        tabUpdates: 'Updates',
+        langMenuTitle: 'Oberflächensprache',
+        langAutoOs: 'OS auto',
+        langLoading: 'Sprache wird geladen…',
+        ctxSection: 'Kontextfenster-Monitor',
+        ctxEnable: 'Chat-Kontext überwachen',
+        ctxShowMiniBar: 'Minileiste vor Sprachauswahl',
+        ctxAutoPopup: 'Auto-Warnung bei Schwellenwert',
+        ctxThreshold: 'Warnschwelle',
+        ctxTitle: 'Aktueller Chat-Kontext',
+        ctxNoChat: 'Chat öffnen für Live-Kontextdaten',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Modell',
+        ctxCacheHit: 'Cache-Treffer',
+        ctxLastOut: 'Letzte Antwort',
+        ctxCopyCompact: '/compact kopieren',
+        ctxCopied: '/compact kopiert!',
+        ctxAlertTitle: 'Chat-Kontext bei {pct}%',
+        ctxAlertBody: '{used} / {limit} Tokens belegt. Bald erfolgt automatische Komprimierung — /compact empfohlen.',
+        ctxDismiss: 'OK',
+        uxSection: 'Chat-Layout & Tools',
+        chatWidth: 'Chat-Spaltenbreite',
+        wDefault: 'Std',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Voll',
+        compactMode: 'Kompakter Chat-Modus',
+        promptNav: 'Schnellnavigation für Prompts',
+        exportChat: 'Chat als Markdown (.md) exportieren',
+        exporting: 'Exportiere…',
+        exported: 'Exportiert!',
+        exportEmpty: 'Keine Nachrichten zum Exportieren',
+        navTitle: 'Deine Prompts im Chat',
+        navTop: 'Oben',
+        navBottom: 'Unten',
+        updLatest: 'Aktuelle Version installiert',
+        updAvailable: 'Update verfügbar v{ver}',
+        updPending: 'Neustart erforderlich',
+        updHotDone: 'Auf v{ver} aktualisiert',
+        updChecking: 'Prüfe GitHub…',
+        updVersionBadge: 'Version: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Updates prüfen & installieren',
+        btnRestart: 'AntiGravity neu starten',
+        btnStar: 'Auf GitHub mit Stern unterstützen',
+        btnSupport: 'Projekt unterstützen (Tribute)',
+        btnFeedback: 'Idee vorschlagen / Fehler melden',
+        autoUpdate: 'Auto-Update von GitHub',
+        on: 'Ein',
+        off: 'Aus',
+        btnUninstall: 'Toolkit deinstallieren…',
+        uninstallWarn: 'Klicke oben auf EN für Englisch. Vollständige Deinstallation entfernt Patch & MCP-Server und startet sauber neu.',
+        btnConfirmUninstall: 'Ja, entfernen',
+        btnCancel: 'Abbrechen'
+    },
+    fr: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Outils',
+        tabUpdates: 'Mises à jour',
+        langMenuTitle: "Langue de l'interface",
+        langAutoOs: 'auto OS',
+        langLoading: 'Chargement…',
+        ctxSection: 'Moniteur de contexte',
+        ctxEnable: 'Suivre la mémoire du chat',
+        ctxShowMiniBar: 'Mini barre avant la langue',
+        ctxAutoPopup: 'Alerte auto au seuil choisi',
+        ctxThreshold: "Seuil d'alerte",
+        ctxTitle: 'Contexte du chat actuel',
+        ctxNoChat: 'Ouvrez un chat pour voir le contexte',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Modèle',
+        ctxCacheHit: 'Cache',
+        ctxLastOut: 'Dernière réponse',
+        ctxCopyCompact: 'Copier /compact',
+        ctxCopied: '/compact copié !',
+        ctxAlertTitle: 'Contexte du chat à {pct}%',
+        ctxAlertBody: '{used} / {limit} tokens utilisés. Compression automatique imminente — utilisez /compact.',
+        ctxDismiss: 'Fermer',
+        uxSection: 'Mise en page et outils',
+        chatWidth: 'Largeur de la colonne',
+        wDefault: 'Std',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Max',
+        compactMode: 'Mode chat compact',
+        promptNav: 'Navigation rapide des messages',
+        exportChat: 'Exporter le chat en Markdown (.md)',
+        exporting: 'Export…',
+        exported: 'Exporté !',
+        exportEmpty: 'Aucun message à exporter',
+        navTitle: 'Vos messages dans ce chat',
+        navTop: 'Haut',
+        navBottom: 'Bas',
+        updLatest: 'À jour',
+        updAvailable: 'Mise à jour disponible v{ver}',
+        updPending: 'Redémarrage requis',
+        updHotDone: 'Mis à jour vers v{ver}',
+        updChecking: 'Vérification GitHub…',
+        updVersionBadge: 'Version : v{local} • GitHub : v{remote}',
+        btnCheckUpdate: 'Vérifier et installer',
+        btnRestart: 'Redémarrer AntiGravity',
+        btnStar: 'Mettre une étoile sur GitHub',
+        btnSupport: 'Soutenir le projet (Tribute)',
+        btnFeedback: 'Suggérer / Signaler un bug',
+        autoUpdate: 'Mise à jour auto GitHub',
+        on: 'Actif',
+        off: 'Inactif',
+        btnUninstall: 'Désinstaller le toolkit…',
+        uninstallWarn: "Cliquez sur EN en haut pour revenir temporairement à l'anglais. La désinstallation supprime le patch et redémarre proprement.",
+        btnConfirmUninstall: 'Oui, désinstaller',
+        btnCancel: 'Annuler'
+    },
+    uk: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Інструменти',
+        tabUpdates: 'Оновлення',
+        langMenuTitle: 'Мова інтерфейсу',
+        langAutoOs: 'мова ОС',
+        langLoading: 'Завантаження мови…',
+        ctxSection: 'Монітор контексту чату',
+        ctxEnable: 'Відстежувати памʼять чату',
+        ctxShowMiniBar: 'Міні-шкала перед вибором мови',
+        ctxAutoPopup: 'Авто-попередження на порозі',
+        ctxThreshold: 'Поріг сповіщення',
+        ctxTitle: 'Памʼять поточного чату',
+        ctxNoChat: 'Відкрийте діалог для перегляду контексту',
+        ctxTokens: 'Токени',
+        ctxModel: 'Модель',
+        ctxCacheHit: 'Кеш-хіт',
+        ctxLastOut: 'Остання відповідь',
+        ctxCopyCompact: 'Скопіювати /compact',
+        ctxCopied: '/compact скопійовано!',
+        ctxAlertTitle: 'Контекст чату заповнено на {pct}%',
+        ctxAlertBody: 'Використано {used} з {limit} токенів. Незабаром спрацює авто-стиснення — можна виконати /compact.',
+        ctxDismiss: 'Зрозуміло',
+        uxSection: 'Зручність і верстка чату',
+        chatWidth: 'Ширина колонки чату',
+        wDefault: 'Станд.',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Макс',
+        compactMode: 'Компактний режим чату',
+        promptNav: 'Навігатор по повідомленнях',
+        exportChat: 'Експорт діалогу в Markdown (.md)',
+        exporting: 'Експорт…',
+        exported: 'Збережено!',
+        exportEmpty: 'У цьому чаті ще немає повідомлень',
+        navTitle: 'Ваші повідомлення у чаті',
+        navTop: 'Вгору',
+        navBottom: 'Вниз',
+        updLatest: 'Встановлено останню версію',
+        updAvailable: 'Доступне оновлення v{ver}',
+        updPending: 'Потрібен перезапуск',
+        updHotDone: 'Оновлено до v{ver}',
+        updChecking: 'Перевірка GitHub…',
+        updVersionBadge: 'Версія: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Перевірити та встановити оновлення',
+        btnRestart: 'Перезапустити AntiGravity',
+        btnStar: 'Підтримати зіркою на GitHub',
+        btnSupport: 'Підтримати проєкт (Tribute)',
+        btnFeedback: 'Запропонувати ідею / Повідомити про баг',
+        autoUpdate: 'Автооновлення з GitHub',
+        on: 'Увімк',
+        off: 'Вимк',
+        btnUninstall: 'Видалити AntiGravity Features…',
+        uninstallWarn: 'Для тимчасового повернення оригіналу натисніть EN зверху. Повне видалення прибере патч і перезапустить чисту IDE.',
+        btnConfirmUninstall: 'Так, видалити',
+        btnCancel: 'Скасувати'
+    },
+    tr: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Araçlar',
+        tabUpdates: 'Güncellemeler',
+        langMenuTitle: 'Arayüz Dili',
+        langAutoOs: 'OS oto',
+        langLoading: 'Dil yükleniyor…',
+        ctxSection: 'Bağlam Penceresi İzleyici',
+        ctxEnable: 'Sohbet bağlamını izle',
+        ctxShowMiniBar: 'Dil seçiciden önce mini çubuk',
+        ctxAutoPopup: 'Eşiğe ulaşınca otomatik uyar',
+        ctxThreshold: 'Uyarı eşiği',
+        ctxTitle: 'Mevcut Sohbet Bağlamı',
+        ctxNoChat: 'Canlı bağlam için bir sohbet açın',
+        ctxTokens: 'Token',
+        ctxModel: 'Model',
+        ctxCacheHit: 'Önbellek',
+        ctxLastOut: 'Son yanıt',
+        ctxCopyCompact: '/compact kopyala',
+        ctxCopied: '/compact kopyalandı!',
+        ctxAlertTitle: 'Sohbet bağlamı %{pct} dolu',
+        ctxAlertBody: '{used} / {limit} token kullanıldı. Yakında otomatik sıkıştırma çalışacak — /compact kullanabilirsiniz.',
+        ctxDismiss: 'Tamam',
+        uxSection: 'Sohbet Düzeni ve Araçlar',
+        chatWidth: 'Sohbet sütun genişliği',
+        wDefault: 'Std',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Tam',
+        compactMode: 'Kompakt sohbet aralığı',
+        promptNav: 'Hızlı mesaj gezgini',
+        exportChat: 'Sohbeti Markdown (.md) olarak dışa aktar',
+        exporting: 'Dışa aktarılıyor…',
+        exported: 'Kaydedildi!',
+        exportEmpty: 'Dışa aktarılacak mesaj yok',
+        navTitle: 'Sohbetteki Mesajlarınız',
+        navTop: 'Yukarı',
+        navBottom: 'Aşağı',
+        updLatest: 'Güncel sürüm yüklü',
+        updAvailable: 'Yeni sürüm mevcut v{ver}',
+        updPending: 'Yeniden başlatma gerekli',
+        updHotDone: 'v{ver} sürümüne güncellendi',
+        updChecking: 'GitHub kontrol ediliyor…',
+        updVersionBadge: 'Sürüm: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Güncellemeleri denetle ve yükle',
+        btnRestart: 'AntiGravity Yeniden Başlat',
+        btnStar: "GitHub'da Yıldız Ver",
+        btnSupport: 'Projeyi Destekle (Tribute)',
+        btnFeedback: 'Öneri gönder / Hata bildir',
+        autoUpdate: "GitHub'dan otomatik güncelle",
+        on: 'Açık',
+        off: 'Kapalı',
+        btnUninstall: 'Araç setini kaldır…',
+        uninstallWarn: 'Geçici olarak İngilizceye dönmek için yukarıdan EN seçin. Tam kaldırma yamayı siler ve temiz IDE başlatır.',
+        btnConfirmUninstall: 'Evet, kaldır',
+        btnCancel: 'İptal'
+    }
+};
+
+function tk(key, vars) {
+    const lang = getSavedLanguage();
+    const pack = TOOLKIT_I18N[lang] || TOOLKIT_I18N.en;
+    let str = (pack && pack[key]) || TOOLKIT_I18N.en[key] || key;
+    if (vars && typeof vars === 'object') {
+        for (const [k, v] of Object.entries(vars)) {
+            str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(v));
+        }
+    }
+    return str;
+}
 
 // ===== [MODULE: src/helpers.js] =====
 // ---------------------------------------------------------------------------
@@ -125,14 +1306,17 @@ window.__antigravity_untranslated = window.__antigravity_untranslated || new Set
 
 function translateText(text) {
     if (!text) return text;
+    if (typeof isEnglishMode === 'function' && isEnglishMode()) return text;
     const normalized = normalizeText(text);
     if (!normalized) return text;
     const lowerText = normalized.toLowerCase();
-    
+    const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'ru';
+    const activeDict = typeof getActiveDictionary === 'function' ? getActiveDictionary() : translationDictionary;
+
     let translated = null;
-    if (translationDictionary[lowerText]) {
-        translated = translationDictionary[lowerText];
-    } else {
+    if (activeDict && activeDict[lowerText]) {
+        translated = activeDict[lowerText];
+    } else if (activeLang === 'ru') {
         for (const rule of regexTranslations) {
             const match = normalized.match(rule.pattern);
             if (match) {
@@ -143,15 +1327,17 @@ function translateText(text) {
                 }
             }
         }
+    } else if (typeof translateDynamicGeneric === 'function') {
+        translated = translateDynamicGeneric(activeLang, normalized);
     }
-    
+
     if (translated) {
         const matchSpaces = text.match(/^(\s*)(.*?)(\s*)$/);
         if (matchSpaces) {
             return matchSpaces[1] + translated + matchSpaces[3];
         }
         return translated;
-    } else if (lowerText.length > 2 && /^[a-z\s.,!?()\-+]+$/i.test(lowerText) && typeof isFileName === 'function' && !isFileName(lowerText)) {
+    } else if (activeLang === 'ru' && lowerText.length > 2 && /^[a-z\s.,!?()\-+]+$/i.test(lowerText) && typeof isFileName === 'function' && !isFileName(lowerText)) {
         window.__antigravity_untranslated.add(lowerText);
         try {
             localStorage.setItem('antigravity_untranslated_list', JSON.stringify(Array.from(window.__antigravity_untranslated)));
@@ -16559,10 +17745,11 @@ const regexTranslations = [
     },
     {
         // Model name + trailing thinking effort in combined trigger/button labels
-        pattern: /^((?:Gemini|Claude)\s+[^\n()]+?)\s+(Low|Medium|High|Extra|Max|Minimal)$/i,
+        pattern: /^((?:Gemini|Claude)\s+[^\n()]+?)\s+(Extra\s+High|Low|Medium|High|Extra|Max|Minimal)$/i,
         replace: (m) => {
-            const effMap = { low: 'Низкий', medium: 'Средний', high: 'Высокий', extra: 'Экстра', max: 'Макс.', minimal: 'Минимальный' };
-            return `${m[1].trim()} ${effMap[m[2].toLowerCase()] || m[2]}`;
+            const effMap = { 'extra high': 'Экстра', low: 'Низкий', medium: 'Средний', high: 'Высокий', extra: 'Экстра', max: 'Макс.', minimal: 'Минимальный' };
+            const key = m[2].toLowerCase().replace(/\s+/g, ' ');
+            return `${m[1].trim()} ${effMap[key] || m[2]}`;
         }
     },
     {
@@ -17235,35 +18422,28 @@ const regexTranslations = [
 ];
 
 // ===== [MODULE: src/dom-engine.js] =====
-function isEnglishMode() {
-    try {
-        if (window !== window.top && window.__antigravity_subframe_lang) {
-            return window.__antigravity_subframe_lang === 'en';
-        }
-    } catch (e) {}
-    try {
-        if (window.name && window.name.includes('antigravity_lang=en')) return true;
-        if (window.name && window.name.includes('antigravity_lang=ru')) return false;
-        if (typeof localStorage !== 'undefined' && localStorage.getItem('antigravity_lang') === 'en') return true;
-    } catch (e) {}
-    return false;
-}
-
 window.__antigravity_translate_string = function(str) {
     if (!str || typeof str !== 'string') return str;
     if (isEnglishMode()) return str;
     const norm = str.replace(/[\s\u00a0\xa0\u2007\u202f\r\n\t]+/g, ' ').trim();
     if (!norm) return str;
     const lower = norm.toLowerCase();
-    if (translationDictionary[lower]) return translationDictionary[lower];
-    for (const rule of regexTranslations) {
-        const m = norm.match(rule.pattern);
-        if (m) {
-            const res = rule.replace(m);
-            if (res && res !== norm) {
-                return res;
+    const activeLang = getSavedLanguage();
+    const activeDict = getActiveDictionary();
+    if (activeDict && activeDict[lower]) return activeDict[lower];
+    if (activeLang === 'ru') {
+        for (const rule of regexTranslations) {
+            const m = norm.match(rule.pattern);
+            if (m) {
+                const res = rule.replace(m);
+                if (res && res !== norm) {
+                    return res;
+                }
             }
         }
+    } else if (typeof translateDynamicGeneric === 'function') {
+        const dyn = translateDynamicGeneric(activeLang, norm);
+        if (dyn && dyn !== norm) return dyn;
     }
     return str;
 };
@@ -17336,7 +18516,8 @@ function shouldIgnore(node) {
 
     const isMatchSpecial = (val) => {
         if (!val) return false;
-        if (!isInsideCodeOrPre && (val.includes(' ') || (isPluginFrame && !isInsideSwarmPostOrCode) || isPluginMarketplaceOverlay || (typeof window !== 'undefined' && window.location && window.location.pathname && window.location.pathname.startsWith('/customizations'))) && translationDictionary[val]) return true;
+        const activeDict = getActiveDictionary();
+        if (!isInsideCodeOrPre && (val.includes(' ') || (isPluginFrame && !isInsideSwarmPostOrCode) || isPluginMarketplaceOverlay || (typeof window !== 'undefined' && window.location && window.location.pathname && window.location.pathname.startsWith('/customizations'))) && activeDict && activeDict[val]) return true;
         return (
             /^\d+\s*(?:s|sec|m|min|h|hr|d|w|wk|mo|mos|yr|y)$/.test(val) ||
             /^\d+\s*(?:h|hr)\s+\d+\s*(?:m|min)$/.test(val) ||
@@ -18383,7 +19564,7 @@ function shouldIgnore(node) {
     const isSpecialUiText = isMatchSpecial(textVal) || isMatchSpecial(ariaVal) || isMatchSpecial(titleVal) || isMatchSpecial(tooltipVal) || isMatchSpecial(placeholderVal);
 
     if (checkEl && typeof checkEl.closest === 'function') {
-        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-lang-dropdown, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
             return true;
         }
         // Защита терминальных команд внутри карточек run-command / terminal-card (не затрагивая кнопки и тултипы)
@@ -18556,7 +19737,8 @@ function isFileName(text, parent) {
     const lowerTrimmed = trimmed.toLowerCase();
     const inCode = !!(parent && typeof parent.closest === 'function' && parent.closest('code, pre'));
     const inChatMsg = !!(parent && typeof parent.closest === 'function' && parent.closest('.message-content, .message-text, .chat-output'));
-    if (!inCode && (lowerTrimmed.includes(' ') || (typeof window !== 'undefined' && window.location && ((window.location.pathname && window.location.pathname.startsWith('/customizations')) || (!inChatMsg && window.location.search && window.location.search.includes('marketplace='))))) && translationDictionary[lowerTrimmed]) return false;
+    const activeDictFn = getActiveDictionary();
+    if (!inCode && (lowerTrimmed.includes(' ') || (typeof window !== 'undefined' && window.location && ((window.location.pathname && window.location.pathname.startsWith('/customizations')) || (!inChatMsg && window.location.search && window.location.search.includes('marketplace='))))) && activeDictFn && activeDictFn[lowerTrimmed]) return false;
     
     if (
         lowerTrimmed === 'troubleshooting_guide' || 
@@ -19681,7 +20863,7 @@ function translateTextNode(node) {
         if (node.nodeType !== Node.TEXT_NODE) return;
         const pElFast = node.parentElement;
         if (pElFast && typeof pElFast.closest === 'function') {
-            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-lang-dropdown, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
                 return;
             }
             if (
@@ -19739,6 +20921,26 @@ function translateTextNode(node) {
             fullContext.includes('подробнее см. в')
         );
 
+        const activeLang = getSavedLanguage();
+        const isRuLang = (activeLang === 'ru');
+        const activeDict = getActiveDictionary();
+
+        if (!isRuLang) {
+            if (activeDict && activeDict[lowerText]) {
+                translated = activeDict[lowerText];
+            } else {
+                const cacheKey = activeLang + '\x00' + normalized;
+                if (regexTranslationCache.has(cacheKey)) {
+                    const cachedVal = regexTranslationCache.get(cacheKey);
+                    if (cachedVal) translated = cachedVal;
+                } else {
+                    const dyn = translateDynamicGeneric(activeLang, normalized);
+                    if (dyn && dyn !== normalized) translated = dyn;
+                    if (regexTranslationCache.size > 3000) regexTranslationCache.clear();
+                    regexTranslationCache.set(cacheKey, translated || '');
+                }
+            }
+        } else {
         if (isTroubleshootingSentence) {
             if (lowerText === 'see our' || lowerText === 'see our:') {
                 translated = 'Подробнее см. в';
@@ -19856,8 +21058,9 @@ function translateTextNode(node) {
                 }
             } else {
                 const stepPrefixBefore = getPrecedingStepPrefix(node, normalized);
-                if (regexTranslationCache.has(normalized)) {
-                    const cachedVal = regexTranslationCache.get(normalized);
+                const ruCacheKey = 'ru\x00' + normalized;
+                if (regexTranslationCache.has(ruCacheKey)) {
+                    const cachedVal = regexTranslationCache.get(ruCacheKey);
                     if (cachedVal) translated = cachedVal;
                 } else {
                     for (const rule of regexTranslations) {
@@ -19871,7 +21074,7 @@ function translateTextNode(node) {
                         }
                     }
                     if (regexTranslationCache.size > 3000) regexTranslationCache.clear();
-                    regexTranslationCache.set(normalized, translated || '');
+                    regexTranslationCache.set(ruCacheKey, translated || '');
                 }
                 if (!translated && stepPrefixBefore) {
                     const loc = localizeActionTarget(normalized, true);
@@ -19883,6 +21086,7 @@ function translateTextNode(node) {
                     translated = lowercaseFirstCyrillic(translated);
                 }
             }
+        }
         }
         
         if (!translated) {
@@ -20218,10 +21422,12 @@ function translatePlaceholder(element) {
         const normalized = normalizeText(placeholder);
         const lowerPlaceholder = normalized.toLowerCase();
         
+        const activeLang = getSavedLanguage();
+        const activeDict = getActiveDictionary();
         let translatedValue = null;
-        if (translationDictionary[lowerPlaceholder]) {
-            translatedValue = translationDictionary[lowerPlaceholder];
-        } else {
+        if (activeDict && activeDict[lowerPlaceholder]) {
+            translatedValue = activeDict[lowerPlaceholder];
+        } else if (activeLang === 'ru') {
             for (const rule of regexTranslations) {
                 const match = normalized.match(rule.pattern);
                 if (match) {
@@ -20232,6 +21438,8 @@ function translatePlaceholder(element) {
                     }
                 }
             }
+        } else {
+            translatedValue = translateDynamicGeneric(activeLang, normalized);
         }
         
         if (translatedValue) {
@@ -20257,16 +21465,18 @@ function translateTitle(element) {
             const normalized = normalizeText(title);
             const lowerTitle = normalized.toLowerCase();
             
+            const activeLang = getSavedLanguage();
+            const activeDict = getActiveDictionary();
             let translated = null;
-            if (typeof element.closest === 'function' && element.closest('[data-testid="browser-subagent-step"]')) {
+            if (activeLang === 'ru' && typeof element.closest === 'function' && element.closest('[data-testid="browser-subagent-step"]')) {
                 const brStep = translateBrowserStepIntent(normalized);
                 if (brStep && brStep !== normalized) {
                     translated = brStep;
                 }
             }
-            if (!translated && translationDictionary[lowerTitle]) {
-                translated = translationDictionary[lowerTitle];
-            } else if (!translated) {
+            if (!translated && activeDict && activeDict[lowerTitle]) {
+                translated = activeDict[lowerTitle];
+            } else if (!translated && activeLang === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -20294,6 +21504,8 @@ function translateTitle(element) {
                         translated = uppercaseFirstCyrillic(cmdSum);
                     }
                 }
+            } else if (!translated) {
+                translated = translateDynamicGeneric(activeLang, normalized);
             }
             
             if (translated) {
@@ -20308,11 +21520,13 @@ function translateTitle(element) {
         if (tooltip && typeof tooltip === 'string') {
             const normalized = normalizeText(tooltip);
             const lowerTooltip = normalized.toLowerCase();
+            const activeLangTip = getSavedLanguage();
+            const activeDictTip = getActiveDictionary();
             
             let translated = null;
-            if (translationDictionary[lowerTooltip]) {
-                translated = translationDictionary[lowerTooltip];
-            } else {
+            if (activeDictTip && activeDictTip[lowerTooltip]) {
+                translated = activeDictTip[lowerTooltip];
+            } else if (activeLangTip === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -20323,6 +21537,8 @@ function translateTitle(element) {
                         }
                     }
                 }
+            } else {
+                translated = translateDynamicGeneric(activeLangTip, normalized);
             }
             
             if (translated) {
@@ -20348,10 +21564,12 @@ function translateAriaLabel(element) {
             const normalized = normalizeText(ariaLabel);
             const lower = normalized.toLowerCase();
             
+            const activeLangAria = getSavedLanguage();
+            const activeDictAria = getActiveDictionary();
             let translated = null;
-            if (translationDictionary[lower]) {
-                translated = translationDictionary[lower];
-            } else {
+            if (activeDictAria && activeDictAria[lower]) {
+                translated = activeDictAria[lower];
+            } else if (activeLangAria === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -20362,6 +21580,8 @@ function translateAriaLabel(element) {
                         }
                     }
                 }
+            } else {
+                translated = translateDynamicGeneric(activeLangAria, normalized);
             }
             
             if (translated) {
@@ -20565,23 +21785,6 @@ function stopObserving() {
     }
 }
 
-function getSavedLanguage() {
-    try {
-        if (window.name && window.name.includes('antigravity_lang=en')) return 'en';
-        if (window.name && window.name.includes('antigravity_lang=ru')) return 'ru';
-        const local = localStorage.getItem('antigravity_lang');
-        if (local) return local;
-    } catch(e) {}
-    return 'ru';
-}
-
-function setSavedLanguage(lang) {
-    try {
-        localStorage.setItem('antigravity_lang', lang);
-        window.name = 'antigravity_lang=' + lang;
-    } catch(e) {}
-}
-
 function compareSemverClient(vA, vB) {
     const cleanA = String(vA || "0.0.0").replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
     const cleanB = String(vB || "0.0.0").replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
@@ -20594,24 +21797,842 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 
+// ===== [MODULE: src/toolkit-features.js] =====
+// ---------------------------------------------------------------------------
+// AntiGravity Features (Toolkit) v3.0 — Context Monitor, Chat Layout, Export & Prompt Navigator
+// ---------------------------------------------------------------------------
+const AGY_TOOLKIT_SETTINGS_KEY = 'antigravity_toolkit_settings';
+
+const DEFAULT_TOOLKIT_SETTINGS = {
+    contextEnabled: true,
+    contextShowMiniBar: true,
+    contextAutoPopup: true,
+    contextThreshold: 80,
+    chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
+    compactMode: false,
+    promptNavEnabled: true
+};
+
+function getToolkitSettings() {
+    try {
+        const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(AGY_TOOLKIT_SETTINGS_KEY) : null;
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                const merged = Object.assign({}, DEFAULT_TOOLKIT_SETTINGS, parsed);
+                const thr = Number(merged.contextThreshold);
+                merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
+                if (!['default', 'wide', 'wider', 'full'].includes(merged.chatWidth)) merged.chatWidth = 'default';
+                return merged;
+            }
+        }
+    } catch (e) {}
+    return Object.assign({}, DEFAULT_TOOLKIT_SETTINGS);
+}
+
+function saveToolkitSettings(patch) {
+    const next = Object.assign({}, getToolkitSettings(), patch || {});
+    const thr = Number(next.contextThreshold);
+    next.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
+    try {
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(AGY_TOOLKIT_SETTINGS_KEY, JSON.stringify(next));
+        }
+    } catch (e) {}
+    return next;
+}
+
+function formatCompactTokens(num) {
+    const n = Number(num || 0);
+    if (n >= 1000000) return (n / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k';
+    return String(n);
+}
+
+function getActiveConversationId() {
+    try {
+        const href = String(window.location.pathname || '') + ' ' + String(window.location.href || '');
+        const m = href.match(/\/c\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})/i);
+        return m ? m[1] : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function applyToolkitLayoutCss() {
+    const cfg = getToolkitSettings();
+    let styleEl = document.getElementById('agy-toolkit-layout-style');
+    if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'agy-toolkit-layout-style';
+        document.head.appendChild(styleEl);
+    }
+
+    const rules = [];
+    if (cfg.chatWidth === 'wide') {
+        rules.push('[data-testid="autoscroll-viewport"] > div.mx-auto.w-full { max-width: 960px !important; }');
+    } else if (cfg.chatWidth === 'wider') {
+        rules.push('[data-testid="autoscroll-viewport"] > div.mx-auto.w-full { max-width: 1200px !important; }');
+    } else if (cfg.chatWidth === 'full') {
+        rules.push('[data-testid="autoscroll-viewport"] > div.mx-auto.w-full { max-width: 94% !important; }');
+    }
+
+    if (cfg.compactMode) {
+        rules.push(`
+            [data-testid="autoscroll-viewport"] [data-testid="agent-response"] { gap: 2px !important; }
+            [data-testid="autoscroll-viewport"] [data-step-list="true"] { gap: 6px !important; }
+            [data-testid="autoscroll-viewport"] .py-4 { padding-top: 8px !important; padding-bottom: 8px !important; }
+            [data-testid="autoscroll-viewport"] .py-3 { padding-top: 6px !important; padding-bottom: 6px !important; }
+            [data-testid="autoscroll-viewport"] .my-4 { margin-top: 6px !important; margin-bottom: 6px !important; }
+            [data-testid="autoscroll-viewport"] .gap-6 { gap: 12px !important; }
+            [data-testid="autoscroll-viewport"] .gap-4 { gap: 8px !important; }
+        `);
+    }
+
+    styleEl.textContent = rules.join('\n');
+}
+
+async function exportActiveChatMarkdown() {
+    const convId = getActiveConversationId();
+    let md = null;
+
+    if (convId) {
+        try {
+            const resp = await fetch('http://127.0.0.1:39228/export-chat?convId=' + encodeURIComponent(convId), { cache: 'no-store' });
+            if (resp.ok) {
+                const txt = await resp.text();
+                if (txt && txt.trim().length > 20) md = txt;
+            }
+        } catch (e) {}
+    }
+
+    // Fallback: extract cleanly from currently rendered conversation DOM
+    if (!md) {
+        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        if (viewport) {
+            const blocks = viewport.querySelectorAll('[data-testid="user-message-content"], [data-testid="agent-response"]');
+            const lines = [
+                '# AntiGravity Conversation Export',
+                '',
+                '- **Exported:** ' + new Date().toISOString(),
+                '',
+                '---',
+                ''
+            ];
+            let count = 0;
+            blocks.forEach((el) => {
+                const tid = el.getAttribute('data-testid');
+                const txt = (el.innerText || el.textContent || '').trim();
+                if (!txt) return;
+                count++;
+                lines.push(tid === 'user-message-content' ? '## 👤 User' : '## 🤖 Assistant');
+                lines.push('');
+                lines.push(txt);
+                lines.push('');
+                lines.push('---');
+                lines.push('');
+            });
+            if (count > 0) md = lines.join('\n');
+        }
+    }
+
+    if (!md) return { ok: false, reason: 'empty' };
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+    const filename = `antigravity-chat-${stamp}.md`;
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+        try { a.remove(); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 300);
+    return { ok: true, filename };
+}
+
+function initToolkitFeatures() {
+    // Cleanup prior hot-reload instances
+    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-prompt-nav'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+    });
+
+    const featStyle = document.createElement('style');
+    featStyle.id = 'agy-toolkit-features-style';
+    featStyle.textContent = `
+        /* Context Miniature Bar right before Language Switcher */
+        .agy-ctx-mini-bar {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            height: 28px;
+            box-sizing: border-box;
+            padding: 0 8px;
+            border-radius: 9999px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 10.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+        }
+        .agy-ctx-mini-bar.visible {
+            display: inline-flex;
+        }
+        .agy-ctx-mini-bar:hover {
+            border-color: var(--glass-border, rgba(128, 128, 128, 0.4));
+            background: var(--secondary, rgba(128, 128, 128, 0.12));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-ctx-mini-track {
+            width: 34px;
+            height: 5px;
+            border-radius: 9999px;
+            background: var(--secondary, rgba(128, 128, 128, 0.24));
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .agy-ctx-mini-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 9999px;
+            background: #34d399;
+            transition: width 0.35s ease, background-color 0.25s ease;
+        }
+        .agy-ctx-mini-bar.level-warn .agy-ctx-mini-fill { background: #fbbf24; }
+        .agy-ctx-mini-bar.level-warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.38); }
+        .agy-ctx-mini-bar.level-danger .agy-ctx-mini-fill { background: #f87171; }
+        .agy-ctx-mini-bar.level-danger {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.48);
+            animation: agy-ctx-pulse 2s infinite;
+        }
+        @keyframes agy-ctx-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); }
+            50% { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18); }
+        }
+
+        /* Context Detail Popover */
+        .agy-ctx-popover {
+            position: fixed;
+            top: 40px;
+            right: 220px;
+            width: 268px;
+            background: var(--card, var(--background, #1e1f22));
+            border: 1px solid var(--card-border, var(--border, #3c4043));
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            color: var(--foreground, #e8eaed);
+            z-index: 6600;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            font-family: inherit;
+            font-size: 11px;
+            backdrop-filter: blur(12px);
+            -webkit-app-region: no-drag;
+        }
+        .agy-ctx-popover.open { display: flex; }
+        .agy-ctx-pop-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 11.5px;
+        }
+        .agy-ctx-pop-close {
+            cursor: pointer;
+            color: var(--muted-foreground, #9aa0a6);
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+        .agy-ctx-pop-close:hover { background: var(--secondary, rgba(128,128,128,0.16)); color: var(--foreground); }
+        .agy-ctx-bar-lg {
+            width: 100%;
+            height: 7px;
+            border-radius: 9999px;
+            background: var(--secondary, rgba(128, 128, 128, 0.22));
+            overflow: hidden;
+        }
+        .agy-ctx-bar-lg-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.35s ease, background-color 0.25s ease;
+        }
+        .agy-ctx-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 4px 10px;
+            font-size: 10.5px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-grid strong {
+            color: var(--foreground, #e8eaed);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+        .agy-ctx-pop-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .agy-mini-btn {
+            flex: 1;
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+            background: var(--secondary, rgba(128, 128, 128, 0.12));
+            color: var(--foreground, #e8eaed);
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.15s ease;
+        }
+        .agy-mini-btn:hover { background: var(--onyx-selected, rgba(128, 128, 128, 0.24)); }
+        .agy-mini-btn.accent {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+        }
+        .agy-mini-btn.accent:hover { background: rgba(245, 158, 11, 0.26); }
+
+        /* Threshold Auto-Popup Alert Toast */
+        .agy-ctx-alert-toast {
+            position: fixed;
+            top: 44px;
+            right: 20px;
+            width: 310px;
+            background: var(--card, var(--background, #1e1f22));
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            border-radius: 12px;
+            padding: 12px 13px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+            color: var(--foreground, #e8eaed);
+            z-index: 6700;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            font-family: inherit;
+            backdrop-filter: blur(14px);
+            -webkit-app-region: no-drag;
+            animation: agy-toast-in 0.22s ease-out;
+        }
+        .agy-ctx-alert-toast.visible { display: flex; }
+        @keyframes agy-toast-in {
+            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .agy-ctx-alert-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agy-ctx-alert-body {
+            font-size: 10.5px;
+            line-height: 1.45;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+
+        /* Floating Quick Prompt Navigator */
+        .agy-prompt-nav {
+            position: fixed;
+            right: 18px;
+            bottom: 92px;
+            z-index: 54;
+            display: none;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            font-family: inherit;
+            -webkit-app-region: no-drag;
+            user-select: none;
+        }
+        .agy-prompt-nav.visible { display: flex; }
+        .agy-prompt-nav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px;
+            border-radius: 9999px;
+            background: var(--card, rgba(24, 24, 27, 0.88));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.24));
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+            backdrop-filter: blur(10px);
+            opacity: 0.72;
+            transition: opacity 0.15s ease;
+        }
+        .agy-prompt-nav:hover .agy-prompt-nav-pill,
+        .agy-prompt-nav.drawer-open .agy-prompt-nav-pill {
+            opacity: 1;
+        }
+        .agy-pnav-btn {
+            height: 24px;
+            min-width: 24px;
+            padding: 0 6px;
+            border: none;
+            border-radius: 9999px;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .agy-pnav-btn:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.18));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-prompt-drawer {
+            display: none;
+            flex-direction: column;
+            width: 270px;
+            max-height: 290px;
+            background: var(--card, var(--background, #1e1f22));
+            border: 1px solid var(--card-border, var(--border, #3c4043));
+            border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+        }
+        .agy-prompt-nav.drawer-open .agy-prompt-drawer { display: flex; }
+        .agy-prompt-drawer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--foreground, #e8eaed);
+            border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+        }
+        .agy-prompt-drawer-list {
+            overflow-y: auto;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .agy-prompt-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 5px 7px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--foreground, #e8eaed);
+            font-size: 11px;
+            text-align: left;
+            cursor: pointer;
+            line-height: 1.35;
+        }
+        .agy-prompt-item:hover { background: var(--secondary, rgba(128, 128, 128, 0.16)); }
+        .agy-prompt-num {
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 18px;
+            font-variant-numeric: tabular-nums;
+        }
+        .agy-prompt-text {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            word-break: break-word;
+        }
+        .agy-prompt-flash {
+            outline: 2px solid rgba(99, 102, 241, 0.7) !important;
+            outline-offset: 4px;
+            border-radius: 8px;
+            transition: outline-color 0.6s ease;
+        }
+    `;
+    document.head.appendChild(featStyle);
+
+    // Context detail popover
+    const ctxPopover = document.createElement('div');
+    ctxPopover.id = 'agy-ctx-popover';
+    ctxPopover.className = 'agy-ctx-popover';
+    document.body.appendChild(ctxPopover);
+
+    // Threshold Auto-Popup Toast
+    const ctxToast = document.createElement('div');
+    ctxToast.id = 'agy-ctx-alert-toast';
+    ctxToast.className = 'agy-ctx-alert-toast';
+    document.body.appendChild(ctxToast);
+
+    // Floating Quick Prompt Navigator
+    const promptNav = document.createElement('div');
+    promptNav.id = 'agy-prompt-nav';
+    promptNav.className = 'agy-prompt-nav';
+    promptNav.innerHTML = `
+        <div class="agy-prompt-drawer" id="agy-prompt-drawer">
+            <div class="agy-prompt-drawer-head">
+                <span id="agy-prompt-drawer-title"></span>
+                <span class="agy-ctx-pop-close" id="agy-prompt-drawer-close">✕</span>
+            </div>
+            <div class="agy-prompt-drawer-list" id="agy-prompt-drawer-list"></div>
+        </div>
+        <div class="agy-prompt-nav-pill">
+            <button type="button" class="agy-pnav-btn" id="agy-pnav-top">↑</button>
+            <button type="button" class="agy-pnav-btn" id="agy-pnav-list">☰ <span id="agy-pnav-count">0</span></button>
+            <button type="button" class="agy-pnav-btn" id="agy-pnav-bottom">↓</button>
+        </div>
+    `;
+    document.body.appendChild(promptNav);
+
+    let lastContextData = null;
+    const dismissedAlertKeys = new Set();
+
+    function getLevelColor(pct, threshold) {
+        if (pct >= threshold) return '#f87171';
+        if (pct >= Math.max(40, threshold - 15)) return '#fbbf24';
+        return '#34d399';
+    }
+
+    function renderContextMiniBar() {
+        const miniEl = document.getElementById('agy-ctx-mini-bar');
+        const cfg = getToolkitSettings();
+        if (!miniEl) return;
+
+        const convId = getActiveConversationId();
+        if (!cfg.contextEnabled || !cfg.contextShowMiniBar || !convId || !lastContextData || !lastContextData.available || lastContextData.convId !== convId) {
+            miniEl.classList.remove('visible');
+            return;
+        }
+
+        const pct = Math.min(100, Math.max(0, Number(lastContextData.percent || 0)));
+        const fillEl = miniEl.querySelector('.agy-ctx-mini-fill');
+        const pctEl = miniEl.querySelector('.agy-ctx-mini-pct');
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+
+        miniEl.classList.remove('level-warn', 'level-danger');
+        if (pct >= cfg.contextThreshold) miniEl.classList.add('level-danger');
+        else if (pct >= Math.max(40, cfg.contextThreshold - 15)) miniEl.classList.add('level-warn');
+
+        miniEl.title = `${tk('ctxTitle')}: ${pct}% (${formatCompactTokens(lastContextData.contextUsed)} / ${formatCompactTokens(lastContextData.contextLimit)})`;
+        miniEl.classList.add('visible');
+        if (typeof window.__agy_sync_topbar === 'function') {
+            window.__agy_sync_topbar();
+        }
+    }
+
+    function renderContextPopover() {
+        if (!ctxPopover.classList.contains('open')) return;
+        const cfg = getToolkitSettings();
+        const d = lastContextData;
+        if (!d || !d.available) {
+            ctxPopover.innerHTML = `
+                <div class="agy-ctx-pop-head">
+                    <span>🧠 ${tk('ctxTitle')}</span>
+                    <span class="agy-ctx-pop-close" id="agy-ctx-pop-close">✕</span>
+                </div>
+                <div style="color:var(--muted-foreground,#9aa0a6);font-size:10.5px;">${tk('ctxNoChat')}</div>
+            `;
+        } else {
+            const color = getLevelColor(d.percent, cfg.contextThreshold);
+            ctxPopover.innerHTML = `
+                <div class="agy-ctx-pop-head">
+                    <span>🧠 ${tk('ctxTitle')}</span>
+                    <span class="agy-ctx-pop-close" id="agy-ctx-pop-close">✕</span>
+                </div>
+                <div class="agy-ctx-bar-lg">
+                    <div class="agy-ctx-bar-lg-fill" style="width:${d.percent}%;background:${color};"></div>
+                </div>
+                <div class="agy-ctx-grid">
+                    <span>${tk('ctxTokens')}</span><strong>${formatCompactTokens(d.contextUsed)} / ${formatCompactTokens(d.contextLimit)} (${d.percent}%)</strong>
+                    <span>${tk('ctxModel')}</span><strong>${d.model || '—'}</strong>
+                    <span>${tk('ctxCacheHit')}</span><strong>${d.cacheHitRate}%</strong>
+                    <span>${tk('ctxLastOut')}</span><strong>${formatCompactTokens(d.outputTokens)}</strong>
+                    <span>${tk('ctxThreshold')}</span><strong>${cfg.contextThreshold}%</strong>
+                </div>
+                <div class="agy-ctx-pop-actions">
+                    <button type="button" class="agy-mini-btn accent" id="agy-ctx-copy-compact">📋 ${tk('ctxCopyCompact')}</button>
+                </div>
+            `;
+        }
+
+        const closeBtn = ctxPopover.querySelector('#agy-ctx-pop-close');
+        if (closeBtn) closeBtn.addEventListener('click', () => ctxPopover.classList.remove('open'));
+        const copyBtn = ctxPopover.querySelector('#agy-ctx-copy-compact');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText('/compact');
+                    copyBtn.textContent = '✅ ' + tk('ctxCopied');
+                    setTimeout(() => { copyBtn.textContent = '📋 ' + tk('ctxCopyCompact'); }, 1500);
+                } catch (e) {}
+            });
+        }
+    }
+
+    function maybeTriggerThresholdToast(data) {
+        const cfg = getToolkitSettings();
+        if (!cfg.contextEnabled || !cfg.contextAutoPopup || !data || !data.available) {
+            ctxToast.classList.remove('visible');
+            return;
+        }
+        if (data.percent < cfg.contextThreshold) {
+            ctxToast.classList.remove('visible');
+            return;
+        }
+
+        const alertKey = `${data.convId}:${data.compactionAnchor || 0}:${cfg.contextThreshold}`;
+        if (dismissedAlertKeys.has(alertKey)) return;
+
+        const color = getLevelColor(data.percent, cfg.contextThreshold);
+        ctxToast.innerHTML = `
+            <div class="agy-ctx-alert-title">
+                <span>⚠️ ${tk('ctxAlertTitle', { pct: data.percent })}</span>
+                <span class="agy-ctx-pop-close" id="agy-toast-x">✕</span>
+            </div>
+            <div class="agy-ctx-bar-lg">
+                <div class="agy-ctx-bar-lg-fill" style="width:${data.percent}%;background:${color};"></div>
+            </div>
+            <div class="agy-ctx-alert-body">${tk('ctxAlertBody', { used: formatCompactTokens(data.contextUsed), limit: formatCompactTokens(data.contextLimit) })}</div>
+            <div class="agy-ctx-pop-actions">
+                <button type="button" class="agy-mini-btn accent" id="agy-toast-copy">📋 ${tk('ctxCopyCompact')}</button>
+                <button type="button" class="agy-mini-btn" id="agy-toast-dismiss">${tk('ctxDismiss')}</button>
+            </div>
+        `;
+        ctxToast.classList.add('visible');
+
+        const dismissFn = () => {
+            dismissedAlertKeys.add(alertKey);
+            ctxToast.classList.remove('visible');
+        };
+        const xBtn = ctxToast.querySelector('#agy-toast-x');
+        const disBtn = ctxToast.querySelector('#agy-toast-dismiss');
+        const cpBtn = ctxToast.querySelector('#agy-toast-copy');
+        if (xBtn) xBtn.addEventListener('click', dismissFn);
+        if (disBtn) disBtn.addEventListener('click', dismissFn);
+        if (cpBtn) {
+            cpBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText('/compact');
+                    cpBtn.textContent = '✅ ' + tk('ctxCopied');
+                    setTimeout(dismissFn, 1100);
+                } catch (e) {}
+            });
+        }
+    }
+
+    async function pollContextUsage() {
+        const cfg = getToolkitSettings();
+        if (!cfg.contextEnabled || document.hidden) {
+            renderContextMiniBar();
+            return;
+        }
+        const convId = getActiveConversationId();
+        if (!convId) {
+            lastContextData = null;
+            renderContextMiniBar();
+            ctxToast.classList.remove('visible');
+            return;
+        }
+        try {
+            const resp = await fetch('http://127.0.0.1:39228/context-usage?convId=' + encodeURIComponent(convId), { cache: 'no-store' });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            lastContextData = data;
+            renderContextMiniBar();
+            renderContextPopover();
+            maybeTriggerThresholdToast(data);
+        } catch (e) {}
+    }
+
+    function openContextPopoverNearMiniBar(anchorEl) {
+        if (ctxPopover.classList.contains('open')) {
+            ctxPopover.classList.remove('open');
+            return;
+        }
+        if (anchorEl) {
+            const r = anchorEl.getBoundingClientRect();
+            const top = Math.min(window.innerHeight - 220, Math.round(r.bottom + 8));
+            const right = Math.max(12, Math.round(window.innerWidth - r.right));
+            ctxPopover.style.top = top + 'px';
+            ctxPopover.style.right = right + 'px';
+        }
+        ctxPopover.classList.add('open');
+        renderContextPopover();
+    }
+
+    // Prompt Navigator logic
+    function syncPromptNavigator() {
+        const cfg = getToolkitSettings();
+        const convId = getActiveConversationId();
+        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        if (!cfg.promptNavEnabled || !convId || !viewport) {
+            promptNav.classList.remove('visible', 'drawer-open');
+            return;
+        }
+        const msgs = Array.from(viewport.querySelectorAll('[data-testid="user-message-content"]'));
+        if (msgs.length < 2) {
+            promptNav.classList.remove('visible', 'drawer-open');
+            return;
+        }
+        promptNav.classList.add('visible');
+        const cntEl = document.getElementById('agy-pnav-count');
+        const titleEl = document.getElementById('agy-prompt-drawer-title');
+        const topBtn = document.getElementById('agy-pnav-top');
+        const botBtn = document.getElementById('agy-pnav-bottom');
+        if (cntEl) cntEl.textContent = String(msgs.length);
+        if (titleEl) titleEl.textContent = `${tk('navTitle')} (${msgs.length})`;
+        if (topBtn) topBtn.title = tk('navTop');
+        if (botBtn) botBtn.title = tk('navBottom');
+
+        if (promptNav.classList.contains('drawer-open')) {
+            const listEl = document.getElementById('agy-prompt-drawer-list');
+            if (listEl) {
+                listEl.innerHTML = '';
+                msgs.forEach((el, idx) => {
+                    const txt = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'agy-prompt-item';
+                    btn.innerHTML = `<span class="agy-prompt-num">#${idx + 1}</span><span class="agy-prompt-text"></span>`;
+                    btn.querySelector('.agy-prompt-text').textContent = txt.slice(0, 120) || '(attachment)';
+                    btn.addEventListener('click', () => {
+                        try {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            el.classList.add('agy-prompt-flash');
+                            setTimeout(() => el.classList.remove('agy-prompt-flash'), 1200);
+                        } catch (e) {}
+                        promptNav.classList.remove('drawer-open');
+                    });
+                    listEl.appendChild(btn);
+                });
+            }
+        }
+    }
+
+    const pnavTop = document.getElementById('agy-pnav-top');
+    const pnavBot = document.getElementById('agy-pnav-bottom');
+    const pnavList = document.getElementById('agy-pnav-list');
+    const pnavClose = document.getElementById('agy-prompt-drawer-close');
+    if (pnavTop) {
+        pnavTop.addEventListener('click', () => {
+            const vp = document.querySelector('[data-testid="autoscroll-viewport"]');
+            if (vp) vp.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+    if (pnavBot) {
+        pnavBot.addEventListener('click', () => {
+            const vp = document.querySelector('[data-testid="autoscroll-viewport"]');
+            if (vp) vp.scrollTo({ top: vp.scrollHeight, behavior: 'smooth' });
+        });
+    }
+    if (pnavList) {
+        pnavList.addEventListener('click', (e) => {
+            e.stopPropagation();
+            promptNav.classList.toggle('drawer-open');
+            syncPromptNavigator();
+        });
+    }
+    if (pnavClose) {
+        pnavClose.addEventListener('click', () => promptNav.classList.remove('drawer-open'));
+    }
+
+    const onOutsideClick = (e) => {
+        if (ctxPopover.classList.contains('open')) {
+            const mini = document.getElementById('agy-ctx-mini-bar');
+            if (!ctxPopover.contains(e.target) && (!mini || !mini.contains(e.target))) {
+                ctxPopover.classList.remove('open');
+            }
+        }
+        if (promptNav.classList.contains('drawer-open') && !promptNav.contains(e.target)) {
+            promptNav.classList.remove('drawer-open');
+        }
+    };
+    document.addEventListener('pointerdown', onOutsideClick, true);
+
+    // Expose clean API for topbar-ui.js
+    window.__agy_toolkit_api = {
+        getSettings: getToolkitSettings,
+        saveSettings: (patch) => {
+            const next = saveToolkitSettings(patch);
+            applyToolkitLayoutCss();
+            if (!next.contextEnabled) {
+                ctxPopover.classList.remove('open');
+                ctxToast.classList.remove('visible');
+            }
+            renderContextMiniBar();
+            renderContextPopover();
+            if (next.contextEnabled && lastContextData) maybeTriggerThresholdToast(lastContextData);
+            syncPromptNavigator();
+            if (next.contextEnabled) pollContextUsage();
+            return next;
+        },
+        refreshI18n: () => {
+            renderContextMiniBar();
+            renderContextPopover();
+            syncPromptNavigator();
+            if (ctxToast.classList.contains('visible') && lastContextData) {
+                maybeTriggerThresholdToast(lastContextData);
+            }
+        },
+        openContextPopover: openContextPopoverNearMiniBar,
+        exportChat: exportActiveChatMarkdown,
+        pollContextNow: pollContextUsage,
+        getLastContextData: () => lastContextData
+    };
+
+    applyToolkitLayoutCss();
+    pollContextUsage();
+    syncPromptNavigator();
+
+    const ctxPollTimer = setInterval(pollContextUsage, 4000);
+    const navSyncTimer = setInterval(syncPromptNavigator, 2500);
+
+    if (typeof window.__ag_register_disposer === 'function') {
+        window.__ag_register_disposer(() => {
+            clearInterval(ctxPollTimer);
+            clearInterval(navSyncTimer);
+            try { document.removeEventListener('pointerdown', onOutsideClick, true); } catch (e) {}
+            try { featStyle.remove(); } catch (e) {}
+            const lay = document.getElementById('agy-toolkit-layout-style');
+            if (lay) try { lay.remove(); } catch (e) {}
+            try { ctxPopover.remove(); } catch (e) {}
+            try { ctxToast.remove(); } catch (e) {}
+            try { promptNav.remove(); } catch (e) {}
+        });
+    }
+}
+
 // ===== [MODULE: src/topbar-ui.js] =====
 function initLanguageSwitcher() {
     const existingWrapper = document.getElementById('antigravity-topbar-controls');
-    if (existingWrapper) {
-        existingWrapper.remove();
-    }
+    if (existingWrapper) existingWrapper.remove();
     const existingBackdrop = document.getElementById('antigravity-popup-backdrop');
-    if (existingBackdrop) {
-        existingBackdrop.remove();
-    }
+    if (existingBackdrop) existingBackdrop.remove();
+    const existingLangDrop = document.getElementById('agy-lang-dropdown');
+    if (existingLangDrop) existingLangDrop.remove();
     const existingSwitcher = document.getElementById('antigravity-lang-switcher');
-    if (existingSwitcher) {
-        existingSwitcher.remove();
-    }
+    if (existingSwitcher) existingSwitcher.remove();
     const existingStyle = document.getElementById('antigravity-lang-switcher-style');
-    if (existingStyle) {
-        existingStyle.remove();
-    }
+    if (existingStyle) existingStyle.remove();
     if (window.__antigravity_status_interval) {
         clearInterval(window.__antigravity_status_interval);
         window.__antigravity_status_interval = null;
@@ -20621,8 +22642,8 @@ function initLanguageSwitcher() {
         window.__antigravity_remote_check_interval = null;
     }
 
-    const FALLBACK_VERSION = '2.2.13';
-    const DEFAULT_CHANGELOG_V2213 = 'Обновление v2.2.13: допереведён и отполирован экран первого входа с нового аккаунта («Последний штрих перед началом работы...») — переведены абзац «Оптимизировано для вас», «Help us improve Antigravity.», «. You can control this from your settings at any point.», GCP-пометка «(excluding product analytics data)», а также исправлены пробел в «Антигравити предоставляет...» и предлог «об Антигравити».';
+    const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.0: 12 языков интерфейса с автоопределением языка ОС и ленивой загрузкой, локальный монитор контекстного окна чата с мини-шкалой и авто-уведомлением у порога, ширина колонки чата, компактный режим, быстрый навигатор по промптам и экспорт диалогов в Markdown.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -20630,72 +22651,152 @@ function initLanguageSwitcher() {
     let currentLocalVersion = window.__antigravity_local_version;
     if (!window.__antigravity_remote_version || compareSemverClient(currentLocalVersion, window.__antigravity_remote_version) > 0 || (isFreshFallbackBump && !String(window.__antigravity_remote_changelog || '').includes('v' + FALLBACK_VERSION))) {
         window.__antigravity_remote_version = currentLocalVersion;
-        window.__antigravity_remote_changelog = DEFAULT_CHANGELOG_V2213;
+        window.__antigravity_remote_changelog = DEFAULT_CHANGELOG_V300;
     }
     let latestGithubVersion = window.__antigravity_remote_version;
-    let latestGithubChangelog = window.__antigravity_remote_changelog || DEFAULT_CHANGELOG_V2213;
+    let latestGithubChangelog = window.__antigravity_remote_changelog || DEFAULT_CHANGELOG_V300;
     let isUpdatePending = false;
     let isHotUpdated = false;
     let hasRemoteUpdate = false;
     let isBusyUpdating = false;
     let lastCheckedTimeStr = '';
+    let activeTab = 'toolkit'; // 'toolkit' | 'updates'
     let autoUpdateEnabled = true;
     try {
         const savedAutoUpd = localStorage.getItem('antigravity_auto_update');
-        if (savedAutoUpd === 'false' || savedAutoUpd === '0') {
-            autoUpdateEnabled = false;
-        }
+        if (savedAutoUpd === 'false' || savedAutoUpd === '0') autoUpdateEnabled = false;
     } catch (e) {}
+
+    function openExternalUrl(url) {
+        if (window.electronNative && typeof window.electronNative.openExternal === 'function') {
+            window.electronNative.openExternal(url);
+        } else if (typeof window.__antigravity_open_external === 'function') {
+            window.__antigravity_open_external(url);
+        } else {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+    }
 
     const popupBackdrop = document.createElement('div');
     popupBackdrop.id = 'antigravity-popup-backdrop';
     popupBackdrop.className = 'agy-popup-backdrop';
 
+    const langDropdown = document.createElement('div');
+    langDropdown.id = 'agy-lang-dropdown';
+    langDropdown.className = 'agy-lang-dropdown';
+
     const wrapper = document.createElement('div');
     wrapper.id = 'antigravity-topbar-controls';
     wrapper.className = 'topbar-controls-wrapper';
     wrapper.innerHTML = `
-        <div id="antigravity-version-btn" class="version-status-btn state-ok" aria-label="Локализация актуальна (v${currentLocalVersion}). Нажмите для проверки обновлений">
+        <div id="agy-ctx-mini-bar" class="agy-ctx-mini-bar" role="button" tabindex="0">
+            <div class="agy-ctx-mini-track"><div class="agy-ctx-mini-fill"></div></div>
+            <span class="agy-ctx-mini-pct">0%</span>
+        </div>
+        <div id="antigravity-version-btn" class="version-status-btn state-ok" role="button" tabindex="0">
             <span class="agy-info-glyph" aria-hidden="true">
                 <span class="agy-info-dot" id="version-btn-dot"></span>
                 <span class="agy-info-stem"></span>
             </span>
         </div>
         <div id="antigravity-lang-switcher" class="lang-switcher">
-            <div class="lang-btn" id="lang-btn-en" title="Switch interface to English"><span>EN</span></div>
-            <div class="lang-btn" id="lang-btn-ru" title="Переключить интерфейс на русский язык">
-                <span class="ru-text" id="ru-btn-label">RU</span>
-            </div>
+            <div class="lang-btn" id="lang-btn-en"><span>EN</span></div>
+            <div class="lang-btn" id="lang-btn-alt"><span id="lang-btn-alt-label">RU</span></div>
+            <div class="lang-btn lang-caret-btn" id="lang-btn-menu" aria-haspopup="listbox"><span>▾</span></div>
         </div>
         <div class="update-popup" id="update-popup-card">
             <div class="update-popup-header">
-                <div class="update-popup-title" id="update-popup-title">🟢 Установлена последняя версия</div>
-                <div class="update-popup-close" id="update-popup-close" title="Закрыть">✕</div>
+                <div class="agy-brand-title" id="agy-brand-title">AntiGravity Features (Toolkit)</div>
+                <div class="update-popup-close" id="update-popup-close">✕</div>
             </div>
-            <div class="update-version-badge" id="update-version-badge">Версия: v${currentLocalVersion} • GitHub: v${latestGithubVersion}</div>
-            <div class="update-popup-desc" id="update-popup-desc">${latestGithubChangelog}</div>
-            <div class="update-popup-actions">
-                <button class="update-action-btn primary" id="update-check-install-btn">🔄 Проверить и установить обновления</button>
-                <button class="update-action-btn secondary" id="update-restart-action-btn">⚡ Перезапустить AntiGravity</button>
-                <button class="update-action-btn star-btn" id="update-star-action-btn" title="Открыть репозиторий на GitHub и поддержать проект звездой">⭐ Поддержать звездой на GitHub</button>
-                <button class="update-action-btn secondary" id="update-feedback-action-btn" title="Сообщить о непереведённой строке, предложить идею или заказать доработку на GitHub">💬 Предложить идею / Заказать доработку</button>
+            <div class="agy-tabs-row">
+                <button type="button" class="agy-tab-btn active" id="agy-tab-toolkit">🛠 <span id="agy-tab-toolkit-lbl">Toolkit</span></button>
+                <button type="button" class="agy-tab-btn" id="agy-tab-updates">🔄 <span id="agy-tab-updates-lbl">Updates</span><span class="agy-tab-dot" id="agy-tab-updates-dot"></span></button>
             </div>
-            <div class="update-popup-footer">
-                <div class="update-toggle-row" id="update-autoupdate-row" title="Автоматически проверять и устанавливать свежие переводы с GitHub в фоне">
-                    <span class="update-toggle-label">🔄 Автообновление с GitHub</span>
-                    <div class="update-toggle-control">
-                        <span class="update-toggle-state" id="update-autoupdate-state">${autoUpdateEnabled ? 'Вкл' : 'Выкл'}</span>
-                        <div class="update-toggle-switch ${autoUpdateEnabled ? 'active' : ''}" id="update-autoupdate-switch" role="switch" aria-checked="${autoUpdateEnabled}">
+
+            <!-- TAB 1: TOOLKIT -->
+            <div class="agy-tab-pane active" id="agy-pane-toolkit">
+                <div class="agy-section-card">
+                    <div class="agy-section-title" id="tk-sec-ctx">Context Window Monitor</div>
+                    <div class="update-toggle-row" id="tk-row-ctx-enable">
+                        <span class="update-toggle-label" id="tk-lbl-ctx-enable">Monitor chat context usage</span>
+                        <div class="update-toggle-switch active" id="tk-sw-ctx-enable" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
+                    <div class="agy-sub-options" id="tk-ctx-sub">
+                        <label class="agy-check-row">
+                            <input type="checkbox" id="tk-chk-ctx-minibar" checked />
+                            <span id="tk-lbl-ctx-minibar">Show mini bar before language pill</span>
+                        </label>
+                        <label class="agy-check-row">
+                            <input type="checkbox" id="tk-chk-ctx-autopopup" checked />
+                            <span id="tk-lbl-ctx-autopopup">Auto-alert when threshold reached</span>
+                        </label>
+                        <div class="agy-slider-row">
+                            <span class="agy-slider-lbl" id="tk-lbl-ctx-threshold">Alert threshold</span>
+                            <input type="range" id="tk-rng-ctx-threshold" min="50" max="95" step="5" value="80" />
+                            <span class="agy-slider-val" id="tk-val-ctx-threshold">80%</span>
+                        </div>
+                    </div>
                 </div>
-                <button class="update-uninstall-link" id="update-uninstall-trigger-btn" title="Полностью удалить русификатор, патч app.asar и MCP-сервер">🗑️ Удалить русификатор…</button>
-                <div class="update-uninstall-confirm" id="update-uninstall-confirm-box" style="display: none;">
-                    <div class="update-uninstall-warn" id="update-uninstall-warn-text">Для временного возврата оригинала нажмите <b>EN</b> сверху. Полное удаление уберёт перевод, патч <code>app.asar</code> и MCP-сервер и перезапустит чистую IDE.</div>
-                    <div class="update-uninstall-btn-row">
-                        <button class="update-action-btn danger-btn" id="update-uninstall-confirm-btn">Да, удалить</button>
-                        <button class="update-action-btn secondary" id="update-uninstall-cancel-btn">Отмена</button>
+
+                <div class="agy-section-card">
+                    <div class="agy-section-title" id="tk-sec-ux">Chat Layout & Tools</div>
+                    <div class="agy-width-block">
+                        <span class="update-toggle-label" id="tk-lbl-chat-width">Chat column width</span>
+                        <div class="agy-seg-group" id="tk-seg-width">
+                            <button type="button" class="agy-seg-btn" data-width="default" id="tk-w-default">Std</button>
+                            <button type="button" class="agy-seg-btn" data-width="wide" id="tk-w-wide">960px</button>
+                            <button type="button" class="agy-seg-btn" data-width="wider" id="tk-w-wider">1200px</button>
+                            <button type="button" class="agy-seg-btn" data-width="full" id="tk-w-full">Full</button>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row" id="tk-row-compact">
+                        <span class="update-toggle-label" id="tk-lbl-compact">Compact chat spacing</span>
+                        <div class="update-toggle-switch" id="tk-sw-compact" role="switch" aria-checked="false">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row" id="tk-row-pnav">
+                        <span class="update-toggle-label" id="tk-lbl-pnav">Quick prompt navigator</span>
+                        <div class="update-toggle-switch active" id="tk-sw-pnav" role="switch" aria-checked="true">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <button type="button" class="update-action-btn secondary" id="tk-btn-export-md">📥 <span id="tk-lbl-export-md">Export chat to Markdown (.md)</span></button>
+                </div>
+            </div>
+
+            <!-- TAB 2: UPDATES & SUPPORT -->
+            <div class="agy-tab-pane" id="agy-pane-updates">
+                <div class="update-popup-title" id="update-popup-title">🟢 Up to date</div>
+                <div class="update-version-badge" id="update-version-badge">v${currentLocalVersion} • GitHub: v${latestGithubVersion}</div>
+                <div class="update-popup-desc" id="update-popup-desc">${latestGithubChangelog}</div>
+                <div class="update-popup-actions">
+                    <button type="button" class="update-action-btn primary" id="update-check-install-btn">🔄 Check & install updates</button>
+                    <button type="button" class="update-action-btn secondary" id="update-restart-action-btn">⚡ Restart AntiGravity</button>
+                    <button type="button" class="update-action-btn star-btn" id="update-star-action-btn">⭐ Star on GitHub</button>
+                    <button type="button" class="update-action-btn support-btn" id="update-support-action-btn">💜 Support project (Tribute)</button>
+                    <button type="button" class="update-action-btn secondary" id="update-feedback-action-btn">💬 Suggest feature / Report bug</button>
+                </div>
+                <div class="update-popup-footer">
+                    <div class="update-toggle-row" id="update-autoupdate-row">
+                        <span class="update-toggle-label" id="update-autoupdate-label">🔄 Auto-update from GitHub</span>
+                        <div class="update-toggle-control">
+                            <span class="update-toggle-state" id="update-autoupdate-state">${autoUpdateEnabled ? 'On' : 'Off'}</span>
+                            <div class="update-toggle-switch ${autoUpdateEnabled ? 'active' : ''}" id="update-autoupdate-switch" role="switch" aria-checked="${autoUpdateEnabled}">
+                                <div class="update-toggle-knob"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="update-uninstall-link" id="update-uninstall-trigger-btn">🗑️ Uninstall toolkit…</button>
+                    <div class="update-uninstall-confirm" id="update-uninstall-confirm-box" style="display: none;">
+                        <div class="update-uninstall-warn" id="update-uninstall-warn-text"></div>
+                        <div class="update-uninstall-btn-row">
+                            <button type="button" class="update-action-btn danger-btn" id="update-uninstall-confirm-btn">Yes, uninstall</button>
+                            <button type="button" class="update-action-btn secondary" id="update-uninstall-cancel-btn">Cancel</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -20713,9 +22814,7 @@ function initLanguageSwitcher() {
             -webkit-app-region: no-drag;
             display: none;
         }
-        .agy-popup-backdrop.active {
-            display: block;
-        }
+        .agy-popup-backdrop.active { display: block; }
         .topbar-controls-wrapper {
             position: fixed;
             top: 6px;
@@ -20730,10 +22829,8 @@ function initLanguageSwitcher() {
             user-select: none;
             transition: none !important;
         }
-        .topbar-controls-wrapper.show-popup,
-        .topbar-controls-wrapper:not(.popup-dismissed):has(.version-status-btn:hover, .update-popup:hover) {
-            z-index: 6500;
-        }
+        .topbar-controls-wrapper.show-popup { z-index: 6500; }
+
         .lang-switcher {
             display: flex;
             align-items: center;
@@ -20743,7 +22840,7 @@ function initLanguageSwitcher() {
             border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
             border-radius: 9999px;
             padding: 2px;
-            gap: 2px;
+            gap: 1px;
             font-size: 11px;
             line-height: 1;
             color: var(--muted-foreground, #80868b);
@@ -20758,15 +22855,21 @@ function initLanguageSwitcher() {
             justify-content: center;
             gap: 3px;
             height: 100%;
-            min-width: 32px;
+            min-width: 28px;
             box-sizing: border-box;
-            padding: 0 8px;
+            padding: 0 7px;
             border-radius: 9999px;
             cursor: pointer;
             font-weight: 500;
             line-height: 1;
             letter-spacing: 0.01em;
             transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .lang-btn.lang-caret-btn {
+            min-width: 20px;
+            padding: 0 5px;
+            font-size: 10px;
+            opacity: 0.8;
         }
         .lang-btn > span {
             display: inline-block;
@@ -20783,7 +22886,97 @@ function initLanguageSwitcher() {
             color: var(--secondary-foreground, var(--foreground));
         }
 
-        /* Minimalist "i" Status Icon matching native h-7 w-7 rounded-lg header icon buttons */
+        /* 12-Language Dropdown */
+        .agy-lang-dropdown {
+            position: fixed;
+            top: 40px;
+            right: 180px;
+            width: 224px;
+            max-height: 360px;
+            overflow-y: auto;
+            background: var(--card, var(--background, #1e1f22));
+            border: 1px solid var(--card-border, var(--border, #3c4043));
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            color: var(--foreground, #e8eaed);
+            z-index: 6650;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            font-family: inherit;
+            backdrop-filter: blur(12px);
+            -webkit-app-region: no-drag;
+            user-select: none;
+        }
+        .agy-lang-dropdown.open { display: flex; }
+        .agy-lang-drop-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted-foreground, #9aa0a6);
+            padding: 4px 8px 6px;
+        }
+        .agy-lang-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px 8px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--foreground, #e8eaed);
+            font-size: 11.5px;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.12s ease;
+        }
+        .agy-lang-option:hover { background: var(--secondary, rgba(128, 128, 128, 0.14)); }
+        .agy-lang-option.selected {
+            background: var(--secondary, rgba(128, 128, 128, 0.22));
+            font-weight: 600;
+        }
+        .agy-lang-opt-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+        .agy-lang-code-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            padding: 2px 4px;
+            border-radius: 5px;
+            background: var(--muted, rgba(128, 128, 128, 0.14));
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 9.5px;
+            font-weight: 700;
+        }
+        .agy-lang-option.selected .agy-lang-code-tag {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+        }
+        .agy-lang-os-badge {
+            font-size: 9px;
+            padding: 1px 5px;
+            border-radius: 9999px;
+            background: rgba(99, 102, 241, 0.16);
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+        .agy-lang-check {
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Minimalist "i" Status Icon */
         .version-status-btn {
             position: relative;
             display: inline-flex;
@@ -20803,19 +22996,6 @@ function initLanguageSwitcher() {
         .version-status-btn:hover {
             opacity: 1;
             background: var(--secondary, rgba(128, 128, 128, 0.14));
-        }
-        .version-status-btn::after {
-            content: "";
-            position: absolute;
-            top: 100%;
-            left: -4px;
-            right: -4px;
-            height: 10px;
-            background: transparent;
-            display: none;
-        }
-        .topbar-controls-wrapper:not(.popup-dismissed) .version-status-btn:hover::after {
-            display: block;
         }
         .agy-info-glyph {
             display: inline-flex;
@@ -20837,14 +23017,10 @@ function initLanguageSwitcher() {
             border-radius: 1px;
             transition: background-color 0.2s ease, box-shadow 0.2s ease;
         }
-
-        /* STATE 1: Native theme foreground/muted by default */
         .version-status-btn.state-ok .agy-info-dot,
         .version-status-btn.state-ok .agy-info-stem {
             background-color: var(--secondary-foreground, var(--muted-foreground, #80868b));
-            box-shadow: none;
         }
-        /* Subtle green dot feedback only when hovering over the "i" icon */
         .version-status-btn.state-ok:hover .agy-info-dot {
             background-color: #34d399;
             box-shadow: 0 0 4px rgba(52, 211, 153, 0.7);
@@ -20852,11 +23028,7 @@ function initLanguageSwitcher() {
         .version-status-btn.state-ok:hover .agy-info-stem {
             background-color: var(--foreground, #e8eaed);
         }
-
-        /* STATE 2: Yellow/Orange (Attracts attention ONLY when an update is available or restart is needed) */
-        .version-status-btn.state-attention {
-            opacity: 1;
-        }
+        .version-status-btn.state-attention { opacity: 1; }
         .version-status-btn.state-attention .agy-info-dot {
             background-color: #fbbf24;
             box-shadow: 0 0 6px rgba(251, 191, 36, 0.95);
@@ -20866,90 +23038,209 @@ function initLanguageSwitcher() {
             background-color: #f59e0b;
             box-shadow: 0 0 5px rgba(245, 158, 11, 0.55);
         }
-        [data-theme="light"] .version-status-btn.state-attention .agy-info-dot,
-        [data-theme="light"] .version-status-btn.state-attention .agy-info-stem {
-            background-color: #d97706;
-        }
-
-        /* STATE 3: Checking / Downloading (Blue pulse) */
-        .version-status-btn.state-checking {
-            opacity: 1;
-        }
+        .version-status-btn.state-checking { opacity: 1; }
         .version-status-btn.state-checking .agy-info-dot {
             background-color: #60a5fa;
             box-shadow: 0 0 6px #60a5fa;
             animation: agy-dot-blink 0.5s infinite alternate;
         }
-        .version-status-btn.state-checking .agy-info-stem {
-            background-color: #3b82f6;
-        }
+        .version-status-btn.state-checking .agy-info-stem { background-color: #3b82f6; }
         @keyframes agy-dot-blink {
             0% { transform: scale(0.7); opacity: 0.5; }
             100% { transform: scale(1.25); opacity: 1; }
         }
 
-        /* Dropdown Popup */
+        /* Unified Tabbed Toolkit Popup */
         .update-popup {
             position: absolute;
             top: 34px;
             right: 0;
-            width: 300px;
+            width: 320px;
             background: var(--card, var(--background, #1e1f22));
             border: 1px solid var(--card-border, var(--border, #3c4043));
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 12px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
             color: var(--foreground, #e8eaed);
             display: none;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
             z-index: 1000000;
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(14px);
         }
-        /* Narrow hover bridge strictly under the [i] button so the area left of [i] stays completely free */
-        .update-popup::before {
-            content: "";
-            position: absolute;
-            top: -8px;
-            right: 72px;
-            width: 36px;
-            height: 8px;
-            background: transparent;
-        }
-        .update-popup.warn-mode {
-            border-color: #f59e0b;
-        }
-        .topbar-controls-wrapper.show-popup .update-popup,
-        .topbar-controls-wrapper:not(.popup-dismissed) .version-status-btn:hover ~ .update-popup,
-        .topbar-controls-wrapper:not(.popup-dismissed) .update-popup:hover {
-            display: flex !important;
-        }
+        .update-popup.warn-mode { border-color: #f59e0b; }
+        .topbar-controls-wrapper.show-popup .update-popup { display: flex !important; }
         .update-popup-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
         }
+        .agy-brand-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--foreground, #e8eaed);
+            letter-spacing: -0.01em;
+        }
+        .update-popup-close {
+            font-size: 11px;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 5px;
+        }
+        .update-popup-close:hover {
+            color: var(--foreground, #ffffff);
+            background: var(--secondary, rgba(128,128,128,0.14));
+        }
+
+        .agy-tabs-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 3px;
+            background: var(--secondary, rgba(128, 128, 128, 0.12));
+            border-radius: 8px;
+        }
+        .agy-tab-btn {
+            position: relative;
+            border: none;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .agy-tab-btn.active {
+            background: var(--card, var(--background, #2b2d31));
+            color: var(--foreground, #ffffff);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+        }
+        .agy-tab-dot {
+            display: none;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fbbf24;
+        }
+        .agy-tab-dot.show { display: inline-block; }
+
+        .agy-tab-pane {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .agy-tab-pane.active { display: flex; }
+
+        .agy-section-card {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 9px;
+            border-radius: 8px;
+            background: var(--secondary, rgba(128, 128, 128, 0.08));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.14));
+        }
+        .agy-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-sub-options {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding-top: 4px;
+            border-top: 1px dashed var(--border, rgba(128, 128, 128, 0.18));
+        }
+        .agy-sub-options.disabled {
+            opacity: 0.42;
+            pointer-events: none;
+        }
+        .agy-check-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 10.5px;
+            color: var(--secondary-foreground, var(--foreground, #bdc1c6));
+            cursor: pointer;
+            padding: 2px 3px;
+        }
+        .agy-check-row input[type="checkbox"] {
+            accent-color: #10b981;
+            width: 13px;
+            height: 13px;
+            cursor: pointer;
+            margin: 0;
+        }
+        .agy-slider-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 2px 3px;
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-slider-row input[type="range"] {
+            flex: 1;
+            accent-color: #f59e0b;
+            height: 4px;
+            cursor: pointer;
+        }
+        .agy-slider-val {
+            min-width: 30px;
+            text-align: right;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: #fbbf24;
+        }
+        .agy-width-block {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 2px 3px;
+        }
+        .agy-seg-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3px;
+            padding: 2px;
+            border-radius: 7px;
+            background: var(--muted, rgba(128, 128, 128, 0.12));
+        }
+        .agy-seg-btn {
+            border: none;
+            border-radius: 5px;
+            padding: 4px 4px;
+            font-size: 10px;
+            font-weight: 600;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .agy-seg-btn.active {
+            background: var(--card, var(--background, #2b2d31));
+            color: var(--foreground, #ffffff);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+
         .update-popup-title {
             font-size: 11px;
             font-weight: 700;
             color: var(--success, #34d399);
             line-height: 1.3;
         }
-        .update-popup.warn-mode .update-popup-title {
-            color: var(--warning, #fbbf24);
-        }
-        .update-popup-close {
-            font-size: 11px;
-            color: var(--muted-foreground, #9aa0a6);
-            cursor: pointer;
-            padding: 0 4px;
-            border-radius: 4px;
-        }
-        .update-popup-close:hover {
-            color: var(--foreground, #ffffff);
-            background: var(--secondary, rgba(128,128,128,0.14));
-        }
+        .update-popup.warn-mode .update-popup-title { color: var(--warning, #fbbf24); }
         .update-version-badge {
             display: inline-block;
             align-self: flex-start;
@@ -20966,7 +23257,7 @@ function initLanguageSwitcher() {
             font-size: 10px;
             line-height: 1.45;
             color: var(--muted-foreground, #9aa0a6);
-            max-height: 110px;
+            max-height: 92px;
             overflow-y: auto;
             white-space: pre-line;
         }
@@ -20974,7 +23265,6 @@ function initLanguageSwitcher() {
             display: flex;
             flex-direction: column;
             gap: 5px;
-            margin-top: 2px;
         }
         .update-action-btn {
             background: #10b981;
@@ -20982,7 +23272,7 @@ function initLanguageSwitcher() {
             border: none;
             border-radius: 6px;
             padding: 6px 10px;
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -20998,13 +23288,8 @@ function initLanguageSwitcher() {
             color: var(--secondary-foreground, var(--foreground, #bdc1c6));
             border: 1px solid var(--border, rgba(128, 128, 128, 0.18));
         }
-        .update-action-btn.primary:hover {
-            background: #059669;
-            transform: translateY(-1px);
-        }
-        .update-popup.warn-mode .update-action-btn.primary:hover {
-            background: #fbbf24;
-        }
+        .update-action-btn.primary:hover { background: #059669; }
+        .update-popup.warn-mode .update-action-btn.primary:hover { background: #fbbf24; }
         .update-action-btn.secondary:hover {
             background: var(--onyx-selected, var(--secondary, rgba(128, 128, 128, 0.2)));
             color: var(--foreground, #ffffff);
@@ -21014,21 +23299,21 @@ function initLanguageSwitcher() {
             color: var(--warning, #fbbf24);
             border: 1px solid rgba(251, 191, 36, 0.30);
         }
-        .update-action-btn.star-btn:hover {
-            background: rgba(251, 191, 36, 0.20);
-            border-color: rgba(251, 191, 36, 0.55);
+        .update-action-btn.star-btn:hover { background: rgba(251, 191, 36, 0.22); }
+        .update-action-btn.support-btn {
+            background: rgba(168, 85, 247, 0.14);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.34);
         }
-        .update-action-btn:disabled {
-            opacity: 0.6;
-            cursor: wait;
-            transform: none !important;
-        }
+        .update-action-btn.support-btn:hover { background: rgba(168, 85, 247, 0.24); }
+        [data-theme="light"] .update-action-btn.support-btn { color: #7e22ce; }
+        .update-action-btn:disabled { opacity: 0.6; cursor: wait; }
+
         .update-popup-footer {
             display: flex;
             flex-direction: column;
             gap: 6px;
-            margin-top: 2px;
-            padding-top: 8px;
+            padding-top: 6px;
             border-top: 1px solid var(--border, rgba(128, 128, 128, 0.15));
         }
         .update-toggle-row {
@@ -21036,26 +23321,20 @@ function initLanguageSwitcher() {
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 4px 6px;
+            padding: 3px 4px;
             border-radius: 6px;
             cursor: pointer;
             transition: background 0.15s ease;
         }
-        .update-toggle-row:hover {
-            background: var(--muted, rgba(128, 128, 128, 0.08));
-        }
+        .update-toggle-row:hover { background: var(--muted, rgba(128, 128, 128, 0.08)); }
         .update-toggle-label {
-            font-size: 10px;
+            font-size: 10.5px;
             color: var(--secondary-foreground, var(--foreground, #bdc1c6));
             font-weight: 500;
         }
-        .update-toggle-control {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
+        .update-toggle-control { display: flex; align-items: center; gap: 5px; }
         .update-toggle-state {
-            font-size: 9px;
+            font-size: 9.5px;
             font-weight: 600;
             color: var(--muted-foreground, #9aa0a6);
             min-width: 24px;
@@ -21070,9 +23349,7 @@ function initLanguageSwitcher() {
             transition: background-color 0.18s ease;
             flex-shrink: 0;
         }
-        .update-toggle-switch.active {
-            background: #10b981;
-        }
+        .update-toggle-switch.active { background: #10b981; }
         .update-toggle-knob {
             position: absolute;
             top: 2px;
@@ -21084,9 +23361,7 @@ function initLanguageSwitcher() {
             transition: transform 0.18s ease;
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
         }
-        .update-toggle-switch.active .update-toggle-knob {
-            transform: translateX(12px);
-        }
+        .update-toggle-switch.active .update-toggle-knob { transform: translateX(12px); }
         .update-uninstall-link {
             background: transparent;
             border: none;
@@ -21096,16 +23371,8 @@ function initLanguageSwitcher() {
             border-radius: 4px;
             cursor: pointer;
             text-align: center;
-            transition: all 0.15s ease;
         }
-        .update-uninstall-link:hover {
-            color: #fca5a5;
-            background: rgba(239, 68, 68, 0.10);
-        }
-        [data-theme="light"] .update-uninstall-link:hover {
-            color: #dc2626;
-            background: #fef2f2;
-        }
+        .update-uninstall-link:hover { color: #fca5a5; background: rgba(239, 68, 68, 0.10); }
         .update-uninstall-confirm {
             display: flex;
             flex-direction: column;
@@ -21115,34 +23382,13 @@ function initLanguageSwitcher() {
             border-radius: 6px;
             padding: 7px 8px;
         }
-        [data-theme="light"] .update-uninstall-confirm {
-            background: #fef2f2;
-            border-color: #fecaca;
-        }
-        .update-uninstall-warn {
-            font-size: 9.5px;
-            line-height: 1.4;
-            color: #e8eaed;
-        }
-        [data-theme="light"] .update-uninstall-warn {
-            color: #7f1d1d;
-        }
-        .update-uninstall-btn-row {
-            display: flex;
-            gap: 5px;
-        }
-        .update-uninstall-btn-row .update-action-btn {
-            flex: 1;
-            padding: 5px 8px;
-        }
-        .update-action-btn.danger-btn {
-            background: #ef4444;
-            color: #ffffff;
-        }
-        .update-action-btn.danger-btn:hover {
-            background: #dc2626;
-        }
-        /* Widen Model Selector dropdown beyond native max-w-80 (320px) so model names & Russian badges never truncate to "Gemi..." */
+        .update-uninstall-warn { font-size: 9.5px; line-height: 1.4; color: var(--foreground, #e8eaed); }
+        .update-uninstall-btn-row { display: flex; gap: 5px; }
+        .update-uninstall-btn-row .update-action-btn { flex: 1; padding: 5px 8px; }
+        .update-action-btn.danger-btn { background: #ef4444; color: #ffffff; }
+        .update-action-btn.danger-btn:hover { background: #dc2626; }
+
+        /* Widen Model Selector dropdown beyond native max-w-80 (320px) so model names & badges never truncate */
         .agy-overlay:has([data-testid="model-selector-panel"]) {
             width: max-content !important;
             min-width: min(370px, calc(100vw - 24px)) !important;
@@ -21156,18 +23402,30 @@ function initLanguageSwitcher() {
     `;
     document.head.appendChild(style);
     document.body.appendChild(popupBackdrop);
+    document.body.appendChild(langDropdown);
     document.body.appendChild(wrapper);
 
+    const ctxMiniBar = document.getElementById('agy-ctx-mini-bar');
     const btnEn = document.getElementById('lang-btn-en');
-    const btnRu = document.getElementById('lang-btn-ru');
+    const btnAlt = document.getElementById('lang-btn-alt');
+    const btnAltLabel = document.getElementById('lang-btn-alt-label');
+    const btnLangMenu = document.getElementById('lang-btn-menu');
     const versionBtn = document.getElementById('antigravity-version-btn');
     const popupCard = document.getElementById('update-popup-card');
-    const popupTitle = document.getElementById('update-popup-title');
     const popupClose = document.getElementById('update-popup-close');
+    const tabToolkitBtn = document.getElementById('agy-tab-toolkit');
+    const tabUpdatesBtn = document.getElementById('agy-tab-updates');
+    const tabUpdatesDot = document.getElementById('agy-tab-updates-dot');
+    const paneToolkit = document.getElementById('agy-pane-toolkit');
+    const paneUpdates = document.getElementById('agy-pane-updates');
+    const popupTitle = document.getElementById('update-popup-title');
     const popupVersionBadge = document.getElementById('update-version-badge');
     const popupDesc = document.getElementById('update-popup-desc');
     const checkInstallBtn = document.getElementById('update-check-install-btn');
     const restartBtn = document.getElementById('update-restart-action-btn');
+    const starBtn = document.getElementById('update-star-action-btn');
+    const supportBtn = document.getElementById('update-support-action-btn');
+    const feedbackBtn = document.getElementById('update-feedback-action-btn');
     const autoUpdateRow = document.getElementById('update-autoupdate-row');
     const autoUpdateSwitch = document.getElementById('update-autoupdate-switch');
     const autoUpdateStateLabel = document.getElementById('update-autoupdate-state');
@@ -21177,17 +23435,183 @@ function initLanguageSwitcher() {
     const uninstallConfirmBtn = document.getElementById('update-uninstall-confirm-btn');
     const uninstallCancelBtn = document.getElementById('update-uninstall-cancel-btn');
 
+    function switchTab(nextTab) {
+        activeTab = nextTab === 'updates' ? 'updates' : 'toolkit';
+        tabToolkitBtn.classList.toggle('active', activeTab === 'toolkit');
+        tabUpdatesBtn.classList.toggle('active', activeTab === 'updates');
+        paneToolkit.classList.toggle('active', activeTab === 'toolkit');
+        paneUpdates.classList.toggle('active', activeTab === 'updates');
+    }
+    tabToolkitBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('toolkit'); });
+    tabUpdatesBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('updates'); });
+
+    function renderToolkitControls() {
+        const api = window.__agy_toolkit_api;
+        if (!api) return;
+        const cfg = api.getSettings();
+        const swCtx = document.getElementById('tk-sw-ctx-enable');
+        const subCtx = document.getElementById('tk-ctx-sub');
+        const chkMini = document.getElementById('tk-chk-ctx-minibar');
+        const chkAuto = document.getElementById('tk-chk-ctx-autopopup');
+        const rngThr = document.getElementById('tk-rng-ctx-threshold');
+        const valThr = document.getElementById('tk-val-ctx-threshold');
+        const swComp = document.getElementById('tk-sw-compact');
+        const swPnav = document.getElementById('tk-sw-pnav');
+
+        if (swCtx) {
+            swCtx.classList.toggle('active', !!cfg.contextEnabled);
+            swCtx.setAttribute('aria-checked', String(!!cfg.contextEnabled));
+        }
+        if (subCtx) subCtx.classList.toggle('disabled', !cfg.contextEnabled);
+        if (chkMini) chkMini.checked = !!cfg.contextShowMiniBar;
+        if (chkAuto) chkAuto.checked = !!cfg.contextAutoPopup;
+        if (rngThr) rngThr.value = String(cfg.contextThreshold);
+        if (valThr) valThr.textContent = cfg.contextThreshold + '%';
+        if (swComp) {
+            swComp.classList.toggle('active', !!cfg.compactMode);
+            swComp.setAttribute('aria-checked', String(!!cfg.compactMode));
+        }
+        if (swPnav) {
+            swPnav.classList.toggle('active', !!cfg.promptNavEnabled);
+            swPnav.setAttribute('aria-checked', String(!!cfg.promptNavEnabled));
+        }
+        document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-width') === cfg.chatWidth);
+        });
+    }
+
+    function applyToolkitUiTranslations() {
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('agy-brand-title', tk('brand'));
+        setTxt('agy-tab-toolkit-lbl', tk('tabToolkit'));
+        setTxt('agy-tab-updates-lbl', tk('tabUpdates'));
+        setTxt('tk-sec-ctx', tk('ctxSection'));
+        setTxt('tk-lbl-ctx-enable', tk('ctxEnable'));
+        setTxt('tk-lbl-ctx-minibar', tk('ctxShowMiniBar'));
+        setTxt('tk-lbl-ctx-autopopup', tk('ctxAutoPopup'));
+        setTxt('tk-lbl-ctx-threshold', tk('ctxThreshold'));
+        setTxt('tk-sec-ux', tk('uxSection'));
+        setTxt('tk-lbl-chat-width', tk('chatWidth'));
+        setTxt('tk-w-default', tk('wDefault'));
+        setTxt('tk-w-wide', tk('wWide'));
+        setTxt('tk-w-wider', tk('wWider'));
+        setTxt('tk-w-full', tk('wFull'));
+        setTxt('tk-lbl-compact', tk('compactMode'));
+        setTxt('tk-lbl-pnav', tk('promptNav'));
+        setTxt('tk-lbl-export-md', tk('exportChat'));
+        setTxt('update-autoupdate-label', '🔄 ' + tk('autoUpdate'));
+        if (starBtn) starBtn.textContent = '⭐ ' + tk('btnStar');
+        if (supportBtn) supportBtn.textContent = '💜 ' + tk('btnSupport');
+        if (feedbackBtn) feedbackBtn.textContent = '💬 ' + tk('btnFeedback');
+        if (uninstallTriggerBtn) uninstallTriggerBtn.textContent = '🗑️ ' + tk('btnUninstall');
+        if (uninstallConfirmBtn && !uninstallConfirmBtn.dataset.cliFallback) uninstallConfirmBtn.textContent = tk('btnConfirmUninstall');
+        if (uninstallCancelBtn) uninstallCancelBtn.textContent = tk('btnCancel');
+        if (uninstallWarnText) uninstallWarnText.textContent = tk('uninstallWarn');
+        renderAutoUpdateToggle();
+        renderVersionState();
+        if (window.__agy_toolkit_api) window.__agy_toolkit_api.refreshI18n();
+    }
+
+    // Bind Toolkit tab interactive controls
+    const rowCtxEnable = document.getElementById('tk-row-ctx-enable');
+    if (rowCtxEnable) {
+        rowCtxEnable.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ contextEnabled: !cur.contextEnabled });
+            renderToolkitControls();
+        });
+    }
+    const chkMiniEl = document.getElementById('tk-chk-ctx-minibar');
+    if (chkMiniEl) {
+        chkMiniEl.addEventListener('change', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            window.__agy_toolkit_api.saveSettings({ contextShowMiniBar: !!chkMiniEl.checked });
+            startTopbarTrackingBurst(350);
+        });
+    }
+    const chkAutoEl = document.getElementById('tk-chk-ctx-autopopup');
+    if (chkAutoEl) {
+        chkAutoEl.addEventListener('change', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            window.__agy_toolkit_api.saveSettings({ contextAutoPopup: !!chkAutoEl.checked });
+        });
+    }
+    const rngThrEl = document.getElementById('tk-rng-ctx-threshold');
+    if (rngThrEl) {
+        rngThrEl.addEventListener('input', (e) => {
+            e.stopPropagation();
+            const val = parseInt(rngThrEl.value, 10) || 80;
+            const valEl = document.getElementById('tk-val-ctx-threshold');
+            if (valEl) valEl.textContent = val + '%';
+            if (window.__agy_toolkit_api) window.__agy_toolkit_api.saveSettings({ contextThreshold: val });
+        });
+    }
+    document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            window.__agy_toolkit_api.saveSettings({ chatWidth: btn.getAttribute('data-width') });
+            renderToolkitControls();
+        });
+    });
+    const rowCompact = document.getElementById('tk-row-compact');
+    if (rowCompact) {
+        rowCompact.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ compactMode: !cur.compactMode });
+            renderToolkitControls();
+        });
+    }
+    const rowPnav = document.getElementById('tk-row-pnav');
+    if (rowPnav) {
+        rowPnav.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ promptNavEnabled: !cur.promptNavEnabled });
+            renderToolkitControls();
+        });
+    }
+    const btnExport = document.getElementById('tk-btn-export-md');
+    if (btnExport) {
+        btnExport.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const lbl = document.getElementById('tk-lbl-export-md');
+            btnExport.disabled = true;
+            if (lbl) lbl.textContent = tk('exporting');
+            try {
+                const res = await window.__agy_toolkit_api.exportChat();
+                if (lbl) lbl.textContent = res && res.ok ? ('✅ ' + tk('exported')) : tk('exportEmpty');
+            } catch (err) {
+                if (lbl) lbl.textContent = tk('exportEmpty');
+            } finally {
+                btnExport.disabled = false;
+                setTimeout(() => { if (lbl) lbl.textContent = tk('exportChat'); }, 2200);
+            }
+        });
+    }
+
+    if (ctxMiniBar) {
+        ctxMiniBar.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeLangDropdown();
+            closePopup();
+            if (window.__agy_toolkit_api) window.__agy_toolkit_api.openContextPopover(ctxMiniBar);
+        });
+    }
+
     function renderAutoUpdateToggle() {
         if (!autoUpdateSwitch || !autoUpdateStateLabel) return;
-        if (autoUpdateEnabled) {
-            autoUpdateSwitch.classList.add('active');
-            autoUpdateSwitch.setAttribute('aria-checked', 'true');
-            autoUpdateStateLabel.innerText = 'Вкл';
-        } else {
-            autoUpdateSwitch.classList.remove('active');
-            autoUpdateSwitch.setAttribute('aria-checked', 'false');
-            autoUpdateStateLabel.innerText = 'Выкл';
-        }
+        autoUpdateSwitch.classList.toggle('active', !!autoUpdateEnabled);
+        autoUpdateSwitch.setAttribute('aria-checked', String(!!autoUpdateEnabled));
+        autoUpdateStateLabel.innerText = autoUpdateEnabled ? tk('on') : tk('off');
     }
 
     function resetUninstallConfirmUI() {
@@ -21196,18 +23620,15 @@ function initLanguageSwitcher() {
         uninstallTriggerBtn.style.display = '';
         if (uninstallConfirmBtn) {
             uninstallConfirmBtn.disabled = false;
-            uninstallConfirmBtn.innerText = 'Да, удалить';
+            uninstallConfirmBtn.innerText = tk('btnConfirmUninstall');
             delete uninstallConfirmBtn.dataset.cliFallback;
         }
-        if (uninstallWarnText) {
-            uninstallWarnText.innerHTML = 'Для временного возврата оригинала нажмите <b>EN</b> сверху. Полное удаление уберёт перевод, патч <code>app.asar</code> и MCP-сервер и перезапустит чистую IDE.';
-        }
+        if (uninstallWarnText) uninstallWarnText.textContent = tk('uninstallWarn');
     }
 
     function broadcastLanguageToSubframes(lang) {
         try {
-            const iframes = document.querySelectorAll('iframe');
-            iframes.forEach(frame => {
+            document.querySelectorAll('iframe').forEach(frame => {
                 try {
                     if (frame.contentWindow) {
                         frame.contentWindow.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang }, '*');
@@ -21228,6 +23649,129 @@ function initLanguageSwitcher() {
         });
     }
 
+    function renderLangPillAndMenu() {
+        const active = getSavedLanguage();
+        const prefNonEn = getPreferredNonEnLanguage();
+
+        if (!prefNonEn) {
+            // English OS user who never picked another language: clean [ 🌐 EN ▾ ]
+            btnEn.style.display = 'inline-flex';
+            btnEn.innerHTML = '<span>🌐 EN</span>';
+            btnEn.classList.add('active');
+            btnAlt.style.display = 'none';
+        } else {
+            const altMeta = getLocaleMeta(prefNonEn);
+            btnEn.style.display = 'inline-flex';
+            btnEn.innerHTML = '<span>EN</span>';
+            btnAlt.style.display = 'inline-flex';
+            btnAltLabel.textContent = altMeta.short;
+            btnEn.classList.toggle('active', active === 'en');
+            btnAlt.classList.toggle('active', active !== 'en');
+        }
+
+        // Populate 12-language dropdown
+        langDropdown.innerHTML = `<div class="agy-lang-drop-title">${tk('langMenuTitle')}</div>`;
+        SUPPORTED_LOCALES.forEach((loc) => {
+            const opt = document.createElement('button');
+            opt.type = 'button';
+            opt.className = 'agy-lang-option' + (loc.code === active ? ' selected' : '');
+            const isOs = (loc.code === DETECTED_OS_LOCALE && loc.code !== 'en');
+            opt.innerHTML = `
+                <span class="agy-lang-opt-left">
+                    <span class="agy-lang-code-tag">${loc.short}</span>
+                    <span>${loc.native}</span>
+                    ${isOs ? `<span class="agy-lang-os-badge">${tk('langAutoOs')}</span>` : ''}
+                </span>
+                <span class="agy-lang-check">${loc.code === active ? '✓' : ''}</span>
+            `;
+            opt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeLangDropdown();
+                selectLanguage(loc.code);
+            });
+            langDropdown.appendChild(opt);
+        });
+    }
+
+    function closeLangDropdown() {
+        langDropdown.classList.remove('open');
+    }
+
+    function toggleLangDropdown() {
+        if (langDropdown.classList.contains('open')) {
+            closeLangDropdown();
+            return;
+        }
+        closePopup();
+        renderLangPillAndMenu();
+        const swRect = document.getElementById('antigravity-lang-switcher').getBoundingClientRect();
+        langDropdown.style.top = Math.round(swRect.bottom + 6) + 'px';
+        langDropdown.style.right = Math.max(10, Math.round(window.innerWidth - swRect.right)) + 'px';
+        langDropdown.classList.add('open');
+    }
+
+    async function selectLanguage(nextLang) {
+        const prevLang = getSavedLanguage();
+        const target = setSavedLanguage(nextLang);
+        regexTranslationCache.clear();
+        renderLangPillAndMenu();
+        applyToolkitUiTranslations();
+
+        if (target === 'en') {
+            stopObserving();
+            restoreOriginalTree();
+            broadcastLanguageToSubframes('en');
+            startTopbarTrackingBurst(350);
+            return;
+        }
+
+        // Always restore clean English first when switching between non-EN locales
+        if (prevLang !== 'en' && prevLang !== target) {
+            stopObserving();
+            restoreOriginalTree();
+        }
+
+        if (target !== 'ru') {
+            const loaded = await ensureLocaleLoaded(target, (code) => {
+                if (getSavedLanguage() === code) {
+                    restoreOriginalTree();
+                    startObserving();
+                    translateTree(document.body);
+                }
+            });
+            if (loaded && getSavedLanguage() === target) {
+                startObserving();
+                translateTree(document.body);
+            }
+        } else {
+            startObserving();
+            translateTree(document.body);
+        }
+        broadcastLanguageToSubframes(target);
+        startTopbarTrackingBurst(350);
+    }
+
+    btnEn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!getPreferredNonEnLanguage()) {
+            toggleLangDropdown();
+        } else {
+            closeLangDropdown();
+            selectLanguage('en');
+        }
+    });
+    btnAlt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeLangDropdown();
+        const pref = getPreferredNonEnLanguage();
+        if (pref) selectLanguage(pref);
+    });
+    btnLangMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleLangDropdown();
+    });
+
+    // Topbar alignment & collision prevention (Windows + macOS)
     let topbarSyncRaf = 0;
     let topbarBurstUntil = 0;
     let topbarBurstRaf = 0;
@@ -21239,15 +23783,11 @@ function initLanguageSwitcher() {
             topbarBurstRaf = requestAnimationFrame(runTopbarBurstFrame);
         }
     }
-
     function startTopbarTrackingBurst(durationMs = 650) {
         const until = performance.now() + durationMs;
         if (until > topbarBurstUntil) topbarBurstUntil = until;
-        if (!topbarBurstRaf) {
-            topbarBurstRaf = requestAnimationFrame(runTopbarBurstFrame);
-        }
+        if (!topbarBurstRaf) topbarBurstRaf = requestAnimationFrame(runTopbarBurstFrame);
     }
-
     function scheduleTopbarSync() {
         startTopbarTrackingBurst(650);
         if (topbarSyncRaf) return;
@@ -21256,6 +23796,7 @@ function initLanguageSwitcher() {
             syncTopbarPosition();
         });
     }
+    window.__agy_sync_topbar = scheduleTopbarSync;
 
     let observedTitlebar = null;
     let observedCorner = null;
@@ -21266,36 +23807,6 @@ function initLanguageSwitcher() {
     let observedToolbarMo = null;
     let observedAuxMo = null;
 
-    // Clean up any legacy <=v2.1.45 global handles and null them so an old v2.1.45 listener cannot touch our local instances
-    if (window.__antigravity_sync_topbar_resize) {
-        try { window.removeEventListener('resize', window.__antigravity_sync_topbar_resize); } catch (e) {}
-        window.__antigravity_sync_topbar_resize = null;
-    }
-    if (window.__antigravity_sync_topbar_pointer) {
-        try { window.removeEventListener('pointerdown', window.__antigravity_sync_topbar_pointer, true); } catch (e) {}
-        window.__antigravity_sync_topbar_pointer = null;
-    }
-    if (window.__antigravity_sync_topbar_interval) {
-        clearInterval(window.__antigravity_sync_topbar_interval);
-        window.__antigravity_sync_topbar_interval = null;
-    }
-    if (window.__antigravity_topbar_ro) {
-        try { window.__antigravity_topbar_ro.disconnect(); } catch (e) {}
-        window.__antigravity_topbar_ro = null;
-    }
-    if (window.__antigravity_corner_mo) {
-        try { window.__antigravity_corner_mo.disconnect(); } catch (e) {}
-        window.__antigravity_corner_mo = null;
-    }
-    if (window.__antigravity_status_interval) {
-        clearInterval(window.__antigravity_status_interval);
-        window.__antigravity_status_interval = null;
-    }
-    if (window.__antigravity_remote_check_interval) {
-        clearInterval(window.__antigravity_remote_check_interval);
-        window.__antigravity_remote_check_interval = null;
-    }
-
     const localTopbarRo = (typeof ResizeObserver !== 'undefined') ? new ResizeObserver(scheduleTopbarSync) : null;
     const localCornerMo = (typeof MutationObserver !== 'undefined') ? new MutationObserver(scheduleTopbarSync) : null;
 
@@ -21305,46 +23816,17 @@ function initLanguageSwitcher() {
             const toolbar = document.querySelector('[data-testid="pane-titlebar-toolbar"]');
             const titlebar = toolbar ? toolbar.closest('[class*="titlebar"]') : document.querySelector('[class*="titlebar"]');
             const auxParent = document.querySelector('.agy-aux-tab')?.closest('.agy-layout-vars') || null;
-
             if (localTopbarRo) {
-                if (titlebar && titlebar !== observedTitlebar) {
-                    if (observedTitlebar) localTopbarRo.unobserve(observedTitlebar);
-                    localTopbarRo.observe(titlebar);
-                    observedTitlebar = titlebar;
-                }
-                if (corner && corner !== observedCorner) {
-                    if (observedCorner) localTopbarRo.unobserve(observedCorner);
-                    localTopbarRo.observe(corner);
-                    observedCorner = corner;
-                }
-                if (toolbar && toolbar !== observedChatRight) {
-                    if (observedChatRight) localTopbarRo.unobserve(observedChatRight);
-                    localTopbarRo.observe(toolbar);
-                    observedChatRight = toolbar;
-                }
-                if (auxParent && auxParent !== observedAuxParent) {
-                    if (observedAuxParent) localTopbarRo.unobserve(observedAuxParent);
-                    localTopbarRo.observe(auxParent);
-                    observedAuxParent = auxParent;
-                }
+                if (titlebar && titlebar !== observedTitlebar) { if (observedTitlebar) localTopbarRo.unobserve(observedTitlebar); localTopbarRo.observe(titlebar); observedTitlebar = titlebar; }
+                if (corner && corner !== observedCorner) { if (observedCorner) localTopbarRo.unobserve(observedCorner); localTopbarRo.observe(corner); observedCorner = corner; }
+                if (toolbar && toolbar !== observedChatRight) { if (observedChatRight) localTopbarRo.unobserve(observedChatRight); localTopbarRo.observe(toolbar); observedChatRight = toolbar; }
+                if (auxParent && auxParent !== observedAuxParent) { if (observedAuxParent) localTopbarRo.unobserve(observedAuxParent); localTopbarRo.observe(auxParent); observedAuxParent = auxParent; }
             }
             if (localCornerMo) {
-                if (corner && corner !== observedCornerMo) {
-                    localCornerMo.observe(corner, { childList: true, subtree: true });
-                    observedCornerMo = corner;
-                }
-                if (titlebar && titlebar !== observedTitlebarMo) {
-                    localCornerMo.observe(titlebar, { childList: true, subtree: true });
-                    observedTitlebarMo = titlebar;
-                }
-                if (toolbar && toolbar !== observedToolbarMo) {
-                    localCornerMo.observe(toolbar, { childList: true, subtree: true });
-                    observedToolbarMo = toolbar;
-                }
-                if (auxParent && auxParent !== observedAuxMo) {
-                    localCornerMo.observe(auxParent, { childList: true, subtree: true });
-                    observedAuxMo = auxParent;
-                }
+                if (corner && corner !== observedCornerMo) { localCornerMo.observe(corner, { childList: true, subtree: true }); observedCornerMo = corner; }
+                if (titlebar && titlebar !== observedTitlebarMo) { localCornerMo.observe(titlebar, { childList: true, subtree: true }); observedTitlebarMo = titlebar; }
+                if (toolbar && toolbar !== observedToolbarMo) { localCornerMo.observe(toolbar, { childList: true, subtree: true }); observedToolbarMo = toolbar; }
+                if (auxParent && auxParent !== observedAuxMo) { localCornerMo.observe(auxParent, { childList: true, subtree: true }); observedAuxMo = auxParent; }
             }
         } catch (e) {}
     }
@@ -21359,14 +23841,10 @@ function initLanguageSwitcher() {
             const corner = document.querySelector('div.absolute.right-0.z-50');
             const toolbar = document.querySelector('[data-testid="pane-titlebar-toolbar"]');
             const toolbarInner = toolbar
-                ? (Array.from(toolbar.children).find(el =>
-                    el.tagName !== 'STYLE' &&
-                    el.tagName !== 'SCRIPT' &&
-                    el.getAttribute('aria-hidden') !== 'true'
-                ) || toolbar)
+                ? (Array.from(toolbar.children).find(el => el.tagName !== 'STYLE' && el.tagName !== 'SCRIPT' && el.getAttribute('aria-hidden') !== 'true') || toolbar)
                 : null;
             const auxParent = document.querySelector('.agy-aux-tab')?.closest('.agy-layout-vars') || null;
-            const wrapWidth = wrapper.getBoundingClientRect().width || 96;
+            const wrapWidth = wrapper.getBoundingClientRect().width || 110;
 
             const isOverlayOrPopup = (el) => {
                 if (!el || el.nodeType !== 1) return true;
@@ -21462,16 +23940,13 @@ function initLanguageSwitcher() {
                     : (cornerItems.length ? cornerItems[0].getBoundingClientRect() : cornerRect);
             }
 
-            // Reserve flexbox width inside [data-testid="pane-titlebar-toolbar"] so breadcrumbs/title truncate cleanly instead of colliding
             if (window.__antigravity_padded_toolbar && window.__antigravity_padded_toolbar !== toolbar) {
                 try { window.__antigravity_padded_toolbar.style.paddingLeft = ''; } catch (e) {}
                 window.__antigravity_padded_toolbar = null;
             }
             if (toolbar) {
                 const desiredPad = usedToolbarSlot ? (Math.ceil(wrapWidth) + 10) + 'px' : '';
-                if (toolbar.style.paddingLeft !== desiredPad) {
-                    toolbar.style.paddingLeft = desiredPad;
-                }
+                if (toolbar.style.paddingLeft !== desiredPad) toolbar.style.paddingLeft = desiredPad;
                 window.__antigravity_padded_toolbar = usedToolbarSlot ? toolbar : null;
             }
 
@@ -21479,12 +23954,9 @@ function initLanguageSwitcher() {
             if (refRect && refRect.height > 0) {
                 const btnCenterY = refRect.top + refRect.height / 2;
                 const wrapRect = wrapper.getBoundingClientRect();
-                if (wrapRect.height > 0) {
-                    computedTop = Math.round(btnCenterY - wrapRect.height / 2);
-                }
+                if (wrapRect.height > 0) computedTop = Math.round(btnCenterY - wrapRect.height / 2);
             }
 
-            // Extra collision guard for [data-testid="app-update-button"] anywhere in the header
             const appUpdateBtn = document.querySelector('[data-testid="app-update-button"]');
             if (appUpdateBtn && targetRight !== null) {
                 const uRect = appUpdateBtn.getBoundingClientRect();
@@ -21501,206 +23973,130 @@ function initLanguageSwitcher() {
             const isWinPlatform = typeof navigator !== 'undefined' && /Win/i.test(navigator.platform || navigator.userAgent || '');
             if (targetRight !== null) {
                 const effectiveTop = computedTop !== null ? computedTop : (wrapper.getBoundingClientRect().top || 6);
-                if (isWinPlatform && effectiveTop < 32 && targetRight < 148) {
-                    targetRight = 148;
-                }
+                if (isWinPlatform && effectiveTop < 32 && targetRight < 148) targetRight = 148;
                 wrapper.style.right = targetRight + 'px';
             }
             if (computedTop !== null) {
                 wrapper.style.top = computedTop + 'px';
             } else if (targetRight === null) {
-                // Keep pill aligned on Row 2 (same vertical line as chat toolbar) on empty-toolbar pages (/sidecars, /settings, /customizations, /automations)
                 const titleMenu = document.querySelector('[data-testid="title-menu-bar"]');
                 const tmBottom = titleMenu ? titleMenu.getBoundingClientRect().bottom : 0;
                 const tbTop = toolbar ? toolbar.getBoundingClientRect().top : 0;
-                const row2Top = tmBottom > 0
-                    ? Math.round(tmBottom + 6)
-                    : (tbTop >= 32 ? Math.round(tbTop - 14) : (isWinPlatform ? 41 : 6));
+                const row2Top = tmBottom > 0 ? Math.round(tmBottom + 6) : (tbTop >= 32 ? Math.round(tbTop - 14) : (isWinPlatform ? 41 : 6));
                 wrapper.style.top = row2Top + 'px';
                 wrapper.style.right = '16px';
             }
         } catch (e) {}
     }
 
-    const localResizeHandler = scheduleTopbarSync;
-    const localPointerHandler = (e) => {
-        if (e && typeof e.clientY === 'number' && e.clientY <= 84) {
-            startTopbarTrackingBurst(650);
-        }
-    };
-    window.addEventListener('resize', localResizeHandler);
-    window.addEventListener('pointerdown', localPointerHandler, true);
-    const localTopbarInterval = setInterval(syncTopbarPosition, 1500);
-    if (typeof window.__ag_register_disposer === 'function') {
-        window.__ag_register_disposer(() => {
-            clearInterval(localTopbarInterval);
-            try { window.removeEventListener('resize', localResizeHandler); } catch (e) {}
-            try { window.removeEventListener('pointerdown', localPointerHandler, true); } catch (e) {}
-            if (localTopbarRo) { try { localTopbarRo.disconnect(); } catch (e) {} }
-            if (localCornerMo) { try { localCornerMo.disconnect(); } catch (e) {} }
-        });
-    }
-    startTopbarTrackingBurst(400);
-
-    function updateUI() {
-        const lang = getSavedLanguage();
-        if (lang === 'ru') {
-            btnRu.classList.add('active');
-            btnEn.classList.remove('active');
-            startObserving();
-            translateTree(document.body);
-        } else {
-            btnEn.classList.add('active');
-            btnRu.classList.remove('active');
-            stopObserving();
-            restoreOriginalTree();
-        }
-        broadcastLanguageToSubframes(lang);
-        startTopbarTrackingBurst(400);
-    }
-
-    btnEn.addEventListener('click', () => {
-        setSavedLanguage('en');
-        updateUI();
-    });
-
-    btnRu.addEventListener('click', () => {
-        setSavedLanguage('ru');
-        updateUI();
-    });
-
     const setPopupPinned = (pinned) => {
         wrapper.classList.toggle('show-popup', !!pinned);
-        if (popupBackdrop) {
-            popupBackdrop.classList.toggle('active', !!pinned);
+        if (popupBackdrop) popupBackdrop.classList.toggle('active', !!pinned);
+        if (pinned) {
+            renderToolkitControls();
+            applyToolkitUiTranslations();
         }
     };
-    const closePopup = (markDismissed = false) => {
+    const closePopup = () => {
         setPopupPinned(false);
-        const isHoveringControls = wrapper.matches(':hover') || (popupCard && popupCard.matches(':hover'));
-        if (markDismissed && isHoveringControls) {
-            wrapper.classList.add('popup-dismissed');
-        } else {
-            wrapper.classList.remove('popup-dismissed');
-        }
         resetUninstallConfirmUI();
     };
     const onOutsidePointerDown = (e) => {
-        if (!wrapper.classList.contains('show-popup')) return;
-        if (e && e.target && wrapper.contains(e.target)) return;
-        closePopup(false);
+        if (langDropdown.classList.contains('open') && e && e.target && !langDropdown.contains(e.target) && !wrapper.contains(e.target)) {
+            closeLangDropdown();
+        }
+        if (wrapper.classList.contains('show-popup') && e && e.target && !wrapper.contains(e.target)) {
+            closePopup();
+        }
     };
     const onPopupKeyDown = (e) => {
-        if (e && e.key === 'Escape' && (wrapper.classList.contains('show-popup') || (popupCard && popupCard.matches(':hover')))) {
-            closePopup(true);
+        if (e && e.key === 'Escape') {
+            closePopup();
+            closeLangDropdown();
         }
     };
     const onWindowBlurClosePopup = () => {
-        if (wrapper.classList.contains('show-popup')) {
-            closePopup(false);
-        }
+        closePopup();
+        closeLangDropdown();
     };
     popupBackdrop.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        closePopup(false);
+        closePopup();
+        closeLangDropdown();
     });
     document.addEventListener('pointerdown', onOutsidePointerDown, true);
     document.addEventListener('keydown', onPopupKeyDown, true);
     window.addEventListener('blur', onWindowBlurClosePopup);
-    versionBtn.addEventListener('mouseenter', () => {
-        wrapper.classList.remove('popup-dismissed');
-    });
-    wrapper.addEventListener('mouseleave', () => {
-        wrapper.classList.remove('popup-dismissed');
-        if (!wrapper.classList.contains('show-popup')) {
-            resetUninstallConfirmUI();
-        }
-    });
-    if (typeof window.__ag_register_disposer === 'function') {
-        window.__ag_register_disposer(() => {
-            try { document.removeEventListener('pointerdown', onOutsidePointerDown, true); } catch (e) {}
-            try { document.removeEventListener('keydown', onPopupKeyDown, true); } catch (e) {}
-            try { window.removeEventListener('blur', onWindowBlurClosePopup); } catch (e) {}
-            try { popupBackdrop.remove(); } catch (e) {}
-        });
-    }
-
     if (popupClose) {
         popupClose.addEventListener('click', (e) => {
             e.stopPropagation();
-            closePopup(true);
+            closePopup();
         });
     }
+
+    const localResizeHandler = scheduleTopbarSync;
+    const localPointerHandler = (e) => {
+        if (e && typeof e.clientY === 'number' && e.clientY <= 84) startTopbarTrackingBurst(650);
+    };
+    window.addEventListener('resize', localResizeHandler);
+    window.addEventListener('pointerdown', localPointerHandler, true);
+    const localTopbarInterval = setInterval(syncTopbarPosition, 1500);
 
     function renderVersionState(extraStatusText) {
         if (isBusyUpdating) return;
         hasRemoteUpdate = compareSemverClient(latestGithubVersion, currentLocalVersion) > 0;
-
         versionBtn.classList.remove('state-ok', 'state-attention', 'state-checking');
-        versionBtn.removeAttribute('title');
         popupCard.classList.remove('warn-mode');
+        if (tabUpdatesDot) tabUpdatesDot.classList.toggle('show', hasRemoteUpdate || isUpdatePending);
 
         if (hasRemoteUpdate) {
             versionBtn.classList.add('state-attention');
             popupCard.classList.add('warn-mode');
-            versionBtn.setAttribute('aria-label', autoUpdateEnabled
-                ? ('Доступно обновление v' + latestGithubVersion + '. Нажмите для скачивания и установки.')
-                : ('Доступно обновление v' + latestGithubVersion + ' (автообновление выкл.). Нажмите для просмотра.'));
-
-            popupTitle.innerText = '🟠 Доступно обновление на GitHub!';
-            popupVersionBadge.innerText = 'Обновление: v' + currentLocalVersion + ' → v' + latestGithubVersion;
-            popupDesc.innerText = (latestGithubChangelog ? latestGithubChangelog + '\n' : '') + (autoUpdateEnabled
-                ? 'Нажмите на иконку «i» или кнопку ниже, чтобы скачать и установить обновление.'
-                : 'Автообновление выключено — нажмите кнопку ниже, чтобы скачать и установить обновление вручную.');
-            checkInstallBtn.innerText = '⬇️ Скачать и установить v' + latestGithubVersion;
-            restartBtn.innerText = '⚡ Перезапустить AntiGravity';
+            versionBtn.title = tk('updAvailable', { ver: latestGithubVersion });
+            popupTitle.innerText = '🟠 ' + tk('updAvailable', { ver: latestGithubVersion });
+            popupVersionBadge.innerText = `v${currentLocalVersion} → v${latestGithubVersion}`;
+            popupDesc.innerText = latestGithubChangelog || '';
+            checkInstallBtn.innerText = '⬇️ ' + tk('btnCheckUpdate') + ' (v' + latestGithubVersion + ')';
+            restartBtn.innerText = '⚡ ' + tk('btnRestart');
         } else if (isUpdatePending) {
             versionBtn.classList.add('state-attention');
             popupCard.classList.add('warn-mode');
-            versionBtn.setAttribute('aria-label', 'Требуется перезапуск AntiGravity для применения патча (v' + currentLocalVersion + ')');
-
-            popupTitle.innerText = '🟠 Требуется перезапуск AntiGravity';
-            popupVersionBadge.innerText = 'Версия локализации: v' + currentLocalVersion;
-            popupDesc.innerText = 'Официальная версия IDE обновлена, патч подготовлен. Нажмите кнопку перезапуска для применения.';
-            checkInstallBtn.innerText = '🔄 Проверить обновления на GitHub';
-            restartBtn.innerText = '🔄 Применить патч и перезапустить';
+            versionBtn.title = tk('updPending');
+            popupTitle.innerText = '🟠 ' + tk('updPending');
+            popupVersionBadge.innerText = tk('updVersionBadge', { local: currentLocalVersion, remote: latestGithubVersion });
+            popupDesc.innerText = latestGithubChangelog || '';
+            checkInstallBtn.innerText = '🔄 ' + tk('btnCheckUpdate');
+            restartBtn.innerText = '🔄 ' + tk('btnRestart');
         } else if (isHotUpdated) {
             versionBtn.classList.add('state-ok');
-            versionBtn.setAttribute('aria-label', 'Локализация успешно обновлена до v' + currentLocalVersion);
-
-            popupTitle.innerText = '🟢 Обновление v' + currentLocalVersion + ' установлено!';
-            popupVersionBadge.innerText = 'Установлена: v' + currentLocalVersion + ' • GitHub: v' + latestGithubVersion;
-            popupDesc.innerText = (latestGithubChangelog || 'Новые переводы применены на лету без перезапуска.') + (extraStatusText ? '\n(' + extraStatusText + ')' : '');
-            checkInstallBtn.innerText = '🔄 Проверить обновления ещё раз';
-            restartBtn.innerText = '⚡ Перезапустить AntiGravity';
+            versionBtn.title = tk('updHotDone', { ver: currentLocalVersion });
+            popupTitle.innerText = '🟢 ' + tk('updHotDone', { ver: currentLocalVersion });
+            popupVersionBadge.innerText = tk('updVersionBadge', { local: currentLocalVersion, remote: latestGithubVersion });
+            popupDesc.innerText = (latestGithubChangelog || '') + (extraStatusText ? '\n(' + extraStatusText + ')' : '');
+            checkInstallBtn.innerText = '🔄 ' + tk('btnCheckUpdate');
+            restartBtn.innerText = '⚡ ' + tk('btnRestart');
         } else {
             versionBtn.classList.add('state-ok');
-            versionBtn.setAttribute('aria-label', 'Установлена последняя версия v' + currentLocalVersion + ' (GitHub: v' + latestGithubVersion + '). Нажмите для проверки обновлений.');
-
-            popupTitle.innerText = '🟢 Установлена последняя версия';
-            popupVersionBadge.innerText = 'Версия: v' + currentLocalVersion + ' • GitHub: v' + latestGithubVersion;
-            popupDesc.innerText = (latestGithubChangelog || 'Установлена актуальная версия русификатора.') + (lastCheckedTimeStr ? '\nПроверено: ' + lastCheckedTimeStr : '');
-            checkInstallBtn.innerText = '🔄 Проверить и установить обновления';
-            restartBtn.innerText = '⚡ Перезапустить AntiGravity';
+            versionBtn.title = `${tk('brand')} v${currentLocalVersion}`;
+            popupTitle.innerText = '🟢 ' + tk('updLatest');
+            popupVersionBadge.innerText = tk('updVersionBadge', { local: currentLocalVersion, remote: latestGithubVersion });
+            popupDesc.innerText = (latestGithubChangelog || '') + (lastCheckedTimeStr ? '\n' + lastCheckedTimeStr : '');
+            checkInstallBtn.innerText = '🔄 ' + tk('btnCheckUpdate');
+            restartBtn.innerText = '⚡ ' + tk('btnRestart');
         }
     }
 
-    // Live HTTP Hot-Reload from local MCP control server (http://127.0.0.1:39228/localization.js) — zero CDP port 9222 required
     async function pullHttpHotReload(targetVersion, targetHash, changelog) {
         if (window.__antigravity_http_reloading) return false;
         const now = Date.now();
-        if (window.__antigravity_last_http_reload_at && (now - window.__antigravity_last_http_reload_at) < 2500) {
-            return false;
-        }
+        if (window.__antigravity_last_http_reload_at && (now - window.__antigravity_last_http_reload_at) < 2500) return false;
         window.__antigravity_http_reloading = true;
         try {
             const url = 'http://127.0.0.1:39228/localization.js?v=' + encodeURIComponent(targetVersion || '') + '&cb=' + now;
             const resp = await fetch(url, { cache: 'no-store' });
             if (!resp.ok) return false;
             const code = await resp.text();
-            if (!code || code.length < 50000 || !code.includes('ANTIGRAVITY_LOC_SUPERSEDED')) {
-                return false;
-            }
+            if (!code || code.length < 50000 || !code.includes('ANTIGRAVITY_LOC_SUPERSEDED')) return false;
             const fetchedVer = resp.headers.get('X-AG-Loc-Version') || targetVersion || currentLocalVersion;
             const fetchedHash = resp.headers.get('X-AG-Loc-Hash') || targetHash || '';
             window.__antigravity_last_http_reload_at = Date.now();
@@ -21734,7 +24130,6 @@ function initLanguageSwitcher() {
         }
     }
 
-    // Poll local MCP control server (port 39228) for local version, hash & patch status
     async function checkUpdateStatus() {
         if (isBusyUpdating) return;
         try {
@@ -21747,16 +24142,10 @@ function initLanguageSwitcher() {
                 }
                 if (typeof data.autoUpdate === 'boolean') {
                     let hasPendingLocalSync = false;
-                    try {
-                        hasPendingLocalSync = localStorage.getItem('antigravity_auto_update_pending_sync') === '1';
-                    } catch (e) {}
+                    try { hasPendingLocalSync = localStorage.getItem('antigravity_auto_update_pending_sync') === '1'; } catch (e) {}
                     if (hasPendingLocalSync) {
                         fetch('http://127.0.0.1:39228/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'))
-                            .then((r) => {
-                                if (r.ok) {
-                                    try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (e) {}
-                                }
-                            })
+                            .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (e) {} } })
                             .catch(() => {});
                     } else if (autoUpdateEnabled !== data.autoUpdate) {
                         autoUpdateEnabled = data.autoUpdate;
@@ -21765,8 +24154,6 @@ function initLanguageSwitcher() {
                     }
                 }
                 isUpdatePending = !!data.asarUnpatched;
-
-                // HTTP Live Hot-Reload check: pull fresh localization.js whenever disk version is newer OR hash changed after baseline
                 const serverVer = data.version || '';
                 const serverHash = data.localizationHash || '';
                 const isDiskVersionNewer = serverVer && compareSemverClient(serverVer, currentLocalVersion) > 0;
@@ -21779,26 +24166,22 @@ function initLanguageSwitcher() {
                     const reloaded = await pullHttpHotReload(serverVer, serverHash, noticeChangelog);
                     if (reloaded) return;
                 }
-
                 if (data.hotUpdateNotice && data.hotUpdateNotice.to && compareSemverClient(data.hotUpdateNotice.to, currentLocalVersion) >= 0) {
                     isHotUpdated = true;
                     currentLocalVersion = data.hotUpdateNotice.to;
                     window.__antigravity_local_version = currentLocalVersion;
-                    if (data.hotUpdateNotice.changelog) {
-                        latestGithubChangelog = data.hotUpdateNotice.changelog;
-                    }
+                    if (data.hotUpdateNotice.changelog) latestGithubChangelog = data.hotUpdateNotice.changelog;
                 }
                 renderVersionState();
             }
-        } catch(e) {
+        } catch (e) {
             renderVersionState();
         }
     }
 
-    // Directly check GitHub version.json so the A• icon turns yellow/orange as soon as a new release is published
     async function checkGithubRemoteVersion() {
         try {
-            const ghResp = await fetch('https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/version.json?cb=' + Date.now(), { cache: 'no-store' });
+            const ghResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/version.json?cb=` + Date.now(), { cache: 'no-store' });
             if (ghResp.ok) {
                 const ghMeta = await ghResp.json();
                 if (ghMeta && ghMeta.version) {
@@ -21810,37 +24193,33 @@ function initLanguageSwitcher() {
                             window.__antigravity_remote_changelog = latestGithubChangelog;
                         }
                     } else {
-                        // Prevent Fastly CDN 1-3 min cache lag from downgrading displayed GitHub version below installed version
                         latestGithubVersion = currentLocalVersion;
                         window.__antigravity_remote_version = latestGithubVersion;
                     }
                     const now = new Date();
-                    lastCheckedTimeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     renderVersionState();
                     return ghMeta;
                 }
             }
-        } catch(e) {}
+        } catch (e) {}
         return null;
     }
 
-    // Trigger immediate check, download, and hot-installation of updates from GitHub
     async function triggerUpdateCheckAndInstall(forceInstall = false) {
         if (isBusyUpdating) return;
         isBusyUpdating = true;
-        wrapper.classList.remove('popup-dismissed');
         setPopupPinned(true);
+        switchTab('updates');
         versionBtn.classList.remove('state-ok', 'state-attention');
         versionBtn.classList.add('state-checking');
-        popupTitle.innerText = '⏳ Проверка и загрузка с GitHub...';
+        popupTitle.innerText = '⏳ ' + tk('updChecking');
         checkInstallBtn.disabled = true;
-        checkInstallBtn.innerText = '⏳ Скачивание и проверка обновлений...';
 
         try {
             const ghMeta = await checkGithubRemoteVersion();
             const remoteVer = (ghMeta && ghMeta.version) ? ghMeta.version : latestGithubVersion;
             const isNewerOnGh = compareSemverClient(remoteVer, currentLocalVersion) > 0;
-
             let serverUpdated = false;
             try {
                 const url = 'http://127.0.0.1:39228/check-update' + (forceInstall ? '?force=1' : '');
@@ -21852,7 +24231,6 @@ function initLanguageSwitcher() {
                         currentLocalVersion = resData.to || remoteVer;
                         window.__antigravity_local_version = currentLocalVersion;
                         isHotUpdated = true;
-                        // Immediately pull and execute the freshly downloaded bundle over HTTP (no CDP required)
                         await pullHttpHotReload(currentLocalVersion, resData.localizationHash || '', resData.changelog || '');
                     } else if (resData.remoteVersion && compareSemverClient(resData.remoteVersion, currentLocalVersion) >= 0) {
                         latestGithubVersion = resData.remoteVersion;
@@ -21863,23 +24241,21 @@ function initLanguageSwitcher() {
 
             const isNotOlderOnGh = compareSemverClient(remoteVer, currentLocalVersion) >= 0;
             if ((isNewerOnGh || (forceInstall && isNotOlderOnGh)) && !serverUpdated) {
-                const scriptResp = await fetch('https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/localization_injected.js?cb=' + Date.now(), { cache: 'no-store' });
+                const scriptResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/localization_injected.js?cb=` + Date.now(), { cache: 'no-store' });
                 if (scriptResp.ok) {
                     const scriptCode = await scriptResp.text();
                     currentLocalVersion = remoteVer;
                     window.__antigravity_local_version = currentLocalVersion;
                     isHotUpdated = true;
-                    setTimeout(() => {
-                        try { (0, eval)(scriptCode); } catch (e) {}
-                    }, 50);
+                    setTimeout(() => { try { (0, eval)(scriptCode); } catch (e) {} }, 50);
                 }
             }
 
             const now = new Date();
-            lastCheckedTimeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             isBusyUpdating = false;
             checkInstallBtn.disabled = false;
-            renderVersionState(isHotUpdated ? 'установлено только что' : '');
+            renderVersionState();
         } catch (err) {
             isBusyUpdating = false;
             checkInstallBtn.disabled = false;
@@ -21887,20 +24263,16 @@ function initLanguageSwitcher() {
         }
     }
 
-    // Clicking the compact "i" icon toggles popup cleanly; when opening with auto-update ON, also runs update check
     versionBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        closeLangDropdown();
         if (wrapper.classList.contains('show-popup')) {
-            closePopup(true);
+            closePopup();
             return;
         }
-        wrapper.classList.remove('popup-dismissed');
-        if (autoUpdateEnabled) {
-            triggerUpdateCheckAndInstall(false);
-        } else {
-            setPopupPinned(true);
-            checkGithubRemoteVersion();
-        }
+        switchTab((hasRemoteUpdate || isUpdatePending) ? 'updates' : 'toolkit');
+        setPopupPinned(true);
+        checkGithubRemoteVersion();
     });
 
     checkInstallBtn.addEventListener('click', async (e) => {
@@ -21920,9 +24292,7 @@ function initLanguageSwitcher() {
             renderVersionState();
             try {
                 const r = await fetch('http://127.0.0.1:39228/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'));
-                if (r.ok) {
-                    try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (err) {}
-                }
+                if (r.ok) { try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (err) {} }
             } catch (err) {}
         });
     }
@@ -21935,114 +24305,106 @@ function initLanguageSwitcher() {
             uninstallConfirmBox.style.display = 'flex';
         });
     }
-
     if (uninstallCancelBtn) {
         uninstallCancelBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             resetUninstallConfirmUI();
         });
     }
-
     if (uninstallConfirmBtn) {
         uninstallConfirmBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
             const isMacClient = /Mac|iPhone|iPad/i.test((navigator && navigator.platform) || '');
             const cliCmd = isMacClient
-                ? 'curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash'
-                : 'irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex';
-
+                ? `curl -fsSL https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/uninstall.sh | bash`
+                : `irm https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/uninstall.ps1 | iex`;
             if (uninstallConfirmBtn.dataset.cliFallback === '1') {
-                try {
-                    await navigator.clipboard.writeText(cliCmd);
-                    uninstallConfirmBtn.innerText = '✅ Команда скопирована!';
-                } catch (copyErr) {}
+                try { await navigator.clipboard.writeText(cliCmd); uninstallConfirmBtn.innerText = '✅ Copied!'; } catch (copyErr) {}
                 return;
             }
-
             uninstallConfirmBtn.disabled = true;
-            uninstallConfirmBtn.innerText = '⏳ Удаление...';
+            uninstallConfirmBtn.innerText = '⏳ …';
             try {
                 const resp = await fetch('http://127.0.0.1:39228/uninstall');
                 if (resp.ok) {
                     const data = await resp.json();
                     if (data && data.success) {
                         try {
-                            localStorage.removeItem('antigravity_ui_lang');
-                            localStorage.removeItem('antigravity_lang');
-                            localStorage.removeItem('antigravity_auto_update');
-                            localStorage.removeItem('antigravity_auto_update_pending_sync');
+                            ['antigravity_ui_lang', 'antigravity_lang', 'antigravity_preferred_locale', 'antigravity_auto_update', 'antigravity_auto_update_pending_sync', 'antigravity_toolkit_settings'].forEach(k => localStorage.removeItem(k));
                         } catch (lsErr) {}
-                        if (uninstallWarnText) {
-                            uninstallWarnText.innerText = '✅ Русификатор удаляется — сейчас откроется чистая AntiGravity...';
-                        }
-                        uninstallConfirmBtn.innerText = '⏳ Перезапуск...';
+                        uninstallConfirmBtn.innerText = '⏳ Restarting…';
                         return;
                     }
                 }
             } catch (err) {}
-
-            // Graceful fallback if local MCP server hasn't been restarted into v2.1.42 yet or is offline
             uninstallConfirmBtn.disabled = false;
             uninstallConfirmBtn.dataset.cliFallback = '1';
-            uninstallConfirmBtn.innerText = '📋 Скопировать команду';
-            if (uninstallWarnText) {
-                uninstallWarnText.innerHTML = 'Фоновый сервер ещё не обновлён в текущей сессии. Нажмите <b>«Перезапустить AntiGravity»</b> выше (и повторите удаление) либо выполните однострочную команду удаления в терминале.';
-            }
+            uninstallConfirmBtn.innerText = '📋 Copy command';
         });
     }
 
     if (restartBtn) {
         restartBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
-            restartBtn.innerText = '⏳ Перезапуск...';
+            restartBtn.innerText = '⏳ …';
             restartBtn.disabled = true;
-            try {
-                await fetch('http://127.0.0.1:39228/restart');
-            } catch(err) {}
+            try { await fetch('http://127.0.0.1:39228/restart'); } catch (err) {}
         });
     }
-
-    const starBtn = document.getElementById('update-star-action-btn');
-    if (starBtn) {
-        starBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const repoUrl = 'https://github.com/WiseYaroslav28/antigravity-features-v2';
-            if (window.electronNative && typeof window.electronNative.openExternal === 'function') {
-                window.electronNative.openExternal(repoUrl);
-            } else if (typeof window.__antigravity_open_external === 'function') {
-                window.__antigravity_open_external(repoUrl);
-            } else {
-                window.open(repoUrl, '_blank', 'noopener,noreferrer');
-            }
-        });
-    }
-
-    const feedbackBtn = document.getElementById('update-feedback-action-btn');
-    if (feedbackBtn) {
-        feedbackBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const issueUrl = 'https://github.com/WiseYaroslav28/antigravity-features-v2/issues/new/choose';
-            if (window.electronNative && typeof window.electronNative.openExternal === 'function') {
-                window.electronNative.openExternal(issueUrl);
-            } else if (typeof window.__antigravity_open_external === 'function') {
-                window.__antigravity_open_external(issueUrl);
-            } else {
-                window.open(issueUrl, '_blank', 'noopener,noreferrer');
-            }
-        });
-    }
+    if (starBtn) starBtn.addEventListener('click', (e) => { e.stopPropagation(); openExternalUrl(`https://github.com/${AGY_GITHUB_REPO}`); });
+    if (supportBtn) supportBtn.addEventListener('click', (e) => { e.stopPropagation(); openExternalUrl(AGY_TRIBUTE_URL); });
+    if (feedbackBtn) feedbackBtn.addEventListener('click', (e) => { e.stopPropagation(); openExternalUrl(`https://github.com/${AGY_GITHUB_REPO}/issues/new/choose`); });
 
     const localStatusInterval = setInterval(checkUpdateStatus, 4000);
     const localRemoteCheckInterval = setInterval(checkGithubRemoteVersion, 45000);
+
     if (typeof window.__ag_register_disposer === 'function') {
         window.__ag_register_disposer(() => {
+            clearInterval(localTopbarInterval);
             clearInterval(localStatusInterval);
             clearInterval(localRemoteCheckInterval);
+            try { window.removeEventListener('resize', localResizeHandler); } catch (e) {}
+            try { window.removeEventListener('pointerdown', localPointerHandler, true); } catch (e) {}
+            try { document.removeEventListener('pointerdown', onOutsidePointerDown, true); } catch (e) {}
+            try { document.removeEventListener('keydown', onPopupKeyDown, true); } catch (e) {}
+            try { window.removeEventListener('blur', onWindowBlurClosePopup); } catch (e) {}
+            if (localTopbarRo) { try { localTopbarRo.disconnect(); } catch (e) {} }
+            if (localCornerMo) { try { localCornerMo.disconnect(); } catch (e) {} }
+            try { popupBackdrop.remove(); } catch (e) {}
+            try { langDropdown.remove(); } catch (e) {}
         });
     }
+
+    // Initial render & activation
+    renderLangPillAndMenu();
+    renderToolkitControls();
+    applyToolkitUiTranslations();
     checkUpdateStatus();
     checkGithubRemoteVersion();
-    updateUI();
+    startTopbarTrackingBurst(450);
+
+    // Boot active language cleanly (including lazy-loading non-RU OS auto-detected locales)
+    const bootLang = getSavedLanguage();
+    if (bootLang !== 'en') {
+        if (bootLang === 'ru') {
+            startObserving();
+            translateTree(document.body);
+        } else {
+            ensureLocaleLoaded(bootLang, (code) => {
+                if (getSavedLanguage() === code) {
+                    restoreOriginalTree();
+                    startObserving();
+                    translateTree(document.body);
+                }
+            }).then((loaded) => {
+                if (loaded && getSavedLanguage() === bootLang) {
+                    startObserving();
+                    translateTree(document.body);
+                }
+            });
+        }
+        broadcastLanguageToSubframes(bootLang);
+    }
 }
 
 // ===== [MODULE: src/terminal-boot.js] =====
@@ -22203,7 +24565,7 @@ const initInterval = setInterval(() => {
             try {
                 if (document.documentElement) {
                     document.documentElement.setAttribute('data-ag-loc-epoch', myEpoch);
-                    document.documentElement.setAttribute('data-ag-loc-ver', '2.2.13');
+                    document.documentElement.setAttribute('data-ag-loc-ver', AGY_TOOLKIT_VERSION);
                 }
                 // Notify isolated/other worlds (e.g. preload.js <-> CDP main world) to step down cleanly
                 window.postMessage({ type: 'ANTIGRAVITY_LOC_SUPERSEDED', epoch: myEpoch }, '*');
@@ -22232,14 +24594,26 @@ const initInterval = setInterval(() => {
             };
             window.__antigravity_dispose_current = disposeSelf;
             window.addEventListener('message', onSuperseded);
+            initToolkitFeatures();
             initLanguageSwitcher();
             initTerminalInjection();
             if (!isEnglishMode()) {
                 if (isHotReload) {
                     try { restoreOriginalTree(); } catch (e) {}
                 }
-                startObserving();
-                translateTree(document.body);
+                const initLang = getSavedLanguage();
+                if (initLang === 'ru') {
+                    startObserving();
+                    translateTree(document.body);
+                } else {
+                    ensureLocaleLoaded(initLang, (code) => {
+                        if (getSavedLanguage() === code) {
+                            restoreOriginalTree();
+                            startObserving();
+                            translateTree(document.body);
+                        }
+                    });
+                }
             }
         } else if (isAntigravitySubframe) {
             const myEpoch = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
@@ -22252,7 +24626,7 @@ const initInterval = setInterval(() => {
             try {
                 if (document.documentElement) {
                     document.documentElement.setAttribute('data-ag-loc-epoch', myEpoch);
-                    document.documentElement.setAttribute('data-ag-loc-ver', '2.2.13');
+                    document.documentElement.setAttribute('data-ag-loc-ver', AGY_TOOLKIT_VERSION);
                 }
                 window.postMessage({ type: 'ANTIGRAVITY_LOC_SUPERSEDED', epoch: myEpoch }, '*');
             } catch (e) {}
@@ -22264,14 +24638,34 @@ const initInterval = setInterval(() => {
                         return;
                     }
                     if (ev && ev.data && ev.data.type === 'ANTIGRAVITY_LANG_SYNC') {
-                        const nextLang = ev.data.lang === 'en' ? 'en' : 'ru';
+                        const nextLang = SUPPORTED_LOCALE_CODES.has(ev.data.lang) ? ev.data.lang : 'en';
+                        const prevSub = window.__antigravity_subframe_lang || 'en';
                         window.__antigravity_subframe_lang = nextLang;
                         if (nextLang === 'en') {
                             stopObserving();
                             restoreOriginalTree();
                         } else {
-                            startObserving();
-                            translateTree(document.body);
+                            if (prevSub !== 'en' && prevSub !== nextLang) {
+                                stopObserving();
+                                restoreOriginalTree();
+                            }
+                            if (nextLang === 'ru') {
+                                startObserving();
+                                translateTree(document.body);
+                            } else {
+                                ensureLocaleLoaded(nextLang, (code) => {
+                                    if (window.__antigravity_subframe_lang === code) {
+                                        restoreOriginalTree();
+                                        startObserving();
+                                        translateTree(document.body);
+                                    }
+                                }).then((ok) => {
+                                    if (ok && window.__antigravity_subframe_lang === nextLang) {
+                                        startObserving();
+                                        translateTree(document.body);
+                                    }
+                                });
+                            }
                         }
                     }
                 } catch (e) {}
@@ -22284,7 +24678,7 @@ const initInterval = setInterval(() => {
             };
             window.__antigravity_dispose_current = disposeSelf;
             if (!window.__antigravity_subframe_lang) {
-                window.__antigravity_subframe_lang = 'ru';
+                window.__antigravity_subframe_lang = DETECTED_OS_LOCALE;
             }
             window.addEventListener('message', onSubframeLangSync);
             try {
@@ -22296,8 +24690,19 @@ const initInterval = setInterval(() => {
                 if (isHotReload) {
                     try { restoreOriginalTree(); } catch (e) {}
                 }
-                startObserving();
-                translateTree(document.body);
+                const subInit = getSavedLanguage();
+                if (subInit === 'ru') {
+                    startObserving();
+                    translateTree(document.body);
+                } else {
+                    ensureLocaleLoaded(subInit, (code) => {
+                        if (getSavedLanguage() === code) {
+                            restoreOriginalTree();
+                            startObserving();
+                            translateTree(document.body);
+                        }
+                    });
+                }
             }
         } else {
             // Guest web page (e.g. Built-in Browser tab on http://localhost:3000):

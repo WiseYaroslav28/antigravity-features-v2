@@ -16,10 +16,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const LOCALIZATION_FILE = path.join(__dirname, "localization_injected.js");
+const LOCALES_DIR = path.join(__dirname, "locales");
 const VERSION_FILE = path.join(__dirname, "version.json");
 const PACKAGE_FILE = path.join(__dirname, "package.json");
 const LOG_FILE = path.join(__dirname, "features_v2.log");
 const GEOMETRY_FILE = path.join(__dirname, "backups", "window-geometry.json");
+const ANTIGRAVITY_BRAIN_DIR = path.join(os.homedir(), ".gemini", "antigravity", "brain");
+const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
+const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
 const GITHUB_REPO = "WiseYaroslav28/antigravity-features-v2";
 const GITHUB_BRANCH = "main";
@@ -193,7 +197,169 @@ function spawnExitPatcher(extraArgs = []) {
   child.unref();
 }
 
-// Tiny Local HTTP Control Server for 1-Click UI Restarts & Live Status
+// Fast local transcript reader for Context Window Monitor (<2ms tail-read, zero external API calls)
+function inferContextCeiling(modelName, currentUsed) {
+  const m = String(modelName || '').toLowerCase();
+  let limit = 256000;
+  if (m.includes('gemini-4') || m.includes('gemini-3') || m.includes('gemini-2.5')) {
+    // AntiGravity triggers auto-compaction around ~512k tokens on Gemini 4 / 3.8
+    limit = 512000;
+  } else if (m.includes('claude')) {
+    limit = 200000;
+  } else if (m.includes('gpt-oss') || m.includes('gpt-4') || m.includes('gpt-5')) {
+    limit = 128000;
+  }
+  if (currentUsed > limit * 1.05) {
+    if (currentUsed <= 512000) limit = 512000;
+    else if (currentUsed <= 1000000) limit = 1000000;
+    else limit = 2000000;
+  }
+  return limit;
+}
+
+function readConversationContextUsage(convId) {
+  try {
+    if (!convId || !UUID_V4_RE.test(convId)) return { available: false, reason: 'invalid_conv_id' };
+    const tPath = path.join(ANTIGRAVITY_BRAIN_DIR, convId, '.system_generated', 'logs', 'transcript.jsonl');
+    if (!fs.existsSync(tPath)) return { available: false, reason: 'no_transcript' };
+    const st = fs.statSync(tPath);
+    if (!st.size) return { available: false, reason: 'empty_transcript' };
+
+    // Read tail chunk (384 KB first, expand to 2 MB if a giant tool output sits at EOF)
+    const tryReadTail = (maxBytes) => {
+      const tailBytes = Math.min(st.size, maxBytes);
+      const fd = fs.openSync(tPath, 'r');
+      const buf = Buffer.alloc(tailBytes);
+      try {
+        fs.readSync(fd, buf, 0, tailBytes, st.size - tailBytes);
+      } finally {
+        fs.closeSync(fd);
+      }
+      const lines = buf.toString('utf8').split('\n');
+      const startIdx = st.size > tailBytes ? 1 : 0;
+      let foundPlanner = null;
+      let prevTotal = 0;
+      let lastCompactionStep = 0;
+      for (let i = startIdx; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line || !line.includes('"PLANNER_RESPONSE"')) continue;
+        try {
+          const obj = JSON.parse(line);
+          if (obj && obj.type === 'PLANNER_RESPONSE') {
+            const inp = Number(obj.input_tokens || 0);
+            const cache = Number(obj.cache_read_tokens || 0);
+            const total = inp + cache;
+            if (total > 0) {
+              if (prevTotal > 60000 && total < prevTotal * 0.5) {
+                lastCompactionStep = Number(obj.step_index || 0);
+              }
+              prevTotal = total;
+              foundPlanner = obj;
+            }
+          }
+        } catch (e) {}
+      }
+      return { lastPlanner: foundPlanner, lastCompactionStep };
+    };
+
+    let parsedTail = tryReadTail(393216);
+    if (!parsedTail.lastPlanner && st.size > 393216) {
+      parsedTail = tryReadTail(2097152);
+    }
+    const { lastPlanner, lastCompactionStep } = parsedTail;
+
+    if (!lastPlanner) return { available: false, reason: 'no_planner_turns' };
+    const inputTokens = Number(lastPlanner.input_tokens || 0);
+    const cacheReadTokens = Number(lastPlanner.cache_read_tokens || 0);
+    const outputTokens = Number(lastPlanner.output_tokens || 0);
+    const contextUsed = inputTokens + cacheReadTokens;
+    const model = String(lastPlanner.model || '');
+    const contextLimit = inferContextCeiling(model, contextUsed);
+    const percent = Math.min(100, Math.round((contextUsed / contextLimit) * 100));
+    const cacheHitRate = contextUsed > 0 ? Math.round((cacheReadTokens / contextUsed) * 100) : 0;
+
+    return {
+      available: true,
+      convId,
+      model,
+      inputTokens,
+      cacheReadTokens,
+      outputTokens,
+      contextUsed,
+      contextLimit,
+      percent,
+      cacheHitRate,
+      stepIndex: Number(lastPlanner.step_index || 0),
+      compactionAnchor: lastCompactionStep,
+      updatedAt: lastPlanner.created_at || new Date(st.mtimeMs).toISOString()
+    };
+  } catch (err) {
+    return { available: false, reason: err.message };
+  }
+}
+
+function cleanExportUserText(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  let text = raw;
+  const reqMatch = text.match(/<USER_REQUEST>([\s\S]*?)<\/USER_REQUEST>/i);
+  if (reqMatch) {
+    text = reqMatch[1];
+  } else {
+    text = text.replace(/<ADDITIONAL_METADATA>[\s\S]*?<\/ADDITIONAL_METADATA>/gi, '');
+    text = text.replace(/<CONTEXT_SUMMARY>[\s\S]*?<\/CONTEXT_SUMMARY>/gi, '');
+  }
+  return text.trim();
+}
+
+function exportConversationToMarkdown(convId) {
+  if (!convId || !UUID_V4_RE.test(convId)) return null;
+  const fullPath = path.join(ANTIGRAVITY_BRAIN_DIR, convId, '.system_generated', 'logs', 'transcript_full.jsonl');
+  const compactPath = path.join(ANTIGRAVITY_BRAIN_DIR, convId, '.system_generated', 'logs', 'transcript.jsonl');
+  const tPath = fs.existsSync(fullPath) ? fullPath : compactPath;
+  if (!fs.existsSync(tPath)) return null;
+
+  const lines = fs.readFileSync(tPath, 'utf8').split('\n');
+  const turns = [];
+  for (const line of lines) {
+    if (!line || (!line.includes('"USER_INPUT"') && !line.includes('"PLANNER_RESPONSE"'))) continue;
+    try {
+      const obj = JSON.parse(line);
+      if (obj.type === 'USER_INPUT' && obj.source === 'USER_EXPLICIT' && typeof obj.content === 'string') {
+        const cleaned = cleanExportUserText(obj.content);
+        if (cleaned) {
+          turns.push({ role: 'User', time: obj.created_at || '', text: cleaned });
+        }
+      } else if (obj.type === 'PLANNER_RESPONSE' && typeof obj.content === 'string' && obj.content.trim()) {
+        // Only export visible assistant prose turns (skip intermediate tool-only turns with empty content)
+        turns.push({ role: 'Assistant', model: obj.model || '', time: obj.created_at || '', text: obj.content.trim() });
+      }
+    } catch (e) {}
+  }
+
+  if (!turns.length) return null;
+  const out = [
+    `# AntiGravity Conversation Export`,
+    ``,
+    `- **Conversation ID:** \`${convId}\``,
+    `- **Exported:** ${new Date().toISOString()}`,
+    `- **Messages:** ${turns.length}`,
+    ``,
+    `---`,
+    ``
+  ];
+  for (const t of turns) {
+    const meta = [t.model ? `\`${t.model}\`` : '', t.time ? t.time.replace('T', ' ').replace(/\.\d+Z$|Z$/, ' UTC') : ''].filter(Boolean).join(' · ');
+    out.push(`## ${t.role === 'User' ? '👤 User' : '🤖 Assistant'}${meta ? ` (${meta})` : ''}`);
+    out.push('');
+    out.push(t.text);
+    out.push('');
+    out.push('---');
+    out.push('');
+  }
+  return out.join('\n');
+}
+
+// Tiny Local HTTP Control Server for 1-Click UI Restarts, Live Status, Locales & Context Monitor
 const controlServer = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -224,6 +390,83 @@ const controlServer = http.createServer(async (req, res) => {
       'X-AG-Loc-Hash': meta.hash || ''
     });
     res.end(meta.content);
+    return;
+  }
+
+  if (reqPath.startsWith('/locales/') && reqPath.endsWith('.json')) {
+    const langCode = reqPath.slice('/locales/'.length, -'.json'.length);
+    if (!ALLOWED_EXTERNAL_LOCALES.has(langCode)) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Unknown locale' }));
+      return;
+    }
+    const localLocalePath = path.join(LOCALES_DIR, `${langCode}.json`);
+    try {
+      if (fs.existsSync(localLocalePath)) {
+        const content = fs.readFileSync(localLocalePath, 'utf8');
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-cache'
+        });
+        res.end(content);
+        return;
+      }
+      // On-demand download & local cache from GitHub if user upgraded from v2.x without locales/ yet
+      const remoteUrl = `${GITHUB_RAW_BASE}/locales/${encodeURIComponent(langCode)}.json?cb=${Date.now()}`;
+      const downloaded = await fetchHttpsText(remoteUrl);
+      JSON.parse(downloaded); // validate JSON
+      fs.mkdirSync(LOCALES_DIR, { recursive: true });
+      fs.writeFileSync(localLocalePath, downloaded, 'utf8');
+      log(`[Locales] Cached ${langCode}.json on demand (${(downloaded.length / 1024).toFixed(1)} KB)`);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-cache'
+      });
+      res.end(downloaded);
+      return;
+    } catch (err) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: err.message }));
+      return;
+    }
+  }
+
+  if (reqPath === '/context-usage') {
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const convId = parsedUrl.searchParams.get('convId') || '';
+      const info = readConversationContextUsage(convId);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify(info));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ available: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/export-chat') {
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const convId = parsedUrl.searchParams.get('convId') || '';
+      const md = exportConversationToMarkdown(convId);
+      if (!md) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ available: false }));
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': 'text/markdown; charset=utf-8',
+        'Cache-Control': 'no-store'
+      });
+      res.end(md);
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ available: false, error: err.message }));
+    }
     return;
   }
 
@@ -550,6 +793,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
           .replace(/top:\s*5px;\s*(\r?\n\s*)right:\s*180px;/, "top: 6px;$1right: 210px;");
       }
 
+      fs.mkdirSync(path.dirname(tmpPath), { recursive: true });
       fs.writeFileSync(tmpPath, downloadedContent, "utf8");
 
       // Validate JS/CJS syntax before accepting

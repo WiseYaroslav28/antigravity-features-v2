@@ -8,7 +8,8 @@ $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "  🚀 Установка русификатора Google AntiGravity 2.0 (Windows)    " -ForegroundColor Cyan
+Write-Host "  🚀 AntiGravity Features (Toolkit) v3.0 Installer (Windows)   " -ForegroundColor Cyan
+Write-Host "     12 Languages (OS Auto-Detect) + Context Monitor + Chat UX  " -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -128,7 +129,8 @@ Pop-Location
 
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "  ✅ Установка завершена! Переключатель EN | RU доступен сверху." -ForegroundColor Green
-Write-Host "  ⭐ Сохранить проект в закладки / поставить звезду на GitHub:" -ForegroundColor Yellow
+Write-Host "  ✅ Installation complete! Language switcher & Toolkit ready.  " -ForegroundColor Green
+Write-Host "  ✅ Установка завершена! Язык ОС определится автоматически.   " -ForegroundColor Green
+Write-Host "  ⭐ Star on GitHub / Поставить звезду на GitHub:" -ForegroundColor Yellow
 Write-Host "     https://github.com/WiseYaroslav28/antigravity-features-v2" -ForegroundColor White
 Write-Host "================================================================" -ForegroundColor Cyan

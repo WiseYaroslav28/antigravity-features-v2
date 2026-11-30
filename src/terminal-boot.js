@@ -155,7 +155,7 @@ const initInterval = setInterval(() => {
             try {
                 if (document.documentElement) {
                     document.documentElement.setAttribute('data-ag-loc-epoch', myEpoch);
-                    document.documentElement.setAttribute('data-ag-loc-ver', '2.2.13');
+                    document.documentElement.setAttribute('data-ag-loc-ver', AGY_TOOLKIT_VERSION);
                 }
                 // Notify isolated/other worlds (e.g. preload.js <-> CDP main world) to step down cleanly
                 window.postMessage({ type: 'ANTIGRAVITY_LOC_SUPERSEDED', epoch: myEpoch }, '*');
@@ -184,14 +184,26 @@ const initInterval = setInterval(() => {
             };
             window.__antigravity_dispose_current = disposeSelf;
             window.addEventListener('message', onSuperseded);
+            initToolkitFeatures();
             initLanguageSwitcher();
             initTerminalInjection();
             if (!isEnglishMode()) {
                 if (isHotReload) {
                     try { restoreOriginalTree(); } catch (e) {}
                 }
-                startObserving();
-                translateTree(document.body);
+                const initLang = getSavedLanguage();
+                if (initLang === 'ru') {
+                    startObserving();
+                    translateTree(document.body);
+                } else {
+                    ensureLocaleLoaded(initLang, (code) => {
+                        if (getSavedLanguage() === code) {
+                            restoreOriginalTree();
+                            startObserving();
+                            translateTree(document.body);
+                        }
+                    });
+                }
             }
         } else if (isAntigravitySubframe) {
             const myEpoch = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
@@ -204,7 +216,7 @@ const initInterval = setInterval(() => {
             try {
                 if (document.documentElement) {
                     document.documentElement.setAttribute('data-ag-loc-epoch', myEpoch);
-                    document.documentElement.setAttribute('data-ag-loc-ver', '2.2.13');
+                    document.documentElement.setAttribute('data-ag-loc-ver', AGY_TOOLKIT_VERSION);
                 }
                 window.postMessage({ type: 'ANTIGRAVITY_LOC_SUPERSEDED', epoch: myEpoch }, '*');
             } catch (e) {}
@@ -216,14 +228,34 @@ const initInterval = setInterval(() => {
                         return;
                     }
                     if (ev && ev.data && ev.data.type === 'ANTIGRAVITY_LANG_SYNC') {
-                        const nextLang = ev.data.lang === 'en' ? 'en' : 'ru';
+                        const nextLang = SUPPORTED_LOCALE_CODES.has(ev.data.lang) ? ev.data.lang : 'en';
+                        const prevSub = window.__antigravity_subframe_lang || 'en';
                         window.__antigravity_subframe_lang = nextLang;
                         if (nextLang === 'en') {
                             stopObserving();
                             restoreOriginalTree();
                         } else {
-                            startObserving();
-                            translateTree(document.body);
+                            if (prevSub !== 'en' && prevSub !== nextLang) {
+                                stopObserving();
+                                restoreOriginalTree();
+                            }
+                            if (nextLang === 'ru') {
+                                startObserving();
+                                translateTree(document.body);
+                            } else {
+                                ensureLocaleLoaded(nextLang, (code) => {
+                                    if (window.__antigravity_subframe_lang === code) {
+                                        restoreOriginalTree();
+                                        startObserving();
+                                        translateTree(document.body);
+                                    }
+                                }).then((ok) => {
+                                    if (ok && window.__antigravity_subframe_lang === nextLang) {
+                                        startObserving();
+                                        translateTree(document.body);
+                                    }
+                                });
+                            }
                         }
                     }
                 } catch (e) {}
@@ -236,7 +268,7 @@ const initInterval = setInterval(() => {
             };
             window.__antigravity_dispose_current = disposeSelf;
             if (!window.__antigravity_subframe_lang) {
-                window.__antigravity_subframe_lang = 'ru';
+                window.__antigravity_subframe_lang = DETECTED_OS_LOCALE;
             }
             window.addEventListener('message', onSubframeLangSync);
             try {
@@ -248,8 +280,19 @@ const initInterval = setInterval(() => {
                 if (isHotReload) {
                     try { restoreOriginalTree(); } catch (e) {}
                 }
-                startObserving();
-                translateTree(document.body);
+                const subInit = getSavedLanguage();
+                if (subInit === 'ru') {
+                    startObserving();
+                    translateTree(document.body);
+                } else {
+                    ensureLocaleLoaded(subInit, (code) => {
+                        if (getSavedLanguage() === code) {
+                            restoreOriginalTree();
+                            startObserving();
+                            translateTree(document.body);
+                        }
+                    });
+                }
             }
         } else {
             // Guest web page (e.g. Built-in Browser tab on http://localhost:3000):

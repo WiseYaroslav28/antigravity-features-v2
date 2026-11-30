@@ -2,7 +2,8 @@
 set -e
 
 echo "================================================================"
-echo "  🚀 Установка русификатора Google AntiGravity 2.0 (macOS/Unix)"
+echo "  🚀 AntiGravity Features (Toolkit) v3.0 Installer (macOS/Unix)"
+echo "     12 Languages (OS Auto-Detect) + Context Monitor + Chat UX"
 echo "================================================================"
 echo ""
 
@@ -86,9 +87,9 @@ echo "[3/3] Сборка, применение патча app.asar и подпи
 
 echo ""
 echo "================================================================"
-echo "  ✅ Установка успешно завершена!"
-echo "  Перезапустите Google AntiGravity (Cmd+Q и повторный запуск),"
-echo "  чтобы активировать 100% русскую локализацию и виджет EN | RU."
-echo "  ⭐ Сохранить проект в закладки / поставить звезду на GitHub:"
+echo "  ✅ Installation complete! / Установка успешно завершена!"
+echo "  Restart Google AntiGravity (Cmd+Q and reopen) to activate"
+echo "  AntiGravity Features (Toolkit) with automatic OS language detection."
+echo "  ⭐ Star on GitHub:"
 echo "     https://github.com/WiseYaroslav28/antigravity-features-v2"
 echo "================================================================"

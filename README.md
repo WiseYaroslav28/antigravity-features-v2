@@ -1,213 +1,133 @@
-# 🚀 Google AntiGravity 2.0 — Russian Localization & System Enhancement Suite (`antigravity-features-v2`)
+# 🚀 AntiGravity Features (Toolkit) — Multi-Language & UX Suite for Google AntiGravity 2.0
 
-![Google AntiGravity 2.0 — 100% RU + Live MCP Auto-Update](assets/hero-banner.jpg)
+![AntiGravity Features (Toolkit) v3.0](assets/hero-banner.jpg)
 
-[![Version](https://img.shields.io/badge/version-v2.2.13-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
-[![MCP Server](https://img.shields.io/badge/MCP-Auto--Updater%20Ready-10b981.svg)](index.js)
-[![YouTube Demo](https://img.shields.io/badge/▶️_YouTube-Видеообзор-FF0000.svg)](https://www.youtube.com/shorts/sucYFc3UqpM)
-[![Habr Article](https://img.shields.io/badge/📖_Хабр-Статья-65A3BE.svg)](https://habr.com/ru/articles/1104106/)
-[![VC.ru Article](https://img.shields.io/badge/📰_VC.ru-Разбор-E84393.svg)](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp)
-[![Donate Tribute](https://img.shields.io/badge/❤️_Donate_/_Поддержать-Tribute-ff4b4b.svg)](https://web.tribute.tg/d/SGR)
+[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-12-languages-with-os-auto-detection)
+[![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](index.js)
+[![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
 
-> **🇷🇺 Полный русификатор Google AntiGravity 2.0 (100% перевод интерфейса, настроек, плагинов, навыков и меню `/`)**, авто-патчер `app.asar`, сохранение позиции окна на 2-м мониторе, исправление клика по иконке в системном трее и **MCP-сервер с автоматическим обновлением через GitHub**.  
-> **🇬🇧 Complete Russian Localization & Quality-of-Life Enhancement Suite for Google AntiGravity 2.0 IDE** — featuring non-invasive CDP live injection, native `app.asar` auto-patching, multi-monitor window state persistence, system tray fixes, and a self-updating MCP server.
+🌐 **Documentation:** **🇬🇧 English** | [**🇷🇺 Русская документация (Полный русификатор + Toolkit)**](docs/README_RU.md) | [**▶️ YouTube**](https://www.youtube.com/shorts/sucYFc3UqpM) | [**📖 Habr**](https://habr.com/ru/articles/1104106/) | [**💬 Issues & Ideas**](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/new/choose) | [**💜 Support**](#-support--donate)
 
-🌐 **Навигация / Links:** [**🇷🇺 Русский**](#-русская-документация-ru) | [**🇬🇧 English**](#-english-documentation-en) | [**▶️ Видео (YouTube)**](https://www.youtube.com/shorts/sucYFc3UqpM) | [**📖 Хабр**](https://habr.com/ru/articles/1104106/) | [**📰 VC.ru**](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp) | [**💬 Заказать доработку**](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/new/choose) | [**💖 Поддержать / Donate**](#-поддержать-проект--support--donate)
-
-> [!IMPORTANT]
-> **Обновились до Google AntiGravity `2.33.0` и пропал перевод / плашка `EN | RU`?**  
-> Переустанавливать ничего не нужно! В `2.33.0` Google убрала дефолтный ключ `remote-debugging-port`, но ваш фоновый MCP-сервер продолжает работать: просто **подождите 15–20 секунд** (он сам скачает фикс `v2.1.45` с GitHub и перепатчит `app.asar`), затем **один раз полностью перезапустите AntiGravity** (включая выход из системного трея) — русский интерфейс и плашка вернутся автоматически.
+> **A clean, lightweight, 100% local UI & UX Toolkit for Google AntiGravity 2.0 (Windows & macOS):**
+> **12 interface languages with automatic OS language detection**, a **local real-time Chat Context Window Monitor** (miniature topbar progress bar + customizable threshold auto-alert before compaction), **Chat Width & Compact Mode**, **Quick Prompt Navigator**, **1-Click Markdown Chat Export**, **Multi-Monitor & Tray fixes**, and **Zero-CDP Live Auto-Updates**.
+>
+> **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все плагины и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились 11 языков мира, локальный монитор контекста чата, управление шириной чата, навигатор по сообщениям и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
 
 ---
 
-## 🇷🇺 Русская документация (RU)
+## ✨ What's New in `v3.0.0`
 
-### ✨ Основные возможности
+### 1. 🌍 12 Languages with OS Auto-Detection & Lazy Loading
+Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)** automatically detects your OS language on first launch (`navigator.languages` / `Intl`) — with zero manual setup:
+- **Japanese OS** → opens directly in Japanese (`[ EN | JA ▾ ]`)
+- **Russian OS** → opens directly in flagship 100%-polished Russian (`[ EN | RU ▾ ]`)
+- **English OS** → stays in original English (`[ 🌐 EN ▾ ]`) with all UX Toolkit features active, never forcing translation
+- **Instant switching & zero bloat:** non-English locale packs (`4,700+` UI strings each) are loaded lazily on demand and cached in `IndexedDB` — only **one** active language stays in memory.
 
-1. **100% Русская локализация интерфейса (Русификатор Google AntiGravity 2.0)**:
-   * Полный перевод всех разделов настроек (*Аккаунт, Внешний вид, Модели, Персонализация, Браузер, Уведомления и звук, Приложение, Разрешения*).
-   * Перевод меню быстрых команд (`/`), карточек и всплывающих описаний всех встроенных навыков (`Skills`) и плагинов (*Chrome DevTools, Modern Web Guidance, Accessibility, LCP Optimization* и др.).
-   * Перевод статусов выполнения задач агента (`Выполняется`, `Создано`, `Отменено`, `Размышляет`) и системных контекстных меню Electron (*Вырезать, Копировать, Вставить, Выделить всё*).
-   * **Переключатель `EN | RU` в шапке окна**: мгновенное переключение между русским и английским языками в реальном времени без перезапуска IDE.
-
-2. **🔄 Автоматическое обновление с GitHub силами MCP (без ручного скачивания)**:
-   * Встроенный MCP-сервер ([`index.js`](index.js)) автоматически проверяет наличие новых версий в этом репозитории ([`version.json`](version.json)) по HTTPS — **работает даже если на ПК не установлен Git**.
-   * Скачивает обновлённые файлы в фоне и проверяет их синтаксис через компилятор V8 (`node --check`) перед заменой.
-   * **Горячее применение (Hot-Reload)**: новые переводы мгновенно применяются к открытым окнам через Chrome DevTools Protocol (CDP) без перезапуска приложения, а в виджете `EN | RU` отображается переход версий (например, `✨ v2.0.0 → v2.1.26`) и список изменений (`changelog`).
-
-3. **🖥️ Запоминание 2-го монитора и развёрнутого состояния окна**:
-   * Исправляет сброс окна на основной монитор (`1400x900`) при каждом запуске: сохраняет точные координаты (`x`, `y`, `width`, `height`, `isMaximized`) и открывает AntiGravity именно на том мониторе, где вы его закрыли.
-
-4. **🖱️ Исправление системного трея и ярлыка рабочего стола**:
-   * Активирует одиночный и двойной клик левой кнопкой мыши по иконке AntiGravity в системном трее Windows.
-   * Исправляет повторный запуск по ярлыку (`second-instance`), когда окно свёрнуто в трей.
-
----
-
-### ⚡ Мгновенная установка (Windows и macOS)
-
-#### Способ 1. Попросить саму AntiGravity установить русификатор себе (Self-Install Prompt)
-Откройте чат в вашей AntiGravity, вставьте этот промпт и нажмите **Enter**:
-
-* **Для Windows:**
-  > ```text
-  > Установи полный русификатор и MCP-сервер автообновления AntiGravity 2.0 из репозитория https://github.com/WiseYaroslav28/antigravity-features-v2 — выполни в PowerShell команду: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
-  > ```
-* **Для macOS (Apple Silicon & Intel):**
-  > ```text
-  > Установи полный русификатор и MCP-сервер автообновления AntiGravity 2.0 для macOS из репозитория https://github.com/WiseYaroslav28/antigravity-features-v2 — выполни в bash команду: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
-  > ```
-
-#### Способ 2. Одной командой в терминале (работает даже без Git)
-
-* **Windows (PowerShell):**
-  ```powershell
-  irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
-  ```
-* **macOS (Terminal — Apple Silicon & Intel, с автоподписью `codesign` для Gatekeeper):**
-  ```bash
-  curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
-  ```
-
-#### Способ 3. Классическая установка через `git clone`
-
-1. Скачайте архив репозитория или склонируйте его:
-   ```cmd
-   git clone https://github.com/WiseYaroslav28/antigravity-features-v2.git
-   ```
-2. Запустите установочный скрипт:
-   ```cmd
-   install_on_new_pc.bat
-   ```
-   **Что сделает установщик автоматически:**
-   * Зарегистрирует MCP-сервер `antigravity-features-v2` в `%USERPROFILE%\.gemini\config\mcp_config.json`.
-   * Установит необходимые пакеты (`npm install`).
-   * Соберёт и проверит патч `app.asar.patched` с помощью [`auto_patcher.cjs`](auto_patcher.cjs).
-   * Создаст резервную копию оригинального файла (`app.asar.bak`) и применит локализацию.
+| Code | Language | Coverage |
+| :--- | :--- | :--- |
+| `en` | **English** | Native original + full Toolkit UI |
+| `ru` | **Русский** | Flagship 100% hand-polished UI + 109 Marketplace plugins + dynamic step engine |
+| `zh-CN` | **简体中文** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `zh-TW` | **繁體中文** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `es` | **Español** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `pt-BR` | **Português (BR)** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `ja` | **日本語** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `ko` | **한국어** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `de` | **Deutsch** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `fr` | **Français** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `uk` | **Українська** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
+| `tr` | **Türkçe** | Full UI dictionary (4,700+ terms) + dynamic templates + Toolkit UI |
 
 ---
 
-### 🔄 Управление автообновлением и чистое удаление (Uninstall)
-
-* **Временное переключение на английский:** нажмите кнопку **`EN`** в верхнем виджете `EN | RU` — оригинальный интерфейс вернётся мгновенно без перезапуска и удаления.
-* **Отключение автообновлений с GitHub:** нажмите на иконку **`i`** рядом с `EN | RU` и переключите тумблер **«🔄 Автообновление с GitHub»** в положение `Выкл`. Локальный перевод сохранится, а новые версии с GitHub будут устанавливаться только вручную по кнопке.
-* **Полное удаление в 1 клик из интерфейса:** откройте меню иконки **`i`** → нажмите **«🗑️ Удалить русификатор…»** → **«Да, удалить»**. Скрипт автоматически уберёт запись из `mcp_config.json`, вернёт заводской `app.asar` (с переподписью `codesign` на macOS), удалит папку `~/.antigravity-features-v2` и перезапустит чистую AntiGravity.
-* **Удаление одной командой в терминале:**
-  * **Windows (PowerShell):**
-    ```powershell
-    irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex
-    ```
-  * **macOS (Terminal / Bash):**
-    ```bash
-    curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash
-    ```
+### 2. 🧠 Local Context Window Monitor (Zero-Lag, Fully Configurable)
+Never get blindsided by sudden auto-compaction mid-task again. Reads your active conversation's local `transcript.jsonl` tail on disk in **< 2 ms** (zero server polling, zero lag):
+- **Toggleable On/Off** anytime in the Toolkit panel.
+- **Inline Miniature Progress Bar** (optional checkbox): sits sleekly right before the language switcher in the topbar (`[ ▓▓▓░░ 42% ]`), with color stages (emerald → amber → coral) and click-to-inspect breakdown (exact tokens `used / limit`, active model, cache hit rate, last reply tokens, 1-click `Copy /compact`).
+- **Customizable Threshold Auto-Alert** (`50%` – `95%`, default `80%`): automatically pops up a clean, non-blocking warning once per fill cycle when your conversation approaches your chosen threshold — even if the miniature bar is hidden.
 
 ---
 
-### 🗂️ Архитектура проекта
-
-| Файл | Назначение |
-| :--- | :--- |
-| [`version.json`](version.json) | Паспорт релиза: номер версии SemVer (`2.1.26`), дата, описание изменений (`changelog`) и список обновляемых файлов. |
-| [`index.js`](index.js) | Фоновый MCP-сервер, движок автообновления с GitHub и локальный HTTP-сервер статуса и hot-reload (`http://127.0.0.1:39228/localization.js`) без зависимости от `remote-debugging-port: 9222`. |
-| [`src/`](src/) + [`build.cjs`](build.cjs) | Модульные исходники русификатора (`helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `topbar-ui.js`, `terminal-boot.js`) и zero-dependency сборщик (`npm run build`). |
-| [`localization_injected.js`](localization_injected.js) | Автособираемый бандл словаря переводов, регулярных выражений, движка `MutationObserver` и виджета `EN \| RU` (полная обратная совместимость с автообновлением). |
-| [`auto_patcher.cjs`](auto_patcher.cjs) | Автоматический сборщик `app.asar.patched` с проверкой каждого файла компилятором V8 (`vm.Script`). |
-| [`exit_patcher.cjs`](exit_patcher.cjs) | Фоновый модуль тихой подмены `app.asar` после штатного закрытия AntiGravity пользователем. |
-| [`mac_updater.cjs`](mac_updater.cjs) | Безопасный установщик обновлений AntiGravity на macOS (проверка SHA-512 и официальной подписи Google LLC `EQHXZ8M8AV`, атомарная замена `.app` с откатом и автоперепатчиванием). |
-| [`backup_manager.js`](backup_manager.js) | Служба резервного копирования состояния и координат окна каждые 30 секунд. |
-| [`install_on_new_pc.bat`](install_on_new_pc.bat) | Автоматический установщик для Windows. |
-| [`install.sh`](install.sh) | Однострочный bash-установщик для macOS / Unix с автоматической переподписью `codesign`. |
-| [`uninstaller.cjs`](uninstaller.cjs), [`uninstall.ps1`](uninstall.ps1), [`uninstall.sh`](uninstall.sh) | Модуль и скрипты полного удаления русификатора, отката заводского `app.asar` и очистки `mcp_config.json`. |
-| [`apply_patch_and_restart.bat`](apply_patch_and_restart.bat) | Скрипт быстрой подмены `app.asar` и перезапуска AntiGravity в 1 клик (Windows). |
+### 3. 📐 Chat Layout & Productivity Tools (Things Not in Native Appearance Settings)
+AntiGravity already handles color themes & font size natively — so **Toolkit** avoids duplication and adds only what's genuinely missing:
+- **Chat Column Width:** switch between `Std`, `960px`, `1200px`, and `Full (94%)` for ultrawide monitors.
+- **Compact Chat Mode:** tighter vertical turn & step spacing to fit more conversation on screen.
+- **Quick Prompt Navigator:** subtle floating pill (`↑ | ☰ N | ↓`) to jump to top/bottom or open a prompt outline and click straight to any earlier message in long chats.
+- **1-Click Chat Export to Markdown (`.md`):** exports the full active conversation cleanly from disk (including scrolled-out turns) into a structured Markdown file.
+- **UI & OS Fixes:** widened Model Selector panel (prevents truncated model names/badges), multi-monitor window geometry persistence, Windows system tray left-click restore, and safe macOS `codesign` & `mac_updater.cjs` support.
 
 ---
 
-## 🇬🇧 English Documentation (EN)
+### 4. 🛡️ Clean, Safe & 100% Local
+- **No proxies, no network interception, no OAuth/account manipulation, zero telemetry.**
+- **Zero CDP port required:** hot-reloads over `127.0.0.1:39228` and validates every updated file with V8 syntax checking (`node --check`) before applying.
+- **1-click clean uninstall** directly from the topbar Toolkit panel (or 1-line terminal command) restoring factory `app.asar`.
 
-### ✨ Key Features
+---
 
-1. **Complete Russian UI Localization (100% Coverage for Google AntiGravity 2.0)**:
-   * Translates all Settings tabs (*Account, Appearance, Models, Personalization, Browser, Notifications & Sound, Application, Permissions*), slash commands (`/`), built-in `Skills` and plugin cards, agent step statuses, and native Electron menus.
-   * Includes a live top-bar **`EN | RU` language switcher** allowing instant toggling between English and Russian without restarting the IDE.
+## ⚡ 1-Line Installation (Windows & macOS)
 
-2. **🔄 Zero-Touch GitHub Auto-Updater via MCP**:
-   * The bundled Model Context Protocol (MCP) server ([`index.js`](index.js)) periodically checks [`version.json`](version.json) on GitHub over HTTPS (works even on machines without Git installed).
-   * Validates every downloaded `.js`/`.cjs` file using Node's V8 syntax checker (`node --check`) before replacing local files.
-   * **Live HTTP Hot-Reload (Zero CDP Required)**: dictionary updates are served locally from `http://127.0.0.1:39228/localization.js` and hot-loaded directly by the UI & `plugin://` subframes with zero downtime and no `--remote-debugging-port=9222` flag required.
-   * **Modular Source Architecture**: edit clean modules in [`src/`](src/) (`dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `topbar-ui.js`, `terminal-boot.js`) and run `npm run build` ([`build.cjs`](build.cjs)) to assemble the backwards-compatible `localization_injected.js`.
-
-3. **🖥️ Multi-Monitor Window Geometry & Maximized State Persistence**:
-   * Fixes the default `1400x900` primary-monitor reset by persisting `x`, `y`, `width`, `height`, and `isMaximized` state across sessions.
-
-4. **🖱️ System Tray Left-Click & Desktop Shortcut Restore Fixes**:
-   * Patches `dist/tray.js` and `dist/main.js` inside `app.asar` so left-clicking/double-clicking the tray icon or re-launching the desktop shortcut reliably restores the window from the system tray.
-
-### 🚀 Quick Start (1-Line Install)
+### Option 1 — Terminal (Works even without Git)
 
 **Windows (PowerShell):**
 ```powershell
 irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
 ```
 
-**macOS (Apple Silicon & Intel):**
+**macOS (Apple Silicon & Intel — includes automatic `codesign` re-signing):**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
 ```
 
-### 🗑️ Clean Uninstall (UI or 1-Line Terminal)
+### Option 2 — Ask AntiGravity Itself (Self-Install Prompt)
+Paste this into any AntiGravity chat:
+- **Windows:**
+  > `Install AntiGravity Features (Toolkit) from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in PowerShell: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+- **macOS:**
+  > `Install AntiGravity Features (Toolkit) for macOS from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in bash: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
 
-You can toggle auto-updates ON/OFF or uninstall cleanly directly from the top-bar **`i`** menu (**`🗑️ Удалить русификатор…`**), or via a single terminal command (restores factory `app.asar`, unregisters MCP from `mcp_config.json`, and removes `~/.antigravity-features-v2`):
-
-* **Windows (PowerShell):** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-* **macOS (Bash):** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
-
----
-
-## 💖 Поддержать проект / Support & Donate
-
-Если проект оказался вам полезен, вы можете поддержать его развитие из любой точки мира (РФ, СНГ и любые зарубежные страны):  
-If you find this project helpful, you can support its continued development:
-
-[![Donate via Tribute Web](https://img.shields.io/badge/💳_Карты_РФ_и_Мира_/_Cards-Tribute_Web-ff4b4b?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![Donate via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Mini_App-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
-
-* **💳 Банковские карты (РФ, СНГ и весь мир) в браузере / Bank Cards (Web)**: [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
-* **✈️ Донат через Telegram (Карты и Telegram Stars)**: [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
-* **💎 Криптовалюта / Crypto (Ethereum `ETH` и любые токены `ERC-20`: `USDT`, `USDC` в сети Ethereum)**:
-  ```text
-  0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688
-  ```
+### 🗑️ Clean Uninstall
+Open the **`i`** Toolkit panel → **Updates** tab → **Uninstall toolkit…**, or run:
+- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
+- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
 ---
 
-## 👨‍💻 Автор и публикации / Author & Media
+## 🗂️ Architecture
 
-Автор проекта: **Ярослав (Yaroslav Wise — [@WiseYaroslav28](https://github.com/WiseYaroslav28))**
-* **▶️ YouTube-канал**: [@Yaroslav_Wise](https://www.youtube.com/@Yaroslav_Wise) • [Видеодемонстрация русификатора (Shorts)](https://www.youtube.com/shorts/sucYFc3UqpM)
-* **📖 Блог на Хабре**: [@Wise_Yaroslav](https://habr.com/ru/users/Wise_Yaroslav/) • [Статья: «Как я сделал 100% русификатор Google AntiGravity 2.0 с живым автообновлением через MCP и CDP»](https://habr.com/ru/articles/1104106/)
-* **📰 Блог на VC.ru**: [vc.ru/id6168328](https://vc.ru/id6168328) • [Разбор проекта на VC.ru](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp)
-* **💬 Предложить идею или заказать доработку**: [Оставить заявку в GitHub Issues](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/new/choose)
-
----
-
-## 🤝 Благодарности и участники / Contributors
-
-Спасибо участникам сообщества за вклад в развитие проекта:
-* **[@MrRay57](https://github.com/MrRay57)** — кроссплатформенная адаптация под **macOS**, автоматическая переподпись бандла `codesign` и [`install.sh`](install.sh) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)), адаптивный дизайн плашки `EN | RU` ([PR #2](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/2)), безопасное автообновление на macOS через [`mac_updater.cjs`](mac_updater.cjs) с проверкой подписи Google LLC, защитой от `SIGTERM` и staged-патчингом ([PR #3](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/3), [PR #4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)).
+| File / Folder | Purpose |
+| :--- | :--- |
+| [`src/`](src/) + [`build.cjs`](build.cjs) | Modular source (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`) assembled with zero dependencies (`npm run build`). |
+| [`locales/`](locales/) | Lazy-loaded JSON dictionaries for `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (cached locally in IndexedDB). |
+| [`index.js`](index.js) | Local MCP server, GitHub auto-updater, HTTP hot-reload (`/localization.js`), on-demand locale server (`/locales/:lang.json`), local context monitor (`/context-usage`), and Markdown exporter (`/export-chat`) on `127.0.0.1:39228`. |
+| [`auto_patcher.cjs`](auto_patcher.cjs) & [`exit_patcher.cjs`](exit_patcher.cjs) | Safe `app.asar` patcher with V8 syntax validation and silent background update swapping. |
+| [`mac_updater.cjs`](mac_updater.cjs) | Safe macOS AntiGravity updater with SHA-512 + Google LLC `EQHXZ8M8AV` signature verification and atomic rollback. |
+| [`backup_manager.js`](backup_manager.js) | Multi-monitor window position & geometry persistence. |
 
 ---
 
-## 📜 Лицензия / License
+## 💜 Support & Donate
 
-Этот проект распространяется свободно под открытой лицензией **MIT License**. Вы можете свободно использовать, изучать, модифицировать и распространять код. Подробности в файле [`LICENSE`](LICENSE).
+If **AntiGravity Features (Toolkit)** saves you time every day, you can support its development from anywhere in the world:
 
-This project is free and open-source software licensed under the **MIT License**. See [`LICENSE`](LICENSE) for full details.
+[![Donate via Tribute Web](https://img.shields.io/badge/💳_Bank_Cards_(Global_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
+[![Donate via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Cards-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+
+- **💳 Bank Cards (Web):** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
+- **✈️ Telegram (Cards & Telegram Stars):** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💎 Crypto (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`):** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---
 
-### 🔍 Поисковые теги / SEO Keywords
-`Google AntiGravity 2.0`, `AntiGravity IDE`, `Русификатор AntiGravity`, `Русский язык в Google AntiGravity`, `Локализация AntiGravity 2.0`, `AntiGravity Russian Translation`, `AntiGravity Localization`, `Model Context Protocol`, `MCP Server`, `Electron asar patcher`, `Chrome DevTools Protocol injection`, `AntiGravity Tray Fix`, `AntiGravity Second Monitor Fix`.
+## 👨‍💻 Author & Contributors
+
+Created by **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Habr](https://habr.com/ru/articles/1104106/) · [VC.ru](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp)
+
+Special thanks to **[@MrRay57](https://github.com/MrRay57)** for macOS adaptation, `codesign` re-signing, adaptive topbar styling, and [`mac_updater.cjs`](mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)).
+
+Licensed under the [MIT License](LICENSE).

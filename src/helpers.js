@@ -119,14 +119,17 @@ window.__antigravity_untranslated = window.__antigravity_untranslated || new Set
 
 function translateText(text) {
     if (!text) return text;
+    if (typeof isEnglishMode === 'function' && isEnglishMode()) return text;
     const normalized = normalizeText(text);
     if (!normalized) return text;
     const lowerText = normalized.toLowerCase();
-    
+    const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'ru';
+    const activeDict = typeof getActiveDictionary === 'function' ? getActiveDictionary() : translationDictionary;
+
     let translated = null;
-    if (translationDictionary[lowerText]) {
-        translated = translationDictionary[lowerText];
-    } else {
+    if (activeDict && activeDict[lowerText]) {
+        translated = activeDict[lowerText];
+    } else if (activeLang === 'ru') {
         for (const rule of regexTranslations) {
             const match = normalized.match(rule.pattern);
             if (match) {
@@ -137,15 +140,17 @@ function translateText(text) {
                 }
             }
         }
+    } else if (typeof translateDynamicGeneric === 'function') {
+        translated = translateDynamicGeneric(activeLang, normalized);
     }
-    
+
     if (translated) {
         const matchSpaces = text.match(/^(\s*)(.*?)(\s*)$/);
         if (matchSpaces) {
             return matchSpaces[1] + translated + matchSpaces[3];
         }
         return translated;
-    } else if (lowerText.length > 2 && /^[a-z\s.,!?()\-+]+$/i.test(lowerText) && typeof isFileName === 'function' && !isFileName(lowerText)) {
+    } else if (activeLang === 'ru' && lowerText.length > 2 && /^[a-z\s.,!?()\-+]+$/i.test(lowerText) && typeof isFileName === 'function' && !isFileName(lowerText)) {
         window.__antigravity_untranslated.add(lowerText);
         try {
             localStorage.setItem('antigravity_untranslated_list', JSON.stringify(Array.from(window.__antigravity_untranslated)));

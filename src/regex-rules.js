@@ -8370,10 +8370,11 @@ const regexTranslations = [
     },
     {
         // Model name + trailing thinking effort in combined trigger/button labels
-        pattern: /^((?:Gemini|Claude)\s+[^\n()]+?)\s+(Low|Medium|High|Extra|Max|Minimal)$/i,
+        pattern: /^((?:Gemini|Claude)\s+[^\n()]+?)\s+(Extra\s+High|Low|Medium|High|Extra|Max|Minimal)$/i,
         replace: (m) => {
-            const effMap = { low: 'Низкий', medium: 'Средний', high: 'Высокий', extra: 'Экстра', max: 'Макс.', minimal: 'Минимальный' };
-            return `${m[1].trim()} ${effMap[m[2].toLowerCase()] || m[2]}`;
+            const effMap = { 'extra high': 'Экстра', low: 'Низкий', medium: 'Средний', high: 'Высокий', extra: 'Экстра', max: 'Макс.', minimal: 'Минимальный' };
+            const key = m[2].toLowerCase().replace(/\s+/g, ' ');
+            return `${m[1].trim()} ${effMap[key] || m[2]}`;
         }
     },
     {

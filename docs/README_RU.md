@@ -1,0 +1,94 @@
+# 🚀 AntiGravity Features (Toolkit) v3.0 — Мультиязычная локализация и инструменты для Google AntiGravity 2.0
+
+![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner.jpg)
+
+[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Languages](https://img.shields.io/badge/языков-12%20(авто%20ОС)-8b5cf6.svg)](#1-12-языков-с-автоопределением-языка-ос)
+[![Donate Tribute](https://img.shields.io/badge/💜_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+
+🌐 **Язык документации:** [**🇬🇧 English README**](../README.md) | **🇷🇺 Русский** | [**▶️ YouTube**](https://www.youtube.com/shorts/sucYFc3UqpM) | [**📖 Статья на Хабре**](https://habr.com/ru/articles/1104106/) | [**📰 VC.ru**](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp) | [**💬 Предложить идею**](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/new/choose)
+
+> **Чистый, лёгкий и 100% локальный набор улучшений для Google AntiGravity 2.0 (Windows и macOS):**  
+> **100% ручной русский перевод (русификатор)** + ещё **11 популярных языков мира** с автоопределением языка ОС, **локальный монитор контекстного окна чата** (мини-шкала + авто-предупреждение у заданного порога), **управление шириной чата и компактным режимом**, **навигатор по промптам**, **экспорт диалога в Markdown**, **сохранение 2-го монитора / фиксы трея** и **живое автообновление с GitHub без CDP**.
+
+---
+
+## ✨ Возможности `v3.0.0`
+
+### 1. 🌍 12 языков с автоопределением языка ОС
+На первом запуске инструмент сам определяет язык вашей операционной системы и подставляет его автоматически (если вы ещё не выбирали язык вручную):
+- **Русский (`RU`)** — флагманский 100% ручной перевод всего интерфейса, всех настроек, 109 плагинов Marketplace, встроенных навыков (`Skills`), меню `/`, статусов шагов агента и системных меню Electron.
+- **Ещё 10 мировых языков с ленивой загрузкой (`4 700+` терминов в каждом):** `简体中文` (упрощённый китайский), `繁體中文` (традиционный китайский), `Español`, `Português (BR)`, `日本語`, `한국어`, `Deutsch`, `Français`, `Українська`, `Türkçe` + оригинал `English`.
+- **Никакого раздувания памяти:** внешние словари подгружаются по требованию и кэшируются локально в `IndexedDB` — в памяти всегда находится только 1 активный язык.
+- **Удобный переключатель в шапке:** `[ EN | RU ▾ ]` — мгновенное переключение между английским и вашим языком в 1 клик + выпадающий список всех 12 языков по стрелке `▾`.
+
+### 2. 🧠 Локальный монитор контекстного окна чата (без лагов сервера)
+В самом AntiGravity нигде не показывается, насколько заполнена «память» текущего диалога до внезапного авто-сжатия истории (`compaction`).
+Наш монитор читает локальный `transcript.jsonl` прямо с диска за **< 2 мс** (без запросов к серверам Google):
+- **Полностью отключаемый** в панели `Инструменты`.
+- **Миниатюрная шкала прямо перед переключателем языка** (`[ ▓▓▓░░ 42% ]`) — включается и отключается отдельной галочкой; по клику открывает детальную сводку (точные токены `использовано / лимит`, модель, % попаданий в кэш, кнопка копирования `/compact`).
+- **Настраиваемое авто-предупреждение (`50%` – `95%`)** — само мягко всплывает в чате, когда контекст подходит к выбранному вами порогу (даже если мини-шкала скрыта!), и срабатывает аккуратно 1 раз за цикл до сжатия.
+
+### 3. 📐 Удобство и вёрстка чата (то, чего нет в штатном «Внешнем виде»)
+- **Ширина колонки чата:** `Станд.` | `960px` | `1200px` | `Макс (94%)` — идеально для широких мониторов.
+- **Компактный режим чата:** уменьшает лишние вертикальные отступы между ходами и шагами агента.
+- **Навигатор по сообщениям:** мини-пилюля `↑ | ☰ N | ↓` в углу чата — быстрый прыжок в начало/конец и оглавление всех ваших промптов в длинном диалоге.
+- **Экспорт диалога в Markdown (`.md`) в 1 клик:** сохраняет весь разговор (включая верхние прокрученные сообщения) в чистый `.md`-файл.
+- **Системные фиксы AntiGravity:** расширенное меню выбора моделей (убрана обрезка `Gemi...`), сохранение позиции окна на 2-м мониторе, восстановление окна кликом по трею Windows и безопасное автообновление на macOS (`mac_updater.cjs` с проверкой подписи Google LLC).
+
+### 4. 🛡️ Безопасность и чистота
+- **100% локальный UI/UX-инструмент:** никаких прокси, никакого перехвата трафика, никакого доступа к Google-аккаунтам и токенам, нулевая телеметрия.
+- **Автообновление без CDP:** работает через локальный HTTP-сервер (`127.0.0.1:39228`) и проверяет синтаксис каждого файла компилятором V8 (`node --check`).
+
+---
+
+## ⚡ Быстрая установка (Windows и macOS)
+
+### Способ 1 — В одну строку в терминале (работает даже без Git)
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
+```
+
+**macOS (Terminal — Apple Silicon и Intel, с автоподписью `codesign`):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
+```
+
+### Способ 2 — Попросить саму AntiGravity установить всё за вас
+Отправьте в чат AntiGravity:
+- **Windows:**
+  > `Установи AntiGravity Features (Toolkit) из https://github.com/WiseYaroslav28/antigravity-features-v2 — выполни в PowerShell команду: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+- **macOS:**
+  > `Установи AntiGravity Features (Toolkit) для macOS из https://github.com/WiseYaroslav28/antigravity-features-v2 — выполни в bash команду: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+### 🗑️ Чистое удаление
+Нажмите на иконку **`i`** сверху → вкладка **Обновления** → **Удалить AntiGravity Features…**, или выполните команду:
+- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
+- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+---
+
+## 💜 Поддержать проект
+
+Если проект экономит вам время каждый день, вы можете поддержать его развитие из любой точки мира:
+
+[![Donate via Tribute Web](https://img.shields.io/badge/💳_Карты_РФ_и_Мира-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
+[![Donate via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Карты_и_Stars-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+
+- **💳 Банковские карты (РФ, СНГ и мир):** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
+- **✈️ Telegram (карты и Telegram Stars):** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💎 Криптовалюта (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`):** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
+
+---
+
+## 👨‍💻 Автор и участники
+
+Автор проекта: **Ярослав ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Хабр](https://habr.com/ru/articles/1104106/) · [VC.ru](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp)
+
+Благодарность **[@MrRay57](https://github.com/MrRay57)** за кроссплатформенную поддержку **macOS**, автоматическую переподпись `codesign`, адаптивный дизайн шапки и безопасный апдейтер [`mac_updater.cjs`](../mac_updater.cjs).
+
+Лицензия: [MIT License](../LICENSE).

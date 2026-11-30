@@ -1,0 +1,1179 @@
+// ---------------------------------------------------------------------------
+// AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
+// ---------------------------------------------------------------------------
+const AGY_TOOLKIT_VERSION = '3.0.0';
+const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
+const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
+
+const SUPPORTED_LOCALES = [
+    { code: 'en',    short: 'EN',    native: 'English',           english: 'English' },
+    { code: 'ru',    short: 'RU',    native: 'Русский',           english: 'Russian' },
+    { code: 'zh-CN', short: '简体',  native: '简体中文',          english: 'Chinese (Simplified)' },
+    { code: 'zh-TW', short: '繁體',  native: '繁體中文',          english: 'Chinese (Traditional)' },
+    { code: 'es',    short: 'ES',    native: 'Español',           english: 'Spanish' },
+    { code: 'pt-BR', short: 'PT',    native: 'Português (BR)',    english: 'Portuguese (Brazil)' },
+    { code: 'ja',    short: 'JA',    native: '日本語',            english: 'Japanese' },
+    { code: 'ko',    short: 'KO',    native: '한국어',            english: 'Korean' },
+    { code: 'de',    short: 'DE',    native: 'Deutsch',           english: 'German' },
+    { code: 'fr',    short: 'FR',    native: 'Français',          english: 'French' },
+    { code: 'uk',    short: 'UK',    native: 'Українська',        english: 'Ukrainian' },
+    { code: 'tr',    short: 'TR',    native: 'Türkçe',            english: 'Turkish' }
+];
+
+const SUPPORTED_LOCALE_CODES = new Set(SUPPORTED_LOCALES.map(l => l.code));
+
+function getLocaleMeta(code) {
+    return SUPPORTED_LOCALES.find(l => l.code === code) || SUPPORTED_LOCALES[0];
+}
+
+function normalizeSystemLocaleTag(rawTag) {
+    if (!rawTag || typeof rawTag !== 'string') return null;
+    const tag = rawTag.trim().replace(/_/g, '-').toLowerCase();
+    if (!tag) return null;
+    if (tag.startsWith('zh')) {
+        if (tag.includes('hant') || tag.includes('-tw') || tag.includes('-hk') || tag.includes('-mo')) {
+            return 'zh-TW';
+        }
+        return 'zh-CN';
+    }
+    if (tag.startsWith('pt')) return 'pt-BR';
+    if (tag.startsWith('ru') || tag.startsWith('be')) return 'ru';
+    if (tag.startsWith('uk')) return 'uk';
+    if (tag.startsWith('ja')) return 'ja';
+    if (tag.startsWith('ko')) return 'ko';
+    if (tag.startsWith('es')) return 'es';
+    if (tag.startsWith('de')) return 'de';
+    if (tag.startsWith('fr')) return 'fr';
+    if (tag.startsWith('tr')) return 'tr';
+    if (tag.startsWith('en')) return 'en';
+    return null;
+}
+
+function detectSystemLocale() {
+    try {
+        const candidates = [];
+        if (typeof navigator !== 'undefined') {
+            if (Array.isArray(navigator.languages)) {
+                for (const l of navigator.languages) candidates.push(l);
+            }
+            if (navigator.language) candidates.push(navigator.language);
+        }
+        try {
+            const intlLoc = Intl.DateTimeFormat().resolvedOptions().locale;
+            if (intlLoc) candidates.push(intlLoc);
+        } catch (e) {}
+
+        for (const cand of candidates) {
+            const matched = normalizeSystemLocaleTag(cand);
+            if (matched && SUPPORTED_LOCALE_CODES.has(matched)) {
+                return matched;
+            }
+        }
+    } catch (e) {}
+    return 'en';
+}
+
+const DETECTED_OS_LOCALE = detectSystemLocale();
+
+function getSavedLanguage() {
+    try {
+        if (window !== window.top && window.__antigravity_subframe_lang) {
+            if (SUPPORTED_LOCALE_CODES.has(window.__antigravity_subframe_lang)) {
+                return window.__antigravity_subframe_lang;
+            }
+        }
+    } catch (e) {}
+    try {
+        if (window.name && window.name.includes('antigravity_lang=')) {
+            const m = window.name.match(/antigravity_lang=([a-zA-Z0-9-]+)/);
+            if (m && SUPPORTED_LOCALE_CODES.has(m[1])) return m[1];
+        }
+    } catch (e) {}
+    try {
+        if (typeof localStorage !== 'undefined') {
+            const explicit = localStorage.getItem('antigravity_ui_lang');
+            if (explicit && SUPPORTED_LOCALE_CODES.has(explicit)) return explicit;
+            // Backward compatibility for existing v2.x users
+            const legacy = localStorage.getItem('antigravity_lang');
+            if (legacy && SUPPORTED_LOCALE_CODES.has(legacy)) return legacy;
+        }
+    } catch (e) {}
+    // First-time launch with no manual choice yet -> automatically match OS language
+    return DETECTED_OS_LOCALE;
+}
+
+function getPreferredNonEnLanguage() {
+    try {
+        const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('antigravity_preferred_locale') : null;
+        if (saved && saved !== 'en' && SUPPORTED_LOCALE_CODES.has(saved)) return saved;
+    } catch (e) {}
+    const active = getSavedLanguage();
+    if (active && active !== 'en') return active;
+    if (DETECTED_OS_LOCALE && DETECTED_OS_LOCALE !== 'en') return DETECTED_OS_LOCALE;
+    return null;
+}
+
+function setSavedLanguage(lang) {
+    const safeLang = SUPPORTED_LOCALE_CODES.has(lang) ? lang : 'en';
+    try {
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('antigravity_ui_lang', safeLang);
+            localStorage.setItem('antigravity_lang', safeLang);
+            if (safeLang !== 'en') {
+                localStorage.setItem('antigravity_preferred_locale', safeLang);
+            }
+        }
+        window.name = 'antigravity_lang=' + safeLang;
+    } catch (e) {}
+    return safeLang;
+}
+
+function isEnglishMode() {
+    return getSavedLanguage() === 'en';
+}
+
+function isRussianMode() {
+    return getSavedLanguage() === 'ru';
+}
+
+// ---------------------------------------------------------------------------
+// Lazy Locale Pack Cache (Memory + IndexedDB + Local HTTP Server + GitHub Fallback)
+// ---------------------------------------------------------------------------
+const __agyLocaleCache = window.__agy_locale_cache || (window.__agy_locale_cache = {});
+const __agyLocalePromises = {};
+
+function openLocaleDb() {
+    return new Promise((resolve) => {
+        try {
+            if (typeof indexedDB === 'undefined') return resolve(null);
+            const req = indexedDB.open('antigravity_toolkit_i18n', 1);
+            req.onupgradeneeded = () => {
+                try {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('locales')) {
+                        db.createObjectStore('locales', { keyPath: 'code' });
+                    }
+                } catch (e) {}
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+        } catch (e) {
+            resolve(null);
+        }
+    });
+}
+
+async function readLocaleFromDb(code) {
+    const db = await openLocaleDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction('locales', 'readonly');
+            const store = tx.objectStore('locales');
+            const req = store.get(code);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+        } catch (e) {
+            resolve(null);
+        }
+    });
+}
+
+async function writeLocaleToDb(code, dict, ver) {
+    const db = await openLocaleDb();
+    if (!db) return;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction('locales', 'readwrite');
+            const store = tx.objectStore('locales');
+            store.put({ code, dict, ver: ver || AGY_TOOLKIT_VERSION, savedAt: Date.now() });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+        } catch (e) {
+            resolve();
+        }
+    });
+}
+
+function getActiveDictionary() {
+    const lang = getSavedLanguage();
+    if (lang === 'en') return null;
+    if (lang === 'ru') return typeof translationDictionary !== 'undefined' ? translationDictionary : null;
+    return __agyLocaleCache[lang] || null;
+}
+
+async function ensureLocaleLoaded(langCode, onFreshLoaded) {
+    if (!langCode || langCode === 'en' || langCode === 'ru') return true;
+    if (!SUPPORTED_LOCALE_CODES.has(langCode)) return false;
+    if (__agyLocaleCache[langCode] && Object.keys(__agyLocaleCache[langCode]).length > 50) {
+        return true;
+    }
+    if (__agyLocalePromises[langCode]) {
+        return __agyLocalePromises[langCode];
+    }
+
+    __agyLocalePromises[langCode] = (async () => {
+        let loadedFromCache = false;
+        try {
+            const cached = await readLocaleFromDb(langCode);
+            if (cached && cached.dict && Object.keys(cached.dict).length > 50) {
+                __agyLocaleCache[langCode] = cached.dict;
+                loadedFromCache = true;
+                if (typeof onFreshLoaded === 'function') {
+                    try { onFreshLoaded(langCode, true); } catch (e) {}
+                }
+            }
+        } catch (e) {}
+
+        // Fetch fresh locale pack from local HTTP daemon first, then GitHub raw fallback
+        const urls = [
+            `http://127.0.0.1:39228/locales/${encodeURIComponent(langCode)}.json`,
+            `https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/locales/${encodeURIComponent(langCode)}.json`
+        ];
+        for (const url of urls) {
+            try {
+                const resp = await fetch(url, { cache: 'no-store' });
+                if (!resp.ok) continue;
+                const payload = await resp.json();
+                const dict = (payload && typeof payload.dict === 'object' && payload.dict) ? payload.dict : payload;
+                if (dict && typeof dict === 'object' && Object.keys(dict).length > 50) {
+                    const normalizedDict = {};
+                    for (const [k, v] of Object.entries(dict)) {
+                        if (k && typeof v === 'string' && v.trim()) {
+                            normalizedDict[k.toLowerCase()] = v.trim();
+                        }
+                    }
+                    __agyLocaleCache[langCode] = normalizedDict;
+                    writeLocaleToDb(langCode, normalizedDict, (payload && payload.meta && payload.meta.version) || AGY_TOOLKIT_VERSION);
+                    if (typeof onFreshLoaded === 'function') {
+                        try { onFreshLoaded(langCode, false); } catch (e) {}
+                    }
+                    return true;
+                }
+            } catch (e) {}
+        }
+        return loadedFromCache;
+    })();
+
+    try {
+        return await __agyLocalePromises[langCode];
+    } finally {
+        delete __agyLocalePromises[langCode];
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Universal Dynamic Templates for Non-Russian Locales
+// ---------------------------------------------------------------------------
+const GENERIC_DYN_PACKS = {
+    'zh-CN': {
+        d: '天', h: '小时', m: '分钟', s: '秒', w: '周', mo: '个月', y: '年',
+        justNow: '刚刚', yesterday: '昨天', today: '今天', ago: (v) => `${v}前`,
+        left: (p) => `剩余 ${p}%`, resetsIn: (t) => `${t}后重置`,
+        weeklyLimit: '每周限额', weeklyResets: (t) => `每周限额，${t}后重置`,
+        fiveHourLimit: '5小时限额',
+        thoughtFor: (t) => `思考了 ${t}`, workedFor: (t) => `运行了 ${t}`,
+        showEarlier: (n) => `显示前 ${n} 个步骤`, viewMore: (n) => `查看更多 (${n})`,
+        leavingOn: (m, d) => `将于 ${m} ${d} 日下线。`,
+        useBetter: (mdl) => `使用 ${mdl} 可获得更高质量并消耗更少配额。`,
+        effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '极高', max: '最高', minimal: '极简' },
+        files: (n) => `${n} 个文件`, comments: (n) => `${n} 条评论`, pinned: (n) => `${n} 个已置顶`,
+        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 轮`
+    },
+    'zh-TW': {
+        d: '天', h: '小時', m: '分鐘', s: '秒', w: '週', mo: '個月', y: '年',
+        justNow: '剛剛', yesterday: '昨天', today: '今天', ago: (v) => `${v}前`,
+        left: (p) => `剩餘 ${p}%`, resetsIn: (t) => `${t}後重設`,
+        weeklyLimit: '每週限額', weeklyResets: (t) => `每週限額，${t}後重設`,
+        fiveHourLimit: '5小時限額',
+        thoughtFor: (t) => `思考了 ${t}`, workedFor: (t) => `執行了 ${t}`,
+        showEarlier: (n) => `顯示前 ${n} 個步驟`, viewMore: (n) => `檢視更多 (${n})`,
+        leavingOn: (m, d) => `將於 ${m} ${d} 日下線。`,
+        useBetter: (mdl) => `使用 ${mdl} 可獲得更佳品質並消耗更少配額。`,
+        effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '極高', max: '最高', minimal: '極簡' },
+        files: (n) => `${n} 個檔案`, comments: (n) => `${n} 則評論`, pinned: (n) => `${n} 個已釘選`,
+        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 輪`
+    },
+    es: {
+        d: 'd', h: 'h', m: 'min', s: 's', w: 'sem', mo: 'mes', y: 'a',
+        justNow: 'ahora mismo', yesterday: 'ayer', today: 'hoy', ago: (v) => `hace ${v}`,
+        left: (p) => `${p}% restante`, resetsIn: (t) => `Se restablece en ${t}`,
+        weeklyLimit: 'Límite semanal', weeklyResets: (t) => `Límite semanal, se restablece en ${t}`,
+        fiveHourLimit: 'Límite de 5 horas',
+        thoughtFor: (t) => `Pensó durante ${t}`, workedFor: (t) => `Trabajó durante ${t}`,
+        showEarlier: (n) => `Mostrar ${n} pasos anteriores`, viewMore: (n) => `Ver ${n} más`,
+        leavingOn: (m, d) => `Se retirará el ${d} de ${m}.`,
+        useBetter: (mdl) => `Usa ${mdl} para mejor calidad y menor consumo de cuota.`,
+        effort: { low: 'Bajo', medium: 'Medio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
+        files: (n) => `${n} archivos`, comments: (n) => `${n} comentarios`, pinned: (n) => `${n} fijados`,
+        stepOf: (a, b) => `Paso ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
+    },
+    'pt-BR': {
+        d: 'd', h: 'h', m: 'min', s: 's', w: 'sem', mo: 'mês', y: 'a',
+        justNow: 'agora mesmo', yesterday: 'ontem', today: 'hoje', ago: (v) => `há ${v}`,
+        left: (p) => `${p}% restante`, resetsIn: (t) => `Redefine em ${t}`,
+        weeklyLimit: 'Limite semanal', weeklyResets: (t) => `Limite semanal, redefine em ${t}`,
+        fiveHourLimit: 'Limite de 5 horas',
+        thoughtFor: (t) => `Pensou por ${t}`, workedFor: (t) => `Trabalhou por ${t}`,
+        showEarlier: (n) => `Mostrar ${n} etapas anteriores`, viewMore: (n) => `Ver mais ${n}`,
+        leavingOn: (m, d) => `Será removido em ${d} de ${m}.`,
+        useBetter: (mdl) => `Use ${mdl} para melhor qualidade com menor uso de cota.`,
+        effort: { low: 'Baixo', medium: 'Médio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
+        files: (n) => `${n} arquivos`, comments: (n) => `${n} comentários`, pinned: (n) => `${n} fixados`,
+        stepOf: (a, b) => `Etapa ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
+    },
+    ja: {
+        d: '日', h: '時間', m: '分', s: '秒', w: '週間', mo: 'か月', y: '年',
+        justNow: 'たった今', yesterday: '昨日', today: '今日', ago: (v) => `${v}前`,
+        left: (p) => `残り ${p}%`, resetsIn: (t) => `${t}後にリセット`,
+        weeklyLimit: '週間制限', weeklyResets: (t) => `週間制限（${t}後にリセット）`,
+        fiveHourLimit: '5時間制限',
+        thoughtFor: (t) => `${t}思考`, workedFor: (t) => `${t}処理`,
+        showEarlier: (n) => `前の ${n} ステップを表示`, viewMore: (n) => `他 ${n} 件を表示`,
+        leavingOn: (m, d) => `${m} ${d}日に提供終了予定。`,
+        useBetter: (mdl) => `${mdl} を使うと高品質かつクォータ消費を抑えられます。`,
+        effort: { low: '低', medium: '中', high: '高', 'extra high': '特高', extra: 'エクストラ', max: '最大', minimal: '最小' },
+        files: (n) => `${n} 件のファイル`, comments: (n) => `${n} 件のコメント`, pinned: (n) => `${n} 件ピン留め`,
+        stepOf: (a, b) => `ステップ ${a}/${b}`, turnOf: (a, b) => `${a}/${b}`
+    },
+    ko: {
+        d: '일', h: '시간', m: '분', s: '초', w: '주', mo: '개월', y: '년',
+        justNow: '방금 전', yesterday: '어제', today: '오늘', ago: (v) => `${v} 전`,
+        left: (p) => `${p}% 남음`, resetsIn: (t) => `${t} 후 초기화`,
+        weeklyLimit: '주간 한도', weeklyResets: (t) => `주간 한도, ${t} 후 초기화`,
+        fiveHourLimit: '5시간 한도',
+        thoughtFor: (t) => `${t} 동안 생각함`, workedFor: (t) => `${t} 동안 작업함`,
+        showEarlier: (n) => `이전 단계 ${n}개 표시`, viewMore: (n) => `${n}개 더 보기`,
+        leavingOn: (m, d) => `${m} ${d}일 지원 종료 예정.`,
+        useBetter: (mdl) => `${mdl}을(를) 사용하면 더 높은 품질과 적은 할당량으로 작업할 수 있습니다.`,
+        effort: { low: '낮음', medium: '중간', high: '높음', 'extra high': '매우 높음', extra: '엑스트라', max: '최대', minimal: '최소' },
+        files: (n) => `파일 ${n}개`, comments: (n) => `댓글 ${n}개`, pinned: (n) => `고정됨 ${n}개`,
+        stepOf: (a, b) => `${a}/${b} 단계`, turnOf: (a, b) => `${a}/${b}`
+    },
+    de: {
+        d: 'T.', h: 'Std.', m: 'Min.', s: 'Sek.', w: 'Wo.', mo: 'Mon.', y: 'J.',
+        justNow: 'gerade eben', yesterday: 'gestern', today: 'heute', ago: (v) => `vor ${v}`,
+        left: (p) => `${p}% übrig`, resetsIn: (t) => `Zurücksetzung in ${t}`,
+        weeklyLimit: 'Wochenlimit', weeklyResets: (t) => `Wochenlimit, Zurücksetzung in ${t}`,
+        fiveHourLimit: '5-Stunden-Limit',
+        thoughtFor: (t) => `Nachgedacht (${t})`, workedFor: (t) => `Bearbeitet (${t})`,
+        showEarlier: (n) => `${n} frühere Schritte anzeigen`, viewMore: (n) => `${n} weitere anzeigen`,
+        leavingOn: (m, d) => `Wird am ${d}. ${m} entfernt.`,
+        useBetter: (mdl) => `Nutze ${mdl} für höhere Qualität bei geringerem Kontingentverbrauch.`,
+        effort: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', 'extra high': 'Extra hoch', extra: 'Extra', max: 'Max.', minimal: 'Minimal' },
+        files: (n) => `${n} Dateien`, comments: (n) => `${n} Kommentare`, pinned: (n) => `${n} angeheftet`,
+        stepOf: (a, b) => `Schritt ${a} von ${b}`, turnOf: (a, b) => `${a} von ${b}`
+    },
+    fr: {
+        d: 'j', h: 'h', m: 'min', s: 's', w: 'sem.', mo: 'mois', y: 'an',
+        justNow: "à l'instant", yesterday: 'hier', today: "aujourd'hui", ago: (v) => `il y a ${v}`,
+        left: (p) => `${p}% restant`, resetsIn: (t) => `Réinitialisation dans ${t}`,
+        weeklyLimit: 'Limite hebdomadaire', weeklyResets: (t) => `Limite hebdomadaire, réinitialisation dans ${t}`,
+        fiveHourLimit: 'Limite de 5 heures',
+        thoughtFor: (t) => `A réfléchi pendant ${t}`, workedFor: (t) => `A travaillé pendant ${t}`,
+        showEarlier: (n) => `Afficher ${n} étapes précédentes`, viewMore: (n) => `Voir ${n} de plus`,
+        leavingOn: (m, d) => `Retrait prévu le ${d} ${m}.`,
+        useBetter: (mdl) => `Utilisez ${mdl} pour une meilleure qualité avec moins de quota.`,
+        effort: { low: 'Faible', medium: 'Moyen', high: 'Élevé', 'extra high': 'Très élevé', extra: 'Extra', max: 'Max', minimal: 'Minimal' },
+        files: (n) => `${n} fichiers`, comments: (n) => `${n} commentaires`, pinned: (n) => `${n} épinglés`,
+        stepOf: (a, b) => `Étape ${a} sur ${b}`, turnOf: (a, b) => `${a} sur ${b}`
+    },
+    uk: {
+        d: 'дн', h: 'год', m: 'хв', s: 'сек', w: 'тиж', mo: 'міс', y: 'р.',
+        justNow: 'щойно', yesterday: 'вчора', today: 'сьогодні', ago: (v) => `${v} тому`,
+        left: (p) => `Залишилось ${p}%`, resetsIn: (t) => `Скидання через ${t}`,
+        weeklyLimit: 'Тижневий ліміт', weeklyResets: (t) => `Тижневий ліміт, скидання через ${t}`,
+        fiveHourLimit: '5-годинний ліміт',
+        thoughtFor: (t) => `Міркував ${t}`, workedFor: (t) => `Працював ${t}`,
+        showEarlier: (n) => `Показати попередні кроки (${n})`, viewMore: (n) => `Показати ще ${n}`,
+        leavingOn: (m, d) => `Буде прибрано ${d} ${m}.`,
+        useBetter: (mdl) => `Використовуйте ${mdl} для кращої якості та меншої витрати квоти.`,
+        effort: { low: 'Низький', medium: 'Середній', high: 'Високий', 'extra high': 'Екстра', extra: 'Екстра', max: 'Макс.', minimal: 'Мінімальний' },
+        files: (n) => `${n} файлів`, comments: (n) => `${n} коментарів`, pinned: (n) => `${n} закріплено`,
+        stepOf: (a, b) => `Крок ${a} з ${b}`, turnOf: (a, b) => `${a} з ${b}`
+    },
+    tr: {
+        d: 'g', h: 'sa', m: 'dk', s: 'sn', w: 'hf', mo: 'ay', y: 'yıl',
+        justNow: 'az önce', yesterday: 'dün', today: 'bugün', ago: (v) => `${v} önce`,
+        left: (p) => `%${p} kaldı`, resetsIn: (t) => `${t} içinde sıfırlanır`,
+        weeklyLimit: 'Haftalık limit', weeklyResets: (t) => `Haftalık limit, ${t} içinde sıfırlanır`,
+        fiveHourLimit: '5 saatlik limit',
+        thoughtFor: (t) => `${t} düşündü`, workedFor: (t) => `${t} çalıştı`,
+        showEarlier: (n) => `Önceki ${n} adımı göster`, viewMore: (n) => `${n} tane daha göster`,
+        leavingOn: (m, d) => `${m} ${d} tarihinde kaldırılacak.`,
+        useBetter: (mdl) => `Daha az kota ile daha iyi kalite için ${mdl} kullanın.`,
+        effort: { low: 'Düşük', medium: 'Orta', high: 'Yüksek', 'extra high': 'Çok Yüksek', extra: 'Ekstra', max: 'Maks.', minimal: 'Minimal' },
+        files: (n) => `${n} dosya`, comments: (n) => `${n} yorum`, pinned: (n) => `${n} sabitlendi`,
+        stepOf: (a, b) => `Adım ${a} / ${b}`, turnOf: (a, b) => `${a} / ${b}`
+    }
+};
+
+function formatGenericDuration(pack, raw) {
+    return raw
+        .replace(/(\d+)\s*(?:days?|d)\b/gi, `$1 ${pack.d}`)
+        .replace(/(\d+)\s*(?:hours?|hrs?|h)\b/gi, `$1 ${pack.h}`)
+        .replace(/(\d+)\s*(?:minutes?|mins?|m)\b/gi, `$1 ${pack.m}`)
+        .replace(/(\d+)\s*(?:seconds?|secs?|s)\b/gi, `$1 ${pack.s}`)
+        .replace(/(\d+)\s*(?:weeks?|wks?|w)\b/gi, `$1 ${pack.w}`)
+        .replace(/(\d+)\s*(?:months?|mos?)\b/gi, `$1 ${pack.mo}`)
+        .replace(/(\d+)\s*(?:years?|yrs?|y)\b/gi, `$1 ${pack.y}`)
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function translateDynamicGeneric(langCode, norm) {
+    const pack = GENERIC_DYN_PACKS[langCode];
+    if (!pack || !norm) return null;
+    const low = norm.toLowerCase();
+
+    if (low === 'just now' || low === 'now') return pack.justNow;
+    if (low === 'yesterday') return pack.yesterday;
+    if (low === 'today') return pack.today;
+    if (low === 'weekly limit') return pack.weeklyLimit;
+    if (low === '5-hour limit' || low === '5 hour limit') return pack.fiveHourLimit;
+
+    let m;
+    if ((m = norm.match(/^(\d+(?:\.\d+)?)%\s+left$/i))) {
+        return pack.left(m[1]);
+    }
+    if ((m = norm.match(/^Weekly limit,?\s+resets in\s+(.+)$/i))) {
+        return pack.weeklyResets(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Resets in\s+(.+)$/i))) {
+        return pack.resetsIn(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Thought for\s+(.+)$/i))) {
+        return pack.thoughtFor(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Worked for\s+(.+)$/i))) {
+        return pack.workedFor(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^Show\s+(\d+)\s+earlier\s+steps?$/i))) {
+        return pack.showEarlier(m[1]);
+    }
+    if ((m = norm.match(/^(?:View|Show)\s+(\d+)\s+more(?:\.{3}|…)?$/i))) {
+        return pack.viewMore(m[1]);
+    }
+    if ((m = norm.match(/^Leaving on\s+([A-Za-z]+)\s+(\d+)\.?$/i))) {
+        return pack.leavingOn(m[1], m[2]);
+    }
+    if ((m = norm.match(/^Use\s+(.+?)\s+for better quality with lower quota usage\.?$/i))) {
+        return pack.useBetter(m[1]);
+    }
+    if ((m = norm.match(/^((?:Gemini|Claude)\s+[^\n()]+?)\s+(Extra\s+High|Low|Medium|High|Extra|Max|Minimal)$/i))) {
+        const effKey = m[2].toLowerCase().replace(/\s+/g, ' ');
+        return `${m[1].trim()} ${pack.effort[effKey] || m[2]}`;
+    }
+    if ((m = norm.match(/^(\d+\s*(?:s|sec|secs|seconds?|m|min|mins|minutes?|h|hr|hrs|hours?|d|days?|w|wk|wks|weeks?|mo|mos|months?|y|yr|yrs|years?))\s+ago$/i))) {
+        return pack.ago(formatGenericDuration(pack, m[1]));
+    }
+    if ((m = norm.match(/^(\d+)\s+files?$/i))) return pack.files(m[1]);
+    if ((m = norm.match(/^(\d+)\s+comments?$/i))) return pack.comments(m[1]);
+    if ((m = norm.match(/^(\d+)\s+pinned(?:\s+conversations?)?$/i))) return pack.pinned(m[1]);
+    if ((m = norm.match(/^Step\s+(\d+)\s+of\s+(\d+)$/i))) return pack.stepOf(m[1], m[2]);
+    if ((m = norm.match(/^(\d+)\s+of\s+(\d+)$/i))) return pack.turnOf(m[1], m[2]);
+
+    return null;
+}
+
+// ---------------------------------------------------------------------------
+// Localized UI Strings for AntiGravity Features (Toolkit) own controls (12 locales)
+// ---------------------------------------------------------------------------
+const TOOLKIT_I18N = {
+    en: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Toolkit',
+        tabUpdates: 'Updates',
+        langMenuTitle: 'Interface Language',
+        langAutoOs: 'OS auto',
+        langLoading: 'Loading language…',
+        ctxSection: 'Context Window Monitor',
+        ctxEnable: 'Monitor chat context usage',
+        ctxShowMiniBar: 'Show mini bar before language pill',
+        ctxAutoPopup: 'Auto-alert when threshold reached',
+        ctxThreshold: 'Alert threshold',
+        ctxTitle: 'Chat Context Memory',
+        ctxNoChat: 'Open a chat to see live context usage',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Model',
+        ctxCacheHit: 'Cache hit',
+        ctxLastOut: 'Last reply',
+        ctxCopyCompact: 'Copy /compact',
+        ctxCopied: 'Copied /compact!',
+        ctxAlertTitle: 'Chat context at {pct}%',
+        ctxAlertBody: '{used} / {limit} tokens used. Auto-compaction will trigger soon — you can wrap up or run /compact.',
+        ctxDismiss: 'Dismiss',
+        uxSection: 'Chat Layout & Tools',
+        chatWidth: 'Chat column width',
+        wDefault: 'Std',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Full',
+        compactMode: 'Compact chat spacing',
+        promptNav: 'Quick prompt navigator',
+        exportChat: 'Export chat to Markdown (.md)',
+        exporting: 'Exporting…',
+        exported: 'Exported!',
+        exportEmpty: 'No messages to export',
+        navTitle: 'Conversation Prompts',
+        navTop: 'Top',
+        navBottom: 'Bottom',
+        updLatest: 'Up to date',
+        updAvailable: 'Update available v{ver}',
+        updPending: 'Restart required',
+        updHotDone: 'Updated to v{ver}',
+        updChecking: 'Checking GitHub…',
+        updVersionBadge: 'Version: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Check & install updates',
+        btnRestart: 'Restart AntiGravity',
+        btnStar: 'Star on GitHub',
+        btnSupport: 'Support project (Tribute)',
+        btnFeedback: 'Suggest feature / Report bug',
+        autoUpdate: 'Auto-update from GitHub',
+        on: 'On',
+        off: 'Off',
+        btnUninstall: 'Uninstall toolkit…',
+        uninstallWarn: 'Click EN above to switch back temporarily. Full uninstall removes the toolkit, app.asar patch and MCP service, then restarts clean AntiGravity.',
+        btnConfirmUninstall: 'Yes, uninstall',
+        btnCancel: 'Cancel'
+    },
+    ru: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Инструменты',
+        tabUpdates: 'Обновления',
+        langMenuTitle: 'Язык интерфейса',
+        langAutoOs: 'язык ОС',
+        langLoading: 'Загрузка языка…',
+        ctxSection: 'Монитор контекста чата',
+        ctxEnable: 'Отслеживать память чата',
+        ctxShowMiniBar: 'Мини-шкала перед выбором языка',
+        ctxAutoPopup: 'Авто-предупреждение у порога',
+        ctxThreshold: 'Порог срабатывания',
+        ctxTitle: 'Память текущего чата',
+        ctxNoChat: 'Откройте диалог для отслеживания контекста',
+        ctxTokens: 'Токены',
+        ctxModel: 'Модель',
+        ctxCacheHit: 'Кэш-хит',
+        ctxLastOut: 'Последний ответ',
+        ctxCopyCompact: 'Скопировать /compact',
+        ctxCopied: '/compact скопирован!',
+        ctxAlertTitle: 'Контекст чата заполнен на {pct}%',
+        ctxAlertBody: 'Использовано {used} из {limit} токенов. Скоро сработает авто-сжатие истории — можно завершить этап или вызвать /compact.',
+        ctxDismiss: 'Понятно',
+        uxSection: 'Удобство и вёрстка чата',
+        chatWidth: 'Ширина колонки чата',
+        wDefault: 'Станд.',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Макс',
+        compactMode: 'Компактный режим чата',
+        promptNav: 'Навигатор по сообщениям',
+        exportChat: 'Экспорт диалога в Markdown (.md)',
+        exporting: 'Экспорт…',
+        exported: 'Сохранено!',
+        exportEmpty: 'В этом чате пока нет сообщений',
+        navTitle: 'Ваши сообщения в чате',
+        navTop: 'Вверх',
+        navBottom: 'Вниз',
+        updLatest: 'Установлена последняя версия',
+        updAvailable: 'Доступно обновление v{ver}',
+        updPending: 'Требуется перезапуск',
+        updHotDone: 'Обновлено до v{ver}',
+        updChecking: 'Проверка GitHub…',
+        updVersionBadge: 'Версия: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Проверить и установить обновления',
+        btnRestart: 'Перезапустить AntiGravity',
+        btnStar: 'Поддержать звездой на GitHub',
+        btnSupport: 'Поддержать проект (Tribute)',
+        btnFeedback: 'Предложить идею / Сообщить об ошибке',
+        autoUpdate: 'Автообновление с GitHub',
+        on: 'Вкл',
+        off: 'Выкл',
+        btnUninstall: 'Удалить AntiGravity Features…',
+        uninstallWarn: 'Для временного возврата оригинала нажмите EN сверху. Полное удаление уберёт перевод, патч app.asar и MCP-сервер и перезапустит чистую IDE.',
+        btnConfirmUninstall: 'Да, удалить',
+        btnCancel: 'Отмена'
+    },
+    'zh-CN': {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: '工具箱',
+        tabUpdates: '更新',
+        langMenuTitle: '界面语言',
+        langAutoOs: '跟随系统',
+        langLoading: '正在加载语言…',
+        ctxSection: '上下文窗口监控',
+        ctxEnable: '监控对话上下文占用',
+        ctxShowMiniBar: '在语言切换前显示迷你进度条',
+        ctxAutoPopup: '达到阈值时自动弹窗提醒',
+        ctxThreshold: '提醒阈值',
+        ctxTitle: '当前对话上下文',
+        ctxNoChat: '打开对话即可查看实时上下文占用',
+        ctxTokens: 'Tokens',
+        ctxModel: '模型',
+        ctxCacheHit: '缓存命中',
+        ctxLastOut: '上次输出',
+        ctxCopyCompact: '复制 /compact',
+        ctxCopied: '已复制 /compact!',
+        ctxAlertTitle: '对话上下文已达 {pct}%',
+        ctxAlertBody: '已使用 {used} / {limit} tokens，即将触发自动压缩。可提前总结或运行 /compact。',
+        ctxDismiss: '知道了',
+        uxSection: '对话排版与工具',
+        chatWidth: '对话列宽',
+        wDefault: '默认',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: '宽屏',
+        compactMode: '紧凑排版模式',
+        promptNav: '快速提问导航',
+        exportChat: '导出对话为 Markdown (.md)',
+        exporting: '正在导出…',
+        exported: '已导出!',
+        exportEmpty: '当前对话暂无消息',
+        navTitle: '对话提问目录',
+        navTop: '顶部',
+        navBottom: '底部',
+        updLatest: '已是最新版本',
+        updAvailable: '发现新版本 v{ver}',
+        updPending: '需要重启生效',
+        updHotDone: '已更新至 v{ver}',
+        updChecking: '正在检查 GitHub…',
+        updVersionBadge: '当前: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: '检查并安装更新',
+        btnRestart: '重启 AntiGravity',
+        btnStar: '在 GitHub 上点 Star',
+        btnSupport: '赞助支持项目 (Tribute)',
+        btnFeedback: '提交建议 / 反馈问题',
+        autoUpdate: '从 GitHub 自动更新',
+        on: '开',
+        off: '关',
+        btnUninstall: '卸载工具箱…',
+        uninstallWarn: '点击上方 EN 可临时切回英文。完全卸载将移除翻译、app.asar 补丁和 MCP 服务并重启原版 IDE。',
+        btnConfirmUninstall: '确认卸载',
+        btnCancel: '取消'
+    },
+    'zh-TW': {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: '工具箱',
+        tabUpdates: '更新',
+        langMenuTitle: '介面語言',
+        langAutoOs: '跟隨系統',
+        langLoading: '正在載入語言…',
+        ctxSection: '上下文視窗監控',
+        ctxEnable: '監控對話上下文佔用',
+        ctxShowMiniBar: '在語言切換前顯示迷你進度條',
+        ctxAutoPopup: '達到閾值時自動彈窗提醒',
+        ctxThreshold: '提醒閾值',
+        ctxTitle: '目前對話上下文',
+        ctxNoChat: '開啟對話即可檢視即時上下文佔用',
+        ctxTokens: 'Tokens',
+        ctxModel: '模型',
+        ctxCacheHit: '快取命中',
+        ctxLastOut: '上次輸出',
+        ctxCopyCompact: '複製 /compact',
+        ctxCopied: '已複製 /compact!',
+        ctxAlertTitle: '對話上下文已達 {pct}%',
+        ctxAlertBody: '已使用 {used} / {limit} tokens，即將觸發自動壓縮。可提前整理或執行 /compact。',
+        ctxDismiss: '知道了',
+        uxSection: '對話排版與工具',
+        chatWidth: '對話欄寬',
+        wDefault: '預設',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: '全寬',
+        compactMode: '精簡排版模式',
+        promptNav: '快速提問導覽',
+        exportChat: '匯出對話為 Markdown (.md)',
+        exporting: '正在匯出…',
+        exported: '已匯出!',
+        exportEmpty: '目前對話尚無訊息',
+        navTitle: '對話提問目錄',
+        navTop: '頂部',
+        navBottom: '底部',
+        updLatest: '已是最新版本',
+        updAvailable: '有可用更新 v{ver}',
+        updPending: '需要重新啟動',
+        updHotDone: '已更新至 v{ver}',
+        updChecking: '正在檢查 GitHub…',
+        updVersionBadge: '版本: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: '檢查並安裝更新',
+        btnRestart: '重新啟動 AntiGravity',
+        btnStar: '在 GitHub 給顆星',
+        btnSupport: '贊助支持專案 (Tribute)',
+        btnFeedback: '提出建議 / 回報問題',
+        autoUpdate: '從 GitHub 自動更新',
+        on: '開',
+        off: '關',
+        btnUninstall: '解除安裝工具箱…',
+        uninstallWarn: '點選上方 EN 可暫時切回英文。完整移除將清除翻譯、app.asar 修補與 MCP 服務並重啟原版 IDE。',
+        btnConfirmUninstall: '確認移除',
+        btnCancel: '取消'
+    },
+    es: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Herramientas',
+        tabUpdates: 'Actualizaciones',
+        langMenuTitle: 'Idioma de la interfaz',
+        langAutoOs: 'auto SO',
+        langLoading: 'Cargando idioma…',
+        ctxSection: 'Monitor de contexto',
+        ctxEnable: 'Supervisar memoria del chat',
+        ctxShowMiniBar: 'Mostrar barra antes del idioma',
+        ctxAutoPopup: 'Aviso automático al alcanzar umbral',
+        ctxThreshold: 'Umbral de alerta',
+        ctxTitle: 'Contexto del chat actual',
+        ctxNoChat: 'Abre un chat para ver el contexto en vivo',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Modelo',
+        ctxCacheHit: 'Caché',
+        ctxLastOut: 'Última respuesta',
+        ctxCopyCompact: 'Copiar /compact',
+        ctxCopied: '¡/compact copiado!',
+        ctxAlertTitle: 'Contexto del chat al {pct}%',
+        ctxAlertBody: '{used} / {limit} tokens usados. Pronto se compactará el historial — puedes ejecutar /compact.',
+        ctxDismiss: 'Entendido',
+        uxSection: 'Diseño y utilidades',
+        chatWidth: 'Ancho de columna del chat',
+        wDefault: 'Est.',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Máx',
+        compactMode: 'Modo compacto del chat',
+        promptNav: 'Navegador rápido de mensajes',
+        exportChat: 'Exportar chat a Markdown (.md)',
+        exporting: 'Exportando…',
+        exported: '¡Exportado!',
+        exportEmpty: 'No hay mensajes para exportar',
+        navTitle: 'Tus mensajes en el chat',
+        navTop: 'Arriba',
+        navBottom: 'Abajo',
+        updLatest: 'Versión actualizada',
+        updAvailable: 'Actualización disponible v{ver}',
+        updPending: 'Reinicio necesario',
+        updHotDone: 'Actualizado a v{ver}',
+        updChecking: 'Comprobando GitHub…',
+        updVersionBadge: 'Versión: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Buscar e instalar actualizaciones',
+        btnRestart: 'Reiniciar AntiGravity',
+        btnStar: 'Dar estrella en GitHub',
+        btnSupport: 'Apoyar el proyecto (Tribute)',
+        btnFeedback: 'Sugerir mejora / Reportar error',
+        autoUpdate: 'Actualización automática',
+        on: 'Sí',
+        off: 'No',
+        btnUninstall: 'Desinstalar toolkit…',
+        uninstallWarn: 'Pulsa EN arriba para volver temporalmente al inglés. La desinstalación completa elimina el parche y reinicia AntiGravity limpio.',
+        btnConfirmUninstall: 'Sí, desinstalar',
+        btnCancel: 'Cancelar'
+    },
+    'pt-BR': {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Ferramentas',
+        tabUpdates: 'Atualizações',
+        langMenuTitle: 'Idioma da interface',
+        langAutoOs: 'auto SO',
+        langLoading: 'Carregando idioma…',
+        ctxSection: 'Monitor de contexto',
+        ctxEnable: 'Monitorar memória do chat',
+        ctxShowMiniBar: 'Mostrar mini barra antes do idioma',
+        ctxAutoPopup: 'Alerta automático no limite',
+        ctxThreshold: 'Limite de alerta',
+        ctxTitle: 'Contexto do chat atual',
+        ctxNoChat: 'Abra um chat para ver o contexto ao vivo',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Modelo',
+        ctxCacheHit: 'Cache',
+        ctxLastOut: 'Última resposta',
+        ctxCopyCompact: 'Copiar /compact',
+        ctxCopied: '/compact copiado!',
+        ctxAlertTitle: 'Contexto do chat em {pct}%',
+        ctxAlertBody: '{used} / {limit} tokens usados. A compactação automática acontecerá em breve — use /compact.',
+        ctxDismiss: 'Entendi',
+        uxSection: 'Layout e utilitários',
+        chatWidth: 'Largura da coluna do chat',
+        wDefault: 'Padrão',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Máx',
+        compactMode: 'Modo compacto do chat',
+        promptNav: 'Navegador rápido de prompts',
+        exportChat: 'Exportar chat para Markdown (.md)',
+        exporting: 'Exportando…',
+        exported: 'Exportado!',
+        exportEmpty: 'Nenhuma mensagem para exportar',
+        navTitle: 'Seus prompts no chat',
+        navTop: 'Topo',
+        navBottom: 'Fim',
+        updLatest: 'Tudo atualizado',
+        updAvailable: 'Atualização disponível v{ver}',
+        updPending: 'Reinicialização necessária',
+        updHotDone: 'Atualizado para v{ver}',
+        updChecking: 'Verificando GitHub…',
+        updVersionBadge: 'Versão: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Verificar e instalar atualizações',
+        btnRestart: 'Reiniciar AntiGravity',
+        btnStar: 'Dar estrela no GitHub',
+        btnSupport: 'Apoiar o projeto (Tribute)',
+        btnFeedback: 'Sugerir ideia / Reportar erro',
+        autoUpdate: 'Atualização automática',
+        on: 'Ativ.',
+        off: 'Desl.',
+        btnUninstall: 'Desinstalar toolkit…',
+        uninstallWarn: 'Clique em EN acima para voltar ao inglês temporariamente. A desinstalação completa remove o patch e reinicia o IDE limpo.',
+        btnConfirmUninstall: 'Sim, desinstalar',
+        btnCancel: 'Cancelar'
+    },
+    ja: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'ツール',
+        tabUpdates: '更新',
+        langMenuTitle: '表示言語',
+        langAutoOs: 'OS自動',
+        langLoading: '言語を読み込み中…',
+        ctxSection: 'コンテキスト使用量モニター',
+        ctxEnable: 'チャットのコンテキストを監視',
+        ctxShowMiniBar: '言語切替の前にミニバーを表示',
+        ctxAutoPopup: 'しきい値到達時に自動通知',
+        ctxThreshold: '通知しきい値',
+        ctxTitle: '現在のチャットコンテキスト',
+        ctxNoChat: 'チャットを開くと使用量を表示します',
+        ctxTokens: 'トークン',
+        ctxModel: 'モデル',
+        ctxCacheHit: 'キャッシュ率',
+        ctxLastOut: '前回の出力',
+        ctxCopyCompact: '/compact をコピー',
+        ctxCopied: '/compact をコピーしました',
+        ctxAlertTitle: 'コンテキスト使用率 {pct}%',
+        ctxAlertBody: '{used} / {limit} トークン使用中。まもなく自動圧縮されます。/compact の実行をおすすめします。',
+        ctxDismiss: '閉じる',
+        uxSection: 'チャット表示とツール',
+        chatWidth: 'チャット欄の幅',
+        wDefault: '標準',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: '最大',
+        compactMode: 'コンパクト表示',
+        promptNav: 'プロンプト目次ナビ',
+        exportChat: 'チャットを Markdown (.md) で保存',
+        exporting: '書き出し中…',
+        exported: '保存しました!',
+        exportEmpty: 'エクスポートするメッセージがありません',
+        navTitle: 'このチャットの送信履歴',
+        navTop: '先頭',
+        navBottom: '末尾',
+        updLatest: '最新バージョンです',
+        updAvailable: 'アップデートあり v{ver}',
+        updPending: '再起動が必要です',
+        updHotDone: 'v{ver} に更新しました',
+        updChecking: 'GitHubを確認中…',
+        updVersionBadge: '現在: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: '更新を確認してインストール',
+        btnRestart: 'AntiGravity を再起動',
+        btnStar: 'GitHub でスターを付ける',
+        btnSupport: 'プロジェクトを支援 (Tribute)',
+        btnFeedback: '機能提案 / バグ報告',
+        autoUpdate: 'GitHub から自動更新',
+        on: 'オン',
+        off: 'オフ',
+        btnUninstall: 'ツールキットをアンインストール…',
+        uninstallWarn: '一時的に英語へ戻すには上の EN を押してください。完全アンインストールはパッチとMCPを削除して再起動します。',
+        btnConfirmUninstall: 'アンインストールする',
+        btnCancel: 'キャンセル'
+    },
+    ko: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: '도구',
+        tabUpdates: '업데이트',
+        langMenuTitle: '인터페이스 언어',
+        langAutoOs: 'OS 자동',
+        langLoading: '언어 불러오는 중…',
+        ctxSection: '컨텍스트 창 모니터',
+        ctxEnable: '채팅 컨텍스트 사용량 추적',
+        ctxShowMiniBar: '언어 버튼 앞에 미니 바 표시',
+        ctxAutoPopup: '임계값 도달 시 자동 알림',
+        ctxThreshold: '알림 임계값',
+        ctxTitle: '현재 채팅 컨텍스트',
+        ctxNoChat: '채팅을 열면 실시간 사용량이 표시됩니다',
+        ctxTokens: '토큰',
+        ctxModel: '모델',
+        ctxCacheHit: '캐시 적중',
+        ctxLastOut: '마지막 응답',
+        ctxCopyCompact: '/compact 복사',
+        ctxCopied: '/compact 복사됨!',
+        ctxAlertTitle: '채팅 컨텍스트 {pct}% 도달',
+        ctxAlertBody: '{used} / {limit} 토큰 사용 중. 곧 자동 압축이 실행됩니다 — /compact 를 실행할 수 있습니다.',
+        ctxDismiss: '닫기',
+        uxSection: '채팅 레이아웃 및 도구',
+        chatWidth: '채팅 열 너비',
+        wDefault: '기본',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: '최대',
+        compactMode: '컴팩트 채팅 간격',
+        promptNav: '빠른 프롬프트 탐색기',
+        exportChat: '채팅을 Markdown (.md)으로 내보내기',
+        exporting: '내보내는 중…',
+        exported: '내보내기 완료!',
+        exportEmpty: '내보낼 메시지가 없습니다',
+        navTitle: '대화 프롬프트 목록',
+        navTop: '맨 위',
+        navBottom: '맨 아래',
+        updLatest: '최신 버전입니다',
+        updAvailable: '업데이트 가능 v{ver}',
+        updPending: '재시작 필요',
+        updHotDone: 'v{ver} 업데이트 완료',
+        updChecking: 'GitHub 확인 중…',
+        updVersionBadge: '버전: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: '업데이트 확인 및 설치',
+        btnRestart: 'AntiGravity 재시작',
+        btnStar: 'GitHub에서 스타 누르기',
+        btnSupport: '프로젝트 후원 (Tribute)',
+        btnFeedback: '기능 제안 / 버그 신고',
+        autoUpdate: 'GitHub 자동 업데이트',
+        on: '켜짐',
+        off: '꺼짐',
+        btnUninstall: '툴킷 제거…',
+        uninstallWarn: '일시적으로 영어로 돌리려면 상단 EN을 누르세요. 완전 제거 시 패치와 MCP 서버가 삭제되고 재시작됩니다.',
+        btnConfirmUninstall: '제거 확인',
+        btnCancel: '취소'
+    },
+    de: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Werkzeuge',
+        tabUpdates: 'Updates',
+        langMenuTitle: 'Oberflächensprache',
+        langAutoOs: 'OS auto',
+        langLoading: 'Sprache wird geladen…',
+        ctxSection: 'Kontextfenster-Monitor',
+        ctxEnable: 'Chat-Kontext überwachen',
+        ctxShowMiniBar: 'Minileiste vor Sprachauswahl',
+        ctxAutoPopup: 'Auto-Warnung bei Schwellenwert',
+        ctxThreshold: 'Warnschwelle',
+        ctxTitle: 'Aktueller Chat-Kontext',
+        ctxNoChat: 'Chat öffnen für Live-Kontextdaten',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Modell',
+        ctxCacheHit: 'Cache-Treffer',
+        ctxLastOut: 'Letzte Antwort',
+        ctxCopyCompact: '/compact kopieren',
+        ctxCopied: '/compact kopiert!',
+        ctxAlertTitle: 'Chat-Kontext bei {pct}%',
+        ctxAlertBody: '{used} / {limit} Tokens belegt. Bald erfolgt automatische Komprimierung — /compact empfohlen.',
+        ctxDismiss: 'OK',
+        uxSection: 'Chat-Layout & Tools',
+        chatWidth: 'Chat-Spaltenbreite',
+        wDefault: 'Std',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Voll',
+        compactMode: 'Kompakter Chat-Modus',
+        promptNav: 'Schnellnavigation für Prompts',
+        exportChat: 'Chat als Markdown (.md) exportieren',
+        exporting: 'Exportiere…',
+        exported: 'Exportiert!',
+        exportEmpty: 'Keine Nachrichten zum Exportieren',
+        navTitle: 'Deine Prompts im Chat',
+        navTop: 'Oben',
+        navBottom: 'Unten',
+        updLatest: 'Aktuelle Version installiert',
+        updAvailable: 'Update verfügbar v{ver}',
+        updPending: 'Neustart erforderlich',
+        updHotDone: 'Auf v{ver} aktualisiert',
+        updChecking: 'Prüfe GitHub…',
+        updVersionBadge: 'Version: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Updates prüfen & installieren',
+        btnRestart: 'AntiGravity neu starten',
+        btnStar: 'Auf GitHub mit Stern unterstützen',
+        btnSupport: 'Projekt unterstützen (Tribute)',
+        btnFeedback: 'Idee vorschlagen / Fehler melden',
+        autoUpdate: 'Auto-Update von GitHub',
+        on: 'Ein',
+        off: 'Aus',
+        btnUninstall: 'Toolkit deinstallieren…',
+        uninstallWarn: 'Klicke oben auf EN für Englisch. Vollständige Deinstallation entfernt Patch & MCP-Server und startet sauber neu.',
+        btnConfirmUninstall: 'Ja, entfernen',
+        btnCancel: 'Abbrechen'
+    },
+    fr: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Outils',
+        tabUpdates: 'Mises à jour',
+        langMenuTitle: "Langue de l'interface",
+        langAutoOs: 'auto OS',
+        langLoading: 'Chargement…',
+        ctxSection: 'Moniteur de contexte',
+        ctxEnable: 'Suivre la mémoire du chat',
+        ctxShowMiniBar: 'Mini barre avant la langue',
+        ctxAutoPopup: 'Alerte auto au seuil choisi',
+        ctxThreshold: "Seuil d'alerte",
+        ctxTitle: 'Contexte du chat actuel',
+        ctxNoChat: 'Ouvrez un chat pour voir le contexte',
+        ctxTokens: 'Tokens',
+        ctxModel: 'Modèle',
+        ctxCacheHit: 'Cache',
+        ctxLastOut: 'Dernière réponse',
+        ctxCopyCompact: 'Copier /compact',
+        ctxCopied: '/compact copié !',
+        ctxAlertTitle: 'Contexte du chat à {pct}%',
+        ctxAlertBody: '{used} / {limit} tokens utilisés. Compression automatique imminente — utilisez /compact.',
+        ctxDismiss: 'Fermer',
+        uxSection: 'Mise en page et outils',
+        chatWidth: 'Largeur de la colonne',
+        wDefault: 'Std',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Max',
+        compactMode: 'Mode chat compact',
+        promptNav: 'Navigation rapide des messages',
+        exportChat: 'Exporter le chat en Markdown (.md)',
+        exporting: 'Export…',
+        exported: 'Exporté !',
+        exportEmpty: 'Aucun message à exporter',
+        navTitle: 'Vos messages dans ce chat',
+        navTop: 'Haut',
+        navBottom: 'Bas',
+        updLatest: 'À jour',
+        updAvailable: 'Mise à jour disponible v{ver}',
+        updPending: 'Redémarrage requis',
+        updHotDone: 'Mis à jour vers v{ver}',
+        updChecking: 'Vérification GitHub…',
+        updVersionBadge: 'Version : v{local} • GitHub : v{remote}',
+        btnCheckUpdate: 'Vérifier et installer',
+        btnRestart: 'Redémarrer AntiGravity',
+        btnStar: 'Mettre une étoile sur GitHub',
+        btnSupport: 'Soutenir le projet (Tribute)',
+        btnFeedback: 'Suggérer / Signaler un bug',
+        autoUpdate: 'Mise à jour auto GitHub',
+        on: 'Actif',
+        off: 'Inactif',
+        btnUninstall: 'Désinstaller le toolkit…',
+        uninstallWarn: "Cliquez sur EN en haut pour revenir temporairement à l'anglais. La désinstallation supprime le patch et redémarre proprement.",
+        btnConfirmUninstall: 'Oui, désinstaller',
+        btnCancel: 'Annuler'
+    },
+    uk: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Інструменти',
+        tabUpdates: 'Оновлення',
+        langMenuTitle: 'Мова інтерфейсу',
+        langAutoOs: 'мова ОС',
+        langLoading: 'Завантаження мови…',
+        ctxSection: 'Монітор контексту чату',
+        ctxEnable: 'Відстежувати памʼять чату',
+        ctxShowMiniBar: 'Міні-шкала перед вибором мови',
+        ctxAutoPopup: 'Авто-попередження на порозі',
+        ctxThreshold: 'Поріг сповіщення',
+        ctxTitle: 'Памʼять поточного чату',
+        ctxNoChat: 'Відкрийте діалог для перегляду контексту',
+        ctxTokens: 'Токени',
+        ctxModel: 'Модель',
+        ctxCacheHit: 'Кеш-хіт',
+        ctxLastOut: 'Остання відповідь',
+        ctxCopyCompact: 'Скопіювати /compact',
+        ctxCopied: '/compact скопійовано!',
+        ctxAlertTitle: 'Контекст чату заповнено на {pct}%',
+        ctxAlertBody: 'Використано {used} з {limit} токенів. Незабаром спрацює авто-стиснення — можна виконати /compact.',
+        ctxDismiss: 'Зрозуміло',
+        uxSection: 'Зручність і верстка чату',
+        chatWidth: 'Ширина колонки чату',
+        wDefault: 'Станд.',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Макс',
+        compactMode: 'Компактний режим чату',
+        promptNav: 'Навігатор по повідомленнях',
+        exportChat: 'Експорт діалогу в Markdown (.md)',
+        exporting: 'Експорт…',
+        exported: 'Збережено!',
+        exportEmpty: 'У цьому чаті ще немає повідомлень',
+        navTitle: 'Ваші повідомлення у чаті',
+        navTop: 'Вгору',
+        navBottom: 'Вниз',
+        updLatest: 'Встановлено останню версію',
+        updAvailable: 'Доступне оновлення v{ver}',
+        updPending: 'Потрібен перезапуск',
+        updHotDone: 'Оновлено до v{ver}',
+        updChecking: 'Перевірка GitHub…',
+        updVersionBadge: 'Версія: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Перевірити та встановити оновлення',
+        btnRestart: 'Перезапустити AntiGravity',
+        btnStar: 'Підтримати зіркою на GitHub',
+        btnSupport: 'Підтримати проєкт (Tribute)',
+        btnFeedback: 'Запропонувати ідею / Повідомити про баг',
+        autoUpdate: 'Автооновлення з GitHub',
+        on: 'Увімк',
+        off: 'Вимк',
+        btnUninstall: 'Видалити AntiGravity Features…',
+        uninstallWarn: 'Для тимчасового повернення оригіналу натисніть EN зверху. Повне видалення прибере патч і перезапустить чисту IDE.',
+        btnConfirmUninstall: 'Так, видалити',
+        btnCancel: 'Скасувати'
+    },
+    tr: {
+        brand: 'AntiGravity Features (Toolkit)',
+        tabToolkit: 'Araçlar',
+        tabUpdates: 'Güncellemeler',
+        langMenuTitle: 'Arayüz Dili',
+        langAutoOs: 'OS oto',
+        langLoading: 'Dil yükleniyor…',
+        ctxSection: 'Bağlam Penceresi İzleyici',
+        ctxEnable: 'Sohbet bağlamını izle',
+        ctxShowMiniBar: 'Dil seçiciden önce mini çubuk',
+        ctxAutoPopup: 'Eşiğe ulaşınca otomatik uyar',
+        ctxThreshold: 'Uyarı eşiği',
+        ctxTitle: 'Mevcut Sohbet Bağlamı',
+        ctxNoChat: 'Canlı bağlam için bir sohbet açın',
+        ctxTokens: 'Token',
+        ctxModel: 'Model',
+        ctxCacheHit: 'Önbellek',
+        ctxLastOut: 'Son yanıt',
+        ctxCopyCompact: '/compact kopyala',
+        ctxCopied: '/compact kopyalandı!',
+        ctxAlertTitle: 'Sohbet bağlamı %{pct} dolu',
+        ctxAlertBody: '{used} / {limit} token kullanıldı. Yakında otomatik sıkıştırma çalışacak — /compact kullanabilirsiniz.',
+        ctxDismiss: 'Tamam',
+        uxSection: 'Sohbet Düzeni ve Araçlar',
+        chatWidth: 'Sohbet sütun genişliği',
+        wDefault: 'Std',
+        wWide: '960px',
+        wWider: '1200px',
+        wFull: 'Tam',
+        compactMode: 'Kompakt sohbet aralığı',
+        promptNav: 'Hızlı mesaj gezgini',
+        exportChat: 'Sohbeti Markdown (.md) olarak dışa aktar',
+        exporting: 'Dışa aktarılıyor…',
+        exported: 'Kaydedildi!',
+        exportEmpty: 'Dışa aktarılacak mesaj yok',
+        navTitle: 'Sohbetteki Mesajlarınız',
+        navTop: 'Yukarı',
+        navBottom: 'Aşağı',
+        updLatest: 'Güncel sürüm yüklü',
+        updAvailable: 'Yeni sürüm mevcut v{ver}',
+        updPending: 'Yeniden başlatma gerekli',
+        updHotDone: 'v{ver} sürümüne güncellendi',
+        updChecking: 'GitHub kontrol ediliyor…',
+        updVersionBadge: 'Sürüm: v{local} • GitHub: v{remote}',
+        btnCheckUpdate: 'Güncellemeleri denetle ve yükle',
+        btnRestart: 'AntiGravity Yeniden Başlat',
+        btnStar: "GitHub'da Yıldız Ver",
+        btnSupport: 'Projeyi Destekle (Tribute)',
+        btnFeedback: 'Öneri gönder / Hata bildir',
+        autoUpdate: "GitHub'dan otomatik güncelle",
+        on: 'Açık',
+        off: 'Kapalı',
+        btnUninstall: 'Araç setini kaldır…',
+        uninstallWarn: 'Geçici olarak İngilizceye dönmek için yukarıdan EN seçin. Tam kaldırma yamayı siler ve temiz IDE başlatır.',
+        btnConfirmUninstall: 'Evet, kaldır',
+        btnCancel: 'İptal'
+    }
+};
+
+function tk(key, vars) {
+    const lang = getSavedLanguage();
+    const pack = TOOLKIT_I18N[lang] || TOOLKIT_I18N.en;
+    let str = (pack && pack[key]) || TOOLKIT_I18N.en[key] || key;
+    if (vars && typeof vars === 'object') {
+        for (const [k, v] of Object.entries(vars)) {
+            str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(v));
+        }
+    }
+    return str;
+}

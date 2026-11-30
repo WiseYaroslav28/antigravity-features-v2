@@ -1,32 +1,25 @@
-function isEnglishMode() {
-    try {
-        if (window !== window.top && window.__antigravity_subframe_lang) {
-            return window.__antigravity_subframe_lang === 'en';
-        }
-    } catch (e) {}
-    try {
-        if (window.name && window.name.includes('antigravity_lang=en')) return true;
-        if (window.name && window.name.includes('antigravity_lang=ru')) return false;
-        if (typeof localStorage !== 'undefined' && localStorage.getItem('antigravity_lang') === 'en') return true;
-    } catch (e) {}
-    return false;
-}
-
 window.__antigravity_translate_string = function(str) {
     if (!str || typeof str !== 'string') return str;
     if (isEnglishMode()) return str;
     const norm = str.replace(/[\s\u00a0\xa0\u2007\u202f\r\n\t]+/g, ' ').trim();
     if (!norm) return str;
     const lower = norm.toLowerCase();
-    if (translationDictionary[lower]) return translationDictionary[lower];
-    for (const rule of regexTranslations) {
-        const m = norm.match(rule.pattern);
-        if (m) {
-            const res = rule.replace(m);
-            if (res && res !== norm) {
-                return res;
+    const activeLang = getSavedLanguage();
+    const activeDict = getActiveDictionary();
+    if (activeDict && activeDict[lower]) return activeDict[lower];
+    if (activeLang === 'ru') {
+        for (const rule of regexTranslations) {
+            const m = norm.match(rule.pattern);
+            if (m) {
+                const res = rule.replace(m);
+                if (res && res !== norm) {
+                    return res;
+                }
             }
         }
+    } else if (typeof translateDynamicGeneric === 'function') {
+        const dyn = translateDynamicGeneric(activeLang, norm);
+        if (dyn && dyn !== norm) return dyn;
     }
     return str;
 };
@@ -99,7 +92,8 @@ function shouldIgnore(node) {
 
     const isMatchSpecial = (val) => {
         if (!val) return false;
-        if (!isInsideCodeOrPre && (val.includes(' ') || (isPluginFrame && !isInsideSwarmPostOrCode) || isPluginMarketplaceOverlay || (typeof window !== 'undefined' && window.location && window.location.pathname && window.location.pathname.startsWith('/customizations'))) && translationDictionary[val]) return true;
+        const activeDict = getActiveDictionary();
+        if (!isInsideCodeOrPre && (val.includes(' ') || (isPluginFrame && !isInsideSwarmPostOrCode) || isPluginMarketplaceOverlay || (typeof window !== 'undefined' && window.location && window.location.pathname && window.location.pathname.startsWith('/customizations'))) && activeDict && activeDict[val]) return true;
         return (
             /^\d+\s*(?:s|sec|m|min|h|hr|d|w|wk|mo|mos|yr|y)$/.test(val) ||
             /^\d+\s*(?:h|hr)\s+\d+\s*(?:m|min)$/.test(val) ||
@@ -1146,7 +1140,7 @@ function shouldIgnore(node) {
     const isSpecialUiText = isMatchSpecial(textVal) || isMatchSpecial(ariaVal) || isMatchSpecial(titleVal) || isMatchSpecial(tooltipVal) || isMatchSpecial(placeholderVal);
 
     if (checkEl && typeof checkEl.closest === 'function') {
-        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-lang-dropdown, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
             return true;
         }
         // Защита терминальных команд внутри карточек run-command / terminal-card (не затрагивая кнопки и тултипы)
@@ -1319,7 +1313,8 @@ function isFileName(text, parent) {
     const lowerTrimmed = trimmed.toLowerCase();
     const inCode = !!(parent && typeof parent.closest === 'function' && parent.closest('code, pre'));
     const inChatMsg = !!(parent && typeof parent.closest === 'function' && parent.closest('.message-content, .message-text, .chat-output'));
-    if (!inCode && (lowerTrimmed.includes(' ') || (typeof window !== 'undefined' && window.location && ((window.location.pathname && window.location.pathname.startsWith('/customizations')) || (!inChatMsg && window.location.search && window.location.search.includes('marketplace='))))) && translationDictionary[lowerTrimmed]) return false;
+    const activeDictFn = getActiveDictionary();
+    if (!inCode && (lowerTrimmed.includes(' ') || (typeof window !== 'undefined' && window.location && ((window.location.pathname && window.location.pathname.startsWith('/customizations')) || (!inChatMsg && window.location.search && window.location.search.includes('marketplace='))))) && activeDictFn && activeDictFn[lowerTrimmed]) return false;
     
     if (
         lowerTrimmed === 'troubleshooting_guide' || 
@@ -2444,7 +2439,7 @@ function translateTextNode(node) {
         if (node.nodeType !== Node.TEXT_NODE) return;
         const pElFast = node.parentElement;
         if (pElFast && typeof pElFast.closest === 'function') {
-            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-lang-dropdown, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
                 return;
             }
             if (
@@ -2502,6 +2497,26 @@ function translateTextNode(node) {
             fullContext.includes('подробнее см. в')
         );
 
+        const activeLang = getSavedLanguage();
+        const isRuLang = (activeLang === 'ru');
+        const activeDict = getActiveDictionary();
+
+        if (!isRuLang) {
+            if (activeDict && activeDict[lowerText]) {
+                translated = activeDict[lowerText];
+            } else {
+                const cacheKey = activeLang + '\x00' + normalized;
+                if (regexTranslationCache.has(cacheKey)) {
+                    const cachedVal = regexTranslationCache.get(cacheKey);
+                    if (cachedVal) translated = cachedVal;
+                } else {
+                    const dyn = translateDynamicGeneric(activeLang, normalized);
+                    if (dyn && dyn !== normalized) translated = dyn;
+                    if (regexTranslationCache.size > 3000) regexTranslationCache.clear();
+                    regexTranslationCache.set(cacheKey, translated || '');
+                }
+            }
+        } else {
         if (isTroubleshootingSentence) {
             if (lowerText === 'see our' || lowerText === 'see our:') {
                 translated = 'Подробнее см. в';
@@ -2619,8 +2634,9 @@ function translateTextNode(node) {
                 }
             } else {
                 const stepPrefixBefore = getPrecedingStepPrefix(node, normalized);
-                if (regexTranslationCache.has(normalized)) {
-                    const cachedVal = regexTranslationCache.get(normalized);
+                const ruCacheKey = 'ru\x00' + normalized;
+                if (regexTranslationCache.has(ruCacheKey)) {
+                    const cachedVal = regexTranslationCache.get(ruCacheKey);
                     if (cachedVal) translated = cachedVal;
                 } else {
                     for (const rule of regexTranslations) {
@@ -2634,7 +2650,7 @@ function translateTextNode(node) {
                         }
                     }
                     if (regexTranslationCache.size > 3000) regexTranslationCache.clear();
-                    regexTranslationCache.set(normalized, translated || '');
+                    regexTranslationCache.set(ruCacheKey, translated || '');
                 }
                 if (!translated && stepPrefixBefore) {
                     const loc = localizeActionTarget(normalized, true);
@@ -2646,6 +2662,7 @@ function translateTextNode(node) {
                     translated = lowercaseFirstCyrillic(translated);
                 }
             }
+        }
         }
         
         if (!translated) {
@@ -2981,10 +2998,12 @@ function translatePlaceholder(element) {
         const normalized = normalizeText(placeholder);
         const lowerPlaceholder = normalized.toLowerCase();
         
+        const activeLang = getSavedLanguage();
+        const activeDict = getActiveDictionary();
         let translatedValue = null;
-        if (translationDictionary[lowerPlaceholder]) {
-            translatedValue = translationDictionary[lowerPlaceholder];
-        } else {
+        if (activeDict && activeDict[lowerPlaceholder]) {
+            translatedValue = activeDict[lowerPlaceholder];
+        } else if (activeLang === 'ru') {
             for (const rule of regexTranslations) {
                 const match = normalized.match(rule.pattern);
                 if (match) {
@@ -2995,6 +3014,8 @@ function translatePlaceholder(element) {
                     }
                 }
             }
+        } else {
+            translatedValue = translateDynamicGeneric(activeLang, normalized);
         }
         
         if (translatedValue) {
@@ -3020,16 +3041,18 @@ function translateTitle(element) {
             const normalized = normalizeText(title);
             const lowerTitle = normalized.toLowerCase();
             
+            const activeLang = getSavedLanguage();
+            const activeDict = getActiveDictionary();
             let translated = null;
-            if (typeof element.closest === 'function' && element.closest('[data-testid="browser-subagent-step"]')) {
+            if (activeLang === 'ru' && typeof element.closest === 'function' && element.closest('[data-testid="browser-subagent-step"]')) {
                 const brStep = translateBrowserStepIntent(normalized);
                 if (brStep && brStep !== normalized) {
                     translated = brStep;
                 }
             }
-            if (!translated && translationDictionary[lowerTitle]) {
-                translated = translationDictionary[lowerTitle];
-            } else if (!translated) {
+            if (!translated && activeDict && activeDict[lowerTitle]) {
+                translated = activeDict[lowerTitle];
+            } else if (!translated && activeLang === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -3057,6 +3080,8 @@ function translateTitle(element) {
                         translated = uppercaseFirstCyrillic(cmdSum);
                     }
                 }
+            } else if (!translated) {
+                translated = translateDynamicGeneric(activeLang, normalized);
             }
             
             if (translated) {
@@ -3071,11 +3096,13 @@ function translateTitle(element) {
         if (tooltip && typeof tooltip === 'string') {
             const normalized = normalizeText(tooltip);
             const lowerTooltip = normalized.toLowerCase();
+            const activeLangTip = getSavedLanguage();
+            const activeDictTip = getActiveDictionary();
             
             let translated = null;
-            if (translationDictionary[lowerTooltip]) {
-                translated = translationDictionary[lowerTooltip];
-            } else {
+            if (activeDictTip && activeDictTip[lowerTooltip]) {
+                translated = activeDictTip[lowerTooltip];
+            } else if (activeLangTip === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -3086,6 +3113,8 @@ function translateTitle(element) {
                         }
                     }
                 }
+            } else {
+                translated = translateDynamicGeneric(activeLangTip, normalized);
             }
             
             if (translated) {
@@ -3111,10 +3140,12 @@ function translateAriaLabel(element) {
             const normalized = normalizeText(ariaLabel);
             const lower = normalized.toLowerCase();
             
+            const activeLangAria = getSavedLanguage();
+            const activeDictAria = getActiveDictionary();
             let translated = null;
-            if (translationDictionary[lower]) {
-                translated = translationDictionary[lower];
-            } else {
+            if (activeDictAria && activeDictAria[lower]) {
+                translated = activeDictAria[lower];
+            } else if (activeLangAria === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
                     if (match) {
@@ -3125,6 +3156,8 @@ function translateAriaLabel(element) {
                         }
                     }
                 }
+            } else {
+                translated = translateDynamicGeneric(activeLangAria, normalized);
             }
             
             if (translated) {
@@ -3326,23 +3359,6 @@ function stopObserving() {
         translationObserver.disconnect();
         translationObserver = null;
     }
-}
-
-function getSavedLanguage() {
-    try {
-        if (window.name && window.name.includes('antigravity_lang=en')) return 'en';
-        if (window.name && window.name.includes('antigravity_lang=ru')) return 'ru';
-        const local = localStorage.getItem('antigravity_lang');
-        if (local) return local;
-    } catch(e) {}
-    return 'ru';
-}
-
-function setSavedLanguage(lang) {
-    try {
-        localStorage.setItem('antigravity_lang', lang);
-        window.name = 'antigravity_lang=' + lang;
-    } catch(e) {}
 }
 
 function compareSemverClient(vA, vB) {

@@ -15,18 +15,20 @@ const SRC_DIR = path.join(ROOT, 'src');
 const OUT_FILE = path.join(ROOT, 'localization_injected.js');
 
 const MODULES = [
+    'i18n-core.js',
     'helpers.js',
     'dict-ui.js',
     'dict-plugins.js',
     'step-engine.js',
     'regex-rules.js',
     'dom-engine.js',
+    'toolkit-features.js',
     'topbar-ui.js',
     'terminal-boot.js'
 ];
 
 const parts = [];
-parts.push('// AntiGravity 2.0 Russian Localization (auto-assembled by build.cjs from src/*.js)');
+parts.push('// AntiGravity Features (Toolkit) v3.0 (auto-assembled by build.cjs from src/*.js)');
 parts.push('// Do not edit this bundle directly — edit files in src/ and run: node build.cjs');
 parts.push('');
 parts.push('(() => {');
