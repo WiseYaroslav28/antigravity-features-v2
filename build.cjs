@@ -32,6 +32,55 @@ parts.push('// AntiGravity Features (Toolkit) v3.0 (auto-assembled by build.cjs 
 parts.push('// Do not edit this bundle directly — edit files in src/ and run: node build.cjs');
 parts.push('');
 parts.push('(() => {');
+parts.push(`
+// Main-World WCV Portal Overlay Bridge (allows hot-reloaded preload builds to lower
+// AntiGravity's native built-in Browser WebContentsView below Hub UI without restart).
+if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
+    window.self === window.top &&
+    document.documentElement && document.documentElement.dataset.agyMainBridgeOnly === '1') {
+    delete document.documentElement.dataset.agyMainBridgeOnly;
+    if (window.electronNative && window.electronNative.wcvBrowser &&
+        typeof window.electronNative.wcvBrowser.setPortalOverlayOpen === 'function') {
+        if (!window.__agy_main_portal_bridge_v1) {
+            window.__agy_main_portal_bridge_v1 = true;
+            let lastReassertTs = 0;
+            let reassertBurst = 0;
+            const applyPortalFromDom = () => {
+                try {
+                    const wantOpen = document.documentElement.dataset.agyPortalOpen === '1';
+                    const res = window.electronNative.wcvBrowser.setPortalOverlayOpen(wantOpen);
+                    if (res && typeof res.catch === 'function') res.catch(() => {});
+                } catch (e) {}
+            };
+            document.addEventListener('agy-portal-overlay-sync', applyPortalFromDom);
+            if (typeof window.electronNative.wcvBrowser.onZOrderChanged === 'function') {
+                try {
+                    window.electronNative.wcvBrowser.onZOrderChanged((st) => {
+                        if (document.documentElement.dataset.agyPortalOpen === '1' && st && st.zOrder === 1) {
+                            const now = Date.now();
+                            if (now - lastReassertTs > 1000) {
+                                lastReassertTs = now;
+                                reassertBurst = 0;
+                            }
+                            if (++reassertBurst <= 6) {
+                                applyPortalFromDom();
+                            }
+                        }
+                    });
+                } catch (e) {}
+            }
+        }
+        document.documentElement.dataset.agyMainBridgeVer = '1';
+        if (document.documentElement.dataset.agyPortalOpen === '1') {
+            try {
+                const res = window.electronNative.wcvBrowser.setPortalOverlayOpen(true);
+                if (res && typeof res.catch === 'function') res.catch(() => {});
+            } catch (e) {}
+        }
+    }
+    return;
+}
+`.trim());
 
 for (const mod of MODULES) {
     const modPath = path.join(SRC_DIR, mod);

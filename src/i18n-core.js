@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.0.1';
+const AGY_TOOLKIT_VERSION = '3.0.2';
 const AGY_LOCALE_CACHE_REV = 2;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -637,7 +637,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: 'Full',
-        compactMode: 'Compact chat spacing',
         promptNav: 'Chat message bookmarks',
         exportChat: 'Export chat to Markdown (.md)',
         exporting: 'Exporting…',
@@ -705,7 +704,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: 'Макс',
-        compactMode: 'Компактный режим чата',
         promptNav: 'Закладки сообщений в чате',
         exportChat: 'Экспорт диалога в Markdown (.md)',
         exporting: 'Экспорт…',
@@ -773,7 +771,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: '宽屏',
-        compactMode: '紧凑排版模式',
         promptNav: '对话消息书签',
         exportChat: '导出对话为 Markdown (.md)',
         exporting: '正在导出…',
@@ -841,7 +838,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: '全寬',
-        compactMode: '精簡排版模式',
         promptNav: '對話訊息書籤',
         exportChat: '匯出對話為 Markdown (.md)',
         exporting: '正在匯出…',
@@ -909,7 +905,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: 'Máx',
-        compactMode: 'Modo compacto del chat',
         promptNav: 'Marcadores de mensajes',
         exportChat: 'Exportar chat a Markdown (.md)',
         exporting: 'Exportando…',
@@ -977,7 +972,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: 'Máx',
-        compactMode: 'Modo compacto do chat',
         promptNav: 'Favoritos de mensagens',
         exportChat: 'Exportar chat para Markdown (.md)',
         exporting: 'Exportando…',
@@ -1045,7 +1039,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: '最大',
-        compactMode: 'コンパクト表示',
         promptNav: 'チャットメッセージのブックマーク',
         exportChat: 'チャットを Markdown (.md) で保存',
         exporting: '書き出し中…',
@@ -1113,7 +1106,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: '최대',
-        compactMode: '컴팩트 채팅 간격',
         promptNav: '채팅 메시지 북마크',
         exportChat: '채팅을 Markdown (.md)으로 내보내기',
         exporting: '내보내는 중…',
@@ -1181,7 +1173,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: 'Voll',
-        compactMode: 'Kompakter Chat-Modus',
         promptNav: 'Chat-Lesezeichen',
         exportChat: 'Chat als Markdown (.md) exportieren',
         exporting: 'Exportiere…',
@@ -1249,7 +1240,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: 'Max',
-        compactMode: 'Mode chat compact',
         promptNav: 'Signets des messages du chat',
         exportChat: 'Exporter le chat en Markdown (.md)',
         exporting: 'Export…',
@@ -1317,7 +1307,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: 'Макс',
-        compactMode: 'Компактний режим чату',
         promptNav: 'Закладки повідомлень у чаті',
         exportChat: 'Експорт діалогу в Markdown (.md)',
         exporting: 'Експорт…',
@@ -1385,7 +1374,6 @@ const TOOLKIT_I18N = {
         wWide: '960px',
         wWider: '1200px',
         wFull: 'Tam',
-        compactMode: 'Kompakt sohbet aralığı',
         promptNav: 'Sohbet mesajı yer imleri',
         exportChat: 'Sohbeti Markdown (.md) olarak dışa aktar',
         exporting: 'Dışa aktarılıyor…',

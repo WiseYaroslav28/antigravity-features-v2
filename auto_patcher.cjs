@@ -448,6 +448,8 @@ if (!window.__antigravity_translation_initialized) {
         window.__antigravity_open_external = (url) => electron_1.ipcRenderer.invoke('shell:open-external', url);
         window.__antigravity_reload_subframes = (code) => electron_1.ipcRenderer.invoke('ag-loc:hot-reload-subframes', code);
         window.__antigravity_reload_main = (code) => electron_1.ipcRenderer.invoke('ag-loc:hot-reload-main', code);
+        window.__antigravity_set_portal_overlay = (open) => electron_1.ipcRenderer.invoke('wcv:set-portal-overlay-open', !!open);
+        window.__antigravity_on_wcv_zorder = (cb) => { const h = (_e, p) => { try { cb(p); } catch (e) {} }; electron_1.ipcRenderer.on('wcv:z-order-changed', h); return () => electron_1.ipcRenderer.removeListener('wcv:z-order-changed', h); };
         ${localizationCode}
         window.__antigravity_translation_success = true;
     } catch(e) {

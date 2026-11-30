@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v3.0.1-blue.svg)](../version.json)
+[![Sürüm](https://img.shields.io/badge/version-v3.0.2-blue.svg)](../version.json)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Hedef](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,7 +27,7 @@
 </p>
 
 > **Google AntiGravity 2.0 (Windows ve macOS) için sade, hafif ve %100 yerel UI & UX Araç Seti:**
-> **İşletim sistemi dilini otomatik algılayan 12 arayüz dili (dil başına 7.077 terim)**, **yerel ve gerçek zamanlı Sohbet Bağlam Penceresi (Context Window) İzleyicisi** (üst çubukta mini ilerleme çubuğu + sıkıştırma öncesi özelleştirilebilir eşik uyarısı), **Sohbet Genişliği ve Kompakt Mod**, **Hızlı İstem (Prompt) Gezgini**, **Tek Tıkla Markdown Sohbet Dışa Aktarımı**, **Çoklu Monitör ve Sistem Tepsisi (Tray) düzeltmeleri** ile **CDP gerektirmeyen (Zero-CDP) Anında Otomatik Güncellemeler**.
+> **İşletim sistemi dilini otomatik algılayan 12 arayüz dili (dil başına 7.077 terim)**, **yerel ve gerçek zamanlı Sohbet Bağlam Penceresi (Context Window) İzleyicisi** (üst çubukta mini ilerleme çubuğu + sıkıştırma öncesi özelleştirilebilir eşik uyarısı), **Sohbet Genişliği**, **Sohbet Mesajı Yer İmleri**, **Tek Tıkla Markdown Sohbet Dışa Aktarımı**, **Çoklu Monitör ve Sistem Tepsisi (Tray) düzeltmeleri** ile **CDP gerektirmeyen (Zero-CDP) Anında Otomatik Güncellemeler**.
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## ✨ `v3.0.1` Sürümündeki Yenilikler
+## ✨ `v3.0.2` Sürümündeki Yenilikler
 
 ### 1. 🌍 12 Dil: OS Otomatik Algılama ve Lazy Loading
 Google AntiGravity 2.0 varsayılan olarak yalnızca İngilizce gelir. **AntiGravity Features (Toolkit)**, ilk açılışta işletim sisteminizin dilini (`navigator.languages` / `Intl`) hiçbir manuel ayar gerektirmeden otomatik olarak algılar:
@@ -85,7 +85,6 @@ Bir görevin tam ortasında beklenmedik otomatik sıkıştırmalara (auto-compac
 ### 3. 📐 Sohbet Düzeni ve Üretkenlik Araçları (Yerleşik Görünüm Ayarlarında Olmayanlar)
 AntiGravity renk temalarını ve yazı tipi boyutunu zaten yerleşik olarak yönetir; bu nedenle **Toolkit** tekrara düşmez ve yalnızca gerçekten eksik olanları ekler:
 - **Sohbet Sütunu Genişliği:** Ultra geniş monitörler için `Std`, `960px`, `1200px` ve `Full (94%)` seçenekleri arasında geçiş yapın.
-- **Kompakt Sohbet Modu:** Ekrana daha fazla konuşma sığdırmak için daha sıkı dikey mesaj ve adım aralığı.
 - **Sohbet Mesajı Yer İmleri:** Herhangi bir mesajınızın veya yapay zeka yanıtının üzerine gelip sağdaki yer imi simgesine tıklayarak kaydedin (isteğe bağlı özel etiketle) ve üst çubuktaki yer imi düğmesinden tek tıkla o konuya geri dönün. Toolkit içinden açılıp kapatılabilir.
 - **Tek Tıkla Markdown (`.md`) Sohbet Dışa Aktarımı:** Aktif konuşmanın tamamını (yukarıda kalan/kaydırılmış mesajlar dahil) doğrudan diskten okuyarak düzenli bir Markdown dosyasına aktarır.
 - **Arayüz ve OS İyileştirmeleri:** Genişletilmiş Model Seçici paneli (model adlarının ve rozetlerinin kesilmesini önler), çoklu monitör pencere geometrisi kalıcılığı, Windows sistem tepsisi sol tıkla geri yükleme ve güvenli macOS `codesign` & `mac_updater.cjs` desteği.

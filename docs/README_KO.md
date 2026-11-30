@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.1-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.2-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,7 +27,7 @@
 </p>
 
 > **Google AntiGravity 2.0(Windows & macOS)을 위한 깔끔하고 가벼운 100% 로컬 UI & UX 툴킷:**
-> **OS 언어 자동 감지를 지원하는 12개 인터페이스 언어(로케일당 7,077개 용어)**, **로컬 실시간 채팅 컨텍스트 윈도우 모니터**(상단 바 미니 진행률 표시줄 + 컴팩션 전 사용자 지정 임계치 자동 알림), **채팅 너비 및 컴팩트 모드**, **채팅 메시지 북마크**, **원클릭 Markdown 채팅 내보내기**, **멀티 모니터 및 시스템 트레이 수정**, **Zero-CDP 실시간 자동 업데이트**를 제공합니다.
+> **OS 언어 자동 감지를 지원하는 12개 인터페이스 언어(로케일당 7,077개 용어)**, **로컬 실시간 채팅 컨텍스트 윈도우 모니터**(상단 바 미니 진행률 표시줄 + 컴팩션 전 사용자 지정 임계치 자동 알림), **채팅 너비 조절**, **채팅 메시지 북마크**, **원클릭 Markdown 채팅 내보내기**, **멀티 모니터 및 시스템 트레이 수정**, **Zero-CDP 실시간 자동 업데이트**를 제공합니다.
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## ✨ `v3.0.1`의 새로운 기능
+## ✨ `v3.0.2`의 새로운 기능
 
 ### 1. 🌍 OS 자동 감지 및 지연 로딩을 지원하는 12개 언어
 Google AntiGravity 2.0은 기본적으로 영어만 지원합니다. **AntiGravity Features (Toolkit)**는 별도의 수동 설정 없이 첫 실행 시 OS 언어(`navigator.languages` / `Intl`)를 자동으로 감지합니다:
@@ -85,7 +85,6 @@ Google AntiGravity 2.0은 기본적으로 영어만 지원합니다. **AntiGravi
 ### 3. 📐 채팅 레이아웃 및 생산성 도구 (기본 외관 설정에 없는 기능)
 AntiGravity가 이미 색상 테마와 글꼴 크기를 기본 제공하고 있으므로, **Toolkit**은 중복 기능을 피하고 실제로 부족한 기능만 추가했습니다:
 - **채팅 칼럼 너비:** 울트라와이드 모니터에 맞춰 `Std`, `960px`, `1200px`, `Full (94%)` 중 선택할 수 있습니다.
-- **컴팩트 채팅 모드:** 턴(turn)과 스텝(step) 사이의 세로 여백을 줄여 한 화면에 더 많은 대화를 표시합니다.
 - **채팅 메시지 북마크:** 내 질문이나 AI 답변에 마우스를 올리고 오른쪽 북마크 아이콘을 눌러 저장(선택 메모 추가 가능)하고, 상단 바 북마크 버튼에서 언제든 원하는 주제로 1클릭 이동할 수 있습니다. Toolkit에서 켜고 끌 수 있습니다.
 - **원클릭 Markdown(`.md`) 채팅 내보내기:** 화면 위로 스크롤되어 가려진 턴까지 포함해 디스크에서 현재 대화 전체를 깔끔한 Markdown 파일로 내보냅니다.
 - **UI 및 OS 수정 사항:** 모델 선택 패널 확장(모델명/배지 잘림 방지), 멀티 모니터 창 위치·크기 유지, Windows 시스템 트레이 좌클릭 복원, 안전한 macOS `codesign` 및 `mac_updater.cjs` 지원.

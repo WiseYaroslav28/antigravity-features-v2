@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.1: закладки сообщений прямо в чате (флажок при наведении на любой ваш запрос или ответ ИИ с опциональной подписью + компактная кнопка закладок в шапке с отключением в настройках) и усиленный компактный режим чата.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.2: все всплывающие окна ((i) Toolkit, % памяти чата, закладки и выбор языка) теперь раскрываются ровно под своей кнопкой поверх встроенного браузера AntiGravity; кнопка закладок в шапке всегда на месте; убран лишний тумблер компактного режима.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -130,12 +130,6 @@ function initLanguageSwitcher() {
                             <button type="button" class="agy-seg-btn" data-width="wide" id="tk-w-wide">960px</button>
                             <button type="button" class="agy-seg-btn" data-width="wider" id="tk-w-wider">1200px</button>
                             <button type="button" class="agy-seg-btn" data-width="full" id="tk-w-full">Full</button>
-                        </div>
-                    </div>
-                    <div class="update-toggle-row" id="tk-row-compact">
-                        <span class="update-toggle-label" id="tk-lbl-compact">Compact chat spacing</span>
-                        <div class="update-toggle-switch" id="tk-sw-compact" role="switch" aria-checked="false">
-                            <div class="update-toggle-knob"></div>
                         </div>
                     </div>
                     <div class="update-toggle-row" id="tk-row-pnav">
@@ -432,10 +426,12 @@ function initLanguageSwitcher() {
 
         /* Unified Tabbed Toolkit Popup */
         .update-popup {
-            position: absolute;
-            top: 34px;
-            right: 0;
+            position: fixed;
+            top: 40px;
+            left: 16px;
             width: 320px;
+            max-height: calc(100vh - 54px);
+            overflow-y: auto;
             background: var(--card, var(--background, #1e1f22));
             border: 1px solid var(--card-border, var(--border, #3c4043));
             border-radius: 12px;
@@ -836,7 +832,6 @@ function initLanguageSwitcher() {
         const chkAuto = document.getElementById('tk-chk-ctx-autopopup');
         const rngThr = document.getElementById('tk-rng-ctx-threshold');
         const valThr = document.getElementById('tk-val-ctx-threshold');
-        const swComp = document.getElementById('tk-sw-compact');
         const swPnav = document.getElementById('tk-sw-pnav');
 
         if (swCtx) {
@@ -855,10 +850,6 @@ function initLanguageSwitcher() {
         }
         if (rngThr) rngThr.value = String(cfg.contextThreshold);
         if (valThr) valThr.textContent = cfg.contextThreshold + '%';
-        if (swComp) {
-            swComp.classList.toggle('active', !!cfg.compactMode);
-            swComp.setAttribute('aria-checked', String(!!cfg.compactMode));
-        }
         if (swPnav) {
             swPnav.classList.toggle('active', !!cfg.promptNavEnabled);
             swPnav.setAttribute('aria-checked', String(!!cfg.promptNavEnabled));
@@ -884,7 +875,6 @@ function initLanguageSwitcher() {
         setTxt('tk-w-wide', tk('wWide'));
         setTxt('tk-w-wider', tk('wWider'));
         setTxt('tk-w-full', tk('wFull'));
-        setTxt('tk-lbl-compact', tk('compactMode'));
         setTxt('tk-lbl-pnav', tk('promptNav'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
         setTxt('update-autoupdate-label', '🔄 ' + tk('autoUpdate'));
@@ -947,16 +937,6 @@ function initLanguageSwitcher() {
             renderToolkitControls();
         });
     });
-    const rowCompact = document.getElementById('tk-row-compact');
-    if (rowCompact) {
-        rowCompact.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!window.__agy_toolkit_api) return;
-            const cur = window.__agy_toolkit_api.getSettings();
-            window.__agy_toolkit_api.saveSettings({ compactMode: !cur.compactMode });
-            renderToolkitControls();
-        });
-    }
     const rowPnav = document.getElementById('tk-row-pnav');
     if (rowPnav) {
         rowPnav.addEventListener('click', (e) => {
@@ -1095,6 +1075,7 @@ function initLanguageSwitcher() {
 
     function closeLangDropdown() {
         langDropdown.classList.remove('open');
+        if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
     function toggleLangDropdown() {
@@ -1109,8 +1090,10 @@ function initLanguageSwitcher() {
         renderLangPillAndMenu();
         const swRect = document.getElementById('antigravity-lang-switcher').getBoundingClientRect();
         langDropdown.style.top = Math.round(swRect.bottom + 6) + 'px';
+        langDropdown.style.left = 'auto';
         langDropdown.style.right = Math.max(10, Math.round(window.innerWidth - swRect.right)) + 'px';
         langDropdown.classList.add('open');
+        if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
     async function selectLanguage(nextLang) {
@@ -1392,6 +1375,17 @@ function initLanguageSwitcher() {
         } catch (e) {}
     }
 
+    const positionMainPopupDirectly = () => {
+        if (!popupCard) return;
+        const wRect = wrapper.getBoundingClientRect();
+        const popW = 320;
+        const left = Math.max(12, Math.min(Math.round(wRect.right - popW), window.innerWidth - popW - 12));
+        const top = Math.max(8, Math.round(wRect.bottom + 8));
+        popupCard.style.top = top + 'px';
+        popupCard.style.left = left + 'px';
+        popupCard.style.right = 'auto';
+    };
+
     const setPopupPinned = (pinned) => {
         wrapper.classList.toggle('show-popup', !!pinned);
         if (popupBackdrop) popupBackdrop.classList.toggle('active', !!pinned);
@@ -1400,9 +1394,11 @@ function initLanguageSwitcher() {
             if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
                 window.__agy_toolkit_api.closePopovers();
             }
+            positionMainPopupDirectly();
             renderToolkitControls();
             applyToolkitUiTranslations();
         }
+        if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     };
     const closePopup = () => {
         setPopupPinned(false);
@@ -1504,6 +1500,7 @@ function initLanguageSwitcher() {
             if (!resp.ok) return false;
             const code = await resp.text();
             if (!code || code.length < 50000 || !code.includes('ANTIGRAVITY_LOC_SUPERSEDED')) return false;
+            window.__antigravity_last_loc_code = code;
             const fetchedVer = resp.headers.get('X-AG-Loc-Version') || targetVersion || currentLocalVersion;
             const fetchedHash = resp.headers.get('X-AG-Loc-Hash') || targetHash || '';
             window.__antigravity_last_http_reload_at = Date.now();
@@ -1786,6 +1783,9 @@ function initLanguageSwitcher() {
     renderLangPillAndMenu();
     renderToolkitControls();
     applyToolkitUiTranslations();
+    if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.refreshI18n === 'function') {
+        window.__agy_toolkit_api.refreshI18n();
+    }
     checkUpdateStatus();
     checkGithubRemoteVersion();
     startTopbarTrackingBurst(450);
