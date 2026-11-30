@@ -1,21 +1,52 @@
 # 🚀 AntiGravity Features (Toolkit) — Multi-Language & UX Suite for Google AntiGravity 2.0
 
-![AntiGravity Features (Toolkit) v3.0](assets/hero-banner.jpg)
+![AntiGravity Features (Toolkit) v3.0](assets/hero-banner-v3.jpg)
 
 [![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
-[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-12-languages-with-os-auto-detection)
+[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-1-12-languages-with-os-auto-detection--lazy-loading)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
 
-🌐 **Documentation:** **🇬🇧 English** | [**🇷🇺 Русская документация (Полный русификатор + Toolkit)**](docs/README_RU.md) | [**▶️ YouTube**](https://www.youtube.com/shorts/sucYFc3UqpM) | [**📖 Habr**](https://habr.com/ru/articles/1104106/) | [**💬 Issues & Ideas**](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/new/choose) | [**💜 Support**](#-support--donate)
+<p align="center">
+  <strong>🌐 README Languages:</strong><br/>
+  <strong>English</strong> ·
+  <a href="docs/README_RU.md">Русский</a> ·
+  <a href="docs/README_ZH_CN.md">简体中文</a> ·
+  <a href="docs/README_ZH_TW.md">繁體中文</a> ·
+  <a href="docs/README_ES.md">Español</a> ·
+  <a href="docs/README_PT_BR.md">Português (BR)</a> ·
+  <a href="docs/README_JA.md">日本語</a> ·
+  <a href="docs/README_KO.md">한국어</a> ·
+  <a href="docs/README_DE.md">Deutsch</a> ·
+  <a href="docs/README_FR.md">Français</a> ·
+  <a href="docs/README_UK.md">Українська</a> ·
+  <a href="docs/README_TR.md">Türkçe</a>
+</p>
 
 > **A clean, lightweight, 100% local UI & UX Toolkit for Google AntiGravity 2.0 (Windows & macOS):**
-> **12 interface languages with automatic OS language detection**, a **local real-time Chat Context Window Monitor** (miniature topbar progress bar + customizable threshold auto-alert before compaction), **Chat Width & Compact Mode**, **Quick Prompt Navigator**, **1-Click Markdown Chat Export**, **Multi-Monitor & Tray fixes**, and **Zero-CDP Live Auto-Updates**.
+> **12 interface languages with automatic OS language detection (7,077 terms/locale)**, a **local real-time Chat Context Window Monitor** (miniature topbar progress bar + customizable threshold auto-alert before compaction), **Chat Width & Compact Mode**, **Quick Prompt Navigator**, **1-Click Markdown Chat Export**, **Multi-Monitor & Tray fixes**, and **Zero-CDP Live Auto-Updates**.
 >
-> **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все плагины и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились 11 языков мира, локальный монитор контекста чата, управление шириной чата, навигатор по сообщениям и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
+> **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все 109 плагинов и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились ещё 10 языков мира, локальный монитор контекста чата, управление шириной чата, навигатор по сообщениям и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
+
+---
+
+## 🖼️ Live Interface Previews
+
+### Toolkit Controls, Local Context Monitor & 12-Language Menu
+![AntiGravity Features (Toolkit) v3.0 Controls](assets/preview-toolkit.png)
+
+### Live Multi-Language Localization (`RU`, `简体中文`, `日本語`, `Español`)
+![Multi-Language Localization RU, ZH-CN, JA, ES](assets/preview-multilang.png)
+
+<details>
+<summary>🌍 View more languages (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>)</summary>
+
+![Multi-Language Localization KO, DE, FR, PT-BR](assets/preview-multilang-more.png)
+
+</details>
 
 ---
 
@@ -26,30 +57,30 @@ Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)**
 - **Japanese OS** → opens directly in Japanese (`[ EN | JA ▾ ]`)
 - **Russian OS** → opens directly in flagship 100%-polished Russian (`[ EN | RU ▾ ]`)
 - **English OS** → stays in original English (`[ 🌐 EN ▾ ]`) with all UX Toolkit features active, never forcing translation
-- **Instant switching & zero bloat:** non-English locale packs (`7,000+` UI & plugin strings each) are loaded lazily on demand and cached in `IndexedDB` — only **one** active language stays in memory.
+- **Instant switching & zero bloat:** non-English locale packs (`7,077` UI & plugin terms each) are loaded lazily on demand and cached in `IndexedDB` — only **one** active language stays in memory.
 
-| Code | Language | Coverage |
-| :--- | :--- | :--- |
-| `en` | **English** | Native original + full Toolkit UI |
-| `ru` | **Русский** | Flagship 100% hand-polished UI + 109 Marketplace plugins + dynamic step engine |
-| `zh-CN` | **简体中文** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `zh-TW` | **繁體中文** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `es` | **Español** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `pt-BR` | **Português (BR)** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `ja` | **日本語** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `ko` | **한국어** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `de` | **Deutsch** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `fr` | **Français** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `uk` | **Українська** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
-| `tr` | **Türkçe** | Full UI & plugins dictionary (7,000+ terms) + dynamic templates + Toolkit UI |
+| Code | Language | README | Coverage |
+| :--- | :--- | :--- | :--- |
+| `en` | **English** | [README.md](README.md) | Native original + full Toolkit UI |
+| `ru` | **Русский** | [docs/README_RU.md](docs/README_RU.md) | Flagship 100% hand-polished UI + 109 Marketplace plugins + dynamic step engine |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](docs/README_ZH_CN.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](docs/README_ZH_TW.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `es` | **Español** | [docs/README_ES.md](docs/README_ES.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](docs/README_PT_BR.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `ja` | **日本語** | [docs/README_JA.md](docs/README_JA.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `ko` | **한국어** | [docs/README_KO.md](docs/README_KO.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `de` | **Deutsch** | [docs/README_DE.md](docs/README_DE.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `fr` | **Français** | [docs/README_FR.md](docs/README_FR.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `uk` | **Українська** | [docs/README_UK.md](docs/README_UK.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `tr` | **Türkçe** | [docs/README_TR.md](docs/README_TR.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
 
 ---
 
 ### 2. 🧠 Local Context Window Monitor (Zero-Lag, Fully Configurable)
-Never get blindsided by sudden auto-compaction mid-task again. Reads your active conversation's local `transcript.jsonl` tail on disk in **< 2 ms** (zero server polling, zero lag):
+Never get blindsided by sudden auto-compaction mid-task again. Reads your active conversation's local `transcript.jsonl` tail on disk in **< 4 ms** (zero server polling, zero lag):
 - **Toggleable On/Off** anytime in the Toolkit panel.
-- **Inline Miniature Progress Bar** (optional checkbox): sits sleekly right before the language switcher in the topbar (`[ ▓▓▓░░ 42% ]`), with color stages (emerald → amber → coral) and click-to-inspect breakdown (exact tokens `used / limit`, active model, cache hit rate, last reply tokens, 1-click `Copy /compact`).
-- **Customizable Threshold Auto-Alert** (`50%` – `95%`, default `80%`): automatically pops up a clean, non-blocking warning once per fill cycle when your conversation approaches your chosen threshold — even if the miniature bar is hidden.
+- **Inline Miniature Progress Bar** (optional checkbox): sits sleekly right before the language switcher in the topbar (`[ ▓▓▓░░ 42% ]`), with smooth loading shimmer on chat switches, color stages (emerald → amber → coral), and click-to-inspect breakdown anchored cleanly beneath the bar (exact tokens `used / limit`, active model, cache hit rate, last reply tokens, 1-click `Copy /compact`).
+- **Customizable Threshold Auto-Alert** (`50%` – `95%`, default `80%`): when the miniature bar is hidden, automatically drops down calmly below the topbar once per fill cycle as your active chat approaches your chosen threshold.
 
 ---
 
@@ -103,7 +134,7 @@ Open the **`i`** Toolkit panel → **Updates** tab → **Uninstall toolkit…**,
 | File / Folder | Purpose |
 | :--- | :--- |
 | [`src/`](src/) + [`build.cjs`](build.cjs) | Modular source (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`) assembled with zero dependencies (`npm run build`). |
-| [`locales/`](locales/) | Lazy-loaded JSON dictionaries for `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (cached locally in IndexedDB). |
+| [`locales/`](locales/) | Lazy-loaded JSON dictionaries (7,077 terms each) for `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (cached locally in IndexedDB). |
 | [`index.js`](index.js) | Local MCP server, GitHub auto-updater, HTTP hot-reload (`/localization.js`), on-demand locale server (`/locales/:lang.json`), local context monitor (`/context-usage`), and Markdown exporter (`/export-chat`) on `127.0.0.1:39228`. |
 | [`auto_patcher.cjs`](auto_patcher.cjs) & [`exit_patcher.cjs`](exit_patcher.cjs) | Safe `app.asar` patcher with V8 syntax validation and silent background update swapping. |
 | [`mac_updater.cjs`](mac_updater.cjs) | Safe macOS AntiGravity updater with SHA-512 + Google LLC `EQHXZ8M8AV` signature verification and atomic rollback. |

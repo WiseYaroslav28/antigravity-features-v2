@@ -1,0 +1,162 @@
+# 🚀 AntiGravity Features (Toolkit) — Google AntiGravity 2.0 向け多言語＆UX 拡張スイート
+
+![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
+
+[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--os自動検出遅延読み込み対応の12言語)
+[![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
+[![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+
+<p align="center">
+  <strong>🌐 README 言語:</strong><br/>
+  <a href="../README.md">English</a> ·
+  <a href="README_RU.md">Русский</a> ·
+  <a href="README_ZH_CN.md">简体中文</a> ·
+  <a href="README_ZH_TW.md">繁體中文</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_PT_BR.md">Português (BR)</a> ·
+  <strong>日本語</strong> ·
+  <a href="README_KO.md">한국어</a> ·
+  <a href="README_DE.md">Deutsch</a> ·
+  <a href="README_FR.md">Français</a> ·
+  <a href="README_UK.md">Українська</a> ·
+  <a href="README_TR.md">Türkçe</a>
+</p>
+
+> **Google AntiGravity 2.0（Windows / macOS）向けのクリーン・軽量・100% ローカル動作の UI ＆ UX ツールキット：**
+> **OS 言語を自動検出する 12 の UI 言語（各ロケール 7,077 語彙）**、**ローカル・リアルタイムのチャットコンテキストウィンドウモニター**（トップバーのミニプログレスバー＋圧縮前のしきい値自動アラート）、**チャット幅調整＆コンパクトモード**、**クイックプロンプトナビゲーター**、**ワンクリック Markdown チャットエクスポート**、**マルチモニター＆システムトレイの不具合修正**、そして **Zero-CDP ライブ自動アップデート**を搭載しています。
+
+---
+
+## 🖼️ ライブインターフェースプレビュー
+
+### Toolkit コントロール、ローカルコンテキストモニター、12言語メニュー
+![AntiGravity Features (Toolkit) v3.0 コントロール](../assets/preview-toolkit.png)
+
+### リアルタイム多言語ローカライズ（`RU`, `简体中文`, `日本語`, `Español`）
+![多言語ローカライズ RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
+
+<details>
+<summary>🌍 その他の言語を見る（<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>）</summary>
+
+![多言語ローカライズ KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
+
+</details>
+
+---
+
+## ✨ `v3.0.0` の新機能
+
+### 1. 🌍 OS自動検出＆遅延読み込み対応の12言語
+Google AntiGravity 2.0 は本来英語のみに対応しています。**AntiGravity Features (Toolkit)** は初回起動時に OS の言語設定（`navigator.languages` / `Intl`）を自動検出し、手動設定なしで即座に適用します：
+- **日本語 OS** → 起動時から日本語表示（`[ EN | JA ▾ ]`）
+- **ロシア語 OS** → 完成度 100% のフラッグシップ版ロシア語表示（`[ EN | RU ▾ ]`）
+- **英語 OS** → 元の英語（`[ 🌐 EN ▾ ]`）のまま維持しつつすべての UX Toolkit 機能を有効化（不要な翻訳は強制されません）
+- **高速切り替え＆省メモリ：** 英語以外のロケールパック（各 `7,077` 件の UI・プラグイン用語を収録）はオンデマンドで遅延読み込みされ、`IndexedDB` にキャッシュされます。メモリ上に保持されるのは現在有効な **1 言語のみ** です。
+
+| コード | 言語 | README | 対応範囲 |
+| :--- | :--- | :--- | :--- |
+| `en` | **English** | [README.md](../README.md) | オリジナル英語＋フル Toolkit UI |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100% 手動ブラッシュアップ済み UI ＋ 109 Marketplace プラグイン＋動的ステップエンジン |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `es` | **Español** | [docs/README_ES.md](README_ES.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+
+---
+
+### 2. 🧠 ローカルコンテキストウィンドウモニター（遅延ゼロ・フルカスタマイズ対応）
+作業の途中で突然自動コンパクション（要約圧縮）が走って驚くことはもうありません。アクティブな会話のローカル `transcript.jsonl` の末尾をディスクから **4 ms 未満** で直接読み取ります（サーバーポーリング不要・ラグなし）：
+- **いつでもオン／オフ切り替え可能**（Toolkit パネルから設定）。
+- **インライン・ミニプログレスバー**（任意でチェックボックスから有効化）：トップバーの言語スイッチャーのすぐ左にスマートに表示され（`[ ▓▓▓░░ 42% ]`）、チャット切り替え時の滑らかなシマーアニメーション、使用量に応じたカラー変化（エメラルド → アンバー → コーラル）、さらにクリックでバー直下に詳細内訳を表示します（正確なトークン数 `使用量 / 上限`、使用中モデル、キャッシュヒット率、直近の応答トークン数、ワンクリック `Copy /compact`）。
+- **しきい値カスタマイズ可能な自動アラート**（`50%` 〜 `95%`、デフォルト `80%`）：ミニプログレスバーを非表示にしている場合、アクティブなチャットが指定したしきい値に近づくと、1 回の充填サイクルにつき 1 度だけトップバーの下に控えめな通知をドロップダウン表示します。
+
+---
+
+### 3. 📐 チャットレイアウト＆生産性向上ツール（標準の外観設定にない機能）
+カラーテーマやフォントサイズは AntiGravity 標準機能で調整できるため、**Toolkit** は機能の重複を避け、本当に不足している機能だけを追加しています：
+- **チャットカラム幅：** `Std`、`960px`、`1200px`、ウルトラワイドモニター向けの `Full (94%)` から切り替え可能。
+- **コンパクトチャットモード：** ターン間・ステップ間の縦余白を詰め、1 画面により多くの会話履歴を表示。
+- **クイックプロンプトナビゲーター：** 控えめなフローティングピル（`↑ | ☰ N | ↓`）から先頭・末尾へ即座にジャンプしたり、プロンプト一覧（アウトライン）を開いて長いチャット内の過去メッセージへ直接移動可能。
+- **ワンクリック Markdown（`.md`）チャットエクスポート：** スクロールアウトされたターンも含め、アクティブな会話全体をディスクから取得し、整理された Markdown ファイルとして出力。
+- **UI ＆ OS の不具合修正：** モデルセレクターパネルの幅拡張（モデル名やバッジの見切れを防止）、マルチモニター環境でのウィンドウ位置・サイズ復元、Windows システムトレイの左クリック復元、さらに macOS の安全な `codesign` ＆ `mac_updater.cjs` サポートを搭載。
+
+---
+
+### 4. 🛡️ クリーン・安全・100% ローカル動作
+- **プロキシ不使用、ネットワーク傍受なし、OAuth やアカウントへの干渉なし、テレメトリ一切なし。**
+- **CDP ポート不要：** `127.0.0.1:39228` 経由でホットリロードを行い、更新されたすべてのファイルを適用前に V8 構文チェック（`node --check`）で検証します。
+- **ワンクリックでクリーンアンインストール：** トップバーの Toolkit パネル（またはターミナルの 1 行コマンド）から工場出荷状態の `app.asar` にいつでも復元できます。
+
+---
+
+## ⚡ 1行インストール（Windows & macOS）
+
+### 方法 1 — ターミナルからインストール（Git 不要）
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
+```
+
+**macOS（Apple Silicon ＆ Intel 対応 — `codesign` 自動再署名を含む）:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
+```
+
+### 方法 2 — AntiGravity 自身にインストールさせる（セルフインストールプロンプト）
+以下の指示を任意の AntiGravity チャットにそのまま貼り付けてください：
+- **Windows:**
+  > `PowerShell で次のコマンドを実行して、https://github.com/WiseYaroslav28/antigravity-features-v2 から AntiGravity Features (Toolkit) をインストールしてください: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+- **macOS:**
+  > `bash で次のコマンドを実行して、https://github.com/WiseYaroslav28/antigravity-features-v2 から macOS 版 AntiGravity Features (Toolkit) をインストールしてください: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+### 🗑️ クリーンアンインストール
+**`i`** Toolkit パネル → **Updates** タブ → **Uninstall toolkit…** をクリックするか、以下のコマンドを実行してください：
+- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
+- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+---
+
+## 🗂️ アーキテクチャ
+
+| ファイル / フォルダ | 役割 |
+| :--- | :--- |
+| [`src/`](../src/) + [`build.cjs`](../build.cjs) | 依存関係ゼロ（`npm run build`）でビルドされるモジュール化ソース群（`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`）。 |
+| [`locales/`](../locales/) | `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` 向けの遅延読み込み用 JSON 辞書（各 7,077 語彙・ローカルの IndexedDB にキャッシュ）。 |
+| [`index.js`](../index.js) | ローカル MCP サーバー、GitHub 自動アップデータ、`127.0.0.1:39228` 上の HTTP ホットリロード（`/localization.js`）、オンデマンドロケール配信（`/locales/:lang.json`）、ローカルコンテキストモニター（`/context-usage`）、Markdown エクスポーター（`/export-chat`）。 |
+| [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | V8 構文検証とバックグラウンドでのサイレント更新スワップを備えた安全な `app.asar` パッチャー。 |
+| [`mac_updater.cjs`](../mac_updater.cjs) | SHA-512 ハッシュ検証・Google LLC `EQHXZ8M8AV` 署名検証およびアトミックロールバックを備えた安全な macOS 版 AntiGravity アップデータ。 |
+| [`backup_manager.js`](../backup_manager.js) | マルチモニター環境でのウィンドウ位置およびジオメトリの永続化。 |
+
+---
+
+## 💜 サポート＆寄付
+
+**AntiGravity Features (Toolkit)** が日々の開発作業の時短に役立っている場合、世界中どこからでも開発を支援していただけます：
+
+[![Donate via Tribute Web](https://img.shields.io/badge/💳_Bank_Cards_(Global_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
+[![Donate via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Cards-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+
+- **💳 銀行カード（Web）:** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
+- **✈️ Telegram（カード ＆ Telegram Stars）:** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💎 暗号資産（Ethereum `ETH` / `ERC-20` `USDT`, `USDC`）:** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
+
+---
+
+## 👨💻 作者＆コントリビューター
+
+制作: **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Habr](https://habr.com/ru/articles/1104106/) · [VC.ru](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp)
+
+Special thanks: **[@MrRay57](https://github.com/MrRay57)**（macOS 対応、`codesign` 再署名、適応型トップバースタイリング、および [`mac_updater.cjs`](../mac_updater.cjs) の実装: [PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)）。
+
+ライセンス: [MIT License](../LICENSE)

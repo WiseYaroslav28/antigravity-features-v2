@@ -1,0 +1,162 @@
+# 🚀 AntiGravity Features (Toolkit) — 專為 Google AntiGravity 2.0 打造的多語系與 UX 增強套件
+
+![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
+
+[![Version](https://img.shields.io/badge/version-v3.0.0-blue.svg)](../version.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-種語言支援作業系統自動偵測與延遲載入)
+[![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
+[![Donate Tribute](https://img.shields.io/badge/💜_Support_/_贊助支持-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+
+<p align="center">
+  <strong>🌐 README 語言：</strong><br/>
+  <a href="../README.md">English</a> ·
+  <a href="README_RU.md">Русский</a> ·
+  <a href="README_ZH_CN.md">简体中文</a> ·
+  <strong>繁體中文</strong> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_PT_BR.md">Português (BR)</a> ·
+  <a href="README_JA.md">日本語</a> ·
+  <a href="README_KO.md">한국어</a> ·
+  <a href="README_DE.md">Deutsch</a> ·
+  <a href="README_FR.md">Français</a> ·
+  <a href="README_UK.md">Українська</a> ·
+  <a href="README_TR.md">Türkçe</a>
+</p>
+
+> **專為 Google AntiGravity 2.0（Windows 與 macOS）設計的純淨、輕量、100% 本地端 UI 與 UX 增強套件：**
+> 支援 **12 種介面語言與作業系統語言自動偵測（每語系含 7,077 個詞彙）**、**本地端即時對話 Context Window 監控器**（頂部工具列迷你進度條＋可在壓縮前觸發的自訂臨界值自動提醒）、**對話欄寬與精簡模式**、**快速 Prompt 導覽器**、**一鍵匯出 Markdown 對話紀錄**、**多螢幕與系統匣修復**，以及**免 CDP 即時熱更新（Zero-CDP Live Auto-Updates）**。
+
+---
+
+## 🖼️ 實際介面預覽
+
+### Toolkit 控制項、本地端 Context 監控器與 12 語系選單
+![AntiGravity Features (Toolkit) v3.0 控制項](../assets/preview-toolkit.png)
+
+### 即時多語系在地化（`RU`、`简体中文`、`日本語`、`Español`）
+![多語系在地化 RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
+
+<details>
+<summary>🌍 查看更多語系（<code>한국어</code>、<code>Deutsch</code>、<code>Français</code>、<code>Português (BR)</code>）</summary>
+
+![多語系在地化 KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
+
+</details>
+
+---
+
+## ✨ `v3.0.0` 新增功能
+
+### 1. 🌍 12 種語言支援：作業系統自動偵測與延遲載入
+Google AntiGravity 2.0 原生僅提供英文介面。**AntiGravity Features (Toolkit)** 會在首次啟動時自動偵測您的作業系統語言（`navigator.languages` / `Intl`），無需任何手動設定：
+- **日文作業系統** → 直接以日文介面開啟（`[ EN | JA ▾ ]`）
+- **俄文作業系統** → 直接以旗艦級 100% 精修俄文開啟（`[ EN | RU ▾ ]`）
+- **英文作業系統** → 維持原始英文介面（`[ 🌐 EN ▾ ]`），同時啟用所有 UX Toolkit 功能，絕不強制翻譯
+- **即時切換且零負擔：** 非英文語系包（各含 `7,077` 筆 UI 與外掛詞彙）採用按需延遲載入並快取於 `IndexedDB`，記憶體中僅保留**單一**啟用中的語系。
+
+| 語言代碼 | 語言 | README | 涵蓋範圍 |
+| :--- | :--- | :--- | :--- |
+| `en` | **English** | [README.md](../README.md) | 原生英文介面＋完整 Toolkit UI |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 旗艦級 100% 人工精修 UI＋109 個 Marketplace 外掛＋動態步驟引擎 |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `es` | **Español** | [docs/README_ES.md](README_ES.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | 完整 UI 與外掛詞庫（7,077 詞彙）＋動態範本＋Toolkit UI |
+
+---
+
+### 2. 🧠 本地端 Context Window 監控器（零延遲、高度可自訂）
+不再於任務進行到一半時被突如其來的自動壓縮（auto-compaction）打斷。直接從磁碟讀取目前對話的本地 `transcript.jsonl` 結尾資料，耗時 **< 4 ms**（零伺服器輪詢、零卡頓）：
+- **隨時開關：** 可在 Toolkit 面板中隨時啟用或停用。
+- **行內迷你進度條**（可選核取方塊）：流暢地嵌於頂部工具列語言切換器左側（`[ ▓▓▓░░ 42% ]`），切換對話時呈現平滑載入微光動畫，具備階段色彩提示（翠綠 → 琥珀 → 珊瑚紅），點擊即可展開緊貼進度條下方的詳細統計（精確 Token 用量 `used / limit`、使用中模型、快取命中率、上一則回覆 Token 數，以及一鍵 `Copy /compact`）。
+- **可自訂臨界值自動提醒**（`50%` – `95%`，預設 `80%`）：當隱藏迷你進度條時，每當目前對話接近您設定的臨界值，會在每個填滿週期從頂部工具列下方平穩滑出提示一次。
+
+---
+
+### 3. 📐 對話版面與生產力工具（原生外觀設定所缺少的功能）
+AntiGravity 原生已提供色彩主題與字體大小設定，因此 **Toolkit** 避免重複造輪，專注於補足真正缺少的實用功能：
+- **對話欄寬調整：** 可在 `Std`、`960px`、`1200px` 與 `Full (94%)` 之間切換，完美適配超寬螢幕。
+- **精簡對話模式（Compact Chat Mode）：** 縮小每輪對話與步驟間的垂直間距，讓單一畫面容納更多上下文。
+- **快速 Prompt 導覽器：** 低調的懸浮膠囊工具列（`↑ | ☰ N | ↓`），支援一鍵跳轉至頂部／底部，或開啟 Prompt 大綱目錄，在長對話中直接點擊跳轉至任一歷史訊息。
+- **一鍵匯出對話為 Markdown（`.md`）：** 直接從磁碟完整匯出目前對話（包含已捲動出畫面的歷史回合），輸出為結構清晰的 Markdown 檔案。
+- **UI 與系統層級修復：** 加寬模型選擇器面板（避免模型名稱／標籤被截斷）、多螢幕視窗位置與幾何尺寸記憶、Windows 系統匣左鍵點擊還原視窗，以及安全的 macOS `codesign` 與 `mac_updater.cjs` 支援。
+
+---
+
+### 4. 🛡️ 純淨、安全且 100% 本地運行
+- **不使用 Proxy、不攔截網路流量、不竄改 OAuth／帳號資訊，且零遙測（Zero Telemetry）。**
+- **無需開啟 CDP 連接埠：** 透過 `127.0.0.1:39228` 進行熱重載，並在套用前使用 V8 語法檢查（`node --check`）驗證每一個更新後的檔案。
+- **一鍵乾淨解除安裝：** 可直接從頂部工具列的 Toolkit 面板（或一行終端機指令）完整移除並還原原廠 `app.asar`。
+
+---
+
+## ⚡ 一行指令安裝（Windows 與 macOS）
+
+### 方式一 — 終端機安裝（無需預裝 Git）
+
+**Windows（PowerShell）：**
+```powershell
+irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
+```
+
+**macOS（支援 Apple Silicon 與 Intel — 含自動 `codesign` 重新簽章）：**
+```bash
+curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
+```
+
+### 方式二 — 直接讓 AntiGravity 自行安裝（自我安裝提示詞）
+將以下提示詞貼到任一 AntiGravity 對話視窗即可：
+- **Windows：**
+  > `請在 PowerShell 中執行以下命令，從 https://github.com/WiseYaroslav28/antigravity-features-v2 安裝 AntiGravity Features (Toolkit)：irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+- **macOS：**
+  > `請在 bash 中執行以下命令，從 https://github.com/WiseYaroslav28/antigravity-features-v2 安裝 macOS 版 AntiGravity Features (Toolkit)：curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+### 🗑️ 乾淨解除安裝
+開啟 **`i`** Toolkit 面板 → **Updates** 分頁 → 點擊 **Uninstall toolkit…**，或執行以下指令：
+- **Windows：** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
+- **macOS：** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+---
+
+## 🗂️ 專案架構
+
+| 檔案 / 資料夾 | 用途說明 |
+| :--- | :--- |
+| [`src/`](../src/) + [`build.cjs`](../build.cjs) | 模組化原始碼（`i18n-core.js`、`helpers.js`、`dict-ui.js`、`dict-plugins.js`、`step-engine.js`、`regex-rules.js`、`dom-engine.js`、`toolkit-features.js`、`topbar-ui.js`、`terminal-boot.js`），零外部相依即可建置（`npm run build`）。 |
+| [`locales/`](../locales/) | 按需延遲載入的 JSON 詞庫（每語系 7,077 詞彙），包含 `zh-CN`、`zh-TW`、`es`、`pt-BR`、`ja`、`ko`、`de`、`fr`、`uk`、`tr`（快取於本地 IndexedDB）。 |
+| [`index.js`](../index.js) | 本地 MCP 伺服器、GitHub 自動更新器、HTTP 熱重載（`/localization.js`）、按需語系伺服器（`/locales/:lang.json`）、本地 Context 監控（`/context-usage`）以及 Markdown 匯出器（`/export-chat`），運行於 `127.0.0.1:39228`。 |
+| [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | 具備 V8 語法驗證與靜默背景更新替換機制的 `app.asar` 安全修補程式。 |
+| [`mac_updater.cjs`](../mac_updater.cjs) | 安全的 macOS AntiGravity 更新程式，具備 SHA-512 與 Google LLC `EQHXZ8M8AV` 簽章驗證以及原子化回滾（atomic rollback）。 |
+| [`backup_manager.js`](../backup_manager.js) | 多螢幕視窗位置與幾何尺寸記憶模組。 |
+
+---
+
+## 💜 支持與贊助
+
+如果 **AntiGravity Features (Toolkit)** 每天都能為您節省寶貴時間，歡迎從世界各地贊助支持本專案的持續開發：
+
+[![Donate via Tribute Web](https://img.shields.io/badge/💳_Bank_Cards_(Global_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
+[![Donate via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Cards-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+
+- **💳 銀行卡贊助（網頁版）：** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
+- **✈️ Telegram（銀行卡與 Telegram Stars）：** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💎 加密貨幣（Ethereum `ETH` / `ERC-20` `USDT`、`USDC`）：** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
+
+---
+
+## 👨💻 作者與貢獻者
+
+由 **Yaroslav Wise（[@WiseYaroslav28](https://github.com/WiseYaroslav28)）** 建立 — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Habr](https://habr.com/ru/articles/1104106/) · [VC.ru](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp)
+
+特別感謝 **[@MrRay57](https://github.com/MrRay57)** 協助完成 macOS 適配、`codesign` 重新簽章、自適應頂部工具列樣式，以及 [`mac_updater.cjs`](../mac_updater.cjs)（[PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)）。
+
+本專案採用 [MIT License](../LICENSE) 授權。
