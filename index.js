@@ -47,25 +47,161 @@ const ASAR_PATH = isMac
   : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity', 'resources', 'app.asar');
 const HASH_FILE = path.join(__dirname, "backups", "patch-hash.json");
 const SETTINGS_FILE = path.join(__dirname, "backups", "settings.json");
+const BOOKMARKS_FILE = path.join(__dirname, "backups", "bookmarks.json");
 const UNINSTALL_LOCK_FILE = path.join(__dirname, "backups", "uninstalling.lock");
+
+const VALID_UI_LANGS = new Set(["en", "ru", "zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
+const DEFAULT_TOOLKIT_SETTINGS = {
+  contextEnabled: true,
+  contextShowMiniBar: true,
+  contextAutoPopup: true,
+  contextThreshold: 80,
+  chatWidth: "default",
+  promptNavEnabled: true
+};
+
+function sanitizeToolkitSettings(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const merged = { ...DEFAULT_TOOLKIT_SETTINGS, ...src };
+  const thr = Number(merged.contextThreshold);
+  return {
+    contextEnabled: merged.contextEnabled !== false,
+    contextShowMiniBar: merged.contextShowMiniBar !== false,
+    contextAutoPopup: merged.contextAutoPopup !== false,
+    contextThreshold: Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80,
+    chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
+    promptNavEnabled: merged.promptNavEnabled !== false
+  };
+}
 
 function getSettings() {
   try {
     if (fs.existsSync(SETTINGS_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
-      return { autoUpdate: parsed.autoUpdate !== false };
+      if (parsed && typeof parsed === "object") {
+        const out = {
+          ...parsed,
+          autoUpdate: parsed.autoUpdate !== false
+        };
+        if (parsed.toolkitSettings && typeof parsed.toolkitSettings === "object") {
+          out.toolkitSettings = sanitizeToolkitSettings(parsed.toolkitSettings);
+        } else {
+          delete out.toolkitSettings;
+        }
+        if (parsed.uiLang && VALID_UI_LANGS.has(parsed.uiLang)) {
+          out.uiLang = parsed.uiLang;
+        } else {
+          delete out.uiLang;
+        }
+        if (parsed.preferredLocale && parsed.preferredLocale !== "en" && VALID_UI_LANGS.has(parsed.preferredLocale)) {
+          out.preferredLocale = parsed.preferredLocale;
+        } else {
+          delete out.preferredLocale;
+        }
+        return out;
+      }
     }
   } catch (e) {}
   return { autoUpdate: true };
 }
 
 function saveSettings(patch) {
-  const next = { ...getSettings(), ...patch };
+  const cur = getSettings();
+  const next = { ...cur };
+  if (patch && typeof patch === "object") {
+    if (typeof patch.autoUpdate === "boolean") {
+      next.autoUpdate = patch.autoUpdate;
+    }
+    if (patch.toolkitSettings && typeof patch.toolkitSettings === "object") {
+      next.toolkitSettings = sanitizeToolkitSettings({
+        ...(cur.toolkitSettings || DEFAULT_TOOLKIT_SETTINGS),
+        ...patch.toolkitSettings
+      });
+    }
+    if (typeof patch.uiLang === "string" && VALID_UI_LANGS.has(patch.uiLang)) {
+      next.uiLang = patch.uiLang;
+    }
+    if (typeof patch.preferredLocale === "string" && patch.preferredLocale !== "en" && VALID_UI_LANGS.has(patch.preferredLocale)) {
+      next.preferredLocale = patch.preferredLocale;
+    }
+  }
   try {
     fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true });
     fs.writeFileSync(SETTINGS_FILE, JSON.stringify(next, null, 2) + "\n", "utf8");
   } catch (e) {}
   return next;
+}
+
+function getBookmarksStore() {
+  try {
+    if (fs.existsSync(BOOKMARKS_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(BOOKMARKS_FILE, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return {};
+}
+
+function saveBookmarksStore(rawStore) {
+  const src = (rawStore && typeof rawStore === "object" && !Array.isArray(rawStore)) ? rawStore : {};
+  const keys = Object.keys(src);
+  if (keys.length > 200) {
+    keys.sort((a, b) => ((src[b] && src[b].updatedAt) || 0) - ((src[a] && src[a].updatedAt) || 0));
+  }
+  const clean = {};
+  const limit = Math.min(keys.length, 200);
+  for (let i = 0; i < limit; i++) {
+    const cid = keys[i];
+    const rec = src[cid];
+    if (!rec || typeof rec !== "object" || !rec.items || typeof rec.items !== "object") continue;
+    const itemKeys = Object.keys(rec.items);
+    if (itemKeys.length === 0) continue;
+    clean[cid] = {
+      updatedAt: Number(rec.updatedAt) || Date.now(),
+      items: rec.items
+    };
+  }
+  try {
+    fs.mkdirSync(path.dirname(BOOKMARKS_FILE), { recursive: true });
+    fs.writeFileSync(BOOKMARKS_FILE, JSON.stringify(clean, null, 2) + "\n", "utf8");
+  } catch (e) {}
+  return clean;
+}
+
+function readJsonBody(req, maxBytes = 512 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    let settled = false;
+    req.on("data", (chunk) => {
+      if (settled) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        settled = true;
+        reject(new Error("Payload too large"));
+        try { req.destroy(); } catch (e) {}
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      if (settled) return;
+      settled = true;
+      try {
+        const raw = Buffer.concat(chunks).toString("utf8").trim();
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (err) {
+        reject(err);
+      }
+    });
+    req.on("error", (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    });
+  });
 }
 
 let pendingPatchToApply = false;
@@ -470,6 +606,87 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/toolkit-settings') {
+    if (req.method === 'POST') {
+      try {
+        const body = await readJsonBody(req, 64 * 1024);
+        const patch = {};
+        if (body && typeof body === 'object') {
+          if (body.toolkitSettings && typeof body.toolkitSettings === 'object') {
+            patch.toolkitSettings = body.toolkitSettings;
+          } else if (
+            body.chatWidth !== undefined ||
+            body.contextEnabled !== undefined ||
+            body.contextShowMiniBar !== undefined ||
+            body.contextAutoPopup !== undefined ||
+            body.contextThreshold !== undefined ||
+            body.promptNavEnabled !== undefined
+          ) {
+            patch.toolkitSettings = body;
+          }
+          if (typeof body.uiLang === 'string') patch.uiLang = body.uiLang;
+          if (typeof body.preferredLocale === 'string') patch.preferredLocale = body.preferredLocale;
+        }
+        const saved = saveSettings(patch);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store'
+        });
+        res.end(JSON.stringify({
+          success: true,
+          hasSaved: Boolean(saved.toolkitSettings),
+          toolkitSettings: saved.toolkitSettings || null,
+          uiLang: saved.uiLang || null,
+          preferredLocale: saved.preferredLocale || null
+        }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+      return;
+    }
+    const cur = getSettings();
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store'
+    });
+    res.end(JSON.stringify({
+      hasSaved: Boolean(cur.toolkitSettings),
+      toolkitSettings: cur.toolkitSettings || null,
+      uiLang: cur.uiLang || null,
+      preferredLocale: cur.preferredLocale || null
+    }));
+    return;
+  }
+
+  if (reqPath === '/bookmarks') {
+    if (req.method === 'POST') {
+      try {
+        const body = await readJsonBody(req, 1024 * 1024);
+        const incoming = (body && typeof body === 'object' && body.bookmarks && typeof body.bookmarks === 'object')
+          ? body.bookmarks
+          : body;
+        const saved = saveBookmarksStore(incoming);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store'
+        });
+        res.end(JSON.stringify({ success: true, conversations: Object.keys(saved).length }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+      return;
+    }
+    const store = getBookmarksStore();
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store'
+    });
+    res.end(JSON.stringify({ bookmarks: store }));
+    return;
+  }
+
   if (reqPath === '/status') {
     lastUiHeartbeatAt = Date.now();
     try {
@@ -496,6 +713,9 @@ const controlServer = http.createServer(async (req, res) => {
       versionTransition,
       hotUpdateNotice,
       autoUpdate: settings.autoUpdate !== false,
+      toolkitSettings: settings.toolkitSettings || null,
+      uiLang: settings.uiLang || null,
+      preferredLocale: settings.preferredLocale || null,
       localizationHash: locMeta ? locMeta.hash : null,
       hotReloadTransport: 'http',
       httpHotReloadUrl: 'http://127.0.0.1:39228/localization.js'

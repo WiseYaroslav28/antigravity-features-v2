@@ -1,10 +1,45 @@
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.0.3';
+const AGY_TOOLKIT_VERSION = '3.0.4';
 const AGY_LOCALE_CACHE_REV = 2;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
+
+// Cross-port host-scoped cookie helpers: AntiGravity 2.0 Hub runs on https://127.0.0.1:<random-port>/,
+// where localStorage resets on every port change, while cookies on 127.0.0.1 persist across restarts at 0ms.
+function readAgyCookie(name) {
+    try {
+        if (typeof document === 'undefined' || !document.cookie) return null;
+        const prefix = name + '=';
+        const parts = document.cookie.split(';');
+        for (let i = 0; i < parts.length; i++) {
+            const p = parts[i].trim();
+            if (p.startsWith(prefix)) {
+                return decodeURIComponent(p.slice(prefix.length));
+            }
+        }
+    } catch (e) {}
+    return null;
+}
+
+function writeAgyCookie(name, value, maxAgeSec = 31536000) {
+    try {
+        if (typeof document === 'undefined') return;
+        const isHttps = typeof window !== 'undefined' && window.location && window.location.protocol === 'https:';
+        const secure = isHttps ? '; Secure' : '';
+        document.cookie = `${name}=${encodeURIComponent(String(value))}; path=/; max-age=${maxAgeSec}; SameSite=Lax${secure}`;
+    } catch (e) {}
+}
+
+function deleteAgyCookie(name) {
+    try {
+        if (typeof document === 'undefined') return;
+        const isHttps = typeof window !== 'undefined' && window.location && window.location.protocol === 'https:';
+        const secure = isHttps ? '; Secure' : '';
+        document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax${secure}`;
+    } catch (e) {}
+}
 
 const SUPPORTED_LOCALES = [
     { code: 'en',    short: 'EN',    native: 'English',           english: 'English' },
@@ -99,6 +134,18 @@ function getSavedLanguage() {
             if (legacy && SUPPORTED_LOCALE_CODES.has(legacy)) return legacy;
         }
     } catch (e) {}
+    try {
+        const cookieLang = readAgyCookie('agy_ui_lang');
+        if (cookieLang && SUPPORTED_LOCALE_CODES.has(cookieLang)) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('antigravity_ui_lang', cookieLang);
+                    localStorage.setItem('antigravity_lang', cookieLang);
+                }
+            } catch (e) {}
+            return cookieLang;
+        }
+    } catch (e) {}
     // First-time launch with no manual choice yet -> automatically match OS language
     return DETECTED_OS_LOCALE;
 }
@@ -108,14 +155,26 @@ function getPreferredNonEnLanguage() {
         const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('antigravity_preferred_locale') : null;
         if (saved && saved !== 'en' && SUPPORTED_LOCALE_CODES.has(saved)) return saved;
     } catch (e) {}
+    try {
+        const cookiePref = readAgyCookie('agy_pref_locale');
+        if (cookiePref && cookiePref !== 'en' && SUPPORTED_LOCALE_CODES.has(cookiePref)) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('antigravity_preferred_locale', cookiePref);
+                }
+            } catch (e) {}
+            return cookiePref;
+        }
+    } catch (e) {}
     const active = getSavedLanguage();
     if (active && active !== 'en') return active;
     if (DETECTED_OS_LOCALE && DETECTED_OS_LOCALE !== 'en') return DETECTED_OS_LOCALE;
     return null;
 }
 
-function setSavedLanguage(lang) {
+function setSavedLanguage(lang, opts) {
     const safeLang = SUPPORTED_LOCALE_CODES.has(lang) ? lang : 'en';
+    const skipServerSync = !!(opts && opts.skipServerSync);
     try {
         if (typeof localStorage !== 'undefined') {
             localStorage.setItem('antigravity_ui_lang', safeLang);
@@ -124,8 +183,23 @@ function setSavedLanguage(lang) {
                 localStorage.setItem('antigravity_preferred_locale', safeLang);
             }
         }
+        writeAgyCookie('agy_ui_lang', safeLang);
+        if (safeLang !== 'en') {
+            writeAgyCookie('agy_pref_locale', safeLang);
+        }
         window.name = 'antigravity_lang=' + safeLang;
     } catch (e) {}
+    if (!skipServerSync && typeof fetch === 'function') {
+        try {
+            const payload = { uiLang: safeLang };
+            if (safeLang !== 'en') payload.preferredLocale = safeLang;
+            fetch('http://127.0.0.1:39228/toolkit-settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).catch(() => {});
+        } catch (e) {}
+    }
     return safeLang;
 }
 

@@ -2,7 +2,12 @@
 // AntiGravity Features (Toolkit) v3.0 — Context Monitor, Chat Layout, Export & Prompt Navigator + Bookmarks
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_SETTINGS_KEY = 'antigravity_toolkit_settings';
+const AGY_TOOLKIT_COOKIE_NAME = 'agy_toolkit_settings';
+const AGY_TOOLKIT_PENDING_SYNC_KEY = 'antigravity_toolkit_settings_pending_sync';
 const AGY_BOOKMARKS_KEY = 'antigravity_prompt_bookmarks_v1';
+const AGY_BOOKMARKS_PENDING_SYNC_KEY = 'antigravity_bookmarks_pending_sync';
+const __agySessionDeletedBookmarks = new Set();
+let __agyBookmarksPushTimer = null;
 
 const AGY_BM_SVG_OUTLINE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
 const AGY_BM_SVG_FILLED = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
@@ -53,19 +58,53 @@ function loadAllBookmarksStore() {
     return {};
 }
 
-function saveAllBookmarksStore(store) {
+function pushBookmarksStoreToServer(store) {
+    if (typeof fetch !== 'function') return;
     try {
-        if (typeof localStorage === 'undefined') return;
-        const keys = Object.keys(store);
-        if (keys.length > 200) {
-            keys.sort((a, b) => ((store[b] && store[b].updatedAt) || 0) - ((store[a] && store[a].updatedAt) || 0));
-            const trimmed = {};
-            for (let i = 0; i < 200; i++) trimmed[keys[i]] = store[keys[i]];
-            localStorage.setItem(AGY_BOOKMARKS_KEY, JSON.stringify(trimmed));
-        } else {
-            localStorage.setItem(AGY_BOOKMARKS_KEY, JSON.stringify(store));
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(AGY_BOOKMARKS_PENDING_SYNC_KEY, '1');
         }
     } catch (e) {}
+    fetch('http://127.0.0.1:39228/bookmarks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookmarks: store || {} })
+    }).then((r) => {
+        if (r && r.ok) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.removeItem(AGY_BOOKMARKS_PENDING_SYNC_KEY);
+                }
+            } catch (e) {}
+        }
+    }).catch(() => {});
+}
+
+function scheduleBookmarksServerPush() {
+    if (__agyBookmarksPushTimer) clearTimeout(__agyBookmarksPushTimer);
+    __agyBookmarksPushTimer = setTimeout(() => {
+        __agyBookmarksPushTimer = null;
+        pushBookmarksStoreToServer(loadAllBookmarksStore());
+    }, 180);
+}
+
+function saveAllBookmarksStore(store, opts) {
+    let toSave = store || {};
+    try {
+        const keys = Object.keys(toSave);
+        if (keys.length > 200) {
+            keys.sort((a, b) => ((toSave[b] && toSave[b].updatedAt) || 0) - ((toSave[a] && toSave[a].updatedAt) || 0));
+            const trimmed = {};
+            for (let i = 0; i < 200; i++) trimmed[keys[i]] = toSave[keys[i]];
+            toSave = trimmed;
+        }
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(AGY_BOOKMARKS_KEY, JSON.stringify(toSave));
+        }
+    } catch (e) {}
+    if (!(opts && opts.skipServerSync)) {
+        scheduleBookmarksServerPush();
+    }
 }
 
 function getConvBookmarks(convId) {
@@ -77,6 +116,7 @@ function getConvBookmarks(convId) {
 
 function setConvBookmark(convId, bmKey, data) {
     if (!convId || !bmKey) return;
+    __agySessionDeletedBookmarks.delete(convId + '::' + bmKey);
     const store = loadAllBookmarksStore();
     if (!store[convId] || typeof store[convId] !== 'object') {
         store[convId] = { updatedAt: Date.now(), items: {} };
@@ -91,6 +131,7 @@ function setConvBookmark(convId, bmKey, data) {
 
 function removeConvBookmark(convId, bmKey) {
     if (!convId || !bmKey) return;
+    __agySessionDeletedBookmarks.add(convId + '::' + bmKey);
     const store = loadAllBookmarksStore();
     if (store[convId] && store[convId].items && Object.prototype.hasOwnProperty.call(store[convId].items, bmKey)) {
         delete store[convId].items[bmKey];
@@ -109,32 +150,96 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     promptNavEnabled: true
 };
 
+function sanitizeToolkitSettingsClient(raw) {
+    const merged = Object.assign({}, DEFAULT_TOOLKIT_SETTINGS, (raw && typeof raw === 'object') ? raw : {});
+    const thr = Number(merged.contextThreshold);
+    merged.contextEnabled = merged.contextEnabled !== false;
+    merged.contextShowMiniBar = merged.contextShowMiniBar !== false;
+    merged.contextAutoPopup = merged.contextAutoPopup !== false;
+    merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
+    merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
+    merged.promptNavEnabled = merged.promptNavEnabled !== false;
+    return merged;
+}
+
+function hasExplicitLocalToolkitSettings() {
+    try {
+        if (typeof localStorage !== 'undefined' && localStorage.getItem(AGY_TOOLKIT_SETTINGS_KEY)) return true;
+    } catch (e) {}
+    try {
+        if (typeof readAgyCookie === 'function' && readAgyCookie(AGY_TOOLKIT_COOKIE_NAME)) return true;
+    } catch (e) {}
+    return false;
+}
+
 function getToolkitSettings() {
     try {
         const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(AGY_TOOLKIT_SETTINGS_KEY) : null;
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-                const merged = Object.assign({}, DEFAULT_TOOLKIT_SETTINGS, parsed);
-                const thr = Number(merged.contextThreshold);
-                merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
-                if (!['default', 'wide', 'wider', 'full'].includes(merged.chatWidth)) merged.chatWidth = 'default';
-                return merged;
+                return sanitizeToolkitSettingsClient(parsed);
+            }
+        }
+    } catch (e) {}
+    // Cross-port instant fallback: AntiGravity 2.0 changes localhost port on every restart,
+    // wiping port-scoped localStorage while host-scoped cookies on 127.0.0.1 persist at 0ms.
+    try {
+        const cookieRaw = typeof readAgyCookie === 'function' ? readAgyCookie(AGY_TOOLKIT_COOKIE_NAME) : null;
+        if (cookieRaw) {
+            const parsed = JSON.parse(cookieRaw);
+            if (parsed && typeof parsed === 'object') {
+                const clean = sanitizeToolkitSettingsClient(parsed);
+                try {
+                    if (typeof localStorage !== 'undefined') {
+                        localStorage.setItem(AGY_TOOLKIT_SETTINGS_KEY, JSON.stringify(clean));
+                    }
+                } catch (e) {}
+                return clean;
             }
         }
     } catch (e) {}
     return Object.assign({}, DEFAULT_TOOLKIT_SETTINGS);
 }
 
-function saveToolkitSettings(patch) {
-    const next = Object.assign({}, getToolkitSettings(), patch || {});
-    const thr = Number(next.contextThreshold);
-    next.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
+function pushToolkitSettingsToServer(cfg) {
+    if (typeof fetch !== 'function') return;
     try {
         if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(AGY_TOOLKIT_SETTINGS_KEY, JSON.stringify(next));
+            localStorage.setItem(AGY_TOOLKIT_PENDING_SYNC_KEY, '1');
         }
     } catch (e) {}
+    fetch('http://127.0.0.1:39228/toolkit-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toolkitSettings: cfg })
+    }).then((r) => {
+        if (r && r.ok) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.removeItem(AGY_TOOLKIT_PENDING_SYNC_KEY);
+                }
+            } catch (e) {}
+        }
+    }).catch(() => {});
+}
+
+function saveToolkitSettings(patch, opts) {
+    const next = sanitizeToolkitSettingsClient(Object.assign({}, getToolkitSettings(), patch || {}));
+    const jsonStr = JSON.stringify(next);
+    try {
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(AGY_TOOLKIT_SETTINGS_KEY, jsonStr);
+        }
+    } catch (e) {}
+    try {
+        if (typeof writeAgyCookie === 'function') {
+            writeAgyCookie(AGY_TOOLKIT_COOKIE_NAME, jsonStr);
+        }
+    } catch (e) {}
+    if (!(opts && opts.skipServerSync)) {
+        pushToolkitSettingsToServer(next);
+    }
     return next;
 }
 
@@ -156,24 +261,31 @@ function getActiveConversationId() {
 }
 
 function applyToolkitLayoutCss() {
+    if (!document.head) return;
     const cfg = getToolkitSettings();
     let styleEl = document.getElementById('agy-toolkit-layout-style');
     if (!styleEl) {
         styleEl = document.createElement('style');
         styleEl.id = 'agy-toolkit-layout-style';
         document.head.appendChild(styleEl);
+    } else if (document.head.lastElementChild !== styleEl) {
+        // Keep layout overrides at the end of <head> so late-injected app stylesheets cannot override them
+        document.head.appendChild(styleEl);
     }
 
     const rules = [];
     if (cfg.chatWidth === 'wide') {
-        rules.push('[data-testid="autoscroll-viewport"] > div.mx-auto.w-full { max-width: 960px !important; }');
+        rules.push('html body [data-testid="autoscroll-viewport"] > div:is(.mx-auto.w-full, [class*="max-w-"]) { max-width: 960px !important; }');
     } else if (cfg.chatWidth === 'wider') {
-        rules.push('[data-testid="autoscroll-viewport"] > div.mx-auto.w-full { max-width: 1200px !important; }');
+        rules.push('html body [data-testid="autoscroll-viewport"] > div:is(.mx-auto.w-full, [class*="max-w-"]) { max-width: 1200px !important; }');
     } else if (cfg.chatWidth === 'full') {
-        rules.push('[data-testid="autoscroll-viewport"] > div.mx-auto.w-full { max-width: 94% !important; }');
+        rules.push('html body [data-testid="autoscroll-viewport"] > div:is(.mx-auto.w-full, [class*="max-w-"]) { max-width: 94% !important; }');
     }
 
-    styleEl.textContent = rules.join('\n');
+    const nextCss = rules.join('\n');
+    if (styleEl.textContent !== nextCss) {
+        styleEl.textContent = nextCss;
+    }
 }
 
 async function exportActiveChatMarkdown() {
@@ -773,6 +885,7 @@ function initToolkitFeatures() {
             width: 0;
             height: 0;
             overflow: hidden;
+            contain: layout style paint;
             pointer-events: none;
             z-index: 45;
             font-family: inherit;
@@ -826,7 +939,7 @@ function initToolkitFeatures() {
             font-weight: 600;
             cursor: pointer;
             pointer-events: auto;
-            transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.08s ease;
+            transition: border-color 0.14s ease, background-color 0.14s ease;
             -webkit-app-region: no-drag;
         }
         .agy-msg-bm-badge.icon-only {
@@ -1486,6 +1599,7 @@ function initToolkitFeatures() {
         bmHoverBtn.classList.remove('visible');
         ctxToast.classList.remove('visible');
         bmPopover.classList.remove('open');
+        applyToolkitLayoutCss();
 
         const cfg = getToolkitSettings();
         if (nextConvId && cfg.contextEnabled) {
@@ -1561,6 +1675,7 @@ function initToolkitFeatures() {
 
     function hasVisibleBlockingModal() {
         try {
+            if (!document.querySelector('[role="dialog"], [aria-modal="true"]')) return false;
             const dialogs = document.querySelectorAll('[role="dialog"], [aria-modal="true"]');
             for (let i = 0; i < dialogs.length; i++) {
                 const d = dialogs[i];
@@ -1574,10 +1689,65 @@ function initToolkitFeatures() {
         return false;
     }
 
+    let lastStageBox = { visible: false, top: -1, left: -1, width: -1, height: -1 };
+    let hoverLastTx = NaN;
+    let hoverLastTy = NaN;
+
+    function syncStageBox(visible, top, left, width, height) {
+        if (!visible) {
+            if (lastStageBox.visible) {
+                lastStageBox.visible = false;
+                bmStage.style.display = 'none';
+            }
+            return;
+        }
+        if (!lastStageBox.visible) {
+            lastStageBox.visible = true;
+            bmStage.style.display = 'block';
+        }
+        if (lastStageBox.top !== top) {
+            lastStageBox.top = top;
+            bmStage.style.top = top + 'px';
+        }
+        if (lastStageBox.left !== left) {
+            lastStageBox.left = left;
+            bmStage.style.left = left + 'px';
+        }
+        if (lastStageBox.width !== width) {
+            lastStageBox.width = width;
+            bmStage.style.width = width + 'px';
+        }
+        if (lastStageBox.height !== height) {
+            lastStageBox.height = height;
+            bmStage.style.height = height + 'px';
+        }
+    }
+
+    function onChatScrollSync() {
+        if (overlayRafId) {
+            cancelAnimationFrame(overlayRafId);
+            overlayRafId = 0;
+        }
+        updateMessageBookmarkOverlays(true);
+    }
+
+    function onDocumentScrollCapture(e) {
+        if (!attachedViewport || !attachedViewport.isConnected) return;
+        const target = e && e.target;
+        if (!target || target === attachedViewport) return;
+        if (
+            target === document ||
+            (typeof target.contains === 'function' && target.contains(attachedViewport)) ||
+            (typeof attachedViewport.contains === 'function' && attachedViewport.contains(target))
+        ) {
+            onChatScrollSync();
+        }
+    }
+
     function bindViewportListeners(viewport) {
         if (attachedViewport === viewport) return;
         if (attachedViewport) {
-            try { attachedViewport.removeEventListener('scroll', scheduleOverlayUpdate); } catch (e) {}
+            try { attachedViewport.removeEventListener('scroll', onChatScrollSync); } catch (e) {}
         }
         if (vpResizeObserver) {
             try { vpResizeObserver.disconnect(); } catch (e) {}
@@ -1585,7 +1755,8 @@ function initToolkitFeatures() {
         }
         attachedViewport = viewport;
         if (viewport) {
-            viewport.addEventListener('scroll', scheduleOverlayUpdate, { passive: true });
+            // Synchronous scroll handler commits transform updates in the same frame (zero rAF lag)
+            viewport.addEventListener('scroll', onChatScrollSync, { passive: true });
             try {
                 if (typeof ResizeObserver !== 'undefined') {
                     vpResizeObserver = new ResizeObserver(scheduleOverlayUpdate);
@@ -1595,59 +1766,35 @@ function initToolkitFeatures() {
         }
     }
 
-    function updateMessageBookmarkOverlays() {
-        overlayRafId = 0;
+    function updateMessageBookmarkOverlays(isScrollSync) {
+        if (!isScrollSync) overlayRafId = 0;
         const cfg = getToolkitSettings();
         const convId = getActiveConversationId();
-        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        const viewport = (isScrollSync && attachedViewport && attachedViewport.isConnected)
+            ? attachedViewport
+            : document.querySelector('[data-testid="autoscroll-viewport"]');
         const hasOpenModal = hasVisibleBlockingModal();
 
         if (!cfg.promptNavEnabled || !convId || !viewport || hasOpenModal) {
-            bmStage.style.display = 'none';
+            syncStageBox(false, 0, 0, 0, 0);
             bmHoverBtn.classList.remove('visible');
             return;
         }
 
+        // ---- PHASE 1: PURE DOM READS (zero style writes to prevent layout thrashing) ----
         const vpRect = viewport.getBoundingClientRect();
         if (vpRect.width < 120 || vpRect.height < 120) {
-            bmStage.style.display = 'none';
+            syncStageBox(false, 0, 0, 0, 0);
             bmHoverBtn.classList.remove('visible');
             return;
         }
 
-        bindViewportListeners(viewport);
-        bmStage.style.display = 'block';
-        bmStage.style.top = Math.round(vpRect.top) + 'px';
-        bmStage.style.left = Math.round(vpRect.left) + 'px';
-        bmStage.style.width = Math.round(vpRect.width) + 'px';
-        bmStage.style.height = Math.round(vpRect.height) + 'px';
-
-        // Consistent vertical right rail aligned to the chat content column
         const colEl = viewport.querySelector(':scope > div.mx-auto.w-full') || viewport.firstElementChild;
         const colRect = colEl ? colEl.getBoundingClientRect() : null;
         const colRight = (colRect && colRect.width > 120) ? colRect.right : 0;
 
-        const computeAnchorPos = (r, btnW, btnH) => {
-            const anchorRight = Math.max(r.right, colRight || r.right);
-            const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 10, vpRect.width - btnW - 14));
-            const bottomVisible = r.bottom <= vpRect.bottom - 6 && r.bottom >= vpRect.top + btnH + 4;
-            let relY;
-            if (bottomVisible) {
-                if (r.height <= btnH + 14) {
-                    relY = (r.top + r.bottom) / 2 - vpRect.top - btnH / 2;
-                } else {
-                    relY = r.bottom - vpRect.top - btnH - 2;
-                }
-            } else {
-                const visTop = Math.max(r.top, vpRect.top + 6);
-                const visBottom = Math.min(r.bottom, vpRect.bottom - 6);
-                relY = (visTop + visBottom) / 2 - vpRect.top - btnH / 2;
-            }
-            relY = Math.max(6, Math.min(relY, vpRect.height - btnH - 6));
-            return { x: Math.round(relX), y: Math.round(relY) };
-        };
-
         const convBms = getConvBookmarks(convId);
+        const visiblePlan = [];
         const seenKeys = new Set();
 
         for (let i = 0; i < cachedAllMsgs.length; i++) {
@@ -1656,16 +1803,44 @@ function initToolkitFeatures() {
             if (!bm || !it.el || !it.el.isConnected) continue;
 
             const r = it.el.getBoundingClientRect();
-            const isVisible = r.height > 0 && r.bottom > vpRect.top + 8 && r.top < vpRect.bottom - 8;
-            if (!isVisible) continue;
+            // Render slightly past viewport edges so .agy-bm-stage overflow:hidden clips smoothly pixel-by-pixel
+            if (r.height <= 0 || r.bottom <= vpRect.top - 48 || r.top >= vpRect.bottom + 48) continue;
 
             seenKeys.add(it.key);
-            const noteText = String(bm.note || '').trim();
-            let badge = badgeNodeMap.get(it.key);
+            visiblePlan.push({
+                item: it,
+                noteText: String(bm.note || '').trim(),
+                rect: r,
+                badge: badgeNodeMap.get(it.key) || null
+            });
+        }
+
+        let hoverRect = null;
+        if (hoveredMsgItem && hoveredMsgItem.el && hoveredMsgItem.el.isConnected && !Object.prototype.hasOwnProperty.call(convBms, hoveredMsgItem.key)) {
+            const hr = hoveredMsgItem.el.getBoundingClientRect();
+            if (hr.height > 0 && hr.bottom > vpRect.top - 48 && hr.top < vpRect.bottom + 48) {
+                hoverRect = hr;
+            }
+        }
+
+        // ---- PHASE 2: CREATE / UPDATE BADGE CONTENT ONLY WHEN NEEDED ----
+        bindViewportListeners(viewport);
+        const stageTop = Math.round(vpRect.top);
+        const stageLeft = Math.round(vpRect.left);
+        const stageWidth = Math.round(vpRect.width);
+        const stageHeight = Math.round(vpRect.height);
+        syncStageBox(true, stageTop, stageLeft, stageWidth, stageHeight);
+
+        const dirtyBadges = [];
+        for (let i = 0; i < visiblePlan.length; i++) {
+            const entry = visiblePlan[i];
+            let badge = entry.badge;
             if (!badge) {
                 badge = document.createElement('button');
                 badge.type = 'button';
                 badge.className = 'agy-msg-bm-badge';
+                badge._lastTx = NaN;
+                badge._lastTy = NaN;
                 badge.addEventListener('click', (ev) => {
                     ev.stopPropagation();
                     const curConvId = getActiveConversationId();
@@ -1676,28 +1851,81 @@ function initToolkitFeatures() {
                     }
                 });
                 bmBadgesLayer.appendChild(badge);
-                badgeNodeMap.set(it.key, badge);
+                badgeNodeMap.set(entry.item.key, badge);
+                entry.badge = badge;
             }
-            badge.dataset.bmKey = it.key;
+            badge.dataset.bmKey = entry.item.key;
             const prevNote = badge.dataset.noteVal || '';
-            if (prevNote !== noteText || !badge.innerHTML) {
-                badge.dataset.noteVal = noteText;
-                if (noteText) {
+            if (prevNote !== entry.noteText || !badge.innerHTML) {
+                badge.dataset.noteVal = entry.noteText;
+                if (entry.noteText) {
                     badge.classList.remove('icon-only');
                     badge.innerHTML = `${AGY_BM_SVG_SM}<span class="agy-msg-bm-badge-text"></span>`;
-                    badge.querySelector('.agy-msg-bm-badge-text').textContent = noteText;
-                    badge.title = `${noteText} — ${tk('navBmEditNote')}`;
+                    badge.querySelector('.agy-msg-bm-badge-text').textContent = entry.noteText;
+                    badge.title = `${entry.noteText} — ${tk('navBmEditNote')}`;
                 } else {
                     badge.classList.add('icon-only');
                     badge.innerHTML = AGY_BM_SVG_FILLED;
                     badge.title = tk('navBmEditNote');
                 }
+                badge._cachedW = 0;
+                badge._cachedH = 0;
+                dirtyBadges.push(entry);
+            } else if (!badge._cachedW || !badge._cachedH) {
+                dirtyBadges.push(entry);
             }
+        }
 
-            const badgeW = badge.offsetWidth || (noteText ? Math.min(168, 34 + noteText.length * 6.5) : 26);
-            const badgeH = badge.offsetHeight || (noteText ? 24 : 26);
-            const pos = computeAnchorPos(r, badgeW, badgeH);
-            badge.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+        // Batch-measure ONLY newly created or note-updated badges (zero layout reads during pure scroll)
+        for (let i = 0; i < dirtyBadges.length; i++) {
+            const entry = dirtyBadges[i];
+            const b = entry.badge;
+            b._cachedW = b.offsetWidth || (entry.noteText ? Math.min(168, 34 + entry.noteText.length * 6.5) : 26);
+            b._cachedH = b.offsetHeight || (entry.noteText ? 24 : 26);
+        }
+
+        // ---- PHASE 3: PURE TRANSFORM WRITES (zero reads) ----
+        const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;
+        const snap = (v) => Math.round(v * dpr) / dpr;
+
+        const computeAnchorPos = (r, btnW, btnH) => {
+            const anchorRight = Math.max(r.right, colRight || r.right);
+            const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 10, vpRect.width - btnW - 14));
+            let absY;
+            if (r.height <= btnH + 14) {
+                // Single-line / compact bubble: rigidly vertically centered on the message
+                absY = (r.top + r.bottom) / 2 - btnH / 2;
+            } else if (r.height <= 320) {
+                // Normal multi-line message: 100% rigidly locked 1:1 to top-right of the message
+                absY = r.top + 6;
+            } else {
+                // Tall message (>320px): C0-continuous CSS-sticky behavior at top:8px — zero jumps, zero 0.5x drift
+                absY = Math.max(r.top + 6, Math.min(vpRect.top + 8, r.bottom - btnH - 6));
+            }
+            const relY = absY - vpRect.top;
+            return { x: snap(relX), y: snap(relY) };
+        };
+
+        let inlinePopAnchorRect = null;
+        for (let i = 0; i < visiblePlan.length; i++) {
+            const entry = visiblePlan[i];
+            const badge = entry.badge;
+            const badgeW = badge._cachedW || (entry.noteText ? 68 : 26);
+            const badgeH = badge._cachedH || (entry.noteText ? 24 : 26);
+            const pos = computeAnchorPos(entry.rect, badgeW, badgeH);
+            if (pos.x !== badge._lastTx || pos.y !== badge._lastTy) {
+                badge._lastTx = pos.x;
+                badge._lastTy = pos.y;
+                badge.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+            }
+            if (inlinePopState && inlinePopState.key === entry.item.key && bmInlinePop.classList.contains('open')) {
+                inlinePopAnchorRect = {
+                    left: vpRect.left + pos.x,
+                    right: vpRect.left + pos.x + badgeW,
+                    top: vpRect.top + pos.y,
+                    bottom: vpRect.top + pos.y + badgeH
+                };
+            }
         }
 
         // Remove stale badges not currently visible or deleted
@@ -1708,14 +1936,22 @@ function initToolkitFeatures() {
             }
         });
 
+        // Keep open inline note editor smoothly tethered to its scrolled badge
+        if (inlinePopAnchorRect) {
+            positionInlinePopoverNearRect(inlinePopAnchorRect);
+        }
+
         // Position hover button for unbookmarked hovered message
-        if (hoveredMsgItem && hoveredMsgItem.el && hoveredMsgItem.el.isConnected && !Object.prototype.hasOwnProperty.call(convBms, hoveredMsgItem.key)) {
-            const r = hoveredMsgItem.el.getBoundingClientRect();
-            const isVisible = r.height > 0 && r.bottom > vpRect.top + 12 && r.top < vpRect.bottom - 12;
-            if (isVisible) {
-                const pos = computeAnchorPos(r, 28, 28);
+        if (hoverRect) {
+            const pos = computeAnchorPos(hoverRect, 28, 28);
+            const hoverVisibleInStage = pos.y > -28 && pos.y < vpRect.height;
+            if (hoverVisibleInStage) {
                 bmHoverBtn.title = tk('navBmAdd');
-                bmHoverBtn.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+                if (pos.x !== hoverLastTx || pos.y !== hoverLastTy) {
+                    hoverLastTx = pos.x;
+                    hoverLastTy = pos.y;
+                    bmHoverBtn.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+                }
                 bmHoverBtn.classList.add('visible');
             } else {
                 bmHoverBtn.classList.remove('visible');
@@ -1727,7 +1963,7 @@ function initToolkitFeatures() {
 
     function scheduleOverlayUpdate() {
         if (overlayRafId) return;
-        overlayRafId = requestAnimationFrame(updateMessageBookmarkOverlays);
+        overlayRafId = requestAnimationFrame(() => updateMessageBookmarkOverlays(false));
     }
 
     bmHoverBtn.addEventListener('pointerenter', () => {
@@ -1823,12 +2059,14 @@ function initToolkitFeatures() {
         }
     };
     document.addEventListener('pointermove', onChatPointerMove, { passive: true });
+    document.addEventListener('scroll', onDocumentScrollCapture, { passive: true, capture: true });
     window.addEventListener('resize', scheduleOverlayUpdate, { passive: true });
 
     // Topbar Bookmarks Button + Dropdown Sync (User Prompts + AI Responses)
     let lastTopbarBmSig = '';
     let lastBmTopBtnEl = null;
     function syncPromptNavigator(forceRender, scrollToCurrent) {
+        applyToolkitLayoutCss();
         const cfg = getToolkitSettings();
         const convId = getActiveConversationId();
         const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
@@ -2098,29 +2336,191 @@ function initToolkitFeatures() {
     };
     document.addEventListener('pointerdown', onOutsideClick, true);
 
+    // Disk-backed Settings & Bookmarks Hydration (survives AntiGravity's random localhost port restarts)
+    let settingsHydratedFromServer = false;
+    let bookmarksHydratedFromServer = false;
+    const hydrationRetryTimers = [];
+
+    function applyToolkitSettingsUiSideEffects(next) {
+        applyToolkitLayoutCss();
+        if (!next.contextEnabled) {
+            ctxPopover.classList.remove('open');
+            ctxToast.classList.remove('visible');
+        } else if (next.contextShowMiniBar || !next.contextAutoPopup) {
+            ctxToast.classList.remove('visible');
+        }
+        if (!next.promptNavEnabled) {
+            closePromptDrawer();
+            commitInlinePopover(false);
+            hoveredMsgItem = null;
+        }
+        renderContextMiniBar();
+        renderContextPopover();
+        if (next.contextEnabled && lastContextData) maybeTriggerThresholdToast(lastContextData);
+        syncPromptNavigator(true, false);
+        if (typeof window.__agy_render_toolkit_controls === 'function') {
+            try { window.__agy_render_toolkit_controls(); } catch (e) {}
+        }
+    }
+
+    function reconcileToolkitSettingsFromServer(serverToolkitCfg, serverHasSaved) {
+        let hasPendingPush = false;
+        try {
+            hasPendingPush = typeof localStorage !== 'undefined' && localStorage.getItem(AGY_TOOLKIT_PENDING_SYNC_KEY) === '1';
+        } catch (e) {}
+
+        if (hasPendingPush) {
+            pushToolkitSettingsToServer(getToolkitSettings());
+            settingsHydratedFromServer = true;
+            return;
+        }
+
+        if (serverHasSaved && serverToolkitCfg && typeof serverToolkitCfg === 'object') {
+            const cur = getToolkitSettings();
+            const cleanServer = sanitizeToolkitSettingsClient(serverToolkitCfg);
+            const changed = JSON.stringify(cur) !== JSON.stringify(cleanServer);
+            saveToolkitSettings(cleanServer, { skipServerSync: true });
+            settingsHydratedFromServer = true;
+            if (changed) {
+                applyToolkitSettingsUiSideEffects(cleanServer);
+                if (cleanServer.contextEnabled) pollContextUsage(0);
+            } else {
+                applyToolkitLayoutCss();
+            }
+            return;
+        }
+
+        // Server has no persisted toolkit settings yet: migrate any existing local/cookie settings up to disk
+        if (!serverHasSaved && hasExplicitLocalToolkitSettings()) {
+            pushToolkitSettingsToServer(getToolkitSettings());
+        }
+        settingsHydratedFromServer = true;
+    }
+
+    function reconcileBookmarksFromServer(serverStore) {
+        if (!serverStore || typeof serverStore !== 'object' || Array.isArray(serverStore)) return;
+        let hasPendingPush = false;
+        try {
+            hasPendingPush = typeof localStorage !== 'undefined' && localStorage.getItem(AGY_BOOKMARKS_PENDING_SYNC_KEY) === '1';
+        } catch (e) {}
+
+        const localStore = loadAllBookmarksStore();
+        const serverCids = Object.keys(serverStore);
+        const localCids = Object.keys(localStore);
+
+        if (hasPendingPush) {
+            pushBookmarksStoreToServer(localStore);
+            bookmarksHydratedFromServer = true;
+            return;
+        }
+
+        if (serverCids.length === 0 && localCids.length > 0) {
+            pushBookmarksStoreToServer(localStore);
+            bookmarksHydratedFromServer = true;
+            return;
+        }
+
+        if (serverCids.length === 0) {
+            bookmarksHydratedFromServer = true;
+            return;
+        }
+
+        // Merge server bookmarks into local store without resurrecting anything deleted in this session
+        const merged = Object.assign({}, localStore);
+        let changed = false;
+        for (let i = 0; i < serverCids.length; i++) {
+            const cid = serverCids[i];
+            const sRec = serverStore[cid];
+            if (!sRec || typeof sRec !== 'object' || !sRec.items || typeof sRec.items !== 'object') continue;
+            const lRec = merged[cid];
+            const mergedItems = Object.assign({}, (lRec && lRec.items) ? lRec.items : {});
+            const sItemKeys = Object.keys(sRec.items);
+            for (let j = 0; j < sItemKeys.length; j++) {
+                const k = sItemKeys[j];
+                if (__agySessionDeletedBookmarks.has(cid + '::' + k)) continue;
+                if (!Object.prototype.hasOwnProperty.call(mergedItems, k)) {
+                    mergedItems[k] = sRec.items[k];
+                    changed = true;
+                } else if (
+                    Number(sRec.updatedAt || 0) > Number((lRec && lRec.updatedAt) || 0) &&
+                    JSON.stringify(mergedItems[k]) !== JSON.stringify(sRec.items[k])
+                ) {
+                    mergedItems[k] = sRec.items[k];
+                    changed = true;
+                }
+            }
+            if (Object.keys(mergedItems).length > 0) {
+                merged[cid] = {
+                    updatedAt: Math.max(Number(sRec.updatedAt || 0), Number((lRec && lRec.updatedAt) || 0)) || Date.now(),
+                    items: mergedItems
+                };
+            }
+        }
+
+        bookmarksHydratedFromServer = true;
+        if (changed) {
+            saveAllBookmarksStore(merged, { skipServerSync: true });
+            syncPromptNavigator(true, false);
+        }
+    }
+
+    async function hydrateToolkitStateFromServer() {
+        if (typeof fetch !== 'function') return false;
+        let okAny = false;
+        if (!settingsHydratedFromServer) {
+            try {
+                const resp = await fetch('http://127.0.0.1:39228/toolkit-settings', { cache: 'no-store' });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    reconcileToolkitSettingsFromServer(data.toolkitSettings, !!data.hasSaved);
+                    okAny = true;
+                }
+            } catch (e) {}
+        }
+        if (!bookmarksHydratedFromServer) {
+            try {
+                const resp = await fetch('http://127.0.0.1:39228/bookmarks', { cache: 'no-store' });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    reconcileBookmarksFromServer(data.bookmarks);
+                    okAny = true;
+                }
+            } catch (e) {}
+        }
+        return okAny;
+    }
+
     // Expose clean API for topbar-ui.js
     window.__agy_toolkit_api = {
         getSettings: getToolkitSettings,
         saveSettings: (patch) => {
             const next = saveToolkitSettings(patch);
-            applyToolkitLayoutCss();
-            if (!next.contextEnabled) {
-                ctxPopover.classList.remove('open');
-                ctxToast.classList.remove('visible');
-            } else if (next.contextShowMiniBar || !next.contextAutoPopup) {
-                ctxToast.classList.remove('visible');
-            }
-            if (!next.promptNavEnabled) {
-                closePromptDrawer();
-                commitInlinePopover(false);
-                hoveredMsgItem = null;
-            }
-            renderContextMiniBar();
-            renderContextPopover();
-            if (next.contextEnabled && lastContextData) maybeTriggerThresholdToast(lastContextData);
-            syncPromptNavigator(true, false);
+            applyToolkitSettingsUiSideEffects(next);
             if (next.contextEnabled) pollContextUsage(0);
             return next;
+        },
+        syncFromServerStatus: (statusData) => {
+            if (!statusData || typeof statusData !== 'object') return;
+            const supportsToolkitEndpoints = Object.prototype.hasOwnProperty.call(statusData, 'toolkitSettings');
+            if (!supportsToolkitEndpoints) return;
+            if (!settingsHydratedFromServer) {
+                reconcileToolkitSettingsFromServer(statusData.toolkitSettings, !!statusData.toolkitSettings);
+            } else {
+                try {
+                    if (typeof localStorage !== 'undefined' && localStorage.getItem(AGY_TOOLKIT_PENDING_SYNC_KEY) === '1') {
+                        pushToolkitSettingsToServer(getToolkitSettings());
+                    }
+                } catch (e) {}
+            }
+            if (!bookmarksHydratedFromServer) {
+                void hydrateToolkitStateFromServer();
+            } else {
+                try {
+                    if (typeof localStorage !== 'undefined' && localStorage.getItem(AGY_BOOKMARKS_PENDING_SYNC_KEY) === '1') {
+                        pushBookmarksStoreToServer(loadAllBookmarksStore());
+                    }
+                } catch (e) {}
+            }
         },
         refreshI18n: () => {
             renderContextMiniBar();
@@ -2146,6 +2546,17 @@ function initToolkitFeatures() {
     renderContextMiniBar();
     pollContextUsage(180);
     syncPromptNavigator(false, false);
+
+    // Hydrate persisted toolkit settings & bookmarks from local control server (with cold-boot backoff retries)
+    void hydrateToolkitStateFromServer();
+    [500, 1600, 3800, 7500].forEach((delayMs) => {
+        const tid = setTimeout(() => {
+            if (!settingsHydratedFromServer || !bookmarksHydratedFromServer) {
+                void hydrateToolkitStateFromServer();
+            }
+        }, delayMs);
+        hydrationRetryTimers.push(tid);
+    });
 
     // Instant SPA route-change hooks so switching chats NEVER flashes previous chat's token %
     const origPushState = history.pushState;
@@ -2217,6 +2628,12 @@ function initToolkitFeatures() {
             clearInterval(routeWatchTimer);
             clearInterval(ctxPollTimer);
             clearInterval(navSyncTimer);
+            hydrationRetryTimers.forEach((tid) => clearTimeout(tid));
+            hydrationRetryTimers.length = 0;
+            if (__agyBookmarksPushTimer) {
+                clearTimeout(__agyBookmarksPushTimer);
+                __agyBookmarksPushTimer = null;
+            }
             if (portalReassertTimer) clearTimeout(portalReassertTimer);
             if (typeof unsubWcvZOrder === 'function') {
                 try { unsubWcvZOrder(); } catch (e) {}
@@ -2231,11 +2648,12 @@ function initToolkitFeatures() {
             if (hoverHideTimer) clearTimeout(hoverHideTimer);
             if (overlayRafId) cancelAnimationFrame(overlayRafId);
             if (attachedViewport) {
-                try { attachedViewport.removeEventListener('scroll', scheduleOverlayUpdate); } catch (e) {}
+                try { attachedViewport.removeEventListener('scroll', onChatScrollSync); } catch (e) {}
             }
             if (vpResizeObserver) {
                 try { vpResizeObserver.disconnect(); } catch (e) {}
             }
+            try { document.removeEventListener('scroll', onDocumentScrollCapture, true); } catch (e) {}
             try { document.removeEventListener('pointermove', onChatPointerMove); } catch (e) {}
             try { window.removeEventListener('resize', scheduleOverlayUpdate); } catch (e) {}
             try { window.removeEventListener('popstate', handleConversationRouteChange); } catch (e) {}
