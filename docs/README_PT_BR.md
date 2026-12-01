@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Versão](https://img.shields.io/badge/version-v3.0.3-blue.svg)](../version.json)
+[![Versão](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Alvo](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -31,6 +31,13 @@
 
 ---
 
+## 🎬 Demo ao vivo de 1 minuto (áudio e legendas em 12 idiomas)
+
+[![Assistir demo do AntiGravity Features Toolkit no YouTube (12 idiomas)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+
+*Clique para assistir no YouTube — narração nativa e legendas disponíveis nos 12 idiomas.*
+
+---
 ## 🖼️ Prévias da Interface
 
 ### Controles do Toolkit, Monitor Local de Contexto e Menu de 12 Idiomas
@@ -48,7 +55,7 @@
 
 ---
 
-## ✨ Novidades da versão `v3.0.3`
+## ✨ Novidades da versão `v3.0.5`
 
 ### 1. 🌍 12 Idiomas com Detecção Automática do SO e Lazy Loading
 O Google AntiGravity 2.0 vem apenas em inglês por padrão. O **AntiGravity Features (Toolkit)** detecta automaticamente o idioma do seu sistema operacional na primeira inicialização (`navigator.languages` / `Intl`) — sem precisar configurar nada manualmente:

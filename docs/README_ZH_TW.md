@@ -2,13 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.3-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-種語言支援作業系統自動偵測與延遲載入)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_贊助支持-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
 
 <p align="center">
   <strong>🌐 README 語言：</strong><br/>
@@ -31,6 +32,13 @@
 
 ---
 
+## 🎬 1分鐘實機展示影片（支援12種語言配音與字幕）
+
+[![在 YouTube 觀看 AntiGravity Features Toolkit 展示影片（12種語言）](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+
+*點擊前往 YouTube 觀看 — 已內建繁體中文及其他11種語言配音與字幕。*
+
+---
 ## 🖼️ 實際介面預覽
 
 ### Toolkit 控制項、本地端 Context 監控器與 12 語系選單
@@ -48,7 +56,7 @@
 
 ---
 
-## ✨ `v3.0.3` 新增功能
+## ✨ `v3.0.5` 新增功能
 
 ### 1. 🌍 12 種語言支援：作業系統自動偵測與延遲載入
 Google AntiGravity 2.0 原生僅提供英文介面。**AntiGravity Features (Toolkit)** 會在首次啟動時自動偵測您的作業系統語言（`navigator.languages` / `Intl`），無需任何手動設定：

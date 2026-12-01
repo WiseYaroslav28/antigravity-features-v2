@@ -2,13 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.3-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-idiomas-con-autodetección-del-so-y-carga-diferida)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
 
 <p align="center">
   <strong>🌐 Idiomas del README:</strong><br/>
@@ -31,6 +32,13 @@
 
 ---
 
+## 🎬 Demo en vivo de 1 minuto (audio y subtítulos en 12 idiomas)
+
+[![Ver demo de AntiGravity Features Toolkit en YouTube (12 idiomas)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+
+*Haz clic para ver en YouTube — narración nativa y subtítulos disponibles en los 12 idiomas.*
+
+---
 ## 🖼️ Vistas previas de la interfaz en vivo
 
 ### Controles del Toolkit, Monitor local de contexto y Menú de 12 idiomas
@@ -48,7 +56,7 @@
 
 ---
 
-## ✨ Novedades en `v3.0.3`
+## ✨ Novedades en `v3.0.5`
 
 ### 1. 🌍 12 idiomas con autodetección del SO y carga diferida
 Google AntiGravity 2.0 viene únicamente en inglés. **AntiGravity Features (Toolkit)** detecta automáticamente el idioma de tu sistema operativo al primer inicio (`navigator.languages` / `Intl`), sin configuración manual:

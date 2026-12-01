@@ -2,13 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.3-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-1-12-languages-with-os-auto-detection--lazy-loading)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
 
 <p align="center">
   <strong>🌐 README Languages:</strong><br/>
@@ -33,6 +34,13 @@
 
 ---
 
+## 🎬 1-Minute Live Demo (12 Audio Languages)
+
+[![Watch AntiGravity Features Toolkit v3.0 Demo on YouTube (12 Languages)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+
+*Click to watch on YouTube — native voiceover & subtitles available in all 12 languages.*
+
+---
 ## 🖼️ Live Interface Previews
 
 ### Toolkit Controls, Local Context Monitor & 12-Language Menu
@@ -50,7 +58,7 @@
 
 ---
 
-## ✨ What's New in `v3.0.3`
+## ✨ What's New in `v3.0.5`
 
 ### 1. 🌍 12 Languages with OS Auto-Detection & Lazy Loading
 Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)** automatically detects your OS language on first launch (`navigator.languages` / `Intl`) — with zero manual setup:

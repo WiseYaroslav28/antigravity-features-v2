@@ -2,13 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.3-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--os-자동-감지-및-지연-로딩을-지원하는-12개-언어)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
 
 <p align="center">
   <strong>🌐 README 언어:</strong><br/>
@@ -31,6 +32,13 @@
 
 ---
 
+## 🎬 1분 실기 데모 영상 (한국어 포함 12개 언어 더빙·자막 지원)
+
+[![YouTube에서 AntiGravity Features Toolkit 데모 영상 보기 (12개 언어)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+
+*클릭하여 YouTube에서 시청 — 한국어를 포함한 12개 언어 네이티브 음성 및 자막을 지원합니다.*
+
+---
 ## 🖼️ 실시간 인터페이스 미리보기
 
 ### 툴킷 컨트롤, 로컬 컨텍스트 모니터 및 12개 언어 메뉴
@@ -48,7 +56,7 @@
 
 ---
 
-## ✨ `v3.0.3`의 새로운 기능
+## ✨ `v3.0.5`의 새로운 기능
 
 ### 1. 🌍 OS 자동 감지 및 지연 로딩을 지원하는 12개 언어
 Google AntiGravity 2.0은 기본적으로 영어만 지원합니다. **AntiGravity Features (Toolkit)**는 별도의 수동 설정 없이 첫 실행 시 OS 언어(`navigator.languages` / `Intl`)를 자동으로 감지합니다:

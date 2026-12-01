@@ -2,13 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.3-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--os自動検出遅延読み込み対応の12言語)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
 
 <p align="center">
   <strong>🌐 README 言語:</strong><br/>
@@ -31,6 +32,13 @@
 
 ---
 
+## 🎬 1分間の実機デモ動画（日本語を含む12言語音声・字幕対応）
+
+[![YouTube で AntiGravity Features Toolkit のデモ動画を視聴（12言語対応）](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+
+*クリックして YouTube で視聴 — 日本語を含む全12言語の音声と字幕に対応しています。*
+
+---
 ## 🖼️ ライブインターフェースプレビュー
 
 ### Toolkit コントロール、ローカルコンテキストモニター、12言語メニュー
@@ -48,7 +56,7 @@
 
 ---
 
-## ✨ `v3.0.3` の新機能
+## ✨ `v3.0.5` の新機能
 
 ### 1. 🌍 OS自動検出＆遅延読み込み対応の12言語
 Google AntiGravity 2.0 は本来英語のみに対応しています。**AntiGravity Features (Toolkit)** は初回起動時に OS の言語設定（`navigator.languages` / `Intl`）を自動検出し、手動設定なしで即座に適用します：

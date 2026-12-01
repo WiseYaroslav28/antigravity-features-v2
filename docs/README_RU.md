@@ -2,11 +2,12 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.3-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/языков-12%20(авто%20ОС)-8b5cf6.svg)](#1-12-языков-с-автоопределением-языка-ос)
 [![Donate Tribute](https://img.shields.io/badge/💜_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
 
 <p align="center">
   <strong>🌐 Языки документации:</strong><br/>
@@ -29,6 +30,13 @@
 
 ---
 
+## 🎬 Демо за 1 минуту (озвучено на 12 языках)
+
+[![Смотреть демо AntiGravity Features Toolkit на YouTube (12 языков)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+
+*Нажмите, чтобы посмотреть на YouTube — доступны нативная озвучка и субтитры на всех 12 языках.*
+
+---
 ## 🖼️ Скриншоты интерфейса
 
 ### Панель Toolkit, локальный монитор контекста и меню 12 языков
@@ -46,7 +54,7 @@
 
 ---
 
-## ✨ Возможности `v3.0.3`
+## ✨ Возможности `v3.0.5`
 
 ### 1. 🌍 12 языков с автоопределением языка ОС
 На первом запуске инструмент сам определяет язык вашей операционной системы и подставляет его автоматически (если вы ещё не выбирали язык вручную):
