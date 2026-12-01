@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.6-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ Що нового у `v3.0.5`
+## ✨ Що нового у `v3.0.6`
 
 ### 1. 🌍 12 мов з автовизначенням ОС та відкладеним завантаженням
 Google AntiGravity 2.0 постачається лише англійською мовою. **AntiGravity Features (Toolkit)** автоматично визначає мову вашої ОС під час першого запуску (`navigator.languages` / `Intl`) — без жодних ручних налаштувань:
@@ -68,7 +68,7 @@ Google AntiGravity 2.0 постачається лише англійською 
 | Код | Мова | README | Покриття |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | Оригінальна мова + повний інтерфейс Toolkit |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Флагманський інтерфейс, на 100% вивірений вручну + 109 плагінів Marketplace + рушій динамічних кроків |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Флагманський інтерфейс, на 100% вивірений вручну + 116 плагінів Marketplace + рушій динамічних кроків |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
 | `es` | **Español** | [docs/README_ES.md](README_ES.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |

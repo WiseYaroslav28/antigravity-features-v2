@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.6-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ `v3.0.5` 新增功能
+## ✨ `v3.0.6` 新增功能
 
 ### 1. 🌍 12 种语言支持、系统语言自动检测与按需懒加载
 Google AntiGravity 2.0 原生仅提供英文界面。**AntiGravity Features (Toolkit)** 会在首次启动时自动检测你的操作系统语言（`navigator.languages` / `Intl`），无需任何手动配置：
@@ -68,7 +68,7 @@ Google AntiGravity 2.0 原生仅提供英文界面。**AntiGravity Features (Too
 | 语言代码 | 语言 | README | 覆盖范围 |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | 原生英文原版 + 完整 Toolkit UI |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 旗舰级 100% 人工精校 UI + 109 个 Marketplace 插件 + 动态步骤引擎 |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 旗舰级 100% 人工精校 UI + 116 个 Marketplace 插件 + 动态步骤引擎 |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
 | `es` | **Español** | [docs/README_ES.md](README_ES.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |

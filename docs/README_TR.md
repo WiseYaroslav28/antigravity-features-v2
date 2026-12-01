@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
+[![Sürüm](https://img.shields.io/badge/version-v3.0.6-blue.svg)](../version.json)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Hedef](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -55,7 +55,7 @@
 
 ---
 
-## ✨ `v3.0.5` Sürümündeki Yenilikler
+## ✨ `v3.0.6` Sürümündeki Yenilikler
 
 ### 1. 🌍 12 Dil: OS Otomatik Algılama ve Lazy Loading
 Google AntiGravity 2.0 varsayılan olarak yalnızca İngilizce gelir. **AntiGravity Features (Toolkit)**, ilk açılışta işletim sisteminizin dilini (`navigator.languages` / `Intl`) hiçbir manuel ayar gerektirmeden otomatik olarak algılar:
@@ -67,7 +67,7 @@ Google AntiGravity 2.0 varsayılan olarak yalnızca İngilizce gelir. **AntiGrav
 | Kod | Dil | README | Kapsam |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | Doğal orijinal + tam Toolkit arayüzü |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Amiral gemisi %100 el işçiliği arayüz + 109 Marketplace eklentisi + dinamik adım motoru |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Amiral gemisi %100 el işçiliği arayüz + 116 Marketplace eklentisi + dinamik adım motoru |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
 | `es` | **Español** | [docs/README_ES.md](README_ES.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |

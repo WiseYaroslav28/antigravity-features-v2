@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.6-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ Neu in `v3.0.5`
+## ✨ Neu in `v3.0.6`
 
 ### 1. 🌍 12 Sprachen mit automatischer OS-Erkennung & Lazy Loading
 Google AntiGravity 2.0 wird standardmäßig nur auf Englisch ausgeliefert. **AntiGravity Features (Toolkit)** erkennt beim ersten Start automatisch deine Betriebssystemsprache (`navigator.languages` / `Intl`) — ganz ohne manuelle Einrichtung:
@@ -68,7 +68,7 @@ Google AntiGravity 2.0 wird standardmäßig nur auf Englisch ausgeliefert. **Ant
 | Code | Sprache | README | Abdeckung |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | Natives Original + vollständige Toolkit-UI |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100 % handverfeinerte Flaggschiff-UI + 109 Marketplace-Plugins + dynamische Step-Engine |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100 % handverfeinerte Flaggschiff-UI + 116 Marketplace-Plugins + dynamische Step-Engine |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Vollständiges UI- & Plugin-Wörterbuch (7.077 Begriffe) + dynamische Vorlagen + Toolkit-UI |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Vollständiges UI- & Plugin-Wörterbuch (7.077 Begriffe) + dynamische Vorlagen + Toolkit-UI |
 | `es` | **Español** | [docs/README_ES.md](README_ES.md) | Vollständiges UI- & Plugin-Wörterbuch (7.077 Begriffe) + dynamische Vorlagen + Toolkit-UI |

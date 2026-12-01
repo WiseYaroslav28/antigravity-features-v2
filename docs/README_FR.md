@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.6-blue.svg)](../version.json)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Plateforme](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Cible](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -55,7 +55,7 @@
 
 ---
 
-## ✨ Nouveautés de la version `v3.0.5`
+## ✨ Nouveautés de la version `v3.0.6`
 
 ### 1. 🌍 12 langues avec détection automatique du système et chargement différé
 Google AntiGravity 2.0 n'est proposé qu'en anglais par défaut. **AntiGravity Features (Toolkit)** détecte automatiquement la langue de votre OS dès le premier lancement (`navigator.languages` / `Intl`) — sans aucune configuration manuelle :
@@ -67,7 +67,7 @@ Google AntiGravity 2.0 n'est proposé qu'en anglais par défaut. **AntiGravity F
 | Code | Langue | README | Couverture |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | Version originale native + interface complète du Toolkit |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Interface phare soignée à 100 % à la main + 109 plugins du Marketplace + moteur d'étapes dynamique |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Interface phare soignée à 100 % à la main + 116 plugins du Marketplace + moteur d'étapes dynamique |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
 | `es` | **Español** | [docs/README_ES.md](README_ES.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |

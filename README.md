@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.6-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -30,7 +30,7 @@
 > **A clean, lightweight, 100% local UI & UX Toolkit for Google AntiGravity 2.0 (Windows & macOS):**
 > **12 interface languages with automatic OS language detection (7,077 terms/locale)**, a **local real-time Chat Context Window Monitor** (miniature topbar progress bar + customizable threshold auto-alert before compaction), **Chat Width Control**, **Chat Message Bookmarks**, **1-Click Markdown Chat Export**, **Multi-Monitor & Tray fixes**, and **Zero-CDP Live Auto-Updates**.
 >
-> **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все 109 плагинов и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились ещё 10 языков мира, локальный монитор контекста чата, управление шириной чата, закладки сообщений в чате с подписями и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
+> **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все 116 плагинов и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились ещё 10 языков мира, локальный монитор контекста чата, управление шириной чата, закладки сообщений в чате с подписями и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
 
 ---
 
@@ -58,7 +58,7 @@
 
 ---
 
-## ✨ What's New in `v3.0.5`
+## ✨ What's New in `v3.0.6`
 
 ### 1. 🌍 12 Languages with OS Auto-Detection & Lazy Loading
 Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)** automatically detects your OS language on first launch (`navigator.languages` / `Intl`) — with zero manual setup:
@@ -70,7 +70,7 @@ Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)**
 | Code | Language | README | Coverage |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](README.md) | Native original + full Toolkit UI |
-| `ru` | **Русский** | [docs/README_RU.md](docs/README_RU.md) | Flagship 100% hand-polished UI + 109 Marketplace plugins + dynamic step engine |
+| `ru` | **Русский** | [docs/README_RU.md](docs/README_RU.md) | Flagship 100% hand-polished UI + 116 Marketplace plugins + dynamic step engine |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](docs/README_ZH_CN.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](docs/README_ZH_TW.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
 | `es` | **Español** | [docs/README_ES.md](docs/README_ES.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |

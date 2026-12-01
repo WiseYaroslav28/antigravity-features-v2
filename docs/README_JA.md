@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.6-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ `v3.0.5` の新機能
+## ✨ `v3.0.6` の新機能
 
 ### 1. 🌍 OS自動検出＆遅延読み込み対応の12言語
 Google AntiGravity 2.0 は本来英語のみに対応しています。**AntiGravity Features (Toolkit)** は初回起動時に OS の言語設定（`navigator.languages` / `Intl`）を自動検出し、手動設定なしで即座に適用します：
@@ -68,7 +68,7 @@ Google AntiGravity 2.0 は本来英語のみに対応しています。**AntiGra
 | コード | 言語 | README | 対応範囲 |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | オリジナル英語＋フル Toolkit UI |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100% 手動ブラッシュアップ済み UI ＋ 109 Marketplace プラグイン＋動的ステップエンジン |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100% 手動ブラッシュアップ済み UI ＋ 116 Marketplace プラグイン＋動的ステップエンジン |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
 | `es` | **Español** | [docs/README_ES.md](README_ES.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |

@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.0.6-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ `v3.0.5`의 새로운 기능
+## ✨ `v3.0.6`의 새로운 기능
 
 ### 1. 🌍 OS 자동 감지 및 지연 로딩을 지원하는 12개 언어
 Google AntiGravity 2.0은 기본적으로 영어만 지원합니다. **AntiGravity Features (Toolkit)**는 별도의 수동 설정 없이 첫 실행 시 OS 언어(`navigator.languages` / `Intl`)를 자동으로 감지합니다:
@@ -68,7 +68,7 @@ Google AntiGravity 2.0은 기본적으로 영어만 지원합니다. **AntiGravi
 | 코드 | 언어 | README | 지원 범위 |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | 네이티브 원본 + 전체 Toolkit UI |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100% 수작업 다듬어진 대표 UI + 109개 Marketplace 플러그인 + 동적 스텝 엔진 |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100% 수작업 다듬어진 대표 UI + 116개 Marketplace 플러그인 + 동적 스텝 엔진 |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
 | `es` | **Español** | [docs/README_ES.md](README_ES.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |

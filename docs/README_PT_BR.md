@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Versão](https://img.shields.io/badge/version-v3.0.5-blue.svg)](../version.json)
+[![Versão](https://img.shields.io/badge/version-v3.0.6-blue.svg)](../version.json)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Alvo](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -55,7 +55,7 @@
 
 ---
 
-## ✨ Novidades da versão `v3.0.5`
+## ✨ Novidades da versão `v3.0.6`
 
 ### 1. 🌍 12 Idiomas com Detecção Automática do SO e Lazy Loading
 O Google AntiGravity 2.0 vem apenas em inglês por padrão. O **AntiGravity Features (Toolkit)** detecta automaticamente o idioma do seu sistema operacional na primeira inicialização (`navigator.languages` / `Intl`) — sem precisar configurar nada manualmente:
@@ -67,7 +67,7 @@ O Google AntiGravity 2.0 vem apenas em inglês por padrão. O **AntiGravity Feat
 | Código | Idioma | README | Cobertura |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | Original nativo + UI completa do Toolkit |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | UI principal 100% revisada manualmente + 109 plugins do Marketplace + motor de etapas dinâmicas |
+| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | UI principal 100% revisada manualmente + 116 plugins do Marketplace + motor de etapas dinâmicas |
 | `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Dicionário completo de UI e plugins (7.077 termos) + templates dinâmicos + UI do Toolkit |
 | `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Dicionário completo de UI e plugins (7.077 termos) + templates dinâmicos + UI do Toolkit |
 | `es` | **Español** | [docs/README_ES.md](README_ES.md) | Dicionário completo de UI e plugins (7.077 termos) + templates dinâmicos + UI do Toolkit |
