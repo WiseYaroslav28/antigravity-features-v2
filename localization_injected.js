@@ -2,8 +2,9 @@
 // Do not edit this bundle directly — edit files in src/ and run: node build.cjs
 
 (() => {
-// Main-World WCV Portal Overlay Bridge v2 (allows hot-reloaded preload builds to lower
-// AntiGravity's native built-in Browser WebContentsView below Hub UI without restart).
+// Main-World Bridge v3:
+// 1) WCV Portal Overlay Bridge (lowers AntiGravity's native Built-in Browser WebContentsView below Hub UI)
+// 2) Native Storage Bridge (exposes window.nativeStorage.getItems / updateItems to isolated preload world on macOS & Windows)
 if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     window.self === window.top &&
     document.documentElement && document.documentElement.dataset.agyMainBridgeOnly === '1') {
@@ -56,7 +57,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 } catch (e) {}
             }
         }
-        document.documentElement.dataset.agyMainBridgeVer = '2';
         try {
             const wantNow = document.documentElement.dataset.agyPortalOpen === '1' && isAnyAgyPopupOpenInDom();
             if (!wantNow) document.documentElement.dataset.agyPortalOpen = '0';
@@ -64,6 +64,48 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             if (res && typeof res.catch === 'function') res.catch(() => {});
         } catch (e) {}
     }
+    if (window.nativeStorage &&
+        typeof window.nativeStorage.getItems === 'function' &&
+        typeof window.nativeStorage.updateItems === 'function') {
+        const AGY_NATIVE_KEYS = ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale', 'agy_bookmarks_v1'];
+        const publishNativeSnapshot = () => {
+            try {
+                const p = window.nativeStorage.getItems();
+                if (p && typeof p.then === 'function') {
+                    p.then((items) => {
+                        if (!items || typeof items !== 'object') return;
+                        const subset = {};
+                        for (let i = 0; i < AGY_NATIVE_KEYS.length; i++) {
+                            const k = AGY_NATIVE_KEYS[i];
+                            if (Object.prototype.hasOwnProperty.call(items, k) && items[k] != null) {
+                                subset[k] = items[k];
+                            }
+                        }
+                        document.documentElement.dataset.agyNativeStorageData = JSON.stringify(subset);
+                        document.dispatchEvent(new Event('agy-native-storage-loaded-v3'));
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+        };
+        if (!window.__agy_main_storage_bridge_v3) {
+            window.__agy_main_storage_bridge_v3 = true;
+            document.addEventListener('agy-native-storage-write-v3', () => {
+                try {
+                    const raw = document.documentElement.dataset.agyNativeStorageWrite;
+                    if (!raw) return;
+                    delete document.documentElement.dataset.agyNativeStorageWrite;
+                    const changes = JSON.parse(raw);
+                    if (changes && typeof changes === 'object') {
+                        const res = window.nativeStorage.updateItems(changes);
+                        if (res && typeof res.catch === 'function') res.catch(() => {});
+                    }
+                } catch (e) {}
+            });
+            document.addEventListener('agy-native-storage-read-v3', publishNativeSnapshot);
+        }
+        publishNativeSnapshot();
+    }
+    document.documentElement.dataset.agyMainBridgeVer = '3';
     return;
 }
 
@@ -71,13 +113,122 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.0.4';
+const AGY_TOOLKIT_VERSION = '3.0.5';
 const AGY_LOCALE_CACHE_REV = 2;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
-// Cross-port host-scoped cookie helpers: AntiGravity 2.0 Hub runs on https://127.0.0.1:<random-port>/,
-// where localStorage resets on every port change, while cookies on 127.0.0.1 persist across restarts at 0ms.
+// Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
+// Survives random localhost ports, macOS & Windows restarts, and works even without HTTP/cookies.
+function getDirectNativeStorageApi() {
+    try {
+        if (typeof window === 'undefined') return null;
+        if (window.__antigravity_native_storage && typeof window.__antigravity_native_storage.updateItems === 'function') {
+            return window.__antigravity_native_storage;
+        }
+        if (window.nativeStorage && typeof window.nativeStorage.updateItems === 'function') {
+            return window.nativeStorage;
+        }
+    } catch (e) {}
+    return null;
+}
+
+function readAgyNativeStorageSyncAll() {
+    try {
+        if (typeof window !== 'undefined' && window.__agy_native_storage_cache && typeof window.__agy_native_storage_cache === 'object') {
+            return window.__agy_native_storage_cache;
+        }
+        const api = getDirectNativeStorageApi();
+        if (api && typeof api.getItemsSync === 'function') {
+            const items = api.getItemsSync();
+            if (items && typeof items === 'object') {
+                if (typeof window !== 'undefined') window.__agy_native_storage_cache = Object.assign({}, items);
+                return items;
+            }
+        }
+        if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyNativeStorageData) {
+            const parsed = JSON.parse(document.documentElement.dataset.agyNativeStorageData);
+            if (parsed && typeof parsed === 'object') {
+                if (typeof window !== 'undefined') window.__agy_native_storage_cache = Object.assign({}, parsed);
+                return parsed;
+            }
+        }
+    } catch (e) {}
+    return null;
+}
+
+function readAgyNativeStorageKey(key) {
+    try {
+        const all = readAgyNativeStorageSyncAll();
+        if (all && Object.prototype.hasOwnProperty.call(all, key) && all[key] != null) {
+            return String(all[key]);
+        }
+    } catch (e) {}
+    return null;
+}
+
+function mergeAgyNativeStorageCache(items) {
+    if (!items || typeof items !== 'object' || typeof window === 'undefined') return;
+    if (!window.__agy_native_storage_cache || typeof window.__agy_native_storage_cache !== 'object') {
+        window.__agy_native_storage_cache = {};
+    }
+    const keys = Object.keys(items);
+    for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (items[k] === null) delete window.__agy_native_storage_cache[k];
+        else if (items[k] !== undefined) window.__agy_native_storage_cache[k] = items[k];
+    }
+}
+
+function flushPendingAgyNativeWrites() {
+    try {
+        if (typeof window === 'undefined' || !window.__agy_native_storage_pending_writes) return false;
+        const pending = window.__agy_native_storage_pending_writes;
+        if (!pending || typeof pending !== 'object' || Object.keys(pending).length === 0) return false;
+        const api = getDirectNativeStorageApi();
+        if (api && typeof api.updateItems === 'function') {
+            window.__agy_native_storage_pending_writes = null;
+            const res = api.updateItems(pending);
+            if (res && typeof res.catch === 'function') res.catch(() => {});
+            return true;
+        }
+        if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '3') {
+            window.__agy_native_storage_pending_writes = null;
+            document.documentElement.dataset.agyNativeStorageWrite = JSON.stringify(pending);
+            document.dispatchEvent(new Event('agy-native-storage-write-v3'));
+            return true;
+        }
+    } catch (e) {}
+    return false;
+}
+
+function writeAgyNativeStorage(changes) {
+    if (!changes || typeof changes !== 'object') return false;
+    mergeAgyNativeStorageCache(changes);
+    try {
+        const api = getDirectNativeStorageApi();
+        if (api && typeof api.updateItems === 'function') {
+            const res = api.updateItems(changes);
+            if (res && typeof res.catch === 'function') res.catch(() => {});
+            return true;
+        }
+        if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '3') {
+            document.documentElement.dataset.agyNativeStorageWrite = JSON.stringify(changes);
+            document.dispatchEvent(new Event('agy-native-storage-write-v3'));
+            return true;
+        }
+        if (typeof window !== 'undefined') {
+            window.__agy_native_storage_pending_writes = Object.assign(
+                {},
+                window.__agy_native_storage_pending_writes || {},
+                changes
+            );
+        }
+    } catch (e) {}
+    return false;
+}
+
+// Cross-port host-scoped cookie helpers (secondary fast fallback)
 function readAgyCookie(name) {
     try {
         if (typeof document === 'undefined' || !document.cookie) return null;
@@ -205,6 +356,18 @@ function getSavedLanguage() {
         }
     } catch (e) {}
     try {
+        const nativeLang = readAgyNativeStorageKey('agy_ui_lang');
+        if (nativeLang && SUPPORTED_LOCALE_CODES.has(nativeLang)) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('antigravity_ui_lang', nativeLang);
+                    localStorage.setItem('antigravity_lang', nativeLang);
+                }
+            } catch (e) {}
+            return nativeLang;
+        }
+    } catch (e) {}
+    try {
         const cookieLang = readAgyCookie('agy_ui_lang');
         if (cookieLang && SUPPORTED_LOCALE_CODES.has(cookieLang)) {
             try {
@@ -224,6 +387,17 @@ function getPreferredNonEnLanguage() {
     try {
         const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('antigravity_preferred_locale') : null;
         if (saved && saved !== 'en' && SUPPORTED_LOCALE_CODES.has(saved)) return saved;
+    } catch (e) {}
+    try {
+        const nativePref = readAgyNativeStorageKey('agy_pref_locale');
+        if (nativePref && nativePref !== 'en' && SUPPORTED_LOCALE_CODES.has(nativePref)) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('antigravity_preferred_locale', nativePref);
+                }
+            } catch (e) {}
+            return nativePref;
+        }
     } catch (e) {}
     try {
         const cookiePref = readAgyCookie('agy_pref_locale');
@@ -254,8 +428,13 @@ function setSavedLanguage(lang, opts) {
             }
         }
         writeAgyCookie('agy_ui_lang', safeLang);
+        const nativePatch = { agy_ui_lang: safeLang };
         if (safeLang !== 'en') {
             writeAgyCookie('agy_pref_locale', safeLang);
+            nativePatch.agy_pref_locale = safeLang;
+        }
+        if (!(opts && opts.skipNativeSync)) {
+            writeAgyNativeStorage(nativePatch);
         }
         window.name = 'antigravity_lang=' + safeLang;
     } catch (e) {}
@@ -263,10 +442,9 @@ function setSavedLanguage(lang, opts) {
         try {
             const payload = { uiLang: safeLang };
             if (safeLang !== 'en') payload.preferredLocale = safeLang;
-            fetch('http://127.0.0.1:39228/toolkit-settings', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+            // Zero-preflight GET request (never blocked by Chromium Private Network Access / CORS preflight)
+            fetch('http://127.0.0.1:39228/set-toolkit-settings?data=' + encodeURIComponent(JSON.stringify(payload)), {
+                cache: 'no-store'
             }).catch(() => {});
         } catch (e) {}
     }
@@ -22189,6 +22367,7 @@ const AGY_BOOKMARKS_KEY = 'antigravity_prompt_bookmarks_v1';
 const AGY_BOOKMARKS_PENDING_SYNC_KEY = 'antigravity_bookmarks_pending_sync';
 const __agySessionDeletedBookmarks = new Set();
 let __agyBookmarksPushTimer = null;
+let __agyToolkitEditedInSession = false;
 
 const AGY_BM_SVG_OUTLINE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
 const AGY_BM_SVG_FILLED = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
@@ -22246,9 +22425,10 @@ function pushBookmarksStoreToServer(store) {
             localStorage.setItem(AGY_BOOKMARKS_PENDING_SYNC_KEY, '1');
         }
     } catch (e) {}
+    // text/plain is CORS-safelisted (zero OPTIONS preflight across https://127.0.0.1:<port> -> http://127.0.0.1:39228)
     fetch('http://127.0.0.1:39228/bookmarks', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ bookmarks: store || {} })
     }).then((r) => {
         if (r && r.ok) {
@@ -22271,6 +22451,7 @@ function scheduleBookmarksServerPush() {
 
 function saveAllBookmarksStore(store, opts) {
     let toSave = store || {};
+    let serialized = '{}';
     try {
         const keys = Object.keys(toSave);
         if (keys.length > 200) {
@@ -22279,10 +22460,14 @@ function saveAllBookmarksStore(store, opts) {
             for (let i = 0; i < 200; i++) trimmed[keys[i]] = toSave[keys[i]];
             toSave = trimmed;
         }
+        serialized = JSON.stringify(toSave);
         if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(AGY_BOOKMARKS_KEY, JSON.stringify(toSave));
+            localStorage.setItem(AGY_BOOKMARKS_KEY, serialized);
         }
     } catch (e) {}
+    if (!(opts && opts.skipNativeSync) && serialized.length <= 48000 && typeof writeAgyNativeStorage === 'function') {
+        writeAgyNativeStorage({ agy_bookmarks_v1: serialized });
+    }
     if (!(opts && opts.skipServerSync)) {
         scheduleBookmarksServerPush();
     }
@@ -22348,6 +22533,9 @@ function hasExplicitLocalToolkitSettings() {
         if (typeof localStorage !== 'undefined' && localStorage.getItem(AGY_TOOLKIT_SETTINGS_KEY)) return true;
     } catch (e) {}
     try {
+        if (typeof readAgyNativeStorageKey === 'function' && readAgyNativeStorageKey(AGY_TOOLKIT_COOKIE_NAME)) return true;
+    } catch (e) {}
+    try {
         if (typeof readAgyCookie === 'function' && readAgyCookie(AGY_TOOLKIT_COOKIE_NAME)) return true;
     } catch (e) {}
     return false;
@@ -22363,8 +22551,23 @@ function getToolkitSettings() {
             }
         }
     } catch (e) {}
-    // Cross-port instant fallback: AntiGravity 2.0 changes localhost port on every restart,
-    // wiping port-scoped localStorage while host-scoped cookies on 127.0.0.1 persist at 0ms.
+    // Primary cross-port fallback (0ms sync on macOS & Windows): AntiGravity's own Electron StorageManager
+    try {
+        const nativeRaw = typeof readAgyNativeStorageKey === 'function' ? readAgyNativeStorageKey(AGY_TOOLKIT_COOKIE_NAME) : null;
+        if (nativeRaw) {
+            const parsed = JSON.parse(nativeRaw);
+            if (parsed && typeof parsed === 'object') {
+                const clean = sanitizeToolkitSettingsClient(parsed);
+                try {
+                    if (typeof localStorage !== 'undefined') {
+                        localStorage.setItem(AGY_TOOLKIT_SETTINGS_KEY, JSON.stringify(clean));
+                    }
+                } catch (e) {}
+                return clean;
+            }
+        }
+    } catch (e) {}
+    // Secondary cross-port fallback: host-scoped cookie on 127.0.0.1
     try {
         const cookieRaw = typeof readAgyCookie === 'function' ? readAgyCookie(AGY_TOOLKIT_COOKIE_NAME) : null;
         if (cookieRaw) {
@@ -22390,10 +22593,10 @@ function pushToolkitSettingsToServer(cfg) {
             localStorage.setItem(AGY_TOOLKIT_PENDING_SYNC_KEY, '1');
         }
     } catch (e) {}
-    fetch('http://127.0.0.1:39228/toolkit-settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ toolkitSettings: cfg })
+    // Zero-preflight simple GET request (never blocked by Chromium Private Network Access / CORS preflight on macOS or Windows)
+    const encoded = encodeURIComponent(JSON.stringify({ toolkitSettings: cfg }));
+    fetch('http://127.0.0.1:39228/set-toolkit-settings?data=' + encoded, {
+        cache: 'no-store'
     }).then((r) => {
         if (r && r.ok) {
             try {
@@ -22406,6 +22609,9 @@ function pushToolkitSettingsToServer(cfg) {
 }
 
 function saveToolkitSettings(patch, opts) {
+    if (!(opts && opts.fromHydration)) {
+        __agyToolkitEditedInSession = true;
+    }
     const next = sanitizeToolkitSettingsClient(Object.assign({}, getToolkitSettings(), patch || {}));
     const jsonStr = JSON.stringify(next);
     try {
@@ -22418,6 +22624,9 @@ function saveToolkitSettings(patch, opts) {
             writeAgyCookie(AGY_TOOLKIT_COOKIE_NAME, jsonStr);
         }
     } catch (e) {}
+    if (!(opts && opts.skipNativeSync) && typeof writeAgyNativeStorage === 'function') {
+        writeAgyNativeStorage({ agy_toolkit_settings: jsonStr });
+    }
     if (!(opts && opts.skipServerSync)) {
         pushToolkitSettingsToServer(next);
     }
@@ -23399,8 +23608,9 @@ function initToolkitFeatures() {
 
     function ensureNativePortalBridge() {
         if (typeof window === 'undefined' || window.self !== window.top) return Promise.resolve(false);
-        if (hasDirectPortalOverlayApi()) return Promise.resolve(true);
-        if (document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '2') {
+        const hasNativeStorageDirect = typeof getDirectNativeStorageApi === 'function' && !!getDirectNativeStorageApi();
+        if (hasDirectPortalOverlayApi() && hasNativeStorageDirect) return Promise.resolve(true);
+        if (document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '3') {
             return Promise.resolve(true);
         }
         if (typeof window.__antigravity_reload_main !== 'function') return Promise.resolve(false);
@@ -23408,8 +23618,8 @@ function initToolkitFeatures() {
         portalBridgePromise = (async () => {
             try {
                 let code = typeof window.__antigravity_last_loc_code === 'string' ? window.__antigravity_last_loc_code : '';
-                if (!code || code.length < 50000 || !code.includes('agy-portal-overlay-sync-v2')) {
-                    const resp = await fetch('http://127.0.0.1:39228/localization.js?bridge=2&cb=' + Date.now(), { cache: 'no-store' });
+                if (!code || code.length < 50000 || !code.includes('agy-native-storage-write-v3')) {
+                    const resp = await fetch('http://127.0.0.1:39228/localization.js?bridge=3&cb=' + Date.now(), { cache: 'no-store' });
                     if (!resp.ok) return false;
                     code = await resp.text();
                 }
@@ -23420,7 +23630,11 @@ function initToolkitFeatures() {
                 }
                 try {
                     const res = await window.__antigravity_reload_main(code);
-                    return !!(res && res.ok && document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '2');
+                    const ok = !!(res && res.ok && document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '3');
+                    if (ok && typeof flushPendingAgyNativeWrites === 'function') {
+                        flushPendingAgyNativeWrites();
+                    }
+                    return ok;
                 } finally {
                     if (document.documentElement) {
                         delete document.documentElement.dataset.agyMainBridgeOnly;
@@ -23452,7 +23666,8 @@ function initToolkitFeatures() {
                 if (res && typeof res.catch === 'function') res.catch(() => {});
                 return true;
             }
-            if (document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '2') {
+            const bv = document.documentElement && document.documentElement.dataset.agyMainBridgeVer;
+            if (bv === '2' || bv === '3') {
                 document.dispatchEvent(new Event('agy-portal-overlay-sync-v2'));
                 return true;
             }
@@ -24550,7 +24765,7 @@ function initToolkitFeatures() {
             hasPendingPush = typeof localStorage !== 'undefined' && localStorage.getItem(AGY_TOOLKIT_PENDING_SYNC_KEY) === '1';
         } catch (e) {}
 
-        if (hasPendingPush) {
+        if (hasPendingPush || __agyToolkitEditedInSession) {
             pushToolkitSettingsToServer(getToolkitSettings());
             settingsHydratedFromServer = true;
             return;
@@ -24560,7 +24775,7 @@ function initToolkitFeatures() {
             const cur = getToolkitSettings();
             const cleanServer = sanitizeToolkitSettingsClient(serverToolkitCfg);
             const changed = JSON.stringify(cur) !== JSON.stringify(cleanServer);
-            saveToolkitSettings(cleanServer, { skipServerSync: true });
+            saveToolkitSettings(cleanServer, { skipServerSync: true, fromHydration: true });
             settingsHydratedFromServer = true;
             if (changed) {
                 applyToolkitSettingsUiSideEffects(cleanServer);
@@ -24640,8 +24855,80 @@ function initToolkitFeatures() {
 
         bookmarksHydratedFromServer = true;
         if (changed) {
-            saveAllBookmarksStore(merged, { skipServerSync: true });
+            saveAllBookmarksStore(merged, { skipServerSync: true, skipNativeSync: true });
             syncPromptNavigator(true, false);
+        }
+    }
+
+    function applyNativeStorageSnapshot(items) {
+        if (!items || typeof items !== 'object') return;
+        if (typeof mergeAgyNativeStorageCache === 'function') {
+            mergeAgyNativeStorageCache(items);
+        }
+        if (typeof flushPendingAgyNativeWrites === 'function') {
+            flushPendingAgyNativeWrites();
+        }
+        // 1) Hydrate toolkit settings (chatWidth, context monitor, prompt nav) unless user already clicked in this session
+        if (!__agyToolkitEditedInSession && typeof items.agy_toolkit_settings === 'string' && items.agy_toolkit_settings) {
+            try {
+                const parsed = JSON.parse(items.agy_toolkit_settings);
+                if (parsed && typeof parsed === 'object') {
+                    const cur = getToolkitSettings();
+                    const clean = sanitizeToolkitSettingsClient(parsed);
+                    const changed = JSON.stringify(cur) !== JSON.stringify(clean);
+                    saveToolkitSettings(clean, { skipServerSync: true, skipNativeSync: true, fromHydration: true });
+                    if (changed) {
+                        applyToolkitSettingsUiSideEffects(clean);
+                        if (clean.contextEnabled) pollContextUsage(0);
+                    } else {
+                        applyToolkitLayoutCss();
+                    }
+                }
+            } catch (e) {}
+        }
+        // 2) Hydrate compact bookmarks mirror from native Electron storage
+        if (typeof items.agy_bookmarks_v1 === 'string' && items.agy_bookmarks_v1) {
+            try {
+                const parsedBm = JSON.parse(items.agy_bookmarks_v1);
+                if (parsedBm && typeof parsedBm === 'object' && !Array.isArray(parsedBm)) {
+                    reconcileBookmarksFromServer(parsedBm);
+                }
+            } catch (e) {}
+        }
+        // 3) Hydrate manual language selection
+        if (typeof window.__agy_apply_hydrated_lang === 'function' && (items.agy_ui_lang || items.agy_pref_locale)) {
+            try {
+                window.__agy_apply_hydrated_lang(items.agy_ui_lang || null, items.agy_pref_locale || null);
+            } catch (e) {}
+        }
+    }
+
+    const onNativeStorageBridgeLoaded = () => {
+        try {
+            if (!document.documentElement || !document.documentElement.dataset.agyNativeStorageData) return;
+            const parsed = JSON.parse(document.documentElement.dataset.agyNativeStorageData);
+            applyNativeStorageSnapshot(parsed);
+        } catch (e) {}
+    };
+    document.addEventListener('agy-native-storage-loaded-v3', onNativeStorageBridgeLoaded);
+
+    function hydrateFromNativeStorage() {
+        const api = typeof getDirectNativeStorageApi === 'function' ? getDirectNativeStorageApi() : null;
+        if (api && typeof api.getItems === 'function') {
+            try {
+                const p = api.getItems();
+                if (p && typeof p.then === 'function') {
+                    p.then((items) => applyNativeStorageSnapshot(items)).catch(() => {});
+                }
+            } catch (e) {}
+            return;
+        }
+        if (document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '3') {
+            if (document.documentElement.dataset.agyNativeStorageData) {
+                onNativeStorageBridgeLoaded();
+            } else {
+                document.dispatchEvent(new Event('agy-native-storage-read-v3'));
+            }
         }
     }
 
@@ -24728,7 +25015,9 @@ function initToolkitFeatures() {
     pollContextUsage(180);
     syncPromptNavigator(false, false);
 
-    // Hydrate persisted toolkit settings & bookmarks from local control server (with cold-boot backoff retries)
+    // Hydrate persisted toolkit settings & bookmarks from AntiGravity's own Electron nativeStorage first,
+    // plus local control server (with cold-boot backoff retries)
+    hydrateFromNativeStorage();
     void hydrateToolkitStateFromServer();
     [500, 1600, 3800, 7500].forEach((delayMs) => {
         const tid = setTimeout(() => {
@@ -24835,6 +25124,7 @@ function initToolkitFeatures() {
                 try { vpResizeObserver.disconnect(); } catch (e) {}
             }
             try { document.removeEventListener('scroll', onDocumentScrollCapture, true); } catch (e) {}
+            try { document.removeEventListener('agy-native-storage-loaded-v3', onNativeStorageBridgeLoaded); } catch (e) {}
             try { document.removeEventListener('pointermove', onChatPointerMove); } catch (e) {}
             try { window.removeEventListener('resize', scheduleOverlayUpdate); } catch (e) {}
             try { window.removeEventListener('popstate', handleConversationRouteChange); } catch (e) {}
@@ -24877,7 +25167,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.4: убрано отставание и «резиновый» шлейф закладок при скролле чата (синхронное обновление без CSS-задержки и рывков); ширина колонки чата, все настройки тулкита, язык и закладки теперь надёжно сохраняются на диск и между перезапусками AntiGravity.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.5: настройки ширины чата, тулкита, языка и закладок теперь сохраняются напрямую в нативное хранилище AntiGravity (Electron StorageManager) + zero-preflight локальный бэкап — 100% сохранение между перезапусками на macOS и Windows.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -25958,10 +26248,31 @@ function initLanguageSwitcher() {
     let hasManualLangSelectionInSession = false;
     let serverLangHydrated = false;
 
+    function applyHydratedLangIfIdle(uiLang, preferredLocale) {
+        if (hasManualLangSelectionInSession) return;
+        if (preferredLocale && preferredLocale !== 'en' && SUPPORTED_LOCALE_CODES.has(preferredLocale)) {
+            try {
+                if (typeof localStorage !== 'undefined' && !localStorage.getItem('antigravity_preferred_locale')) {
+                    localStorage.setItem('antigravity_preferred_locale', preferredLocale);
+                }
+                if (typeof writeAgyCookie === 'function') writeAgyCookie('agy_pref_locale', preferredLocale);
+            } catch (e) {}
+        }
+        if (uiLang && SUPPORTED_LOCALE_CODES.has(uiLang) && uiLang !== getSavedLanguage()) {
+            void selectLanguage(uiLang, { fromServerHydration: true });
+        } else {
+            renderLangPillAndMenu();
+        }
+    }
+    window.__agy_apply_hydrated_lang = applyHydratedLangIfIdle;
+
     async function selectLanguage(nextLang, opts) {
         const prevLang = getSavedLanguage();
         if (!(opts && opts.fromServerHydration)) hasManualLangSelectionInSession = true;
-        const target = setSavedLanguage(nextLang, { skipServerSync: !!(opts && opts.fromServerHydration) });
+        const target = setSavedLanguage(nextLang, {
+            skipServerSync: !!(opts && opts.fromServerHydration),
+            skipNativeSync: !!(opts && opts.fromServerHydration)
+        });
         regexTranslationCache.clear();
         renderLangPillAndMenu();
         applyToolkitUiTranslations();
@@ -26425,21 +26736,7 @@ function initLanguageSwitcher() {
                 }
                 if (!serverLangHydrated && Object.prototype.hasOwnProperty.call(data, 'uiLang')) {
                     serverLangHydrated = true;
-                    if (!hasManualLangSelectionInSession) {
-                        if (data.preferredLocale && data.preferredLocale !== 'en' && SUPPORTED_LOCALE_CODES.has(data.preferredLocale)) {
-                            try {
-                                if (typeof localStorage !== 'undefined' && !localStorage.getItem('antigravity_preferred_locale')) {
-                                    localStorage.setItem('antigravity_preferred_locale', data.preferredLocale);
-                                }
-                                if (typeof writeAgyCookie === 'function') writeAgyCookie('agy_pref_locale', data.preferredLocale);
-                            } catch (e) {}
-                        }
-                        if (data.uiLang && SUPPORTED_LOCALE_CODES.has(data.uiLang) && data.uiLang !== getSavedLanguage()) {
-                            void selectLanguage(data.uiLang, { fromServerHydration: true });
-                        } else {
-                            renderLangPillAndMenu();
-                        }
-                    }
+                    applyHydratedLangIfIdle(data.uiLang, data.preferredLocale);
                 }
                 isUpdatePending = !!data.asarUnpatched;
                 const serverVer = data.version || '';
@@ -26621,6 +26918,14 @@ function initLanguageSwitcher() {
                             ['antigravity_ui_lang', 'antigravity_lang', 'antigravity_preferred_locale', 'antigravity_auto_update', 'antigravity_auto_update_pending_sync', 'antigravity_toolkit_settings', 'agy_toolkit_settings_pending_sync', 'antigravity_prompt_bookmarks_v1', 'agy_bookmarks_pending_sync'].forEach(k => localStorage.removeItem(k));
                             if (typeof deleteAgyCookie === 'function') {
                                 ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale'].forEach(c => deleteAgyCookie(c));
+                            }
+                            if (typeof writeAgyNativeStorage === 'function') {
+                                writeAgyNativeStorage({
+                                    agy_toolkit_settings: null,
+                                    agy_ui_lang: null,
+                                    agy_pref_locale: null,
+                                    agy_bookmarks_v1: null
+                                });
                             }
                         } catch (lsErr) {}
                         uninstallConfirmBtn.innerText = '⏳ Restarting…';

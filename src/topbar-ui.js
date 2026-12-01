@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.4: убрано отставание и «резиновый» шлейф закладок при скролле чата (синхронное обновление без CSS-задержки и рывков); ширина колонки чата, все настройки тулкита, язык и закладки теперь надёжно сохраняются на диск и между перезапусками AntiGravity.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.5: настройки ширины чата, тулкита, языка и закладок теперь сохраняются напрямую в нативное хранилище AntiGravity (Electron StorageManager) + zero-preflight локальный бэкап — 100% сохранение между перезапусками на macOS и Windows.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -1100,10 +1100,31 @@ function initLanguageSwitcher() {
     let hasManualLangSelectionInSession = false;
     let serverLangHydrated = false;
 
+    function applyHydratedLangIfIdle(uiLang, preferredLocale) {
+        if (hasManualLangSelectionInSession) return;
+        if (preferredLocale && preferredLocale !== 'en' && SUPPORTED_LOCALE_CODES.has(preferredLocale)) {
+            try {
+                if (typeof localStorage !== 'undefined' && !localStorage.getItem('antigravity_preferred_locale')) {
+                    localStorage.setItem('antigravity_preferred_locale', preferredLocale);
+                }
+                if (typeof writeAgyCookie === 'function') writeAgyCookie('agy_pref_locale', preferredLocale);
+            } catch (e) {}
+        }
+        if (uiLang && SUPPORTED_LOCALE_CODES.has(uiLang) && uiLang !== getSavedLanguage()) {
+            void selectLanguage(uiLang, { fromServerHydration: true });
+        } else {
+            renderLangPillAndMenu();
+        }
+    }
+    window.__agy_apply_hydrated_lang = applyHydratedLangIfIdle;
+
     async function selectLanguage(nextLang, opts) {
         const prevLang = getSavedLanguage();
         if (!(opts && opts.fromServerHydration)) hasManualLangSelectionInSession = true;
-        const target = setSavedLanguage(nextLang, { skipServerSync: !!(opts && opts.fromServerHydration) });
+        const target = setSavedLanguage(nextLang, {
+            skipServerSync: !!(opts && opts.fromServerHydration),
+            skipNativeSync: !!(opts && opts.fromServerHydration)
+        });
         regexTranslationCache.clear();
         renderLangPillAndMenu();
         applyToolkitUiTranslations();
@@ -1567,21 +1588,7 @@ function initLanguageSwitcher() {
                 }
                 if (!serverLangHydrated && Object.prototype.hasOwnProperty.call(data, 'uiLang')) {
                     serverLangHydrated = true;
-                    if (!hasManualLangSelectionInSession) {
-                        if (data.preferredLocale && data.preferredLocale !== 'en' && SUPPORTED_LOCALE_CODES.has(data.preferredLocale)) {
-                            try {
-                                if (typeof localStorage !== 'undefined' && !localStorage.getItem('antigravity_preferred_locale')) {
-                                    localStorage.setItem('antigravity_preferred_locale', data.preferredLocale);
-                                }
-                                if (typeof writeAgyCookie === 'function') writeAgyCookie('agy_pref_locale', data.preferredLocale);
-                            } catch (e) {}
-                        }
-                        if (data.uiLang && SUPPORTED_LOCALE_CODES.has(data.uiLang) && data.uiLang !== getSavedLanguage()) {
-                            void selectLanguage(data.uiLang, { fromServerHydration: true });
-                        } else {
-                            renderLangPillAndMenu();
-                        }
-                    }
+                    applyHydratedLangIfIdle(data.uiLang, data.preferredLocale);
                 }
                 isUpdatePending = !!data.asarUnpatched;
                 const serverVer = data.version || '';
@@ -1763,6 +1770,14 @@ function initLanguageSwitcher() {
                             ['antigravity_ui_lang', 'antigravity_lang', 'antigravity_preferred_locale', 'antigravity_auto_update', 'antigravity_auto_update_pending_sync', 'antigravity_toolkit_settings', 'agy_toolkit_settings_pending_sync', 'antigravity_prompt_bookmarks_v1', 'agy_bookmarks_pending_sync'].forEach(k => localStorage.removeItem(k));
                             if (typeof deleteAgyCookie === 'function') {
                                 ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale'].forEach(c => deleteAgyCookie(c));
+                            }
+                            if (typeof writeAgyNativeStorage === 'function') {
+                                writeAgyNativeStorage({
+                                    agy_toolkit_settings: null,
+                                    agy_ui_lang: null,
+                                    agy_pref_locale: null,
+                                    agy_bookmarks_v1: null
+                                });
                             }
                         } catch (lsErr) {}
                         uninstallConfirmBtn.innerText = '⏳ Restarting…';

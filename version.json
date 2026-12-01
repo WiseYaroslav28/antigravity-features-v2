@@ -1,7 +1,7 @@
 {
-  "version": "3.0.4",
-  "releasedAt": "2026-12-01T15:55:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.0.4: убрано отставание и «резиновый» шлейф закладок при скролле чата (синхронное обновление без CSS-задержки и рывков); ширина колонки чата, все настройки тулкита, язык и закладки теперь надёжно сохраняются на диск и между перезапусками AntiGravity.",
+  "version": "3.0.5",
+  "releasedAt": "2026-12-01T16:15:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.0.5: настройки ширины чата, тулкита, языка и закладок теперь сохраняются напрямую в нативное хранилище AntiGravity (Electron StorageManager) + zero-preflight локальный бэкап — 100% сохранение между перезапусками на macOS и Windows.",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",

@@ -33,8 +33,9 @@ parts.push('// Do not edit this bundle directly — edit files in src/ and run: 
 parts.push('');
 parts.push('(() => {');
 parts.push(`
-// Main-World WCV Portal Overlay Bridge v2 (allows hot-reloaded preload builds to lower
-// AntiGravity's native built-in Browser WebContentsView below Hub UI without restart).
+// Main-World Bridge v3:
+// 1) WCV Portal Overlay Bridge (lowers AntiGravity's native Built-in Browser WebContentsView below Hub UI)
+// 2) Native Storage Bridge (exposes window.nativeStorage.getItems / updateItems to isolated preload world on macOS & Windows)
 if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     window.self === window.top &&
     document.documentElement && document.documentElement.dataset.agyMainBridgeOnly === '1') {
@@ -87,7 +88,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 } catch (e) {}
             }
         }
-        document.documentElement.dataset.agyMainBridgeVer = '2';
         try {
             const wantNow = document.documentElement.dataset.agyPortalOpen === '1' && isAnyAgyPopupOpenInDom();
             if (!wantNow) document.documentElement.dataset.agyPortalOpen = '0';
@@ -95,6 +95,48 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             if (res && typeof res.catch === 'function') res.catch(() => {});
         } catch (e) {}
     }
+    if (window.nativeStorage &&
+        typeof window.nativeStorage.getItems === 'function' &&
+        typeof window.nativeStorage.updateItems === 'function') {
+        const AGY_NATIVE_KEYS = ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale', 'agy_bookmarks_v1'];
+        const publishNativeSnapshot = () => {
+            try {
+                const p = window.nativeStorage.getItems();
+                if (p && typeof p.then === 'function') {
+                    p.then((items) => {
+                        if (!items || typeof items !== 'object') return;
+                        const subset = {};
+                        for (let i = 0; i < AGY_NATIVE_KEYS.length; i++) {
+                            const k = AGY_NATIVE_KEYS[i];
+                            if (Object.prototype.hasOwnProperty.call(items, k) && items[k] != null) {
+                                subset[k] = items[k];
+                            }
+                        }
+                        document.documentElement.dataset.agyNativeStorageData = JSON.stringify(subset);
+                        document.dispatchEvent(new Event('agy-native-storage-loaded-v3'));
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+        };
+        if (!window.__agy_main_storage_bridge_v3) {
+            window.__agy_main_storage_bridge_v3 = true;
+            document.addEventListener('agy-native-storage-write-v3', () => {
+                try {
+                    const raw = document.documentElement.dataset.agyNativeStorageWrite;
+                    if (!raw) return;
+                    delete document.documentElement.dataset.agyNativeStorageWrite;
+                    const changes = JSON.parse(raw);
+                    if (changes && typeof changes === 'object') {
+                        const res = window.nativeStorage.updateItems(changes);
+                        if (res && typeof res.catch === 'function') res.catch(() => {});
+                    }
+                } catch (e) {}
+            });
+            document.addEventListener('agy-native-storage-read-v3', publishNativeSnapshot);
+        }
+        publishNativeSnapshot();
+    }
+    document.documentElement.dataset.agyMainBridgeVer = '3';
     return;
 }
 `.trim());

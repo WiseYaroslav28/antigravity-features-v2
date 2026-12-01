@@ -500,6 +500,7 @@ const controlServer = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Private-Network', 'true');
   res.setHeader('Access-Control-Expose-Headers', 'X-AG-Loc-Version, X-AG-Loc-Hash');
 
   if (req.method === 'OPTIONS') {
@@ -602,6 +603,48 @@ const controlServer = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ available: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/set-toolkit-settings') {
+    // Zero-preflight simple GET route so HTTPS -> HTTP localhost writes never get blocked by CORS/PNA preflight
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const rawData = parsedUrl.searchParams.get('data') || '';
+      const body = rawData ? JSON.parse(rawData) : {};
+      const patch = {};
+      if (body && typeof body === 'object') {
+        if (body.toolkitSettings && typeof body.toolkitSettings === 'object') {
+          patch.toolkitSettings = body.toolkitSettings;
+        } else if (
+          body.chatWidth !== undefined ||
+          body.contextEnabled !== undefined ||
+          body.contextShowMiniBar !== undefined ||
+          body.contextAutoPopup !== undefined ||
+          body.contextThreshold !== undefined ||
+          body.promptNavEnabled !== undefined
+        ) {
+          patch.toolkitSettings = body;
+        }
+        if (typeof body.uiLang === 'string') patch.uiLang = body.uiLang;
+        if (typeof body.preferredLocale === 'string') patch.preferredLocale = body.preferredLocale;
+      }
+      const saved = saveSettings(patch);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify({
+        success: true,
+        hasSaved: Boolean(saved.toolkitSettings),
+        toolkitSettings: saved.toolkitSettings || null,
+        uiLang: saved.uiLang || null,
+        preferredLocale: saved.preferredLocale || null
+      }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
     }
     return;
   }

@@ -1,13 +1,122 @@
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.0.4';
+const AGY_TOOLKIT_VERSION = '3.0.5';
 const AGY_LOCALE_CACHE_REV = 2;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
-// Cross-port host-scoped cookie helpers: AntiGravity 2.0 Hub runs on https://127.0.0.1:<random-port>/,
-// where localStorage resets on every port change, while cookies on 127.0.0.1 persist across restarts at 0ms.
+// Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
+// Survives random localhost ports, macOS & Windows restarts, and works even without HTTP/cookies.
+function getDirectNativeStorageApi() {
+    try {
+        if (typeof window === 'undefined') return null;
+        if (window.__antigravity_native_storage && typeof window.__antigravity_native_storage.updateItems === 'function') {
+            return window.__antigravity_native_storage;
+        }
+        if (window.nativeStorage && typeof window.nativeStorage.updateItems === 'function') {
+            return window.nativeStorage;
+        }
+    } catch (e) {}
+    return null;
+}
+
+function readAgyNativeStorageSyncAll() {
+    try {
+        if (typeof window !== 'undefined' && window.__agy_native_storage_cache && typeof window.__agy_native_storage_cache === 'object') {
+            return window.__agy_native_storage_cache;
+        }
+        const api = getDirectNativeStorageApi();
+        if (api && typeof api.getItemsSync === 'function') {
+            const items = api.getItemsSync();
+            if (items && typeof items === 'object') {
+                if (typeof window !== 'undefined') window.__agy_native_storage_cache = Object.assign({}, items);
+                return items;
+            }
+        }
+        if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyNativeStorageData) {
+            const parsed = JSON.parse(document.documentElement.dataset.agyNativeStorageData);
+            if (parsed && typeof parsed === 'object') {
+                if (typeof window !== 'undefined') window.__agy_native_storage_cache = Object.assign({}, parsed);
+                return parsed;
+            }
+        }
+    } catch (e) {}
+    return null;
+}
+
+function readAgyNativeStorageKey(key) {
+    try {
+        const all = readAgyNativeStorageSyncAll();
+        if (all && Object.prototype.hasOwnProperty.call(all, key) && all[key] != null) {
+            return String(all[key]);
+        }
+    } catch (e) {}
+    return null;
+}
+
+function mergeAgyNativeStorageCache(items) {
+    if (!items || typeof items !== 'object' || typeof window === 'undefined') return;
+    if (!window.__agy_native_storage_cache || typeof window.__agy_native_storage_cache !== 'object') {
+        window.__agy_native_storage_cache = {};
+    }
+    const keys = Object.keys(items);
+    for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (items[k] === null) delete window.__agy_native_storage_cache[k];
+        else if (items[k] !== undefined) window.__agy_native_storage_cache[k] = items[k];
+    }
+}
+
+function flushPendingAgyNativeWrites() {
+    try {
+        if (typeof window === 'undefined' || !window.__agy_native_storage_pending_writes) return false;
+        const pending = window.__agy_native_storage_pending_writes;
+        if (!pending || typeof pending !== 'object' || Object.keys(pending).length === 0) return false;
+        const api = getDirectNativeStorageApi();
+        if (api && typeof api.updateItems === 'function') {
+            window.__agy_native_storage_pending_writes = null;
+            const res = api.updateItems(pending);
+            if (res && typeof res.catch === 'function') res.catch(() => {});
+            return true;
+        }
+        if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '3') {
+            window.__agy_native_storage_pending_writes = null;
+            document.documentElement.dataset.agyNativeStorageWrite = JSON.stringify(pending);
+            document.dispatchEvent(new Event('agy-native-storage-write-v3'));
+            return true;
+        }
+    } catch (e) {}
+    return false;
+}
+
+function writeAgyNativeStorage(changes) {
+    if (!changes || typeof changes !== 'object') return false;
+    mergeAgyNativeStorageCache(changes);
+    try {
+        const api = getDirectNativeStorageApi();
+        if (api && typeof api.updateItems === 'function') {
+            const res = api.updateItems(changes);
+            if (res && typeof res.catch === 'function') res.catch(() => {});
+            return true;
+        }
+        if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyMainBridgeVer === '3') {
+            document.documentElement.dataset.agyNativeStorageWrite = JSON.stringify(changes);
+            document.dispatchEvent(new Event('agy-native-storage-write-v3'));
+            return true;
+        }
+        if (typeof window !== 'undefined') {
+            window.__agy_native_storage_pending_writes = Object.assign(
+                {},
+                window.__agy_native_storage_pending_writes || {},
+                changes
+            );
+        }
+    } catch (e) {}
+    return false;
+}
+
+// Cross-port host-scoped cookie helpers (secondary fast fallback)
 function readAgyCookie(name) {
     try {
         if (typeof document === 'undefined' || !document.cookie) return null;
@@ -135,6 +244,18 @@ function getSavedLanguage() {
         }
     } catch (e) {}
     try {
+        const nativeLang = readAgyNativeStorageKey('agy_ui_lang');
+        if (nativeLang && SUPPORTED_LOCALE_CODES.has(nativeLang)) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('antigravity_ui_lang', nativeLang);
+                    localStorage.setItem('antigravity_lang', nativeLang);
+                }
+            } catch (e) {}
+            return nativeLang;
+        }
+    } catch (e) {}
+    try {
         const cookieLang = readAgyCookie('agy_ui_lang');
         if (cookieLang && SUPPORTED_LOCALE_CODES.has(cookieLang)) {
             try {
@@ -154,6 +275,17 @@ function getPreferredNonEnLanguage() {
     try {
         const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('antigravity_preferred_locale') : null;
         if (saved && saved !== 'en' && SUPPORTED_LOCALE_CODES.has(saved)) return saved;
+    } catch (e) {}
+    try {
+        const nativePref = readAgyNativeStorageKey('agy_pref_locale');
+        if (nativePref && nativePref !== 'en' && SUPPORTED_LOCALE_CODES.has(nativePref)) {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem('antigravity_preferred_locale', nativePref);
+                }
+            } catch (e) {}
+            return nativePref;
+        }
     } catch (e) {}
     try {
         const cookiePref = readAgyCookie('agy_pref_locale');
@@ -184,8 +316,13 @@ function setSavedLanguage(lang, opts) {
             }
         }
         writeAgyCookie('agy_ui_lang', safeLang);
+        const nativePatch = { agy_ui_lang: safeLang };
         if (safeLang !== 'en') {
             writeAgyCookie('agy_pref_locale', safeLang);
+            nativePatch.agy_pref_locale = safeLang;
+        }
+        if (!(opts && opts.skipNativeSync)) {
+            writeAgyNativeStorage(nativePatch);
         }
         window.name = 'antigravity_lang=' + safeLang;
     } catch (e) {}
@@ -193,10 +330,9 @@ function setSavedLanguage(lang, opts) {
         try {
             const payload = { uiLang: safeLang };
             if (safeLang !== 'en') payload.preferredLocale = safeLang;
-            fetch('http://127.0.0.1:39228/toolkit-settings', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+            // Zero-preflight GET request (never blocked by Chromium Private Network Access / CORS preflight)
+            fetch('http://127.0.0.1:39228/set-toolkit-settings?data=' + encodeURIComponent(JSON.stringify(payload)), {
+                cache: 'no-store'
             }).catch(() => {});
         } catch (e) {}
     }
