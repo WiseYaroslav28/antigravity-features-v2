@@ -113,7 +113,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.1.0';
+const AGY_TOOLKIT_VERSION = '3.1.1';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -25995,12 +25995,15 @@ function initToolkitFeatures() {
         if (!anchor) return;
         const r = anchor.getBoundingClientRect();
         if (!r || r.width === 0) return;
-        const w = panelWidth || panelEl.offsetWidth || 300;
-        const top = Math.min(Math.max(8, window.innerHeight - 210), Math.round(r.bottom + 8));
-        const left = Math.min(Math.max(12, Math.round(r.left)), Math.max(12, window.innerWidth - w - 12));
+        const w = panelWidth || panelEl.offsetWidth || 304;
+        const top = Math.min(Math.max(8, window.innerHeight - 210), Math.round(r.bottom + 6));
+        // Flush right-edge alignment with the trigger element (matches topbar-right dropdown UX), clamped safely inside viewport
+        const idealRight = Math.round(window.innerWidth - r.right);
+        const maxRight = Math.max(10, window.innerWidth - w - 10);
+        const right = Math.max(10, Math.min(idealRight, maxRight));
         panelEl.style.top = top + 'px';
-        panelEl.style.left = left + 'px';
-        panelEl.style.right = 'auto';
+        panelEl.style.left = 'auto';
+        panelEl.style.right = right + 'px';
     }
 
     function maybeTriggerThresholdToast(data) {
@@ -26292,7 +26295,7 @@ function initToolkitFeatures() {
             ctxPopover.classList.remove('open');
             return;
         }
-        positionDropdownUnderAnchor(ctxPopover, anchorEl, 268);
+        positionDropdownUnderAnchor(ctxPopover, anchorEl, 304);
         ctxPopover.classList.add('open');
         renderContextPopover();
     }
@@ -27441,7 +27444,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.0: новый Context X-Ray («Рентген контекста») прямо в выпадающем меню монитора памяти — живая разбивка В кэше vs Свежий ввод, 4-цветная шкала состава окна (База, Чат, Логи/инструменты, Картинки/скриншоты) и точный прогноз освобождения памяти после /compact на всех 12 языках!';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.1: единое выравнивание всех выпадающих окон тулкита (Закладки, Context X-Ray, Инфо/Настройки, Выбор языка) строго по правому краю кнопки-триггера с отступом 6px вниз + Context X-Ray на всех 12 языках.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -28825,13 +28828,16 @@ function initLanguageSwitcher() {
 
     const positionMainPopupDirectly = () => {
         if (!popupCard) return;
-        const wRect = wrapper.getBoundingClientRect();
-        const popW = 320;
-        const left = Math.max(12, Math.min(Math.round(wRect.right - popW), window.innerWidth - popW - 12));
-        const top = Math.max(8, Math.round(wRect.bottom + 8));
+        const anchorEl = (versionBtn && versionBtn.getBoundingClientRect().width > 0) ? versionBtn : wrapper;
+        const aRect = anchorEl.getBoundingClientRect();
+        const popW = popupCard.offsetWidth || 320;
+        const idealRight = Math.round(window.innerWidth - aRect.right);
+        const maxRight = Math.max(10, window.innerWidth - popW - 10);
+        const right = Math.max(10, Math.min(idealRight, maxRight));
+        const top = Math.max(8, Math.round(aRect.bottom + 6));
         popupCard.style.top = top + 'px';
-        popupCard.style.left = left + 'px';
-        popupCard.style.right = 'auto';
+        popupCard.style.left = 'auto';
+        popupCard.style.right = right + 'px';
     };
 
     const setPopupPinned = (pinned) => {

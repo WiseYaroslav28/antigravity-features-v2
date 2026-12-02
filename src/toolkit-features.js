@@ -1504,12 +1504,15 @@ function initToolkitFeatures() {
         if (!anchor) return;
         const r = anchor.getBoundingClientRect();
         if (!r || r.width === 0) return;
-        const w = panelWidth || panelEl.offsetWidth || 300;
-        const top = Math.min(Math.max(8, window.innerHeight - 210), Math.round(r.bottom + 8));
-        const left = Math.min(Math.max(12, Math.round(r.left)), Math.max(12, window.innerWidth - w - 12));
+        const w = panelWidth || panelEl.offsetWidth || 304;
+        const top = Math.min(Math.max(8, window.innerHeight - 210), Math.round(r.bottom + 6));
+        // Flush right-edge alignment with the trigger element (matches topbar-right dropdown UX), clamped safely inside viewport
+        const idealRight = Math.round(window.innerWidth - r.right);
+        const maxRight = Math.max(10, window.innerWidth - w - 10);
+        const right = Math.max(10, Math.min(idealRight, maxRight));
         panelEl.style.top = top + 'px';
-        panelEl.style.left = left + 'px';
-        panelEl.style.right = 'auto';
+        panelEl.style.left = 'auto';
+        panelEl.style.right = right + 'px';
     }
 
     function maybeTriggerThresholdToast(data) {
@@ -1801,7 +1804,7 @@ function initToolkitFeatures() {
             ctxPopover.classList.remove('open');
             return;
         }
-        positionDropdownUnderAnchor(ctxPopover, anchorEl, 268);
+        positionDropdownUnderAnchor(ctxPopover, anchorEl, 304);
         ctxPopover.classList.add('open');
         renderContextPopover();
     }

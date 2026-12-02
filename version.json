@@ -1,7 +1,7 @@
 {
-  "version": "3.1.0",
-  "releasedAt": "2026-12-02T01:40:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.1.0: новый Context X-Ray («Рентген контекста») в мониторе памяти — живая шкала Кэш vs Свежий ввод, разбивка по категориям (База, Чат, Логи/инструменты, Картинки/скриншоты) и прогноз освобождения памяти после /compact на всех 12 языках!",
+  "version": "3.1.1",
+  "releasedAt": "2026-12-02T01:52:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.1.1: единое выравнивание всех выпадающих окон тулкита (Закладки, Context X-Ray, Настройки (i), Выбор языка) строго по правому краю кнопки-триггера с отступом 6px вниз.",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",

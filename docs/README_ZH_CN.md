@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.1.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.1.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ `v3.1.0` 新增功能
+## ✨ `v3.1.1` 新增功能
 
 ### 1. 🌍 12 种语言支持、系统语言自动检测与按需懒加载
 Google AntiGravity 2.0 原生仅提供英文界面。**AntiGravity Features (Toolkit)** 会在首次启动时自动检测你的操作系统语言（`navigator.languages` / `Intl`），无需任何手动配置：

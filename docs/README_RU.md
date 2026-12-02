@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.1.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.1.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/языков-12%20(авто%20ОС)-8b5cf6.svg)](#1-12-языков-с-автоопределением-языка-ос)
@@ -54,7 +54,7 @@
 
 ---
 
-## ✨ Возможности `v3.1.0`
+## ✨ Возможности `v3.1.1`
 
 ### 1. 🌍 12 языков с автоопределением языка ОС
 На первом запуске инструмент сам определяет язык вашей операционной системы и подставляет его автоматически (если вы ещё не выбирали язык вручную):
