@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.2.0: обновлённый единый UI/UX — гибридный «Рентген контекста» с кликабельной шкалой и иконками категорий («Система», «Чат», «Логи/тулы», «Картинки»), чистый редизайн меню (i) Toolkit с едиными тумблерами и умный 3-дневный показ одноразового предложения звёздочки на GitHub.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.3.0: полная нативная поддержка Linux (Debian/Ubuntu, Fedora, Arch, /opt и user-local tarball) в едином установщике install.sh + автоопределение пути, sudo-применение патча и безопасное удаление на Windows, macOS и Linux!';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -2063,8 +2063,8 @@ function initLanguageSwitcher() {
     if (uninstallConfirmBtn) {
         uninstallConfirmBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
-            const isMacClient = /Mac|iPhone|iPad/i.test((navigator && navigator.platform) || '');
-            const cliCmd = isMacClient
+            const isUnixClient = /Mac|iPhone|iPad|Linux|X11/i.test((navigator && navigator.platform) || '') || /Mac|Linux/i.test((navigator && navigator.userAgent) || '');
+            const cliCmd = isUnixClient
                 ? `curl -fsSL https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/uninstall.sh | bash`
                 : `irm https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/uninstall.ps1 | iex`;
             if (uninstallConfirmBtn.dataset.cliFallback === '1') {

@@ -11,7 +11,7 @@ const APPDATA_ROAMING = process.platform === 'darwin'
   ? path.join(USER_PROFILE, 'Library', 'Application Support', 'Antigravity')
   : (process.platform === 'win32'
       ? path.join(USER_PROFILE, 'AppData', 'Roaming', 'Antigravity')
-      : path.join(USER_PROFILE, '.config', 'Antigravity'));
+      : path.join(process.env.XDG_CONFIG_HOME || path.join(USER_PROFILE, '.config'), 'Antigravity'));
 const CONFIG_DIR = path.join(USER_PROFILE, '.gemini', 'config');
 const PROJECTS_DIR = path.join(CONFIG_DIR, 'projects');
 const BACKUP_DIR = path.join(__dirname, 'backups');

@@ -2,9 +2,9 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v3.2.0-blue.svg)](../version.json)
+[![Sürüm](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Hedef](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Diller](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-dil-os-otomatik-algılama-ve-lazy-loading)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
@@ -55,7 +55,7 @@
 
 ---
 
-## ✨ `v3.2.0` Sürümündeki Yenilikler
+## ✨ `v3.3.0` Sürümündeki Yenilikler
 
 ### 1. 🌍 12 Dil: OS Otomatik Algılama ve Lazy Loading
 Google AntiGravity 2.0 varsayılan olarak yalnızca İngilizce gelir. **AntiGravity Features (Toolkit)**, ilk açılışta işletim sisteminizin dilini (`navigator.languages` / `Intl`) hiçbir manuel ayar gerektirmeden otomatik olarak algılar:
@@ -129,7 +129,7 @@ Bunu herhangi bir AntiGravity sohbetine yapıştırın:
 ### 🗑️ Temiz Kaldırma
 **`i`** Toolkit panelini açın → **Updates** sekmesi → **Uninstall toolkit…** seçeneğine tıklayın veya şu komutu çalıştırın:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
 ---
 

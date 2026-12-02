@@ -1,7 +1,7 @@
 {
-  "version": "3.2.0",
-  "releasedAt": "2026-12-02T18:24:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.2.0: единый нативный UI/UX для всех окон тулкита — гибридный «Рентген контекста» с кликабельной шкалой (свернуть/развернуть 4 категории), понятной «Системой» вместо «Базы» и символическими SVG-иконками, обновлённое меню (i) Toolkit с едиными тумблерами, а также отложенный 3-дневный показ одноразового предложения звёздочки на GitHub для новых пользователей.",
+  "version": "3.3.0",
+  "releasedAt": "2026-12-02T21:38:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.3.0: полная нативная поддержка Linux (Debian/Ubuntu, Fedora, Arch, /opt и портативные сборки) наряду с Windows и macOS — автоопределение пути app.asar, аккуратное применение патча с поддержкой sudo в install.sh и чистое удаление через uninstall.sh.",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",

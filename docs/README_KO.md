@@ -2,9 +2,9 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.2.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--os-자동-감지-및-지연-로딩을-지원하는-12개-언어)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
@@ -27,7 +27,7 @@
   <a href="README_TR.md">Türkçe</a>
 </p>
 
-> **Google AntiGravity 2.0(Windows & macOS)을 위한 깔끔하고 가벼운 100% 로컬 UI & UX 툴킷:**
+> **Google AntiGravity 2.0(Windows, macOS & Linux)을 위한 깔끔하고 가벼운 100% 로컬 UI & UX 툴킷:**
 > **OS 언어 자동 감지를 지원하는 12개 인터페이스 언어(로케일당 7,077개 용어)**, **로컬 실시간 채팅 컨텍스트 윈도우 모니터**(상단 바 미니 진행률 표시줄 + 컴팩션 전 사용자 지정 임계치 자동 알림), **채팅 너비 조절**, **채팅 메시지 북마크**, **원클릭 Markdown 채팅 내보내기**, **멀티 모니터 및 시스템 트레이 수정**, **Zero-CDP 실시간 자동 업데이트**를 제공합니다.
 
 ---
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ `v3.2.0`의 새로운 기능
+## ✨ `v3.3.0`의 새로운 기능
 
 ### 1. 🌍 OS 자동 감지 및 지연 로딩을 지원하는 12개 언어
 Google AntiGravity 2.0은 기본적으로 영어만 지원합니다. **AntiGravity Features (Toolkit)**는 별도의 수동 설정 없이 첫 실행 시 OS 언어(`navigator.languages` / `Intl`)를 자동으로 감지합니다:
@@ -106,7 +106,7 @@ AntiGravity가 이미 색상 테마와 글꼴 크기를 기본 제공하고 있�
 
 ---
 
-## ⚡ 한 줄 설치 (Windows & macOS)
+## ⚡ 한 줄 설치 (Windows, macOS & Linux)
 
 ### 방법 1 — 터미널 (Git 없이도 동작)
 
@@ -130,7 +130,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### 🗑️ 깔끔한 제거
 **`i`** Toolkit 패널 → **Updates** 탭 → **Uninstall toolkit…** 을 클릭하거나 아래 명령어를 실행하세요:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
 ---
 

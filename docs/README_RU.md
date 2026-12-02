@@ -2,9 +2,9 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.2.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/языков-12%20(авто%20ОС)-8b5cf6.svg)](#1-12-языков-с-автоопределением-языка-ос)
 [![Donate Tribute](https://img.shields.io/badge/💜_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
@@ -25,7 +25,7 @@
   <a href="README_TR.md">Türkçe</a>
 </p>
 
-> **Чистый, лёгкий и 100% локальный набор улучшений для Google AntiGravity 2.0 (Windows и macOS):**  
+> **Чистый, лёгкий и 100% локальный набор улучшений для Google AntiGravity 2.0 (Windows, macOS и Linux):**  
 > **100% ручной русский перевод (русификатор)** + ещё **10 популярных языков мира (по 7 077 терминов в каждом)** с автоопределением языка ОС, **локальный монитор контекстного окна чата** (мини-шкала + авто-предупреждение у заданного порога), **управление шириной чата**, **закладки сообщений в чате**, **экспорт диалога в Markdown**, **сохранение 2-го монитора / фиксы трея** и **живое автообновление с GitHub без CDP**.
 
 ---
@@ -54,7 +54,7 @@
 
 ---
 
-## ✨ Возможности `v3.2.0`
+## ✨ Возможности `v3.3.0`
 
 ### 1. 🌍 12 языков с автоопределением языка ОС
 На первом запуске инструмент сам определяет язык вашей операционной системы и подставляет его автоматически (если вы ещё не выбирали язык вручную):
@@ -82,7 +82,7 @@
 
 ---
 
-## ⚡ Быстрая установка (Windows и macOS)
+## ⚡ Быстрая установка (Windows, macOS и Linux)
 
 ### Способ 1 — В одну строку в терминале (работает даже без Git)
 
@@ -106,7 +106,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### 🗑️ Чистое удаление
 Нажмите на иконку **`i`** сверху → вкладка **Обновления** → **Удалить AntiGravity Features…**, или выполните команду:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
 ---
 

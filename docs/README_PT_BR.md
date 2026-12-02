@@ -2,9 +2,9 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Versão](https://img.shields.io/badge/version-v3.2.0-blue.svg)](../version.json)
+[![Versão](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Alvo](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Idiomas](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-idiomas-com-detecção-automática-do-so-e-lazy-loading)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
@@ -55,7 +55,7 @@
 
 ---
 
-## ✨ Novidades da versão `v3.2.0`
+## ✨ Novidades da versão `v3.3.0`
 
 ### 1. 🌍 12 Idiomas com Detecção Automática do SO e Lazy Loading
 O Google AntiGravity 2.0 vem apenas em inglês por padrão. O **AntiGravity Features (Toolkit)** detecta automaticamente o idioma do seu sistema operacional na primeira inicialização (`navigator.languages` / `Intl`) — sem precisar configurar nada manualmente:
@@ -129,7 +129,7 @@ Cole isto em qualquer chat do AntiGravity:
 ### 🗑️ Desinstalação Limpa
 Abra o painel **`i`** do Toolkit → aba **Atualizações** → **Desinstalar toolkit…**, ou execute:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
 ---
 

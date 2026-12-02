@@ -32,7 +32,14 @@ const GITHUB_RELEASE_DOWNLOAD_BASE = `https://github.com/${GITHUB_REPO}/releases
 
 const username = process.env.USERNAME || process.env.USER || path.basename(os.homedir());
 const isMac = process.platform === 'darwin';
+const isLinux = process.platform === 'linux';
+const isWin = process.platform === 'win32';
+const APP_DIR_CACHE_FILE = path.join(__dirname, "backups", "app-dir.json");
+
 function resolveMacAppBundle() {
+  if (process.env.AG_APP_BUNDLE && fs.existsSync(process.env.AG_APP_BUNDLE)) {
+    return path.resolve(process.env.AG_APP_BUNDLE);
+  }
   const candidates = [
     '/Applications/Antigravity.app',
     '/Applications/Antigravity IDE.app',
@@ -41,10 +48,84 @@ function resolveMacAppBundle() {
   ];
   return candidates.find(p => fs.existsSync(p)) || '/Applications/Antigravity.app';
 }
-const APP_BUNDLE_PATH = isMac ? resolveMacAppBundle() : null;
+
+function normalizeLinuxAppDir(rawPath) {
+  if (!rawPath || typeof rawPath !== 'string') return null;
+  try {
+    let p = path.resolve(rawPath.trim().replace(/^['"]|['"]$/g, ''));
+    if (!fs.existsSync(p)) return null;
+    try { p = fs.realpathSync(p); } catch (e) {}
+    if (fs.statSync(p).isFile()) {
+      if (path.basename(p) === 'app.asar') return path.dirname(path.dirname(p));
+      const dir = path.dirname(p);
+      if (fs.existsSync(path.join(dir, 'resources', 'app.asar'))) return dir;
+      const parent = path.dirname(dir);
+      if (fs.existsSync(path.join(parent, 'resources', 'app.asar'))) return parent;
+      try {
+        if (fs.statSync(p).size < 8192) {
+          const m = fs.readFileSync(p, 'utf8').match(/(\/[^\s"'`]+\/(?:antigravity|Antigravity)[^\s"'`]*)/);
+          if (m && m[1] && m[1] !== p) return normalizeLinuxAppDir(m[1]);
+        }
+      } catch (e) {}
+      return null;
+    }
+    if (fs.existsSync(path.join(p, 'resources', 'app.asar'))) return p;
+    if (path.basename(p) === 'resources' && fs.existsSync(path.join(p, 'app.asar'))) return path.dirname(p);
+  } catch (e) {}
+  return null;
+}
+
+function resolveLinuxAppDir() {
+  for (const envVal of [process.env.AG_APP_DIR, process.env.AG_APP_BUNDLE]) {
+    const hit = normalizeLinuxAppDir(envVal);
+    if (hit) return hit;
+  }
+  try {
+    if (fs.existsSync(APP_DIR_CACHE_FILE)) {
+      const cached = JSON.parse(fs.readFileSync(APP_DIR_CACHE_FILE, 'utf8'));
+      const hit = normalizeLinuxAppDir(cached && cached.appDir);
+      if (hit) return hit;
+    }
+  } catch (e) {}
+  for (const binName of ['antigravity', 'antigravity-ide', 'Antigravity']) {
+    try {
+      const found = execSync(`command -v ${binName} 2>/dev/null`, { encoding: 'utf8', shell: '/bin/sh' }).trim();
+      const hit = normalizeLinuxAppDir(found);
+      if (hit) return hit;
+    } catch (e) {}
+  }
+  const home = os.homedir();
+  const candidates = [
+    '/usr/share/antigravity',
+    '/usr/share/antigravity-ide',
+    '/opt/antigravity',
+    '/opt/Antigravity',
+    '/opt/antigravity-ide',
+    '/opt/google/antigravity',
+    '/usr/lib/antigravity',
+    '/usr/local/lib/antigravity',
+    '/usr/local/share/antigravity',
+    path.join(home, '.local', 'share', 'antigravity'),
+    path.join(home, '.local', 'share', 'Antigravity'),
+    path.join(home, '.local', 'share', 'antigravity-ide'),
+    path.join(home, 'Applications', 'antigravity'),
+    path.join(home, 'Applications', 'Antigravity'),
+    path.join(home, 'antigravity'),
+    path.join(home, 'Antigravity')
+  ];
+  for (const c of candidates) {
+    const hit = normalizeLinuxAppDir(c);
+    if (hit) return hit;
+  }
+  return '/usr/share/antigravity';
+}
+
+const APP_BUNDLE_PATH = isMac ? resolveMacAppBundle() : (isLinux ? resolveLinuxAppDir() : null);
 const ASAR_PATH = isMac
   ? path.join(APP_BUNDLE_PATH, 'Contents', 'Resources', 'app.asar')
-  : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity', 'resources', 'app.asar');
+  : (isLinux
+      ? path.join(APP_BUNDLE_PATH, 'resources', 'app.asar')
+      : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity', 'resources', 'app.asar'));
 const HASH_FILE = path.join(__dirname, "backups", "patch-hash.json");
 const SETTINGS_FILE = path.join(__dirname, "backups", "settings.json");
 const BOOKMARKS_FILE = path.join(__dirname, "backups", "bookmarks.json");
@@ -325,7 +406,7 @@ log(`Starting AntiGravity Features v2 Service (v${getLocalVersionInfo().version}
 
 function spawnExitPatcher(extraArgs = []) {
   const exitPatcherPath = path.join(__dirname, 'exit_patcher.cjs');
-  const child = isMac
+  const child = (isMac || isLinux)
     ? spawn('/bin/sh', ['-c', 'trap "" TERM HUP INT; exec "$0" "$@"', process.execPath, exitPatcherPath, ...extraArgs], {
         detached: true,
         stdio: 'ignore',
@@ -1168,16 +1249,23 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       }
       if (safeRel.endsWith(".sh")) {
         downloadedContent = downloadedContent.replace(/\r\n/g, "\n");
-      } else if (!isMac && (safeRel === "localization_injected.js" || safeRel.endsWith(".bat"))) {
+      } else if (isWin && (safeRel === "localization_injected.js" || safeRel.endsWith(".bat"))) {
         downloadedContent = downloadedContent.replace(/\r?\n/g, "\r\n");
       }
 
-      // Safeguard for macOS: if downloading system patcher/runner scripts and the remote file does NOT support darwin/macOS,
-      // skip overwriting the local macOS-adapted script so we don't regress to Windows-only paths.
+      // Safeguard for macOS & Linux: if downloading system patcher/runner scripts and the remote file lacks OS support,
+      // skip overwriting the local adapted script so we never regress to Windows-only paths.
       if (isMac && ["auto_patcher.cjs", "index.js", "exit_patcher.cjs", "mac_updater.cjs", "launcher.js", "backup_manager.js"].includes(safeRel)) {
         const hasMacSupport = /process\.platform\s*===\s*['"]darwin['"]/.test(downloadedContent) || downloadedContent.includes("/Applications/Antigravity");
         if (!hasMacSupport) {
           log(`[AutoUpdater] Safeguard: Remote ${safeRel} is Windows-only (lacks macOS support). Keeping local macOS-adapted version.`);
+          continue;
+        }
+      }
+      if (isLinux && ["auto_patcher.cjs", "index.js", "exit_patcher.cjs", "launcher.js", "uninstaller.cjs"].includes(safeRel)) {
+        const hasLinuxSupport = /process\.platform\s*===\s*['"]linux['"]/.test(downloadedContent);
+        if (!hasLinuxSupport) {
+          log(`[AutoUpdater] Safeguard: Remote ${safeRel} lacks Linux support. Keeping local Linux-adapted version.`);
           continue;
         }
       }

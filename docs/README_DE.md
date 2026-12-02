@@ -2,9 +2,9 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.2.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-sprachen-mit-automatischer-os-erkennung--lazy-loading)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
@@ -27,7 +27,7 @@
   <a href="README_TR.md">Türkçe</a>
 </p>
 
-> **Ein schlankes, leichtgewichtiges, zu 100 % lokales UI- & UX-Toolkit für Google AntiGravity 2.0 (Windows & macOS):**
+> **Ein schlankes, leichtgewichtiges, zu 100 % lokales UI- & UX-Toolkit für Google AntiGravity 2.0 (Windows, macOS & Linux):**
 > **12 Oberflächensprachen mit automatischer OS-Spracherkennung (7.077 Begriffe pro Locale)**, ein **lokaler Echtzeit-Monitor für das Chat-Kontextfenster** (Miniatur-Fortschrittsbalken in der Topbar + anpassbare automatische Schwellenwert-Warnung vor der Komprimierung), **Chat-Breitensteuerung**, **Chat-Lesezeichen**, **1-Klick-Markdown-Chat-Export**, **Multi-Monitor- & Tray-Fixes** sowie **Live-Auto-Updates ohne CDP**.
 
 ---
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ Neu in `v3.2.0`
+## ✨ Neu in `v3.3.0`
 
 ### 1. 🌍 12 Sprachen mit automatischer OS-Erkennung & Lazy Loading
 Google AntiGravity 2.0 wird standardmäßig nur auf Englisch ausgeliefert. **AntiGravity Features (Toolkit)** erkennt beim ersten Start automatisch deine Betriebssystemsprache (`navigator.languages` / `Intl`) — ganz ohne manuelle Einrichtung:
@@ -106,7 +106,7 @@ Farbdesigns und Schriftgrößen verwaltet AntiGravity bereits nativ — daher ve
 
 ---
 
-## ⚡ 1-Zeilen-Installation (Windows & macOS)
+## ⚡ 1-Zeilen-Installation (Windows, macOS & Linux)
 
 ### Option 1 — Terminal (funktioniert auch ohne Git)
 
@@ -130,7 +130,7 @@ Füge dies in einen beliebigen AntiGravity-Chat ein:
 ### 🗑️ Saubere Deinstallation
 Öffne das **`i`**-Toolkit-Panel → Tab **Updates** → **Uninstall toolkit…**, oder führe folgenden Befehl aus:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
 ---
 

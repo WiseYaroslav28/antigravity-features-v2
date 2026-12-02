@@ -34,7 +34,10 @@ jobs:
           node --check backup_manager.js
           node --check exit_patcher.cjs
           node --check mac_updater.cjs
+          node --check launcher.js
           node --check uninstaller.cjs
+          bash -n install.sh
+          bash -n uninstall.sh
           node -e '
             const fs = require("fs");
             const path = require("path");
@@ -72,7 +75,7 @@ jobs:
               "```powershell",
               "irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex",
               "```",
-              "**macOS (Terminal):**",
+              "**macOS & Linux (Terminal):**",
               "```bash",
               "curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash",
               "```"
@@ -94,6 +97,7 @@ jobs:
               install_on_new_pc.bat \
               install.ps1 \
               install.sh \
+              uninstall.sh \
               version.json \
               --clobber
           else
@@ -103,6 +107,7 @@ jobs:
               install_on_new_pc.bat \
               install.ps1 \
               install.sh \
+              uninstall.sh \
               version.json \
               --title "$TAG_NAME" \
               --notes-file release_notes.md

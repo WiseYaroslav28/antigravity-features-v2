@@ -2,9 +2,9 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.2.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-idiomas-con-autodetección-del-so-y-carga-diferida)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
@@ -56,7 +56,7 @@
 
 ---
 
-## ✨ Novedades en `v3.2.0`
+## ✨ Novedades en `v3.3.0`
 
 ### 1. 🌍 12 idiomas con autodetección del SO y carga diferida
 Google AntiGravity 2.0 viene únicamente en inglés. **AntiGravity Features (Toolkit)** detecta automáticamente el idioma de tu sistema operativo al primer inicio (`navigator.languages` / `Intl`), sin configuración manual:
@@ -130,7 +130,7 @@ Pega esto en cualquier chat de AntiGravity:
 ### 🗑️ Desinstalación limpia
 Abre el panel **`i`** del Toolkit → pestaña **Actualizaciones** → **Desinstalar toolkit…**, o ejecuta:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
 ---
 

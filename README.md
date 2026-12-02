@@ -2,9 +2,9 @@
 
 ![AntiGravity Features (Toolkit) v3.0](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.2.0-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-1-12-languages-with-os-auto-detection--lazy-loading)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](index.js)
@@ -27,7 +27,7 @@
   <a href="docs/README_TR.md">Türkçe</a>
 </p>
 
-> **A clean, lightweight, 100% local UI & UX Toolkit for Google AntiGravity 2.0 (Windows & macOS):**
+> **A clean, lightweight, 100% local UI & UX Toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux):**
 > **12 interface languages with automatic OS language detection (7,077 terms/locale)**, a **local real-time Chat Context Window Monitor** (miniature topbar progress bar + customizable threshold auto-alert before compaction), **Chat Width Control**, **Chat Message Bookmarks**, **1-Click Markdown Chat Export**, **Multi-Monitor & Tray fixes**, and **Zero-CDP Live Auto-Updates**.
 >
 > **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все 116 плагинов и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились ещё 10 языков мира, локальный монитор контекста чата, управление шириной чата, закладки сообщений в чате с подписями и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
@@ -58,7 +58,7 @@
 
 ---
 
-## ✨ What's New in `v3.2.0`
+## ✨ What's New in `v3.3.0`
 
 ### 1. 🌍 12 Languages with OS Auto-Detection & Lazy Loading
 Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)** automatically detects your OS language on first launch (`navigator.languages` / `Intl`) — with zero manual setup:
@@ -108,7 +108,7 @@ AntiGravity already handles color themes & font size natively — so **Toolkit**
 
 ---
 
-## ⚡ 1-Line Installation (Windows & macOS)
+## ⚡ 1-Line Installation (Windows, macOS & Linux)
 
 ### Option 1 — Terminal (Works even without Git)
 
@@ -117,7 +117,7 @@ AntiGravity already handles color themes & font size natively — so **Toolkit**
 irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
 ```
 
-**macOS (Apple Silicon & Intel — includes automatic `codesign` re-signing):**
+**macOS & Linux (Debian/Ubuntu, Fedora, Arch, `/opt` & portable — auto-detects `app.asar`, includes macOS `codesign` & Linux `sudo`):**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
 ```
@@ -126,13 +126,13 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 Paste this into any AntiGravity chat:
 - **Windows:**
   > `Install AntiGravity Features (Toolkit) from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in PowerShell: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
-- **macOS:**
+- **macOS & Linux:**
   > `Install AntiGravity Features (Toolkit) for macOS from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in bash: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
 
 ### 🗑️ Clean Uninstall
 Open the **`i`** Toolkit panel → **Updates** tab → **Uninstall toolkit…**, or run:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
 ---
 

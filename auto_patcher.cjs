@@ -5,8 +5,8 @@ const vm = require('vm');
 const { execSync } = require('child_process');
 const asar = require('@electron/asar');
 
-// Защита от SIGTERM со стороны macOS loginwindow (_LSForceQuitApplication -> killPID hard=NO) при работе в фоне после закрытия IDE
-if (process.platform === 'darwin') {
+// Защита от SIGTERM/SIGHUP со стороны macOS loginwindow и Linux-сессии при работе в фоне после закрытия IDE
+if (process.platform === 'darwin' || process.platform === 'linux') {
     process.on('SIGTERM', () => {});
     process.on('SIGHUP', () => {});
     process.on('SIGINT', () => {});
@@ -15,6 +15,9 @@ if (process.platform === 'darwin') {
 const os = require('os');
 const username = process.env.USERNAME || process.env.USER || os.userInfo().username;
 const isMac = process.platform === 'darwin';
+const isLinux = process.platform === 'linux';
+const appDirCacheFile = path.join(__dirname, 'backups', 'app-dir.json');
+
 function resolveMacAppBundle() {
     if (process.env.AG_APP_BUNDLE && fs.existsSync(process.env.AG_APP_BUNDLE)) {
         return path.resolve(process.env.AG_APP_BUNDLE);
@@ -27,10 +30,114 @@ function resolveMacAppBundle() {
     ];
     return candidates.find(p => fs.existsSync(p)) || '/Applications/Antigravity.app';
 }
-const appBundlePath = isMac ? resolveMacAppBundle() : null;
+
+function normalizeLinuxAppDirCandidate(rawPath) {
+    if (!rawPath || typeof rawPath !== 'string') return null;
+    try {
+        let p = path.resolve(rawPath.trim().replace(/^['"]|['"]$/g, ''));
+        if (!fs.existsSync(p)) return null;
+        try { p = fs.realpathSync(p); } catch (e) {}
+        if (fs.statSync(p).isFile()) {
+            if (path.basename(p) === 'app.asar') return path.dirname(path.dirname(p));
+            const dir = path.dirname(p);
+            if (fs.existsSync(path.join(dir, 'resources', 'app.asar'))) return dir;
+            const parent = path.dirname(dir);
+            if (fs.existsSync(path.join(parent, 'resources', 'app.asar'))) return parent;
+            // Shell wrapper script pointing to actual binary
+            try {
+                const sz = fs.statSync(p).size;
+                if (sz > 0 && sz < 8192) {
+                    const txt = fs.readFileSync(p, 'utf8');
+                    const m = txt.match(/(\/[^\s"'`]+\/(?:antigravity|Antigravity)[^\s"'`]*)/);
+                    if (m && m[1] && m[1] !== p) {
+                        return normalizeLinuxAppDirCandidate(m[1]);
+                    }
+                }
+            } catch (e) {}
+            return null;
+        }
+        if (fs.existsSync(path.join(p, 'resources', 'app.asar'))) return p;
+        if (path.basename(p) === 'resources' && fs.existsSync(path.join(p, 'app.asar'))) return path.dirname(p);
+    } catch (e) {}
+    return null;
+}
+
+function resolveLinuxAppDir() {
+    // 1. Explicit env override
+    for (const envVal of [process.env.AG_APP_DIR, process.env.AG_APP_BUNDLE]) {
+        const hit = normalizeLinuxAppDirCandidate(envVal);
+        if (hit) return hit;
+    }
+    // 2. Previously discovered cache (helps detached/MCP subprocesses with minimal PATH)
+    try {
+        if (fs.existsSync(appDirCacheFile)) {
+            const cached = JSON.parse(fs.readFileSync(appDirCacheFile, 'utf8'));
+            const hit = normalizeLinuxAppDirCandidate(cached && cached.appDir);
+            if (hit) return hit;
+        }
+    } catch (e) {}
+    // 3. PATH lookup via which
+    for (const binName of ['antigravity', 'antigravity-ide', 'Antigravity']) {
+        try {
+            const found = execSync(`command -v ${binName} 2>/dev/null`, { encoding: 'utf8', shell: '/bin/sh' }).trim();
+            const hit = normalizeLinuxAppDirCandidate(found);
+            if (hit) return hit;
+        } catch (e) {}
+    }
+    // 4. Standard Linux FHS, .deb/.rpm, AUR, tarball & user-local install directories
+    const home = os.homedir();
+    const candidates = [
+        '/usr/share/antigravity',
+        '/usr/share/antigravity-ide',
+        '/opt/antigravity',
+        '/opt/Antigravity',
+        '/opt/antigravity-ide',
+        '/opt/google/antigravity',
+        '/usr/lib/antigravity',
+        '/usr/local/lib/antigravity',
+        '/usr/local/share/antigravity',
+        path.join(home, '.local', 'share', 'antigravity'),
+        path.join(home, '.local', 'share', 'Antigravity'),
+        path.join(home, '.local', 'share', 'antigravity-ide'),
+        path.join(home, 'Applications', 'antigravity'),
+        path.join(home, 'Applications', 'Antigravity'),
+        path.join(home, 'antigravity'),
+        path.join(home, 'Antigravity')
+    ];
+    for (const c of candidates) {
+        const hit = normalizeLinuxAppDirCandidate(c);
+        if (hit) return hit;
+    }
+    // 5. Fallback .desktop entry scan (Debian/Ubuntu/Fedora/Arch custom desktop shortcuts)
+    const desktopDirs = ['/usr/share/applications', '/usr/local/share/applications', path.join(home, '.local', 'share', 'applications')];
+    for (const d of desktopDirs) {
+        try {
+            if (!fs.existsSync(d)) continue;
+            for (const f of fs.readdirSync(d)) {
+                if (!/antigravity/i.test(f) || !f.endsWith('.desktop')) continue;
+                const txt = fs.readFileSync(path.join(d, f), 'utf8');
+                const m = txt.match(/^Exec\s*=\s*(?:"([^"]+)"|([^\s]+))/m);
+                const execPath = m && (m[1] || m[2]);
+                const hit = normalizeLinuxAppDirCandidate(execPath);
+                if (hit) return hit;
+            }
+        } catch (e) {}
+    }
+    return '/usr/share/antigravity';
+}
+
+const appBundlePath = isMac ? resolveMacAppBundle() : (isLinux ? resolveLinuxAppDir() : null);
+if (isLinux && appBundlePath && fs.existsSync(path.join(appBundlePath, 'resources', 'app.asar'))) {
+    try {
+        fs.mkdirSync(path.dirname(appDirCacheFile), { recursive: true });
+        fs.writeFileSync(appDirCacheFile, JSON.stringify({ appDir: appBundlePath, updatedAt: new Date().toISOString() }, null, 2), 'utf8');
+    } catch (e) {}
+}
 const resourcesDir = isMac
     ? path.join(appBundlePath, 'Contents', 'Resources')
-    : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity', 'resources');
+    : (isLinux
+        ? path.join(appBundlePath, 'resources')
+        : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity', 'resources'));
 const asarPath = path.join(resourcesDir, 'app.asar');
 const bakPath = path.join(resourcesDir, 'app.asar.bak');
 const tempDir = path.join(__dirname, 'temp_patcher_asar');
@@ -1370,7 +1477,11 @@ function buildContextMenuTemplate(items, onSelect) {`
                     console.log('[AutoPatcher-v2] Applied app.asar.patched via rename fallback!');
                     applied = true;
                 } catch (renameErr) {
-                    console.log('[AutoPatcher-v2] Direct copy deferred to exit_patcher:', renameErr.message);
+                    if (isLinux && (renameErr.code === 'EACCES' || renameErr.code === 'EPERM' || copyErr.code === 'EACCES' || copyErr.code === 'EPERM')) {
+                        console.log(`[AutoPatcher-v2] ${asarPath} requires elevated permissions (root-owned). Run: sudo cp "${patchedAsar}" "${asarPath}"`);
+                    } else {
+                        console.log('[AutoPatcher-v2] Direct copy deferred to exit_patcher:', renameErr.message);
+                    }
                 }
             }
 

@@ -3,8 +3,8 @@ const path = require('path');
 const os = require('os');
 const { execSync, spawn } = require('child_process');
 
-// Защита от SIGTERM со стороны macOS loginwindow (_LSForceQuitApplication -> killPID hard=NO) после закрытия Antigravity.app
-if (process.platform === 'darwin') {
+// Защита от SIGTERM/SIGHUP со стороны macOS loginwindow и Linux-сессии после закрытия AntiGravity
+if (process.platform === 'darwin' || process.platform === 'linux') {
   process.on('SIGTERM', () => {});
   process.on('SIGHUP', () => {});
   process.on('SIGINT', () => {});
@@ -12,6 +12,9 @@ if (process.platform === 'darwin') {
 
 const username = process.env.USERNAME || process.env.USER || path.basename(os.homedir());
 const isMac = process.platform === 'darwin';
+const isLinux = process.platform === 'linux';
+const APP_DIR_CACHE_FILE = path.join(__dirname, 'backups', 'app-dir.json');
+
 function resolveMacAppBundle() {
   const candidates = [
     '/Applications/Antigravity.app',
@@ -21,12 +24,87 @@ function resolveMacAppBundle() {
   ];
   return candidates.find(p => fs.existsSync(p)) || '/Applications/Antigravity.app';
 }
+
+function normalizeLinuxAppDir(rawPath) {
+  if (!rawPath || typeof rawPath !== 'string') return null;
+  try {
+    let p = path.resolve(rawPath.trim().replace(/^['"]|['"]$/g, ''));
+    if (!fs.existsSync(p)) return null;
+    try { p = fs.realpathSync(p); } catch (e) {}
+    if (fs.statSync(p).isFile()) {
+      if (path.basename(p) === 'app.asar') return path.dirname(path.dirname(p));
+      const dir = path.dirname(p);
+      if (fs.existsSync(path.join(dir, 'resources', 'app.asar'))) return dir;
+      const parent = path.dirname(dir);
+      if (fs.existsSync(path.join(parent, 'resources', 'app.asar'))) return parent;
+      return null;
+    }
+    if (fs.existsSync(path.join(p, 'resources', 'app.asar'))) return p;
+    if (path.basename(p) === 'resources' && fs.existsSync(path.join(p, 'app.asar'))) return path.dirname(p);
+  } catch (e) {}
+  return null;
+}
+
+function resolveLinuxAppDir() {
+  for (const envVal of [process.env.AG_APP_DIR, process.env.AG_APP_BUNDLE]) {
+    const hit = normalizeLinuxAppDir(envVal);
+    if (hit) return hit;
+  }
+  try {
+    if (fs.existsSync(APP_DIR_CACHE_FILE)) {
+      const cached = JSON.parse(fs.readFileSync(APP_DIR_CACHE_FILE, 'utf8'));
+      const hit = normalizeLinuxAppDir(cached && cached.appDir);
+      if (hit) return hit;
+    }
+  } catch (e) {}
+  for (const binName of ['antigravity', 'antigravity-ide', 'Antigravity']) {
+    try {
+      const found = execSync(`command -v ${binName} 2>/dev/null`, { encoding: 'utf8', shell: '/bin/sh' }).trim();
+      const hit = normalizeLinuxAppDir(found);
+      if (hit) return hit;
+    } catch (e) {}
+  }
+  const home = os.homedir();
+  const candidates = [
+    '/usr/share/antigravity',
+    '/usr/share/antigravity-ide',
+    '/opt/antigravity',
+    '/opt/Antigravity',
+    '/opt/antigravity-ide',
+    '/opt/google/antigravity',
+    '/usr/lib/antigravity',
+    '/usr/local/lib/antigravity',
+    '/usr/local/share/antigravity',
+    path.join(home, '.local', 'share', 'antigravity'),
+    path.join(home, '.local', 'share', 'Antigravity'),
+    path.join(home, '.local', 'share', 'antigravity-ide'),
+    path.join(home, 'Applications', 'antigravity'),
+    path.join(home, 'Applications', 'Antigravity'),
+    path.join(home, 'antigravity'),
+    path.join(home, 'Antigravity')
+  ];
+  return candidates.find(c => normalizeLinuxAppDir(c)) || '/usr/share/antigravity';
+}
+
+function resolveLinuxExePath(appDir) {
+  const candidates = [
+    path.join(appDir, 'antigravity'),
+    path.join(appDir, 'Antigravity'),
+    path.join(appDir, 'bin', 'antigravity'),
+    '/usr/bin/antigravity',
+    '/usr/local/bin/antigravity'
+  ];
+  return candidates.find(p => fs.existsSync(p)) || path.join(appDir, 'antigravity');
+}
+
 const APP_DIR = isMac
   ? resolveMacAppBundle()
-  : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity');
+  : (isLinux
+      ? resolveLinuxAppDir()
+      : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity'));
 const EXE_PATH = isMac
   ? path.join(APP_DIR, 'Contents', 'MacOS', 'Antigravity')
-  : path.join(APP_DIR, 'Antigravity.exe');
+  : (isLinux ? resolveLinuxExePath(APP_DIR) : path.join(APP_DIR, 'Antigravity.exe'));
 const ASAR_PATH = isMac
   ? path.join(APP_DIR, 'Contents', 'Resources', 'app.asar')
   : path.join(APP_DIR, 'resources', 'app.asar');
@@ -81,7 +159,7 @@ function log(msg) {
 
 function isAntigravityRunning() {
   try {
-    if (isMac) {
+    if (isMac || isLinux) {
       const out = execSync(`pgrep -f "${EXE_PATH}"`, { encoding: 'utf8' }).trim();
       return out.length > 0;
     } else {
@@ -173,6 +251,8 @@ if (isRestartMode) {
     try {
       if (isMac) {
         execSync(`pkill -f "${EXE_PATH}" || killall Antigravity`, { stdio: 'ignore' });
+      } else if (isLinux) {
+        execSync(`pkill -f "${EXE_PATH}" || true`, { stdio: 'ignore' });
       } else {
         execSync('taskkill /F /IM Antigravity.exe /T', { stdio: 'ignore', windowsHide: true });
       }
