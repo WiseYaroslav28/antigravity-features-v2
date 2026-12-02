@@ -57,7 +57,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   contextAutoPopup: true,
   contextThreshold: 80,
   chatWidth: "default",
-  promptNavEnabled: true
+  promptNavEnabled: true,
+  starPromptDone: false
 };
 
 function sanitizeToolkitSettings(raw) {
@@ -70,7 +71,8 @@ function sanitizeToolkitSettings(raw) {
     contextAutoPopup: merged.contextAutoPopup !== false,
     contextThreshold: Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80,
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
-    promptNavEnabled: merged.promptNavEnabled !== false
+    promptNavEnabled: merged.promptNavEnabled !== false,
+    starPromptDone: merged.starPromptDone === true
   };
 }
 

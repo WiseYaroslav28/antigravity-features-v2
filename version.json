@@ -1,7 +1,7 @@
 {
-  "version": "3.1.1",
-  "releasedAt": "2026-12-02T01:52:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.1.1: единое выравнивание всех выпадающих окон тулкита (Закладки, Context X-Ray, Настройки (i), Выбор языка) строго по правому краю кнопки-триггера с отступом 6px вниз.",
+  "version": "3.1.2",
+  "releasedAt": "2026-12-02T02:50:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.1.2: аккуратное одноразовое уведомление на всех 12 языках с предложением поддержать бесплатный open-source проект звёздочкой ⭐ на GitHub (строго 1 раз навсегда на Windows и macOS).",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",

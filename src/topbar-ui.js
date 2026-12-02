@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.1: единое выравнивание всех выпадающих окон тулкита (Закладки, Context X-Ray, Инфо/Настройки, Выбор языка) строго по правому краю кнопки-триггера с отступом 6px вниз + Context X-Ray на всех 12 языках.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.2: аккуратное одноразовое уведомление на всех 12 языках с благодарностью и ссылкой на ⭐ GitHub (показывается ровно 1 раз и навсегда сохраняется в нативном хранилище Windows и macOS).';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;

@@ -17,6 +17,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const cp = document.getElementById('agy-ctx-popover');
             const bp = document.getElementById('agy-bm-popover');
             const ct = document.getElementById('agy-ctx-alert-toast');
+            const st = document.getElementById('agy-star-toast');
             const bi = document.getElementById('agy-bm-inline-popover');
             return !!(
                 (tw && tw.classList.contains('show-popup')) ||
@@ -24,6 +25,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (cp && cp.classList.contains('open')) ||
                 (bp && bp.classList.contains('open')) ||
                 (ct && ct.classList.contains('visible')) ||
+                (st && st.classList.contains('visible')) ||
                 (bi && bi.classList.contains('open'))
             );
         };
@@ -113,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.1.1';
+const AGY_TOOLKIT_VERSION = '3.1.2';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -959,6 +961,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "Images",
         ctxAfterCompact: "After /compact",
         ctxFreed: "-{pct}% freed",
+        starTitle: "Enjoying AntiGravity Features?",
+        starBody: "This toolkit is 100% free & open source. If it saves you time, a Star on GitHub helps others discover it!",
+        starCta: "Star on GitHub",
+        starAlready: "Already starred",
+        starThanks: "Thank you for your support!",
         ctxAlertTitle: 'Chat context at {pct}%',
         ctxAlertBody: '{used} / {limit} tokens used. Auto-compaction will trigger soon — you can wrap up or run /compact.',
         ctxDismiss: 'Dismiss',
@@ -1035,6 +1042,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "Картинки",
         ctxAfterCompact: "После /compact",
         ctxFreed: "−{pct}% свободно",
+        starTitle: "Нравится AntiGravity Features?",
+        starBody: "Тулкит полностью бесплатный и с открытым кодом. Если он экономит вам время — поддержите проект звёздочкой на GitHub!",
+        starCta: "Поставить звезду",
+        starAlready: "Уже поставил",
+        starThanks: "Спасибо за поддержку!",
         ctxAlertTitle: 'Контекст чата заполнен на {pct}%',
         ctxAlertBody: 'Использовано {used} из {limit} токенов. Скоро сработает авто-сжатие истории — можно завершить этап или вызвать /compact.',
         ctxDismiss: 'Понятно',
@@ -1111,6 +1123,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "图片",
         ctxAfterCompact: "压缩后预计",
         ctxFreed: "释放 {pct}%",
+        starTitle: "喜欢 AntiGravity Features 吗？",
+        starBody: "本工具箱 100% 免费开源。如果它为你节省了时间，欢迎在 GitHub 点一颗 Star 支持项目！",
+        starCta: "去 GitHub 点 Star",
+        starAlready: "已经点过了",
+        starThanks: "感谢你的支持！",
         ctxAlertTitle: '对话上下文已达 {pct}%',
         ctxAlertBody: '已使用 {used} / {limit} tokens，即将触发自动压缩。可提前总结或运行 /compact。',
         ctxDismiss: '知道了',
@@ -1187,6 +1204,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "圖片",
         ctxAfterCompact: "壓縮後預估",
         ctxFreed: "釋放 {pct}%",
+        starTitle: "喜歡 AntiGravity Features 嗎？",
+        starBody: "本工具包 100% 免費開源。如果它為你節省了時間，歡迎到 GitHub 點一顆 Star 支持專案！",
+        starCta: "前往 GitHub 給 Star",
+        starAlready: "已經給過了",
+        starThanks: "感謝你的支持！",
         ctxAlertTitle: '對話上下文已達 {pct}%',
         ctxAlertBody: '已使用 {used} / {limit} tokens，即將觸發自動壓縮。可提前整理或執行 /compact。',
         ctxDismiss: '知道了',
@@ -1263,6 +1285,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "Imágenes",
         ctxAfterCompact: "Tras /compact",
         ctxFreed: "-{pct}% libre",
+        starTitle: "¿Te resulta útil AntiGravity Features?",
+        starBody: "Este toolkit es 100% gratuito y open source. Si te ahorra tiempo, ¡una estrella en GitHub ayuda mucho al proyecto!",
+        starCta: "Dar estrella en GitHub",
+        starAlready: "Ya la di",
+        starThanks: "¡Gracias por tu apoyo!",
         ctxAlertTitle: 'Contexto del chat al {pct}%',
         ctxAlertBody: '{used} / {limit} tokens usados. Pronto se compactará el historial — puedes ejecutar /compact.',
         ctxDismiss: 'Entendido',
@@ -1339,6 +1366,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "Imagens",
         ctxAfterCompact: "Após /compact",
         ctxFreed: "-{pct}% livre",
+        starTitle: "Gostando do AntiGravity Features?",
+        starBody: "Este toolkit é 100% gratuito e open source. Se está economizando seu tempo, uma estrela no GitHub ajuda muito o projeto!",
+        starCta: "Dar estrela no GitHub",
+        starAlready: "Já dei estrela",
+        starThanks: "Obrigado pelo apoio!",
         ctxAlertTitle: 'Contexto do chat em {pct}%',
         ctxAlertBody: '{used} / {limit} tokens usados. A compactação automática acontecerá em breve — use /compact.',
         ctxDismiss: 'Entendi',
@@ -1415,6 +1447,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "画像",
         ctxAfterCompact: "/compact 後",
         ctxFreed: "-{pct}% 削減",
+        starTitle: "AntiGravity Features はお役に立っていますか？",
+        starBody: "完全無料・オープンソースのツールキットです。時短に役立っていれば、GitHub で Star をいただけると励みになります！",
+        starCta: "GitHub で Star する",
+        starAlready: "すでに Star 済み",
+        starThanks: "応援ありがとうございます！",
         ctxAlertTitle: 'コンテキスト使用率 {pct}%',
         ctxAlertBody: '{used} / {limit} トークン使用中。まもなく自動圧縮されます。/compact の実行をおすすめします。',
         ctxDismiss: '閉じる',
@@ -1491,6 +1528,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "이미지",
         ctxAfterCompact: "/compact 후",
         ctxFreed: "-{pct}% 절감",
+        starTitle: "AntiGravity Features가 도움이 되셨나요?",
+        starBody: "100% 무료 오픈소스 툴킷입니다. 시간을 아껴 주었다면 GitHub에 Star를 눌러 응원해 주세요!",
+        starCta: "GitHub에 Star 누르기",
+        starAlready: "이미 눌렀어요",
+        starThanks: "응원해 주셔서 감사합니다!",
         ctxAlertTitle: '채팅 컨텍스트 {pct}% 도달',
         ctxAlertBody: '{used} / {limit} 토큰 사용 중. 곧 자동 압축이 실행됩니다 — /compact 를 실행할 수 있습니다.',
         ctxDismiss: '닫기',
@@ -1567,6 +1609,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "Bilder",
         ctxAfterCompact: "Nach /compact",
         ctxFreed: "-{pct}% frei",
+        starTitle: "Gefällt dir AntiGravity Features?",
+        starBody: "Dieses Toolkit ist 100% kostenlos & Open Source. Wenn es dir Zeit spart, hilft ein Stern auf GitHub dem Projekt enorm!",
+        starCta: "Auf GitHub bewerten",
+        starAlready: "Schon vergeben",
+        starThanks: "Vielen Dank für deine Unterstützung!",
         ctxAlertTitle: 'Chat-Kontext bei {pct}%',
         ctxAlertBody: '{used} / {limit} Tokens belegt. Bald erfolgt automatische Komprimierung — /compact empfohlen.',
         ctxDismiss: 'OK',
@@ -1643,6 +1690,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "Images",
         ctxAfterCompact: "Après /compact",
         ctxFreed: "-{pct}% libéré",
+        starTitle: "Vous aimez AntiGravity Features ?",
+        starBody: "Ce toolkit est 100% gratuit et open source. S'il vous fait gagner du temps, une étoile sur GitHub aide beaucoup le projet !",
+        starCta: "Mettre une étoile",
+        starAlready: "Déjà fait",
+        starThanks: "Merci pour votre soutien !",
         ctxAlertTitle: 'Contexte du chat à {pct}%',
         ctxAlertBody: '{used} / {limit} tokens utilisés. Compression automatique imminente — utilisez /compact.',
         ctxDismiss: 'Fermer',
@@ -1719,6 +1771,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "Зображ.",
         ctxAfterCompact: "Після /compact",
         ctxFreed: "−{pct}% вільно",
+        starTitle: "Подобається AntiGravity Features?",
+        starBody: "Тулкіт повністю безкоштовний і з відкритим кодом. Якщо він економить ваш час — підтримайте проєкт зірочкою на GitHub!",
+        starCta: "Поставити зірку",
+        starAlready: "Вже поставив",
+        starThanks: "Дякуємо за підтримку!",
         ctxAlertTitle: 'Контекст чату заповнено на {pct}%',
         ctxAlertBody: 'Використано {used} з {limit} токенів. Незабаром спрацює авто-стиснення — можна виконати /compact.',
         ctxDismiss: 'Зрозуміло',
@@ -1795,6 +1852,11 @@ const TOOLKIT_I18N = {
         ctxSegMedia: "Görseller",
         ctxAfterCompact: "/compact sonrası",
         ctxFreed: "%{pct} boşalır",
+        starTitle: "AntiGravity Features işinize yarıyor mu?",
+        starBody: "Bu araç seti %100 ücretsiz ve açık kaynaklıdır. Size zaman kazandırıyorsa GitHub'da bir yıldız vererek destek olabilirsiniz!",
+        starCta: "GitHub'da Yıldız Ver",
+        starAlready: "Zaten verdim",
+        starThanks: "Desteğiniz için teşekkürler!",
         ctxAlertTitle: 'Sohbet bağlamı %{pct} dolu',
         ctxAlertBody: '{used} / {limit} token kullanıldı. Yakında otomatik sıkıştırma çalışacak — /compact kullanabilirsiniz.',
         ctxDismiss: 'Tamam',
@@ -24645,7 +24707,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextAutoPopup: true,
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
-    promptNavEnabled: true
+    promptNavEnabled: true,
+    starPromptDone: false
 };
 
 function sanitizeToolkitSettingsClient(raw) {
@@ -24657,6 +24720,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
+    merged.starPromptDone = merged.starPromptDone === true;
     return merged;
 }
 
@@ -24876,7 +24940,7 @@ async function exportActiveChatMarkdown() {
 
 function initToolkitFeatures() {
     // Cleanup prior hot-reload instances
-    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover'].forEach(id => {
+    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-star-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
@@ -25174,6 +25238,56 @@ function initToolkitFeatures() {
             font-size: 10.5px;
             line-height: 1.45;
             color: var(--muted-foreground, #9aa0a6);
+        }
+
+        /* Polite One-Time GitHub Star Toast (localized in all 12 languages, flush right-aligned under topbar controls) */
+        .agy-star-toast {
+            width: 318px;
+            z-index: 6615;
+            border-color: rgba(251, 191, 36, 0.28);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.40);
+        }
+        .agy-star-toast-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-star-toast-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .agy-star-toast-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .agy-star-toast-actions .agy-mini-btn {
+            flex: 1 1 auto;
+            padding: 6px 9px;
+        }
+        .agy-mini-btn.star-cta {
+            background: rgba(251, 191, 36, 0.16);
+            border-color: rgba(251, 191, 36, 0.42);
+            color: #fbbf24;
+        }
+        .agy-mini-btn.star-cta:hover {
+            background: rgba(251, 191, 36, 0.26);
+            border-color: rgba(251, 191, 36, 0.62);
+            color: #fcd34d;
+        }
+        .agy-star-thanks {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #93c5fd;
+            text-align: center;
+            padding: 4px 2px;
         }
 
         /* Topbar Bookmarks & Chat Navigator Button (right before Context Mini-Bar) */
@@ -25635,6 +25749,12 @@ function initToolkitFeatures() {
     ctxToast.className = 'agy-ctx-alert-toast';
     document.body.appendChild(ctxToast);
 
+    // One-Time Polite GitHub Star Toast
+    const starToast = document.createElement('div');
+    starToast.id = 'agy-star-toast';
+    starToast.className = 'agy-ctx-alert-toast agy-star-toast';
+    document.body.appendChild(starToast);
+
     // React-safe On-Message Bookmark Overlay Stage & Inline Note Popover
     const bmStage = document.createElement('div');
     bmStage.id = 'agy-bm-stage';
@@ -25876,6 +25996,7 @@ function initToolkitFeatures() {
             ctxPopover.classList.contains('open') ||
             bmPopover.classList.contains('open') ||
             ctxToast.classList.contains('visible') ||
+            starToast.classList.contains('visible') ||
             bmInlinePop.classList.contains('open')
         );
     }
@@ -26070,6 +26191,110 @@ function initToolkitFeatures() {
                 } catch (e) {}
             });
         }
+    }
+
+    // One-time polite GitHub Star prompt (localized in all 12 languages, persisted forever on any action)
+    let starPromptTimer = null;
+    let starThanksTimer = null;
+    let starPromptRetries = 0;
+    let starPromptShownInSession = false;
+    let starToastShowingThanks = false;
+
+    function openExternalUrl(url) {
+        try {
+            if (window.electronNative && typeof window.electronNative.openExternal === 'function') {
+                window.electronNative.openExternal(url);
+            } else if (typeof window.__antigravity_open_external === 'function') {
+                window.__antigravity_open_external(url);
+            } else {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        } catch (e) {
+            try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e2) {}
+        }
+    }
+
+    function cancelStarPromptTimers() {
+        if (starPromptTimer) {
+            clearTimeout(starPromptTimer);
+            starPromptTimer = null;
+        }
+        if (starThanksTimer) {
+            clearTimeout(starThanksTimer);
+            starThanksTimer = null;
+        }
+    }
+
+    function dismissStarPromptForever(showThanksMs) {
+        cancelStarPromptTimers();
+        saveToolkitSettings({ starPromptDone: true });
+        if (showThanksMs > 0) {
+            starToastShowingThanks = true;
+            starToast.innerHTML = `<div class="agy-star-thanks">💙 ${tk('starThanks')}</div>`;
+            starThanksTimer = setTimeout(() => {
+                starThanksTimer = null;
+                starToastShowingThanks = false;
+                starToast.classList.remove('visible');
+            }, showThanksMs);
+        } else {
+            starToastShowingThanks = false;
+            starToast.classList.remove('visible');
+        }
+    }
+
+    function renderStarToast() {
+        if (starToastShowingThanks) return;
+        const repoSlug = (typeof AGY_GITHUB_REPO === 'string' && AGY_GITHUB_REPO)
+            ? AGY_GITHUB_REPO
+            : 'WiseYaroslav28/antigravity-features-v2';
+        const repoUrl = 'https://github.com/' + repoSlug;
+        starToast.innerHTML = `
+            <div class="agy-star-toast-head">
+                <span class="agy-star-toast-title"><span>⭐</span><span>${tk('starTitle')}</span></span>
+                <span class="agy-ctx-pop-close" id="agy-star-x" role="button" tabindex="0">✕</span>
+            </div>
+            <div class="agy-ctx-alert-body">${tk('starBody')}</div>
+            <div class="agy-star-toast-actions">
+                <button type="button" class="agy-mini-btn star-cta" id="agy-star-cta">⭐ ${tk('starCta')}</button>
+                <button type="button" class="agy-mini-btn" id="agy-star-already">✓ ${tk('starAlready')}</button>
+            </div>
+        `;
+        const xBtn = starToast.querySelector('#agy-star-x');
+        const ctaBtn = starToast.querySelector('#agy-star-cta');
+        const alreadyBtn = starToast.querySelector('#agy-star-already');
+        if (xBtn) xBtn.addEventListener('click', () => dismissStarPromptForever(0));
+        if (alreadyBtn) alreadyBtn.addEventListener('click', () => dismissStarPromptForever(1200));
+        if (ctaBtn) {
+            ctaBtn.addEventListener('click', () => {
+                openExternalUrl(repoUrl);
+                dismissStarPromptForever(1500);
+            });
+        }
+    }
+
+    function scheduleStarPrompt(delayMs) {
+        if (typeof window === 'undefined' || window.self !== window.top) return;
+        if (starPromptShownInSession) return;
+        if (getToolkitSettings().starPromptDone) return;
+        if (starPromptTimer) clearTimeout(starPromptTimer);
+        starPromptTimer = setTimeout(() => {
+            starPromptTimer = null;
+            if (starPromptShownInSession) return;
+            if (getToolkitSettings().starPromptDone) return;
+            const controlsEl = document.getElementById('antigravity-topbar-controls');
+            const controlsReady = !!(controlsEl && controlsEl.getBoundingClientRect().width > 0);
+            if (document.hidden || !controlsReady || isAnyAgyPopupOpen() || hasVisibleBlockingModal()) {
+                if (starPromptRetries < 8) {
+                    starPromptRetries++;
+                    scheduleStarPrompt(15000);
+                }
+                return;
+            }
+            starPromptShownInSession = true;
+            renderStarToast();
+            positionDropdownUnderAnchor(starToast, controlsEl, 318);
+            starToast.classList.add('visible');
+        }, delayMs);
     }
 
     async function pollContextUsage(showLoadingMinMs = 0) {
@@ -26291,6 +26516,7 @@ function initToolkitFeatures() {
     function openContextPopoverNearMiniBar(anchorEl) {
         closePromptDrawer();
         commitInlinePopover(false);
+        starToast.classList.remove('visible');
         if (ctxPopover.classList.contains('open')) {
             ctxPopover.classList.remove('open');
             return;
@@ -26305,6 +26531,7 @@ function initToolkitFeatures() {
     function toggleBookmarksPopover(anchorEl) {
         ctxPopover.classList.remove('open');
         commitInlinePopover(false);
+        starToast.classList.remove('visible');
         if (bmPopover.classList.contains('open')) {
             closePromptDrawer();
             return;
@@ -27027,6 +27254,12 @@ function initToolkitFeatures() {
             commitInlinePopover(false);
             hoveredMsgItem = null;
         }
+        if (next.starPromptDone) {
+            cancelStarPromptTimers();
+            if (!starToastShowingThanks) {
+                starToast.classList.remove('visible');
+            }
+        }
         renderContextMiniBar();
         renderContextPopover();
         if (next.contextEnabled && lastContextData) maybeTriggerThresholdToast(lastContextData);
@@ -27051,8 +27284,10 @@ function initToolkitFeatures() {
         if (serverHasSaved && serverToolkitCfg && typeof serverToolkitCfg === 'object') {
             const cur = getToolkitSettings();
             const cleanServer = sanitizeToolkitSettingsClient(serverToolkitCfg);
+            const needPushStarDone = !!(cur.starPromptDone && !cleanServer.starPromptDone);
+            if (cur.starPromptDone) cleanServer.starPromptDone = true;
             const changed = JSON.stringify(cur) !== JSON.stringify(cleanServer);
-            saveToolkitSettings(cleanServer, { skipServerSync: true, fromHydration: true });
+            saveToolkitSettings(cleanServer, { skipServerSync: !needPushStarDone, fromHydration: true });
             settingsHydratedFromServer = true;
             if (changed) {
                 applyToolkitSettingsUiSideEffects(cleanServer);
@@ -27152,6 +27387,7 @@ function initToolkitFeatures() {
                 if (parsed && typeof parsed === 'object') {
                     const cur = getToolkitSettings();
                     const clean = sanitizeToolkitSettingsClient(parsed);
+                    if (cur.starPromptDone) clean.starPromptDone = true;
                     const changed = JSON.stringify(cur) !== JSON.stringify(clean);
                     saveToolkitSettings(clean, { skipServerSync: true, skipNativeSync: true, fromHydration: true });
                     if (changed) {
@@ -27274,6 +27510,9 @@ function initToolkitFeatures() {
             if (ctxToast.classList.contains('visible') && lastContextData) {
                 maybeTriggerThresholdToast(lastContextData);
             }
+            if (starToast.classList.contains('visible') && !starToastShowingThanks) {
+                renderStarToast();
+            }
         },
         openContextPopover: openContextPopoverNearMiniBar,
         toggleBookmarksPopover: toggleBookmarksPopover,
@@ -27281,6 +27520,9 @@ function initToolkitFeatures() {
             ctxPopover.classList.remove('open');
             closePromptDrawer();
             commitInlinePopover(false);
+            if (!starToastShowingThanks) {
+                starToast.classList.remove('visible');
+            }
         },
         exportChat: exportActiveChatMarkdown,
         pollContextNow: pollContextUsage,
@@ -27291,6 +27533,7 @@ function initToolkitFeatures() {
     renderContextMiniBar();
     pollContextUsage(180);
     syncPromptNavigator(false, false);
+    scheduleStarPrompt(45000);
 
     // Hydrate persisted toolkit settings & bookmarks from AntiGravity's own Electron nativeStorage first,
     // plus local control server (with cold-boot backoff retries)
@@ -27328,7 +27571,7 @@ function initToolkitFeatures() {
     let portalClassMo = null;
     try {
         portalClassMo = new MutationObserver(syncNativePortalOverlay);
-        [ctxPopover, bmPopover, ctxToast, bmInlinePop].forEach((el) => {
+        [ctxPopover, bmPopover, ctxToast, starToast, bmInlinePop].forEach((el) => {
             if (el) portalClassMo.observe(el, { attributes: true, attributeFilter: ['class'] });
         });
     } catch (e) {}
@@ -27377,6 +27620,7 @@ function initToolkitFeatures() {
             clearInterval(navSyncTimer);
             hydrationRetryTimers.forEach((tid) => clearTimeout(tid));
             hydrationRetryTimers.length = 0;
+            cancelStarPromptTimers();
             if (__agyBookmarksPushTimer) {
                 clearTimeout(__agyBookmarksPushTimer);
                 __agyBookmarksPushTimer = null;
@@ -27415,6 +27659,7 @@ function initToolkitFeatures() {
             if (lay) try { lay.remove(); } catch (e) {}
             try { ctxPopover.remove(); } catch (e) {}
             try { ctxToast.remove(); } catch (e) {}
+            try { starToast.remove(); } catch (e) {}
             try { bmPopover.remove(); } catch (e) {}
             try { bmStage.remove(); } catch (e) {}
             try { bmInlinePop.remove(); } catch (e) {}
@@ -27444,7 +27689,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.1: единое выравнивание всех выпадающих окон тулкита (Закладки, Context X-Ray, Инфо/Настройки, Выбор языка) строго по правому краю кнопки-триггера с отступом 6px вниз + Context X-Ray на всех 12 языках.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.2: аккуратное одноразовое уведомление на всех 12 языках с благодарностью и ссылкой на ⭐ GitHub (показывается ровно 1 раз и навсегда сохраняется в нативном хранилище Windows и macOS).';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;

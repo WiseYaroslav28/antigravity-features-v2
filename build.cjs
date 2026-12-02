@@ -48,6 +48,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const cp = document.getElementById('agy-ctx-popover');
             const bp = document.getElementById('agy-bm-popover');
             const ct = document.getElementById('agy-ctx-alert-toast');
+            const st = document.getElementById('agy-star-toast');
             const bi = document.getElementById('agy-bm-inline-popover');
             return !!(
                 (tw && tw.classList.contains('show-popup')) ||
@@ -55,6 +56,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (cp && cp.classList.contains('open')) ||
                 (bp && bp.classList.contains('open')) ||
                 (ct && ct.classList.contains('visible')) ||
+                (st && st.classList.contains('visible')) ||
                 (bi && bi.classList.contains('open'))
             );
         };

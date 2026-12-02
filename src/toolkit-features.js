@@ -154,7 +154,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextAutoPopup: true,
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
-    promptNavEnabled: true
+    promptNavEnabled: true,
+    starPromptDone: false
 };
 
 function sanitizeToolkitSettingsClient(raw) {
@@ -166,6 +167,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
+    merged.starPromptDone = merged.starPromptDone === true;
     return merged;
 }
 
@@ -385,7 +387,7 @@ async function exportActiveChatMarkdown() {
 
 function initToolkitFeatures() {
     // Cleanup prior hot-reload instances
-    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover'].forEach(id => {
+    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-star-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
@@ -683,6 +685,56 @@ function initToolkitFeatures() {
             font-size: 10.5px;
             line-height: 1.45;
             color: var(--muted-foreground, #9aa0a6);
+        }
+
+        /* Polite One-Time GitHub Star Toast (localized in all 12 languages, flush right-aligned under topbar controls) */
+        .agy-star-toast {
+            width: 318px;
+            z-index: 6615;
+            border-color: rgba(251, 191, 36, 0.28);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.40);
+        }
+        .agy-star-toast-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-star-toast-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .agy-star-toast-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .agy-star-toast-actions .agy-mini-btn {
+            flex: 1 1 auto;
+            padding: 6px 9px;
+        }
+        .agy-mini-btn.star-cta {
+            background: rgba(251, 191, 36, 0.16);
+            border-color: rgba(251, 191, 36, 0.42);
+            color: #fbbf24;
+        }
+        .agy-mini-btn.star-cta:hover {
+            background: rgba(251, 191, 36, 0.26);
+            border-color: rgba(251, 191, 36, 0.62);
+            color: #fcd34d;
+        }
+        .agy-star-thanks {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #93c5fd;
+            text-align: center;
+            padding: 4px 2px;
         }
 
         /* Topbar Bookmarks & Chat Navigator Button (right before Context Mini-Bar) */
@@ -1144,6 +1196,12 @@ function initToolkitFeatures() {
     ctxToast.className = 'agy-ctx-alert-toast';
     document.body.appendChild(ctxToast);
 
+    // One-Time Polite GitHub Star Toast
+    const starToast = document.createElement('div');
+    starToast.id = 'agy-star-toast';
+    starToast.className = 'agy-ctx-alert-toast agy-star-toast';
+    document.body.appendChild(starToast);
+
     // React-safe On-Message Bookmark Overlay Stage & Inline Note Popover
     const bmStage = document.createElement('div');
     bmStage.id = 'agy-bm-stage';
@@ -1385,6 +1443,7 @@ function initToolkitFeatures() {
             ctxPopover.classList.contains('open') ||
             bmPopover.classList.contains('open') ||
             ctxToast.classList.contains('visible') ||
+            starToast.classList.contains('visible') ||
             bmInlinePop.classList.contains('open')
         );
     }
@@ -1579,6 +1638,110 @@ function initToolkitFeatures() {
                 } catch (e) {}
             });
         }
+    }
+
+    // One-time polite GitHub Star prompt (localized in all 12 languages, persisted forever on any action)
+    let starPromptTimer = null;
+    let starThanksTimer = null;
+    let starPromptRetries = 0;
+    let starPromptShownInSession = false;
+    let starToastShowingThanks = false;
+
+    function openExternalUrl(url) {
+        try {
+            if (window.electronNative && typeof window.electronNative.openExternal === 'function') {
+                window.electronNative.openExternal(url);
+            } else if (typeof window.__antigravity_open_external === 'function') {
+                window.__antigravity_open_external(url);
+            } else {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        } catch (e) {
+            try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e2) {}
+        }
+    }
+
+    function cancelStarPromptTimers() {
+        if (starPromptTimer) {
+            clearTimeout(starPromptTimer);
+            starPromptTimer = null;
+        }
+        if (starThanksTimer) {
+            clearTimeout(starThanksTimer);
+            starThanksTimer = null;
+        }
+    }
+
+    function dismissStarPromptForever(showThanksMs) {
+        cancelStarPromptTimers();
+        saveToolkitSettings({ starPromptDone: true });
+        if (showThanksMs > 0) {
+            starToastShowingThanks = true;
+            starToast.innerHTML = `<div class="agy-star-thanks">💙 ${tk('starThanks')}</div>`;
+            starThanksTimer = setTimeout(() => {
+                starThanksTimer = null;
+                starToastShowingThanks = false;
+                starToast.classList.remove('visible');
+            }, showThanksMs);
+        } else {
+            starToastShowingThanks = false;
+            starToast.classList.remove('visible');
+        }
+    }
+
+    function renderStarToast() {
+        if (starToastShowingThanks) return;
+        const repoSlug = (typeof AGY_GITHUB_REPO === 'string' && AGY_GITHUB_REPO)
+            ? AGY_GITHUB_REPO
+            : 'WiseYaroslav28/antigravity-features-v2';
+        const repoUrl = 'https://github.com/' + repoSlug;
+        starToast.innerHTML = `
+            <div class="agy-star-toast-head">
+                <span class="agy-star-toast-title"><span>⭐</span><span>${tk('starTitle')}</span></span>
+                <span class="agy-ctx-pop-close" id="agy-star-x" role="button" tabindex="0">✕</span>
+            </div>
+            <div class="agy-ctx-alert-body">${tk('starBody')}</div>
+            <div class="agy-star-toast-actions">
+                <button type="button" class="agy-mini-btn star-cta" id="agy-star-cta">⭐ ${tk('starCta')}</button>
+                <button type="button" class="agy-mini-btn" id="agy-star-already">✓ ${tk('starAlready')}</button>
+            </div>
+        `;
+        const xBtn = starToast.querySelector('#agy-star-x');
+        const ctaBtn = starToast.querySelector('#agy-star-cta');
+        const alreadyBtn = starToast.querySelector('#agy-star-already');
+        if (xBtn) xBtn.addEventListener('click', () => dismissStarPromptForever(0));
+        if (alreadyBtn) alreadyBtn.addEventListener('click', () => dismissStarPromptForever(1200));
+        if (ctaBtn) {
+            ctaBtn.addEventListener('click', () => {
+                openExternalUrl(repoUrl);
+                dismissStarPromptForever(1500);
+            });
+        }
+    }
+
+    function scheduleStarPrompt(delayMs) {
+        if (typeof window === 'undefined' || window.self !== window.top) return;
+        if (starPromptShownInSession) return;
+        if (getToolkitSettings().starPromptDone) return;
+        if (starPromptTimer) clearTimeout(starPromptTimer);
+        starPromptTimer = setTimeout(() => {
+            starPromptTimer = null;
+            if (starPromptShownInSession) return;
+            if (getToolkitSettings().starPromptDone) return;
+            const controlsEl = document.getElementById('antigravity-topbar-controls');
+            const controlsReady = !!(controlsEl && controlsEl.getBoundingClientRect().width > 0);
+            if (document.hidden || !controlsReady || isAnyAgyPopupOpen() || hasVisibleBlockingModal()) {
+                if (starPromptRetries < 8) {
+                    starPromptRetries++;
+                    scheduleStarPrompt(15000);
+                }
+                return;
+            }
+            starPromptShownInSession = true;
+            renderStarToast();
+            positionDropdownUnderAnchor(starToast, controlsEl, 318);
+            starToast.classList.add('visible');
+        }, delayMs);
     }
 
     async function pollContextUsage(showLoadingMinMs = 0) {
@@ -1800,6 +1963,7 @@ function initToolkitFeatures() {
     function openContextPopoverNearMiniBar(anchorEl) {
         closePromptDrawer();
         commitInlinePopover(false);
+        starToast.classList.remove('visible');
         if (ctxPopover.classList.contains('open')) {
             ctxPopover.classList.remove('open');
             return;
@@ -1814,6 +1978,7 @@ function initToolkitFeatures() {
     function toggleBookmarksPopover(anchorEl) {
         ctxPopover.classList.remove('open');
         commitInlinePopover(false);
+        starToast.classList.remove('visible');
         if (bmPopover.classList.contains('open')) {
             closePromptDrawer();
             return;
@@ -2536,6 +2701,12 @@ function initToolkitFeatures() {
             commitInlinePopover(false);
             hoveredMsgItem = null;
         }
+        if (next.starPromptDone) {
+            cancelStarPromptTimers();
+            if (!starToastShowingThanks) {
+                starToast.classList.remove('visible');
+            }
+        }
         renderContextMiniBar();
         renderContextPopover();
         if (next.contextEnabled && lastContextData) maybeTriggerThresholdToast(lastContextData);
@@ -2560,8 +2731,10 @@ function initToolkitFeatures() {
         if (serverHasSaved && serverToolkitCfg && typeof serverToolkitCfg === 'object') {
             const cur = getToolkitSettings();
             const cleanServer = sanitizeToolkitSettingsClient(serverToolkitCfg);
+            const needPushStarDone = !!(cur.starPromptDone && !cleanServer.starPromptDone);
+            if (cur.starPromptDone) cleanServer.starPromptDone = true;
             const changed = JSON.stringify(cur) !== JSON.stringify(cleanServer);
-            saveToolkitSettings(cleanServer, { skipServerSync: true, fromHydration: true });
+            saveToolkitSettings(cleanServer, { skipServerSync: !needPushStarDone, fromHydration: true });
             settingsHydratedFromServer = true;
             if (changed) {
                 applyToolkitSettingsUiSideEffects(cleanServer);
@@ -2661,6 +2834,7 @@ function initToolkitFeatures() {
                 if (parsed && typeof parsed === 'object') {
                     const cur = getToolkitSettings();
                     const clean = sanitizeToolkitSettingsClient(parsed);
+                    if (cur.starPromptDone) clean.starPromptDone = true;
                     const changed = JSON.stringify(cur) !== JSON.stringify(clean);
                     saveToolkitSettings(clean, { skipServerSync: true, skipNativeSync: true, fromHydration: true });
                     if (changed) {
@@ -2783,6 +2957,9 @@ function initToolkitFeatures() {
             if (ctxToast.classList.contains('visible') && lastContextData) {
                 maybeTriggerThresholdToast(lastContextData);
             }
+            if (starToast.classList.contains('visible') && !starToastShowingThanks) {
+                renderStarToast();
+            }
         },
         openContextPopover: openContextPopoverNearMiniBar,
         toggleBookmarksPopover: toggleBookmarksPopover,
@@ -2790,6 +2967,9 @@ function initToolkitFeatures() {
             ctxPopover.classList.remove('open');
             closePromptDrawer();
             commitInlinePopover(false);
+            if (!starToastShowingThanks) {
+                starToast.classList.remove('visible');
+            }
         },
         exportChat: exportActiveChatMarkdown,
         pollContextNow: pollContextUsage,
@@ -2800,6 +2980,7 @@ function initToolkitFeatures() {
     renderContextMiniBar();
     pollContextUsage(180);
     syncPromptNavigator(false, false);
+    scheduleStarPrompt(45000);
 
     // Hydrate persisted toolkit settings & bookmarks from AntiGravity's own Electron nativeStorage first,
     // plus local control server (with cold-boot backoff retries)
@@ -2837,7 +3018,7 @@ function initToolkitFeatures() {
     let portalClassMo = null;
     try {
         portalClassMo = new MutationObserver(syncNativePortalOverlay);
-        [ctxPopover, bmPopover, ctxToast, bmInlinePop].forEach((el) => {
+        [ctxPopover, bmPopover, ctxToast, starToast, bmInlinePop].forEach((el) => {
             if (el) portalClassMo.observe(el, { attributes: true, attributeFilter: ['class'] });
         });
     } catch (e) {}
@@ -2886,6 +3067,7 @@ function initToolkitFeatures() {
             clearInterval(navSyncTimer);
             hydrationRetryTimers.forEach((tid) => clearTimeout(tid));
             hydrationRetryTimers.length = 0;
+            cancelStarPromptTimers();
             if (__agyBookmarksPushTimer) {
                 clearTimeout(__agyBookmarksPushTimer);
                 __agyBookmarksPushTimer = null;
@@ -2924,6 +3106,7 @@ function initToolkitFeatures() {
             if (lay) try { lay.remove(); } catch (e) {}
             try { ctxPopover.remove(); } catch (e) {}
             try { ctxToast.remove(); } catch (e) {}
+            try { starToast.remove(); } catch (e) {}
             try { bmPopover.remove(); } catch (e) {}
             try { bmStage.remove(); } catch (e) {}
             try { bmInlinePop.remove(); } catch (e) {}
