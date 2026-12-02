@@ -1,7 +1,7 @@
 {
-  "version": "3.0.6",
-  "releasedAt": "2026-12-01T23:20:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.0.6: полное обновление базы переводов на всех 12 языках под 116 плагинов Agent Marketplace (+2 023 новых строки: Harvey, CourtListener, Courtroom5, CoreWeave Forge Agent Lens, Lawve, Legal Data Hunter, Trellis Law, Datadog, Scientific Literature, Structural Biology, Chemistry + 622 описания команд/навыков, агенты, правила и Overview README) с автообновлением кэша локалей (rev 3).",
+  "version": "3.1.0",
+  "releasedAt": "2026-12-02T01:40:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.1.0: новый Context X-Ray («Рентген контекста») в мониторе памяти — живая шкала Кэш vs Свежий ввод, разбивка по категориям (База, Чат, Логи/инструменты, Картинки/скриншоты) и прогноз освобождения памяти после /compact на всех 12 языках!",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",

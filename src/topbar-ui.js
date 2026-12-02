@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.6: полное обновление базы переводов на всех 12 языках под 116 плагинов Agent Marketplace (+2 023 новых строки: Harvey, CourtListener, Courtroom5, CoreWeave Forge Agent Lens, Lawve, Legal Data Hunter, Trellis Law, Datadog, Scientific Literature, Structural Biology, Chemistry + 622 описания команд/навыков, агенты, правила и Overview README) с автообновлением кэша локалей (rev 3).';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.0: новый Context X-Ray («Рентген контекста») прямо в выпадающем меню монитора памяти — живая разбивка В кэше vs Свежий ввод, 4-цветная шкала состава окна (База, Чат, Логи/инструменты, Картинки/скриншоты) и точный прогноз освобождения памяти после /compact на всех 12 языках!';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;

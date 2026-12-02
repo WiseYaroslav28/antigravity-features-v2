@@ -113,7 +113,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.0.6';
+const AGY_TOOLKIT_VERSION = '3.1.0';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -950,6 +950,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: 'Last reply',
         ctxCopyCompact: 'Copy /compact',
         ctxCopied: 'Copied /compact!',
+        ctxXray: "Context breakdown",
+        ctxCached: "Cached",
+        ctxFresh: "Fresh",
+        ctxSegBase: "Base",
+        ctxSegChat: "Chat",
+        ctxSegTools: "Tools",
+        ctxSegMedia: "Images",
+        ctxAfterCompact: "After /compact",
+        ctxFreed: "-{pct}% freed",
         ctxAlertTitle: 'Chat context at {pct}%',
         ctxAlertBody: '{used} / {limit} tokens used. Auto-compaction will trigger soon — you can wrap up or run /compact.',
         ctxDismiss: 'Dismiss',
@@ -1017,6 +1026,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: 'Последний ответ',
         ctxCopyCompact: 'Скопировать /compact',
         ctxCopied: '/compact скопирован!',
+        ctxXray: "Состав контекста",
+        ctxCached: "В кэше",
+        ctxFresh: "Свежий",
+        ctxSegBase: "База",
+        ctxSegChat: "Чат",
+        ctxSegTools: "Логи/тулы",
+        ctxSegMedia: "Картинки",
+        ctxAfterCompact: "После /compact",
+        ctxFreed: "−{pct}% свободно",
         ctxAlertTitle: 'Контекст чата заполнен на {pct}%',
         ctxAlertBody: 'Использовано {used} из {limit} токенов. Скоро сработает авто-сжатие истории — можно завершить этап или вызвать /compact.',
         ctxDismiss: 'Понятно',
@@ -1084,6 +1102,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: '上次输出',
         ctxCopyCompact: '复制 /compact',
         ctxCopied: '已复制 /compact!',
+        ctxXray: "上下文构成",
+        ctxCached: "已缓存",
+        ctxFresh: "新增",
+        ctxSegBase: "基础",
+        ctxSegChat: "对话",
+        ctxSegTools: "工具日志",
+        ctxSegMedia: "图片",
+        ctxAfterCompact: "压缩后预计",
+        ctxFreed: "释放 {pct}%",
         ctxAlertTitle: '对话上下文已达 {pct}%',
         ctxAlertBody: '已使用 {used} / {limit} tokens，即将触发自动压缩。可提前总结或运行 /compact。',
         ctxDismiss: '知道了',
@@ -1151,6 +1178,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: '上次輸出',
         ctxCopyCompact: '複製 /compact',
         ctxCopied: '已複製 /compact!',
+        ctxXray: "上下文構成",
+        ctxCached: "已快取",
+        ctxFresh: "新增",
+        ctxSegBase: "基礎",
+        ctxSegChat: "對話",
+        ctxSegTools: "工具日誌",
+        ctxSegMedia: "圖片",
+        ctxAfterCompact: "壓縮後預估",
+        ctxFreed: "釋放 {pct}%",
         ctxAlertTitle: '對話上下文已達 {pct}%',
         ctxAlertBody: '已使用 {used} / {limit} tokens，即將觸發自動壓縮。可提前整理或執行 /compact。',
         ctxDismiss: '知道了',
@@ -1218,6 +1254,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: 'Última respuesta',
         ctxCopyCompact: 'Copiar /compact',
         ctxCopied: '¡/compact copiado!',
+        ctxXray: "Desglose del contexto",
+        ctxCached: "En caché",
+        ctxFresh: "Nuevo",
+        ctxSegBase: "Base",
+        ctxSegChat: "Chat",
+        ctxSegTools: "Herram.",
+        ctxSegMedia: "Imágenes",
+        ctxAfterCompact: "Tras /compact",
+        ctxFreed: "-{pct}% libre",
         ctxAlertTitle: 'Contexto del chat al {pct}%',
         ctxAlertBody: '{used} / {limit} tokens usados. Pronto se compactará el historial — puedes ejecutar /compact.',
         ctxDismiss: 'Entendido',
@@ -1285,6 +1330,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: 'Última resposta',
         ctxCopyCompact: 'Copiar /compact',
         ctxCopied: '/compact copiado!',
+        ctxXray: "Raio-X do contexto",
+        ctxCached: "Em cache",
+        ctxFresh: "Novo",
+        ctxSegBase: "Base",
+        ctxSegChat: "Chat",
+        ctxSegTools: "Ferram.",
+        ctxSegMedia: "Imagens",
+        ctxAfterCompact: "Após /compact",
+        ctxFreed: "-{pct}% livre",
         ctxAlertTitle: 'Contexto do chat em {pct}%',
         ctxAlertBody: '{used} / {limit} tokens usados. A compactação automática acontecerá em breve — use /compact.',
         ctxDismiss: 'Entendi',
@@ -1352,6 +1406,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: '前回の出力',
         ctxCopyCompact: '/compact をコピー',
         ctxCopied: '/compact をコピーしました',
+        ctxXray: "コンテキスト内訳",
+        ctxCached: "キャッシュ",
+        ctxFresh: "新規入力",
+        ctxSegBase: "基本",
+        ctxSegChat: "会話",
+        ctxSegTools: "ツール",
+        ctxSegMedia: "画像",
+        ctxAfterCompact: "/compact 後",
+        ctxFreed: "-{pct}% 削減",
         ctxAlertTitle: 'コンテキスト使用率 {pct}%',
         ctxAlertBody: '{used} / {limit} トークン使用中。まもなく自動圧縮されます。/compact の実行をおすすめします。',
         ctxDismiss: '閉じる',
@@ -1419,6 +1482,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: '마지막 응답',
         ctxCopyCompact: '/compact 복사',
         ctxCopied: '/compact 복사됨!',
+        ctxXray: "컨텍스트 구성",
+        ctxCached: "캐시됨",
+        ctxFresh: "신규",
+        ctxSegBase: "기본",
+        ctxSegChat: "채팅",
+        ctxSegTools: "도구",
+        ctxSegMedia: "이미지",
+        ctxAfterCompact: "/compact 후",
+        ctxFreed: "-{pct}% 절감",
         ctxAlertTitle: '채팅 컨텍스트 {pct}% 도달',
         ctxAlertBody: '{used} / {limit} 토큰 사용 중. 곧 자동 압축이 실행됩니다 — /compact 를 실행할 수 있습니다.',
         ctxDismiss: '닫기',
@@ -1486,6 +1558,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: 'Letzte Antwort',
         ctxCopyCompact: '/compact kopieren',
         ctxCopied: '/compact kopiert!',
+        ctxXray: "Kontext-Aufschlüsselung",
+        ctxCached: "Gecacht",
+        ctxFresh: "Neu",
+        ctxSegBase: "Basis",
+        ctxSegChat: "Chat",
+        ctxSegTools: "Tools",
+        ctxSegMedia: "Bilder",
+        ctxAfterCompact: "Nach /compact",
+        ctxFreed: "-{pct}% frei",
         ctxAlertTitle: 'Chat-Kontext bei {pct}%',
         ctxAlertBody: '{used} / {limit} Tokens belegt. Bald erfolgt automatische Komprimierung — /compact empfohlen.',
         ctxDismiss: 'OK',
@@ -1553,6 +1634,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: 'Dernière réponse',
         ctxCopyCompact: 'Copier /compact',
         ctxCopied: '/compact copié !',
+        ctxXray: "Détail du contexte",
+        ctxCached: "En cache",
+        ctxFresh: "Nouveau",
+        ctxSegBase: "Base",
+        ctxSegChat: "Chat",
+        ctxSegTools: "Outils",
+        ctxSegMedia: "Images",
+        ctxAfterCompact: "Après /compact",
+        ctxFreed: "-{pct}% libéré",
         ctxAlertTitle: 'Contexte du chat à {pct}%',
         ctxAlertBody: '{used} / {limit} tokens utilisés. Compression automatique imminente — utilisez /compact.',
         ctxDismiss: 'Fermer',
@@ -1620,6 +1710,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: 'Остання відповідь',
         ctxCopyCompact: 'Скопіювати /compact',
         ctxCopied: '/compact скопійовано!',
+        ctxXray: "Склад контексту",
+        ctxCached: "У кеші",
+        ctxFresh: "Новий",
+        ctxSegBase: "База",
+        ctxSegChat: "Чат",
+        ctxSegTools: "Логи/тули",
+        ctxSegMedia: "Зображ.",
+        ctxAfterCompact: "Після /compact",
+        ctxFreed: "−{pct}% вільно",
         ctxAlertTitle: 'Контекст чату заповнено на {pct}%',
         ctxAlertBody: 'Використано {used} з {limit} токенів. Незабаром спрацює авто-стиснення — можна виконати /compact.',
         ctxDismiss: 'Зрозуміло',
@@ -1687,6 +1786,15 @@ const TOOLKIT_I18N = {
         ctxLastOut: 'Son yanıt',
         ctxCopyCompact: '/compact kopyala',
         ctxCopied: '/compact kopyalandı!',
+        ctxXray: "Bağlam dağılımı",
+        ctxCached: "Önbellek",
+        ctxFresh: "Yeni",
+        ctxSegBase: "Temel",
+        ctxSegChat: "Sohbet",
+        ctxSegTools: "Araçlar",
+        ctxSegMedia: "Görseller",
+        ctxAfterCompact: "/compact sonrası",
+        ctxFreed: "%{pct} boşalır",
         ctxAlertTitle: 'Sohbet bağlamı %{pct} dolu',
         ctxAlertBody: '{used} / {limit} token kullanıldı. Yakında otomatik sıkıştırma çalışacak — /compact kullanabilirsiniz.',
         ctxDismiss: 'Tamam',
@@ -24849,12 +24957,12 @@ function initToolkitFeatures() {
             50% { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18); }
         }
 
-        /* Context Detail Popover */
+        /* Context Detail Popover + Context X-Ray */
         .agy-ctx-popover {
             position: fixed;
             top: 40px;
             right: 220px;
-            width: 268px;
+            width: 304px;
             background: var(--card, var(--background, #1e1f22));
             border: 1px solid var(--card-border, var(--border, #3c4043));
             border-radius: 10px;
@@ -24896,6 +25004,87 @@ function initToolkitFeatures() {
             height: 100%;
             border-radius: 9999px;
             transition: width 0.35s ease, background-color 0.25s ease;
+        }
+        .agy-ctx-section {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+        }
+        .agy-ctx-subhead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-split-bar {
+            display: flex;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            overflow: hidden;
+            background: var(--secondary, rgba(128, 128, 128, 0.2));
+            gap: 1.5px;
+        }
+        .agy-ctx-seg {
+            height: 100%;
+            min-width: 2px;
+            transition: width 0.3s ease;
+        }
+        .agy-ctx-legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px 10px;
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-leg-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            min-width: 0;
+        }
+        .agy-ctx-leg-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .agy-ctx-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .agy-ctx-leg-val {
+            color: var(--foreground, #e8eaed);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .agy-ctx-forecast {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: rgba(52, 211, 153, 0.09);
+            border: 1px solid rgba(52, 211, 153, 0.22);
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-forecast strong {
+            color: #34d399;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
         .agy-ctx-grid {
             display: grid;
@@ -25566,6 +25755,66 @@ function initToolkitFeatures() {
             `;
         } else {
             const color = getLevelColor(d.percent, cfg.contextThreshold);
+            const cachedPct = Math.max(0, Math.min(100, Number(d.cacheHitRate || 0)));
+            const freshPct = Math.max(0, 100 - cachedPct);
+            const xr = (d.xray && typeof d.xray === 'object') ? d.xray : null;
+            const totalUsed = Math.max(1, Number(d.contextUsed || 0));
+
+            let xrayHtml = '';
+            if (xr) {
+                const segs = [
+                    { key: 'base', color: '#a78bfa', label: tk('ctxSegBase'), tokens: Number(xr.baseTokens || 0), badge: '' },
+                    { key: 'chat', color: '#38bdf8', label: tk('ctxSegChat'), tokens: Number(xr.chatTokens || 0), badge: xr.userMsgs > 0 ? ` (${xr.userMsgs})` : '' },
+                    { key: 'tools', color: '#fb923c', label: tk('ctxSegTools'), tokens: Number(xr.toolsTokens || 0), badge: xr.toolSteps > 0 ? ` (${xr.toolSteps})` : '' },
+                    { key: 'media', color: '#f472b6', label: tk('ctxSegMedia'), tokens: Number(xr.mediaTokens || 0), badge: xr.totalImages > 0 ? ` (${xr.totalImages})` : '' }
+                ];
+                const barSegsHtml = segs
+                    .filter((s) => s.tokens > 0)
+                    .map((s) => {
+                        const pct = Math.max(1.5, (s.tokens / totalUsed) * 100);
+                        return `<div class="agy-ctx-seg" style="width:${pct.toFixed(1)}%;background:${s.color};" title="${s.label}${s.badge}: ${formatCompactTokens(s.tokens)}"></div>`;
+                    })
+                    .join('');
+                const legendHtml = segs
+                    .filter((s) => s.tokens > 0 || s.key !== 'media')
+                    .map((s) => `
+                        <div class="agy-ctx-leg-item">
+                            <span class="agy-ctx-leg-label"><span class="agy-ctx-dot" style="background:${s.color};"></span>${s.label}${s.badge}</span>
+                            <span class="agy-ctx-leg-val">${formatCompactTokens(s.tokens)}</span>
+                        </div>`)
+                    .join('');
+                const forecastHtml = (xr.reclaimPct >= 15 && xr.afterCompactEst > 0)
+                    ? `<div class="agy-ctx-forecast">
+                            <span>✂️ ${tk('ctxAfterCompact')}: ~${formatCompactTokens(xr.afterCompactEst)}</span>
+                            <strong>${tk('ctxFreed', { pct: xr.reclaimPct })}</strong>
+                       </div>`
+                    : '';
+                xrayHtml = `
+                    <div class="agy-ctx-section">
+                        <div class="agy-ctx-subhead">
+                            <span>🔬 ${tk('ctxXray')}</span>
+                            <span>${formatCompactTokens(d.contextUsed)} / ${formatCompactTokens(d.contextLimit)}</span>
+                        </div>
+                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
+                        <div class="agy-ctx-legend">${legendHtml}</div>
+                        ${forecastHtml}
+                    </div>
+                `;
+            }
+
+            const cacheSplitHtml = `
+                <div class="agy-ctx-section">
+                    <div class="agy-ctx-subhead">
+                        <span><span class="agy-ctx-dot" style="display:inline-block;background:#34d399;margin-right:4px;"></span>${tk('ctxCached')} ${formatCompactTokens(d.cacheReadTokens)} (${cachedPct}%)</span>
+                        <span><span class="agy-ctx-dot" style="display:inline-block;background:#f59e0b;margin-right:4px;"></span>${tk('ctxFresh')} ${formatCompactTokens(d.inputTokens)} (${freshPct}%)</span>
+                    </div>
+                    <div class="agy-ctx-split-bar" style="height:5px;">
+                        ${cachedPct > 0 ? `<div class="agy-ctx-seg" style="width:${cachedPct}%;background:#34d399;"></div>` : ''}
+                        ${freshPct > 0 ? `<div class="agy-ctx-seg" style="width:${freshPct}%;background:#f59e0b;"></div>` : ''}
+                    </div>
+                </div>
+            `;
+
             ctxPopover.innerHTML = `
                 <div class="agy-ctx-pop-head">
                     <span>🧠 ${tk('ctxTitle')}</span>
@@ -25577,10 +25826,11 @@ function initToolkitFeatures() {
                 <div class="agy-ctx-grid">
                     <span>${tk('ctxTokens')}</span><strong>${formatCompactTokens(d.contextUsed)} / ${formatCompactTokens(d.contextLimit)} (${d.percent}%)</strong>
                     <span>${tk('ctxModel')}</span><strong>${d.model || '—'}</strong>
-                    <span>${tk('ctxCacheHit')}</span><strong>${d.cacheHitRate}%</strong>
                     <span>${tk('ctxLastOut')}</span><strong>${formatCompactTokens(d.outputTokens)}</strong>
                     <span>${tk('ctxThreshold')}</span><strong>${cfg.contextThreshold}%</strong>
                 </div>
+                ${cacheSplitHtml}
+                ${xrayHtml}
                 <div class="agy-ctx-pop-actions">
                     <button type="button" class="agy-mini-btn accent" id="agy-ctx-copy-compact">📋 ${tk('ctxCopyCompact')}</button>
                 </div>
@@ -27191,7 +27441,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.0.6: полное обновление базы переводов на всех 12 языках под 116 плагинов Agent Marketplace (+2 023 новых строки: Harvey, CourtListener, Courtroom5, CoreWeave Forge Agent Lens, Lawve, Legal Data Hunter, Trellis Law, Datadog, Scientific Literature, Structural Biology, Chemistry + 622 описания команд/навыков, агенты, правила и Overview README) с автообновлением кэша локалей (rev 3).';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.0: новый Context X-Ray («Рентген контекста») прямо в выпадающем меню монитора памяти — живая разбивка В кэше vs Свежий ввод, 4-цветная шкала состава окна (База, Чат, Логи/инструменты, Картинки/скриншоты) и точный прогноз освобождения памяти после /compact на всех 12 языках!';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;

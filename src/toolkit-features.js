@@ -466,12 +466,12 @@ function initToolkitFeatures() {
             50% { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18); }
         }
 
-        /* Context Detail Popover */
+        /* Context Detail Popover + Context X-Ray */
         .agy-ctx-popover {
             position: fixed;
             top: 40px;
             right: 220px;
-            width: 268px;
+            width: 304px;
             background: var(--card, var(--background, #1e1f22));
             border: 1px solid var(--card-border, var(--border, #3c4043));
             border-radius: 10px;
@@ -513,6 +513,87 @@ function initToolkitFeatures() {
             height: 100%;
             border-radius: 9999px;
             transition: width 0.35s ease, background-color 0.25s ease;
+        }
+        .agy-ctx-section {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+        }
+        .agy-ctx-subhead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-split-bar {
+            display: flex;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            overflow: hidden;
+            background: var(--secondary, rgba(128, 128, 128, 0.2));
+            gap: 1.5px;
+        }
+        .agy-ctx-seg {
+            height: 100%;
+            min-width: 2px;
+            transition: width 0.3s ease;
+        }
+        .agy-ctx-legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px 10px;
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-leg-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            min-width: 0;
+        }
+        .agy-ctx-leg-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .agy-ctx-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .agy-ctx-leg-val {
+            color: var(--foreground, #e8eaed);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .agy-ctx-forecast {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: rgba(52, 211, 153, 0.09);
+            border: 1px solid rgba(52, 211, 153, 0.22);
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-forecast strong {
+            color: #34d399;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
         .agy-ctx-grid {
             display: grid;
@@ -1183,6 +1264,66 @@ function initToolkitFeatures() {
             `;
         } else {
             const color = getLevelColor(d.percent, cfg.contextThreshold);
+            const cachedPct = Math.max(0, Math.min(100, Number(d.cacheHitRate || 0)));
+            const freshPct = Math.max(0, 100 - cachedPct);
+            const xr = (d.xray && typeof d.xray === 'object') ? d.xray : null;
+            const totalUsed = Math.max(1, Number(d.contextUsed || 0));
+
+            let xrayHtml = '';
+            if (xr) {
+                const segs = [
+                    { key: 'base', color: '#a78bfa', label: tk('ctxSegBase'), tokens: Number(xr.baseTokens || 0), badge: '' },
+                    { key: 'chat', color: '#38bdf8', label: tk('ctxSegChat'), tokens: Number(xr.chatTokens || 0), badge: xr.userMsgs > 0 ? ` (${xr.userMsgs})` : '' },
+                    { key: 'tools', color: '#fb923c', label: tk('ctxSegTools'), tokens: Number(xr.toolsTokens || 0), badge: xr.toolSteps > 0 ? ` (${xr.toolSteps})` : '' },
+                    { key: 'media', color: '#f472b6', label: tk('ctxSegMedia'), tokens: Number(xr.mediaTokens || 0), badge: xr.totalImages > 0 ? ` (${xr.totalImages})` : '' }
+                ];
+                const barSegsHtml = segs
+                    .filter((s) => s.tokens > 0)
+                    .map((s) => {
+                        const pct = Math.max(1.5, (s.tokens / totalUsed) * 100);
+                        return `<div class="agy-ctx-seg" style="width:${pct.toFixed(1)}%;background:${s.color};" title="${s.label}${s.badge}: ${formatCompactTokens(s.tokens)}"></div>`;
+                    })
+                    .join('');
+                const legendHtml = segs
+                    .filter((s) => s.tokens > 0 || s.key !== 'media')
+                    .map((s) => `
+                        <div class="agy-ctx-leg-item">
+                            <span class="agy-ctx-leg-label"><span class="agy-ctx-dot" style="background:${s.color};"></span>${s.label}${s.badge}</span>
+                            <span class="agy-ctx-leg-val">${formatCompactTokens(s.tokens)}</span>
+                        </div>`)
+                    .join('');
+                const forecastHtml = (xr.reclaimPct >= 15 && xr.afterCompactEst > 0)
+                    ? `<div class="agy-ctx-forecast">
+                            <span>✂️ ${tk('ctxAfterCompact')}: ~${formatCompactTokens(xr.afterCompactEst)}</span>
+                            <strong>${tk('ctxFreed', { pct: xr.reclaimPct })}</strong>
+                       </div>`
+                    : '';
+                xrayHtml = `
+                    <div class="agy-ctx-section">
+                        <div class="agy-ctx-subhead">
+                            <span>🔬 ${tk('ctxXray')}</span>
+                            <span>${formatCompactTokens(d.contextUsed)} / ${formatCompactTokens(d.contextLimit)}</span>
+                        </div>
+                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
+                        <div class="agy-ctx-legend">${legendHtml}</div>
+                        ${forecastHtml}
+                    </div>
+                `;
+            }
+
+            const cacheSplitHtml = `
+                <div class="agy-ctx-section">
+                    <div class="agy-ctx-subhead">
+                        <span><span class="agy-ctx-dot" style="display:inline-block;background:#34d399;margin-right:4px;"></span>${tk('ctxCached')} ${formatCompactTokens(d.cacheReadTokens)} (${cachedPct}%)</span>
+                        <span><span class="agy-ctx-dot" style="display:inline-block;background:#f59e0b;margin-right:4px;"></span>${tk('ctxFresh')} ${formatCompactTokens(d.inputTokens)} (${freshPct}%)</span>
+                    </div>
+                    <div class="agy-ctx-split-bar" style="height:5px;">
+                        ${cachedPct > 0 ? `<div class="agy-ctx-seg" style="width:${cachedPct}%;background:#34d399;"></div>` : ''}
+                        ${freshPct > 0 ? `<div class="agy-ctx-seg" style="width:${freshPct}%;background:#f59e0b;"></div>` : ''}
+                    </div>
+                </div>
+            `;
+
             ctxPopover.innerHTML = `
                 <div class="agy-ctx-pop-head">
                     <span>🧠 ${tk('ctxTitle')}</span>
@@ -1194,10 +1335,11 @@ function initToolkitFeatures() {
                 <div class="agy-ctx-grid">
                     <span>${tk('ctxTokens')}</span><strong>${formatCompactTokens(d.contextUsed)} / ${formatCompactTokens(d.contextLimit)} (${d.percent}%)</strong>
                     <span>${tk('ctxModel')}</span><strong>${d.model || '—'}</strong>
-                    <span>${tk('ctxCacheHit')}</span><strong>${d.cacheHitRate}%</strong>
                     <span>${tk('ctxLastOut')}</span><strong>${formatCompactTokens(d.outputTokens)}</strong>
                     <span>${tk('ctxThreshold')}</span><strong>${cfg.contextThreshold}%</strong>
                 </div>
+                ${cacheSplitHtml}
+                ${xrayHtml}
                 <div class="agy-ctx-pop-actions">
                     <button type="button" class="agy-mini-btn accent" id="agy-ctx-copy-compact">📋 ${tk('ctxCopyCompact')}</button>
                 </div>

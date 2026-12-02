@@ -353,6 +353,8 @@ function inferContextCeiling(modelName, currentUsed) {
   return limit;
 }
 
+const __contextUsageCache = new Map();
+
 function readConversationContextUsage(convId) {
   try {
     if (!convId || !UUID_V4_RE.test(convId)) return { available: false, reason: 'invalid_conv_id' };
@@ -361,8 +363,12 @@ function readConversationContextUsage(convId) {
     const st = fs.statSync(tPath);
     if (!st.size) return { available: false, reason: 'empty_transcript' };
 
-    // Read tail chunk (384 KB first, expand to 2 MB if a giant tool output sits at EOF)
-    const tryReadTail = (maxBytes) => {
+    const cacheKey = `${convId}:${st.size}:${Math.floor(st.mtimeMs)}`;
+    const cached = __contextUsageCache.get(cacheKey);
+    if (cached) return cached;
+
+    // Read tail chunk covering the active window since the last CHECKPOINT (2.5 MB first; expand to 6 MB only if needed)
+    const analyzeTail = (maxBytes) => {
       const tailBytes = Math.min(st.size, maxBytes);
       const fd = fs.openSync(tPath, 'r');
       const buf = Buffer.alloc(tailBytes);
@@ -373,36 +379,105 @@ function readConversationContextUsage(convId) {
       }
       const lines = buf.toString('utf8').split('\n');
       const startIdx = st.size > tailBytes ? 1 : 0;
+
+      let lastCpIdx = -1;
+      let checkpointsInTail = 0;
+      for (let i = startIdx; i < lines.length; i++) {
+        const line = lines[i];
+        if (line && line.includes('"type":"CHECKPOINT"')) {
+          lastCpIdx = i;
+          checkpointsInTail++;
+        }
+      }
+
+      const scanFrom = lastCpIdx >= 0 ? lastCpIdx : startIdx;
+      let firstPlannerAfterCp = null;
       let foundPlanner = null;
       let prevTotal = 0;
       let lastCompactionStep = 0;
-      for (let i = startIdx; i < lines.length; i++) {
+
+      let userChars = 0;
+      let agentChars = 0;
+      let toolChars = 0;
+      let sysChars = 0;
+      let userMsgs = 0;
+      let agentSteps = 0;
+      let toolSteps = 0;
+      let userImages = 0;
+      let toolImages = 0;
+
+      for (let i = scanFrom; i < lines.length; i++) {
         const line = lines[i];
-        if (!line || !line.includes('"PLANNER_RESPONSE"')) continue;
+        if (!line) continue;
+        let obj;
         try {
-          const obj = JSON.parse(line);
-          if (obj && obj.type === 'PLANNER_RESPONSE') {
-            const inp = Number(obj.input_tokens || 0);
-            const cache = Number(obj.cache_read_tokens || 0);
-            const total = inp + cache;
-            if (total > 0) {
-              if (prevTotal > 60000 && total < prevTotal * 0.5) {
-                lastCompactionStep = Number(obj.step_index || 0);
-              }
-              prevTotal = total;
-              foundPlanner = obj;
+          obj = JSON.parse(line);
+        } catch (e) {
+          continue;
+        }
+        if (!obj || !obj.type) continue;
+        const t = obj.type;
+        const mediaCnt = Array.isArray(obj.media) ? obj.media.length : 0;
+        const cLen =
+          (typeof obj.content === 'string' ? obj.content.length : 0) +
+          (typeof obj.thinking === 'string' ? obj.thinking.length : 0) +
+          (Array.isArray(obj.tool_calls) ? JSON.stringify(obj.tool_calls).length : 0);
+
+        if (t === 'CHECKPOINT') {
+          lastCompactionStep = Number(obj.step_index || 0);
+        } else if (t === 'PLANNER_RESPONSE') {
+          const inp = Number(obj.input_tokens || 0);
+          const cache = Number(obj.cache_read_tokens || 0);
+          const total = inp + cache;
+          if (total > 0) {
+            if (!firstPlannerAfterCp) {
+              firstPlannerAfterCp = { total, step: Number(obj.step_index || 0) };
             }
+            if (prevTotal > 60000 && total < prevTotal * 0.5) {
+              lastCompactionStep = Number(obj.step_index || 0);
+            }
+            prevTotal = total;
+            foundPlanner = obj;
           }
-        } catch (e) {}
+          agentSteps++;
+          agentChars += cLen;
+        } else if (t === 'USER_INPUT') {
+          userMsgs++;
+          userChars += cLen;
+          userImages += mediaCnt;
+        } else if (t === 'SYSTEM_MESSAGE') {
+          sysChars += cLen;
+          toolImages += mediaCnt;
+        } else {
+          toolSteps++;
+          toolChars += cLen;
+          toolImages += mediaCnt;
+        }
       }
-      return { lastPlanner: foundPlanner, lastCompactionStep };
+
+      return {
+        lastPlanner: foundPlanner,
+        firstPlannerAfterCp,
+        lastCompactionStep,
+        checkpointsInTail,
+        hasWindowStart: lastCpIdx >= 0 || st.size <= tailBytes,
+        userChars,
+        agentChars,
+        toolChars,
+        sysChars,
+        userMsgs,
+        agentSteps,
+        toolSteps,
+        userImages,
+        toolImages
+      };
     };
 
-    let parsedTail = tryReadTail(393216);
-    if (!parsedTail.lastPlanner && st.size > 393216) {
-      parsedTail = tryReadTail(2097152);
+    let parsedTail = analyzeTail(2621440);
+    if ((!parsedTail.lastPlanner || !parsedTail.hasWindowStart) && st.size > 2621440) {
+      parsedTail = analyzeTail(6291456);
     }
-    const { lastPlanner, lastCompactionStep } = parsedTail;
+    const { lastPlanner, firstPlannerAfterCp, lastCompactionStep } = parsedTail;
 
     if (!lastPlanner) return { available: false, reason: 'no_planner_turns' };
     const inputTokens = Number(lastPlanner.input_tokens || 0);
@@ -414,7 +489,35 @@ function readConversationContextUsage(convId) {
     const percent = Math.min(100, Math.round((contextUsed / contextLimit) * 100));
     const cacheHitRate = contextUsed > 0 ? Math.round((cacheReadTokens / contextUsed) * 100) : 0;
 
-    return {
+    // Context X-Ray breakdown (empirically anchored to post-checkpoint baseline + calibrated to real contextUsed)
+    const rawBase = firstPlannerAfterCp ? firstPlannerAfterCp.total : Math.min(contextUsed, 30000);
+    const baseTokens = Math.min(contextUsed, rawBase);
+    const deltaTokens = Math.max(0, contextUsed - baseTokens);
+    const totalImages = parsedTail.userImages + parsedTail.toolImages;
+
+    const mediaTokens = deltaTokens > 0 && totalImages > 0
+      ? Math.min(Math.round(deltaTokens * 0.65), totalImages * 2400)
+      : 0;
+    const textDelta = Math.max(0, deltaTokens - mediaTokens);
+    const chatRaw = parsedTail.userChars + parsedTail.agentChars;
+    const toolsRaw = parsedTail.toolChars + parsedTail.sysChars;
+    const textSum = chatRaw + toolsRaw;
+    let chatTokens = 0;
+    let toolsTokens = 0;
+    if (textDelta > 0) {
+      if (textSum > 0) {
+        chatTokens = Math.round(textDelta * (chatRaw / textSum));
+        toolsTokens = textDelta - chatTokens;
+      } else {
+        toolsTokens = textDelta;
+      }
+    }
+
+    const afterCompactEst = Math.min(contextUsed, Math.max(12000, Math.round(baseTokens * 1.05)));
+    const reclaimTokens = Math.max(0, contextUsed - afterCompactEst);
+    const reclaimPct = contextUsed > 0 ? Math.round((reclaimTokens / contextUsed) * 100) : 0;
+
+    const result = {
       available: true,
       convId,
       model,
@@ -427,8 +530,30 @@ function readConversationContextUsage(convId) {
       cacheHitRate,
       stepIndex: Number(lastPlanner.step_index || 0),
       compactionAnchor: lastCompactionStep,
-      updatedAt: lastPlanner.created_at || new Date(st.mtimeMs).toISOString()
+      updatedAt: lastPlanner.created_at || new Date(st.mtimeMs).toISOString(),
+      xray: {
+        baseTokens,
+        chatTokens,
+        toolsTokens,
+        mediaTokens,
+        totalImages,
+        userImages: parsedTail.userImages,
+        toolImages: parsedTail.toolImages,
+        userMsgs: parsedTail.userMsgs,
+        toolSteps: parsedTail.toolSteps,
+        afterCompactEst,
+        reclaimTokens,
+        reclaimPct,
+        checkpointsInTail: parsedTail.checkpointsInTail
+      }
     };
+
+    if (__contextUsageCache.size >= 16) {
+      const oldestKey = __contextUsageCache.keys().next().value;
+      if (oldestKey) __contextUsageCache.delete(oldestKey);
+    }
+    __contextUsageCache.set(cacheKey, result);
+    return result;
   } catch (err) {
     return { available: false, reason: err.message };
   }
