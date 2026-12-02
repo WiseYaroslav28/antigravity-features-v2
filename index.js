@@ -24,6 +24,7 @@ const GEOMETRY_FILE = path.join(__dirname, "backups", "window-geometry.json");
 const ANTIGRAVITY_BRAIN_DIR = path.join(os.homedir(), ".gemini", "antigravity", "brain");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const BACKEND_API_VERSION = 2; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 
 const GITHUB_REPO = "WiseYaroslav28/antigravity-features-v2";
 const GITHUB_BRANCH = "main";
@@ -1215,8 +1216,13 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       : ["localization_injected.js", "auto_patcher.cjs", "index.js", "backup_manager.js", "exit_patcher.cjs", "mac_updater.cjs", "launcher.js"];
 
     let autoPatcherChanged = false;
+    let backendApiChanged = false;
     const oldPatcherPath = path.join(__dirname, "auto_patcher.cjs");
     const oldPatcherContent = fs.existsSync(oldPatcherPath) ? fs.readFileSync(oldPatcherPath, "utf8") : "";
+    const extractBackendApiVer = (code) => {
+      const m = String(code || "").match(/const\s+BACKEND_API_VERSION\s*=\s*(\d+)/);
+      return m ? parseInt(m[1], 10) : 1;
+    };
 
     const releaseTag = remoteMeta.version ? `v${String(remoteMeta.version).replace(/^v/i, '').trim()}` : '';
     const stagedFiles = [];
@@ -1292,6 +1298,9 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       if (safeRel === "auto_patcher.cjs" && downloadedContent.trim() !== oldPatcherContent.trim()) {
         autoPatcherChanged = true;
       }
+      if (safeRel === "index.js" && extractBackendApiVer(downloadedContent) > BACKEND_API_VERSION) {
+        backendApiChanged = true;
+      }
 
       stagedFiles.push({ safeRel, targetPath, tmpPath });
     }
@@ -1324,7 +1333,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     await forceHotReloadLocalization();
 
     // Rebuild app.asar.patched in background and arm exit_patcher
-    const needsRestart = !!remoteMeta.requiresRestart || autoPatcherChanged;
+    const needsRestart = !!remoteMeta.requiresRestart || autoPatcherChanged || backendApiChanged;
     rebuildPatchedAsarInBackground(needsRestart);
 
     if (!needsRestart) {

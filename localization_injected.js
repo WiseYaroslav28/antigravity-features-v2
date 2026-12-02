@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.3.0';
+const AGY_TOOLKIT_VERSION = '3.3.1';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -971,6 +971,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Compact soon",
         ctxExpandDetails: "Expand breakdown",
         ctxCollapseDetails: "Hide details",
+        ctxRestartForBreakdown: "Restart IDE to enable category breakdown",
         ctxThresholdShort: "Limit {pct}%",
         ctxHintBase: "System prompt, MCP, skills & summary",
         ctxHintChat: "Your messages & AI replies",
@@ -1072,6 +1073,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Пора сжать",
         ctxExpandDetails: "Развернуть по категориям",
         ctxCollapseDetails: "Свернуть детали",
+        ctxRestartForBreakdown: "Перезапустите IDE для разбивки по категориям",
         ctxThresholdShort: "Порог {pct}%",
         ctxHintBase: "Промпт, MCP, скиллы и сводка",
         ctxHintChat: "Сообщения и ответы агента",
@@ -1173,6 +1175,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "建议压缩",
         ctxExpandDetails: "展开分类详情",
         ctxCollapseDetails: "收起详情",
+        ctxRestartForBreakdown: "重启 IDE 以启用分类明细",
         ctxThresholdShort: "阈值 {pct}%",
         ctxHintBase: "系统提示词、MCP、技能与摘要",
         ctxHintChat: "你的消息与 AI 回复",
@@ -1274,6 +1277,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "建議壓縮",
         ctxExpandDetails: "展開分類詳情",
         ctxCollapseDetails: "收合詳情",
+        ctxRestartForBreakdown: "重啟 IDE 以啟用分類明細",
         ctxThresholdShort: "閾值 {pct}%",
         ctxHintBase: "系統提示詞、MCP、技能與摘要",
         ctxHintChat: "你的訊息與 AI 回覆",
@@ -1375,6 +1379,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Comprimir pronto",
         ctxExpandDetails: "Ver desglose por tipo",
         ctxCollapseDetails: "Ocultar detalles",
+        ctxRestartForBreakdown: "Reinicia el IDE para ver el desglose",
         ctxThresholdShort: "Umbral {pct}%",
         ctxHintBase: "Prompt del sistema, MCP, skills y resumen",
         ctxHintChat: "Tus mensajes y respuestas de IA",
@@ -1476,6 +1481,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Compactar logo",
         ctxExpandDetails: "Expandir por categoria",
         ctxCollapseDetails: "Recolher detalhes",
+        ctxRestartForBreakdown: "Reinicie a IDE para ver o detalhamento",
         ctxThresholdShort: "Limite {pct}%",
         ctxHintBase: "Prompt do sistema, MCP, skills e resumo",
         ctxHintChat: "Suas mensagens e respostas da IA",
@@ -1577,6 +1583,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "圧縮推奨",
         ctxExpandDetails: "内訳を展開",
         ctxCollapseDetails: "詳細を閉じる",
+        ctxRestartForBreakdown: "カテゴリ別内訳を表示するにはIDEを再起動",
         ctxThresholdShort: "しきい値 {pct}%",
         ctxHintBase: "システム指示・MCP・スキル・要約",
         ctxHintChat: "チャット送受信メッセージ",
@@ -1678,6 +1685,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "압축 권장",
         ctxExpandDetails: "항목별 펼치기",
         ctxCollapseDetails: "상세 접기",
+        ctxRestartForBreakdown: "항목별 분석을 보려면 IDE를 재시작하세요",
         ctxThresholdShort: "기준 {pct}%",
         ctxHintBase: "시스템 프롬프트, MCP, 스킬 및 요약",
         ctxHintChat: "사용자 메시지 및 AI 응답",
@@ -1779,6 +1787,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Bald komprimieren",
         ctxExpandDetails: "Details aufklappen",
         ctxCollapseDetails: "Details einklappen",
+        ctxRestartForBreakdown: "IDE für Kategorie-Aufschlüsselung neu starten",
         ctxThresholdShort: "Grenze {pct}%",
         ctxHintBase: "System-Prompt, MCP, Skills & Zusammenfassung",
         ctxHintChat: "Deine Nachrichten & KI-Antworten",
@@ -1880,6 +1889,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Compacter bientôt",
         ctxExpandDetails: "Afficher le détail",
         ctxCollapseDetails: "Masquer le détail",
+        ctxRestartForBreakdown: "Relancez l'IDE pour le détail par catégorie",
         ctxThresholdShort: "Seuil {pct}%",
         ctxHintBase: "Prompt système, MCP, skills et résumé",
         ctxHintChat: "Vos messages et réponses IA",
@@ -1981,6 +1991,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Час стиснути",
         ctxExpandDetails: "Розгорнути за категоріями",
         ctxCollapseDetails: "Згорнути деталі",
+        ctxRestartForBreakdown: "Перезапустіть IDE для розбивки за категоріями",
         ctxThresholdShort: "Поріг {pct}%",
         ctxHintBase: "Промпт, MCP, скіли та підсумок",
         ctxHintChat: "Повідомлення й відповіді агента",
@@ -2082,6 +2093,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Sıkıştırma önerilir",
         ctxExpandDetails: "Kategori detaylarını aç",
         ctxCollapseDetails: "Detayları gizle",
+        ctxRestartForBreakdown: "Kategori dökümü için IDE'yi yeniden başlatın",
         ctxThresholdShort: "Eşik %{pct}",
         ctxHintBase: "Sistem istemi, MCP, yetenekler ve özet",
         ctxHintChat: "Mesajlarınız ve yapay zeka yanıtları",
@@ -25402,6 +25414,51 @@ function initToolkitFeatures() {
             border-color: var(--glass-border, rgba(160, 174, 192, 0.45));
             background: var(--onyx-selected, var(--secondary, rgba(128, 128, 128, 0.15)));
         }
+        .agy-ctx-scale-static {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: var(--secondary, rgba(128, 128, 128, 0.10));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .agy-ctx-xray-notice {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.24);
+            font-size: 11px;
+            line-height: 1.35;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-restart-inline {
+            flex-shrink: 0;
+            padding: 4px 9px;
+            border-radius: 7px;
+            border: 1px solid rgba(251, 191, 36, 0.36);
+            background: rgba(251, 191, 36, 0.14);
+            color: var(--foreground, #f8fafc);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .agy-ctx-restart-inline:hover {
+            background: rgba(251, 191, 36, 0.24);
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+        .agy-ctx-restart-inline:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
         .agy-ctx-track-wrap {
             position: relative;
             padding: 2px 0;
@@ -26366,7 +26423,8 @@ function initToolkitFeatures() {
                 { key: 'media', color: '#f472b6', label: tk('ctxSegMedia'), hint: tk('ctxHintMedia'), tokens: Number(xr.mediaTokens || 0), count: xr.totalImages > 0 ? xr.totalImages : null }
             ] : [];
 
-            const barSegsHtml = segs.length > 0
+            const hasBreakdown = segs.length > 0;
+            const coloredSegsHtml = hasBreakdown
                 ? segs
                     .filter((s) => s.tokens > 0)
                     .map((s) => {
@@ -26376,10 +26434,11 @@ function initToolkitFeatures() {
                         return `<div class="agy-ctx-seg" style="width:${pctOfLimit.toFixed(2)}%;background:${s.color};" title="${s.label}${cntStr}: ${formatCompactTokens(s.tokens)} (${share}%)"></div>`;
                     })
                     .join('')
-                : `<div class="agy-ctx-seg" style="width:${Math.min(100, d.percent)}%;background:${color};"></div>`;
+                : '';
+            const barSegsHtml = coloredSegsHtml || `<div class="agy-ctx-seg" style="width:${Math.min(100, d.percent)}%;background:${color};"></div>`;
 
             let breakdownBodyHtml = '';
-            if (segs.length > 0) {
+            if (hasBreakdown) {
                 if (!ctxXrayExpanded) {
                     const legendItemsHtml = segs.map((s) => {
                         const cntHtml = s.count !== null ? ` <span class="agy-ctx-leg-cnt">(${s.count})</span>` : '';
@@ -26415,11 +26474,42 @@ function initToolkitFeatures() {
                     }).join('');
                     breakdownBodyHtml = `<div class="agy-ctx-expanded-list">${rowsHtml}</div>`;
                 }
+            } else {
+                breakdownBodyHtml = `
+                    <div class="agy-ctx-xray-notice">
+                        <span>${tk('ctxRestartForBreakdown')}</span>
+                        <button type="button" class="agy-ctx-restart-inline" id="agy-ctx-restart-btn">${tk('btnRestartShort')}</button>
+                    </div>`;
             }
 
             const reclaimBadgeHtml = (xr && xr.reclaimPct >= 10 && xr.afterCompactEst > 0)
                 ? `<span class="agy-ctx-reclaim-pill">−${xr.reclaimPct}% (~${formatCompactTokens(xr.afterCompactEst)})</span>`
                 : '';
+
+            const scaleBlockHtml = hasBreakdown
+                ? `<button type="button" class="agy-ctx-scale-trigger" id="agy-ctx-scale-toggle" aria-expanded="${ctxXrayExpanded ? 'true' : 'false'}">
+                    <div class="agy-ctx-track-wrap">
+                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
+                        <div class="agy-ctx-thr-tick" style="left:${cfg.contextThreshold}%;" title="${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}"></div>
+                    </div>
+                    <div class="agy-ctx-scale-foot">
+                        <span class="agy-ctx-scale-toggle">
+                            <span>${ctxXrayExpanded ? tk('ctxCollapseDetails') : tk('ctxExpandDetails')}</span>
+                            <span class="agy-ctx-chev${ctxXrayExpanded ? ' open' : ''}">${AGY_CTX_ICONS.chevron}</span>
+                        </span>
+                        <span>${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}</span>
+                    </div>
+                </button>`
+                : `<div class="agy-ctx-scale-static">
+                    <div class="agy-ctx-track-wrap">
+                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
+                        <div class="agy-ctx-thr-tick" style="left:${cfg.contextThreshold}%;" title="${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}"></div>
+                    </div>
+                    <div class="agy-ctx-scale-foot">
+                        <span>${tk('ctxXray')}</span>
+                        <span>${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}</span>
+                    </div>
+                </div>`;
 
             ctxPopover.innerHTML = `
                 <div class="agy-ctx-pop-head">
@@ -26436,19 +26526,7 @@ function initToolkitFeatures() {
                     </span>
                     <span class="agy-ctx-hero-tokens"><strong>${formatCompactTokens(d.contextUsed)}</strong> / ${formatCompactTokens(d.contextLimit)}</span>
                 </div>
-                <button type="button" class="agy-ctx-scale-trigger" id="agy-ctx-scale-toggle" aria-expanded="${ctxXrayExpanded ? 'true' : 'false'}">
-                    <div class="agy-ctx-track-wrap">
-                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
-                        <div class="agy-ctx-thr-tick" style="left:${cfg.contextThreshold}%;" title="${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}"></div>
-                    </div>
-                    <div class="agy-ctx-scale-foot">
-                        <span class="agy-ctx-scale-toggle">
-                            <span>${ctxXrayExpanded ? tk('ctxCollapseDetails') : tk('ctxExpandDetails')}</span>
-                            <span class="agy-ctx-chev${ctxXrayExpanded ? ' open' : ''}">${AGY_CTX_ICONS.chevron}</span>
-                        </span>
-                        <span>${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}</span>
-                    </div>
-                </button>
+                ${scaleBlockHtml}
                 ${breakdownBodyHtml}
                 <div class="agy-ctx-meta-strip">
                     <span class="agy-ctx-meta-item"><span style="color:#34d399;display:inline-flex;">${AGY_CTX_ICONS.bolt}</span>${tk('ctxCached')}: <strong>${cachedPct}%</strong></span>
@@ -26475,6 +26553,15 @@ function initToolkitFeatures() {
                 e.stopPropagation();
                 ctxXrayExpanded = !ctxXrayExpanded;
                 renderContextPopover();
+            });
+        }
+        const ctxRestartBtn = ctxPopover.querySelector('#agy-ctx-restart-btn');
+        if (ctxRestartBtn) {
+            ctxRestartBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                ctxRestartBtn.disabled = true;
+                ctxRestartBtn.textContent = '…';
+                try { await fetch('http://127.0.0.1:39228/restart'); } catch (err) {}
             });
         }
         const copyBtn = ctxPopover.querySelector('#agy-ctx-copy-compact');
@@ -28243,7 +28330,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.3.0: полная нативная поддержка Linux (Debian/Ubuntu, Fedora, Arch, /opt и user-local tarball) в едином установщике install.sh + автоопределение пути, sudo-применение патча и безопасное удаление на Windows, macOS и Linux!';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.3.1: исправлен поповер «Память чата» (убран неактивный переключатель «Развернуть / Свернуть» при устаревшем фоновом сервисе до перезапуска IDE + кнопка быстрого перезапуска и авто-отслеживание версии бэкенда).';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;

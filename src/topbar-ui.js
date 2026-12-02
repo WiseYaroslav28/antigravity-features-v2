@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.3.0: полная нативная поддержка Linux (Debian/Ubuntu, Fedora, Arch, /opt и user-local tarball) в едином установщике install.sh + автоопределение пути, sudo-применение патча и безопасное удаление на Windows, macOS и Linux!';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.3.1: исправлен поповер «Память чата» (убран неактивный переключатель «Развернуть / Свернуть» при устаревшем фоновом сервисе до перезапуска IDE + кнопка быстрого перезапуска и авто-отслеживание версии бэкенда).';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;

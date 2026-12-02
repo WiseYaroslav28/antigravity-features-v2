@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.3.0';
+const AGY_TOOLKIT_VERSION = '3.3.1';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -857,6 +857,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Compact soon",
         ctxExpandDetails: "Expand breakdown",
         ctxCollapseDetails: "Hide details",
+        ctxRestartForBreakdown: "Restart IDE to enable category breakdown",
         ctxThresholdShort: "Limit {pct}%",
         ctxHintBase: "System prompt, MCP, skills & summary",
         ctxHintChat: "Your messages & AI replies",
@@ -958,6 +959,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Пора сжать",
         ctxExpandDetails: "Развернуть по категориям",
         ctxCollapseDetails: "Свернуть детали",
+        ctxRestartForBreakdown: "Перезапустите IDE для разбивки по категориям",
         ctxThresholdShort: "Порог {pct}%",
         ctxHintBase: "Промпт, MCP, скиллы и сводка",
         ctxHintChat: "Сообщения и ответы агента",
@@ -1059,6 +1061,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "建议压缩",
         ctxExpandDetails: "展开分类详情",
         ctxCollapseDetails: "收起详情",
+        ctxRestartForBreakdown: "重启 IDE 以启用分类明细",
         ctxThresholdShort: "阈值 {pct}%",
         ctxHintBase: "系统提示词、MCP、技能与摘要",
         ctxHintChat: "你的消息与 AI 回复",
@@ -1160,6 +1163,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "建議壓縮",
         ctxExpandDetails: "展開分類詳情",
         ctxCollapseDetails: "收合詳情",
+        ctxRestartForBreakdown: "重啟 IDE 以啟用分類明細",
         ctxThresholdShort: "閾值 {pct}%",
         ctxHintBase: "系統提示詞、MCP、技能與摘要",
         ctxHintChat: "你的訊息與 AI 回覆",
@@ -1261,6 +1265,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Comprimir pronto",
         ctxExpandDetails: "Ver desglose por tipo",
         ctxCollapseDetails: "Ocultar detalles",
+        ctxRestartForBreakdown: "Reinicia el IDE para ver el desglose",
         ctxThresholdShort: "Umbral {pct}%",
         ctxHintBase: "Prompt del sistema, MCP, skills y resumen",
         ctxHintChat: "Tus mensajes y respuestas de IA",
@@ -1362,6 +1367,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Compactar logo",
         ctxExpandDetails: "Expandir por categoria",
         ctxCollapseDetails: "Recolher detalhes",
+        ctxRestartForBreakdown: "Reinicie a IDE para ver o detalhamento",
         ctxThresholdShort: "Limite {pct}%",
         ctxHintBase: "Prompt do sistema, MCP, skills e resumo",
         ctxHintChat: "Suas mensagens e respostas da IA",
@@ -1463,6 +1469,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "圧縮推奨",
         ctxExpandDetails: "内訳を展開",
         ctxCollapseDetails: "詳細を閉じる",
+        ctxRestartForBreakdown: "カテゴリ別内訳を表示するにはIDEを再起動",
         ctxThresholdShort: "しきい値 {pct}%",
         ctxHintBase: "システム指示・MCP・スキル・要約",
         ctxHintChat: "チャット送受信メッセージ",
@@ -1564,6 +1571,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "압축 권장",
         ctxExpandDetails: "항목별 펼치기",
         ctxCollapseDetails: "상세 접기",
+        ctxRestartForBreakdown: "항목별 분석을 보려면 IDE를 재시작하세요",
         ctxThresholdShort: "기준 {pct}%",
         ctxHintBase: "시스템 프롬프트, MCP, 스킬 및 요약",
         ctxHintChat: "사용자 메시지 및 AI 응답",
@@ -1665,6 +1673,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Bald komprimieren",
         ctxExpandDetails: "Details aufklappen",
         ctxCollapseDetails: "Details einklappen",
+        ctxRestartForBreakdown: "IDE für Kategorie-Aufschlüsselung neu starten",
         ctxThresholdShort: "Grenze {pct}%",
         ctxHintBase: "System-Prompt, MCP, Skills & Zusammenfassung",
         ctxHintChat: "Deine Nachrichten & KI-Antworten",
@@ -1766,6 +1775,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Compacter bientôt",
         ctxExpandDetails: "Afficher le détail",
         ctxCollapseDetails: "Masquer le détail",
+        ctxRestartForBreakdown: "Relancez l'IDE pour le détail par catégorie",
         ctxThresholdShort: "Seuil {pct}%",
         ctxHintBase: "Prompt système, MCP, skills et résumé",
         ctxHintChat: "Vos messages et réponses IA",
@@ -1867,6 +1877,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Час стиснути",
         ctxExpandDetails: "Розгорнути за категоріями",
         ctxCollapseDetails: "Згорнути деталі",
+        ctxRestartForBreakdown: "Перезапустіть IDE для розбивки за категоріями",
         ctxThresholdShort: "Поріг {pct}%",
         ctxHintBase: "Промпт, MCP, скіли та підсумок",
         ctxHintChat: "Повідомлення й відповіді агента",
@@ -1968,6 +1979,7 @@ const TOOLKIT_I18N = {
         ctxStatusCrit: "Sıkıştırma önerilir",
         ctxExpandDetails: "Kategori detaylarını aç",
         ctxCollapseDetails: "Detayları gizle",
+        ctxRestartForBreakdown: "Kategori dökümü için IDE'yi yeniden başlatın",
         ctxThresholdShort: "Eşik %{pct}",
         ctxHintBase: "Sistem istemi, MCP, yetenekler ve özet",
         ctxHintChat: "Mesajlarınız ve yapay zeka yanıtları",

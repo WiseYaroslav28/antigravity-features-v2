@@ -1,7 +1,7 @@
 {
-  "version": "3.3.0",
-  "releasedAt": "2026-12-02T21:38:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.3.0: полная нативная поддержка Linux (Debian/Ubuntu, Fedora, Arch, /opt и портативные сборки) наряду с Windows и macOS — автоопределение пути app.asar, аккуратное применение патча с поддержкой sudo в install.sh и чистое удаление через uninstall.sh.",
+  "version": "3.3.1",
+  "releasedAt": "2026-12-03T00:00:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.3.1: исправлен баг поповера «Память чата» (#6) — если локальный сервис ещё не перезапустился после hot-reload со старой версии v3.0.x, вместо пустой кнопки «Развернуть / Свернуть» показывается понятная подсказка с кнопкой быстрого перезапуска; добавлено отслеживание BACKEND_API_VERSION для будущих обновлений.",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",

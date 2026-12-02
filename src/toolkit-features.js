@@ -609,6 +609,51 @@ function initToolkitFeatures() {
             border-color: var(--glass-border, rgba(160, 174, 192, 0.45));
             background: var(--onyx-selected, var(--secondary, rgba(128, 128, 128, 0.15)));
         }
+        .agy-ctx-scale-static {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: var(--secondary, rgba(128, 128, 128, 0.10));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .agy-ctx-xray-notice {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.24);
+            font-size: 11px;
+            line-height: 1.35;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-restart-inline {
+            flex-shrink: 0;
+            padding: 4px 9px;
+            border-radius: 7px;
+            border: 1px solid rgba(251, 191, 36, 0.36);
+            background: rgba(251, 191, 36, 0.14);
+            color: var(--foreground, #f8fafc);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .agy-ctx-restart-inline:hover {
+            background: rgba(251, 191, 36, 0.24);
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+        .agy-ctx-restart-inline:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
         .agy-ctx-track-wrap {
             position: relative;
             padding: 2px 0;
@@ -1573,7 +1618,8 @@ function initToolkitFeatures() {
                 { key: 'media', color: '#f472b6', label: tk('ctxSegMedia'), hint: tk('ctxHintMedia'), tokens: Number(xr.mediaTokens || 0), count: xr.totalImages > 0 ? xr.totalImages : null }
             ] : [];
 
-            const barSegsHtml = segs.length > 0
+            const hasBreakdown = segs.length > 0;
+            const coloredSegsHtml = hasBreakdown
                 ? segs
                     .filter((s) => s.tokens > 0)
                     .map((s) => {
@@ -1583,10 +1629,11 @@ function initToolkitFeatures() {
                         return `<div class="agy-ctx-seg" style="width:${pctOfLimit.toFixed(2)}%;background:${s.color};" title="${s.label}${cntStr}: ${formatCompactTokens(s.tokens)} (${share}%)"></div>`;
                     })
                     .join('')
-                : `<div class="agy-ctx-seg" style="width:${Math.min(100, d.percent)}%;background:${color};"></div>`;
+                : '';
+            const barSegsHtml = coloredSegsHtml || `<div class="agy-ctx-seg" style="width:${Math.min(100, d.percent)}%;background:${color};"></div>`;
 
             let breakdownBodyHtml = '';
-            if (segs.length > 0) {
+            if (hasBreakdown) {
                 if (!ctxXrayExpanded) {
                     const legendItemsHtml = segs.map((s) => {
                         const cntHtml = s.count !== null ? ` <span class="agy-ctx-leg-cnt">(${s.count})</span>` : '';
@@ -1622,11 +1669,42 @@ function initToolkitFeatures() {
                     }).join('');
                     breakdownBodyHtml = `<div class="agy-ctx-expanded-list">${rowsHtml}</div>`;
                 }
+            } else {
+                breakdownBodyHtml = `
+                    <div class="agy-ctx-xray-notice">
+                        <span>${tk('ctxRestartForBreakdown')}</span>
+                        <button type="button" class="agy-ctx-restart-inline" id="agy-ctx-restart-btn">${tk('btnRestartShort')}</button>
+                    </div>`;
             }
 
             const reclaimBadgeHtml = (xr && xr.reclaimPct >= 10 && xr.afterCompactEst > 0)
                 ? `<span class="agy-ctx-reclaim-pill">−${xr.reclaimPct}% (~${formatCompactTokens(xr.afterCompactEst)})</span>`
                 : '';
+
+            const scaleBlockHtml = hasBreakdown
+                ? `<button type="button" class="agy-ctx-scale-trigger" id="agy-ctx-scale-toggle" aria-expanded="${ctxXrayExpanded ? 'true' : 'false'}">
+                    <div class="agy-ctx-track-wrap">
+                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
+                        <div class="agy-ctx-thr-tick" style="left:${cfg.contextThreshold}%;" title="${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}"></div>
+                    </div>
+                    <div class="agy-ctx-scale-foot">
+                        <span class="agy-ctx-scale-toggle">
+                            <span>${ctxXrayExpanded ? tk('ctxCollapseDetails') : tk('ctxExpandDetails')}</span>
+                            <span class="agy-ctx-chev${ctxXrayExpanded ? ' open' : ''}">${AGY_CTX_ICONS.chevron}</span>
+                        </span>
+                        <span>${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}</span>
+                    </div>
+                </button>`
+                : `<div class="agy-ctx-scale-static">
+                    <div class="agy-ctx-track-wrap">
+                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
+                        <div class="agy-ctx-thr-tick" style="left:${cfg.contextThreshold}%;" title="${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}"></div>
+                    </div>
+                    <div class="agy-ctx-scale-foot">
+                        <span>${tk('ctxXray')}</span>
+                        <span>${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}</span>
+                    </div>
+                </div>`;
 
             ctxPopover.innerHTML = `
                 <div class="agy-ctx-pop-head">
@@ -1643,19 +1721,7 @@ function initToolkitFeatures() {
                     </span>
                     <span class="agy-ctx-hero-tokens"><strong>${formatCompactTokens(d.contextUsed)}</strong> / ${formatCompactTokens(d.contextLimit)}</span>
                 </div>
-                <button type="button" class="agy-ctx-scale-trigger" id="agy-ctx-scale-toggle" aria-expanded="${ctxXrayExpanded ? 'true' : 'false'}">
-                    <div class="agy-ctx-track-wrap">
-                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
-                        <div class="agy-ctx-thr-tick" style="left:${cfg.contextThreshold}%;" title="${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}"></div>
-                    </div>
-                    <div class="agy-ctx-scale-foot">
-                        <span class="agy-ctx-scale-toggle">
-                            <span>${ctxXrayExpanded ? tk('ctxCollapseDetails') : tk('ctxExpandDetails')}</span>
-                            <span class="agy-ctx-chev${ctxXrayExpanded ? ' open' : ''}">${AGY_CTX_ICONS.chevron}</span>
-                        </span>
-                        <span>${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}</span>
-                    </div>
-                </button>
+                ${scaleBlockHtml}
                 ${breakdownBodyHtml}
                 <div class="agy-ctx-meta-strip">
                     <span class="agy-ctx-meta-item"><span style="color:#34d399;display:inline-flex;">${AGY_CTX_ICONS.bolt}</span>${tk('ctxCached')}: <strong>${cachedPct}%</strong></span>
@@ -1682,6 +1748,15 @@ function initToolkitFeatures() {
                 e.stopPropagation();
                 ctxXrayExpanded = !ctxXrayExpanded;
                 renderContextPopover();
+            });
+        }
+        const ctxRestartBtn = ctxPopover.querySelector('#agy-ctx-restart-btn');
+        if (ctxRestartBtn) {
+            ctxRestartBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                ctxRestartBtn.disabled = true;
+                ctxRestartBtn.textContent = '…';
+                try { await fetch('http://127.0.0.1:39228/restart'); } catch (err) {}
             });
         }
         const copyBtn = ctxPopover.querySelector('#agy-ctx-copy-compact');
