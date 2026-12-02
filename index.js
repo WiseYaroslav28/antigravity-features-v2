@@ -58,13 +58,15 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   contextThreshold: 80,
   chatWidth: "default",
   promptNavEnabled: true,
-  starPromptDone: false
+  starPromptDone: false,
+  firstSeenAt: 0
 };
 
 function sanitizeToolkitSettings(raw) {
   const src = raw && typeof raw === "object" ? raw : {};
   const merged = { ...DEFAULT_TOOLKIT_SETTINGS, ...src };
   const thr = Number(merged.contextThreshold);
+  const fsa = Number(merged.firstSeenAt);
   return {
     contextEnabled: merged.contextEnabled !== false,
     contextShowMiniBar: merged.contextShowMiniBar !== false,
@@ -72,7 +74,8 @@ function sanitizeToolkitSettings(raw) {
     contextThreshold: Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80,
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
     promptNavEnabled: merged.promptNavEnabled !== false,
-    starPromptDone: merged.starPromptDone === true
+    starPromptDone: merged.starPromptDone === true,
+    firstSeenAt: Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0
   };
 }
 
@@ -790,7 +793,9 @@ const controlServer = http.createServer(async (req, res) => {
             body.contextShowMiniBar !== undefined ||
             body.contextAutoPopup !== undefined ||
             body.contextThreshold !== undefined ||
-            body.promptNavEnabled !== undefined
+            body.promptNavEnabled !== undefined ||
+            body.starPromptDone !== undefined ||
+            body.firstSeenAt !== undefined
           ) {
             patch.toolkitSettings = body;
           }

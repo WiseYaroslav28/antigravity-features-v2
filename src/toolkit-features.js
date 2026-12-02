@@ -155,12 +155,23 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
-    starPromptDone: false
+    starPromptDone: false,
+    firstSeenAt: 0
 };
+
+function pickEarliestFirstSeenAt(a, b) {
+    const na = Number(a);
+    const nb = Number(b);
+    const va = Number.isFinite(na) && na > 0 ? Math.floor(na) : 0;
+    const vb = Number.isFinite(nb) && nb > 0 ? Math.floor(nb) : 0;
+    if (va > 0 && vb > 0) return Math.min(va, vb);
+    return va || vb;
+}
 
 function sanitizeToolkitSettingsClient(raw) {
     const merged = Object.assign({}, DEFAULT_TOOLKIT_SETTINGS, (raw && typeof raw === 'object') ? raw : {});
     const thr = Number(merged.contextThreshold);
+    const fsa = Number(merged.firstSeenAt);
     merged.contextEnabled = merged.contextEnabled !== false;
     merged.contextShowMiniBar = merged.contextShowMiniBar !== false;
     merged.contextAutoPopup = merged.contextAutoPopup !== false;
@@ -168,6 +179,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
     merged.starPromptDone = merged.starPromptDone === true;
+    merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
 }
 
@@ -468,42 +480,337 @@ function initToolkitFeatures() {
             50% { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18); }
         }
 
-        /* Context Detail Popover + Context X-Ray */
+        /* Context Detail Popover + Context X-Ray (v3.2.0 Hybrid A+B Unified UI) */
         .agy-ctx-popover {
             position: fixed;
             top: 40px;
             right: 220px;
-            width: 304px;
-            background: var(--card, var(--background, #1e1f22));
-            border: 1px solid var(--card-border, var(--border, #3c4043));
-            border-radius: 10px;
-            padding: 12px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            width: 350px;
+            box-sizing: border-box;
+            background: var(--card, var(--background, #1c1d22));
+            border: 1px solid var(--card-border, var(--border, #34373e));
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.18);
             color: var(--foreground, #e8eaed);
             z-index: 6600;
             display: none;
             flex-direction: column;
-            gap: 8px;
+            gap: 12px;
             font-family: inherit;
-            font-size: 11px;
-            backdrop-filter: blur(12px);
+            font-size: 12px;
+            backdrop-filter: blur(16px);
             -webkit-app-region: no-drag;
+            user-select: none;
+            animation: agy-toast-in 0.14s ease-out;
         }
         .agy-ctx-popover.open { display: flex; }
         .agy-ctx-pop-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-weight: 700;
-            font-size: 11.5px;
+            gap: 8px;
+        }
+        .agy-ctx-head-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .agy-ctx-model-pill {
+            max-width: 170px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+            color: var(--foreground, #e8eaed);
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 10.5px;
+            font-weight: 500;
         }
         .agy-ctx-pop-close {
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             color: var(--muted-foreground, #9aa0a6);
-            padding: 1px 5px;
-            border-radius: 4px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            transition: background 0.14s ease, color 0.14s ease;
         }
-        .agy-ctx-pop-close:hover { background: var(--secondary, rgba(128,128,128,0.16)); color: var(--foreground); }
+        .agy-ctx-pop-close:hover { background: var(--secondary, rgba(128,128,128,0.18)); color: var(--foreground); }
+        .agy-ctx-hero {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agy-ctx-hero-left {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .agy-ctx-hero-pct {
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            color: var(--foreground, #f8fafc);
+        }
+        .agy-ctx-status-pill {
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .agy-ctx-hero-tokens {
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            color: var(--muted-foreground, #9aa0a6);
+            white-space: nowrap;
+        }
+        .agy-ctx-hero-tokens strong {
+            color: var(--foreground, #e8eaed);
+            font-weight: 600;
+        }
+        .agy-ctx-scale-trigger {
+            width: 100%;
+            box-sizing: border-box;
+            text-align: left;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: var(--secondary, rgba(128, 128, 128, 0.10));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-family: inherit;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .agy-ctx-scale-trigger:hover {
+            border-color: var(--glass-border, rgba(160, 174, 192, 0.45));
+            background: var(--onyx-selected, var(--secondary, rgba(128, 128, 128, 0.15)));
+        }
+        .agy-ctx-track-wrap {
+            position: relative;
+            padding: 2px 0;
+        }
+        .agy-ctx-split-bar {
+            display: flex;
+            width: 100%;
+            height: 9px;
+            box-sizing: border-box;
+            padding: 1px;
+            border-radius: 9999px;
+            overflow: hidden;
+            background: var(--card, rgba(15, 16, 20, 0.65));
+            gap: 1.5px;
+        }
+        .agy-ctx-seg {
+            height: 100%;
+            min-width: 2px;
+            transition: width 0.3s ease;
+        }
+        .agy-ctx-seg:first-child { border-top-left-radius: 9999px; border-bottom-left-radius: 9999px; }
+        .agy-ctx-seg:last-child { border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; }
+        .agy-ctx-thr-tick {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            border-radius: 2px;
+            background: var(--muted-foreground, #9aa0a6);
+            opacity: 0.62;
+            pointer-events: none;
+        }
+        .agy-ctx-scale-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-scale-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 500;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-ctx-chev {
+            display: inline-flex;
+            transition: transform 0.2s ease;
+        }
+        .agy-ctx-chev.open { transform: rotate(180deg); }
+        .agy-ctx-legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 14px;
+            font-size: 11.5px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-leg-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            min-width: 0;
+        }
+        .agy-ctx-leg-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .agy-ctx-leg-cnt { opacity: 0.72; }
+        .agy-ctx-leg-val {
+            color: var(--foreground, #e8eaed);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .agy-ctx-expanded-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            font-size: 11.5px;
+        }
+        .agy-ctx-cat-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .agy-ctx-cat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+        .agy-ctx-cat-name {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            color: var(--foreground, #e8eaed);
+            font-weight: 500;
+        }
+        .agy-ctx-cat-val {
+            font-weight: 600;
+            color: var(--foreground, #e8eaed);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .agy-ctx-cat-share {
+            font-weight: 400;
+            color: var(--muted-foreground, #9aa0a6);
+            margin-left: 3px;
+        }
+        .agy-ctx-cat-track {
+            width: 100%;
+            height: 5px;
+            border-radius: 9999px;
+            background: var(--secondary, rgba(128, 128, 128, 0.2));
+            overflow: hidden;
+        }
+        .agy-ctx-cat-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.28s ease;
+        }
+        .agy-ctx-cat-hint {
+            font-size: 10.5px;
+            line-height: 1.25;
+            color: var(--muted-foreground, #9aa0a6);
+            opacity: 0.82;
+        }
+        .agy-ctx-meta-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: var(--secondary, rgba(128, 128, 128, 0.10));
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-ctx-meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .agy-ctx-meta-item strong {
+            color: var(--foreground, #e8eaed);
+            font-weight: 600;
+        }
+        .agy-ctx-meta-sep { opacity: 0.36; }
+        .agy-ctx-compact-btn {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+            background: var(--secondary, rgba(128, 128, 128, 0.12));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .agy-ctx-compact-btn:hover {
+            background: var(--onyx-selected, rgba(128, 128, 128, 0.22));
+            border-color: var(--glass-border, rgba(160, 174, 192, 0.38));
+        }
+        .agy-ctx-compact-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+        .agy-ctx-reclaim-pill {
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--card, rgba(20, 22, 26, 0.8));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
         .agy-ctx-bar-lg {
             width: 100%;
             height: 7px;
@@ -516,100 +823,6 @@ function initToolkitFeatures() {
             border-radius: 9999px;
             transition: width 0.35s ease, background-color 0.25s ease;
         }
-        .agy-ctx-section {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            padding-top: 6px;
-            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
-        }
-        .agy-ctx-subhead {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--muted-foreground, #9aa0a6);
-        }
-        .agy-ctx-split-bar {
-            display: flex;
-            width: 100%;
-            height: 6px;
-            border-radius: 9999px;
-            overflow: hidden;
-            background: var(--secondary, rgba(128, 128, 128, 0.2));
-            gap: 1.5px;
-        }
-        .agy-ctx-seg {
-            height: 100%;
-            min-width: 2px;
-            transition: width 0.3s ease;
-        }
-        .agy-ctx-legend {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 3px 10px;
-            font-size: 10px;
-            color: var(--muted-foreground, #9aa0a6);
-        }
-        .agy-ctx-leg-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 4px;
-            min-width: 0;
-        }
-        .agy-ctx-leg-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .agy-ctx-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-        .agy-ctx-leg-val {
-            color: var(--foreground, #e8eaed);
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-        .agy-ctx-forecast {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            padding: 5px 8px;
-            border-radius: 7px;
-            background: rgba(52, 211, 153, 0.09);
-            border: 1px solid rgba(52, 211, 153, 0.22);
-            font-size: 10px;
-            color: var(--muted-foreground, #9aa0a6);
-        }
-        .agy-ctx-forecast strong {
-            color: #34d399;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-        .agy-ctx-grid {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 4px 10px;
-            font-size: 10.5px;
-            color: var(--muted-foreground, #9aa0a6);
-        }
-        .agy-ctx-grid strong {
-            color: var(--foreground, #e8eaed);
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            text-align: right;
-        }
         .agy-ctx-pop-actions {
             display: flex;
             gap: 6px;
@@ -617,17 +830,21 @@ function initToolkitFeatures() {
         }
         .agy-mini-btn {
             flex: 1;
-            padding: 6px 10px;
-            border-radius: 7px;
+            padding: 7px 10px;
+            border-radius: 9px;
             border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
             background: var(--secondary, rgba(128, 128, 128, 0.12));
             color: var(--foreground, #e8eaed);
-            font-size: 10.5px;
+            font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
             text-align: center;
             white-space: nowrap;
-            transition: background 0.15s ease;
+            transition: background 0.15s ease, border-color 0.15s ease;
         }
         .agy-mini-btn:hover { background: var(--onyx-selected, rgba(128, 128, 128, 0.24)); }
         .agy-mini-btn.accent {
@@ -642,19 +859,20 @@ function initToolkitFeatures() {
             position: fixed;
             top: 44px;
             left: 16px;
-            width: 316px;
-            background: var(--card, var(--background, #1e1f22));
-            border: 1px solid var(--card-border, var(--border, #3c4043));
-            border-radius: 11px;
-            padding: 11px 12px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            width: 332px;
+            box-sizing: border-box;
+            background: var(--card, var(--background, #1c1d22));
+            border: 1px solid var(--card-border, var(--border, #34373e));
+            border-radius: 14px;
+            padding: 13px 14px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.18);
             color: var(--foreground, #e8eaed);
             z-index: 6620;
             display: none;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
             font-family: inherit;
-            backdrop-filter: blur(14px);
+            backdrop-filter: blur(16px);
             -webkit-app-region: no-drag;
             animation: agy-toast-in 0.18s ease-out;
         }
@@ -664,7 +882,7 @@ function initToolkitFeatures() {
             to { opacity: 1; transform: translateY(0); }
         }
         .agy-ctx-alert-title {
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--foreground, #e8eaed);
             display: flex;
@@ -682,59 +900,59 @@ function initToolkitFeatures() {
             vertical-align: middle;
         }
         .agy-ctx-alert-body {
-            font-size: 10.5px;
-            line-height: 1.45;
+            font-size: 11.5px;
+            line-height: 1.48;
             color: var(--muted-foreground, #9aa0a6);
         }
 
-        /* Polite One-Time GitHub Star Toast (localized in all 12 languages, flush right-aligned under topbar controls) */
+        /* Polite One-Time GitHub Star Toast (localized in all 12 languages, shown after 3 days of active use) */
         .agy-star-toast {
-            width: 318px;
+            width: 332px;
             z-index: 6615;
             border-color: rgba(251, 191, 36, 0.28);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.40);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.18);
         }
         .agy-star-toast-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            font-size: 11.5px;
+            font-size: 12.5px;
             font-weight: 700;
             color: var(--foreground, #e8eaed);
         }
         .agy-star-toast-title {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             min-width: 0;
         }
         .agy-star-toast-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 7px;
             margin-top: 2px;
         }
         .agy-star-toast-actions .agy-mini-btn {
             flex: 1 1 auto;
-            padding: 6px 9px;
+            padding: 7px 10px;
         }
         .agy-mini-btn.star-cta {
-            background: rgba(251, 191, 36, 0.16);
-            border-color: rgba(251, 191, 36, 0.42);
+            background: rgba(251, 191, 36, 0.15);
+            border-color: rgba(251, 191, 36, 0.38);
             color: #fbbf24;
         }
         .agy-mini-btn.star-cta:hover {
-            background: rgba(251, 191, 36, 0.26);
-            border-color: rgba(251, 191, 36, 0.62);
+            background: rgba(251, 191, 36, 0.25);
+            border-color: rgba(251, 191, 36, 0.58);
             color: #fcd34d;
         }
         .agy-star-thanks {
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 600;
             color: #93c5fd;
             text-align: center;
-            padding: 4px 2px;
+            padding: 5px 2px;
         }
 
         /* Topbar Bookmarks & Chat Navigator Button (right before Context Mini-Bar) */
@@ -1296,6 +1514,26 @@ function initToolkitFeatures() {
         }
     }
 
+    let ctxXrayExpanded = false;
+
+    const AGY_CTX_ICONS = {
+        gauge: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+        base: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+        chat: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        tools: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+        media: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+        bolt: '<svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        scissors: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>',
+        chevron: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="6 9 12 15 18 9"/></svg>',
+        star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+    };
+
+    function getLevelStatusLabel(pct, threshold) {
+        if (pct >= threshold) return tk('ctxStatusCrit');
+        if (pct >= Math.max(40, threshold - 15)) return tk('ctxStatusWarn');
+        return tk('ctxStatusOk');
+    }
+
     function renderContextPopover() {
         if (!ctxPopover.classList.contains('open')) return;
         const cfg = getToolkitSettings();
@@ -1304,115 +1542,158 @@ function initToolkitFeatures() {
         if (isLoadingContext && convId) {
             ctxPopover.innerHTML = `
                 <div class="agy-ctx-pop-head">
-                    <span>🧠 ${tk('ctxTitle')}</span>
+                    <span class="agy-ctx-head-left">${AGY_CTX_ICONS.gauge}<span>${tk('ctxTitle')}</span></span>
                     <span class="agy-ctx-pop-close" id="agy-ctx-pop-close">✕</span>
                 </div>
                 <div class="agy-ctx-bar-lg" style="position:relative;">
                     <div class="agy-ctx-bar-lg-fill" style="width:45%;background:linear-gradient(90deg,transparent,rgba(148,163,184,0.75),transparent);animation:agy-ctx-shimmer 0.9s linear infinite;"></div>
                 </div>
-                <div style="color:var(--muted-foreground,#9aa0a6);font-size:10.5px;">⏳ ${tk('ctxLoading')}</div>
+                <div style="color:var(--muted-foreground,#9aa0a6);font-size:11.5px;">${tk('ctxLoading')}</div>
             `;
         } else if (!d || !d.available) {
             ctxPopover.innerHTML = `
                 <div class="agy-ctx-pop-head">
-                    <span>🧠 ${tk('ctxTitle')}</span>
+                    <span class="agy-ctx-head-left">${AGY_CTX_ICONS.gauge}<span>${tk('ctxTitle')}</span></span>
                     <span class="agy-ctx-pop-close" id="agy-ctx-pop-close">✕</span>
                 </div>
-                <div style="color:var(--muted-foreground,#9aa0a6);font-size:10.5px;">${tk('ctxNoChat')}</div>
+                <div style="color:var(--muted-foreground,#9aa0a6);font-size:11.5px;">${tk('ctxNoChat')}</div>
             `;
         } else {
             const color = getLevelColor(d.percent, cfg.contextThreshold);
+            const statusLabel = getLevelStatusLabel(d.percent, cfg.contextThreshold);
             const cachedPct = Math.max(0, Math.min(100, Number(d.cacheHitRate || 0)));
-            const freshPct = Math.max(0, 100 - cachedPct);
             const xr = (d.xray && typeof d.xray === 'object') ? d.xray : null;
             const totalUsed = Math.max(1, Number(d.contextUsed || 0));
+            const totalLimit = Math.max(totalUsed, Number(d.contextLimit || 1));
 
-            let xrayHtml = '';
-            if (xr) {
-                const segs = [
-                    { key: 'base', color: '#a78bfa', label: tk('ctxSegBase'), tokens: Number(xr.baseTokens || 0), badge: '' },
-                    { key: 'chat', color: '#38bdf8', label: tk('ctxSegChat'), tokens: Number(xr.chatTokens || 0), badge: xr.userMsgs > 0 ? ` (${xr.userMsgs})` : '' },
-                    { key: 'tools', color: '#fb923c', label: tk('ctxSegTools'), tokens: Number(xr.toolsTokens || 0), badge: xr.toolSteps > 0 ? ` (${xr.toolSteps})` : '' },
-                    { key: 'media', color: '#f472b6', label: tk('ctxSegMedia'), tokens: Number(xr.mediaTokens || 0), badge: xr.totalImages > 0 ? ` (${xr.totalImages})` : '' }
-                ];
-                const barSegsHtml = segs
+            const segs = xr ? [
+                { key: 'base', color: '#a78bfa', label: tk('ctxSegBase'), hint: tk('ctxHintBase'), tokens: Number(xr.baseTokens || 0), count: null },
+                { key: 'chat', color: '#38bdf8', label: tk('ctxSegChat'), hint: tk('ctxHintChat'), tokens: Number(xr.chatTokens || 0), count: xr.userMsgs > 0 ? xr.userMsgs : null },
+                { key: 'tools', color: '#fb923c', label: tk('ctxSegTools'), hint: tk('ctxHintTools'), tokens: Number(xr.toolsTokens || 0), count: xr.toolSteps > 0 ? xr.toolSteps : null },
+                { key: 'media', color: '#f472b6', label: tk('ctxSegMedia'), hint: tk('ctxHintMedia'), tokens: Number(xr.mediaTokens || 0), count: xr.totalImages > 0 ? xr.totalImages : null }
+            ] : [];
+
+            const barSegsHtml = segs.length > 0
+                ? segs
                     .filter((s) => s.tokens > 0)
                     .map((s) => {
-                        const pct = Math.max(1.5, (s.tokens / totalUsed) * 100);
-                        return `<div class="agy-ctx-seg" style="width:${pct.toFixed(1)}%;background:${s.color};" title="${s.label}${s.badge}: ${formatCompactTokens(s.tokens)}"></div>`;
+                        const pctOfLimit = Math.max(0.8, (s.tokens / totalLimit) * 100);
+                        const share = Math.round((s.tokens / totalUsed) * 100);
+                        const cntStr = s.count !== null ? ` (${s.count})` : '';
+                        return `<div class="agy-ctx-seg" style="width:${pctOfLimit.toFixed(2)}%;background:${s.color};" title="${s.label}${cntStr}: ${formatCompactTokens(s.tokens)} (${share}%)"></div>`;
                     })
-                    .join('');
-                const legendHtml = segs
-                    .filter((s) => s.tokens > 0 || s.key !== 'media')
-                    .map((s) => `
-                        <div class="agy-ctx-leg-item">
-                            <span class="agy-ctx-leg-label"><span class="agy-ctx-dot" style="background:${s.color};"></span>${s.label}${s.badge}</span>
-                            <span class="agy-ctx-leg-val">${formatCompactTokens(s.tokens)}</span>
-                        </div>`)
-                    .join('');
-                const forecastHtml = (xr.reclaimPct >= 15 && xr.afterCompactEst > 0)
-                    ? `<div class="agy-ctx-forecast">
-                            <span>✂️ ${tk('ctxAfterCompact')}: ~${formatCompactTokens(xr.afterCompactEst)}</span>
-                            <strong>${tk('ctxFreed', { pct: xr.reclaimPct })}</strong>
-                       </div>`
-                    : '';
-                xrayHtml = `
-                    <div class="agy-ctx-section">
-                        <div class="agy-ctx-subhead">
-                            <span>🔬 ${tk('ctxXray')}</span>
-                            <span>${formatCompactTokens(d.contextUsed)} / ${formatCompactTokens(d.contextLimit)}</span>
-                        </div>
-                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
-                        <div class="agy-ctx-legend">${legendHtml}</div>
-                        ${forecastHtml}
-                    </div>
-                `;
+                    .join('')
+                : `<div class="agy-ctx-seg" style="width:${Math.min(100, d.percent)}%;background:${color};"></div>`;
+
+            let breakdownBodyHtml = '';
+            if (segs.length > 0) {
+                if (!ctxXrayExpanded) {
+                    const legendItemsHtml = segs.map((s) => {
+                        const cntHtml = s.count !== null ? ` <span class="agy-ctx-leg-cnt">(${s.count})</span>` : '';
+                        return `
+                            <div class="agy-ctx-leg-item" title="${s.label}: ${s.hint}">
+                                <span class="agy-ctx-leg-label">
+                                    <span style="color:${s.color};display:inline-flex;">${AGY_CTX_ICONS[s.key]}</span>
+                                    <span style="overflow:hidden;text-overflow:ellipsis;">${s.label}${cntHtml}</span>
+                                </span>
+                                <span class="agy-ctx-leg-val">${formatCompactTokens(s.tokens)}</span>
+                            </div>`;
+                    }).join('');
+                    breakdownBodyHtml = `<div class="agy-ctx-legend">${legendItemsHtml}</div>`;
+                } else {
+                    const ranked = segs.slice().sort((a, b) => b.tokens - a.tokens);
+                    const rowsHtml = ranked.map((s) => {
+                        const share = Math.round((s.tokens / totalUsed) * 100);
+                        const cntHtml = s.count !== null ? ` <span class="agy-ctx-leg-cnt">(${s.count})</span>` : '';
+                        return `
+                            <div class="agy-ctx-cat-row">
+                                <div class="agy-ctx-cat-top">
+                                    <span class="agy-ctx-cat-name">
+                                        <span style="color:${s.color};display:inline-flex;">${AGY_CTX_ICONS[s.key]}</span>
+                                        <span>${s.label}${cntHtml}</span>
+                                    </span>
+                                    <span class="agy-ctx-cat-val">${formatCompactTokens(s.tokens)}<span class="agy-ctx-cat-share">${share}%</span></span>
+                                </div>
+                                <div class="agy-ctx-cat-track">
+                                    <div class="agy-ctx-cat-fill" style="width:${Math.max(s.tokens > 0 ? 2 : 0, share)}%;background:${s.color};"></div>
+                                </div>
+                                <div class="agy-ctx-cat-hint">${s.hint}</div>
+                            </div>`;
+                    }).join('');
+                    breakdownBodyHtml = `<div class="agy-ctx-expanded-list">${rowsHtml}</div>`;
+                }
             }
 
-            const cacheSplitHtml = `
-                <div class="agy-ctx-section">
-                    <div class="agy-ctx-subhead">
-                        <span><span class="agy-ctx-dot" style="display:inline-block;background:#34d399;margin-right:4px;"></span>${tk('ctxCached')} ${formatCompactTokens(d.cacheReadTokens)} (${cachedPct}%)</span>
-                        <span><span class="agy-ctx-dot" style="display:inline-block;background:#f59e0b;margin-right:4px;"></span>${tk('ctxFresh')} ${formatCompactTokens(d.inputTokens)} (${freshPct}%)</span>
-                    </div>
-                    <div class="agy-ctx-split-bar" style="height:5px;">
-                        ${cachedPct > 0 ? `<div class="agy-ctx-seg" style="width:${cachedPct}%;background:#34d399;"></div>` : ''}
-                        ${freshPct > 0 ? `<div class="agy-ctx-seg" style="width:${freshPct}%;background:#f59e0b;"></div>` : ''}
-                    </div>
-                </div>
-            `;
+            const reclaimBadgeHtml = (xr && xr.reclaimPct >= 10 && xr.afterCompactEst > 0)
+                ? `<span class="agy-ctx-reclaim-pill">−${xr.reclaimPct}% (~${formatCompactTokens(xr.afterCompactEst)})</span>`
+                : '';
 
             ctxPopover.innerHTML = `
                 <div class="agy-ctx-pop-head">
-                    <span>🧠 ${tk('ctxTitle')}</span>
-                    <span class="agy-ctx-pop-close" id="agy-ctx-pop-close">✕</span>
+                    <span class="agy-ctx-head-left">${AGY_CTX_ICONS.gauge}<span>${tk('ctxTitle')}</span></span>
+                    <span class="agy-ctx-head-right">
+                        ${d.model ? `<span class="agy-ctx-model-pill" title="${d.model}">${d.model}</span>` : ''}
+                        <span class="agy-ctx-pop-close" id="agy-ctx-pop-close">✕</span>
+                    </span>
                 </div>
-                <div class="agy-ctx-bar-lg">
-                    <div class="agy-ctx-bar-lg-fill" style="width:${d.percent}%;background:${color};"></div>
+                <div class="agy-ctx-hero">
+                    <span class="agy-ctx-hero-left">
+                        <span class="agy-ctx-hero-pct">${d.percent}%</span>
+                        <span class="agy-ctx-status-pill" style="color:${color};">${statusLabel}</span>
+                    </span>
+                    <span class="agy-ctx-hero-tokens"><strong>${formatCompactTokens(d.contextUsed)}</strong> / ${formatCompactTokens(d.contextLimit)}</span>
                 </div>
-                <div class="agy-ctx-grid">
-                    <span>${tk('ctxTokens')}</span><strong>${formatCompactTokens(d.contextUsed)} / ${formatCompactTokens(d.contextLimit)} (${d.percent}%)</strong>
-                    <span>${tk('ctxModel')}</span><strong>${d.model || '—'}</strong>
-                    <span>${tk('ctxLastOut')}</span><strong>${formatCompactTokens(d.outputTokens)}</strong>
-                    <span>${tk('ctxThreshold')}</span><strong>${cfg.contextThreshold}%</strong>
+                <button type="button" class="agy-ctx-scale-trigger" id="agy-ctx-scale-toggle" aria-expanded="${ctxXrayExpanded ? 'true' : 'false'}">
+                    <div class="agy-ctx-track-wrap">
+                        <div class="agy-ctx-split-bar">${barSegsHtml}</div>
+                        <div class="agy-ctx-thr-tick" style="left:${cfg.contextThreshold}%;" title="${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}"></div>
+                    </div>
+                    <div class="agy-ctx-scale-foot">
+                        <span class="agy-ctx-scale-toggle">
+                            <span>${ctxXrayExpanded ? tk('ctxCollapseDetails') : tk('ctxExpandDetails')}</span>
+                            <span class="agy-ctx-chev${ctxXrayExpanded ? ' open' : ''}">${AGY_CTX_ICONS.chevron}</span>
+                        </span>
+                        <span>${tk('ctxThresholdShort', { pct: cfg.contextThreshold })}</span>
+                    </div>
+                </button>
+                ${breakdownBodyHtml}
+                <div class="agy-ctx-meta-strip">
+                    <span class="agy-ctx-meta-item"><span style="color:#34d399;display:inline-flex;">${AGY_CTX_ICONS.bolt}</span>${tk('ctxCached')}: <strong>${cachedPct}%</strong></span>
+                    <span class="agy-ctx-meta-sep">·</span>
+                    <span class="agy-ctx-meta-item">${tk('ctxFresh')}: <strong>${formatCompactTokens(d.inputTokens)}</strong></span>
+                    <span class="agy-ctx-meta-sep">·</span>
+                    <span class="agy-ctx-meta-item">${tk('ctxLastOut')}: <strong>${formatCompactTokens(d.outputTokens)}</strong></span>
                 </div>
-                ${cacheSplitHtml}
-                ${xrayHtml}
-                <div class="agy-ctx-pop-actions">
-                    <button type="button" class="agy-mini-btn accent" id="agy-ctx-copy-compact">📋 ${tk('ctxCopyCompact')}</button>
-                </div>
+                <button type="button" class="agy-ctx-compact-btn" id="agy-ctx-copy-compact">
+                    <span class="agy-ctx-compact-left">
+                        <span style="color:#fbbf24;display:inline-flex;">${AGY_CTX_ICONS.scissors}</span>
+                        <span id="agy-ctx-copy-lbl">${tk('ctxCopyCompact')}</span>
+                    </span>
+                    ${reclaimBadgeHtml}
+                </button>
             `;
         }
 
         const closeBtn = ctxPopover.querySelector('#agy-ctx-pop-close');
         if (closeBtn) closeBtn.addEventListener('click', () => ctxPopover.classList.remove('open'));
+        const scaleToggleBtn = ctxPopover.querySelector('#agy-ctx-scale-toggle');
+        if (scaleToggleBtn) {
+            scaleToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxXrayExpanded = !ctxXrayExpanded;
+                renderContextPopover();
+            });
+        }
         const copyBtn = ctxPopover.querySelector('#agy-ctx-copy-compact');
         if (copyBtn) {
             copyBtn.addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText('/compact');
-                    copyBtn.textContent = '✅ ' + tk('ctxCopied');
-                    setTimeout(() => { copyBtn.textContent = '📋 ' + tk('ctxCopyCompact'); }, 1500);
+                    const lbl = copyBtn.querySelector('#agy-ctx-copy-lbl');
+                    if (lbl) {
+                        lbl.textContent = '✓ ' + tk('ctxCopied');
+                        setTimeout(() => { if (lbl.isConnected) lbl.textContent = tk('ctxCopyCompact'); }, 1500);
+                    }
                 } catch (e) {}
             });
         }
@@ -1613,11 +1894,11 @@ function initToolkitFeatures() {
             </div>
             <div class="agy-ctx-alert-body">${tk('ctxAlertBody', { used: formatCompactTokens(data.contextUsed), limit: formatCompactTokens(data.contextLimit) })}</div>
             <div class="agy-ctx-pop-actions">
-                <button type="button" class="agy-mini-btn accent" id="agy-toast-copy">📋 ${tk('ctxCopyCompact')}</button>
+                <button type="button" class="agy-mini-btn accent" id="agy-toast-copy">${AGY_CTX_ICONS.scissors}<span>${tk('ctxCopyCompact')}</span></button>
                 <button type="button" class="agy-mini-btn" id="agy-toast-dismiss">${tk('ctxDismiss')}</button>
             </div>
         `;
-        positionDropdownUnderAnchor(ctxToast, null, 316);
+        positionDropdownUnderAnchor(ctxToast, null, 332);
         ctxToast.classList.add('visible');
 
         const dismissFn = () => {
@@ -1633,19 +1914,25 @@ function initToolkitFeatures() {
             cpBtn.addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText('/compact');
-                    cpBtn.textContent = '✅ ' + tk('ctxCopied');
+                    cpBtn.textContent = '✓ ' + tk('ctxCopied');
                     setTimeout(dismissFn, 1100);
                 } catch (e) {}
             });
         }
     }
 
-    // One-time polite GitHub Star prompt (localized in all 12 languages, persisted forever on any action)
+    // One-time polite GitHub Star prompt (localized in all 12 languages, shown after 3 days of active use, persisted forever on any action)
+    const AGY_STAR_MIN_AGE_MS = 72 * 60 * 60 * 1000; // 3 days (72 hours)
     let starPromptTimer = null;
     let starThanksTimer = null;
     let starPromptRetries = 0;
     let starPromptShownInSession = false;
     let starToastShowingThanks = false;
+    let lastUserActivityAt = 0;
+
+    const onStarUserActivity = () => { lastUserActivityAt = Date.now(); };
+    document.addEventListener('pointerdown', onStarUserActivity, { passive: true, capture: true });
+    document.addEventListener('keydown', onStarUserActivity, { passive: true, capture: true });
 
     function openExternalUrl(url) {
         try {
@@ -1677,7 +1964,7 @@ function initToolkitFeatures() {
         saveToolkitSettings({ starPromptDone: true });
         if (showThanksMs > 0) {
             starToastShowingThanks = true;
-            starToast.innerHTML = `<div class="agy-star-thanks">💙 ${tk('starThanks')}</div>`;
+            starToast.innerHTML = `<div class="agy-star-thanks">✓ ${tk('starThanks')}</div>`;
             starThanksTimer = setTimeout(() => {
                 starThanksTimer = null;
                 starToastShowingThanks = false;
@@ -1697,12 +1984,12 @@ function initToolkitFeatures() {
         const repoUrl = 'https://github.com/' + repoSlug;
         starToast.innerHTML = `
             <div class="agy-star-toast-head">
-                <span class="agy-star-toast-title"><span>⭐</span><span>${tk('starTitle')}</span></span>
+                <span class="agy-star-toast-title"><span style="color:#fbbf24;display:inline-flex;">${AGY_CTX_ICONS.star}</span><span>${tk('starTitle')}</span></span>
                 <span class="agy-ctx-pop-close" id="agy-star-x" role="button" tabindex="0">✕</span>
             </div>
             <div class="agy-ctx-alert-body">${tk('starBody')}</div>
             <div class="agy-star-toast-actions">
-                <button type="button" class="agy-mini-btn star-cta" id="agy-star-cta">⭐ ${tk('starCta')}</button>
+                <button type="button" class="agy-mini-btn star-cta" id="agy-star-cta">${AGY_CTX_ICONS.star}<span>${tk('starCta')}</span></button>
                 <button type="button" class="agy-mini-btn" id="agy-star-already">✓ ${tk('starAlready')}</button>
             </div>
         `;
@@ -1727,19 +2014,37 @@ function initToolkitFeatures() {
         starPromptTimer = setTimeout(() => {
             starPromptTimer = null;
             if (starPromptShownInSession) return;
-            if (getToolkitSettings().starPromptDone) return;
+            const cfg = getToolkitSettings();
+            if (cfg.starPromptDone) return;
+
+            const now = Date.now();
+            if (!cfg.firstSeenAt) {
+                // Record first-seen timestamp cleanly across all 4 storage layers without marking settings manually edited
+                saveToolkitSettings({ firstSeenAt: now }, { fromHydration: true });
+                return;
+            }
+            const elapsedMs = now - cfg.firstSeenAt;
+            if (elapsedMs < AGY_STAR_MIN_AGE_MS) {
+                const remainingMs = AGY_STAR_MIN_AGE_MS - elapsedMs;
+                if (remainingMs <= 6 * 60 * 60 * 1000) {
+                    scheduleStarPrompt(remainingMs + 5000);
+                }
+                return;
+            }
+
             const controlsEl = document.getElementById('antigravity-topbar-controls');
             const controlsReady = !!(controlsEl && controlsEl.getBoundingClientRect().width > 0);
-            if (document.hidden || !controlsReady || isAnyAgyPopupOpen() || hasVisibleBlockingModal()) {
-                if (starPromptRetries < 8) {
+            const hasLiveActivity = !!(getActiveConversationId() || (lastUserActivityAt > 0 && (now - lastUserActivityAt) < 120000));
+            if (document.hidden || !controlsReady || !hasLiveActivity || isAnyAgyPopupOpen() || hasVisibleBlockingModal()) {
+                if (starPromptRetries < 12) {
                     starPromptRetries++;
-                    scheduleStarPrompt(15000);
+                    scheduleStarPrompt(20000);
                 }
                 return;
             }
             starPromptShownInSession = true;
             renderStarToast();
-            positionDropdownUnderAnchor(starToast, controlsEl, 318);
+            positionDropdownUnderAnchor(starToast, controlsEl, 332);
             starToast.classList.add('visible');
         }, delayMs);
     }
@@ -1968,7 +2273,7 @@ function initToolkitFeatures() {
             ctxPopover.classList.remove('open');
             return;
         }
-        positionDropdownUnderAnchor(ctxPopover, anchorEl, 304);
+        positionDropdownUnderAnchor(ctxPopover, anchorEl, 350);
         ctxPopover.classList.add('open');
         renderContextPopover();
     }
@@ -2731,10 +3036,15 @@ function initToolkitFeatures() {
         if (serverHasSaved && serverToolkitCfg && typeof serverToolkitCfg === 'object') {
             const cur = getToolkitSettings();
             const cleanServer = sanitizeToolkitSettingsClient(serverToolkitCfg);
-            const needPushStarDone = !!(cur.starPromptDone && !cleanServer.starPromptDone);
+            const mergedFirstSeen = pickEarliestFirstSeenAt(cur.firstSeenAt, cleanServer.firstSeenAt);
+            const needPushMeta = !!(
+                (cur.starPromptDone && !cleanServer.starPromptDone) ||
+                (mergedFirstSeen > 0 && mergedFirstSeen !== cleanServer.firstSeenAt)
+            );
             if (cur.starPromptDone) cleanServer.starPromptDone = true;
+            if (mergedFirstSeen > 0) cleanServer.firstSeenAt = mergedFirstSeen;
             const changed = JSON.stringify(cur) !== JSON.stringify(cleanServer);
-            saveToolkitSettings(cleanServer, { skipServerSync: !needPushStarDone, fromHydration: true });
+            saveToolkitSettings(cleanServer, { skipServerSync: !needPushMeta, fromHydration: true });
             settingsHydratedFromServer = true;
             if (changed) {
                 applyToolkitSettingsUiSideEffects(cleanServer);
@@ -2835,6 +3145,8 @@ function initToolkitFeatures() {
                     const cur = getToolkitSettings();
                     const clean = sanitizeToolkitSettingsClient(parsed);
                     if (cur.starPromptDone) clean.starPromptDone = true;
+                    const mergedFirstSeen = pickEarliestFirstSeenAt(cur.firstSeenAt, clean.firstSeenAt);
+                    if (mergedFirstSeen > 0) clean.firstSeenAt = mergedFirstSeen;
                     const changed = JSON.stringify(cur) !== JSON.stringify(clean);
                     saveToolkitSettings(clean, { skipServerSync: true, skipNativeSync: true, fromHydration: true });
                     if (changed) {
@@ -3101,6 +3413,8 @@ function initToolkitFeatures() {
                 if (history.replaceState === wrappedReplaceState) history.replaceState = origReplaceState;
             } catch (e) {}
             try { document.removeEventListener('pointerdown', onOutsideClick, true); } catch (e) {}
+            try { document.removeEventListener('pointerdown', onStarUserActivity, true); } catch (e) {}
+            try { document.removeEventListener('keydown', onStarUserActivity, true); } catch (e) {}
             try { featStyle.remove(); } catch (e) {}
             const lay = document.getElementById('agy-toolkit-layout-style');
             if (lay) try { lay.remove(); } catch (e) {}

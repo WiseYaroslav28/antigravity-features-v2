@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.1.2: аккуратное одноразовое уведомление на всех 12 языках с благодарностью и ссылкой на ⭐ GitHub (показывается ровно 1 раз и навсегда сохраняется в нативном хранилище Windows и macOS).';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.2.0: обновлённый единый UI/UX — гибридный «Рентген контекста» с кликабельной шкалой и иконками категорий («Система», «Чат», «Логи/тулы», «Картинки»), чистый редизайн меню (i) Toolkit с едиными тумблерами и умный 3-дневный показ одноразового предложения звёздочки на GitHub.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -61,6 +61,18 @@ function initLanguageSwitcher() {
     langDropdown.id = 'agy-lang-dropdown';
     langDropdown.className = 'agy-lang-dropdown';
 
+    const AGY_TOP_ICONS = {
+        layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+        sliders: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+        refresh: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
+        download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+        power: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>',
+        star: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        heart: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        message: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+    };
+
     const wrapper = document.createElement('div');
     wrapper.id = 'antigravity-topbar-controls';
     wrapper.className = 'topbar-controls-wrapper';
@@ -86,45 +98,65 @@ function initLanguageSwitcher() {
         </div>
         <div class="update-popup" id="update-popup-card">
             <div class="update-popup-header">
-                <div class="agy-brand-title" id="agy-brand-title">AntiGravity Features (Toolkit)</div>
-                <div class="update-popup-close" id="update-popup-close">✕</div>
+                <div class="agy-brand-wrap">
+                    <span class="agy-brand-icon">${AGY_TOP_ICONS.layers}</span>
+                    <div class="agy-brand-text">
+                        <div class="agy-brand-title" id="agy-brand-title">AntiGravity Features</div>
+                        <div class="agy-brand-sub" id="agy-brand-sub">v${currentLocalVersion} · Toolkit</div>
+                    </div>
+                </div>
+                <div class="update-popup-close" id="update-popup-close" role="button" tabindex="0">✕</div>
             </div>
             <div class="agy-tabs-row">
-                <button type="button" class="agy-tab-btn active" id="agy-tab-toolkit">🛠 <span id="agy-tab-toolkit-lbl">Toolkit</span></button>
-                <button type="button" class="agy-tab-btn" id="agy-tab-updates">🔄 <span id="agy-tab-updates-lbl">Updates</span><span class="agy-tab-dot" id="agy-tab-updates-dot"></span></button>
+                <button type="button" class="agy-tab-btn active" id="agy-tab-toolkit">${AGY_TOP_ICONS.sliders}<span id="agy-tab-toolkit-lbl">Toolkit</span></button>
+                <button type="button" class="agy-tab-btn" id="agy-tab-updates">${AGY_TOP_ICONS.refresh}<span id="agy-tab-updates-lbl">Updates</span><span class="agy-tab-dot" id="agy-tab-updates-dot"></span></button>
             </div>
 
             <!-- TAB 1: TOOLKIT -->
             <div class="agy-tab-pane active" id="agy-pane-toolkit">
                 <div class="agy-section-card">
-                    <div class="agy-section-title" id="tk-sec-ctx">Context Window Monitor</div>
-                    <div class="update-toggle-row" id="tk-row-ctx-enable">
-                        <span class="update-toggle-label" id="tk-lbl-ctx-enable">Monitor chat context usage</span>
+                    <div class="update-toggle-row agy-card-head-row" id="tk-row-ctx-enable">
+                        <span class="agy-section-title" id="tk-sec-ctx">Chat Context</span>
                         <div class="update-toggle-switch active" id="tk-sw-ctx-enable" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
                     <div class="agy-sub-options" id="tk-ctx-sub">
-                        <label class="agy-check-row">
-                            <input type="checkbox" id="tk-chk-ctx-minibar" checked />
-                            <span id="tk-lbl-ctx-minibar">Show mini bar before language pill</span>
-                        </label>
-                        <label class="agy-check-row">
-                            <input type="checkbox" id="tk-chk-ctx-autopopup" checked />
-                            <span id="tk-lbl-ctx-autopopup">Auto-alert when threshold reached</span>
-                        </label>
-                        <div class="agy-slider-row">
-                            <span class="agy-slider-lbl" id="tk-lbl-ctx-threshold">Alert threshold</span>
-                            <input type="range" id="tk-rng-ctx-threshold" min="50" max="95" step="5" value="80" />
-                            <span class="agy-slider-val" id="tk-val-ctx-threshold">80%</span>
+                        <div class="update-toggle-row" id="tk-row-ctx-minibar">
+                            <div class="agy-row-text">
+                                <span class="update-toggle-label" id="tk-lbl-ctx-minibar">Topbar indicator</span>
+                                <span class="agy-row-hint" id="tk-hint-ctx-minibar">Compact % indicator in topbar</span>
+                            </div>
+                            <div class="update-toggle-switch active" id="tk-sw-ctx-minibar" role="switch" aria-checked="true">
+                                <div class="update-toggle-knob"></div>
+                            </div>
+                        </div>
+                        <div class="update-toggle-row" id="tk-row-ctx-autopopup">
+                            <div class="agy-row-text">
+                                <span class="update-toggle-label" id="tk-lbl-ctx-autopopup">Auto-alert</span>
+                                <span class="agy-row-hint" id="tk-hint-ctx-autopopup">Off while topbar indicator is visible</span>
+                            </div>
+                            <div class="update-toggle-switch active" id="tk-sw-ctx-autopopup" role="switch" aria-checked="true">
+                                <div class="update-toggle-knob"></div>
+                            </div>
+                        </div>
+                        <div class="agy-slider-block">
+                            <div class="agy-slider-head">
+                                <span class="agy-slider-lbl" id="tk-lbl-ctx-threshold">Alert threshold</span>
+                                <span class="agy-slider-val" id="tk-val-ctx-threshold">80%</span>
+                            </div>
+                            <input type="range" id="tk-rng-ctx-threshold" class="agy-range-input" min="50" max="95" step="5" value="80" />
                         </div>
                     </div>
                 </div>
 
                 <div class="agy-section-card">
-                    <div class="agy-section-title" id="tk-sec-ux">Chat Layout & Tools</div>
+                    <div class="agy-section-title" id="tk-sec-ux">Chat Interface</div>
                     <div class="agy-width-block">
-                        <span class="update-toggle-label" id="tk-lbl-chat-width">Chat column width</span>
+                        <div class="agy-slider-head">
+                            <span class="update-toggle-label" id="tk-lbl-chat-width">Column width</span>
+                            <span class="agy-width-cur" id="tk-val-chat-width">Std</span>
+                        </div>
                         <div class="agy-seg-group" id="tk-seg-width">
                             <button type="button" class="agy-seg-btn" data-width="default" id="tk-w-default">Std</button>
                             <button type="button" class="agy-seg-btn" data-width="wide" id="tk-w-wide">960px</button>
@@ -132,39 +164,65 @@ function initLanguageSwitcher() {
                             <button type="button" class="agy-seg-btn" data-width="full" id="tk-w-full">Full</button>
                         </div>
                     </div>
-                    <div class="update-toggle-row" id="tk-row-pnav">
-                        <span class="update-toggle-label" id="tk-lbl-pnav">Quick prompt navigator</span>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-pnav">
+                        <span class="update-toggle-label" id="tk-lbl-pnav">Chat message bookmarks</span>
                         <div class="update-toggle-switch active" id="tk-sw-pnav" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
-                    <button type="button" class="update-action-btn secondary" id="tk-btn-export-md">📥 <span id="tk-lbl-export-md">Export chat to Markdown (.md)</span></button>
                 </div>
+
+                <button type="button" class="agy-export-btn" id="tk-btn-export-md">
+                    <span class="agy-export-left">${AGY_TOP_ICONS.download}<span id="tk-lbl-export-md">Export chat to Markdown</span></span>
+                    <span class="agy-md-pill">.md</span>
+                </button>
             </div>
 
-            <!-- TAB 2: UPDATES & SUPPORT -->
+            <!-- TAB 2: UPDATES & COMMUNITY -->
             <div class="agy-tab-pane" id="agy-pane-updates">
-                <div class="update-popup-title" id="update-popup-title">🟢 Up to date</div>
-                <div class="update-version-badge" id="update-version-badge">v${currentLocalVersion} • GitHub: v${latestGithubVersion}</div>
-                <div class="update-popup-desc" id="update-popup-desc">${latestGithubChangelog}</div>
-                <div class="update-popup-actions">
-                    <button type="button" class="update-action-btn primary" id="update-check-install-btn">🔄 Check & install updates</button>
-                    <button type="button" class="update-action-btn secondary" id="update-restart-action-btn">⚡ Restart AntiGravity</button>
-                    <button type="button" class="update-action-btn star-btn" id="update-star-action-btn">⭐ Star on GitHub</button>
-                    <button type="button" class="update-action-btn support-btn" id="update-support-action-btn">💜 Support project (Tribute)</button>
-                    <button type="button" class="update-action-btn secondary" id="update-feedback-action-btn">💬 Suggest feature / Report bug</button>
-                </div>
-                <div class="update-popup-footer">
-                    <div class="update-toggle-row" id="update-autoupdate-row">
-                        <span class="update-toggle-label" id="update-autoupdate-label">🔄 Auto-update from GitHub</span>
-                        <div class="update-toggle-control">
-                            <span class="update-toggle-state" id="update-autoupdate-state">${autoUpdateEnabled ? 'On' : 'Off'}</span>
-                            <div class="update-toggle-switch ${autoUpdateEnabled ? 'active' : ''}" id="update-autoupdate-switch" role="switch" aria-checked="${autoUpdateEnabled}">
-                                <div class="update-toggle-knob"></div>
+                <div class="agy-section-card agy-status-card">
+                    <div class="agy-upd-head">
+                        <div class="agy-upd-head-left">
+                            <div class="agy-upd-title-row">
+                                <span class="agy-upd-dot" id="update-status-dot"></span>
+                                <span class="update-popup-title" id="update-popup-title">Up to date</span>
                             </div>
+                            <div class="agy-upd-meta" id="update-popup-meta">v${currentLocalVersion}</div>
+                        </div>
+                        <div class="update-version-badge" id="update-version-badge">v${currentLocalVersion}</div>
+                    </div>
+                    <div class="update-popup-desc" id="update-popup-desc">${latestGithubChangelog}</div>
+                    <div class="agy-upd-btn-pair">
+                        <button type="button" class="update-action-btn secondary" id="update-check-install-btn">${AGY_TOP_ICONS.refresh}<span id="update-check-install-lbl">Check updates</span></button>
+                        <button type="button" class="update-action-btn secondary agy-restart-btn" id="update-restart-action-btn">${AGY_TOP_ICONS.power}<span id="update-restart-lbl">Restart</span></button>
+                    </div>
+                </div>
+
+                <div class="agy-section-card agy-autoupd-card">
+                    <div class="update-toggle-row" id="update-autoupdate-row">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="update-autoupdate-label">Auto-update from GitHub</span>
+                            <span class="agy-row-hint" id="update-autoupdate-hint">Silently install new releases</span>
+                        </div>
+                        <div class="update-toggle-switch ${autoUpdateEnabled ? 'active' : ''}" id="update-autoupdate-switch" role="switch" aria-checked="${autoUpdateEnabled}">
+                            <div class="update-toggle-knob"></div>
                         </div>
                     </div>
-                    <button type="button" class="update-uninstall-link" id="update-uninstall-trigger-btn">🗑️ Uninstall toolkit…</button>
+                </div>
+
+                <div class="agy-community-block">
+                    <div class="agy-community-grid">
+                        <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
+                        <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
+                    </div>
+                    <button type="button" class="agy-feedback-link" id="update-feedback-action-btn">
+                        <span class="agy-feedback-left">${AGY_TOP_ICONS.message}<span id="update-feedback-lbl">Suggest feature / Report bug</span></span>
+                        <span class="agy-feedback-arrow">↗</span>
+                    </button>
+                </div>
+
+                <div class="update-popup-footer">
+                    <button type="button" class="update-uninstall-link" id="update-uninstall-trigger-btn">${AGY_TOP_ICONS.trash}<span id="update-uninstall-lbl">Uninstall toolkit…</span></button>
                     <div class="update-uninstall-confirm" id="update-uninstall-confirm-box" style="display: none;">
                         <div class="update-uninstall-warn" id="update-uninstall-warn-text"></div>
                         <div class="update-uninstall-btn-row">
@@ -424,27 +482,28 @@ function initLanguageSwitcher() {
             100% { transform: scale(1.25); opacity: 1; }
         }
 
-        /* Unified Tabbed Toolkit Popup */
+        /* Unified Tabbed Toolkit Popup (v3.2.0 Native Design System) */
         .update-popup {
             position: fixed;
             top: 40px;
             left: 16px;
-            width: 320px;
+            width: 354px;
+            box-sizing: border-box;
             max-height: calc(100vh - 54px);
             overflow-y: auto;
-            background: var(--card, var(--background, #1e1f22));
-            border: 1px solid var(--card-border, var(--border, #3c4043));
-            border-radius: 12px;
-            padding: 12px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            background: var(--card, var(--background, #1c1d22));
+            border: 1px solid var(--card-border, var(--border, #34373e));
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.18);
             color: var(--foreground, #e8eaed);
             display: none;
             flex-direction: column;
-            gap: 9px;
+            gap: 11px;
             z-index: 1000000;
-            backdrop-filter: blur(14px);
+            backdrop-filter: blur(16px);
         }
-        .update-popup.warn-mode { border-color: #f59e0b; }
+        .update-popup.warn-mode { border-color: rgba(245, 158, 11, 0.55); }
         .topbar-controls-wrapper.show-popup .update-popup { display: flex !important; }
         .update-popup-header {
             display: flex;
@@ -452,22 +511,62 @@ function initLanguageSwitcher() {
             justify-content: space-between;
             gap: 8px;
         }
+        .agy-brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .agy-brand-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+            color: var(--foreground, #e8eaed);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .agy-brand-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
         .agy-brand-title {
-            font-size: 11.5px;
+            font-size: 13px;
             font-weight: 700;
+            line-height: 1.2;
             color: var(--foreground, #e8eaed);
             letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .agy-brand-sub {
+            font-size: 11px;
+            line-height: 1.2;
+            color: var(--muted-foreground, #9aa0a6);
+            font-variant-numeric: tabular-nums;
+            margin-top: 1px;
         }
         .update-popup-close {
-            font-size: 11px;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11.5px;
             color: var(--muted-foreground, #9aa0a6);
             cursor: pointer;
-            padding: 2px 5px;
-            border-radius: 5px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            transition: background 0.14s ease, color 0.14s ease;
         }
         .update-popup-close:hover {
             color: var(--foreground, #ffffff);
-            background: var(--secondary, rgba(128,128,128,0.14));
+            background: var(--secondary, rgba(128,128,128,0.18));
         }
 
         .agy-tabs-row {
@@ -476,253 +575,421 @@ function initLanguageSwitcher() {
             gap: 4px;
             padding: 3px;
             background: var(--secondary, rgba(128, 128, 128, 0.12));
-            border-radius: 8px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+            border-radius: 10px;
         }
         .agy-tab-btn {
             position: relative;
             border: none;
             background: transparent;
             color: var(--muted-foreground, #9aa0a6);
-            font-size: 10.5px;
+            font-family: inherit;
+            font-size: 11.5px;
             font-weight: 600;
-            padding: 5px 8px;
-            border-radius: 6px;
+            padding: 6px 8px;
+            border-radius: 7px;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 6px;
             transition: background 0.15s ease, color 0.15s ease;
         }
+        .agy-tab-btn:hover:not(.active) { color: var(--foreground, #e8eaed); }
         .agy-tab-btn.active {
-            background: var(--card, var(--background, #2b2d31));
+            background: var(--card, var(--background, #282a30));
             color: var(--foreground, #ffffff);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
         }
         .agy-tab-dot {
             display: none;
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #fbbf24;
+            background: #34d399;
         }
         .agy-tab-dot.show { display: inline-block; }
 
         .agy-tab-pane {
             display: none;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
         }
         .agy-tab-pane.active { display: flex; }
 
         .agy-section-card {
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            padding: 8px 9px;
-            border-radius: 8px;
-            background: var(--secondary, rgba(128, 128, 128, 0.08));
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.14));
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 11px;
+            background: var(--secondary, rgba(128, 128, 128, 0.09));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
         }
+        .agy-autoupd-card { padding: 9px 12px; }
         .agy-section-title {
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
             color: var(--muted-foreground, #9aa0a6);
         }
+        .agy-card-head-row { padding: 0 !important; }
+        .agy-card-head-row:hover { background: transparent !important; }
         .agy-sub-options {
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            padding-top: 4px;
-            border-top: 1px dashed var(--border, rgba(128, 128, 128, 0.18));
+            gap: 10px;
+            padding-top: 9px;
+            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+            transition: opacity 0.16s ease;
         }
         .agy-sub-options.disabled {
             opacity: 0.42;
             pointer-events: none;
         }
-        .agy-check-row {
+        .agy-row-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+        .agy-row-hint {
+            font-size: 10.5px;
+            line-height: 1.3;
+            color: var(--muted-foreground, #9aa0a6);
+            opacity: 0.82;
+        }
+        .agy-row-divider {
+            padding-top: 9px !important;
+            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+            border-radius: 0 !important;
+        }
+        .agy-row-disabled {
+            opacity: 0.52;
+            pointer-events: none;
+        }
+        .agy-slider-block {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-top: 2px;
+        }
+        .agy-slider-head {
             display: flex;
             align-items: center;
-            gap: 7px;
-            font-size: 10.5px;
-            color: var(--secondary-foreground, var(--foreground, #bdc1c6));
-            cursor: pointer;
-            padding: 2px 3px;
+            justify-content: space-between;
+            gap: 8px;
         }
-        .agy-check-row input[type="checkbox"] {
-            accent-color: #10b981;
-            width: 13px;
-            height: 13px;
+        .agy-slider-lbl {
+            font-size: 11.5px;
+            color: var(--muted-foreground, #9aa0a6);
+            font-weight: 500;
+        }
+        .agy-slider-val {
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-range-input {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: var(--border, rgba(128, 128, 128, 0.32));
+            outline: none;
             cursor: pointer;
             margin: 0;
         }
-        .agy-slider-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 2px 3px;
-            font-size: 10px;
-            color: var(--muted-foreground, #9aa0a6);
-        }
-        .agy-slider-row input[type="range"] {
-            flex: 1;
-            accent-color: #f59e0b;
-            height: 4px;
+        .agy-range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--foreground, #f8fafc);
+            border: 2px solid var(--card, #1c1d22);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.36);
             cursor: pointer;
+            transition: transform 0.12s ease;
         }
-        .agy-slider-val {
-            min-width: 30px;
-            text-align: right;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            color: #fbbf24;
-        }
+        .agy-range-input::-webkit-slider-thumb:hover { transform: scale(1.12); }
         .agy-width-block {
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            padding: 2px 3px;
+            gap: 7px;
+        }
+        .agy-width-cur {
+            font-size: 11px;
+            color: var(--muted-foreground, #9aa0a6);
+            font-variant-numeric: tabular-nums;
         }
         .agy-seg-group {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 3px;
-            padding: 2px;
-            border-radius: 7px;
-            background: var(--muted, rgba(128, 128, 128, 0.12));
+            padding: 3px;
+            border-radius: 8px;
+            background: var(--background, rgba(12, 13, 18, 0.5));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
         }
         .agy-seg-btn {
             border: none;
-            border-radius: 5px;
-            padding: 4px 4px;
-            font-size: 10px;
+            border-radius: 6px;
+            padding: 5px 4px;
+            font-family: inherit;
+            font-size: 11px;
             font-weight: 600;
             background: transparent;
             color: var(--muted-foreground, #9aa0a6);
             cursor: pointer;
             transition: background 0.12s ease, color 0.12s ease;
         }
+        .agy-seg-btn:hover:not(.active) { color: var(--foreground, #e8eaed); }
         .agy-seg-btn.active {
-            background: var(--card, var(--background, #2b2d31));
+            background: var(--card, #282a30);
             color: var(--foreground, #ffffff);
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
+        .agy-export-btn {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 12px;
+            border-radius: 11px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.2));
+            background: var(--secondary, rgba(128, 128, 128, 0.1));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .agy-export-btn:hover {
+            background: var(--onyx-selected, rgba(128, 128, 128, 0.18));
+            border-color: var(--glass-border, rgba(160, 174, 192, 0.35));
+        }
+        .agy-export-btn:disabled { opacity: 0.6; cursor: wait; }
+        .agy-export-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-export-left svg { color: var(--muted-foreground, #9aa0a6); }
+        .agy-md-pill {
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: var(--card, rgba(20, 22, 26, 0.7));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.2));
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 10.5px;
+            color: var(--muted-foreground, #9aa0a6);
+            flex-shrink: 0;
         }
 
+        /* Tab 2: Updates & Community */
+        .agy-upd-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agy-upd-head-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .agy-upd-title-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .agy-upd-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            flex-shrink: 0;
+        }
+        .update-popup.warn-mode .agy-upd-dot { background: #fbbf24; }
+        .update-popup.checking-mode .agy-upd-dot { background: #60a5fa; animation: agy-dot-blink 0.6s infinite alternate; }
         .update-popup-title {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
-            color: var(--success, #34d399);
+            color: var(--foreground, #e8eaed);
             line-height: 1.3;
         }
-        .update-popup.warn-mode .update-popup-title { color: var(--warning, #fbbf24); }
+        .agy-upd-meta {
+            font-size: 11px;
+            color: var(--muted-foreground, #9aa0a6);
+            padding-left: 14px;
+            font-variant-numeric: tabular-nums;
+        }
         .update-version-badge {
             display: inline-block;
-            align-self: flex-start;
-            background: var(--secondary, rgba(128, 128, 128, 0.12));
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.2));
+            background: var(--card, rgba(20, 22, 26, 0.7));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
             border-radius: 6px;
-            padding: 2px 6px;
-            font-size: 10px;
+            padding: 2px 7px;
+            font-size: 11px;
             font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
             color: var(--foreground, #e8eaed);
             font-weight: 600;
+            flex-shrink: 0;
         }
+        .update-popup.warn-mode .update-version-badge { color: #34d399; border-color: rgba(52, 211, 153, 0.34); }
         .update-popup-desc {
-            font-size: 10px;
-            line-height: 1.45;
+            font-size: 11.5px;
+            line-height: 1.48;
             color: var(--muted-foreground, #9aa0a6);
-            max-height: 92px;
+            max-height: 84px;
             overflow-y: auto;
             white-space: pre-line;
         }
-        .update-popup-actions {
+        .agy-upd-btn-pair {
             display: flex;
-            flex-direction: column;
-            gap: 5px;
+            align-items: center;
+            gap: 7px;
+            padding-top: 2px;
         }
         .update-action-btn {
-            background: #10b981;
-            color: #ffffff;
-            border: none;
-            border-radius: 6px;
-            padding: 6px 10px;
-            font-size: 10.5px;
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: inherit;
+            background: var(--card, #282a30);
+            color: var(--foreground, #e8eaed);
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+            border-radius: 9px;
+            padding: 7px 11px;
+            font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.15s ease;
-            text-align: center;
+            transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            white-space: nowrap;
         }
-        .update-popup.warn-mode .update-action-btn.primary {
-            background: #f59e0b;
-            color: #1e1f22;
-            font-weight: 700;
-        }
-        .update-action-btn.secondary {
-            background: var(--secondary, rgba(128, 128, 128, 0.12));
-            color: var(--secondary-foreground, var(--foreground, #bdc1c6));
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.18));
-        }
-        .update-action-btn.primary:hover { background: #059669; }
-        .update-popup.warn-mode .update-action-btn.primary:hover { background: #fbbf24; }
-        .update-action-btn.secondary:hover {
-            background: var(--onyx-selected, var(--secondary, rgba(128, 128, 128, 0.2)));
+        .update-action-btn:hover {
+            background: var(--onyx-selected, rgba(128, 128, 128, 0.22));
             color: var(--foreground, #ffffff);
         }
-        .update-action-btn.star-btn {
-            background: rgba(251, 191, 36, 0.12);
-            color: var(--warning, #fbbf24);
-            border: 1px solid rgba(251, 191, 36, 0.30);
+        .update-action-btn.primary {
+            background: #10b981;
+            color: #062118;
+            border-color: transparent;
+            font-weight: 700;
         }
-        .update-action-btn.star-btn:hover { background: rgba(251, 191, 36, 0.22); }
-        .update-action-btn.support-btn {
-            background: rgba(168, 85, 247, 0.14);
-            color: #c084fc;
-            border: 1px solid rgba(168, 85, 247, 0.34);
+        .update-action-btn.primary:hover { background: #34d399; color: #062118; }
+        .agy-restart-btn {
+            flex: 0 0 auto;
+            color: var(--muted-foreground, #9aa0a6);
         }
-        .update-action-btn.support-btn:hover { background: rgba(168, 85, 247, 0.24); }
-        [data-theme="light"] .update-action-btn.support-btn { color: #7e22ce; }
+        .agy-restart-btn:hover { color: var(--foreground, #ffffff); }
         .update-action-btn:disabled { opacity: 0.6; cursor: wait; }
+
+        .agy-community-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .agy-community-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+        .agy-comm-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+            background: var(--secondary, rgba(128, 128, 128, 0.1));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+        }
+        .agy-comm-btn:hover {
+            background: var(--onyx-selected, rgba(128, 128, 128, 0.18));
+            border-color: var(--glass-border, rgba(160, 174, 192, 0.34));
+        }
+        .agy-feedback-link {
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+        .agy-feedback-link:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.1));
+            border-color: var(--border, rgba(128, 128, 128, 0.16));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-feedback-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+        .agy-feedback-arrow { opacity: 0.7; font-size: 11px; flex-shrink: 0; }
 
         .update-popup-footer {
             display: flex;
             flex-direction: column;
             gap: 6px;
-            padding-top: 6px;
-            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.15));
+            padding-top: 8px;
+            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
         }
         .update-toggle-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            padding: 3px 4px;
+            gap: 10px;
+            padding: 2px 0;
             border-radius: 6px;
             cursor: pointer;
-            transition: background 0.15s ease;
+            transition: opacity 0.15s ease;
         }
-        .update-toggle-row:hover { background: var(--muted, rgba(128, 128, 128, 0.08)); }
         .update-toggle-label {
-            font-size: 10.5px;
-            color: var(--secondary-foreground, var(--foreground, #bdc1c6));
+            font-size: 12px;
+            color: var(--foreground, #e8eaed);
             font-weight: 500;
-        }
-        .update-toggle-control { display: flex; align-items: center; gap: 5px; }
-        .update-toggle-state {
-            font-size: 9.5px;
-            font-weight: 600;
-            color: var(--muted-foreground, #9aa0a6);
-            min-width: 24px;
-            text-align: right;
+            line-height: 1.3;
         }
         .update-toggle-switch {
             position: relative;
-            width: 26px;
-            height: 14px;
-            background: #4b5563;
+            width: 34px;
+            height: 19px;
+            background: var(--border, #4b5563);
             border-radius: 999px;
-            transition: background-color 0.18s ease;
+            transition: background-color 0.18s ease, opacity 0.18s ease;
             flex-shrink: 0;
         }
         .update-toggle-switch.active { background: #10b981; }
@@ -730,39 +997,45 @@ function initLanguageSwitcher() {
             position: absolute;
             top: 2px;
             left: 2px;
-            width: 10px;
-            height: 10px;
+            width: 15px;
+            height: 15px;
             background: #ffffff;
             border-radius: 50%;
-            transition: transform 0.18s ease;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
         }
-        .update-toggle-switch.active .update-toggle-knob { transform: translateX(12px); }
+        .update-toggle-switch.active .update-toggle-knob { transform: translateX(15px); }
         .update-uninstall-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            align-self: center;
             background: transparent;
             border: none;
-            color: #80868b;
-            font-size: 9.5px;
-            padding: 3px 6px;
-            border-radius: 4px;
+            color: var(--muted-foreground, #80868b);
+            font-family: inherit;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 7px;
             cursor: pointer;
-            text-align: center;
+            transition: background 0.14s ease, color 0.14s ease;
         }
-        .update-uninstall-link:hover { color: #fca5a5; background: rgba(239, 68, 68, 0.10); }
+        .update-uninstall-link:hover { color: #f87171; background: rgba(239, 68, 68, 0.10); }
         .update-uninstall-confirm {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
             background: rgba(239, 68, 68, 0.08);
             border: 1px solid rgba(239, 68, 68, 0.28);
-            border-radius: 6px;
-            padding: 7px 8px;
+            border-radius: 9px;
+            padding: 9px 10px;
         }
-        .update-uninstall-warn { font-size: 9.5px; line-height: 1.4; color: var(--foreground, #e8eaed); }
-        .update-uninstall-btn-row { display: flex; gap: 5px; }
-        .update-uninstall-btn-row .update-action-btn { flex: 1; padding: 5px 8px; }
-        .update-action-btn.danger-btn { background: #ef4444; color: #ffffff; }
-        .update-action-btn.danger-btn:hover { background: #dc2626; }
+        .update-uninstall-warn { font-size: 11px; line-height: 1.45; color: var(--foreground, #e8eaed); }
+        .update-uninstall-btn-row { display: flex; gap: 6px; }
+        .update-uninstall-btn-row .update-action-btn { flex: 1; padding: 6px 8px; }
+        .update-action-btn.danger-btn { background: #ef4444; color: #ffffff; border-color: transparent; }
+        .update-action-btn.danger-btn:hover { background: #dc2626; color: #ffffff; }
 
         /* Widen Model Selector dropdown beyond native max-w-80 (320px) so model names & badges never truncate */
         .agy-overlay:has([data-testid="model-selector-panel"]) {
@@ -796,16 +1069,19 @@ function initLanguageSwitcher() {
     const paneToolkit = document.getElementById('agy-pane-toolkit');
     const paneUpdates = document.getElementById('agy-pane-updates');
     const popupTitle = document.getElementById('update-popup-title');
+    const popupMeta = document.getElementById('update-popup-meta');
     const popupVersionBadge = document.getElementById('update-version-badge');
     const popupDesc = document.getElementById('update-popup-desc');
+    const brandSub = document.getElementById('agy-brand-sub');
     const checkInstallBtn = document.getElementById('update-check-install-btn');
+    const checkInstallLbl = document.getElementById('update-check-install-lbl');
     const restartBtn = document.getElementById('update-restart-action-btn');
+    const restartLbl = document.getElementById('update-restart-lbl');
     const starBtn = document.getElementById('update-star-action-btn');
     const supportBtn = document.getElementById('update-support-action-btn');
     const feedbackBtn = document.getElementById('update-feedback-action-btn');
     const autoUpdateRow = document.getElementById('update-autoupdate-row');
     const autoUpdateSwitch = document.getElementById('update-autoupdate-switch');
-    const autoUpdateStateLabel = document.getElementById('update-autoupdate-state');
     const uninstallTriggerBtn = document.getElementById('update-uninstall-trigger-btn');
     const uninstallConfirmBox = document.getElementById('update-uninstall-confirm-box');
     const uninstallWarnText = document.getElementById('update-uninstall-warn-text');
@@ -828,10 +1104,13 @@ function initLanguageSwitcher() {
         const cfg = api.getSettings();
         const swCtx = document.getElementById('tk-sw-ctx-enable');
         const subCtx = document.getElementById('tk-ctx-sub');
-        const chkMini = document.getElementById('tk-chk-ctx-minibar');
-        const chkAuto = document.getElementById('tk-chk-ctx-autopopup');
+        const swMini = document.getElementById('tk-sw-ctx-minibar');
+        const swAuto = document.getElementById('tk-sw-ctx-autopopup');
+        const rowAuto = document.getElementById('tk-row-ctx-autopopup');
+        const hintAuto = document.getElementById('tk-hint-ctx-autopopup');
         const rngThr = document.getElementById('tk-rng-ctx-threshold');
         const valThr = document.getElementById('tk-val-ctx-threshold');
+        const valWidth = document.getElementById('tk-val-chat-width');
         const swPnav = document.getElementById('tk-sw-pnav');
 
         if (swCtx) {
@@ -839,14 +1118,19 @@ function initLanguageSwitcher() {
             swCtx.setAttribute('aria-checked', String(!!cfg.contextEnabled));
         }
         if (subCtx) subCtx.classList.toggle('disabled', !cfg.contextEnabled);
-        if (chkMini) chkMini.checked = !!cfg.contextShowMiniBar;
-        if (chkAuto) {
-            chkAuto.checked = !!cfg.contextAutoPopup;
-            const autoRow = chkAuto.closest('.agy-check-row');
-            if (autoRow) {
-                autoRow.style.opacity = cfg.contextShowMiniBar ? '0.48' : '1';
-                autoRow.style.pointerEvents = cfg.contextShowMiniBar ? 'none' : '';
-            }
+        if (swMini) {
+            swMini.classList.toggle('active', !!cfg.contextShowMiniBar);
+            swMini.setAttribute('aria-checked', String(!!cfg.contextShowMiniBar));
+        }
+        if (swAuto) {
+            swAuto.classList.toggle('active', !!cfg.contextAutoPopup);
+            swAuto.setAttribute('aria-checked', String(!!cfg.contextAutoPopup));
+        }
+        if (rowAuto) {
+            rowAuto.classList.toggle('agy-row-disabled', !!cfg.contextShowMiniBar);
+        }
+        if (hintAuto) {
+            hintAuto.textContent = cfg.contextShowMiniBar ? tk('ctxAutoDisabledHint') : tk('ctxAutoEnabledHint');
         }
         if (rngThr) rngThr.value = String(cfg.contextThreshold);
         if (valThr) valThr.textContent = cfg.contextThreshold + '%';
@@ -854,20 +1138,25 @@ function initLanguageSwitcher() {
             swPnav.classList.toggle('active', !!cfg.promptNavEnabled);
             swPnav.setAttribute('aria-checked', String(!!cfg.promptNavEnabled));
         }
+        let activeWidthText = tk('wDefault');
         document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(b => {
-            b.classList.toggle('active', b.getAttribute('data-width') === cfg.chatWidth);
+            const isAct = b.getAttribute('data-width') === cfg.chatWidth;
+            b.classList.toggle('active', isAct);
+            if (isAct) activeWidthText = b.textContent || activeWidthText;
         });
+        if (valWidth) valWidth.textContent = activeWidthText;
     }
     window.__agy_render_toolkit_controls = renderToolkitControls;
 
     function applyToolkitUiTranslations() {
         const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        setTxt('agy-brand-title', tk('brand'));
+        setTxt('agy-brand-title', 'AntiGravity Features');
+        if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${tk('tabToolkit')}`;
         setTxt('agy-tab-toolkit-lbl', tk('tabToolkit'));
         setTxt('agy-tab-updates-lbl', tk('tabUpdates'));
         setTxt('tk-sec-ctx', tk('ctxSection'));
-        setTxt('tk-lbl-ctx-enable', tk('ctxEnable'));
         setTxt('tk-lbl-ctx-minibar', tk('ctxShowMiniBar'));
+        setTxt('tk-hint-ctx-minibar', tk('ctxMiniBarHint'));
         setTxt('tk-lbl-ctx-autopopup', tk('ctxAutoPopup'));
         setTxt('tk-lbl-ctx-threshold', tk('ctxThreshold'));
         setTxt('tk-sec-ux', tk('uxSection'));
@@ -878,14 +1167,16 @@ function initLanguageSwitcher() {
         setTxt('tk-w-full', tk('wFull'));
         setTxt('tk-lbl-pnav', tk('promptNav'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
-        setTxt('update-autoupdate-label', '🔄 ' + tk('autoUpdate'));
-        if (starBtn) starBtn.textContent = '⭐ ' + tk('btnStar');
-        if (supportBtn) supportBtn.textContent = '💜 ' + tk('btnSupport');
-        if (feedbackBtn) feedbackBtn.textContent = '💬 ' + tk('btnFeedback');
-        if (uninstallTriggerBtn) uninstallTriggerBtn.textContent = '🗑️ ' + tk('btnUninstall');
+        setTxt('update-autoupdate-label', tk('autoUpdate'));
+        setTxt('update-autoupdate-hint', tk('autoUpdateHint'));
+        setTxt('update-star-lbl', tk('btnStarShort'));
+        setTxt('update-support-lbl', tk('btnSupportShort'));
+        setTxt('update-feedback-lbl', tk('btnFeedback'));
+        setTxt('update-uninstall-lbl', tk('btnUninstall'));
         if (uninstallConfirmBtn && !uninstallConfirmBtn.dataset.cliFallback) uninstallConfirmBtn.textContent = tk('btnConfirmUninstall');
         if (uninstallCancelBtn) uninstallCancelBtn.textContent = tk('btnCancel');
         if (uninstallWarnText) uninstallWarnText.textContent = tk('uninstallWarn');
+        renderToolkitControls();
         renderAutoUpdateToggle();
         renderVersionState();
         if (window.__agy_toolkit_api) window.__agy_toolkit_api.refreshI18n();
@@ -902,22 +1193,26 @@ function initLanguageSwitcher() {
             renderToolkitControls();
         });
     }
-    const chkMiniEl = document.getElementById('tk-chk-ctx-minibar');
-    if (chkMiniEl) {
-        chkMiniEl.addEventListener('change', (e) => {
+    const rowCtxMini = document.getElementById('tk-row-ctx-minibar');
+    if (rowCtxMini) {
+        rowCtxMini.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!window.__agy_toolkit_api) return;
-            window.__agy_toolkit_api.saveSettings({ contextShowMiniBar: !!chkMiniEl.checked });
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ contextShowMiniBar: !cur.contextShowMiniBar });
             renderToolkitControls();
             startTopbarTrackingBurst(350);
         });
     }
-    const chkAutoEl = document.getElementById('tk-chk-ctx-autopopup');
-    if (chkAutoEl) {
-        chkAutoEl.addEventListener('change', (e) => {
+    const rowCtxAuto = document.getElementById('tk-row-ctx-autopopup');
+    if (rowCtxAuto) {
+        rowCtxAuto.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!window.__agy_toolkit_api) return;
-            window.__agy_toolkit_api.saveSettings({ contextAutoPopup: !!chkAutoEl.checked });
+            const cur = window.__agy_toolkit_api.getSettings();
+            if (cur.contextShowMiniBar) return;
+            window.__agy_toolkit_api.saveSettings({ contextAutoPopup: !cur.contextAutoPopup });
+            renderToolkitControls();
         });
     }
     const rngThrEl = document.getElementById('tk-rng-ctx-threshold');
@@ -958,7 +1253,7 @@ function initLanguageSwitcher() {
             if (lbl) lbl.textContent = tk('exporting');
             try {
                 const res = await window.__agy_toolkit_api.exportChat();
-                if (lbl) lbl.textContent = res && res.ok ? ('✅ ' + tk('exported')) : tk('exportEmpty');
+                if (lbl) lbl.textContent = res && res.ok ? ('✓ ' + tk('exported')) : tk('exportEmpty');
             } catch (err) {
                 if (lbl) lbl.textContent = tk('exportEmpty');
             } finally {
@@ -989,10 +1284,9 @@ function initLanguageSwitcher() {
     }
 
     function renderAutoUpdateToggle() {
-        if (!autoUpdateSwitch || !autoUpdateStateLabel) return;
+        if (!autoUpdateSwitch) return;
         autoUpdateSwitch.classList.toggle('active', !!autoUpdateEnabled);
         autoUpdateSwitch.setAttribute('aria-checked', String(!!autoUpdateEnabled));
-        autoUpdateStateLabel.innerText = autoUpdateEnabled ? tk('on') : tk('off');
     }
 
     function resetUninstallConfirmUI() {
@@ -1405,7 +1699,7 @@ function initLanguageSwitcher() {
         if (!popupCard) return;
         const anchorEl = (versionBtn && versionBtn.getBoundingClientRect().width > 0) ? versionBtn : wrapper;
         const aRect = anchorEl.getBoundingClientRect();
-        const popW = popupCard.offsetWidth || 320;
+        const popW = popupCard.offsetWidth || 354;
         const idealRight = Math.round(window.innerWidth - aRect.right);
         const maxRight = Math.max(10, window.innerWidth - popW - 10);
         const right = Math.max(10, Math.min(idealRight, maxRight));
@@ -1478,43 +1772,56 @@ function initLanguageSwitcher() {
         if (isBusyUpdating) return;
         hasRemoteUpdate = compareSemverClient(latestGithubVersion, currentLocalVersion) > 0;
         versionBtn.classList.remove('state-ok', 'state-attention', 'state-checking');
-        popupCard.classList.remove('warn-mode');
+        popupCard.classList.remove('warn-mode', 'checking-mode');
         if (tabUpdatesDot) tabUpdatesDot.classList.toggle('show', hasRemoteUpdate || isUpdatePending);
+        if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${tk('tabToolkit')}`;
+        if (restartLbl) restartLbl.textContent = tk('btnRestartShort');
+        if (restartBtn) restartBtn.title = tk('btnRestart');
+
+        const checkedPart = lastCheckedTimeStr ? (' · ' + tk('checkedAt', { time: lastCheckedTimeStr })) : '';
 
         if (hasRemoteUpdate) {
             versionBtn.classList.add('state-attention');
             popupCard.classList.add('warn-mode');
             versionBtn.title = tk('updAvailable', { ver: latestGithubVersion });
-            popupTitle.innerText = '🟠 ' + tk('updAvailable', { ver: latestGithubVersion });
-            popupVersionBadge.innerText = `v${currentLocalVersion} → v${latestGithubVersion}`;
-            popupDesc.innerText = latestGithubChangelog || '';
-            checkInstallBtn.innerText = '⬇️ ' + tk('btnCheckUpdate') + ' (v' + latestGithubVersion + ')';
-            restartBtn.innerText = '⚡ ' + tk('btnRestart');
+            popupTitle.textContent = tk('updAvailable', { ver: latestGithubVersion });
+            if (popupMeta) popupMeta.textContent = `v${currentLocalVersion} → v${latestGithubVersion}`;
+            popupVersionBadge.textContent = `v${latestGithubVersion}`;
+            popupDesc.textContent = latestGithubChangelog || '';
+            checkInstallBtn.classList.remove('secondary');
+            checkInstallBtn.classList.add('primary');
+            if (checkInstallLbl) checkInstallLbl.textContent = tk('btnInstallVer', { ver: latestGithubVersion });
         } else if (isUpdatePending) {
             versionBtn.classList.add('state-attention');
             popupCard.classList.add('warn-mode');
             versionBtn.title = tk('updPending');
-            popupTitle.innerText = '🟠 ' + tk('updPending');
-            popupVersionBadge.innerText = tk('updVersionBadge', { local: currentLocalVersion, remote: latestGithubVersion });
-            popupDesc.innerText = latestGithubChangelog || '';
-            checkInstallBtn.innerText = '🔄 ' + tk('btnCheckUpdate');
-            restartBtn.innerText = '🔄 ' + tk('btnRestart');
+            popupTitle.textContent = tk('updPending');
+            if (popupMeta) popupMeta.textContent = `v${currentLocalVersion}${checkedPart}`;
+            popupVersionBadge.textContent = `v${currentLocalVersion}`;
+            popupDesc.textContent = latestGithubChangelog || '';
+            checkInstallBtn.classList.remove('primary');
+            checkInstallBtn.classList.add('secondary');
+            if (checkInstallLbl) checkInstallLbl.textContent = tk('btnCheckShort');
         } else if (isHotUpdated) {
             versionBtn.classList.add('state-ok');
             versionBtn.title = tk('updHotDone', { ver: currentLocalVersion });
-            popupTitle.innerText = '🟢 ' + tk('updHotDone', { ver: currentLocalVersion });
-            popupVersionBadge.innerText = tk('updVersionBadge', { local: currentLocalVersion, remote: latestGithubVersion });
-            popupDesc.innerText = (latestGithubChangelog || '') + (extraStatusText ? '\n(' + extraStatusText + ')' : '');
-            checkInstallBtn.innerText = '🔄 ' + tk('btnCheckUpdate');
-            restartBtn.innerText = '⚡ ' + tk('btnRestart');
+            popupTitle.textContent = tk('updHotDone', { ver: currentLocalVersion });
+            if (popupMeta) popupMeta.textContent = `v${currentLocalVersion}${checkedPart}`;
+            popupVersionBadge.textContent = `v${currentLocalVersion}`;
+            popupDesc.textContent = (latestGithubChangelog || '') + (extraStatusText ? '\n(' + extraStatusText + ')' : '');
+            checkInstallBtn.classList.remove('primary');
+            checkInstallBtn.classList.add('secondary');
+            if (checkInstallLbl) checkInstallLbl.textContent = tk('btnCheckShort');
         } else {
             versionBtn.classList.add('state-ok');
-            versionBtn.title = `${tk('brand')} v${currentLocalVersion}`;
-            popupTitle.innerText = '🟢 ' + tk('updLatest');
-            popupVersionBadge.innerText = tk('updVersionBadge', { local: currentLocalVersion, remote: latestGithubVersion });
-            popupDesc.innerText = (latestGithubChangelog || '') + (lastCheckedTimeStr ? '\n' + lastCheckedTimeStr : '');
-            checkInstallBtn.innerText = '🔄 ' + tk('btnCheckUpdate');
-            restartBtn.innerText = '⚡ ' + tk('btnRestart');
+            versionBtn.title = `AntiGravity Features v${currentLocalVersion}`;
+            popupTitle.textContent = tk('updLatest');
+            if (popupMeta) popupMeta.textContent = `v${currentLocalVersion}${checkedPart}`;
+            popupVersionBadge.textContent = `v${currentLocalVersion}`;
+            popupDesc.textContent = latestGithubChangelog || '';
+            checkInstallBtn.classList.remove('primary');
+            checkInstallBtn.classList.add('secondary');
+            if (checkInstallLbl) checkInstallLbl.textContent = tk('btnCheckShort');
         }
     }
 
@@ -1637,7 +1944,7 @@ function initLanguageSwitcher() {
                         window.__antigravity_remote_version = latestGithubVersion;
                     }
                     const now = new Date();
-                    lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
                     renderVersionState();
                     return ghMeta;
                 }
@@ -1653,7 +1960,9 @@ function initLanguageSwitcher() {
         switchTab('updates');
         versionBtn.classList.remove('state-ok', 'state-attention');
         versionBtn.classList.add('state-checking');
-        popupTitle.innerText = '⏳ ' + tk('updChecking');
+        popupCard.classList.remove('warn-mode');
+        popupCard.classList.add('checking-mode');
+        popupTitle.textContent = tk('updChecking');
         checkInstallBtn.disabled = true;
 
         try {
@@ -1692,7 +2001,7 @@ function initLanguageSwitcher() {
             }
 
             const now = new Date();
-            lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
             isBusyUpdating = false;
             checkInstallBtn.disabled = false;
             renderVersionState();
@@ -1797,7 +2106,7 @@ function initLanguageSwitcher() {
     if (restartBtn) {
         restartBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
-            restartBtn.innerText = '⏳ …';
+            if (restartLbl) restartLbl.textContent = '…';
             restartBtn.disabled = true;
             try { await fetch('http://127.0.0.1:39228/restart'); } catch (err) {}
         });
