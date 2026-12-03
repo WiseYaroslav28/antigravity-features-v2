@@ -156,6 +156,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
     smartSearch: true,
+    graphEnabled: true,
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -180,6 +181,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
     merged.smartSearch = merged.smartSearch !== false;
+    merged.graphEnabled = merged.graphEnabled !== false;
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -1743,6 +1745,69 @@ function initToolkitFeatures() {
             border-top: 1px solid var(--border, rgba(160, 174, 192, 0.14));
             font-size: 10.5px;
             color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-search-rel-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 4px 2px 6px;
+        }
+        .agy-search-rel-head {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted-foreground, #9aa0a6);
+            padding: 2px 6px;
+        }
+        .agy-search-rel-box {
+            margin-top: 6px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            background: var(--popover, rgba(15, 16, 20, 0.72));
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.18));
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: default;
+        }
+        .agy-search-rel-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.14));
+            background: var(--secondary, rgba(128, 128, 128, 0.07));
+            cursor: pointer;
+            transition: border-color 0.13s ease, background 0.13s ease;
+        }
+        .agy-search-rel-item:hover {
+            border-color: rgba(96, 165, 250, 0.5);
+            background: rgba(96, 165, 250, 0.10);
+        }
+        .agy-search-rel-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+        .agy-search-rel-title {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--foreground, #f8fafc);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .agy-search-rel-why {
+            font-size: 10.5px;
+            color: var(--muted-foreground, #9aa0a6);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
     `;
     document.head.appendChild(featStyle);
@@ -3890,8 +3955,101 @@ function initToolkitFeatures() {
         });
     }
 
+    function formatRelatedReasons(reasons) {
+        if (!Array.isArray(reasons) || !reasons.length) return '';
+        return reasons.map((rs) => {
+            if (rs.kind === 'cite') return tk('searchReasonCite');
+            if (rs.kind === 'file') return `${tk('searchReasonFiles')}: ${(rs.labels || []).join(', ')}`;
+            if (rs.kind === 'entity') return `${tk('searchReasonSymbols')}: ${(rs.labels || []).join(', ')}`;
+            if (rs.kind === 'chain') return `${tk('searchReasonChain')} ±${(rs.labels && rs.labels[0]) || ''}`;
+            return '';
+        }).filter(Boolean).join(' · ');
+    }
+
+    function createRelatedChatRow(rel) {
+        const row = document.createElement('div');
+        row.className = 'agy-search-rel-item';
+        const why = formatRelatedReasons(rel.reasons);
+        const dtStr = formatSearchDate(rel.updatedAt);
+        row.innerHTML = `
+            <div class="agy-search-rel-left">
+                <div class="agy-search-rel-title" title="${escSearchHtml(rel.title)}">${escSearchHtml(rel.title)}</div>
+                ${why ? `<div class="agy-search-rel-why" title="${escSearchHtml(why)}">${escSearchHtml(why)}</div>` : ''}
+            </div>
+            <span class="agy-search-card-meta">
+                ${rel.workspace ? `<span class="agy-search-ws-badge">${escSearchHtml(rel.workspace)}</span>` : ''}
+                ${dtStr ? `<span>${escSearchHtml(dtStr)}</span>` : ''}
+            </span>`;
+        row.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeChatSearchModal();
+            navigateToConversationById(rel.convId);
+        });
+        return row;
+    }
+
+    async function toggleResultRelatedPreview(cardEl, item, relBtn) {
+        if (!cardEl || !item) return;
+        const existing = cardEl.querySelector('.agy-search-rel-box');
+        if (existing) {
+            existing.remove();
+            if (relBtn) relBtn.textContent = tk('searchRelatedBtn');
+            return;
+        }
+        const box = document.createElement('div');
+        box.className = 'agy-search-rel-box';
+        box.innerHTML = `<div style="font-size:11px;color:var(--muted-foreground,#9aa0a6);">${escSearchHtml(tk('ctxLoading'))}</div>`;
+        box.addEventListener('click', (ev) => ev.stopPropagation());
+        cardEl.appendChild(box);
+        if (relBtn) relBtn.textContent = tk('searchHideContext');
+
+        try {
+            const url = `http://127.0.0.1:39228/related-chats?convId=${encodeURIComponent(item.convId)}&limit=4`;
+            const resp = await fetch(url, { cache: 'no-store' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (!data || !data.ok || !Array.isArray(data.related) || !data.related.length) {
+                box.innerHTML = `<div style="font-size:11px;color:var(--muted-foreground,#9aa0a6);">${escSearchHtml(tk('searchRelatedNone'))}</div>`;
+                return;
+            }
+            box.innerHTML = '';
+            data.related.forEach((rel) => box.appendChild(createRelatedChatRow(rel)));
+        } catch (err) {
+            box.innerHTML = `<div style="font-size:11px;color:var(--muted-foreground,#9aa0a6);">${escSearchHtml(tk('searchRelatedNone'))}</div>`;
+        }
+    }
+
+    async function loadRelatedChatsForEmptyState() {
+        const cfg = getToolkitSettings();
+        const convId = getActiveConversationId();
+        if (!convId || cfg.graphEnabled === false) return;
+        const mySeq = ++chatSearchReqSeq;
+        try {
+            const resp = await fetch(`http://127.0.0.1:39228/related-chats?convId=${encodeURIComponent(convId)}&limit=5`, { cache: 'no-store' });
+            if (mySeq !== chatSearchReqSeq || !resp.ok) return;
+            if (!searchBackdrop.classList.contains('open') || (searchInputEl && searchInputEl.value.trim())) return;
+            const data = await resp.json();
+            if (mySeq !== chatSearchReqSeq || !data || !data.ok || !Array.isArray(data.related) || !data.related.length) return;
+            if (!searchListEl) return;
+            const sec = document.createElement('div');
+            sec.className = 'agy-search-rel-section';
+            const head = document.createElement('div');
+            head.className = 'agy-search-rel-head';
+            head.textContent = tk('searchRelatedTitle');
+            sec.appendChild(head);
+            data.related.forEach((rel) => sec.appendChild(createRelatedChatRow(rel)));
+            searchListEl.innerHTML = '';
+            searchListEl.appendChild(sec);
+            if (searchMetaEl && typeof data.elapsedMs === 'number') {
+                searchMetaEl.textContent = `Graph · ${data.elapsedMs} ms`;
+            }
+        } catch (e) {}
+    }
+
     function renderChatSearchResults(data) {
         if (!searchListEl) return;
+        const cfg = getToolkitSettings();
+        const showGraphBtn = cfg.graphEnabled !== false;
         chatSearchResults = Array.isArray(data && data.results) ? data.results : [];
         chatSearchSelectedIdx = chatSearchResults.length > 0 ? 0 : -1;
 
@@ -3928,6 +4086,7 @@ function initToolkitFeatures() {
                 <div class="agy-search-snippet">${renderHighlightedSnippetHtml(item.snippet)}</div>
                 <div class="agy-search-card-actions">
                     <button type="button" class="agy-search-mini-btn agy-search-ctx-btn">${escSearchHtml(tk('searchShowContext'))}</button>
+                    ${showGraphBtn ? `<button type="button" class="agy-search-mini-btn agy-search-rel-btn">${escSearchHtml(tk('searchRelatedBtn'))}</button>` : ''}
                     ${!item.isCurrent ? `<button type="button" class="agy-search-mini-btn agy-search-open-btn">${escSearchHtml(tk('searchOpenChat'))} →</button>` : ''}
                 </div>`;
 
@@ -3942,6 +4101,13 @@ function initToolkitFeatures() {
                 ctxBtn.addEventListener('click', (ev) => {
                     ev.stopPropagation();
                     void toggleResultContextPreview(card, item, ctxBtn);
+                });
+            }
+            const relBtn = card.querySelector('.agy-search-rel-btn');
+            if (relBtn) {
+                relBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    void toggleResultRelatedPreview(card, item, relBtn);
                 });
             }
             const openBtn = card.querySelector('.agy-search-open-btn');
@@ -3967,6 +4133,7 @@ function initToolkitFeatures() {
             chatSearchResults = [];
             chatSearchSelectedIdx = -1;
             renderChatSearchEmpty(tk('searchHintEmpty'));
+            void loadRelatedChatsForEmptyState();
             return;
         }
         const mySeq = ++chatSearchReqSeq;
@@ -3978,6 +4145,7 @@ function initToolkitFeatures() {
             role: chatSearchRole,
             convId,
             smart: cfg.smartSearch !== false ? '1' : '0',
+            graph: cfg.graphEnabled !== false ? '1' : '0',
             subagents: chatSearchSubagents ? '1' : '0',
             limit: '25'
         });
@@ -4027,6 +4195,7 @@ function initToolkitFeatures() {
             void executeChatSearchNow();
         } else {
             renderChatSearchEmpty(tk('searchHintEmpty'));
+            void loadRelatedChatsForEmptyState();
         }
     }
 

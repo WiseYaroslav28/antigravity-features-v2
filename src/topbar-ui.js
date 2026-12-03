@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.4.1: умный поиск BM25+ (падежный стемминг RU/EN, фильтр стоп-слов, мягкий AND->OR фоллбэк, полный FTS5-поиск внутри гигантских чатов), авто-установка глобального скилла antigravity-memory/SKILL.md с Capabilities-заголовком для агентов и секция «Поиск и память» в меню Инструменты.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.5.0: добавлен Слой 2 — локальный Граф связей чатов (memory_graph.js на SQLite, сборка ~0.5 сек на 2 000 чатов, запросы ~3 мс): связывает диалоги по общим файлам кода, техническим символам, прямым ссылкам conversation:// и сессиям проекта; автоподсказки «Связанные с этим чатом» в Ctrl+Shift+F, кнопка «Связи», тумблер в меню (i) и новый MCP-инструмент get_related_conversations для агентов.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -182,7 +182,7 @@ function initLanguageSwitcher() {
                 <div class="agy-section-card">
                     <div class="agy-slider-head">
                         <span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span>
-                        <span class="agy-md-pill">FTS5+ · MCP</span>
+                        <span class="agy-md-pill" id="tk-mem-layers-badge">FTS5+ · Graph · MCP</span>
                     </div>
                     <div class="update-toggle-row" id="tk-row-smart-search">
                         <div class="agy-row-text">
@@ -190,6 +190,15 @@ function initLanguageSwitcher() {
                             <span class="agy-row-hint" id="tk-hint-smart-search">Handles word forms, natural phrases &amp; AI agent MCP skill</span>
                         </div>
                         <div class="update-toggle-switch active" id="tk-sw-smart-search" role="switch" aria-checked="true">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-graph">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-graph">Chat relation graph</span>
+                            <span class="agy-row-hint" id="tk-hint-graph">Links chats by shared files, symbols &amp; projects (~3 ms)</span>
+                        </div>
+                        <div class="update-toggle-switch active" id="tk-sw-graph" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
@@ -1140,6 +1149,8 @@ function initLanguageSwitcher() {
         const valWidth = document.getElementById('tk-val-chat-width');
         const swPnav = document.getElementById('tk-sw-pnav');
         const swSmart = document.getElementById('tk-sw-smart-search');
+        const swGraph = document.getElementById('tk-sw-graph');
+        const memBadge = document.getElementById('tk-mem-layers-badge');
 
         if (swCtx) {
             swCtx.classList.toggle('active', !!cfg.contextEnabled);
@@ -1169,6 +1180,16 @@ function initLanguageSwitcher() {
         if (swSmart) {
             swSmart.classList.toggle('active', cfg.smartSearch !== false);
             swSmart.setAttribute('aria-checked', String(cfg.smartSearch !== false));
+        }
+        if (swGraph) {
+            swGraph.classList.toggle('active', cfg.graphEnabled !== false);
+            swGraph.setAttribute('aria-checked', String(cfg.graphEnabled !== false));
+        }
+        if (memBadge) {
+            const parts = [cfg.smartSearch !== false ? 'FTS5+' : 'FTS5'];
+            if (cfg.graphEnabled !== false) parts.push('Graph');
+            parts.push('MCP');
+            memBadge.textContent = parts.join(' · ');
         }
         let activeWidthText = tk('wDefault');
         document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(b => {
@@ -1201,6 +1222,8 @@ function initLanguageSwitcher() {
         setTxt('tk-sec-mem', tk('memSection'));
         setTxt('tk-lbl-smart-search', tk('memSmartSearch'));
         setTxt('tk-hint-smart-search', tk('memSmartSearchHint'));
+        setTxt('tk-lbl-graph', tk('memGraph'));
+        setTxt('tk-hint-graph', tk('memGraphHint'));
         setTxt('tk-lbl-open-search', tk('searchChatsBtn'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
         if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
@@ -1307,6 +1330,16 @@ function initLanguageSwitcher() {
             if (!window.__agy_toolkit_api) return;
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ smartSearch: cur.smartSearch === false });
+            renderToolkitControls();
+        });
+    }
+    const rowGraph = document.getElementById('tk-row-graph');
+    if (rowGraph) {
+        rowGraph.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ graphEnabled: cur.graphEnabled === false });
             renderToolkitControls();
         });
     }

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url';
 import { exec, execSync, spawn } from 'child_process';
 import crypto from "crypto";
 import { startBackupLoop, runBackupCycle } from "./backup_manager.js";
+import { syncMemoryGraph, getMemoryGraphStats, getRelatedConversations, getGraphBoostMap } from "./memory_graph.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,11 +24,12 @@ const LOG_FILE = path.join(__dirname, "features_v2.log");
 const GEOMETRY_FILE = path.join(__dirname, "backups", "window-geometry.json");
 const ANTIGRAVITY_BRAIN_DIR = path.join(os.homedir(), ".gemini", "antigravity", "brain");
 const ANTIGRAVITY_SUMMARIES_DB = path.join(os.homedir(), ".gemini", "antigravity", "conversation_summaries.db");
+const MEMORY_GRAPH_DB = path.join(__dirname, "backups", "memory-graph.db");
 const ANTIGRAVITY_GLOBAL_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-memory");
 const LOCAL_MEMORY_SKILL_FILE = path.join(__dirname, "skills", "antigravity-memory", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 4; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 5; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 
 const GITHUB_REPO = "WiseYaroslav28/antigravity-features-v2";
 const GITHUB_BRANCH = "main";
@@ -144,6 +146,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   chatWidth: "default",
   promptNavEnabled: true,
   smartSearch: true,
+  graphEnabled: true,
   starPromptDone: false,
   firstSeenAt: 0
 };
@@ -161,6 +164,7 @@ function sanitizeToolkitSettings(raw) {
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
     promptNavEnabled: merged.promptNavEnabled !== false,
     smartSearch: merged.smartSearch !== false,
+    graphEnabled: merged.graphEnabled !== false,
     starPromptDone: merged.starPromptDone === true,
     firstSeenAt: Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0
   };
@@ -974,12 +978,12 @@ function searchSingleConversationLive(convId, terms, role, limit, titleOverride 
   return combined.map(({ _matched, ...rest }) => rest);
 }
 
-function getSearchCapabilitiesSnapshot(smartSearch = true) {
+function getSearchCapabilitiesSnapshot(smartSearch = true, graphEnabled = true) {
   return {
     fts5: true,
     smartStemAndFallback: !!smartSearch,
     vector: false,
-    graph: false
+    graph: !!graphEnabled
   };
 }
 
@@ -992,8 +996,12 @@ async function searchConversationsLocal(opts = {}) {
   const includeSubagents = !!opts.includeSubagents;
   const workspaceHint = String(opts.workspace || '').trim().toLowerCase();
   const smartSearch = opts.smart !== false;
+  const graphEnabled = opts.graph !== false;
   const limit = Math.max(1, Math.min(50, parseInt(opts.limit, 10) || 25));
-  const capabilities = getSearchCapabilitiesSnapshot(smartSearch);
+  const capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled);
+  const graphBoostMap = (scope === 'all' && graphEnabled && convId)
+    ? await getGraphBoostMap(MEMORY_GRAPH_DB, convId)
+    : null;
 
   const { rawTerms, stemmedTerms } = extractSearchTerms(rawQuery, smartSearch);
   const terms = stemmedTerms;
@@ -1069,8 +1077,9 @@ async function searchConversationsLocal(opts = {}) {
       const exactBonus = isSoftOrMode ? 0 : 4.0;
       const recencyScore = computeRecencyBoost(r.last_modified_time);
       const wsScore = (workspaceHint && ws && ws.toLowerCase().includes(workspaceHint)) ? 1.4 : 0;
+      const graphBoost = (graphBoostMap && graphBoostMap.get(cid)) || 0;
       const curBonus = (!singleConvMode && convId && cid === convId) ? 0.35 : 0;
-      const totalScore = exactBonus + coverageScore + titleScore + bm25Mag + recencyScore + wsScore + curBonus;
+      const totalScore = exactBonus + coverageScore + titleScore + bm25Mag + recencyScore + wsScore + graphBoost + curBonus;
 
       scored.push({
         score: totalScore,
@@ -1506,6 +1515,8 @@ const controlServer = http.createServer(async (req, res) => {
       const savedTk = (getSettings().toolkitSettings || {});
       const smartParam = parsedUrl.searchParams.get('smart');
       const smartEnabled = smartParam !== null ? (smartParam !== '0') : (savedTk.smartSearch !== false);
+      const graphParam = parsedUrl.searchParams.get('graph');
+      const graphEnabled = graphParam !== null ? (graphParam !== '0') : (savedTk.graphEnabled !== false);
       const result = await searchConversationsLocal({
         query: parsedUrl.searchParams.get('q') || '',
         scope: parsedUrl.searchParams.get('scope') || 'all',
@@ -1513,6 +1524,7 @@ const controlServer = http.createServer(async (req, res) => {
         role: parsedUrl.searchParams.get('role') || 'all',
         workspace: parsedUrl.searchParams.get('workspace') || '',
         smart: smartEnabled,
+        graph: graphEnabled,
         includeSubagents: parsedUrl.searchParams.get('subagents') === '1',
         limit: parsedUrl.searchParams.get('limit') || '25'
       });
@@ -1548,6 +1560,50 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/related-chats') {
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const convId = parsedUrl.searchParams.get('convId') || '';
+      const limit = parsedUrl.searchParams.get('limit') || '5';
+      const savedTk = (getSettings().toolkitSettings || {});
+      if (savedTk.graphEnabled === false) {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, available: false, disabled: true, related: [] }));
+        return;
+      }
+      if (!fs.existsSync(MEMORY_GRAPH_DB)) {
+        await syncMemoryGraph(MEMORY_GRAPH_DB);
+      }
+      const result = await getRelatedConversations(MEMORY_GRAPH_DB, convId, { limit });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message, related: [] }));
+    }
+    return;
+  }
+
+  if (reqPath === '/memory-status') {
+    try {
+      const savedTk = (getSettings().toolkitSettings || {});
+      const graphStats = await getMemoryGraphStats(MEMORY_GRAPH_DB);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        ok: true,
+        fts5: true,
+        smartSearch: savedTk.smartSearch !== false,
+        graphEnabled: savedTk.graphEnabled !== false,
+        graphStats,
+        vectorEnabled: false
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
   if (reqPath === '/set-toolkit-settings') {
     // Zero-preflight simple GET route so HTTPS -> HTTP localhost writes never get blocked by CORS/PNA preflight
     try {
@@ -1565,7 +1621,8 @@ const controlServer = http.createServer(async (req, res) => {
           body.contextAutoPopup !== undefined ||
           body.contextThreshold !== undefined ||
           body.promptNavEnabled !== undefined ||
-          body.smartSearch !== undefined
+          body.smartSearch !== undefined ||
+          body.graphEnabled !== undefined
         ) {
           patch.toolkitSettings = body;
         }
@@ -1607,6 +1664,7 @@ const controlServer = http.createServer(async (req, res) => {
             body.contextThreshold !== undefined ||
             body.promptNavEnabled !== undefined ||
             body.smartSearch !== undefined ||
+            body.graphEnabled !== undefined ||
             body.starPromptDone !== undefined ||
             body.firstSeenAt !== undefined
           ) {
@@ -2239,30 +2297,89 @@ server.tool(
   async ({ query, conversationId, workspace, role, includeSubagents, limit }) => {
     const savedTk = (getSettings().toolkitSettings || {});
     const smartEnabled = savedTk.smartSearch !== false;
+    const graphEnabled = savedTk.graphEnabled !== false;
     const res = await searchConversationsLocal({
       query,
       scope: conversationId ? 'current' : 'all',
       convId: conversationId || '',
       workspace: workspace || '',
       smart: smartEnabled,
+      graph: graphEnabled,
       role: role || 'all',
       includeSubagents: !!includeSubagents,
       limit: limit || 8
     });
-    const cap = res.capabilities || getSearchCapabilitiesSnapshot(smartEnabled);
-    const capLine = `Capabilities: fts5=${cap.fts5 ? 'ON' : 'OFF'}${cap.smartStemAndFallback ? ' (BM25+stemming+AND->OR)' : ' (strict)'}, vector=${cap.vector ? 'ON' : 'OFF'}, graph=${cap.graph ? 'ON' : 'OFF'} | Mode: ${res.matchMode || 'exact'} | ${res.elapsedMs}ms`;
+    const cap = res.capabilities || getSearchCapabilitiesSnapshot(smartEnabled, graphEnabled);
+    const graphStats = graphEnabled ? await getMemoryGraphStats(MEMORY_GRAPH_DB) : null;
+    const graphTag = cap.graph
+      ? `ON${graphStats && graphStats.indexedChats ? ` (${graphStats.indexedChats} chats)` : ''}`
+      : 'OFF';
+    const capLine = `Capabilities: fts5=${cap.fts5 ? 'ON' : 'OFF'}${cap.smartStemAndFallback ? ' (BM25+stemming+AND->OR)' : ' (strict)'}, vector=${cap.vector ? 'ON' : 'OFF'}, graph=${graphTag} | Mode: ${res.matchMode || 'exact'} | ${res.elapsedMs}ms`;
     if (!res.results.length) {
       return { content: [{ type: "text", text: `${capLine}\nNo matches for "${query}".` }] };
     }
     const lines = [capLine, `Found ${res.results.length} matches for "${query}":`, ''];
-    for (const r of res.results) {
+    for (let i = 0; i < res.results.length; i++) {
+      const r = res.results[i];
       const dateStr = r.updatedAt ? String(r.updatedAt).slice(0, 16).replace('T', ' ') : '';
       const ws = r.workspace ? ` · ${r.workspace}` : '';
       const snip = String(r.snippet || '').replace(/\[\[/g, '**').replace(/\]\]/g, '**');
       lines.push(`- [${r.title}](conversation://${r.convId}) (step ~${r.stepIndex}, ${r.role}${dateStr ? ', ' + dateStr : ''}${ws})`);
       lines.push(`  > ${snip}`);
+      if (graphEnabled && !conversationId && i < 3) {
+        const rel = await getRelatedConversations(MEMORY_GRAPH_DB, r.convId, { limit: 2 });
+        if (rel.ok && rel.related && rel.related.length) {
+          const relParts = rel.related.map((x) => {
+            const why = x.reasons && x.reasons[0]
+              ? (x.reasons[0].kind === 'cite' ? 'cited' : (x.reasons[0].labels || []).slice(0, 2).join(', '))
+              : '';
+            return `[${x.title}](conversation://${x.convId})${why ? ` (${why})` : ''}`;
+          });
+          lines.push(`  ↳ Related: ${relParts.join(' · ')}`);
+        }
+      }
     }
     return { content: [{ type: "text", text: lines.join('\n') }] };
+  }
+);
+
+// MCP Tool: Find Related Conversations via Local Memory Graph (shared files, code entities, citations & session chains)
+server.tool(
+  "get_related_conversations",
+  "Find past AntiGravity conversations related to a given conversationId via the local SQLite Memory Graph (shared code files, technical entities, conversation:// citations, and same-project session chains) in ~3ms.",
+  {
+    conversationId: z.string().describe("Source conversation UUID"),
+    limit: z.number().int().min(1).max(12).optional().describe("Max related chats to return (default: 5)")
+  },
+  async ({ conversationId, limit }) => {
+    const savedTk = (getSettings().toolkitSettings || {});
+    if (savedTk.graphEnabled === false) {
+      return { content: [{ type: "text", text: "Memory Graph layer is currently disabled in AntiGravity Features settings." }] };
+    }
+    if (!fs.existsSync(MEMORY_GRAPH_DB)) {
+      await syncMemoryGraph(MEMORY_GRAPH_DB);
+    }
+    const res = await getRelatedConversations(MEMORY_GRAPH_DB, conversationId, { limit: limit || 5 });
+    if (!res.ok) {
+      return { content: [{ type: "text", text: `Error querying Memory Graph: ${res.error}` }] };
+    }
+    if (!res.related.length) {
+      return { content: [{ type: "text", text: `No related conversations found for ${conversationId} (${res.elapsedMs}ms).` }] };
+    }
+    const out = [`Found ${res.related.length} related conversations (${res.elapsedMs}ms):`, ''];
+    for (const r of res.related) {
+      const dt = r.updatedAt ? String(r.updatedAt).slice(0, 16).replace('T', ' ') : '';
+      const ws = r.workspace ? ` · ${r.workspace}` : '';
+      const reasonStr = (r.reasons || []).map((rs) => {
+        if (rs.kind === 'cite') return 'direct link';
+        if (rs.kind === 'file') return `files: ${rs.labels.join(', ')}`;
+        if (rs.kind === 'entity') return `symbols: ${rs.labels.join(', ')}`;
+        if (rs.kind === 'chain') return `session ±${rs.labels[0]}`;
+        return '';
+      }).filter(Boolean).join('; ');
+      out.push(`- [${r.title}](conversation://${r.convId}) (score ${r.score}${dt ? ', ' + dt : ''}${ws})${reasonStr ? `\n  > ${reasonStr}` : ''}`);
+    }
+    return { content: [{ type: "text", text: out.join('\n') }] };
   }
 );
 
@@ -2322,6 +2439,23 @@ if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
       checkAndApplyGithubUpdate({ checkOnly: !autoUpd }).catch(() => {});
     }
   }, 10000);
+
+  // Schedule lightweight incremental Memory Graph sync (6s after boot, then every 5 minutes)
+  setTimeout(() => {
+    if (isPrimaryUiInstance && (getSettings().toolkitSettings || {}).graphEnabled !== false) {
+      syncMemoryGraph(MEMORY_GRAPH_DB).then((r) => {
+        if (r && r.ok && r.updatedChats > 0) {
+          log(`[MemoryGraph] Synced ${r.updatedChats} chats (${r.indexedChats} total, ${r.entityEdges} edges) in ${r.elapsedMs}ms.`);
+        }
+      }).catch(() => {});
+    }
+  }, 6000);
+
+  setInterval(() => {
+    if (isPrimaryUiInstance && (getSettings().toolkitSettings || {}).graphEnabled !== false) {
+      syncMemoryGraph(MEMORY_GRAPH_DB).catch(() => {});
+    }
+  }, 5 * 60 * 1000);
 
   setInterval(() => {
     if (isPrimaryUiInstance) {

@@ -1,12 +1,13 @@
 {
-  "version": "3.4.1",
-  "releasedAt": "2026-12-03T23:32:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.4.1: умный поиск BM25+ (RU/EN стемминг падежей, стоп-слова, мягкий AND->OR фоллбэк, Recency/Workspace Boost и полный FTS5-поиск по гигантским чатам), автоматический глобальный скилл antigravity-memory/SKILL.md с заголовком Capabilities для агентов и секция «Поиск и память» в меню (i).",
+  "version": "3.5.0",
+  "releasedAt": "2026-12-03T23:48:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.5.0: локальный Граф связей чатов (SQLite memory-graph.db, сборка ~0.5 сек, запросы ~3 мс) — связывает диалоги по общим файлам, коду, прямым ссылкам и сессиям; блок «Связанные с этим чатом» в Ctrl+Shift+F, кнопка «Связи» на карточках, тумблер в меню (i), Graph-буст ранжирования и MCP-инструмент get_related_conversations.",
   "requiresRestart": true,
   "files": [
     "localization_injected.js",
     "auto_patcher.cjs",
     "index.js",
+    "memory_graph.js",
     "backup_manager.js",
     "exit_patcher.cjs",
     "mac_updater.cjs",

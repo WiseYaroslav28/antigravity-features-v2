@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.4.1';
+const AGY_TOOLKIT_VERSION = '3.5.0';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -993,6 +993,15 @@ const TOOLKIT_I18N = {
         memSection: "Search & Memory",
         memSmartSearch: "Smart search (BM25+)",
         memSmartSearchHint: "Word forms, natural phrases & AI agent MCP skill",
+        memGraph: "Chat relation graph",
+        memGraphHint: "Links chats by shared files, symbols & projects (~3 ms)",
+        searchRelatedBtn: "Links",
+        searchRelatedTitle: "Related to this chat",
+        searchRelatedNone: "No linked chats yet",
+        searchReasonCite: "direct link",
+        searchReasonFiles: "files",
+        searchReasonSymbols: "code",
+        searchReasonChain: "session",
         ctxThresholdShort: "Limit {pct}%",
         ctxHintBase: "System prompt, MCP, skills & summary",
         ctxHintChat: "Your messages & AI replies",
@@ -1116,6 +1125,15 @@ const TOOLKIT_I18N = {
         memSection: "Поиск и память",
         memSmartSearch: "Умный поиск (BM25+)",
         memSmartSearchHint: "Падежи, длинные фразы и MCP-скилл для агентов",
+        memGraph: "Граф связей чатов",
+        memGraphHint: "Связывает чаты по общим файлам, коду и проектам (~3 мс)",
+        searchRelatedBtn: "Связи",
+        searchRelatedTitle: "Связанные с этим чатом",
+        searchRelatedNone: "Связанных чатов пока нет",
+        searchReasonCite: "прямая ссылка",
+        searchReasonFiles: "файлы",
+        searchReasonSymbols: "код",
+        searchReasonChain: "сессия",
         ctxThresholdShort: "Порог {pct}%",
         ctxHintBase: "Промпт, MCP, скиллы и сводка",
         ctxHintChat: "Сообщения и ответы агента",
@@ -1239,6 +1257,15 @@ const TOOLKIT_I18N = {
         memSection: "搜索与记忆",
         memSmartSearch: "智能搜索 (BM25+)",
         memSmartSearchHint: "词形变化、自然短语及 AI 代理 MCP 技能",
+        memGraph: "对话关系图谱",
+        memGraphHint: "按共享文件、代码符号与项目关联对话 (~3 毫秒)",
+        searchRelatedBtn: "关联",
+        searchRelatedTitle: "与当前对话相关",
+        searchRelatedNone: "暂无关联对话",
+        searchReasonCite: "直接引用",
+        searchReasonFiles: "文件",
+        searchReasonSymbols: "代码",
+        searchReasonChain: "会话",
         ctxThresholdShort: "阈值 {pct}%",
         ctxHintBase: "系统提示词、MCP、技能与摘要",
         ctxHintChat: "你的消息与 AI 回复",
@@ -1362,6 +1389,15 @@ const TOOLKIT_I18N = {
         memSection: "搜尋與記憶",
         memSmartSearch: "智慧搜尋 (BM25+)",
         memSmartSearchHint: "詞形變化、自然語句與 AI 代理 MCP 技能",
+        memGraph: "對話關聯圖譜",
+        memGraphHint: "依共享檔案、程式碼符號與專案關聯對話 (~3 毫秒)",
+        searchRelatedBtn: "關聯",
+        searchRelatedTitle: "與目前對話相關",
+        searchRelatedNone: "尚無關聯對話",
+        searchReasonCite: "直接引用",
+        searchReasonFiles: "檔案",
+        searchReasonSymbols: "程式碼",
+        searchReasonChain: "工作階段",
         ctxThresholdShort: "閾值 {pct}%",
         ctxHintBase: "系統提示詞、MCP、技能與摘要",
         ctxHintChat: "你的訊息與 AI 回覆",
@@ -1485,6 +1521,15 @@ const TOOLKIT_I18N = {
         memSection: "Búsqueda y memoria",
         memSmartSearch: "Búsqueda inteligente (BM25+)",
         memSmartSearchHint: "Variantes, frases naturales y skill MCP para agentes",
+        memGraph: "Grafo de relaciones",
+        memGraphHint: "Conecta chats por archivos, símbolos y proyectos (~3 ms)",
+        searchRelatedBtn: "Vínculos",
+        searchRelatedTitle: "Relacionados con este chat",
+        searchRelatedNone: "Sin chats vinculados aún",
+        searchReasonCite: "enlace directo",
+        searchReasonFiles: "archivos",
+        searchReasonSymbols: "código",
+        searchReasonChain: "sesión",
         ctxThresholdShort: "Umbral {pct}%",
         ctxHintBase: "Prompt del sistema, MCP, skills y resumen",
         ctxHintChat: "Tus mensajes y respuestas de IA",
@@ -1608,6 +1653,15 @@ const TOOLKIT_I18N = {
         memSection: "Busca e memória",
         memSmartSearch: "Busca inteligente (BM25+)",
         memSmartSearchHint: "Flexões, frases naturais e skill MCP para agentes",
+        memGraph: "Grafo de conexões",
+        memGraphHint: "Liga chats por arquivos, símbolos e projetos (~3 ms)",
+        searchRelatedBtn: "Conexões",
+        searchRelatedTitle: "Relacionados a este chat",
+        searchRelatedNone: "Nenhum chat conectado ainda",
+        searchReasonCite: "link direto",
+        searchReasonFiles: "arquivos",
+        searchReasonSymbols: "código",
+        searchReasonChain: "sessão",
         ctxThresholdShort: "Limite {pct}%",
         ctxHintBase: "Prompt do sistema, MCP, skills e resumo",
         ctxHintChat: "Suas mensagens e respostas da IA",
@@ -1731,6 +1785,15 @@ const TOOLKIT_I18N = {
         memSection: "検索とメモリ",
         memSmartSearch: "スマート検索 (BM25+)",
         memSmartSearchHint: "語形変化・自然な文章検索・エージェント用 MCP スキル",
+        memGraph: "チャット関連グラフ",
+        memGraphHint: "共通ファイル・シンボル・プロジェクトで関連付け (~3ms)",
+        searchRelatedBtn: "関連",
+        searchRelatedTitle: "このチャットに関連",
+        searchRelatedNone: "関連チャットはまだありません",
+        searchReasonCite: "直接リンク",
+        searchReasonFiles: "ファイル",
+        searchReasonSymbols: "コード",
+        searchReasonChain: "セッション",
         ctxThresholdShort: "しきい値 {pct}%",
         ctxHintBase: "システム指示・MCP・スキル・要約",
         ctxHintChat: "チャット送受信メッセージ",
@@ -1854,6 +1917,15 @@ const TOOLKIT_I18N = {
         memSection: "검색 및 메모리",
         memSmartSearch: "스마트 검색 (BM25+)",
         memSmartSearchHint: "어형 변화, 자연어 문구 및 에이전트 MCP 스킬",
+        memGraph: "채팅 관계 그래프",
+        memGraphHint: "공통 파일, 코드 심볼, 프로젝트로 대화 연결 (~3ms)",
+        searchRelatedBtn: "연결",
+        searchRelatedTitle: "이 채팅과 관련된 대화",
+        searchRelatedNone: "연결된 대화가 아직 없습니다",
+        searchReasonCite: "직접 링크",
+        searchReasonFiles: "파일",
+        searchReasonSymbols: "코드",
+        searchReasonChain: "세션",
         ctxThresholdShort: "기준 {pct}%",
         ctxHintBase: "시스템 프롬프트, MCP, 스킬 및 요약",
         ctxHintChat: "사용자 메시지 및 AI 응답",
@@ -1977,6 +2049,15 @@ const TOOLKIT_I18N = {
         memSection: "Suche & Speicher",
         memSmartSearch: "Intelligente Suche (BM25+)",
         memSmartSearchHint: "Wortformen, lange Phrasen & MCP-Skill für Agenten",
+        memGraph: "Chat-Beziehungsgraph",
+        memGraphHint: "Verknüpft Chats über Dateien, Symbole & Projekte (~3 ms)",
+        searchRelatedBtn: "Links",
+        searchRelatedTitle: "Mit diesem Chat verknüpft",
+        searchRelatedNone: "Noch keine verknüpften Chats",
+        searchReasonCite: "direkter Link",
+        searchReasonFiles: "Dateien",
+        searchReasonSymbols: "Code",
+        searchReasonChain: "Sitzung",
         ctxThresholdShort: "Grenze {pct}%",
         ctxHintBase: "System-Prompt, MCP, Skills & Zusammenfassung",
         ctxHintChat: "Deine Nachrichten & KI-Antworten",
@@ -2100,6 +2181,15 @@ const TOOLKIT_I18N = {
         memSection: "Recherche & mémoire",
         memSmartSearch: "Recherche intelligente (BM25+)",
         memSmartSearchHint: "Variantes, phrases naturelles et skill MCP agent",
+        memGraph: "Graphe de relations",
+        memGraphHint: "Relie les chats par fichiers, symboles et projets (~3 ms)",
+        searchRelatedBtn: "Liens",
+        searchRelatedTitle: "Liés à ce chat",
+        searchRelatedNone: "Aucun chat lié pour le moment",
+        searchReasonCite: "lien direct",
+        searchReasonFiles: "fichiers",
+        searchReasonSymbols: "code",
+        searchReasonChain: "session",
         ctxThresholdShort: "Seuil {pct}%",
         ctxHintBase: "Prompt système, MCP, skills et résumé",
         ctxHintChat: "Vos messages et réponses IA",
@@ -2223,6 +2313,15 @@ const TOOLKIT_I18N = {
         memSection: "Пошук і пам'ять",
         memSmartSearch: "Розумний пошук (BM25+)",
         memSmartSearchHint: "Відмінки, довгі фрази та MCP-скіл для агентів",
+        memGraph: "Граф зв'язків чатів",
+        memGraphHint: "Пов'язує чати за спільними файлами, кодом і проєктами (~3 мс)",
+        searchRelatedBtn: "Зв'язки",
+        searchRelatedTitle: "Пов'язані з цим чатом",
+        searchRelatedNone: "Пов'язаних чатів поки немає",
+        searchReasonCite: "пряме посилання",
+        searchReasonFiles: "файли",
+        searchReasonSymbols: "код",
+        searchReasonChain: "сесія",
         ctxThresholdShort: "Поріг {pct}%",
         ctxHintBase: "Промпт, MCP, скіли та підсумок",
         ctxHintChat: "Повідомлення й відповіді агента",
@@ -2346,6 +2445,15 @@ const TOOLKIT_I18N = {
         memSection: "Arama ve Bellek",
         memSmartSearch: "Akıllı arama (BM25+)",
         memSmartSearchHint: "Kelime kökleri, uzun ifadeler ve ajan MCP becerisi",
+        memGraph: "Sohbet ilişki grafı",
+        memGraphHint: "Ortak dosya, sembol ve projelerle sohbetleri bağlar (~3 ms)",
+        searchRelatedBtn: "Bağlantılar",
+        searchRelatedTitle: "Bu sohbetle ilişkili",
+        searchRelatedNone: "Henüz bağlı sohbet yok",
+        searchReasonCite: "doğrudan bağlantı",
+        searchReasonFiles: "dosyalar",
+        searchReasonSymbols: "kod",
+        searchReasonChain: "oturum",
         ctxThresholdShort: "Eşik %{pct}",
         ctxHintBase: "Sistem istemi, MCP, yetenekler ve özet",
         ctxHintChat: "Mesajlarınız ve yapay zeka yanıtları",
@@ -25253,6 +25361,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
     smartSearch: true,
+    graphEnabled: true,
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -25277,6 +25386,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
     merged.smartSearch = merged.smartSearch !== false;
+    merged.graphEnabled = merged.graphEnabled !== false;
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -26840,6 +26950,69 @@ function initToolkitFeatures() {
             border-top: 1px solid var(--border, rgba(160, 174, 192, 0.14));
             font-size: 10.5px;
             color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-search-rel-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 4px 2px 6px;
+        }
+        .agy-search-rel-head {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted-foreground, #9aa0a6);
+            padding: 2px 6px;
+        }
+        .agy-search-rel-box {
+            margin-top: 6px;
+            padding: 7px 8px;
+            border-radius: 8px;
+            background: var(--popover, rgba(15, 16, 20, 0.72));
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.18));
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: default;
+        }
+        .agy-search-rel-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.14));
+            background: var(--secondary, rgba(128, 128, 128, 0.07));
+            cursor: pointer;
+            transition: border-color 0.13s ease, background 0.13s ease;
+        }
+        .agy-search-rel-item:hover {
+            border-color: rgba(96, 165, 250, 0.5);
+            background: rgba(96, 165, 250, 0.10);
+        }
+        .agy-search-rel-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+        .agy-search-rel-title {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--foreground, #f8fafc);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .agy-search-rel-why {
+            font-size: 10.5px;
+            color: var(--muted-foreground, #9aa0a6);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
     `;
     document.head.appendChild(featStyle);
@@ -28987,8 +29160,101 @@ function initToolkitFeatures() {
         });
     }
 
+    function formatRelatedReasons(reasons) {
+        if (!Array.isArray(reasons) || !reasons.length) return '';
+        return reasons.map((rs) => {
+            if (rs.kind === 'cite') return tk('searchReasonCite');
+            if (rs.kind === 'file') return `${tk('searchReasonFiles')}: ${(rs.labels || []).join(', ')}`;
+            if (rs.kind === 'entity') return `${tk('searchReasonSymbols')}: ${(rs.labels || []).join(', ')}`;
+            if (rs.kind === 'chain') return `${tk('searchReasonChain')} ±${(rs.labels && rs.labels[0]) || ''}`;
+            return '';
+        }).filter(Boolean).join(' · ');
+    }
+
+    function createRelatedChatRow(rel) {
+        const row = document.createElement('div');
+        row.className = 'agy-search-rel-item';
+        const why = formatRelatedReasons(rel.reasons);
+        const dtStr = formatSearchDate(rel.updatedAt);
+        row.innerHTML = `
+            <div class="agy-search-rel-left">
+                <div class="agy-search-rel-title" title="${escSearchHtml(rel.title)}">${escSearchHtml(rel.title)}</div>
+                ${why ? `<div class="agy-search-rel-why" title="${escSearchHtml(why)}">${escSearchHtml(why)}</div>` : ''}
+            </div>
+            <span class="agy-search-card-meta">
+                ${rel.workspace ? `<span class="agy-search-ws-badge">${escSearchHtml(rel.workspace)}</span>` : ''}
+                ${dtStr ? `<span>${escSearchHtml(dtStr)}</span>` : ''}
+            </span>`;
+        row.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeChatSearchModal();
+            navigateToConversationById(rel.convId);
+        });
+        return row;
+    }
+
+    async function toggleResultRelatedPreview(cardEl, item, relBtn) {
+        if (!cardEl || !item) return;
+        const existing = cardEl.querySelector('.agy-search-rel-box');
+        if (existing) {
+            existing.remove();
+            if (relBtn) relBtn.textContent = tk('searchRelatedBtn');
+            return;
+        }
+        const box = document.createElement('div');
+        box.className = 'agy-search-rel-box';
+        box.innerHTML = `<div style="font-size:11px;color:var(--muted-foreground,#9aa0a6);">${escSearchHtml(tk('ctxLoading'))}</div>`;
+        box.addEventListener('click', (ev) => ev.stopPropagation());
+        cardEl.appendChild(box);
+        if (relBtn) relBtn.textContent = tk('searchHideContext');
+
+        try {
+            const url = `http://127.0.0.1:39228/related-chats?convId=${encodeURIComponent(item.convId)}&limit=4`;
+            const resp = await fetch(url, { cache: 'no-store' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (!data || !data.ok || !Array.isArray(data.related) || !data.related.length) {
+                box.innerHTML = `<div style="font-size:11px;color:var(--muted-foreground,#9aa0a6);">${escSearchHtml(tk('searchRelatedNone'))}</div>`;
+                return;
+            }
+            box.innerHTML = '';
+            data.related.forEach((rel) => box.appendChild(createRelatedChatRow(rel)));
+        } catch (err) {
+            box.innerHTML = `<div style="font-size:11px;color:var(--muted-foreground,#9aa0a6);">${escSearchHtml(tk('searchRelatedNone'))}</div>`;
+        }
+    }
+
+    async function loadRelatedChatsForEmptyState() {
+        const cfg = getToolkitSettings();
+        const convId = getActiveConversationId();
+        if (!convId || cfg.graphEnabled === false) return;
+        const mySeq = ++chatSearchReqSeq;
+        try {
+            const resp = await fetch(`http://127.0.0.1:39228/related-chats?convId=${encodeURIComponent(convId)}&limit=5`, { cache: 'no-store' });
+            if (mySeq !== chatSearchReqSeq || !resp.ok) return;
+            if (!searchBackdrop.classList.contains('open') || (searchInputEl && searchInputEl.value.trim())) return;
+            const data = await resp.json();
+            if (mySeq !== chatSearchReqSeq || !data || !data.ok || !Array.isArray(data.related) || !data.related.length) return;
+            if (!searchListEl) return;
+            const sec = document.createElement('div');
+            sec.className = 'agy-search-rel-section';
+            const head = document.createElement('div');
+            head.className = 'agy-search-rel-head';
+            head.textContent = tk('searchRelatedTitle');
+            sec.appendChild(head);
+            data.related.forEach((rel) => sec.appendChild(createRelatedChatRow(rel)));
+            searchListEl.innerHTML = '';
+            searchListEl.appendChild(sec);
+            if (searchMetaEl && typeof data.elapsedMs === 'number') {
+                searchMetaEl.textContent = `Graph · ${data.elapsedMs} ms`;
+            }
+        } catch (e) {}
+    }
+
     function renderChatSearchResults(data) {
         if (!searchListEl) return;
+        const cfg = getToolkitSettings();
+        const showGraphBtn = cfg.graphEnabled !== false;
         chatSearchResults = Array.isArray(data && data.results) ? data.results : [];
         chatSearchSelectedIdx = chatSearchResults.length > 0 ? 0 : -1;
 
@@ -29025,6 +29291,7 @@ function initToolkitFeatures() {
                 <div class="agy-search-snippet">${renderHighlightedSnippetHtml(item.snippet)}</div>
                 <div class="agy-search-card-actions">
                     <button type="button" class="agy-search-mini-btn agy-search-ctx-btn">${escSearchHtml(tk('searchShowContext'))}</button>
+                    ${showGraphBtn ? `<button type="button" class="agy-search-mini-btn agy-search-rel-btn">${escSearchHtml(tk('searchRelatedBtn'))}</button>` : ''}
                     ${!item.isCurrent ? `<button type="button" class="agy-search-mini-btn agy-search-open-btn">${escSearchHtml(tk('searchOpenChat'))} →</button>` : ''}
                 </div>`;
 
@@ -29039,6 +29306,13 @@ function initToolkitFeatures() {
                 ctxBtn.addEventListener('click', (ev) => {
                     ev.stopPropagation();
                     void toggleResultContextPreview(card, item, ctxBtn);
+                });
+            }
+            const relBtn = card.querySelector('.agy-search-rel-btn');
+            if (relBtn) {
+                relBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    void toggleResultRelatedPreview(card, item, relBtn);
                 });
             }
             const openBtn = card.querySelector('.agy-search-open-btn');
@@ -29064,6 +29338,7 @@ function initToolkitFeatures() {
             chatSearchResults = [];
             chatSearchSelectedIdx = -1;
             renderChatSearchEmpty(tk('searchHintEmpty'));
+            void loadRelatedChatsForEmptyState();
             return;
         }
         const mySeq = ++chatSearchReqSeq;
@@ -29075,6 +29350,7 @@ function initToolkitFeatures() {
             role: chatSearchRole,
             convId,
             smart: cfg.smartSearch !== false ? '1' : '0',
+            graph: cfg.graphEnabled !== false ? '1' : '0',
             subagents: chatSearchSubagents ? '1' : '0',
             limit: '25'
         });
@@ -29124,6 +29400,7 @@ function initToolkitFeatures() {
             void executeChatSearchNow();
         } else {
             renderChatSearchEmpty(tk('searchHintEmpty'));
+            void loadRelatedChatsForEmptyState();
         }
     }
 
@@ -29449,7 +29726,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.4.1: умный поиск BM25+ (падежный стемминг RU/EN, фильтр стоп-слов, мягкий AND->OR фоллбэк, полный FTS5-поиск внутри гигантских чатов), авто-установка глобального скилла antigravity-memory/SKILL.md с Capabilities-заголовком для агентов и секция «Поиск и память» в меню Инструменты.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.5.0: добавлен Слой 2 — локальный Граф связей чатов (memory_graph.js на SQLite, сборка ~0.5 сек на 2 000 чатов, запросы ~3 мс): связывает диалоги по общим файлам кода, техническим символам, прямым ссылкам conversation:// и сессиям проекта; автоподсказки «Связанные с этим чатом» в Ctrl+Shift+F, кнопка «Связи», тумблер в меню (i) и новый MCP-инструмент get_related_conversations для агентов.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -29612,7 +29889,7 @@ function initLanguageSwitcher() {
                 <div class="agy-section-card">
                     <div class="agy-slider-head">
                         <span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span>
-                        <span class="agy-md-pill">FTS5+ · MCP</span>
+                        <span class="agy-md-pill" id="tk-mem-layers-badge">FTS5+ · Graph · MCP</span>
                     </div>
                     <div class="update-toggle-row" id="tk-row-smart-search">
                         <div class="agy-row-text">
@@ -29620,6 +29897,15 @@ function initLanguageSwitcher() {
                             <span class="agy-row-hint" id="tk-hint-smart-search">Handles word forms, natural phrases &amp; AI agent MCP skill</span>
                         </div>
                         <div class="update-toggle-switch active" id="tk-sw-smart-search" role="switch" aria-checked="true">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-graph">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-graph">Chat relation graph</span>
+                            <span class="agy-row-hint" id="tk-hint-graph">Links chats by shared files, symbols &amp; projects (~3 ms)</span>
+                        </div>
+                        <div class="update-toggle-switch active" id="tk-sw-graph" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
@@ -30570,6 +30856,8 @@ function initLanguageSwitcher() {
         const valWidth = document.getElementById('tk-val-chat-width');
         const swPnav = document.getElementById('tk-sw-pnav');
         const swSmart = document.getElementById('tk-sw-smart-search');
+        const swGraph = document.getElementById('tk-sw-graph');
+        const memBadge = document.getElementById('tk-mem-layers-badge');
 
         if (swCtx) {
             swCtx.classList.toggle('active', !!cfg.contextEnabled);
@@ -30599,6 +30887,16 @@ function initLanguageSwitcher() {
         if (swSmart) {
             swSmart.classList.toggle('active', cfg.smartSearch !== false);
             swSmart.setAttribute('aria-checked', String(cfg.smartSearch !== false));
+        }
+        if (swGraph) {
+            swGraph.classList.toggle('active', cfg.graphEnabled !== false);
+            swGraph.setAttribute('aria-checked', String(cfg.graphEnabled !== false));
+        }
+        if (memBadge) {
+            const parts = [cfg.smartSearch !== false ? 'FTS5+' : 'FTS5'];
+            if (cfg.graphEnabled !== false) parts.push('Graph');
+            parts.push('MCP');
+            memBadge.textContent = parts.join(' · ');
         }
         let activeWidthText = tk('wDefault');
         document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(b => {
@@ -30631,6 +30929,8 @@ function initLanguageSwitcher() {
         setTxt('tk-sec-mem', tk('memSection'));
         setTxt('tk-lbl-smart-search', tk('memSmartSearch'));
         setTxt('tk-hint-smart-search', tk('memSmartSearchHint'));
+        setTxt('tk-lbl-graph', tk('memGraph'));
+        setTxt('tk-hint-graph', tk('memGraphHint'));
         setTxt('tk-lbl-open-search', tk('searchChatsBtn'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
         if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
@@ -30737,6 +31037,16 @@ function initLanguageSwitcher() {
             if (!window.__agy_toolkit_api) return;
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ smartSearch: cur.smartSearch === false });
+            renderToolkitControls();
+        });
+    }
+    const rowGraph = document.getElementById('tk-row-graph');
+    if (rowGraph) {
+        rowGraph.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ graphEnabled: cur.graphEnabled === false });
             renderToolkitControls();
         });
     }

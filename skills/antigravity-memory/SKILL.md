@@ -27,7 +27,7 @@ Adapt your query strategy to the active layers:
 2. **When `vector=ON` (Hybrid Semantic + FTS5 RRF mode):**
    - Pass **1 natural-language semantic query** (1–2 concise sentences) directly; the hybrid engine combines exact keyword matches and semantic similarity automatically.
 3. **When `graph=ON` (Conversation Relation Graph active):**
-   - Inspect any `Related chats:` links returned on top hits to follow multi-session decision chains or shared edited files without issuing extra searches.
+   - Inspect any `↳ Related:` links attached to top search hits, or call **`get_related_conversations`** with a `conversationId` to traverse shared edited files, code symbols, direct `conversation://` citations, and adjacent same-project sessions in ~3 ms.
 
 ## 2. Progressive "Matryoshka" Retrieval (Keep Context Clean)
 

@@ -31,6 +31,7 @@ jobs:
           node --check localization_injected.js
           node --check auto_patcher.cjs
           node --check index.js
+          node --check memory_graph.js
           node --check backup_manager.js
           node --check exit_patcher.cjs
           node --check mac_updater.cjs
