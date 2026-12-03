@@ -1,8 +1,8 @@
 {
-  "version": "3.3.1",
-  "releasedAt": "2026-12-03T00:00:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.3.1: исправлен баг поповера «Память чата» (#6) — если локальный сервис ещё не перезапустился после hot-reload со старой версии v3.0.x, вместо пустой кнопки «Развернуть / Свернуть» показывается понятная подсказка с кнопкой быстрого перезапуска; добавлено отслеживание BACKEND_API_VERSION для будущих обновлений.",
-  "requiresRestart": false,
+  "version": "3.4.0",
+  "releasedAt": "2026-12-03T21:15:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.4.0: мгновенный полнотекстовый поиск по текущему чату и всей истории диалогов (Ctrl+Shift+F на базе SQLite FTS5 + предпросмотр контекста без выхода из чата), MCP-инструменты search_conversations и read_conversation_turns для ускорения агентов AntiGravity, а также фикс перевода слэш-команд (/plan, /goal, /compact, /schedule, /browser сохраняют латинские имена с переведёнными описаниями).",
+  "requiresRestart": true,
   "files": [
     "localization_injected.js",
     "auto_patcher.cjs",

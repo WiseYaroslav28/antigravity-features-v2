@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.3.1: исправлен поповер «Память чата» (убран неактивный переключатель «Развернуть / Свернуть» при устаревшем фоновом сервисе до перезапуска IDE + кнопка быстрого перезапуска и авто-отслеживание версии бэкенда).';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.4.0: мгновенный полнотекстовый поиск по текущему чату и всей истории диалогов (Ctrl+Shift+F / SQLite FTS5, с предпросмотром контекста без выхода из чата), новые MCP-инструменты search_conversations и read_conversation_turns для агентов, и исправлен перевод слэш-команд (/plan больше не переводится как «Тариф»).';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -70,13 +70,20 @@ function initLanguageSwitcher() {
         star: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
         heart: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
         message: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
-        trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+        trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+        search: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>'
     };
+
+    const isMacPlatform = (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent || ''));
+    const searchShortcutLabel = isMacPlatform ? '⌘⇧F' : 'Ctrl+Shift+F';
 
     const wrapper = document.createElement('div');
     wrapper.id = 'antigravity-topbar-controls';
     wrapper.className = 'topbar-controls-wrapper';
     wrapper.innerHTML = `
+        <div id="agy-search-topbar-btn" class="agy-bm-topbar-btn visible agy-search-topbar-btn" role="button" tabindex="0">
+            ${AGY_TOP_ICONS.search}
+        </div>
         <div id="agy-bm-topbar-btn" class="agy-bm-topbar-btn" role="button" tabindex="0">
             <span class="agy-bm-topbar-icon"></span>
             <span class="agy-bm-topbar-count" style="display:none;">0</span>
@@ -172,6 +179,10 @@ function initLanguageSwitcher() {
                     </div>
                 </div>
 
+                <button type="button" class="agy-export-btn" id="tk-btn-open-search">
+                    <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
+                    <span class="agy-md-pill">${searchShortcutLabel}</span>
+                </button>
                 <button type="button" class="agy-export-btn" id="tk-btn-export-md">
                     <span class="agy-export-left">${AGY_TOP_ICONS.download}<span id="tk-lbl-export-md">Export chat to Markdown</span></span>
                     <span class="agy-md-pill">.md</span>
@@ -1054,6 +1065,7 @@ function initLanguageSwitcher() {
     document.body.appendChild(langDropdown);
     document.body.appendChild(wrapper);
 
+    const searchTopbarBtn = document.getElementById('agy-search-topbar-btn');
     const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
     const ctxMiniBar = document.getElementById('agy-ctx-mini-bar');
     const btnEn = document.getElementById('lang-btn-en');
@@ -1166,7 +1178,9 @@ function initLanguageSwitcher() {
         setTxt('tk-w-wider', tk('wWider'));
         setTxt('tk-w-full', tk('wFull'));
         setTxt('tk-lbl-pnav', tk('promptNav'));
+        setTxt('tk-lbl-open-search', tk('searchChatsBtn'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
+        if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
         setTxt('update-autoupdate-label', tk('autoUpdate'));
         setTxt('update-autoupdate-hint', tk('autoUpdateHint'));
         setTxt('update-star-lbl', tk('btnStarShort'));
@@ -1259,6 +1273,28 @@ function initLanguageSwitcher() {
             } finally {
                 btnExport.disabled = false;
                 setTimeout(() => { if (lbl) lbl.textContent = tk('exportChat'); }, 2200);
+            }
+        });
+    }
+
+    const btnOpenSearch = document.getElementById('tk-btn-open-search');
+    if (btnOpenSearch) {
+        btnOpenSearch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeLangDropdown();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openChatSearch === 'function') {
+                window.__agy_toolkit_api.openChatSearch();
+            }
+        });
+    }
+    if (searchTopbarBtn) {
+        searchTopbarBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeLangDropdown();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openChatSearch === 'function') {
+                window.__agy_toolkit_api.openChatSearch();
             }
         });
     }

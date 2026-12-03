@@ -399,7 +399,7 @@ async function exportActiveChatMarkdown() {
 
 function initToolkitFeatures() {
     // Cleanup prior hot-reload instances
-    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-star-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover'].forEach(id => {
+    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-star-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover', 'agy-search-backdrop', 'agy-search-modal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
@@ -1444,8 +1444,344 @@ function initToolkitFeatures() {
             align-items: center;
             gap: 5px;
         }
+        /* Fast Full-Text Chat Search Modal (Ctrl+Shift+F) */
+        .agy-search-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 2147483644;
+            background: rgba(0, 0, 0, 0.48);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: min(64px, 9vh);
+            box-sizing: border-box;
+        }
+        .agy-search-backdrop.open { display: flex; }
+        .agy-search-modal {
+            width: min(620px, calc(100vw - 24px));
+            max-height: min(76vh, 640px);
+            background: var(--popover, var(--card, #181a1f));
+            color: var(--popover-foreground, var(--foreground, #e8eaed));
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.24));
+            border-radius: 14px;
+            box-shadow: 0 20px 56px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 12.5px;
+            line-height: 1.4;
+        }
+        .agy-search-head {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 13px;
+            border-bottom: 1px solid var(--border, rgba(160, 174, 192, 0.16));
+        }
+        .agy-search-input-icon {
+            display: inline-flex;
+            color: var(--muted-foreground, #9aa0a6);
+            flex-shrink: 0;
+        }
+        .agy-search-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--foreground, #f8fafc);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+        .agy-search-input::placeholder { color: var(--muted-foreground, #80868b); font-weight: 400; }
+        .agy-search-clear-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 6px;
+            font-size: 12px;
+            display: none;
+        }
+        .agy-search-clear-btn.visible { display: inline-flex; }
+        .agy-search-clear-btn:hover { background: var(--secondary, rgba(128,128,128,0.18)); color: var(--foreground); }
+        .agy-search-kbd {
+            padding: 2px 6px;
+            border-radius: 5px;
+            border: 1px solid var(--border, rgba(160,174,192,0.22));
+            background: var(--secondary, rgba(128,128,128,0.12));
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 10px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .agy-search-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 13px;
+            border-bottom: 1px solid var(--border, rgba(160, 174, 192, 0.14));
+            background: var(--secondary, rgba(128, 128, 128, 0.06));
+        }
+        .agy-search-seg {
+            display: inline-flex;
+            padding: 2px;
+            border-radius: 8px;
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            gap: 2px;
+        }
+        .agy-search-seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .agy-search-seg-btn:hover { color: var(--foreground, #f8fafc); }
+        .agy-search-seg-btn.active {
+            background: var(--popover, var(--card, #23262e));
+            color: var(--foreground, #f8fafc);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+        .agy-search-seg-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+        .agy-search-filters-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .agy-search-sub-lbl {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            user-select: none;
+        }
+        .agy-search-sub-lbl input { accent-color: #60a5fa; cursor: pointer; margin: 0; }
+        .agy-search-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-height: 120px;
+        }
+        .agy-search-empty {
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 12px;
+        }
+        .agy-search-card {
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.16));
+            border-radius: 10px;
+            background: var(--secondary, rgba(128, 128, 128, 0.06));
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            transition: border-color 0.13s ease, background 0.13s ease;
+        }
+        .agy-search-card:hover,
+        .agy-search-card.active {
+            border-color: rgba(96, 165, 250, 0.48);
+            background: var(--onyx-selected, var(--secondary, rgba(96, 165, 250, 0.10)));
+        }
+        .agy-search-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agy-search-card-title-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1;
+        }
+        .agy-search-card-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--foreground, #f8fafc);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .agy-search-cur-badge {
+            flex-shrink: 0;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            background: rgba(52, 211, 153, 0.16);
+            color: #34d399;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .agy-search-ws-badge {
+            flex-shrink: 0;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--secondary, rgba(128,128,128,0.16));
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 10px;
+        }
+        .agy-search-card-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            font-size: 10.5px;
+            color: var(--muted-foreground, #9aa0a6);
+            font-variant-numeric: tabular-nums;
+        }
+        .agy-search-snippet {
+            font-size: 11.8px;
+            line-height: 1.45;
+            color: var(--muted-foreground, #b8bec6);
+            word-break: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .agy-search-snippet mark {
+            background: rgba(251, 191, 36, 0.28);
+            color: var(--foreground, #ffffff);
+            border-radius: 3px;
+            padding: 0 2px;
+            font-weight: 600;
+        }
+        .agy-search-card-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .agy-search-mini-btn {
+            border: 1px solid var(--border, rgba(160,174,192,0.22));
+            background: var(--popover, rgba(24,26,31,0.7));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.13s ease, border-color 0.13s ease;
+        }
+        .agy-search-mini-btn:hover {
+            border-color: rgba(96, 165, 250, 0.55);
+            background: rgba(96, 165, 250, 0.14);
+        }
+        .agy-search-ctx-box {
+            margin-top: 6px;
+            padding: 8px 9px;
+            border-radius: 8px;
+            background: var(--popover, rgba(15, 16, 20, 0.72));
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.18));
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: 240px;
+            overflow-y: auto;
+            cursor: default;
+        }
+        .agy-search-ctx-turn {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed var(--border, rgba(160, 174, 192, 0.14));
+        }
+        .agy-search-ctx-turn:last-child { border-bottom: none; padding-bottom: 0; }
+        .agy-search-ctx-turn-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-search-ctx-turn-body {
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: var(--foreground, #e8eaed);
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 110px;
+            overflow-y: auto;
+        }
+        .agy-search-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 13px;
+            border-top: 1px solid var(--border, rgba(160, 174, 192, 0.14));
+            font-size: 10.5px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
     `;
     document.head.appendChild(featStyle);
+
+    // Fast Full-Text Chat Search Modal (SQLite FTS5 + live current transcript)
+    const searchBackdrop = document.createElement('div');
+    searchBackdrop.id = 'agy-search-backdrop';
+    searchBackdrop.className = 'agy-search-backdrop';
+    searchBackdrop.innerHTML = `
+        <div id="agy-search-modal" class="agy-search-modal" role="dialog" aria-modal="true">
+            <div class="agy-search-head">
+                <span class="agy-search-input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg></span>
+                <input type="text" id="agy-search-input" class="agy-search-input" autocomplete="off" spellcheck="false" />
+                <button type="button" id="agy-search-clear" class="agy-search-clear-btn" aria-label="Clear">✕</button>
+                <span class="agy-search-kbd">Esc</span>
+            </div>
+            <div class="agy-search-bar">
+                <div class="agy-search-seg" id="agy-search-scope-seg">
+                    <button type="button" class="agy-search-seg-btn active" data-scope="all" id="agy-search-tab-all"></button>
+                    <button type="button" class="agy-search-seg-btn" data-scope="current" id="agy-search-tab-cur"></button>
+                </div>
+                <div class="agy-search-filters-right">
+                    <div class="agy-search-seg" id="agy-search-role-seg">
+                        <button type="button" class="agy-search-seg-btn active" data-role="all" id="agy-search-role-all"></button>
+                        <button type="button" class="agy-search-seg-btn" data-role="user" id="agy-search-role-user"></button>
+                        <button type="button" class="agy-search-seg-btn" data-role="agent" id="agy-search-role-agent"></button>
+                    </div>
+                    <label class="agy-search-sub-lbl" id="agy-search-sub-wrap">
+                        <input type="checkbox" id="agy-search-sub-chk" />
+                        <span id="agy-search-sub-lbl-txt"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="agy-search-list" id="agy-search-list"></div>
+            <div class="agy-search-foot">
+                <span id="agy-search-meta"></span>
+                <span>↑↓ · Enter · Esc</span>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(searchBackdrop);
 
     // Context detail popover
     const ctxPopover = document.createElement('div');
@@ -1798,6 +2134,7 @@ function initToolkitFeatures() {
             (langDrop && langDrop.classList.contains('open')) ||
             ctxPopover.classList.contains('open') ||
             bmPopover.classList.contains('open') ||
+            searchBackdrop.classList.contains('open') ||
             ctxToast.classList.contains('visible') ||
             starToast.classList.contains('visible') ||
             bmInlinePop.classList.contains('open')
@@ -3305,6 +3642,486 @@ function initToolkitFeatures() {
         return okAny;
     }
 
+    // -----------------------------------------------------------------------
+    // Fast Full-Text Chat Search Controller (SQLite FTS5 + Live Current Chat)
+    // -----------------------------------------------------------------------
+    const searchInputEl = searchBackdrop.querySelector('#agy-search-input');
+    const searchClearBtn = searchBackdrop.querySelector('#agy-search-clear');
+    const searchListEl = searchBackdrop.querySelector('#agy-search-list');
+    const searchMetaEl = searchBackdrop.querySelector('#agy-search-meta');
+    const searchTabAll = searchBackdrop.querySelector('#agy-search-tab-all');
+    const searchTabCur = searchBackdrop.querySelector('#agy-search-tab-cur');
+    const searchRoleAll = searchBackdrop.querySelector('#agy-search-role-all');
+    const searchRoleUser = searchBackdrop.querySelector('#agy-search-role-user');
+    const searchRoleAgent = searchBackdrop.querySelector('#agy-search-role-agent');
+    const searchSubWrap = searchBackdrop.querySelector('#agy-search-sub-wrap');
+    const searchSubChk = searchBackdrop.querySelector('#agy-search-sub-chk');
+    const searchSubLblTxt = searchBackdrop.querySelector('#agy-search-sub-lbl-txt');
+
+    let chatSearchScope = 'all';
+    let chatSearchRole = 'all';
+    let chatSearchSubagents = false;
+    let chatSearchDebounceTimer = null;
+    let chatSearchReqSeq = 0;
+    let chatSearchResults = [];
+    let chatSearchSelectedIdx = -1;
+
+    function escSearchHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderHighlightedSnippetHtml(rawSnip) {
+        const escaped = escSearchHtml(rawSnip || '');
+        return escaped.replace(/\[\[([\s\S]*?)\]\]/g, '<mark>$1</mark>');
+    }
+
+    function formatSearchDate(isoOrSql) {
+        if (!isoOrSql) return '';
+        const s = String(isoOrSql).trim().replace(' ', 'T');
+        const dt = new Date(s);
+        if (isNaN(dt.getTime())) return String(isoOrSql).slice(0, 10);
+        const now = new Date();
+        const sameDay = dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === now.getDate();
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        if (sameDay) return `${hh}:${mm}`;
+        const dd = String(dt.getDate()).padStart(2, '0');
+        const mo = String(dt.getMonth() + 1).padStart(2, '0');
+        return `${dd}.${mo} ${hh}:${mm}`;
+    }
+
+    function syncChatSearchFilterUi() {
+        const hasCur = !!getActiveConversationId();
+        if (!hasCur && chatSearchScope === 'current') chatSearchScope = 'all';
+        if (searchTabCur) searchTabCur.disabled = !hasCur;
+        if (searchTabAll) searchTabAll.classList.toggle('active', chatSearchScope === 'all');
+        if (searchTabCur) searchTabCur.classList.toggle('active', chatSearchScope === 'current');
+        if (searchRoleAll) searchRoleAll.classList.toggle('active', chatSearchRole === 'all');
+        if (searchRoleUser) searchRoleUser.classList.toggle('active', chatSearchRole === 'user');
+        if (searchRoleAgent) searchRoleAgent.classList.toggle('active', chatSearchRole === 'agent');
+        if (searchSubWrap) searchSubWrap.style.display = chatSearchScope === 'all' ? 'inline-flex' : 'none';
+        if (searchSubChk) searchSubChk.checked = chatSearchSubagents;
+    }
+
+    function applyChatSearchI18n() {
+        if (searchInputEl) searchInputEl.placeholder = tk('searchPlaceholder');
+        if (searchTabAll) searchTabAll.textContent = tk('searchScopeAll');
+        if (searchTabCur) searchTabCur.textContent = tk('searchScopeCurrent');
+        if (searchRoleAll) searchRoleAll.textContent = tk('searchRoleAll');
+        if (searchRoleUser) searchRoleUser.textContent = tk('searchRoleUser');
+        if (searchRoleAgent) searchRoleAgent.textContent = tk('searchRoleAgent');
+        if (searchSubLblTxt) searchSubLblTxt.textContent = tk('searchSubagents');
+        if (searchBackdrop.classList.contains('open') && (!searchInputEl || !searchInputEl.value.trim())) {
+            renderChatSearchEmpty(tk('searchHintEmpty'));
+        }
+    }
+
+    function renderChatSearchEmpty(text) {
+        if (!searchListEl) return;
+        searchListEl.innerHTML = `<div class="agy-search-empty">${escSearchHtml(text)}</div>`;
+        if (searchMetaEl) searchMetaEl.textContent = '';
+    }
+
+    function renderChatSearchRestartNotice() {
+        if (!searchListEl) return;
+        searchListEl.innerHTML = `
+            <div class="agy-ctx-xray-notice" style="margin:8px;">
+                <span>${escSearchHtml(tk('searchRestartHint'))}</span>
+                <button type="button" class="agy-ctx-restart-inline" id="agy-search-restart-btn">${escSearchHtml(tk('btnRestartShort'))}</button>
+            </div>`;
+        const rBtn = searchListEl.querySelector('#agy-search-restart-btn');
+        if (rBtn) {
+            rBtn.addEventListener('click', async (ev) => {
+                ev.stopPropagation();
+                rBtn.disabled = true;
+                rBtn.textContent = '…';
+                try { await fetch('http://127.0.0.1:39228/restart'); } catch (e) {}
+            });
+        }
+    }
+
+    function tryScrollToMessageInCurrentChat(item, rawQuery) {
+        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        if (!viewport) return false;
+        const selector = item.role === 'user'
+            ? '[data-testid="user-message-content"]'
+            : (item.role === 'agent' ? '[data-testid="agent-response"]' : '[data-testid="user-message-content"], [data-testid="agent-response"]');
+        let nodes = Array.from(viewport.querySelectorAll(selector));
+        if (!nodes.length) nodes = Array.from(viewport.querySelectorAll('[data-testid="user-message-content"], [data-testid="agent-response"]'));
+        if (!nodes.length) return false;
+
+        const anchor = String(item.matchAnchor || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const terms = String(rawQuery || '').toLowerCase().split(/\s+/).filter((t) => t.length >= 2);
+        let bestEl = null;
+        let bestScore = 0;
+
+        for (const el of nodes) {
+            const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (!txt) continue;
+            if (anchor.length >= 16 && txt.includes(anchor.slice(0, 40))) {
+                bestEl = el;
+                bestScore = 10000;
+                break;
+            }
+            let score = 0;
+            for (const t of terms) {
+                if (txt.includes(t)) score += 10;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestEl = el;
+            }
+        }
+        if (bestEl && bestScore > 0) {
+            try {
+                bestEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                bestEl.classList.add('agy-prompt-flash');
+                setTimeout(() => bestEl.classList.remove('agy-prompt-flash'), 1400);
+            } catch (e) {}
+            return true;
+        }
+        return false;
+    }
+
+    function navigateToConversationById(targetConvId) {
+        if (!targetConvId) return;
+        const links = Array.from(document.querySelectorAll('a[href*="/c/"]'));
+        const exact = links.find((a) => String(a.getAttribute('href') || '').includes(targetConvId));
+        if (exact) {
+            try { exact.click(); return; } catch (e) {}
+        }
+        try {
+            window.location.assign('/c/' + encodeURIComponent(targetConvId));
+        } catch (e) {}
+    }
+
+    async function toggleResultContextPreview(cardEl, item, toggleBtn) {
+        if (!cardEl || !item) return;
+        const existing = cardEl.querySelector('.agy-search-ctx-box');
+        if (existing) {
+            existing.remove();
+            if (toggleBtn) toggleBtn.textContent = tk('searchShowContext');
+            return;
+        }
+        const box = document.createElement('div');
+        box.className = 'agy-search-ctx-box';
+        box.innerHTML = `<div style="font-size:11px;color:var(--muted-foreground,#9aa0a6);">${escSearchHtml(tk('ctxLoading'))}</div>`;
+        box.addEventListener('click', (ev) => ev.stopPropagation());
+        cardEl.appendChild(box);
+        if (toggleBtn) toggleBtn.textContent = tk('searchHideContext');
+
+        try {
+            const url = `http://127.0.0.1:39228/chat-turn-context?convId=${encodeURIComponent(item.convId)}&step=${encodeURIComponent(String(item.stepIndex || 0))}&limit=6`;
+            const resp = await fetch(url, { cache: 'no-store' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (!data || !data.ok || !Array.isArray(data.turns) || !data.turns.length) {
+                box.innerHTML = `<div style="font-size:11px;color:var(--muted-foreground,#9aa0a6);">${escSearchHtml(tk('searchNoResults'))}</div>`;
+                return;
+            }
+            box.innerHTML = '';
+            const plainCopyLines = [];
+            data.turns.forEach((t) => {
+                const roleLabel = t.role === 'user' ? tk('navRoleUser') : tk('navRoleAgent');
+                plainCopyLines.push(`[${roleLabel} #${t.stepIndex}]\n${t.text}`);
+                const row = document.createElement('div');
+                row.className = 'agy-search-ctx-turn';
+                row.innerHTML = `
+                    <div class="agy-search-ctx-turn-head">
+                        <span class="agy-role-pill ${t.role === 'agent' ? 'agent' : 'user'}">${escSearchHtml(roleLabel)}</span>
+                        <span>#${Number(t.stepIndex || 0)}${t.time ? ' · ' + escSearchHtml(formatSearchDate(t.time)) : ''}</span>
+                    </div>
+                    <div class="agy-search-ctx-turn-body">${escSearchHtml(t.text)}</div>`;
+                box.appendChild(row);
+            });
+            const foot = document.createElement('div');
+            foot.style.cssText = 'display:flex;justify-content:flex-end;gap:6px;padding-top:2px;';
+            const cpBtn = document.createElement('button');
+            cpBtn.type = 'button';
+            cpBtn.className = 'agy-search-mini-btn';
+            cpBtn.textContent = tk('searchCopy');
+            cpBtn.addEventListener('click', async (ev) => {
+                ev.stopPropagation();
+                try {
+                    await navigator.clipboard.writeText(plainCopyLines.join('\n\n---\n\n'));
+                    cpBtn.textContent = '✓ ' + tk('searchCopied');
+                    setTimeout(() => { if (cpBtn.isConnected) cpBtn.textContent = tk('searchCopy'); }, 1400);
+                } catch (e) {}
+            });
+            foot.appendChild(cpBtn);
+            box.appendChild(foot);
+        } catch (err) {
+            box.innerHTML = `<div style="font-size:11px;color:#f87171;">${escSearchHtml(tk('searchNoResults'))}</div>`;
+        }
+    }
+
+    function activateSearchResult(item, cardEl) {
+        if (!item) return;
+        const curConv = getActiveConversationId();
+        if (curConv && item.convId === curConv) {
+            const scrolled = tryScrollToMessageInCurrentChat(item, searchInputEl ? searchInputEl.value : '');
+            if (scrolled) {
+                closeChatSearchModal();
+            } else if (cardEl) {
+                const ctxBtn = cardEl.querySelector('.agy-search-ctx-btn');
+                void toggleResultContextPreview(cardEl, item, ctxBtn);
+            }
+        } else {
+            closeChatSearchModal();
+            navigateToConversationById(item.convId);
+        }
+    }
+
+    function updateChatSearchActiveSelection() {
+        if (!searchListEl) return;
+        const cards = searchListEl.querySelectorAll('.agy-search-card');
+        cards.forEach((c, idx) => {
+            const isAct = idx === chatSearchSelectedIdx;
+            c.classList.toggle('active', isAct);
+            if (isAct) {
+                try { c.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+            }
+        });
+    }
+
+    function renderChatSearchResults(data) {
+        if (!searchListEl) return;
+        chatSearchResults = Array.isArray(data && data.results) ? data.results : [];
+        chatSearchSelectedIdx = chatSearchResults.length > 0 ? 0 : -1;
+
+        if (!chatSearchResults.length) {
+            renderChatSearchEmpty(tk('searchNoResults'));
+            if (searchMetaEl && data && typeof data.elapsedMs === 'number') {
+                searchMetaEl.textContent = tk('searchMatchesMeta', { count: 0, ms: data.elapsedMs });
+            }
+            return;
+        }
+
+        searchListEl.innerHTML = '';
+        chatSearchResults.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'agy-search-card' + (idx === 0 ? ' active' : '');
+            const rolePillCls = item.role === 'agent' ? 'agent' : 'user';
+            const roleLabel = item.role === 'agent' ? tk('navRoleAgent') : tk('navRoleUser');
+            const dtStr = formatSearchDate(item.updatedAt);
+            const stepLabel = item.stepIndex ? `#${item.stepIndex}` : '';
+
+            card.innerHTML = `
+                <div class="agy-search-card-top">
+                    <span class="agy-search-card-title-wrap">
+                        <span class="agy-role-pill ${rolePillCls}">${escSearchHtml(roleLabel)}</span>
+                        <span class="agy-search-card-title" title="${escSearchHtml(item.title)}">${escSearchHtml(item.title)}</span>
+                        ${item.isCurrent ? `<span class="agy-search-cur-badge">${escSearchHtml(tk('searchCurrentBadge'))}</span>` : ''}
+                        ${item.workspace ? `<span class="agy-search-ws-badge" title="${escSearchHtml(item.workspace)}">${escSearchHtml(item.workspace)}</span>` : ''}
+                    </span>
+                    <span class="agy-search-card-meta">
+                        ${stepLabel ? `<span>${escSearchHtml(stepLabel)}</span>` : ''}
+                        ${dtStr ? `<span>${escSearchHtml(dtStr)}</span>` : ''}
+                    </span>
+                </div>
+                <div class="agy-search-snippet">${renderHighlightedSnippetHtml(item.snippet)}</div>
+                <div class="agy-search-card-actions">
+                    <button type="button" class="agy-search-mini-btn agy-search-ctx-btn">${escSearchHtml(tk('searchShowContext'))}</button>
+                    ${!item.isCurrent ? `<button type="button" class="agy-search-mini-btn agy-search-open-btn">${escSearchHtml(tk('searchOpenChat'))} →</button>` : ''}
+                </div>`;
+
+            card.addEventListener('mouseenter', () => {
+                chatSearchSelectedIdx = idx;
+                updateChatSearchActiveSelection();
+            });
+            card.addEventListener('click', () => activateSearchResult(item, card));
+
+            const ctxBtn = card.querySelector('.agy-search-ctx-btn');
+            if (ctxBtn) {
+                ctxBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    void toggleResultContextPreview(card, item, ctxBtn);
+                });
+            }
+            const openBtn = card.querySelector('.agy-search-open-btn');
+            if (openBtn) {
+                openBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    closeChatSearchModal();
+                    navigateToConversationById(item.convId);
+                });
+            }
+            searchListEl.appendChild(card);
+        });
+
+        if (searchMetaEl) {
+            searchMetaEl.textContent = tk('searchMatchesMeta', { count: chatSearchResults.length, ms: Number(data.elapsedMs || 0) });
+        }
+    }
+
+    async function executeChatSearchNow() {
+        const q = searchInputEl ? searchInputEl.value.trim() : '';
+        if (searchClearBtn) searchClearBtn.classList.toggle('visible', q.length > 0);
+        if (!q) {
+            chatSearchResults = [];
+            chatSearchSelectedIdx = -1;
+            renderChatSearchEmpty(tk('searchHintEmpty'));
+            return;
+        }
+        const mySeq = ++chatSearchReqSeq;
+        const convId = getActiveConversationId() || '';
+        const params = new URLSearchParams({
+            q,
+            scope: chatSearchScope,
+            role: chatSearchRole,
+            convId,
+            subagents: chatSearchSubagents ? '1' : '0',
+            limit: '25'
+        });
+        try {
+            const resp = await fetch('http://127.0.0.1:39228/search-chats?' + params.toString(), { cache: 'no-store' });
+            if (mySeq !== chatSearchReqSeq) return;
+            if (resp.status === 404) {
+                renderChatSearchRestartNotice();
+                return;
+            }
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (mySeq !== chatSearchReqSeq) return;
+            renderChatSearchResults(data);
+        } catch (err) {
+            if (mySeq !== chatSearchReqSeq) return;
+            renderChatSearchRestartNotice();
+        }
+    }
+
+    function scheduleChatSearch() {
+        if (chatSearchDebounceTimer) clearTimeout(chatSearchDebounceTimer);
+        chatSearchDebounceTimer = setTimeout(() => {
+            chatSearchDebounceTimer = null;
+            void executeChatSearchNow();
+        }, 130);
+    }
+
+    function openChatSearchModal(opts) {
+        ctxPopover.classList.remove('open');
+        closePromptDrawer();
+        commitInlinePopover(false);
+        if (opts && (opts.scope === 'current' || opts.scope === 'all')) {
+            chatSearchScope = opts.scope;
+        }
+        syncChatSearchFilterUi();
+        applyChatSearchI18n();
+        searchBackdrop.classList.add('open');
+        syncNativePortalOverlay();
+        setTimeout(() => {
+            if (searchInputEl) {
+                searchInputEl.focus();
+                searchInputEl.select();
+            }
+        }, 20);
+        if (searchInputEl && searchInputEl.value.trim()) {
+            void executeChatSearchNow();
+        } else {
+            renderChatSearchEmpty(tk('searchHintEmpty'));
+        }
+    }
+
+    function closeChatSearchModal() {
+        if (!searchBackdrop.classList.contains('open')) return;
+        searchBackdrop.classList.remove('open');
+        syncNativePortalOverlay();
+    }
+
+    searchBackdrop.addEventListener('pointerdown', (e) => {
+        if (e.target === searchBackdrop) closeChatSearchModal();
+    });
+    if (searchInputEl) {
+        searchInputEl.addEventListener('input', () => scheduleChatSearch());
+        searchInputEl.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeChatSearchModal();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (chatSearchResults.length > 0) {
+                    chatSearchSelectedIdx = (chatSearchSelectedIdx + 1) % chatSearchResults.length;
+                    updateChatSearchActiveSelection();
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (chatSearchResults.length > 0) {
+                    chatSearchSelectedIdx = (chatSearchSelectedIdx - 1 + chatSearchResults.length) % chatSearchResults.length;
+                    updateChatSearchActiveSelection();
+                }
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (chatSearchSelectedIdx >= 0 && chatSearchSelectedIdx < chatSearchResults.length) {
+                    const cards = searchListEl ? searchListEl.querySelectorAll('.agy-search-card') : [];
+                    activateSearchResult(chatSearchResults[chatSearchSelectedIdx], cards[chatSearchSelectedIdx]);
+                } else {
+                    void executeChatSearchNow();
+                }
+            }
+        });
+    }
+    if (searchClearBtn) {
+        searchClearBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (searchInputEl) {
+                searchInputEl.value = '';
+                searchInputEl.focus();
+            }
+            void executeChatSearchNow();
+        });
+    }
+    [searchTabAll, searchTabCur].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const sc = btn.getAttribute('data-scope');
+            if (sc === 'current' && !getActiveConversationId()) return;
+            chatSearchScope = sc === 'current' ? 'current' : 'all';
+            syncChatSearchFilterUi();
+            void executeChatSearchNow();
+        });
+    });
+    [searchRoleAll, searchRoleUser, searchRoleAgent].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            chatSearchRole = btn.getAttribute('data-role') || 'all';
+            syncChatSearchFilterUi();
+            void executeChatSearchNow();
+        });
+    });
+    if (searchSubChk) {
+        searchSubChk.addEventListener('change', () => {
+            chatSearchSubagents = !!searchSubChk.checked;
+            void executeChatSearchNow();
+        });
+    }
+
+    const onChatSearchGlobalKeydown = (e) => {
+        if (window.self !== window.top) return;
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.code === 'KeyF' || String(e.key || '').toLowerCase() === 'f')) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (searchBackdrop.classList.contains('open')) {
+                closeChatSearchModal();
+            } else {
+                openChatSearchModal();
+            }
+            return;
+        }
+        if (e.key === 'Escape' && searchBackdrop.classList.contains('open')) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeChatSearchModal();
+        }
+    };
+    document.addEventListener('keydown', onChatSearchGlobalKeydown, true);
+
     // Expose clean API for topbar-ui.js
     window.__agy_toolkit_api = {
         getSettings: getToolkitSettings,
@@ -3341,6 +4158,7 @@ function initToolkitFeatures() {
             renderContextMiniBar();
             renderContextPopover();
             syncPromptNavigator(true, false);
+            applyChatSearchI18n();
             if (ctxToast.classList.contains('visible') && lastContextData) {
                 maybeTriggerThresholdToast(lastContextData);
             }
@@ -3350,9 +4168,11 @@ function initToolkitFeatures() {
         },
         openContextPopover: openContextPopoverNearMiniBar,
         toggleBookmarksPopover: toggleBookmarksPopover,
+        openChatSearch: openChatSearchModal,
         closePopovers: () => {
             ctxPopover.classList.remove('open');
             closePromptDrawer();
+            closeChatSearchModal();
             commitInlinePopover(false);
             if (!starToastShowingThanks) {
                 starToast.classList.remove('visible');
@@ -3405,7 +4225,7 @@ function initToolkitFeatures() {
     let portalClassMo = null;
     try {
         portalClassMo = new MutationObserver(syncNativePortalOverlay);
-        [ctxPopover, bmPopover, ctxToast, starToast, bmInlinePop].forEach((el) => {
+        [ctxPopover, bmPopover, searchBackdrop, ctxToast, starToast, bmInlinePop].forEach((el) => {
             if (el) portalClassMo.observe(el, { attributes: true, attributeFilter: ['class'] });
         });
     } catch (e) {}
@@ -3490,6 +4310,8 @@ function initToolkitFeatures() {
             try { document.removeEventListener('pointerdown', onOutsideClick, true); } catch (e) {}
             try { document.removeEventListener('pointerdown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onStarUserActivity, true); } catch (e) {}
+            try { document.removeEventListener('keydown', onChatSearchGlobalKeydown, true); } catch (e) {}
+            if (chatSearchDebounceTimer) clearTimeout(chatSearchDebounceTimer);
             try { featStyle.remove(); } catch (e) {}
             const lay = document.getElementById('agy-toolkit-layout-style');
             if (lay) try { lay.remove(); } catch (e) {}
@@ -3499,6 +4321,7 @@ function initToolkitFeatures() {
             try { bmPopover.remove(); } catch (e) {}
             try { bmStage.remove(); } catch (e) {}
             try { bmInlinePop.remove(); } catch (e) {}
+            try { searchBackdrop.remove(); } catch (e) {}
         });
     }
 }

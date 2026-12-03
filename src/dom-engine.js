@@ -1141,7 +1141,7 @@ function shouldIgnore(node) {
     const isSpecialUiText = isMatchSpecial(textVal) || isMatchSpecial(ariaVal) || isMatchSpecial(titleVal) || isMatchSpecial(tooltipVal) || isMatchSpecial(placeholderVal);
 
     if (checkEl && typeof checkEl.closest === 'function') {
-        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-lang-dropdown, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
             return true;
         }
         // Защита терминальных команд внутри карточек run-command / terminal-card (не затрагивая кнопки и тултипы)
@@ -2434,13 +2434,51 @@ function getPrecedingStepPrefix(node, normalizedTarget) {
     return null;
 }
 
+const SLASH_CMD_EXACT_NAMES = new Set([
+    'plan', 'goal', 'compact', 'schedule', 'browser', 'btw',
+    'grill-me', 'teamwork', 'learn', 'boost', 'swarm',
+    'automation', 'plugin', 'skills', 'help', 'clear', 'review'
+]);
+
+const SLASH_CMD_DESC_HINTS = [
+    'plan carefully', 'тщательное планирование',
+    'compact the conversation', 'сжать диалог',
+    'run until the specified', 'работать до полного',
+    'run an instruction', 'запуск инструкций',
+    'invoke a browser', 'вызов браузерного',
+    'ask a quick question', 'задать быстрый вопрос',
+    'interview me to align', 'invoke a team',
+    'reflect on recent', 'invoke the boost',
+    'design and create a scheduled', 'orchestrate a swarm'
+];
+
+function isSlashCommandNameNode(node, normalized) {
+    if (!node || !normalized || !node.parentElement) return false;
+    const lower = normalized.toLowerCase();
+    if (!SLASH_CMD_EXACT_NAMES.has(lower)) return false;
+    const pEl = node.parentElement;
+    if (typeof pEl.closest !== 'function') return false;
+    const row = pEl.closest('[role="option"], [role="menuitem"], [data-base-ui-portal] button, [role="listbox"] button, [role="menu"] button') || pEl.parentElement;
+    if (!row) return false;
+    const rowText = (row.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (SLASH_CMD_DESC_HINTS.some((h) => rowText.includes(h))) return true;
+    if (normalized === lower) {
+        const nextEl = pEl.nextElementSibling;
+        const nextTxt = nextEl ? (nextEl.textContent || '').trim() : '';
+        if (nextTxt.length >= 18 && row.closest('[role="listbox"], [role="menu"], [data-base-ui-portal], [data-floating-ui-portal]')) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function translateTextNode(node) {
     try {
         if (isEnglishMode()) return;
         if (node.nodeType !== Node.TEXT_NODE) return;
         const pElFast = node.parentElement;
         if (pElFast && typeof pElFast.closest === 'function') {
-            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-lang-dropdown, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
                 return;
             }
             if (
@@ -2455,6 +2493,8 @@ function translateTextNode(node) {
         const text = node.nodeValue;
         const normalized = text.replace(/[\s\u00a0\xa0\u2007\u202f\r\n\t]+/g, ' ').trim();
         if (!normalized) return;
+
+        if (isSlashCommandNameNode(node, normalized)) return;
         
         if (isFileName(normalized, node.parentElement)) return;
         
