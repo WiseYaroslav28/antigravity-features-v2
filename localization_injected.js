@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.4.0';
+const AGY_TOOLKIT_VERSION = '3.4.1';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -990,6 +990,9 @@ const TOOLKIT_I18N = {
         searchCopied: "Copied",
         searchRestartHint: "Restart IDE once to enable instant FTS5 search",
         searchMatchesMeta: "{count} matches · {ms} ms",
+        memSection: "Search & Memory",
+        memSmartSearch: "Smart search (BM25+)",
+        memSmartSearchHint: "Word forms, natural phrases & AI agent MCP skill",
         ctxThresholdShort: "Limit {pct}%",
         ctxHintBase: "System prompt, MCP, skills & summary",
         ctxHintChat: "Your messages & AI replies",
@@ -1110,6 +1113,9 @@ const TOOLKIT_I18N = {
         searchCopied: "Скопировано",
         searchRestartHint: "Перезапустите IDE один раз, чтобы включить мгновенный поиск",
         searchMatchesMeta: "{count} совп. · {ms} мс",
+        memSection: "Поиск и память",
+        memSmartSearch: "Умный поиск (BM25+)",
+        memSmartSearchHint: "Падежи, длинные фразы и MCP-скилл для агентов",
         ctxThresholdShort: "Порог {pct}%",
         ctxHintBase: "Промпт, MCP, скиллы и сводка",
         ctxHintChat: "Сообщения и ответы агента",
@@ -1230,6 +1236,9 @@ const TOOLKIT_I18N = {
         searchCopied: "已复制",
         searchRestartHint: "重启一次 IDE 以启用即时全文搜索",
         searchMatchesMeta: "{count} 条匹配 · {ms} 毫秒",
+        memSection: "搜索与记忆",
+        memSmartSearch: "智能搜索 (BM25+)",
+        memSmartSearchHint: "词形变化、自然短语及 AI 代理 MCP 技能",
         ctxThresholdShort: "阈值 {pct}%",
         ctxHintBase: "系统提示词、MCP、技能与摘要",
         ctxHintChat: "你的消息与 AI 回复",
@@ -1350,6 +1359,9 @@ const TOOLKIT_I18N = {
         searchCopied: "已複製",
         searchRestartHint: "重新啟動一次 IDE 以啟用即時全文搜尋",
         searchMatchesMeta: "{count} 筆相符 · {ms} 毫秒",
+        memSection: "搜尋與記憶",
+        memSmartSearch: "智慧搜尋 (BM25+)",
+        memSmartSearchHint: "詞形變化、自然語句與 AI 代理 MCP 技能",
         ctxThresholdShort: "閾值 {pct}%",
         ctxHintBase: "系統提示詞、MCP、技能與摘要",
         ctxHintChat: "你的訊息與 AI 回覆",
@@ -1470,6 +1482,9 @@ const TOOLKIT_I18N = {
         searchCopied: "Copiado",
         searchRestartHint: "Reinicia el IDE una vez para activar la búsqueda rápida",
         searchMatchesMeta: "{count} coincidencias · {ms} ms",
+        memSection: "Búsqueda y memoria",
+        memSmartSearch: "Búsqueda inteligente (BM25+)",
+        memSmartSearchHint: "Variantes, frases naturales y skill MCP para agentes",
         ctxThresholdShort: "Umbral {pct}%",
         ctxHintBase: "Prompt del sistema, MCP, skills y resumen",
         ctxHintChat: "Tus mensajes y respuestas de IA",
@@ -1590,6 +1605,9 @@ const TOOLKIT_I18N = {
         searchCopied: "Copiado",
         searchRestartHint: "Reinicie a IDE uma vez para ativar a busca instantânea",
         searchMatchesMeta: "{count} resultados · {ms} ms",
+        memSection: "Busca e memória",
+        memSmartSearch: "Busca inteligente (BM25+)",
+        memSmartSearchHint: "Flexões, frases naturais e skill MCP para agentes",
         ctxThresholdShort: "Limite {pct}%",
         ctxHintBase: "Prompt do sistema, MCP, skills e resumo",
         ctxHintChat: "Suas mensagens e respostas da IA",
@@ -1710,6 +1728,9 @@ const TOOLKIT_I18N = {
         searchCopied: "コピー済み",
         searchRestartHint: "高速全文検索を有効にするにはIDEを一度再起動してください",
         searchMatchesMeta: "{count}件一致 · {ms}ms",
+        memSection: "検索とメモリ",
+        memSmartSearch: "スマート検索 (BM25+)",
+        memSmartSearchHint: "語形変化・自然な文章検索・エージェント用 MCP スキル",
         ctxThresholdShort: "しきい値 {pct}%",
         ctxHintBase: "システム指示・MCP・スキル・要約",
         ctxHintChat: "チャット送受信メッセージ",
@@ -1830,6 +1851,9 @@ const TOOLKIT_I18N = {
         searchCopied: "복사됨",
         searchRestartHint: "초고속 전체 검색을 활성화하려면 IDE를 한 번 재시작하세요",
         searchMatchesMeta: "{count}건 일치 · {ms}ms",
+        memSection: "검색 및 메모리",
+        memSmartSearch: "스마트 검색 (BM25+)",
+        memSmartSearchHint: "어형 변화, 자연어 문구 및 에이전트 MCP 스킬",
         ctxThresholdShort: "기준 {pct}%",
         ctxHintBase: "시스템 프롬프트, MCP, 스킬 및 요약",
         ctxHintChat: "사용자 메시지 및 AI 응답",
@@ -1950,6 +1974,9 @@ const TOOLKIT_I18N = {
         searchCopied: "Kopiert",
         searchRestartHint: "IDE einmal neu starten, um die Sofortsuche zu aktivieren",
         searchMatchesMeta: "{count} Treffer · {ms} ms",
+        memSection: "Suche & Speicher",
+        memSmartSearch: "Intelligente Suche (BM25+)",
+        memSmartSearchHint: "Wortformen, lange Phrasen & MCP-Skill für Agenten",
         ctxThresholdShort: "Grenze {pct}%",
         ctxHintBase: "System-Prompt, MCP, Skills & Zusammenfassung",
         ctxHintChat: "Deine Nachrichten & KI-Antworten",
@@ -2070,6 +2097,9 @@ const TOOLKIT_I18N = {
         searchCopied: "Copié",
         searchRestartHint: "Relancez l'IDE une fois pour activer la recherche rapide",
         searchMatchesMeta: "{count} résultats · {ms} ms",
+        memSection: "Recherche & mémoire",
+        memSmartSearch: "Recherche intelligente (BM25+)",
+        memSmartSearchHint: "Variantes, phrases naturelles et skill MCP agent",
         ctxThresholdShort: "Seuil {pct}%",
         ctxHintBase: "Prompt système, MCP, skills et résumé",
         ctxHintChat: "Vos messages et réponses IA",
@@ -2190,6 +2220,9 @@ const TOOLKIT_I18N = {
         searchCopied: "Скопійовано",
         searchRestartHint: "Перезапустіть IDE один раз для увімкнення миттєвого пошуку",
         searchMatchesMeta: "{count} збігів · {ms} мс",
+        memSection: "Пошук і пам'ять",
+        memSmartSearch: "Розумний пошук (BM25+)",
+        memSmartSearchHint: "Відмінки, довгі фрази та MCP-скіл для агентів",
         ctxThresholdShort: "Поріг {pct}%",
         ctxHintBase: "Промпт, MCP, скіли та підсумок",
         ctxHintChat: "Повідомлення й відповіді агента",
@@ -2310,6 +2343,9 @@ const TOOLKIT_I18N = {
         searchCopied: "Kopyalandı",
         searchRestartHint: "Anlık tam metin aramayı açmak için IDE'yi bir kez yeniden başlatın",
         searchMatchesMeta: "{count} eşleşme · {ms} ms",
+        memSection: "Arama ve Bellek",
+        memSmartSearch: "Akıllı arama (BM25+)",
+        memSmartSearchHint: "Kelime kökleri, uzun ifadeler ve ajan MCP becerisi",
         ctxThresholdShort: "Eşik %{pct}",
         ctxHintBase: "Sistem istemi, MCP, yetenekler ve özet",
         ctxHintChat: "Mesajlarınız ve yapay zeka yanıtları",
@@ -25216,6 +25252,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
+    smartSearch: true,
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -25239,6 +25276,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
+    merged.smartSearch = merged.smartSearch !== false;
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -29030,11 +29068,13 @@ function initToolkitFeatures() {
         }
         const mySeq = ++chatSearchReqSeq;
         const convId = getActiveConversationId() || '';
+        const cfg = getToolkitSettings();
         const params = new URLSearchParams({
             q,
             scope: chatSearchScope,
             role: chatSearchRole,
             convId,
+            smart: cfg.smartSearch !== false ? '1' : '0',
             subagents: chatSearchSubagents ? '1' : '0',
             limit: '25'
         });
@@ -29409,7 +29449,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.4.0: мгновенный полнотекстовый поиск по текущему чату и всей истории диалогов (Ctrl+Shift+F / SQLite FTS5, с предпросмотром контекста без выхода из чата), новые MCP-инструменты search_conversations и read_conversation_turns для агентов, и исправлен перевод слэш-команд (/plan больше не переводится как «Тариф»).';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.4.1: умный поиск BM25+ (падежный стемминг RU/EN, фильтр стоп-слов, мягкий AND->OR фоллбэк, полный FTS5-поиск внутри гигантских чатов), авто-установка глобального скилла antigravity-memory/SKILL.md с Capabilities-заголовком для агентов и секция «Поиск и память» в меню Инструменты.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -29569,10 +29609,25 @@ function initLanguageSwitcher() {
                     </div>
                 </div>
 
-                <button type="button" class="agy-export-btn" id="tk-btn-open-search">
-                    <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
-                    <span class="agy-md-pill">${searchShortcutLabel}</span>
-                </button>
+                <div class="agy-section-card">
+                    <div class="agy-slider-head">
+                        <span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span>
+                        <span class="agy-md-pill">FTS5+ · MCP</span>
+                    </div>
+                    <div class="update-toggle-row" id="tk-row-smart-search">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-smart-search">Smart search (BM25+)</span>
+                            <span class="agy-row-hint" id="tk-hint-smart-search">Handles word forms, natural phrases &amp; AI agent MCP skill</span>
+                        </div>
+                        <div class="update-toggle-switch active" id="tk-sw-smart-search" role="switch" aria-checked="true">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <button type="button" class="agy-export-btn" id="tk-btn-open-search" style="margin-top:2px;">
+                        <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
+                        <span class="agy-md-pill">${searchShortcutLabel}</span>
+                    </button>
+                </div>
                 <button type="button" class="agy-export-btn" id="tk-btn-export-md">
                     <span class="agy-export-left">${AGY_TOP_ICONS.download}<span id="tk-lbl-export-md">Export chat to Markdown</span></span>
                     <span class="agy-md-pill">.md</span>
@@ -30514,6 +30569,7 @@ function initLanguageSwitcher() {
         const valThr = document.getElementById('tk-val-ctx-threshold');
         const valWidth = document.getElementById('tk-val-chat-width');
         const swPnav = document.getElementById('tk-sw-pnav');
+        const swSmart = document.getElementById('tk-sw-smart-search');
 
         if (swCtx) {
             swCtx.classList.toggle('active', !!cfg.contextEnabled);
@@ -30539,6 +30595,10 @@ function initLanguageSwitcher() {
         if (swPnav) {
             swPnav.classList.toggle('active', !!cfg.promptNavEnabled);
             swPnav.setAttribute('aria-checked', String(!!cfg.promptNavEnabled));
+        }
+        if (swSmart) {
+            swSmart.classList.toggle('active', cfg.smartSearch !== false);
+            swSmart.setAttribute('aria-checked', String(cfg.smartSearch !== false));
         }
         let activeWidthText = tk('wDefault');
         document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(b => {
@@ -30568,6 +30628,9 @@ function initLanguageSwitcher() {
         setTxt('tk-w-wider', tk('wWider'));
         setTxt('tk-w-full', tk('wFull'));
         setTxt('tk-lbl-pnav', tk('promptNav'));
+        setTxt('tk-sec-mem', tk('memSection'));
+        setTxt('tk-lbl-smart-search', tk('memSmartSearch'));
+        setTxt('tk-hint-smart-search', tk('memSmartSearchHint'));
         setTxt('tk-lbl-open-search', tk('searchChatsBtn'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
         if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
@@ -30667,6 +30730,16 @@ function initLanguageSwitcher() {
         });
     }
 
+    const rowSmartSearch = document.getElementById('tk-row-smart-search');
+    if (rowSmartSearch) {
+        rowSmartSearch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ smartSearch: cur.smartSearch === false });
+            renderToolkitControls();
+        });
+    }
     const btnOpenSearch = document.getElementById('tk-btn-open-search');
     if (btnOpenSearch) {
         btnOpenSearch.addEventListener('click', (e) => {

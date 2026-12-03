@@ -1,7 +1,7 @@
 {
-  "version": "3.4.0",
-  "releasedAt": "2026-12-03T21:15:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.4.0: мгновенный полнотекстовый поиск по текущему чату и всей истории диалогов (Ctrl+Shift+F на базе SQLite FTS5 + предпросмотр контекста без выхода из чата), MCP-инструменты search_conversations и read_conversation_turns для ускорения агентов AntiGravity, а также фикс перевода слэш-команд (/plan, /goal, /compact, /schedule, /browser сохраняют латинские имена с переведёнными описаниями).",
+  "version": "3.4.1",
+  "releasedAt": "2026-12-03T23:32:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.4.1: умный поиск BM25+ (RU/EN стемминг падежей, стоп-слова, мягкий AND->OR фоллбэк, Recency/Workspace Boost и полный FTS5-поиск по гигантским чатам), автоматический глобальный скилл antigravity-memory/SKILL.md с заголовком Capabilities для агентов и секция «Поиск и память» в меню (i).",
   "requiresRestart": true,
   "files": [
     "localization_injected.js",
@@ -11,7 +11,8 @@
     "exit_patcher.cjs",
     "mac_updater.cjs",
     "launcher.js",
-    "uninstaller.cjs"
+    "uninstaller.cjs",
+    "skills/antigravity-memory/SKILL.md"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/localization_injected.js"
 }

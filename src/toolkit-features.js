@@ -155,6 +155,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
+    smartSearch: true,
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -178,6 +179,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
+    merged.smartSearch = merged.smartSearch !== false;
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -3969,11 +3971,13 @@ function initToolkitFeatures() {
         }
         const mySeq = ++chatSearchReqSeq;
         const convId = getActiveConversationId() || '';
+        const cfg = getToolkitSettings();
         const params = new URLSearchParams({
             q,
             scope: chatSearchScope,
             role: chatSearchRole,
             convId,
+            smart: cfg.smartSearch !== false ? '1' : '0',
             subagents: chatSearchSubagents ? '1' : '0',
             limit: '25'
         });

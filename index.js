@@ -23,9 +23,11 @@ const LOG_FILE = path.join(__dirname, "features_v2.log");
 const GEOMETRY_FILE = path.join(__dirname, "backups", "window-geometry.json");
 const ANTIGRAVITY_BRAIN_DIR = path.join(os.homedir(), ".gemini", "antigravity", "brain");
 const ANTIGRAVITY_SUMMARIES_DB = path.join(os.homedir(), ".gemini", "antigravity", "conversation_summaries.db");
+const ANTIGRAVITY_GLOBAL_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-memory");
+const LOCAL_MEMORY_SKILL_FILE = path.join(__dirname, "skills", "antigravity-memory", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 3; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 4; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 
 const GITHUB_REPO = "WiseYaroslav28/antigravity-features-v2";
 const GITHUB_BRANCH = "main";
@@ -141,6 +143,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   contextThreshold: 80,
   chatWidth: "default",
   promptNavEnabled: true,
+  smartSearch: true,
   starPromptDone: false,
   firstSeenAt: 0
 };
@@ -157,6 +160,7 @@ function sanitizeToolkitSettings(raw) {
     contextThreshold: Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80,
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
     promptNavEnabled: merged.promptNavEnabled !== false,
+    smartSearch: merged.smartSearch !== false,
     starPromptDone: merged.starPromptDone === true,
     firstSeenAt: Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0
   };
@@ -787,33 +791,95 @@ function readCleanConversationTurns(convId) {
   return entry;
 }
 
-function extractSearchTerms(rawQuery) {
-  const clean = String(rawQuery || '').trim();
-  if (!clean) return [];
-  const matches = clean.match(/[\p{L}\p{N}_]+/gu) || [];
-  const seen = new Set();
-  const out = [];
-  for (const m of matches) {
-    const lw = m.toLowerCase();
-    if (!seen.has(lw)) {
-      seen.add(lw);
-      out.push(lw);
-      if (out.length >= 8) break;
+const SEARCH_STOPWORDS = new Set([
+  // RU common function words
+  'и','в','во','не','что','он','на','я','с','со','как','а','то','все','всё','она','так','его','но','да','ты','к','у','же','вы','за','бы','по','только','ее','её','мне','было','вот','от','меня','еще','ещё','нет','о','из','ему','теперь','когда','даже','ну','вдруг','ли','если','уже','или','ни','быть','был','него','до','вас','опять','уж','вам','ведь','там','потом','себя','ничего','ей','может','они','тут','где','есть','надо','ней','для','мы','тебя','их','чем','была','сам','чтоб','без','будто','чего','раз','тоже','себе','под','будет','тогда','кто','этот','того','потому','этого','какой','совсем','ним','здесь','этом','один','почти','мой','тем','чтобы','нее','неё','сейчас','были','куда','зачем','всех','никогда','можно','при','наконец','об','другой','хоть','после','над','больше','тот','через','эти','нас','про','всего','них','какая','много','разве','эту','моя','хорошо','свою','этой','перед','иногда','лучше','чуть','том','нельзя','такой','им','более','всегда','конечно','всю','между','это','нам','просто','очень',
+  // EN common function words
+  'the','and','for','with','that','this','from','are','was','were','have','has','had','not','but','what','how','does','did','can','could','would','should','will','about','into','your','our','you','they','them','their','there','here','where','when','why','which','who','whom','any','all','some','just','only','also','very','than','then','too','out','off','over','under','again','once','been','being','both','each','few','more','most','other','such','own','same','its','it','is','in','on','at','to','of','by','as','or','an','be','do','we','me','my','us'
+]);
+
+const RU_SUFFIX_RE = /(?:иями|ями|ами|ого|его|ому|ему|ыми|ими|овать|ировать|ения|ания|ение|ание|ость|ство|иться|ться|лись|лась|лось|или|али|яли|ели|оли|ую|юю|ой|ей|ый|ий|ая|яя|ое|ее|ые|ие|ов|ев|ом|ем|ам|ям|ах|ях|у|ю|а|я|е|и|ы|о)$/i;
+const RU_SECOND_SUFFIX_RE = /(?:ов|ев|нн|ск|ическ|ал|ел|ил|ова|ирова)$/i;
+const EN_SUFFIX_RE = /(?:ations|ation|ings|ing|ions|ion|ments|ment|ness|ities|ity|ies|ied|ed|es|s)$/i;
+
+function stemSearchTerm(word) {
+  const w = String(word || '').toLowerCase().trim();
+  if (w.length < 5 || w.includes('_') || /\d/.test(w)) return w;
+  if (/^[а-яё]+$/i.test(w)) {
+    let s = w.replace(/ё/g, 'е');
+    const s1 = s.replace(RU_SUFFIX_RE, '');
+    if (s1.length >= 4) {
+      s = s1;
+      if (s.length >= 7) {
+        const s2 = s.replace(RU_SECOND_SUFFIX_RE, '');
+        if (s2.length >= 4) s = s2;
+      }
     }
+    return s;
   }
-  return out;
+  if (/^[a-z]+$/i.test(w)) {
+    const s1 = w.replace(EN_SUFFIX_RE, '');
+    if (s1.length >= 4) return s1;
+  }
+  return w;
 }
 
-function buildFtsMatchExpr(terms, role) {
+function extractSearchTerms(rawQuery, useSmartStem = true) {
+  const clean = String(rawQuery || '').trim();
+  if (!clean) return { rawTerms: [], stemmedTerms: [] };
+  const matches = clean.match(/[\p{L}\p{N}_]+/gu) || [];
+  const allSeen = new Set();
+  const allRaw = [];
+  for (const m of matches) {
+    const lw = m.toLowerCase();
+    if (!allSeen.has(lw)) {
+      allSeen.add(lw);
+      allRaw.push(lw);
+    }
+  }
+  const filtered = useSmartStem
+    ? allRaw.filter((t) => (t.length >= 2 || /\d/.test(t)) && !SEARCH_STOPWORDS.has(t))
+    : allRaw;
+  const chosenRaw = (filtered.length > 0 ? filtered : allRaw).slice(0, 10);
+  const stemSeen = new Set();
+  const stemmedTerms = [];
+  for (const t of chosenRaw) {
+    const st = useSmartStem ? stemSearchTerm(t) : t;
+    if (!stemSeen.has(st)) {
+      stemSeen.add(st);
+      stemmedTerms.push(st);
+    }
+  }
+  return { rawTerms: chosenRaw, stemmedTerms };
+}
+
+function buildFtsMatchExpr(terms, role, operator = 'AND') {
   if (!terms.length) return null;
+  const op = operator === 'OR' ? ' OR ' : ' AND ';
   const parts = terms.map((t) => {
     const esc = t.replace(/"/g, '""');
     return esc.length >= 2 ? `"${esc}"*` : `"${esc}"`;
   });
-  const body = parts.join(' AND ');
+  const body = parts.join(op);
   if (role === 'user') return `{user_body} : (${body})`;
   if (role === 'agent') return `{agent_body} : (${body})`;
   return `{title user_body agent_body} : (${body})`;
+}
+
+function computeRecencyBoost(isoOrSql) {
+  if (!isoOrSql) return 0;
+  const dt = new Date(String(isoOrSql).trim().replace(' ', 'T'));
+  if (isNaN(dt.getTime())) return 0;
+  const ageDays = Math.max(0, (Date.now() - dt.getTime()) / 86400000);
+  return 1.15 / (1 + ageDays / 14);
+}
+
+function countMatchedTerms(textLower, terms) {
+  let c = 0;
+  for (const t of terms) {
+    if (t && textLower.includes(t)) c++;
+  }
+  return c;
 }
 
 function escapeRegExp(s) {
@@ -865,26 +931,24 @@ function cleanSnippetText(rawSnip) {
     .trim();
 }
 
-function searchSingleConversationLive(convId, terms, role, limit, titleOverride = '') {
+function searchSingleConversationLive(convId, terms, role, limit, titleOverride = '', allowSoftOr = true) {
   const data = readCleanConversationTurns(convId);
   if (!data || !data.turns.length) return [];
-  const hits = [];
-  // Iterate newest-first so recent turns show up immediately
+  const exactHits = [];
+  const softHits = [];
+  const minSoft = terms.length >= 3 ? Math.max(2, Math.ceil(terms.length * 0.5)) : 1;
+
   for (let i = data.turns.length - 1; i >= 0; i--) {
     const t = data.turns[i];
     if (role === 'user' && t.role !== 'user') continue;
     if (role === 'agent' && t.role !== 'agent') continue;
-    const lw = t.text.toLowerCase();
-    let allMatch = true;
-    for (const term of terms) {
-      if (!lw.includes(term)) {
-        allMatch = false;
-        break;
-      }
-    }
-    if (!allMatch) continue;
+    const lw = t.text.toLowerCase().replace(/ё/g, 'е');
+    const matched = countMatchedTerms(lw, terms);
+    if (matched === 0) continue;
+    const isAll = matched === terms.length;
+    if (!isAll && (!allowSoftOr || matched < minSoft)) continue;
     const { snippet, matchAnchor } = buildHighlightSnippet(t.text, terms, 220);
-    hits.push({
+    const hit = {
       convId,
       title: titleOverride || data.titleGuess || convId.slice(0, 8),
       updatedAt: t.time || data.updatedAt,
@@ -894,11 +958,29 @@ function searchSingleConversationLive(convId, terms, role, limit, titleOverride 
       snippet,
       matchAnchor,
       isCurrent: true,
-      workspace: ''
-    });
-    if (hits.length >= limit) break;
+      workspace: '',
+      _matched: matched
+    };
+    if (isAll) {
+      exactHits.push(hit);
+      if (exactHits.length >= limit) break;
+    } else if (softHits.length < limit * 2) {
+      softHits.push(hit);
+    }
   }
-  return hits;
+  if (exactHits.length >= limit) return exactHits.slice(0, limit);
+  softHits.sort((a, b) => (b._matched - a._matched) || (b.stepIndex - a.stepIndex));
+  const combined = exactHits.concat(softHits).slice(0, limit);
+  return combined.map(({ _matched, ...rest }) => rest);
+}
+
+function getSearchCapabilitiesSnapshot(smartSearch = true) {
+  return {
+    fts5: true,
+    smartStemAndFallback: !!smartSearch,
+    vector: false,
+    graph: false
+  };
 }
 
 async function searchConversationsLocal(opts = {}) {
@@ -908,92 +990,91 @@ async function searchConversationsLocal(opts = {}) {
   const convId = (opts.convId && UUID_V4_RE.test(opts.convId)) ? opts.convId : '';
   const role = (opts.role === 'user' || opts.role === 'agent') ? opts.role : 'all';
   const includeSubagents = !!opts.includeSubagents;
+  const workspaceHint = String(opts.workspace || '').trim().toLowerCase();
+  const smartSearch = opts.smart !== false;
   const limit = Math.max(1, Math.min(50, parseInt(opts.limit, 10) || 25));
+  const capabilities = getSearchCapabilitiesSnapshot(smartSearch);
 
-  const terms = extractSearchTerms(rawQuery);
+  const { rawTerms, stemmedTerms } = extractSearchTerms(rawQuery, smartSearch);
+  const terms = stemmedTerms;
   if (!terms.length) {
-    return { ok: true, engine: 'none', elapsedMs: 0, total: 0, results: [] };
+    return { ok: true, engine: 'none', matchMode: 'none', capabilities, elapsedMs: 0, total: 0, results: [] };
   }
 
-  // Scope: current conversation (always read live transcript.jsonl so latest turns are instant)
-  if (scope === 'current') {
-    if (!convId) return { ok: true, engine: 'transcript', elapsedMs: Date.now() - t0, total: 0, results: [] };
-    let titleOverride = '';
-    const sqlite = await getNodeSqliteModule();
-    if (sqlite && fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) {
-      let db = null;
-      try {
-        db = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
-        const row = db.prepare('SELECT title, preview FROM conversation_summaries WHERE conversation_id = ?').get(convId);
-        if (row) titleOverride = (row.title || cleanExportUserText(row.preview || '') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-      } catch (e) {
-      } finally {
-        if (db) try { db.close(); } catch (e) {}
+  const runFtsRows = (db, expr, extraWhere, extraParams, cap) => {
+    const sql = `
+      SELECT
+        f.conversation_id,
+        f.chunk_first_step,
+        f.chunk_last_step,
+        bm25(conversations_fts) AS bm25_rank,
+        s.title,
+        s.preview,
+        s.last_modified_time,
+        s.workspace_uris,
+        s.parent_conversation_id,
+        s.agent_name,
+        snippet(conversations_fts, 13, '[[', ']]', '…', 24) AS u_snip,
+        snippet(conversations_fts, 14, '[[', ']]', '…', 24) AS a_snip
+      FROM conversations_fts f
+      LEFT JOIN conversation_summaries s ON s.conversation_id = f.conversation_id
+      WHERE conversations_fts MATCH ?
+        ${extraWhere}
+      ORDER BY bm25(conversations_fts)
+      LIMIT ?
+    `;
+    return db.prepare(sql).all(expr, ...extraParams, cap);
+  };
+
+  const scoreAndMapFtsRows = (rows, isSoftOrMode, singleConvMode) => {
+    const scored = [];
+    const minCoverageCount = (!isSoftOrMode || terms.length <= 2) ? 1 : Math.max(2, Math.ceil(terms.length * 0.4));
+    for (const r of rows) {
+      const cid = String(r.conversation_id || '');
+      if (!cid) continue;
+      const uSnip = cleanSnippetText(r.u_snip);
+      const aSnip = cleanSnippetText(r.a_snip);
+      const uHasHit = uSnip.includes('[[');
+      const aHasHit = aSnip.includes('[[');
+      let hitRole = 'agent';
+      let chosenSnip = aSnip || uSnip;
+      if (role === 'user' || (role === 'all' && uHasHit && !aHasHit)) {
+        hitRole = 'user';
+        chosenSnip = uSnip || aSnip;
+      } else if (role === 'agent' || aHasHit) {
+        hitRole = 'agent';
+        chosenSnip = aSnip || uSnip;
       }
-    }
-    const results = searchSingleConversationLive(convId, terms, role, limit, titleOverride);
-    return { ok: true, engine: 'transcript', elapsedMs: Date.now() - t0, total: results.length, results };
-  }
+      const matchAnchor = chosenSnip.replace(/\[\[|\]\]/g, '').replace(/^…|…$/g, '').trim().slice(0, 72);
+      const cleanTitle = String(r.title || '').trim()
+        || cleanExportUserText(String(r.preview || '')).replace(/\s+/g, ' ').trim().slice(0, 76)
+        || matchAnchor.slice(0, 60)
+        || cid.slice(0, 8);
+      const ws = parseWorkspaceLabel(r.workspace_uris);
 
-  // Scope: ALL conversations — prefer native SQLite FTS5 index (5–20 ms across 2,000+ conversations!)
-  const sqlite = await getNodeSqliteModule();
-  if (sqlite && fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) {
-    let db = null;
-    try {
-      db = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
-      const ftsExpr = buildFtsMatchExpr(terms, role);
-      const subFilter = includeSubagents ? '' : "AND COALESCE(s.parent_conversation_id, '') = ''";
-      const fetchCap = Math.min(180, limit * 4);
-      const sql = `
-        SELECT
-          f.conversation_id,
-          f.chunk_first_step,
-          f.chunk_last_step,
-          s.title,
-          s.preview,
-          s.last_modified_time,
-          s.workspace_uris,
-          s.parent_conversation_id,
-          s.agent_name,
-          snippet(conversations_fts, 13, '[[', ']]', '…', 22) AS u_snip,
-          snippet(conversations_fts, 14, '[[', ']]', '…', 22) AS a_snip
-        FROM conversations_fts f
-        LEFT JOIN conversation_summaries s ON s.conversation_id = f.conversation_id
-        WHERE conversations_fts MATCH ?
-          ${subFilter}
-        ORDER BY bm25(conversations_fts)
-        LIMIT ?
-      `;
-      const rows = db.prepare(sql).all(ftsExpr, fetchCap);
-      const perConvCount = new Map();
-      const results = [];
-      for (const r of rows) {
-        const cid = String(r.conversation_id || '');
-        if (!cid) continue;
-        const cnt = perConvCount.get(cid) || 0;
-        if (cnt >= 2) continue;
-        perConvCount.set(cid, cnt + 1);
+      const titleLower = (String(r.title || '') + ' ' + cleanTitle).toLowerCase().replace(/ё/g, 'е');
+      const bodyLower = (uSnip + ' ' + aSnip + ' ' + String(r.preview || '')).toLowerCase().replace(/ё/g, 'е');
+      const combinedLower = titleLower + ' ' + bodyLower + ' ' + ws.toLowerCase();
+      const matchedCount = countMatchedTerms(combinedLower, terms);
+      const titleHits = countMatchedTerms(titleLower, terms);
 
-        const uSnip = cleanSnippetText(r.u_snip);
-        const aSnip = cleanSnippetText(r.a_snip);
-        const uHasHit = uSnip.includes('[[');
-        const aHasHit = aSnip.includes('[[');
-        let hitRole = 'agent';
-        let chosenSnip = aSnip || uSnip;
-        if (role === 'user' || (role === 'all' && uHasHit && !aHasHit)) {
-          hitRole = 'user';
-          chosenSnip = uSnip || aSnip;
-        } else if (role === 'agent' || aHasHit) {
-          hitRole = 'agent';
-          chosenSnip = aSnip || uSnip;
-        }
-        const matchAnchor = chosenSnip.replace(/\[\[|\]\]/g, '').replace(/^…|…$/g, '').trim().slice(0, 72);
-        const cleanTitle = String(r.title || '').trim()
-          || cleanExportUserText(String(r.preview || '')).replace(/\s+/g, ' ').trim().slice(0, 76)
-          || matchAnchor.slice(0, 60)
-          || cid.slice(0, 8);
+      if (isSoftOrMode && matchedCount < minCoverageCount && titleHits === 0) continue;
 
-        results.push({
+      const bm25Mag = Math.log1p(Math.abs(Number(r.bm25_rank || 0)));
+      const effectiveCoverage = isSoftOrMode
+        ? (matchedCount / Math.max(1, terms.length))
+        : (1.0 + 0.15 * (matchedCount / Math.max(1, terms.length)));
+      const coverageScore = effectiveCoverage * 7.5;
+      const titleScore = titleHits * 2.4;
+      const exactBonus = isSoftOrMode ? 0 : 4.0;
+      const recencyScore = computeRecencyBoost(r.last_modified_time);
+      const wsScore = (workspaceHint && ws && ws.toLowerCase().includes(workspaceHint)) ? 1.4 : 0;
+      const curBonus = (!singleConvMode && convId && cid === convId) ? 0.35 : 0;
+      const totalScore = exactBonus + coverageScore + titleScore + bm25Mag + recencyScore + wsScore + curBonus;
+
+      scored.push({
+        score: totalScore,
+        item: {
           convId: cid,
           title: cleanTitle,
           updatedAt: String(r.last_modified_time || ''),
@@ -1005,9 +1086,121 @@ async function searchConversationsLocal(opts = {}) {
           isCurrent: !!(convId && cid === convId),
           isSubagent: !!r.parent_conversation_id,
           agentName: String(r.agent_name || ''),
-          workspace: parseWorkspaceLabel(r.workspace_uris)
-        });
-        if (results.length >= limit) break;
+          workspace: ws
+        }
+      });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    const perConvCount = new Map();
+    const maxPerConv = singleConvMode ? limit : 2;
+    const out = [];
+    for (const s of scored) {
+      const cid = s.item.convId;
+      const cnt = perConvCount.get(cid) || 0;
+      if (cnt >= maxPerConv) continue;
+      perConvCount.set(cid, cnt + 1);
+      out.push(s.item);
+      if (out.length >= limit) break;
+    }
+    return { out, perConvCount };
+  };
+
+  // Scope: current conversation — combine full SQLite FTS5 (covers 100% of giant >32MB chats) + live transcript tail (latest seconds)
+  if (scope === 'current') {
+    if (!convId) return { ok: true, engine: 'transcript', matchMode: 'none', capabilities, elapsedMs: Date.now() - t0, total: 0, results: [] };
+    let titleOverride = '';
+    let ftsHits = [];
+    let matchMode = 'exact';
+    const sqlite = await getNodeSqliteModule();
+    if (sqlite && fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) {
+      let db = null;
+      try {
+        db = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
+        const row = db.prepare('SELECT title, preview FROM conversation_summaries WHERE conversation_id = ?').get(convId);
+        if (row) titleOverride = (row.title || cleanExportUserText(row.preview || '') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        const andExpr = buildFtsMatchExpr(terms, role, 'AND');
+        let rows = runFtsRows(db, andExpr, 'AND f.conversation_id = ?', [convId], limit * 2);
+        let softUsed = false;
+        if (smartSearch && rows.length < Math.min(3, limit) && terms.length >= 2) {
+          const orExpr = buildFtsMatchExpr(terms, role, 'OR');
+          const orRows = runFtsRows(db, orExpr, 'AND f.conversation_id = ?', [convId], limit * 3);
+          const seenChunks = new Set(rows.map((x) => `${x.chunk_first_step}:${x.chunk_last_step}`));
+          for (const rr of orRows) {
+            const k = `${rr.chunk_first_step}:${rr.chunk_last_step}`;
+            if (!seenChunks.has(k)) {
+              rows.push(rr);
+              seenChunks.add(k);
+            }
+          }
+          if (rows.length > 0 && orRows.length > 0) softUsed = true;
+        }
+        ftsHits = scoreAndMapFtsRows(rows, softUsed, true).out;
+        if (softUsed) matchMode = 'smart-or';
+      } catch (e) {
+      } finally {
+        if (db) try { db.close(); } catch (e) {}
+      }
+    }
+    const liveHits = searchSingleConversationLive(convId, terms, role, limit, titleOverride, smartSearch);
+    // Merge live hits first (exact stepIndex & freshest turns), then FTS hits for older chunks beyond 32MB tail
+    const merged = [];
+    const seenSteps = new Set();
+    for (const h of liveHits) {
+      seenSteps.add(h.stepIndex);
+      merged.push(h);
+    }
+    for (const fh of ftsHits) {
+      if (merged.length >= limit) break;
+      const alreadyCovered = liveHits.some((lh) => lh.stepIndex >= fh.stepIndex && lh.stepIndex <= (fh.stepEnd || fh.stepIndex));
+      if (!alreadyCovered && !seenSteps.has(fh.stepIndex)) {
+        merged.push(fh);
+      }
+    }
+    return {
+      ok: true,
+      engine: ftsHits.length > 0 ? 'fts5+transcript' : 'transcript',
+      matchMode,
+      capabilities,
+      elapsedMs: Date.now() - t0,
+      total: merged.length,
+      results: merged.slice(0, limit)
+    };
+  }
+
+  // Scope: ALL conversations — native SQLite FTS5 with smart stemming, stopwords, AND->OR fallback, title & recency boost
+  const sqlite = await getNodeSqliteModule();
+  if (sqlite && fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) {
+    let db = null;
+    try {
+      db = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
+      const subFilter = includeSubagents ? '' : "AND COALESCE(s.parent_conversation_id, '') = ''";
+      const fetchCap = Math.min(160, Math.max(40, limit * 4));
+      let matchMode = 'exact';
+      let scoredCombined = [];
+
+      const andExpr = buildFtsMatchExpr(terms, role, 'AND');
+      const andRows = runFtsRows(db, andExpr, subFilter, [], fetchCap);
+      const exactMapped = scoreAndMapFtsRows(andRows, false, false);
+      scoredCombined = exactMapped.out;
+      const perConvCount = exactMapped.perConvCount;
+
+      // Smart OR fallback ONLY when strict AND yields zero (or 1) results (avoids slow OR scan when exact matches already exist)
+      if (smartSearch && scoredCombined.length < 2 && terms.length >= 2) {
+        const orTerms = terms.filter((t) => t.length >= 3);
+        const orExpr = buildFtsMatchExpr(orTerms.length >= 2 ? orTerms : terms, role, 'OR');
+        const orRows = runFtsRows(db, orExpr, subFilter, [], Math.min(100, fetchCap + 20));
+        const softMapped = scoreAndMapFtsRows(orRows, true, false);
+        for (const item of softMapped.out) {
+          const cnt = perConvCount.get(item.convId) || 0;
+          if (cnt >= 2) continue;
+          const dup = scoredCombined.some((e) => e.convId === item.convId && e.stepIndex === item.stepIndex);
+          if (dup) continue;
+          perConvCount.set(item.convId, cnt + 1);
+          scoredCombined.push(item);
+          if (scoredCombined.length >= limit) break;
+        }
+        if (andRows.length === 0 && scoredCombined.length > 0) matchMode = 'smart-or';
+        else if (scoredCombined.length > exactMapped.out.length) matchMode = 'exact+smart-or';
       }
 
       // If the active chat has fresh turns not yet flushed to SQLite FTS, prepend top live hit if absent
@@ -1017,14 +1210,23 @@ async function searchConversationsLocal(opts = {}) {
           const row = db.prepare('SELECT title, preview FROM conversation_summaries WHERE conversation_id = ?').get(convId);
           if (row) curTitle = (row.title || cleanExportUserText(row.preview || '') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
         } catch (e) {}
-        const liveHits = searchSingleConversationLive(convId, terms, role, 1, curTitle);
+        const liveHits = searchSingleConversationLive(convId, terms, role, 1, curTitle, smartSearch);
         if (liveHits.length > 0) {
-          results.unshift(liveHits[0]);
-          if (results.length > limit) results.pop();
+          scoredCombined.unshift(liveHits[0]);
+          if (scoredCombined.length > limit) scoredCombined.pop();
         }
       }
 
-      return { ok: true, engine: 'fts5', elapsedMs: Date.now() - t0, total: results.length, results };
+      return {
+        ok: true,
+        engine: 'fts5',
+        matchMode,
+        capabilities,
+        termsUsed: rawTerms,
+        elapsedMs: Date.now() - t0,
+        total: scoredCombined.length,
+        results: scoredCombined
+      };
     } catch (err) {
       log(`[Search] SQLite FTS5 query error, falling back to transcript scan: ${err.message}`);
     } finally {
@@ -1049,7 +1251,7 @@ async function searchConversationsLocal(opts = {}) {
       const deadline = Date.now() + 1500;
       for (const item of candidates.slice(0, 120)) {
         if (Date.now() > deadline || fallbackResults.length >= limit) break;
-        const hits = searchSingleConversationLive(item.cid, terms, role, 1);
+        const hits = searchSingleConversationLive(item.cid, terms, role, 1, '', smartSearch);
         if (hits.length > 0) {
           hits[0].isCurrent = !!(convId && item.cid === convId);
           fallbackResults.push(hits[0]);
@@ -1057,19 +1259,105 @@ async function searchConversationsLocal(opts = {}) {
       }
     }
   } catch (e) {}
-  return { ok: true, engine: 'transcript-fallback', elapsedMs: Date.now() - t0, total: fallbackResults.length, results: fallbackResults };
+  return { ok: true, engine: 'transcript-fallback', matchMode: smartSearch ? 'smart-or' : 'exact', capabilities, elapsedMs: Date.now() - t0, total: fallbackResults.length, results: fallbackResults };
 }
 
-function readConversationTurnsWindow(opts = {}) {
+function syncAntigravityMemorySkill() {
+  try {
+    if (!fs.existsSync(LOCAL_MEMORY_SKILL_FILE)) return false;
+    const desired = fs.readFileSync(LOCAL_MEMORY_SKILL_FILE, 'utf8');
+    const targetFile = path.join(ANTIGRAVITY_GLOBAL_SKILL_DIR, 'SKILL.md');
+    if (fs.existsSync(targetFile)) {
+      const current = fs.readFileSync(targetFile, 'utf8');
+      if (current === desired) return true;
+    }
+    fs.mkdirSync(ANTIGRAVITY_GLOBAL_SKILL_DIR, { recursive: true });
+    fs.writeFileSync(targetFile, desired, 'utf8');
+    log(`[SkillSync] Synced global skill -> ${targetFile}`);
+    return true;
+  } catch (e) {
+    log(`[SkillSync] Warning syncing antigravity-memory skill: ${e.message}`);
+    return false;
+  }
+}
+
+async function readConversationTurnsWindow(opts = {}) {
   const convId = String(opts.convId || '').trim();
   if (!convId || !UUID_V4_RE.test(convId)) return { ok: false, error: 'invalid_conv_id', turns: [] };
-  const data = readCleanConversationTurns(convId);
-  if (!data || !data.turns.length) return { ok: false, error: 'not_found', turns: [] };
   const limit = Math.max(1, Math.min(20, parseInt(opts.limit, 10) || 6));
   const hasAround = opts.aroundStep !== undefined && opts.aroundStep !== null && opts.aroundStep !== '';
+  const targetStep = hasAround ? (parseInt(opts.aroundStep, 10) || 0) : null;
+
+  const data = readCleanConversationTurns(convId);
+  const firstLoadedStep = (data && data.turns.length) ? Number(data.turns[0].stepIndex || 0) : Infinity;
+
+  // If the requested step lies earlier than the 32MB live tail on giant conversations, read directly from SQLite FTS5 chunk
+  if (hasAround && targetStep < firstLoadedStep && fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) {
+    const sqlite = await getNodeSqliteModule();
+    if (sqlite) {
+      let db = null;
+      try {
+        db = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
+        const row = db.prepare(`
+          SELECT f.chunk_first_step, f.chunk_last_step, f.user_body, f.agent_body, s.title, s.last_modified_time
+          FROM conversations_fts f
+          LEFT JOIN conversation_summaries s ON s.conversation_id = f.conversation_id
+          WHERE f.conversation_id = ? AND f.chunk_first_step <= ? AND f.chunk_last_step >= ?
+          LIMIT 1
+        `).get(convId, targetStep, targetStep) || db.prepare(`
+          SELECT f.chunk_first_step, f.chunk_last_step, f.user_body, f.agent_body, s.title, s.last_modified_time
+          FROM conversations_fts f
+          LEFT JOIN conversation_summaries s ON s.conversation_id = f.conversation_id
+          WHERE f.conversation_id = ?
+          ORDER BY ABS(f.chunk_first_step - ?) ASC
+          LIMIT 1
+        `).get(convId, targetStep);
+        if (row) {
+          const turns = [];
+          const uText = cleanExportUserText(String(row.user_body || '')).trim();
+          const aText = String(row.agent_body || '').trim();
+          if (uText) {
+            turns.push({
+              stepIndex: Number(row.chunk_first_step || targetStep),
+              role: 'user',
+              time: String(row.last_modified_time || ''),
+              model: '',
+              text: uText.length > 3500 ? (uText.slice(0, 3500) + '\n…[truncated]') : uText,
+              truncated: uText.length > 3500
+            });
+          }
+          if (aText) {
+            turns.push({
+              stepIndex: Number(row.chunk_last_step || targetStep),
+              role: 'agent',
+              time: String(row.last_modified_time || ''),
+              model: '',
+              text: aText.length > 3500 ? (aText.slice(0, 3500) + '\n…[truncated]') : aText,
+              truncated: aText.length > 3500
+            });
+          }
+          if (turns.length) {
+            return {
+              ok: true,
+              convId,
+              title: String(row.title || (data && data.titleGuess) || convId.slice(0, 8)),
+              totalTurns: data ? data.turns.length : turns.length,
+              fromTurn: 0,
+              source: 'fts5-chunk',
+              turns
+            };
+          }
+        }
+      } catch (e) {
+      } finally {
+        if (db) try { db.close(); } catch (e) {}
+      }
+    }
+  }
+
+  if (!data || !data.turns.length) return { ok: false, error: 'not_found', turns: [] };
   let startIdx = Math.max(0, data.turns.length - limit);
   if (hasAround) {
-    const targetStep = parseInt(opts.aroundStep, 10) || 0;
     let bestIdx = 0;
     let bestDiff = Infinity;
     for (let i = 0; i < data.turns.length; i++) {
@@ -1215,11 +1503,16 @@ const controlServer = http.createServer(async (req, res) => {
   if (reqPath === '/search-chats') {
     try {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const savedTk = (getSettings().toolkitSettings || {});
+      const smartParam = parsedUrl.searchParams.get('smart');
+      const smartEnabled = smartParam !== null ? (smartParam !== '0') : (savedTk.smartSearch !== false);
       const result = await searchConversationsLocal({
         query: parsedUrl.searchParams.get('q') || '',
         scope: parsedUrl.searchParams.get('scope') || 'all',
         convId: parsedUrl.searchParams.get('convId') || '',
         role: parsedUrl.searchParams.get('role') || 'all',
+        workspace: parsedUrl.searchParams.get('workspace') || '',
+        smart: smartEnabled,
         includeSubagents: parsedUrl.searchParams.get('subagents') === '1',
         limit: parsedUrl.searchParams.get('limit') || '25'
       });
@@ -1238,7 +1531,7 @@ const controlServer = http.createServer(async (req, res) => {
   if (reqPath === '/chat-turn-context') {
     try {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
-      const result = readConversationTurnsWindow({
+      const result = await readConversationTurnsWindow({
         convId: parsedUrl.searchParams.get('convId') || '',
         aroundStep: parsedUrl.searchParams.get('step'),
         limit: parsedUrl.searchParams.get('limit') || '6'
@@ -1271,7 +1564,8 @@ const controlServer = http.createServer(async (req, res) => {
           body.contextShowMiniBar !== undefined ||
           body.contextAutoPopup !== undefined ||
           body.contextThreshold !== undefined ||
-          body.promptNavEnabled !== undefined
+          body.promptNavEnabled !== undefined ||
+          body.smartSearch !== undefined
         ) {
           patch.toolkitSettings = body;
         }
@@ -1312,6 +1606,7 @@ const controlServer = http.createServer(async (req, res) => {
             body.contextAutoPopup !== undefined ||
             body.contextThreshold !== undefined ||
             body.promptNavEnabled !== undefined ||
+            body.smartSearch !== undefined ||
             body.starPromptDone !== undefined ||
             body.firstSeenAt !== undefined
           ) {
@@ -1746,6 +2041,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       fs.copyFileSync(item.tmpPath, item.targetPath);
       try { fs.unlinkSync(item.tmpPath); } catch (e) {}
     }
+    syncAntigravityMemorySkill();
 
     // Save new version.json and update package.json version
     fs.writeFileSync(VERSION_FILE, JSON.stringify(remoteMeta, null, 2) + "\n", "utf8");
@@ -1796,6 +2092,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
 
 // Check ASAR hash on startup silently in background (primary UI instance only)
 if (!IS_HEADLESS_SUBAGENT_CALL) {
+  syncAntigravityMemorySkill();
   checkAsarHashAndAutoBuildPatch();
 }
 
@@ -1927,30 +2224,37 @@ server.tool(
   }
 );
 
-// MCP Tool: Fast Full-Text Search across AntiGravity Conversations (SQLite FTS5 + live transcript)
+// MCP Tool: Fast Full-Text Search across AntiGravity Conversations (SQLite FTS5 BM25+ + live transcript)
 server.tool(
   "search_conversations",
-  "Fast full-text search (SQLite FTS5, ~10-20ms) across all local AntiGravity chat transcripts or a single conversation. Returns clean user/assistant snippets with conversation links — much faster than grepping raw transcript.jsonl.",
+  "Fast local search (SQLite FTS5 BM25+ with RU/EN stemming, stopword filtering, AND->OR fallback, recency & workspace boost) across all AntiGravity chats or one conversation. Returns capability header + clean snippets with conversation links.",
   {
-    query: z.string().min(1).describe("Search keywords or phrase"),
-    conversationId: z.string().optional().describe("Optional UUID to search strictly inside one conversation (reads live transcript)"),
+    query: z.string().min(1).describe("Search keywords or natural phrase"),
+    conversationId: z.string().optional().describe("Optional UUID to search strictly inside one conversation"),
+    workspace: z.string().optional().describe("Optional project folder basename to boost matching workspace chats"),
     role: z.enum(["all", "user", "agent"]).optional().describe("Filter by speaker role (default: all)"),
     includeSubagents: z.boolean().optional().describe("Include background subagent transcripts (default: false)"),
-    limit: z.number().int().min(1).max(30).optional().describe("Max hits to return (default: 10)")
+    limit: z.number().int().min(1).max(30).optional().describe("Max hits to return (default: 8)")
   },
-  async ({ query, conversationId, role, includeSubagents, limit }) => {
+  async ({ query, conversationId, workspace, role, includeSubagents, limit }) => {
+    const savedTk = (getSettings().toolkitSettings || {});
+    const smartEnabled = savedTk.smartSearch !== false;
     const res = await searchConversationsLocal({
       query,
       scope: conversationId ? 'current' : 'all',
       convId: conversationId || '',
+      workspace: workspace || '',
+      smart: smartEnabled,
       role: role || 'all',
       includeSubagents: !!includeSubagents,
-      limit: limit || 10
+      limit: limit || 8
     });
+    const cap = res.capabilities || getSearchCapabilitiesSnapshot(smartEnabled);
+    const capLine = `Capabilities: fts5=${cap.fts5 ? 'ON' : 'OFF'}${cap.smartStemAndFallback ? ' (BM25+stemming+AND->OR)' : ' (strict)'}, vector=${cap.vector ? 'ON' : 'OFF'}, graph=${cap.graph ? 'ON' : 'OFF'} | Mode: ${res.matchMode || 'exact'} | ${res.elapsedMs}ms`;
     if (!res.results.length) {
-      return { content: [{ type: "text", text: `No matches for "${query}" (engine: ${res.engine}, ${res.elapsedMs}ms).` }] };
+      return { content: [{ type: "text", text: `${capLine}\nNo matches for "${query}".` }] };
     }
-    const lines = [`Found ${res.results.length} matches for "${query}" (${res.engine}, ${res.elapsedMs}ms):`, ''];
+    const lines = [capLine, `Found ${res.results.length} matches for "${query}":`, ''];
     for (const r of res.results) {
       const dateStr = r.updatedAt ? String(r.updatedAt).slice(0, 16).replace('T', ' ') : '';
       const ws = r.workspace ? ` · ${r.workspace}` : '';
@@ -1972,7 +2276,7 @@ server.tool(
     limit: z.number().int().min(1).max(20).optional().describe("Number of clean turns to return (default: 6)")
   },
   async ({ conversationId, aroundStep, limit }) => {
-    const res = readConversationTurnsWindow({ convId: conversationId, aroundStep, limit: limit || 6 });
+    const res = await readConversationTurnsWindow({ convId: conversationId, aroundStep, limit: limit || 6 });
     if (!res.ok) {
       return { content: [{ type: "text", text: `Unable to read conversation ${conversationId}: ${res.error}` }] };
     }

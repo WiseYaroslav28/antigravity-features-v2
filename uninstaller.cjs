@@ -386,6 +386,10 @@ function main() {
   info('[1/3] Отключение фонового патчера и удаление MCP-сервера из mcp_config.json...');
   disarmExitPatcher();
   unregisterMcpConfigs();
+  try {
+    const skillDir = path.join(os.homedir(), '.gemini', 'config', 'skills', 'antigravity-memory');
+    if (fs.existsSync(skillDir)) fs.rmSync(skillDir, { recursive: true, force: true });
+  } catch (e) {}
 
   info('[2/3] Подготовка заводского архива app.asar...');
   const cleanTempAsar = prepareCleanAsar();

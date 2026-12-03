@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.4.0: мгновенный полнотекстовый поиск по текущему чату и всей истории диалогов (Ctrl+Shift+F / SQLite FTS5, с предпросмотром контекста без выхода из чата), новые MCP-инструменты search_conversations и read_conversation_turns для агентов, и исправлен перевод слэш-команд (/plan больше не переводится как «Тариф»).';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.4.1: умный поиск BM25+ (падежный стемминг RU/EN, фильтр стоп-слов, мягкий AND->OR фоллбэк, полный FTS5-поиск внутри гигантских чатов), авто-установка глобального скилла antigravity-memory/SKILL.md с Capabilities-заголовком для агентов и секция «Поиск и память» в меню Инструменты.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -179,10 +179,25 @@ function initLanguageSwitcher() {
                     </div>
                 </div>
 
-                <button type="button" class="agy-export-btn" id="tk-btn-open-search">
-                    <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
-                    <span class="agy-md-pill">${searchShortcutLabel}</span>
-                </button>
+                <div class="agy-section-card">
+                    <div class="agy-slider-head">
+                        <span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span>
+                        <span class="agy-md-pill">FTS5+ · MCP</span>
+                    </div>
+                    <div class="update-toggle-row" id="tk-row-smart-search">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-smart-search">Smart search (BM25+)</span>
+                            <span class="agy-row-hint" id="tk-hint-smart-search">Handles word forms, natural phrases &amp; AI agent MCP skill</span>
+                        </div>
+                        <div class="update-toggle-switch active" id="tk-sw-smart-search" role="switch" aria-checked="true">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <button type="button" class="agy-export-btn" id="tk-btn-open-search" style="margin-top:2px;">
+                        <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
+                        <span class="agy-md-pill">${searchShortcutLabel}</span>
+                    </button>
+                </div>
                 <button type="button" class="agy-export-btn" id="tk-btn-export-md">
                     <span class="agy-export-left">${AGY_TOP_ICONS.download}<span id="tk-lbl-export-md">Export chat to Markdown</span></span>
                     <span class="agy-md-pill">.md</span>
@@ -1124,6 +1139,7 @@ function initLanguageSwitcher() {
         const valThr = document.getElementById('tk-val-ctx-threshold');
         const valWidth = document.getElementById('tk-val-chat-width');
         const swPnav = document.getElementById('tk-sw-pnav');
+        const swSmart = document.getElementById('tk-sw-smart-search');
 
         if (swCtx) {
             swCtx.classList.toggle('active', !!cfg.contextEnabled);
@@ -1149,6 +1165,10 @@ function initLanguageSwitcher() {
         if (swPnav) {
             swPnav.classList.toggle('active', !!cfg.promptNavEnabled);
             swPnav.setAttribute('aria-checked', String(!!cfg.promptNavEnabled));
+        }
+        if (swSmart) {
+            swSmart.classList.toggle('active', cfg.smartSearch !== false);
+            swSmart.setAttribute('aria-checked', String(cfg.smartSearch !== false));
         }
         let activeWidthText = tk('wDefault');
         document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(b => {
@@ -1178,6 +1198,9 @@ function initLanguageSwitcher() {
         setTxt('tk-w-wider', tk('wWider'));
         setTxt('tk-w-full', tk('wFull'));
         setTxt('tk-lbl-pnav', tk('promptNav'));
+        setTxt('tk-sec-mem', tk('memSection'));
+        setTxt('tk-lbl-smart-search', tk('memSmartSearch'));
+        setTxt('tk-hint-smart-search', tk('memSmartSearchHint'));
         setTxt('tk-lbl-open-search', tk('searchChatsBtn'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
         if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
@@ -1277,6 +1300,16 @@ function initLanguageSwitcher() {
         });
     }
 
+    const rowSmartSearch = document.getElementById('tk-row-smart-search');
+    if (rowSmartSearch) {
+        rowSmartSearch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ smartSearch: cur.smartSearch === false });
+            renderToolkitControls();
+        });
+    }
     const btnOpenSearch = document.getElementById('tk-btn-open-search');
     if (btnOpenSearch) {
         btnOpenSearch.addEventListener('click', (e) => {
