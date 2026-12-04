@@ -20,6 +20,15 @@ import {
   uninstallVectorRuntime,
   normalizeVectorProfile
 } from "./memory_vectors.js";
+import {
+  getByokStatus,
+  addByokKey,
+  removeByokKey,
+  toggleByokKey,
+  updateByokConfig,
+  callGeminiDecisions,
+  rerankSearchResultsWithGemini
+} from "./byok_decisions.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,11 +44,15 @@ const ANTIGRAVITY_SUMMARIES_DB = path.join(os.homedir(), ".gemini", "antigravity
 const MEMORY_GRAPH_DB = path.join(__dirname, "backups", "memory-graph.db");
 const MEMORY_VECTOR_RUNTIME_DIR = path.join(__dirname, "backups", "vector-runtime");
 const MEMORY_VECTORS_DB = path.join(__dirname, "backups", "memory-vectors.db");
+const BYOK_SECRETS_FILE = path.join(__dirname, "backups", "byok-secrets.json");
+const BYOK_USAGE_FILE = path.join(__dirname, "backups", "byok-usage.json");
 const ANTIGRAVITY_GLOBAL_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-memory");
 const LOCAL_MEMORY_SKILL_FILE = path.join(__dirname, "skills", "antigravity-memory", "SKILL.md");
+const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-decisions");
+const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 6; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 7; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 
 const GITHUB_REPO = "WiseYaroslav28/antigravity-features-v2";
 const GITHUB_BRANCH = "main";
@@ -159,6 +172,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   graphEnabled: true,
   vectorEnabled: false,
   vectorModel: "e5-small",
+  decisionRerankEnabled: false,
   starPromptDone: false,
   firstSeenAt: 0
 };
@@ -179,6 +193,7 @@ function sanitizeToolkitSettings(raw) {
     graphEnabled: merged.graphEnabled !== false,
     vectorEnabled: merged.vectorEnabled === true,
     vectorModel: normalizeVectorProfile(merged.vectorModel),
+    decisionRerankEnabled: merged.decisionRerankEnabled === true,
     starPromptDone: merged.starPromptDone === true,
     firstSeenAt: Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0
   };
@@ -992,14 +1007,15 @@ function searchSingleConversationLive(convId, terms, role, limit, titleOverride 
   return combined.map(({ _matched, ...rest }) => rest);
 }
 
-function getSearchCapabilitiesSnapshot(smartSearch = true, graphEnabled = true, vectorMeta = null) {
+function getSearchCapabilitiesSnapshot(smartSearch = true, graphEnabled = true, vectorMeta = null, rerankActive = false) {
   return {
     fts5: true,
     smartStemAndFallback: !!smartSearch,
     vector: !!(vectorMeta && vectorMeta.available),
     vectorModel: (vectorMeta && vectorMeta.modelId) ? vectorMeta.modelId : '',
     vectorIndexedDocs: (vectorMeta && vectorMeta.indexedDocs) ? Number(vectorMeta.indexedDocs) : 0,
-    graph: !!graphEnabled
+    graph: !!graphEnabled,
+    rerank: !!rerankActive
   };
 }
 
@@ -1102,8 +1118,10 @@ async function searchConversationsLocal(opts = {}) {
   const graphEnabled = opts.graph !== false;
   const vectorRequested = opts.vector === true;
   const vectorModel = normalizeVectorProfile(opts.vectorModel);
+  const rerankRequested = opts.rerank === true;
   const limit = Math.max(1, Math.min(50, parseInt(opts.limit, 10) || 25));
-  let capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, null);
+  const candidatePoolCap = (rerankRequested && scope === 'all') ? Math.max(limit, 12) : limit;
+  let capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, null, false);
   const graphBoostMap = (scope === 'all' && graphEnabled && convId)
     ? await getGraphBoostMap(MEMORY_GRAPH_DB, convId)
     : null;
@@ -1226,7 +1244,7 @@ async function searchConversationsLocal(opts = {}) {
       if (cnt >= maxPerConv) continue;
       perConvCount.set(cid, cnt + 1);
       out.push(s.item);
-      if (out.length >= limit) break;
+      if (out.length >= (singleConvMode ? limit : candidatePoolCap)) break;
     }
     return { out, perConvCount };
   };
@@ -1346,7 +1364,7 @@ async function searchConversationsLocal(opts = {}) {
             if (dup) continue;
             perConvCount.set(item.convId, cnt + 1);
             scoredCombined.push(item);
-            if (scoredCombined.length >= limit) break;
+            if (scoredCombined.length >= candidatePoolCap) break;
           }
           if (andRows.length === 0 && scoredCombined.length > 0) matchMode = 'smart-or';
           else if (scoredCombined.length > exactMapped.out.length) matchMode = 'exact+smart-or';
@@ -1364,7 +1382,7 @@ async function searchConversationsLocal(opts = {}) {
         if (liveHits.length > 0) {
           scoredCombined.unshift(liveHits[0]);
           exactCount++;
-          if (scoredCombined.length > limit) scoredCombined.pop();
+          if (scoredCombined.length > candidatePoolCap) scoredCombined.pop();
         }
       }
 
@@ -1372,11 +1390,11 @@ async function searchConversationsLocal(opts = {}) {
       let finalResults = scoredCombined;
       let engineName = 'fts5';
       if (vecRes && vecRes.ok && vecRes.available) {
-        capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, vecRes);
+        capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, vecRes, false);
         if (vecRes.results && vecRes.results.length > 0) {
           finalResults = fuseFtsAndVectorRrf(scoredCombined, vecRes.results, {
             exactCount,
-            limit,
+            limit: candidatePoolCap,
             workspaceHint,
             graphBoostMap,
             convId,
@@ -1386,6 +1404,26 @@ async function searchConversationsLocal(opts = {}) {
           engineName = 'hybrid-rrf';
           matchMode = scoredCombined.length > 0 ? 'fts5+vector' : 'vector-semantic';
         }
+      }
+
+      // Optional Layer 4: Cross-Encoder Precision Reranker via BYOK gemini-decision-1 (1 RPD per search, graceful fallback)
+      if (rerankRequested && rawQuery.length >= 4 && finalResults.length >= 2) {
+        const rr = await rerankSearchResultsWithGemini(BYOK_SECRETS_FILE, BYOK_USAGE_FILE, {
+          query: rawQuery,
+          results: finalResults,
+          maxCandidates: 12,
+          limit
+        });
+        if (rr && rr.ok && Array.isArray(rr.results)) {
+          finalResults = rr.results;
+          capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, vecRes && vecRes.ok ? vecRes : null, true);
+          engineName = `${engineName}+rerank`;
+          matchMode = `${matchMode}+rerank`;
+        } else {
+          finalResults = finalResults.slice(0, limit);
+        }
+      } else {
+        finalResults = finalResults.slice(0, limit);
       }
 
       return {
@@ -1433,23 +1471,29 @@ async function searchConversationsLocal(opts = {}) {
   return { ok: true, engine: 'transcript-fallback', matchMode: smartSearch ? 'smart-or' : 'exact', capabilities, elapsedMs: Date.now() - t0, total: fallbackResults.length, results: fallbackResults };
 }
 
-function syncAntigravityMemorySkill() {
+function syncSingleSkillFile(localPath, targetDir, label) {
   try {
-    if (!fs.existsSync(LOCAL_MEMORY_SKILL_FILE)) return false;
-    const desired = fs.readFileSync(LOCAL_MEMORY_SKILL_FILE, 'utf8');
-    const targetFile = path.join(ANTIGRAVITY_GLOBAL_SKILL_DIR, 'SKILL.md');
+    if (!fs.existsSync(localPath)) return false;
+    const desired = fs.readFileSync(localPath, 'utf8');
+    const targetFile = path.join(targetDir, 'SKILL.md');
     if (fs.existsSync(targetFile)) {
       const current = fs.readFileSync(targetFile, 'utf8');
       if (current === desired) return true;
     }
-    fs.mkdirSync(ANTIGRAVITY_GLOBAL_SKILL_DIR, { recursive: true });
+    fs.mkdirSync(targetDir, { recursive: true });
     fs.writeFileSync(targetFile, desired, 'utf8');
-    log(`[SkillSync] Synced global skill -> ${targetFile}`);
+    log(`[SkillSync] Synced global skill (${label}) -> ${targetFile}`);
     return true;
   } catch (e) {
-    log(`[SkillSync] Warning syncing antigravity-memory skill: ${e.message}`);
+    log(`[SkillSync] Warning syncing ${label} skill: ${e.message}`);
     return false;
   }
+}
+
+function syncAntigravityMemorySkill() {
+  const okMem = syncSingleSkillFile(LOCAL_MEMORY_SKILL_FILE, ANTIGRAVITY_GLOBAL_SKILL_DIR, 'antigravity-memory');
+  const okDec = syncSingleSkillFile(LOCAL_DECISIONS_SKILL_FILE, ANTIGRAVITY_DECISIONS_SKILL_DIR, 'antigravity-decisions');
+  return okMem && okDec;
 }
 
 async function readConversationTurnsWindow(opts = {}) {
@@ -1682,6 +1726,8 @@ const controlServer = http.createServer(async (req, res) => {
       const vecParam = parsedUrl.searchParams.get('vector');
       const vectorEnabled = vecParam !== null ? (vecParam === '1') : (savedTk.vectorEnabled === true);
       const vecModelParam = parsedUrl.searchParams.get('vectorModel') || savedTk.vectorModel || 'e5-small';
+      const rerankParam = parsedUrl.searchParams.get('rerank');
+      const rerankEnabled = rerankParam !== null ? (rerankParam === '1') : (savedTk.decisionRerankEnabled === true);
       const result = await searchConversationsLocal({
         query: parsedUrl.searchParams.get('q') || '',
         scope: parsedUrl.searchParams.get('scope') || 'all',
@@ -1692,6 +1738,7 @@ const controlServer = http.createServer(async (req, res) => {
         graph: graphEnabled,
         vector: vectorEnabled,
         vectorModel: vecModelParam,
+        rerank: rerankEnabled,
         includeSubagents: parsedUrl.searchParams.get('subagents') === '1',
         limit: parsedUrl.searchParams.get('limit') || '25'
       });
@@ -1757,6 +1804,7 @@ const controlServer = http.createServer(async (req, res) => {
       const graphStats = await getMemoryGraphStats(MEMORY_GRAPH_DB);
       const vectorModel = normalizeVectorProfile(savedTk.vectorModel);
       const vectorStatus = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, vectorModel);
+      const byokStatus = getByokStatus(BYOK_SECRETS_FILE, BYOK_USAGE_FILE);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ok: true,
@@ -1766,10 +1814,64 @@ const controlServer = http.createServer(async (req, res) => {
         graphStats,
         vectorEnabled: savedTk.vectorEnabled === true,
         vectorModel,
-        vectorStatus
+        vectorStatus,
+        decisionRerankEnabled: savedTk.decisionRerankEnabled === true,
+        byokConfigured: byokStatus.configured
       }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/byok-status') {
+    try {
+      const savedTk = (getSettings().toolkitSettings || {});
+      const status = getByokStatus(BYOK_SECRETS_FILE, BYOK_USAGE_FILE);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        ...status,
+        decisionRerankEnabled: savedTk.decisionRerankEnabled === true
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/byok-keys' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 64 * 1024);
+      const action = String(body?.action || '').trim();
+      let result;
+      if (action === 'add') {
+        result = await addByokKey(BYOK_SECRETS_FILE, BYOK_USAGE_FILE, {
+          apiKey: body.apiKey,
+          label: body.label || ''
+        });
+      } else if (action === 'remove') {
+        result = removeByokKey(BYOK_SECRETS_FILE, BYOK_USAGE_FILE, body.id);
+      } else if (action === 'toggle') {
+        result = toggleByokKey(BYOK_SECRETS_FILE, BYOK_USAGE_FILE, body.id, body.enabled);
+      } else if (action === 'config') {
+        result = updateByokConfig(BYOK_SECRETS_FILE, BYOK_USAGE_FILE, {
+          rotationMode: body.rotationMode,
+          softRpdLimit: body.softRpdLimit,
+          rpmLimit: body.rpmLimit,
+          tpmLimit: body.tpmLimit
+        });
+      } else {
+        result = { ok: false, error: 'Unknown action (use add, remove, toggle, or config)' };
+      }
+      res.writeHead(result.ok ? 200 : 400, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
     }
     return;
@@ -1865,7 +1967,8 @@ const controlServer = http.createServer(async (req, res) => {
           body.smartSearch !== undefined ||
           body.graphEnabled !== undefined ||
           body.vectorEnabled !== undefined ||
-          body.vectorModel !== undefined
+          body.vectorModel !== undefined ||
+          body.decisionRerankEnabled !== undefined
         ) {
           patch.toolkitSettings = body;
         }
@@ -1910,6 +2013,7 @@ const controlServer = http.createServer(async (req, res) => {
             body.graphEnabled !== undefined ||
             body.vectorEnabled !== undefined ||
             body.vectorModel !== undefined ||
+            body.decisionRerankEnabled !== undefined ||
             body.starPromptDone !== undefined ||
             body.firstSeenAt !== undefined
           ) {
@@ -2545,6 +2649,7 @@ server.tool(
     const graphEnabled = savedTk.graphEnabled !== false;
     const vectorEnabled = savedTk.vectorEnabled === true;
     const vectorModel = normalizeVectorProfile(savedTk.vectorModel);
+    const rerankEnabled = savedTk.decisionRerankEnabled === true;
     const res = await searchConversationsLocal({
       query,
       scope: conversationId ? 'current' : 'all',
@@ -2554,11 +2659,12 @@ server.tool(
       graph: graphEnabled,
       vector: vectorEnabled,
       vectorModel,
+      rerank: rerankEnabled,
       role: role || 'all',
       includeSubagents: !!includeSubagents,
       limit: limit || 8
     });
-    const cap = res.capabilities || getSearchCapabilitiesSnapshot(smartEnabled, graphEnabled, null);
+    const cap = res.capabilities || getSearchCapabilitiesSnapshot(smartEnabled, graphEnabled, null, false);
     const graphStats = graphEnabled ? await getMemoryGraphStats(MEMORY_GRAPH_DB) : null;
     const graphTag = cap.graph
       ? `ON${graphStats && graphStats.indexedChats ? ` (${graphStats.indexedChats} chats)` : ''}`
@@ -2566,7 +2672,8 @@ server.tool(
     const vectorTag = cap.vector
       ? `ON (${cap.vectorModel || vectorModel}, ${cap.vectorIndexedDocs || 0} chunks)`
       : (vectorEnabled ? `PENDING (${vectorModel})` : 'OFF');
-    const capLine = `Capabilities: fts5=${cap.fts5 ? 'ON' : 'OFF'}${cap.smartStemAndFallback ? ' (BM25+stemming+AND->OR)' : ' (strict)'}, vector=${vectorTag}, graph=${graphTag} | Mode: ${res.matchMode || 'exact'} | ${res.elapsedMs}ms`;
+    const rerankTag = cap.rerank ? 'ON (gemini-decision-1)' : (rerankEnabled ? 'STANDBY' : 'OFF');
+    const capLine = `Capabilities: fts5=${cap.fts5 ? 'ON' : 'OFF'}${cap.smartStemAndFallback ? ' (BM25+stemming+AND->OR)' : ' (strict)'}, vector=${vectorTag}, graph=${graphTag}, rerank=${rerankTag} | Mode: ${res.matchMode || 'exact'} | ${res.elapsedMs}ms`;
     if (!res.results.length) {
       return { content: [{ type: "text", text: `${capLine}\nNo matches for "${query}".` }] };
     }
@@ -2575,9 +2682,11 @@ server.tool(
       const r = res.results[i];
       const dateStr = r.updatedAt ? String(r.updatedAt).slice(0, 16).replace('T', ' ') : '';
       const ws = r.workspace ? ` · ${r.workspace}` : '';
-      const semTag = (r.matchSource === 'semantic' || r.matchSource === 'hybrid')
-        ? ` · ${r.matchSource}${r.cosine ? ` ${r.cosine}` : ''}`
-        : '';
+      const semTag = r.matchSource === 'reranked'
+        ? ` · rerank ${r.rerankScore}/3`
+        : ((r.matchSource === 'semantic' || r.matchSource === 'hybrid')
+            ? ` · ${r.matchSource}${r.cosine ? ` ${r.cosine}` : ''}`
+            : '');
       const snip = String(r.snippet || '').replace(/\[\[/g, '**').replace(/\]\]/g, '**');
       lines.push(`- [${r.title}](conversation://${r.convId}) (step ~${r.stepIndex}, ${r.role}${dateStr ? ', ' + dateStr : ''}${ws}${semTag})`);
       lines.push(`  > ${snip}`);
@@ -2660,6 +2769,94 @@ server.tool(
       out.push('');
     }
     return { content: [{ type: "text", text: out.join('\n') }] };
+  }
+);
+
+// MCP Tool: BYOK Gemini Decisions API (gemini-decision-1) — zero-output-token calibrated evaluation (up to 1000 questions per 1 RPD)
+server.tool(
+  "gemini_decide",
+  "Evaluate up to 1,000 typed questions (noul Yes/No, choice multiple-choice, or score ordered rubric) against shared text or multimodal files (PNG/JPG/PDF/audio/video via local path) in ONE single zero-output-token pass using the user's BYOK Google AI Studio key (gemini-decision-1). Automatically tracks daily RPD (00:00 PT reset), RPM, TPM, and fails over across the user's key pool.",
+  {
+    input: z.union([
+      z.string().min(1),
+      z.array(z.union([
+        z.string(),
+        z.object({ type: z.literal("text"), text: z.string() }),
+        z.object({ type: z.literal("file"), path: z.string() }),
+        z.object({ type: z.enum(["image", "audio", "video", "document"]), data: z.string(), mime_type: z.string() })
+      ])).min(1)
+    ]).describe("Shared text prompt or array of multimodal parts ({type:'text', text} and/or {type:'file', path:'/abs/path.png'})"),
+    questions: z.record(z.object({
+      type: z.enum(["noul", "choice", "score"]).describe("noul=Yes/No prob, choice=single-select from criteria object, score=ordered rubric from criteria array"),
+      instructions: z.string().min(1).describe("Clear question or evaluation criterion"),
+      criteria: z.union([z.record(z.string()), z.array(z.string())]).optional().describe("Object {key: desc} for choice (2..255), or ordered string[] for score (2..255)")
+    })).describe("Map of 1..1000 named questions evaluated in parallel in a single 1-RPD pass")
+  },
+  async ({ input, questions }) => {
+    const res = await callGeminiDecisions(BYOK_SECRETS_FILE, BYOK_USAGE_FILE, { input, questions });
+    if (!res.ok) {
+      return {
+        content: [{
+          type: "text",
+          text: `gemini_decide error (${res.code || 'ERROR'}): ${res.error}`
+        }]
+      };
+    }
+    const qNames = Object.keys(res.answers || {});
+    const lines = [`Gemini Decisions (${res.model}, ${qNames.length} questions, ${res.elapsedMs}ms, ${res.usage?.total_input_tokens || 0} in / 0 out tokens):`, ''];
+    for (const name of qNames) {
+      const a = res.answers[name];
+      if (!a) continue;
+      const conf = typeof a.confidence === 'number' ? `${Math.round(a.confidence * 100)}%` : '';
+      if (a.type === 'noul') {
+        const p = Number(a.noul || 0);
+        const verdict = p >= 0.5 ? 'YES' : 'NO';
+        lines.push(`- **${name}** [noul]: **${verdict}** (p=${p.toFixed(3)}, conf=${conf})`);
+      } else if (a.type === 'choice') {
+        const topProbs = a.probabilities
+          ? Object.entries(a.probabilities)
+              .sort((x, y) => y[1] - x[1])
+              .slice(0, 4)
+              .map(([k, v]) => `${k}:${Number(v).toFixed(3)}`)
+              .join(', ')
+          : '';
+        lines.push(`- **${name}** [choice]: **${a.choice}** (conf=${conf}${topProbs ? ` | ${topProbs}` : ''})`);
+      } else if (a.type === 'score') {
+        const maxLv = a.legend ? Math.max(1, Object.keys(a.legend).length - 1) : 1;
+        const sc = Number(a.score || 0);
+        lines.push(`- **${name}** [score]: **${sc.toFixed(2)} / ${maxLv}** (conf=${conf})`);
+      } else {
+        lines.push(`- **${name}**: ${JSON.stringify(a)}`);
+      }
+    }
+    const ku = res.keyUsed;
+    if (ku) {
+      const tpmK = (ku.tpmUsed / 1000).toFixed(1);
+      const tpmLimK = (ku.tpmLimit / 1000).toFixed(0);
+      lines.push('');
+      lines.push(`Quota: ${ku.rpdUsed}/${ku.rpdLimit} RPD · ${ku.rpmUsed}/${ku.rpmLimit} RPM · ${tpmK}k/${tpmLimK}k TPM (key "${ku.label}", resets 00:00 PT in ${ku.resetInLabel})`);
+    }
+    return { content: [{ type: "text", text: lines.join('\n') }] };
+  }
+);
+
+// MCP Tool: Inspect BYOK Gemini Decisions Key Pool & Quota Status (never reveals raw secrets)
+server.tool(
+  "gemini_decision_status",
+  "Check BYOK Gemini Decisions API configuration, active key pool health, daily RPD usage (00:00 PT reset), RPM/TPM windows, and reset countdown before running large batches. Never exposes raw API keys.",
+  {},
+  async () => {
+    const savedTk = (getSettings().toolkitSettings || {});
+    const st = getByokStatus(BYOK_SECRETS_FILE, BYOK_USAGE_FILE);
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({
+          ...st,
+          decisionRerankEnabled: savedTk.decisionRerankEnabled === true
+        }, null, 2)
+      }]
+    };
   }
 );
 

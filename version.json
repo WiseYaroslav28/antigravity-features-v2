@@ -1,7 +1,7 @@
 {
-  "version": "3.6.0",
-  "releasedAt": "2026-12-04T00:15:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.6.0: опциональный локальный AI-поиск по смыслу (ONNX memory_vectors.js) + гибридное слияние RRF (FTS5+ + Вектор + Граф) — понимает синонимы и кросс-языковые RU↔EN запросы; 0 МБ в базе (докачка по запросу в изолированную папку), выбор Fast (E5-Small) / Accurate (EmbeddingGemma 300M), прогресс-бар, бейджи AI/Гибрид в Ctrl+Shift+F и авто-обновление Capabilities для MCP-агентов.",
+  "version": "3.7.0",
+  "releasedAt": "2026-12-04T00:46:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.7.0: BYOK Gemini Decisions (gemini-decision-1) — безопасный пул ключей (byok-secrets.json), счётчик RPD/RPM/TPM (сброс 00:00 PT, предохранитель < 10 000 RPD), Failover/Round-robin, MCP-инструменты gemini_decide (до 1000 вопросов + мультимодал за 1 RPD и 0 выходных токенов) и gemini_decision_status, глобальный скилл antigravity-decisions и опциональный Слой 4 Rerank для поиска чатов.",
   "requiresRestart": true,
   "files": [
     "localization_injected.js",
@@ -9,12 +9,14 @@
     "index.js",
     "memory_graph.js",
     "memory_vectors.js",
+    "byok_decisions.js",
     "backup_manager.js",
     "exit_patcher.cjs",
     "mac_updater.cjs",
     "launcher.js",
     "uninstaller.cjs",
-    "skills/antigravity-memory/SKILL.md"
+    "skills/antigravity-memory/SKILL.md",
+    "skills/antigravity-decisions/SKILL.md"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/localization_injected.js"
 }

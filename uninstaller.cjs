@@ -387,8 +387,10 @@ function main() {
   disarmExitPatcher();
   unregisterMcpConfigs();
   try {
-    const skillDir = path.join(os.homedir(), '.gemini', 'config', 'skills', 'antigravity-memory');
-    if (fs.existsSync(skillDir)) fs.rmSync(skillDir, { recursive: true, force: true });
+    for (const sName of ['antigravity-memory', 'antigravity-decisions']) {
+      const skillDir = path.join(os.homedir(), '.gemini', 'config', 'skills', sName);
+      if (fs.existsSync(skillDir)) fs.rmSync(skillDir, { recursive: true, force: true });
+    }
   } catch (e) {}
 
   info('[2/3] Подготовка заводского архива app.asar...');

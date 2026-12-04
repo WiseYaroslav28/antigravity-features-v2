@@ -159,6 +159,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     graphEnabled: true,
     vectorEnabled: false,
     vectorModel: 'e5-small',
+    decisionRerankEnabled: false,
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -186,6 +187,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.graphEnabled = merged.graphEnabled !== false;
     merged.vectorEnabled = merged.vectorEnabled === true;
     merged.vectorModel = (merged.vectorModel === 'gemma-300m') ? 'gemma-300m' : 'e5-small';
+    merged.decisionRerankEnabled = merged.decisionRerankEnabled === true;
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -1666,6 +1668,10 @@ function initToolkitFeatures() {
         .agy-search-ai-badge.hybrid {
             background: rgba(56, 189, 248, 0.15);
             color: #7dd3fc;
+        }
+        .agy-search-ai-badge.rerank {
+            background: rgba(251, 191, 36, 0.16);
+            color: #fcd34d;
         }
         .agy-search-card-meta {
             display: inline-flex;
@@ -4088,11 +4094,13 @@ function initToolkitFeatures() {
             const dtStr = formatSearchDate(item.updatedAt);
             const stepLabel = item.stepIndex ? `#${item.stepIndex}` : '';
 
-            const aiBadgeHtml = item.matchSource === 'semantic'
-                ? `<span class="agy-search-ai-badge" title="${item.cosine ? 'cos ' + item.cosine : 'AI semantic'}">${escSearchHtml(tk('searchAiBadge'))}</span>`
-                : (item.matchSource === 'hybrid'
-                    ? `<span class="agy-search-ai-badge hybrid" title="${item.cosine ? 'FTS5 + AI (' + item.cosine + ')' : 'Hybrid'}">${escSearchHtml(tk('searchHybridBadge'))}</span>`
-                    : '');
+            const aiBadgeHtml = item.matchSource === 'reranked'
+                ? `<span class="agy-search-ai-badge rerank" title="gemini-decision-1 (${item.rerankScore !== undefined ? item.rerankScore + '/3' : 'reranked'})">${escSearchHtml(tk('searchRerankBadge'))}</span>`
+                : (item.matchSource === 'semantic'
+                    ? `<span class="agy-search-ai-badge" title="${item.cosine ? 'cos ' + item.cosine : 'AI semantic'}">${escSearchHtml(tk('searchAiBadge'))}</span>`
+                    : (item.matchSource === 'hybrid'
+                        ? `<span class="agy-search-ai-badge hybrid" title="${item.cosine ? 'FTS5 + AI (' + item.cosine + ')' : 'Hybrid'}">${escSearchHtml(tk('searchHybridBadge'))}</span>`
+                        : ''));
 
             card.innerHTML = `
                 <div class="agy-search-card-top">
@@ -4148,9 +4156,11 @@ function initToolkitFeatures() {
 
         if (searchMetaEl) {
             const baseMeta = tk('searchMatchesMeta', { count: chatSearchResults.length, ms: Number(data.elapsedMs || 0) });
-            searchMetaEl.textContent = data && data.engine === 'hybrid-rrf'
-                ? `${baseMeta} · ${tk('searchHybridBadge')}`
-                : baseMeta;
+            const eng = String((data && data.engine) || '');
+            const tags = [];
+            if (eng.includes('hybrid')) tags.push(tk('searchHybridBadge'));
+            if (eng.includes('rerank')) tags.push(tk('searchRerankBadge'));
+            searchMetaEl.textContent = tags.length ? `${baseMeta} · ${tags.join(' + ')}` : baseMeta;
         }
     }
 
@@ -4176,6 +4186,7 @@ function initToolkitFeatures() {
             graph: cfg.graphEnabled !== false ? '1' : '0',
             vector: cfg.vectorEnabled === true ? '1' : '0',
             vectorModel: cfg.vectorModel || 'e5-small',
+            rerank: cfg.decisionRerankEnabled === true ? '1' : '0',
             subagents: chatSearchSubagents ? '1' : '0',
             limit: '25'
         });
@@ -4198,10 +4209,11 @@ function initToolkitFeatures() {
 
     function scheduleChatSearch() {
         if (chatSearchDebounceTimer) clearTimeout(chatSearchDebounceTimer);
+        const delayMs = getToolkitSettings().decisionRerankEnabled === true ? 420 : 130;
         chatSearchDebounceTimer = setTimeout(() => {
             chatSearchDebounceTimer = null;
             void executeChatSearchNow();
-        }, 130);
+        }, delayMs);
     }
 
     function openChatSearchModal(opts) {

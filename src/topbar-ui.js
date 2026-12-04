@@ -19,7 +19,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.6.0: добавлен Слой 3 — опциональный локальный AI-поиск по смыслу (ONNX, memory_vectors.js) с гибридным ранжированием RRF (FTS5+ + Вектор + Граф): понимает синонимы и кросс-языковые RU↔EN запросы, не утяжеляет базовый пакет (0 МБ пока выключен), выбор профиля Fast (E5-Small ~130 МБ) / Accurate (EmbeddingGemma 300M ~210 МБ), прогресс-бар индексации и удаление в 1 клик в меню (i).';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.7.0: добавлен модуль BYOK Gemini Decisions (gemini-decision-1, byok_decisions.js) — безопасный пул API-ключей с проверкой, суточным счётчиком RPD (сброс в 00:00 PT, лимит до 10 000/сут), скользящими окнами RPM/TPM, режимами Failover и Round-robin; новые MCP-инструменты gemini_decide (до 1000 вопросов noul/choice/score + текст/PNG/PDF за 1 RPD и 0 выходных токенов) и gemini_decision_status + авто-скилл antigravity-decisions + опциональный Слой 4 Rerank для поиска чатов.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -233,6 +233,61 @@ function initLanguageSwitcher() {
                         <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
                         <span class="agy-md-pill">${searchShortcutLabel}</span>
                     </button>
+                </div>
+
+                <div class="agy-section-card" id="tk-byok-card">
+                    <div class="agy-slider-head agy-byok-head" id="tk-byok-head" role="button" tabindex="0">
+                        <div class="agy-row-text">
+                            <span class="agy-section-title" id="tk-sec-byok">Gemini Decisions (BYOK)</span>
+                            <span class="agy-row-hint" id="tk-hint-byok">gemini-decision-1 · 10k RPD free · MCP &amp; Rerank</span>
+                        </div>
+                        <span class="agy-md-pill" id="tk-byok-pill">OFF</span>
+                    </div>
+                    <div class="agy-byok-body" id="tk-byok-body" style="display:none;">
+                        <div class="agy-byok-quota-wrap" id="tk-byok-quota-wrap" style="display:none;">
+                            <div class="agy-vec-status-row">
+                                <span class="agy-vec-dot ready" id="tk-byok-dot"></span>
+                                <span class="agy-vec-status-txt" id="tk-byok-quota-txt">0 / 9,500 RPD</span>
+                            </div>
+                            <div class="agy-vec-bar-wrap">
+                                <div class="agy-vec-bar-fill agy-byok-bar-fill" id="tk-byok-bar-fill" style="width:0%;"></div>
+                            </div>
+                        </div>
+                        <div class="agy-byok-keys-list" id="tk-byok-keys-list"></div>
+                        <div class="agy-byok-add-form" id="tk-byok-add-form">
+                            <div class="agy-byok-inp-row">
+                                <input type="password" id="tk-byok-key-inp" class="agy-byok-inp agy-byok-key" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+                                <input type="text" id="tk-byok-lbl-inp" class="agy-byok-inp agy-byok-lbl" placeholder="Label" maxlength="24" autocomplete="off" />
+                            </div>
+                            <button type="button" class="update-action-btn primary agy-vec-btn" id="tk-byok-add-btn">Verify &amp; Add key</button>
+                            <div class="agy-byok-msg" id="tk-byok-msg" style="display:none;"></div>
+                        </div>
+                        <div class="agy-byok-pool-cfg" id="tk-byok-pool-cfg" style="display:none;">
+                            <div class="agy-slider-head">
+                                <span class="agy-row-hint" id="tk-lbl-byok-rot">Key rotation</span>
+                                <span class="agy-row-hint" id="tk-lbl-byok-cap-hint">RPD / key</span>
+                            </div>
+                            <div class="agy-seg-group agy-vec-seg" id="tk-seg-byok-rot">
+                                <button type="button" class="agy-seg-btn active" data-rot="failover" id="tk-byok-rot-fail">Failover</button>
+                                <button type="button" class="agy-seg-btn" data-rot="round-robin" id="tk-byok-rot-rr">Round-robin</button>
+                            </div>
+                            <div class="agy-seg-group" id="tk-seg-byok-cap">
+                                <button type="button" class="agy-seg-btn" data-cap="5000">5k</button>
+                                <button type="button" class="agy-seg-btn active" data-cap="9500">9.5k</button>
+                                <button type="button" class="agy-seg-btn" data-cap="25000">25k</button>
+                                <button type="button" class="agy-seg-btn" data-cap="100000">100k</button>
+                            </div>
+                            <div class="update-toggle-row agy-row-divider" id="tk-row-rerank">
+                                <div class="agy-row-text">
+                                    <span class="update-toggle-label" id="tk-lbl-rerank">Rerank chat search</span>
+                                    <span class="agy-row-hint" id="tk-hint-rerank">Re-scores top 12 hits via gemini-decision-1 (1 RPD)</span>
+                                </div>
+                                <div class="update-toggle-switch" id="tk-sw-rerank" role="switch" aria-checked="false">
+                                    <div class="update-toggle-knob"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <button type="button" class="agy-export-btn" id="tk-btn-export-md">
                     <span class="agy-export-left">${AGY_TOP_ICONS.download}<span id="tk-lbl-export-md">Export chat to Markdown</span></span>
@@ -888,6 +943,92 @@ function initLanguageSwitcher() {
             white-space: nowrap;
         }
         .agy-vec-rm-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.10); }
+        .agy-byok-head { cursor: pointer; align-items: flex-start !important; }
+        .agy-byok-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+        }
+        .agy-byok-quota-wrap { display: flex; flex-direction: column; gap: 5px; }
+        .agy-byok-bar-fill { background: linear-gradient(90deg, #34d399, #fbbf24); }
+        .agy-byok-keys-list { display: flex; flex-direction: column; gap: 5px; }
+        .agy-byok-key-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 5px 7px;
+            border-radius: 7px;
+            background: var(--background, rgba(12, 13, 18, 0.42));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+            font-size: 10.5px;
+        }
+        .agy-byok-key-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .agy-byok-key-name {
+            font-weight: 600;
+            color: var(--foreground, #e8eaed);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 78px;
+        }
+        .agy-byok-key-mask {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 10px;
+        }
+        .agy-byok-key-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            color: var(--muted-foreground, #9aa0a6);
+            font-variant-numeric: tabular-nums;
+        }
+        .agy-byok-del-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted-foreground, #80868b);
+            cursor: pointer;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-size: 11px;
+            line-height: 1;
+        }
+        .agy-byok-del-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.12); }
+        .agy-byok-add-form { display: flex; flex-direction: column; gap: 6px; }
+        .agy-byok-inp-row { display: flex; gap: 5px; }
+        .agy-byok-inp {
+            box-sizing: border-box;
+            padding: 6px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.24));
+            background: var(--background, rgba(12, 13, 18, 0.55));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            font-size: 11px;
+            outline: none;
+            min-width: 0;
+        }
+        .agy-byok-inp:focus { border-color: #60a5fa; }
+        .agy-byok-key { flex: 1.6; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+        .agy-byok-lbl { flex: 0.9; }
+        .agy-byok-msg {
+            font-size: 10.5px;
+            line-height: 1.35;
+            color: var(--muted-foreground, #9aa0a6);
+        }
+        .agy-byok-msg.ok { color: #34d399; }
+        .agy-byok-msg.err { color: #f87171; }
+        .agy-byok-pool-cfg { display: flex; flex-direction: column; gap: 6px; }
         .agy-export-btn {
             width: 100%;
             box-sizing: border-box;
@@ -1236,6 +1377,163 @@ function initLanguageSwitcher() {
     let lastVectorStatus = null;
     let vectorStatusUnavailable = false;
     let vectorPollTimer = null;
+    let lastByokStatus = null;
+    let byokUnavailable = false;
+    let byokExpanded = false;
+
+    function escByokHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatCompactRpd(n) {
+        const num = Number(n || 0);
+        if (num >= 1000) return (num / 1000).toFixed(num % 1000 === 0 ? 0 : 1) + 'k';
+        return String(num);
+    }
+
+    function setByokMsg(text, kind) {
+        const el = document.getElementById('tk-byok-msg');
+        if (!el) return;
+        if (!text) {
+            el.style.display = 'none';
+            el.textContent = '';
+            el.className = 'agy-byok-msg';
+            return;
+        }
+        el.style.display = '';
+        el.textContent = text;
+        el.className = 'agy-byok-msg' + (kind ? ' ' + kind : '');
+    }
+
+    function renderByokPanel() {
+        const api = window.__agy_toolkit_api;
+        if (!api) return;
+        const cfg = api.getSettings();
+        const st = lastByokStatus;
+        const pill = document.getElementById('tk-byok-pill');
+        const body = document.getElementById('tk-byok-body');
+        const qWrap = document.getElementById('tk-byok-quota-wrap');
+        const dotEl = document.getElementById('tk-byok-dot');
+        const qTxt = document.getElementById('tk-byok-quota-txt');
+        const barFill = document.getElementById('tk-byok-bar-fill');
+        const listEl = document.getElementById('tk-byok-keys-list');
+        const poolCfg = document.getElementById('tk-byok-pool-cfg');
+        const swRerank = document.getElementById('tk-sw-rerank');
+
+        const configured = !!(st && st.configured);
+        if (pill) {
+            if (byokUnavailable) {
+                pill.textContent = '…';
+            } else if (configured) {
+                pill.textContent = `${formatCompactRpd(st.totalRpdUsed)} / ${formatCompactRpd(st.totalRpdCapacity)}`;
+            } else {
+                pill.textContent = tk('byokOff');
+            }
+        }
+        if (body) {
+            body.style.display = (byokExpanded || configured) ? 'flex' : 'none';
+        }
+        if (byokUnavailable) {
+            if (qWrap) qWrap.style.display = 'none';
+            if (poolCfg) poolCfg.style.display = 'none';
+            if (listEl) listEl.innerHTML = '';
+            setByokMsg(tk('searchRestartHint'), 'err');
+            return;
+        }
+        if (qWrap && qTxt && barFill && dotEl) {
+            if (configured) {
+                qWrap.style.display = 'flex';
+                const cap = Math.max(1, Number(st.totalRpdCapacity || 9500));
+                const used = Number(st.totalRpdUsed || 0);
+                const pct = Math.min(100, Math.round((used / cap) * 100));
+                barFill.style.width = pct + '%';
+                dotEl.className = 'agy-vec-dot ' + (st.healthyKeysCount > 0 ? 'ready' : 'err');
+                qTxt.textContent = tk('byokQuotaLine', {
+                    used: used.toLocaleString(),
+                    limit: cap.toLocaleString(),
+                    reset: st.resetInLabel || '—'
+                });
+            } else {
+                qWrap.style.display = 'none';
+            }
+        }
+        if (listEl) {
+            listEl.innerHTML = '';
+            const keys = (st && Array.isArray(st.keys)) ? st.keys : [];
+            keys.forEach((k) => {
+                const row = document.createElement('div');
+                row.className = 'agy-byok-key-row';
+                const dotCls = k.state === 'ready' ? 'ready' : (k.state === 'cooldown' ? 'busy' : 'err');
+                row.innerHTML = `
+                    <span class="agy-byok-key-left">
+                        <span class="agy-vec-dot ${dotCls}" title="${escByokHtml(k.state)}"></span>
+                        <span class="agy-byok-key-name" title="${escByokHtml(k.label)}">${escByokHtml(k.label)}</span>
+                        <span class="agy-byok-key-mask">${escByokHtml(k.masked)}</span>
+                    </span>
+                    <span class="agy-byok-key-right">
+                        <span>${formatCompactRpd(k.rpdUsed)}/${formatCompactRpd(k.rpdLimit)}</span>
+                        <button type="button" class="agy-byok-del-btn" data-key-id="${escByokHtml(k.id)}" title="${escByokHtml(tk('byokRemoveKey'))}">✕</button>
+                    </span>`;
+                const delBtn = row.querySelector('.agy-byok-del-btn');
+                if (delBtn) {
+                    delBtn.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        delBtn.disabled = true;
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/byok-keys', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify({ action: 'remove', id: k.id })
+                            });
+                            if (r.ok) {
+                                const j = await r.json();
+                                if (j && j.status) lastByokStatus = j.status;
+                                if (!lastByokStatus || !lastByokStatus.configured) {
+                                    api.saveSettings({ decisionRerankEnabled: false });
+                                }
+                                renderToolkitControls();
+                            }
+                        } catch (err) {}
+                    });
+                }
+                listEl.appendChild(row);
+            });
+        }
+        if (poolCfg) {
+            poolCfg.style.display = configured ? 'flex' : 'none';
+        }
+        if (st && configured) {
+            document.querySelectorAll('#tk-seg-byok-rot .agy-seg-btn').forEach((b) => {
+                b.classList.toggle('active', b.getAttribute('data-rot') === st.rotationMode);
+            });
+            document.querySelectorAll('#tk-seg-byok-cap .agy-seg-btn').forEach((b) => {
+                b.classList.toggle('active', Number(b.getAttribute('data-cap')) === Number(st.softRpdLimit));
+            });
+        }
+        if (swRerank) {
+            const on = configured && cfg.decisionRerankEnabled === true;
+            swRerank.classList.toggle('active', on);
+            swRerank.setAttribute('aria-checked', String(on));
+        }
+    }
+
+    async function fetchByokStatus() {
+        try {
+            const resp = await fetch('http://127.0.0.1:39228/byok-status', { cache: 'no-store' });
+            if (resp.status === 404) {
+                byokUnavailable = true;
+                renderByokPanel();
+                return null;
+            }
+            if (!resp.ok) return null;
+            byokUnavailable = false;
+            lastByokStatus = await resp.json();
+            renderToolkitControls();
+            return lastByokStatus;
+        } catch (e) {
+            return null;
+        }
+    }
 
     function stopVectorPoll() {
         if (vectorPollTimer) {
@@ -1438,10 +1736,12 @@ function initLanguageSwitcher() {
             const parts = [cfg.smartSearch !== false ? 'FTS5+' : 'FTS5'];
             if (cfg.graphEnabled !== false) parts.push('Graph');
             if (cfg.vectorEnabled === true && lastVectorStatus && lastVectorStatus.modelReady) parts.push('AI');
+            if (cfg.decisionRerankEnabled === true && lastByokStatus && lastByokStatus.configured) parts.push('Rerank');
             parts.push('MCP');
             memBadge.textContent = parts.join(' · ');
         }
         renderVectorPanel();
+        renderByokPanel();
         let activeWidthText = tk('wDefault');
         document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(b => {
             const isAct = b.getAttribute('data-width') === cfg.chatWidth;
@@ -1479,6 +1779,17 @@ function initLanguageSwitcher() {
         setTxt('tk-hint-vector', tk('memVectorHint'));
         setTxt('tk-vec-m-fast', tk('vecFast'));
         setTxt('tk-vec-m-acc', tk('vecAccurate'));
+        setTxt('tk-sec-byok', tk('byokSection'));
+        setTxt('tk-hint-byok', tk('byokHint'));
+        setTxt('tk-byok-add-btn', tk('byokAddBtn'));
+        setTxt('tk-lbl-byok-rot', tk('byokRotation'));
+        setTxt('tk-byok-rot-fail', tk('byokFailover'));
+        setTxt('tk-byok-rot-rr', tk('byokRoundRobin'));
+        setTxt('tk-lbl-byok-cap-hint', tk('byokDailyCap'));
+        setTxt('tk-lbl-rerank', tk('byokRerank'));
+        setTxt('tk-hint-rerank', tk('byokRerankHint'));
+        const byokLblInp = document.getElementById('tk-byok-lbl-inp');
+        if (byokLblInp) byokLblInp.placeholder = tk('byokLabelPh');
         setTxt('tk-lbl-open-search', tk('searchChatsBtn'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
         if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
@@ -1689,6 +2000,113 @@ function initLanguageSwitcher() {
             }
         });
     }
+    const byokHead = document.getElementById('tk-byok-head');
+    if (byokHead) {
+        byokHead.addEventListener('click', (e) => {
+            e.stopPropagation();
+            byokExpanded = !byokExpanded;
+            renderByokPanel();
+        });
+    }
+    const byokKeyInp = document.getElementById('tk-byok-key-inp');
+    const byokLblInpEl = document.getElementById('tk-byok-lbl-inp');
+    const byokAddBtn = document.getElementById('tk-byok-add-btn');
+    const submitNewByokKey = async () => {
+        if (!byokKeyInp || !byokAddBtn) return;
+        const rawKey = byokKeyInp.value.trim();
+        const rawLbl = byokLblInpEl ? byokLblInpEl.value.trim() : '';
+        if (!rawKey) return;
+        byokAddBtn.disabled = true;
+        byokAddBtn.textContent = tk('byokVerifying');
+        setByokMsg('', '');
+        try {
+            const resp = await fetch('http://127.0.0.1:39228/byok-keys', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'add', apiKey: rawKey, label: rawLbl })
+            });
+            const data = await resp.json();
+            if (resp.ok && data && data.ok) {
+                byokKeyInp.value = '';
+                if (byokLblInpEl) byokLblInpEl.value = '';
+                byokExpanded = true;
+                if (data.status) lastByokStatus = data.status;
+                setByokMsg(tk('byokVerifiedOk', { ms: Number(data.verifyMs || 0) }), 'ok');
+                renderToolkitControls();
+            } else {
+                setByokMsg((data && data.error) || 'Verification failed', 'err');
+            }
+        } catch (err) {
+            setByokMsg(tk('searchRestartHint'), 'err');
+        } finally {
+            byokAddBtn.disabled = false;
+            byokAddBtn.textContent = tk('byokAddBtn');
+        }
+    };
+    [byokKeyInp, byokLblInpEl].forEach((inp) => {
+        if (!inp) return;
+        inp.addEventListener('click', (e) => e.stopPropagation());
+        inp.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                void submitNewByokKey();
+            }
+        });
+    });
+    if (byokAddBtn) {
+        byokAddBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            void submitNewByokKey();
+        });
+    }
+    document.querySelectorAll('#tk-seg-byok-rot .agy-seg-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const rot = btn.getAttribute('data-rot') === 'round-robin' ? 'round-robin' : 'failover';
+            try {
+                const r = await fetch('http://127.0.0.1:39228/byok-keys', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'config', rotationMode: rot })
+                });
+                if (r.ok) {
+                    const j = await r.json();
+                    if (j && j.status) lastByokStatus = j.status;
+                    renderByokPanel();
+                }
+            } catch (err) {}
+        });
+    });
+    document.querySelectorAll('#tk-seg-byok-cap .agy-seg-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const cap = parseInt(btn.getAttribute('data-cap'), 10) || 9500;
+            try {
+                const r = await fetch('http://127.0.0.1:39228/byok-keys', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'config', softRpdLimit: cap })
+                });
+                if (r.ok) {
+                    const j = await r.json();
+                    if (j && j.status) lastByokStatus = j.status;
+                    renderByokPanel();
+                }
+            } catch (err) {}
+        });
+    });
+    const rowRerank = document.getElementById('tk-row-rerank');
+    if (rowRerank) {
+        rowRerank.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api || !lastByokStatus || !lastByokStatus.configured) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ decisionRerankEnabled: cur.decisionRerankEnabled !== true });
+            renderToolkitControls();
+        });
+    }
+
     const btnOpenSearch = document.getElementById('tk-btn-open-search');
     if (btnOpenSearch) {
         btnOpenSearch.addEventListener('click', (e) => {
@@ -2169,6 +2587,7 @@ function initLanguageSwitcher() {
             renderToolkitControls();
             applyToolkitUiTranslations();
             void fetchVectorStatus(true);
+            void fetchByokStatus();
         } else {
             stopVectorPoll();
         }
