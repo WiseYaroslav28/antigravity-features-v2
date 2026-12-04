@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.7.0';
+const AGY_TOOLKIT_VERSION = '3.8.0';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -1017,21 +1017,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "AI",
         searchHybridBadge: "Hybrid",
         searchRerankBadge: "Rerank",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD free · MCP & Rerank",
         byokOff: "OFF",
         byokQuotaLine: "{used} / {limit} RPD · resets in {reset}",
-        byokLabelPh: "Label",
-        byokAddBtn: "Verify & Add key",
+        byokLabelPh: "e.g. Primary — to tell multiple keys apart",
+        byokAddBtn: "Verify & Save key",
         byokVerifying: "Verifying…",
         byokVerifiedOk: "✓ Key verified ({ms} ms)",
         byokRemoveKey: "Remove key",
-        byokRotation: "Key rotation",
+        byokRotation: "Switching between keys",
         byokFailover: "Failover",
         byokRoundRobin: "Round-robin",
-        byokDailyCap: "RPD / key",
+        byokDailyCap: "Daily limit per key",
         byokRerank: "Rerank chat search",
-        byokRerankHint: "Re-scores top 12 hits via gemini-decision-1 (1 RPD)",
+        byokRerankHint: "Re-orders top 12 chats via Gemini (1 request per search)",
+        tabChat: "Chat",
+        tabSearch: "Search",
+        tabAi: "AI",
+        tabInfo: "Info",
+        searchRerankSetupBtn: "Setup →",
+        searchRerankNeedKey: "Add a free API key in the AI tab to enable",
+        byokFreePill: "10k / day",
+        byokIntroDesc: "Free Google AI Studio key gives AI agents up to 10,000 fast checks/day (0 quota tokens) and search Rerank. Stored locally on your PC only.",
+        byokGetKeyLink: "Get free key in Google AI Studio ↗",
+        byokKeyLbl: "Google AI Studio API key",
+        byokKeyPh: "Paste AIza... key",
+        byokNameLbl: "Key name (optional)",
+        byokAddMoreBtn: "+ Add another key",
+        byokCapVal: "{n} / day",
+        byokCapHintLow: "Economy limit: 5,000 requests/day per key",
+        byokCapHintFree: "Safe ceiling for a free key (10,000/day free tier)",
+        byokCapHintPaid: "For a paid Google AI Studio key (Tier 1)",
+        byokRotHintFail: "Uses 1st key until limit/error, then switches to backup",
+        byokRotHintRR: "Alternates keys in turn to spread per-minute load",
         ctxThresholdShort: "Limit {pct}%",
         ctxHintBase: "System prompt, MCP, skills & summary",
         ctxHintChat: "Your messages & AI replies",
@@ -1179,21 +1198,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "AI",
         searchHybridBadge: "Гибрид",
         searchRerankBadge: "Rerank",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD · MCP и Rerank",
         byokOff: "ВЫКЛ",
         byokQuotaLine: "{used} / {limit} RPD · сброс через {reset}",
-        byokLabelPh: "Метка",
-        byokAddBtn: "Проверить и добавить ключ",
+        byokLabelPh: "Напр. «Основной» — чтобы различать 2+ ключа",
+        byokAddBtn: "Проверить и сохранить ключ",
         byokVerifying: "Проверка…",
         byokVerifiedOk: "✓ Ключ проверен ({ms} мс)",
         byokRemoveKey: "Удалить ключ",
-        byokRotation: "Ротация ключей",
+        byokRotation: "Переключение между ключами",
         byokFailover: "Резерв (Failover)",
         byokRoundRobin: "По очереди",
-        byokDailyCap: "Лимит / ключ",
+        byokDailyCap: "Дневной лимит на ключ",
         byokRerank: "Точный Rerank поиска",
-        byokRerankHint: "Переранжирует топ-12 через gemini-decision-1 (1 RPD)",
+        byokRerankHint: "Уточняет порядок топ-12 чатов через Gemini (1 запрос за поиск)",
+        tabChat: "Чат",
+        tabSearch: "Поиск",
+        tabAi: "AI",
+        tabInfo: "Инфо",
+        searchRerankSetupBtn: "Настроить →",
+        searchRerankNeedKey: "Добавьте бесплатный ключ во вкладке AI",
+        byokFreePill: "10k / сут",
+        byokIntroDesc: "Бесплатный ключ Google AI Studio даёт агентам до 10 000 быстрых проверок/сут (0 токенов вашей квоты) и точный Rerank поиска. Ключ хранится только на вашем ПК.",
+        byokGetKeyLink: "Получить бесплатный ключ в Google AI Studio ↗",
+        byokKeyLbl: "API-ключ Google AI Studio",
+        byokKeyPh: "Вставьте ключ AIza...",
+        byokNameLbl: "Имя ключа (необязательно)",
+        byokAddMoreBtn: "+ Добавить ещё ключ",
+        byokCapVal: "{n} / сут",
+        byokCapHintLow: "Экономный лимит: 5 000 запросов в сутки на ключ",
+        byokCapHintFree: "Безопасный потолок для бесплатного ключа (до 10 000/сут)",
+        byokCapHintPaid: "Для платного ключа Google AI Studio (Tier 1)",
+        byokRotHintFail: "Работает 1-й ключ до лимита или ошибки, потом включается резервный",
+        byokRotHintRR: "Чередует ключи по кругу, снижая нагрузку в минуту",
         ctxThresholdShort: "Порог {pct}%",
         ctxHintBase: "Промпт, MCP, скиллы и сводка",
         ctxHintChat: "Сообщения и ответы агента",
@@ -1341,21 +1379,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "AI",
         searchHybridBadge: "混合",
         searchRerankBadge: "重排",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD 免费 · MCP 与重排",
         byokOff: "关闭",
         byokQuotaLine: "{used} / {limit} RPD · {reset} 后重置",
-        byokLabelPh: "标签",
-        byokAddBtn: "验证并添加密钥",
+        byokLabelPh: "如「主密钥」，用于区分多个密钥",
+        byokAddBtn: "验证并保存密钥",
         byokVerifying: "验证中…",
         byokVerifiedOk: "✓ 密钥有效 ({ms} 毫秒)",
         byokRemoveKey: "移除密钥",
-        byokRotation: "密钥轮换",
+        byokRotation: "多密钥切换模式",
         byokFailover: "故障转移",
         byokRoundRobin: "轮询",
-        byokDailyCap: "每日上限/密钥",
+        byokDailyCap: "单密钥每日上限",
         byokRerank: "搜索结果重排",
-        byokRerankHint: "通过 gemini-decision-1 精排前 12 条 (1 RPD)",
+        byokRerankHint: "用 Gemini 精排前 12 条结果（每次搜索 1 次请求）",
+        tabChat: "聊天",
+        tabSearch: "搜索",
+        tabAi: "AI",
+        tabInfo: "信息",
+        searchRerankSetupBtn: "去配置 →",
+        searchRerankNeedKey: "请在 AI 标签页添加免费密钥",
+        byokFreePill: "10k / 天",
+        byokIntroDesc: "免费 Google AI Studio 密钥可提供每天 10,000 次快速判断（零主模型配额）及搜索精排。密钥仅保存在本机。",
+        byokGetKeyLink: "在 Google AI Studio 获取免费密钥 ↗",
+        byokKeyLbl: "Google AI Studio API 密钥",
+        byokKeyPh: "粘贴 AIza... 密钥",
+        byokNameLbl: "密钥名称（可选）",
+        byokAddMoreBtn: "+ 添加备用密钥",
+        byokCapVal: "{n} / 天",
+        byokCapHintLow: "节省限额：每密钥每天 5,000 次请求",
+        byokCapHintFree: "免费密钥安全上限（免费额度 10,000 次/天）",
+        byokCapHintPaid: "适用于付费 Google AI Studio 密钥 (Tier 1)",
+        byokRotHintFail: "优先使用第 1 个密钥，达到上限或报错时切换备用",
+        byokRotHintRR: "轮流使用密钥以分散每分钟请求压力",
         ctxThresholdShort: "阈值 {pct}%",
         ctxHintBase: "系统提示词、MCP、技能与摘要",
         ctxHintChat: "你的消息与 AI 回复",
@@ -1503,21 +1560,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "AI",
         searchHybridBadge: "混合",
         searchRerankBadge: "重排",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD 免費 · MCP 與重排",
         byokOff: "關閉",
         byokQuotaLine: "{used} / {limit} RPD · {reset} 後重設",
-        byokLabelPh: "標籤",
-        byokAddBtn: "驗證並新增金鑰",
+        byokLabelPh: "如「主金鑰」，用於區分多組金鑰",
+        byokAddBtn: "驗證並儲存金鑰",
         byokVerifying: "驗證中…",
         byokVerifiedOk: "✓ 金鑰有效 ({ms} 毫秒)",
         byokRemoveKey: "移除金鑰",
-        byokRotation: "金鑰輪換",
+        byokRotation: "多金鑰切換模式",
         byokFailover: "容錯備援",
         byokRoundRobin: "輪詢",
-        byokDailyCap: "每日上限/金鑰",
+        byokDailyCap: "單金鑰每日上限",
         byokRerank: "搜尋結果重排",
-        byokRerankHint: "透過 gemini-decision-1 精排前 12 筆 (1 RPD)",
+        byokRerankHint: "透過 Gemini 精排前 12 筆結果（每次搜尋 1 次請求）",
+        tabChat: "聊天",
+        tabSearch: "搜尋",
+        tabAi: "AI",
+        tabInfo: "資訊",
+        searchRerankSetupBtn: "前往設定 →",
+        searchRerankNeedKey: "請在 AI 分頁新增免費金鑰",
+        byokFreePill: "10k / 天",
+        byokIntroDesc: "免費 Google AI Studio 金鑰提供每日 10,000 次快速判斷（不扣主模型額度）與搜尋精排。金鑰僅儲存於本機。",
+        byokGetKeyLink: "在 Google AI Studio 取得免費金鑰 ↗",
+        byokKeyLbl: "Google AI Studio API 金鑰",
+        byokKeyPh: "貼上 AIza... 金鑰",
+        byokNameLbl: "金鑰名稱（選填）",
+        byokAddMoreBtn: "+ 新增備用金鑰",
+        byokCapVal: "{n} / 天",
+        byokCapHintLow: "節省限額：每組金鑰每日 5,000 次請求",
+        byokCapHintFree: "免費金鑰安全上限（免費額度 10,000 次/天）",
+        byokCapHintPaid: "適用於付費 Google AI Studio 金鑰 (Tier 1)",
+        byokRotHintFail: "優先使用第 1 組金鑰，達上限或錯誤時切換備援",
+        byokRotHintRR: "輪流使用金鑰以分散每分鐘負載",
         ctxThresholdShort: "閾值 {pct}%",
         ctxHintBase: "系統提示詞、MCP、技能與摘要",
         ctxHintChat: "你的訊息與 AI 回覆",
@@ -1665,21 +1741,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "IA",
         searchHybridBadge: "Híbrido",
         searchRerankBadge: "Rerank",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD gratis · MCP y Rerank",
         byokOff: "OFF",
         byokQuotaLine: "{used} / {limit} RPD · reinicio en {reset}",
-        byokLabelPh: "Etiqueta",
-        byokAddBtn: "Verificar y añadir clave",
+        byokLabelPh: "Ej. Principal — para distinguir varias claves",
+        byokAddBtn: "Verificar y guardar clave",
         byokVerifying: "Verificando…",
         byokVerifiedOk: "✓ Clave verificada ({ms} ms)",
         byokRemoveKey: "Eliminar clave",
-        byokRotation: "Rotación",
+        byokRotation: "Cambio entre claves",
         byokFailover: "Failover",
-        byokRoundRobin: "Round-robin",
-        byokDailyCap: "RPD / clave",
+        byokRoundRobin: "Por turnos",
+        byokDailyCap: "Límite diario por clave",
         byokRerank: "Reordenar búsqueda",
-        byokRerankHint: "Reevalúa los 12 mejores resultados con gemini-decision-1 (1 RPD)",
+        byokRerankHint: "Reevalúa los 12 mejores chats con Gemini (1 petición)",
+        tabChat: "Chat",
+        tabSearch: "Buscar",
+        tabAi: "IA",
+        tabInfo: "Info",
+        searchRerankSetupBtn: "Configurar →",
+        searchRerankNeedKey: "Añade una clave gratis en la pestaña IA",
+        byokFreePill: "10k / día",
+        byokIntroDesc: "Una clave gratis de Google AI Studio da hasta 10 000 evaluaciones/día (0 tokens de tu cuota) y Rerank de búsqueda. Guardada solo en tu PC.",
+        byokGetKeyLink: "Obtener clave gratis en Google AI Studio ↗",
+        byokKeyLbl: "Clave API de Google AI Studio",
+        byokKeyPh: "Pega la clave AIza...",
+        byokNameLbl: "Nombre de clave (opcional)",
+        byokAddMoreBtn: "+ Añadir otra clave",
+        byokCapVal: "{n} / día",
+        byokCapHintLow: "Límite ahorrador: 5 000 peticiones/día por clave",
+        byokCapHintFree: "Tope seguro para clave gratuita (10 000/día)",
+        byokCapHintPaid: "Para clave de pago de Google AI Studio (Tier 1)",
+        byokRotHintFail: "Usa la 1.ª clave hasta límite/error y pasa a respaldo",
+        byokRotHintRR: "Alterna las claves para repartir la carga por minuto",
         ctxThresholdShort: "Umbral {pct}%",
         ctxHintBase: "Prompt del sistema, MCP, skills y resumen",
         ctxHintChat: "Tus mensajes y respuestas de IA",
@@ -1827,21 +1922,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "IA",
         searchHybridBadge: "Híbrido",
         searchRerankBadge: "Rerank",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD grátis · MCP e Rerank",
         byokOff: "OFF",
         byokQuotaLine: "{used} / {limit} RPD · reinicia em {reset}",
-        byokLabelPh: "Rótulo",
-        byokAddBtn: "Verificar e adicionar chave",
+        byokLabelPh: "Ex: Principal — para diferenciar várias chaves",
+        byokAddBtn: "Verificar e salvar chave",
         byokVerifying: "Verificando…",
         byokVerifiedOk: "✓ Chave verificada ({ms} ms)",
         byokRemoveKey: "Remover chave",
-        byokRotation: "Rotação",
+        byokRotation: "Troca entre chaves",
         byokFailover: "Failover",
-        byokRoundRobin: "Round-robin",
-        byokDailyCap: "RPD / chave",
+        byokRoundRobin: "Alternado",
+        byokDailyCap: "Limite diário por chave",
         byokRerank: "Reordenar busca",
-        byokRerankHint: "Reavalia os 12 melhores via gemini-decision-1 (1 RPD)",
+        byokRerankHint: "Reavalia os 12 melhores chats com Gemini (1 req/busca)",
+        tabChat: "Chat",
+        tabSearch: "Busca",
+        tabAi: "IA",
+        tabInfo: "Info",
+        searchRerankSetupBtn: "Configurar →",
+        searchRerankNeedKey: "Adicione uma chave grátis na aba IA",
+        byokFreePill: "10k / dia",
+        byokIntroDesc: "Chave grátis do Google AI Studio libera até 10.000 verificações/dia (0 tokens da sua cota) e Rerank na busca. Salva apenas no seu PC.",
+        byokGetKeyLink: "Obter chave grátis no Google AI Studio ↗",
+        byokKeyLbl: "Chave API do Google AI Studio",
+        byokKeyPh: "Cole a chave AIza...",
+        byokNameLbl: "Nome da chave (opcional)",
+        byokAddMoreBtn: "+ Adicionar outra chave",
+        byokCapVal: "{n} / dia",
+        byokCapHintLow: "Limite econômico: 5.000 requisições/dia por chave",
+        byokCapHintFree: "Teto seguro para chave grátis (10.000/dia)",
+        byokCapHintPaid: "Para chave paga do Google AI Studio (Tier 1)",
+        byokRotHintFail: "Usa a 1ª chave até limite/erro e muda para backup",
+        byokRotHintRR: "Alterna entre chaves para dividir carga por minuto",
         ctxThresholdShort: "Limite {pct}%",
         ctxHintBase: "Prompt do sistema, MCP, skills e resumo",
         ctxHintChat: "Suas mensagens e respostas da IA",
@@ -1989,21 +2103,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "AI",
         searchHybridBadge: "ハイブリッド",
         searchRerankBadge: "リランク",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD 無料 · MCP & リランク",
         byokOff: "OFF",
         byokQuotaLine: "{used} / {limit} RPD · {reset}後にリセット",
-        byokLabelPh: "ラベル",
-        byokAddBtn: "検証してキーを追加",
+        byokLabelPh: "例: メイン（複数キーの区別用）",
+        byokAddBtn: "検証してキーを保存",
         byokVerifying: "検証中…",
         byokVerifiedOk: "✓ キーを確認しました ({ms}ms)",
         byokRemoveKey: "キーを削除",
-        byokRotation: "キーローテーション",
+        byokRotation: "複数キーの切替方式",
         byokFailover: "フェイルオーバー",
-        byokRoundRobin: "ラウンドロビン",
-        byokDailyCap: "RPD / キー",
+        byokRoundRobin: "順番に切替",
+        byokDailyCap: "1キーあたりの日次上限",
         byokRerank: "チャット検索リランク",
-        byokRerankHint: "上位12件を gemini-decision-1 で再評価 (1 RPD)",
+        byokRerankHint: "上位12件を Gemini で再評価（検索1回につき1リクエスト）",
+        tabChat: "チャット",
+        tabSearch: "検索",
+        tabAi: "AI",
+        tabInfo: "情報",
+        searchRerankSetupBtn: "設定 →",
+        searchRerankNeedKey: "AIタブで無料キーを追加してください",
+        byokFreePill: "10k / 日",
+        byokIntroDesc: "無料の Google AI Studio キーで1日10,000回の高速判定（メイン枠消費0）と検索リランクが使えます。キーはローカルPCのみに保存されます。",
+        byokGetKeyLink: "Google AI Studio で無料キーを取得 ↗",
+        byokKeyLbl: "Google AI Studio API キー",
+        byokKeyPh: "AIza... キーを貼り付け",
+        byokNameLbl: "キー名（任意）",
+        byokAddMoreBtn: "+ 予備キーを追加",
+        byokCapVal: "{n} / 日",
+        byokCapHintLow: "節約上限：1キーあたり1日5,000回",
+        byokCapHintFree: "無料キーの安全上限（無料枠 10,000回/日）",
+        byokCapHintPaid: "有料 Google AI Studio キー向け (Tier 1)",
+        byokRotHintFail: "1つ目が上限/エラーに達すると予備キーへ自動切替",
+        byokRotHintRR: "キーを順番に使い分けて分あたりの負荷を分散",
         ctxThresholdShort: "しきい値 {pct}%",
         ctxHintBase: "システム指示・MCP・スキル・要約",
         ctxHintChat: "チャット送受信メッセージ",
@@ -2151,21 +2284,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "AI",
         searchHybridBadge: "하이브리드",
         searchRerankBadge: "리랭크",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD 무료 · MCP & 리랭크",
         byokOff: "OFF",
         byokQuotaLine: "{used} / {limit} RPD · {reset} 후 초기화",
-        byokLabelPh: "라벨",
-        byokAddBtn: "검증 및 키 추가",
+        byokLabelPh: "예: 기본 — 여러 키 구분용",
+        byokAddBtn: "검증 및 키 저장",
         byokVerifying: "검증 중…",
         byokVerifiedOk: "✓ 키 확인됨 ({ms}ms)",
         byokRemoveKey: "키 삭제",
-        byokRotation: "키 로테이션",
+        byokRotation: "키 전환 방식",
         byokFailover: "페일오버",
-        byokRoundRobin: "라운드 로빈",
-        byokDailyCap: "RPD / 키",
+        byokRoundRobin: "순환 사용",
+        byokDailyCap: "키당 일일 한도",
         byokRerank: "채팅 검색 리랭크",
-        byokRerankHint: "상위 12건을 gemini-decision-1으로 재정렬 (1 RPD)",
+        byokRerankHint: "상위 12건을 Gemini로 재정렬 (검색당 1회 요청)",
+        tabChat: "채팅",
+        tabSearch: "검색",
+        tabAi: "AI",
+        tabInfo: "정보",
+        searchRerankSetupBtn: "설정 →",
+        searchRerankNeedKey: "AI 탭에서 무료 키를 추가하세요",
+        byokFreePill: "10k / 일",
+        byokIntroDesc: "무료 Google AI Studio 키로 하루 10,000회 빠른 판정(기본 할당량 0 소모)과 검색 리랭크를 사용합니다. 키는 로컬 PC에만 저장됩니다.",
+        byokGetKeyLink: "Google AI Studio에서 무료 키 발급 ↗",
+        byokKeyLbl: "Google AI Studio API 키",
+        byokKeyPh: "AIza... 키 붙여넣기",
+        byokNameLbl: "키 이름 (선택 사항)",
+        byokAddMoreBtn: "+ 예비 키 추가",
+        byokCapVal: "{n} / 일",
+        byokCapHintLow: "절약 한도: 키당 하루 5,000회 요청",
+        byokCapHintFree: "무료 키 안전 상한 (무료 한도 10,000회/일)",
+        byokCapHintPaid: "유료 Google AI Studio 키용 (Tier 1)",
+        byokRotHintFail: "1번 키 한도/오류 시 예비 키로 자동 전환",
+        byokRotHintRR: "키를 번갈아 사용해 분당 부하를 분산",
         ctxThresholdShort: "기준 {pct}%",
         ctxHintBase: "시스템 프롬프트, MCP, 스킬 및 요약",
         ctxHintChat: "사용자 메시지 및 AI 응답",
@@ -2313,21 +2465,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "KI",
         searchHybridBadge: "Hybrid",
         searchRerankBadge: "Rerank",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD frei · MCP & Rerank",
         byokOff: "AUS",
         byokQuotaLine: "{used} / {limit} RPD · Reset in {reset}",
-        byokLabelPh: "Name",
-        byokAddBtn: "Prüfen & Schlüssel hinzufügen",
+        byokLabelPh: "z. B. Hauptkey — zur Unterscheidung mehrerer Keys",
+        byokAddBtn: "Prüfen & Schlüssel speichern",
         byokVerifying: "Prüfe…",
         byokVerifiedOk: "✓ Schlüssel gültig ({ms} ms)",
         byokRemoveKey: "Schlüssel entfernen",
-        byokRotation: "Rotation",
+        byokRotation: "Wechsel zwischen Schlüsseln",
         byokFailover: "Failover",
-        byokRoundRobin: "Round-Robin",
-        byokDailyCap: "RPD / Key",
+        byokRoundRobin: "Abwechselnd",
+        byokDailyCap: "Tageslimit pro Schlüssel",
         byokRerank: "Suche neu bewerten",
-        byokRerankHint: "Bewertet Top-12 via gemini-decision-1 neu (1 RPD)",
+        byokRerankHint: "Sortiert Top-12-Chats mit Gemini neu (1 Anfrage/Suche)",
+        tabChat: "Chat",
+        tabSearch: "Suche",
+        tabAi: "KI",
+        tabInfo: "Info",
+        searchRerankSetupBtn: "Einrichten →",
+        searchRerankNeedKey: "Kostenlosen Key im Tab KI hinzufügen",
+        byokFreePill: "10k / Tag",
+        byokIntroDesc: "Kostenloser Google AI Studio Key liefert bis zu 10.000 schnelle Prüfungen/Tag (0 Hauptkontingent) und Such-Rerank. Nur lokal gespeichert.",
+        byokGetKeyLink: "Kostenlosen Key bei Google AI Studio holen ↗",
+        byokKeyLbl: "Google AI Studio API-Schlüssel",
+        byokKeyPh: "AIza...-Schlüssel einfügen",
+        byokNameLbl: "Schlüsselname (optional)",
+        byokAddMoreBtn: "+ Weiteren Schlüssel hinzufügen",
+        byokCapVal: "{n} / Tag",
+        byokCapHintLow: "Sparsames Limit: 5.000 Anfragen/Tag pro Key",
+        byokCapHintFree: "Sicheres Limit für kostenlosen Key (10.000/Tag)",
+        byokCapHintPaid: "Für bezahlten Google AI Studio Key (Tier 1)",
+        byokRotHintFail: "Nutzt 1. Key bis Limit/Fehler, wechselt dann auf Backup",
+        byokRotHintRR: "Wechselt Keys reihum, um Minutenlast zu verteilen",
         ctxThresholdShort: "Grenze {pct}%",
         ctxHintBase: "System-Prompt, MCP, Skills & Zusammenfassung",
         ctxHintChat: "Deine Nachrichten & KI-Antworten",
@@ -2475,21 +2646,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "IA",
         searchHybridBadge: "Hybride",
         searchRerankBadge: "Rerank",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD gratuit · MCP & Rerank",
         byokOff: "OFF",
         byokQuotaLine: "{used} / {limit} RPD · réinit. dans {reset}",
-        byokLabelPh: "Nom",
-        byokAddBtn: "Vérifier et ajouter la clé",
+        byokLabelPh: "Ex. Principal — pour distinguer plusieurs clés",
+        byokAddBtn: "Vérifier et enregistrer",
         byokVerifying: "Vérification…",
         byokVerifiedOk: "✓ Clé vérifiée ({ms} ms)",
         byokRemoveKey: "Supprimer la clé",
-        byokRotation: "Rotation",
-        byokFailover: "Basculement",
+        byokRotation: "Basculement entre clés",
+        byokFailover: "Secours",
         byokRoundRobin: "Alternance",
-        byokDailyCap: "RPD / clé",
+        byokDailyCap: "Limite quotidienne par clé",
         byokRerank: "Réordonner la recherche",
-        byokRerankHint: "Réévalue le top 12 via gemini-decision-1 (1 RPD)",
+        byokRerankHint: "Affine le top 12 des chats via Gemini (1 requête)",
+        tabChat: "Chat",
+        tabSearch: "Rech.",
+        tabAi: "IA",
+        tabInfo: "Info",
+        searchRerankSetupBtn: "Configurer →",
+        searchRerankNeedKey: "Ajoutez une clé gratuite dans l'onglet IA",
+        byokFreePill: "10k / j",
+        byokIntroDesc: "Une clé Google AI Studio gratuite offre 10 000 évaluations/jour (0 quota principal) et le Rerank de recherche. Stockée uniquement sur votre PC.",
+        byokGetKeyLink: "Obtenir une clé gratuite sur Google AI Studio ↗",
+        byokKeyLbl: "Clé API Google AI Studio",
+        byokKeyPh: "Coller la clé AIza...",
+        byokNameLbl: "Nom de la clé (facultatif)",
+        byokAddMoreBtn: "+ Ajouter une autre clé",
+        byokCapVal: "{n} / j",
+        byokCapHintLow: "Limite économe : 5 000 requêtes/jour par clé",
+        byokCapHintFree: "Plafond sûr pour une clé gratuite (10 000/jour)",
+        byokCapHintPaid: "Pour une clé Google AI Studio payante (Tier 1)",
+        byokRotHintFail: "Utilise la 1re clé jusqu'à la limite/erreur, puis bascule",
+        byokRotHintRR: "Alterne les clés pour répartir la charge par minute",
         ctxThresholdShort: "Seuil {pct}%",
         ctxHintBase: "Prompt système, MCP, skills et résumé",
         ctxHintChat: "Vos messages et réponses IA",
@@ -2637,21 +2827,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "AI",
         searchHybridBadge: "Гібрид",
         searchRerankBadge: "Rerank",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD · MCP і Rerank",
         byokOff: "ВИМК",
         byokQuotaLine: "{used} / {limit} RPD · скидання через {reset}",
-        byokLabelPh: "Мітка",
-        byokAddBtn: "Перевірити й додати ключ",
+        byokLabelPh: "Напр. «Основний» — щоб розрізняти 2+ ключі",
+        byokAddBtn: "Перевірити й зберегти ключ",
         byokVerifying: "Перевірка…",
         byokVerifiedOk: "✓ Ключ перевірено ({ms} мс)",
         byokRemoveKey: "Видалити ключ",
-        byokRotation: "Ротація ключів",
+        byokRotation: "Перемикання між ключами",
         byokFailover: "Резерв (Failover)",
         byokRoundRobin: "По черзі",
-        byokDailyCap: "Ліміт / ключ",
+        byokDailyCap: "Денний ліміт на ключ",
         byokRerank: "Точний Rerank пошуку",
-        byokRerankHint: "Переранжовує топ-12 через gemini-decision-1 (1 RPD)",
+        byokRerankHint: "Уточнює порядок топ-12 чатів через Gemini (1 запит)",
+        tabChat: "Чат",
+        tabSearch: "Пошук",
+        tabAi: "AI",
+        tabInfo: "Інфо",
+        searchRerankSetupBtn: "Налаштувати →",
+        searchRerankNeedKey: "Додайте безкоштовний ключ у вкладці AI",
+        byokFreePill: "10k / д",
+        byokIntroDesc: "Безкоштовний ключ Google AI Studio дає агентам до 10 000 швидких перевірок/добу (0 токенів квоти) і точний Rerank пошуку. Зберігається лише на вашому ПК.",
+        byokGetKeyLink: "Отримати безкоштовний ключ у Google AI Studio ↗",
+        byokKeyLbl: "API-ключ Google AI Studio",
+        byokKeyPh: "Вставте ключ AIza...",
+        byokNameLbl: "Ім'я ключа (необов'язково)",
+        byokAddMoreBtn: "+ Додати ще ключ",
+        byokCapVal: "{n} / д",
+        byokCapHintLow: "Економний ліміт: 5 000 запитів на добу на ключ",
+        byokCapHintFree: "Безпечна стеля для безкоштовного ключа (до 10 000/д)",
+        byokCapHintPaid: "Для платного ключа Google AI Studio (Tier 1)",
+        byokRotHintFail: "Працює 1-й ключ до ліміту/помилки, далі вмикається резерв",
+        byokRotHintRR: "Чергує ключі по колу, зменшуючи навантаження за хвилину",
         ctxThresholdShort: "Поріг {pct}%",
         ctxHintBase: "Промпт, MCP, скіли та підсумок",
         ctxHintChat: "Повідомлення й відповіді агента",
@@ -2799,21 +3008,40 @@ const TOOLKIT_I18N = {
         searchAiBadge: "AI",
         searchHybridBadge: "Hibrit",
         searchRerankBadge: "Rerank",
-        byokSection: "Gemini Decisions (BYOK)",
+        byokSection: "Gemini Decisions · BYOK",
         byokHint: "gemini-decision-1 · 10k RPD ücretsiz · MCP & Rerank",
         byokOff: "KAPALI",
         byokQuotaLine: "{used} / {limit} RPD · {reset} içinde sıfırlanır",
-        byokLabelPh: "Etiket",
-        byokAddBtn: "Doğrula ve anahtar ekle",
+        byokLabelPh: "Örn. Anahtar 1 — birden fazla anahtarı ayırmak için",
+        byokAddBtn: "Doğrula ve kaydet",
         byokVerifying: "Doğrulanıyor…",
         byokVerifiedOk: "✓ Anahtar doğrulandı ({ms} ms)",
         byokRemoveKey: "Anahtarı kaldır",
-        byokRotation: "Anahtar rotasyonu",
+        byokRotation: "Anahtarlar arası geçiş",
         byokFailover: "Yedekleme",
         byokRoundRobin: "Sıralı",
-        byokDailyCap: "RPD / anahtar",
+        byokDailyCap: "Anahtar başı günlük limit",
         byokRerank: "Arama sonuçlarını sırala",
-        byokRerankHint: "İlk 12 sonucu gemini-decision-1 ile yeniden puanlar (1 RPD)",
+        byokRerankHint: "İlk 12 sohbeti Gemini ile yeniden sıralar (1 istek)",
+        tabChat: "Sohbet",
+        tabSearch: "Arama",
+        tabAi: "AI",
+        tabInfo: "Bilgi",
+        searchRerankSetupBtn: "Ayarla →",
+        searchRerankNeedKey: "AI sekmesinde ücretsiz anahtar ekleyin",
+        byokFreePill: "10k / gün",
+        byokIntroDesc: "Ücretsiz Google AI Studio anahtarı ajanlara günde 10.000 hızlı kontrol (0 kota tokenı) ve arama Rerank sağlar. Yalnızca PC'nizde saklanır.",
+        byokGetKeyLink: "Google AI Studio'dan ücretsiz anahtar al ↗",
+        byokKeyLbl: "Google AI Studio API anahtarı",
+        byokKeyPh: "AIza... anahtarını yapıştırın",
+        byokNameLbl: "Anahtar adı (isteğe bağlı)",
+        byokAddMoreBtn: "+ Başka anahtar ekle",
+        byokCapVal: "{n} / gün",
+        byokCapHintLow: "Ekonomik limit: anahtar başı günde 5.000 istek",
+        byokCapHintFree: "Ücretsiz anahtar için güvenli sınır (10.000/gün)",
+        byokCapHintPaid: "Ücretli Google AI Studio anahtarı için (Tier 1)",
+        byokRotHintFail: "Limit/hataya kadar 1. anahtarı kullanır, sonra yedeğe geçer",
+        byokRotHintRR: "Dakikalık yükü dağıtmak için anahtarları sırayla kullanır",
         ctxThresholdShort: "Eşik %{pct}",
         ctxHintBase: "Sistem istemi, MCP, yetenekler ve özet",
         ctxHintChat: "Mesajlarınız ve yapay zeka yanıtları",
@@ -30128,7 +30356,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.7.0: добавлен модуль BYOK Gemini Decisions (gemini-decision-1, byok_decisions.js) — безопасный пул API-ключей с проверкой, суточным счётчиком RPD (сброс в 00:00 PT, лимит до 10 000/сут), скользящими окнами RPM/TPM, режимами Failover и Round-robin; новые MCP-инструменты gemini_decide (до 1000 вопросов noul/choice/score + текст/PNG/PDF за 1 RPD и 0 выходных токенов) и gemini_decision_status + авто-скилл antigravity-decisions + опциональный Слой 4 Rerank для поиска чатов.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.8.0: компактное 4-вкладочное меню (Чат · Поиск · AI · Инфо — высота упала вдвое с ~940 до ~450 px, влезает на 13" ноутбуки без скролла), понятная настройка BYOK-ключа со ссылкой на Google AI Studio, отдельные подписи к лимиту запросов и режиму ротации, а также кнопка «Рестарт» вместо многоточия при неперезапущенном бэкенде.';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -30145,7 +30373,7 @@ function initLanguageSwitcher() {
     let hasRemoteUpdate = false;
     let isBusyUpdating = false;
     let lastCheckedTimeStr = '';
-    let activeTab = 'toolkit'; // 'toolkit' | 'updates'
+    let activeTab = 'chat'; // 'chat' | 'search' | 'ai' | 'updates'
     let autoUpdateEnabled = true;
     try {
         const savedAutoUpd = localStorage.getItem('antigravity_auto_update');
@@ -30180,7 +30408,8 @@ function initLanguageSwitcher() {
         heart: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
         message: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
         trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
-        search: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>'
+        search: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>',
+        sparkle: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>'
     };
 
     const isMacPlatform = (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent || ''));
@@ -30224,12 +30453,14 @@ function initLanguageSwitcher() {
                 <div class="update-popup-close" id="update-popup-close" role="button" tabindex="0">✕</div>
             </div>
             <div class="agy-tabs-row">
-                <button type="button" class="agy-tab-btn active" id="agy-tab-toolkit">${AGY_TOP_ICONS.sliders}<span id="agy-tab-toolkit-lbl">Toolkit</span></button>
-                <button type="button" class="agy-tab-btn" id="agy-tab-updates">${AGY_TOP_ICONS.refresh}<span id="agy-tab-updates-lbl">Updates</span><span class="agy-tab-dot" id="agy-tab-updates-dot"></span></button>
+                <button type="button" class="agy-tab-btn active" id="agy-tab-chat">${AGY_TOP_ICONS.sliders}<span id="agy-tab-chat-lbl">Chat</span></button>
+                <button type="button" class="agy-tab-btn" id="agy-tab-search">${AGY_TOP_ICONS.search}<span id="agy-tab-search-lbl">Search</span></button>
+                <button type="button" class="agy-tab-btn" id="agy-tab-ai">${AGY_TOP_ICONS.sparkle}<span id="agy-tab-ai-lbl">AI</span><span class="agy-tab-dot" id="agy-tab-ai-dot"></span></button>
+                <button type="button" class="agy-tab-btn" id="agy-tab-updates">${AGY_TOP_ICONS.refresh}<span id="agy-tab-updates-lbl">Info</span><span class="agy-tab-dot" id="agy-tab-updates-dot"></span></button>
             </div>
 
-            <!-- TAB 1: TOOLKIT -->
-            <div class="agy-tab-pane active" id="agy-pane-toolkit">
+            <!-- TAB 1: CHAT & CONTEXT -->
+            <div class="agy-tab-pane active" id="agy-pane-chat">
                 <div class="agy-section-card">
                     <div class="update-toggle-row agy-card-head-row" id="tk-row-ctx-enable">
                         <span class="agy-section-title" id="tk-sec-ctx">Chat Context</span>
@@ -30288,6 +30519,19 @@ function initLanguageSwitcher() {
                     </div>
                 </div>
 
+                <button type="button" class="agy-export-btn" id="tk-btn-export-md">
+                    <span class="agy-export-left">${AGY_TOP_ICONS.download}<span id="tk-lbl-export-md">Export chat to Markdown</span></span>
+                    <span class="agy-md-pill">.md</span>
+                </button>
+            </div>
+
+            <!-- TAB 2: SEARCH & MEMORY -->
+            <div class="agy-tab-pane" id="agy-pane-search">
+                <button type="button" class="agy-export-btn" id="tk-btn-open-search">
+                    <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
+                    <span class="agy-md-pill">${searchShortcutLabel}</span>
+                </button>
+
                 <div class="agy-section-card">
                     <div class="agy-slider-head">
                         <span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span>
@@ -30296,7 +30540,7 @@ function initLanguageSwitcher() {
                     <div class="update-toggle-row" id="tk-row-smart-search">
                         <div class="agy-row-text">
                             <span class="update-toggle-label" id="tk-lbl-smart-search">Smart search (BM25+)</span>
-                            <span class="agy-row-hint" id="tk-hint-smart-search">Handles word forms, natural phrases &amp; AI agent MCP skill</span>
+                            <span class="agy-row-hint" id="tk-hint-smart-search">Word forms, natural phrases &amp; AI agent MCP skill</span>
                         </div>
                         <div class="update-toggle-switch active" id="tk-sw-smart-search" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
@@ -30338,73 +30582,105 @@ function initLanguageSwitcher() {
                             <button type="button" class="agy-vec-rm-btn" id="tk-vec-remove-btn" style="display:none;">Remove model</button>
                         </div>
                     </div>
-                    <button type="button" class="agy-export-btn" id="tk-btn-open-search" style="margin-top:2px;">
-                        <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
-                        <span class="agy-md-pill">${searchShortcutLabel}</span>
-                    </button>
-                </div>
-
-                <div class="agy-section-card" id="tk-byok-card">
-                    <div class="agy-slider-head agy-byok-head" id="tk-byok-head" role="button" tabindex="0">
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-search-rerank">
                         <div class="agy-row-text">
-                            <span class="agy-section-title" id="tk-sec-byok">Gemini Decisions (BYOK)</span>
-                            <span class="agy-row-hint" id="tk-hint-byok">gemini-decision-1 · 10k RPD free · MCP &amp; Rerank</span>
+                            <span class="update-toggle-label" id="tk-lbl-search-rerank">Precision Rerank (Gemini)</span>
+                            <span class="agy-row-hint" id="tk-hint-search-rerank">Add a free API key in the AI tab to enable</span>
                         </div>
-                        <span class="agy-md-pill" id="tk-byok-pill">OFF</span>
-                    </div>
-                    <div class="agy-byok-body" id="tk-byok-body" style="display:none;">
-                        <div class="agy-byok-quota-wrap" id="tk-byok-quota-wrap" style="display:none;">
-                            <div class="agy-vec-status-row">
-                                <span class="agy-vec-dot ready" id="tk-byok-dot"></span>
-                                <span class="agy-vec-status-txt" id="tk-byok-quota-txt">0 / 9,500 RPD</span>
-                            </div>
-                            <div class="agy-vec-bar-wrap">
-                                <div class="agy-vec-bar-fill agy-byok-bar-fill" id="tk-byok-bar-fill" style="width:0%;"></div>
-                            </div>
-                        </div>
-                        <div class="agy-byok-keys-list" id="tk-byok-keys-list"></div>
-                        <div class="agy-byok-add-form" id="tk-byok-add-form">
-                            <div class="agy-byok-inp-row">
-                                <input type="password" id="tk-byok-key-inp" class="agy-byok-inp agy-byok-key" placeholder="AIza..." autocomplete="off" spellcheck="false" />
-                                <input type="text" id="tk-byok-lbl-inp" class="agy-byok-inp agy-byok-lbl" placeholder="Label" maxlength="24" autocomplete="off" />
-                            </div>
-                            <button type="button" class="update-action-btn primary agy-vec-btn" id="tk-byok-add-btn">Verify &amp; Add key</button>
-                            <div class="agy-byok-msg" id="tk-byok-msg" style="display:none;"></div>
-                        </div>
-                        <div class="agy-byok-pool-cfg" id="tk-byok-pool-cfg" style="display:none;">
-                            <div class="agy-slider-head">
-                                <span class="agy-row-hint" id="tk-lbl-byok-rot">Key rotation</span>
-                                <span class="agy-row-hint" id="tk-lbl-byok-cap-hint">RPD / key</span>
-                            </div>
-                            <div class="agy-seg-group agy-vec-seg" id="tk-seg-byok-rot">
-                                <button type="button" class="agy-seg-btn active" data-rot="failover" id="tk-byok-rot-fail">Failover</button>
-                                <button type="button" class="agy-seg-btn" data-rot="round-robin" id="tk-byok-rot-rr">Round-robin</button>
-                            </div>
-                            <div class="agy-seg-group" id="tk-seg-byok-cap">
-                                <button type="button" class="agy-seg-btn" data-cap="5000">5k</button>
-                                <button type="button" class="agy-seg-btn active" data-cap="9500">9.5k</button>
-                                <button type="button" class="agy-seg-btn" data-cap="25000">25k</button>
-                                <button type="button" class="agy-seg-btn" data-cap="100000">100k</button>
-                            </div>
-                            <div class="update-toggle-row agy-row-divider" id="tk-row-rerank">
-                                <div class="agy-row-text">
-                                    <span class="update-toggle-label" id="tk-lbl-rerank">Rerank chat search</span>
-                                    <span class="agy-row-hint" id="tk-hint-rerank">Re-scores top 12 hits via gemini-decision-1 (1 RPD)</span>
-                                </div>
-                                <div class="update-toggle-switch" id="tk-sw-rerank" role="switch" aria-checked="false">
-                                    <div class="update-toggle-knob"></div>
-                                </div>
-                            </div>
+                        <button type="button" class="agy-byok-goto-btn" id="tk-btn-goto-ai">Setup →</button>
+                        <div class="update-toggle-switch" id="tk-sw-search-rerank" role="switch" aria-checked="false" style="display:none;">
+                            <div class="update-toggle-knob"></div>
                         </div>
                     </div>
                 </div>
-                <button type="button" class="agy-export-btn" id="tk-btn-export-md">
-                    <span class="agy-export-left">${AGY_TOP_ICONS.download}<span id="tk-lbl-export-md">Export chat to Markdown</span></span>
-                    <span class="agy-md-pill">.md</span>
-                </button>
             </div>
 
-            <!-- TAB 2: UPDATES & COMMUNITY -->
+            <!-- TAB 3: AI / BYOK (GEMINI DECISIONS) -->
+            <div class="agy-tab-pane" id="agy-pane-ai">
+                <div class="agy-section-card" id="tk-byok-restart-box" style="display:none;">
+                    <div class="agy-row-text">
+                        <span class="agy-section-title" id="tk-sec-byok-restart">Gemini Decisions (BYOK)</span>
+                        <span class="agy-row-hint" id="tk-hint-byok-restart">Restart IDE once to activate BYOK endpoints</span>
+                    </div>
+                    <button type="button" class="update-action-btn primary agy-vec-btn" id="tk-byok-restart-btn">${AGY_TOP_ICONS.power}<span id="tk-byok-restart-lbl">Restart</span></button>
+                </div>
+
+                <div class="agy-section-card" id="tk-byok-main-card">
+                    <div class="agy-slider-head">
+                        <span class="agy-section-title" id="tk-sec-byok">Gemini Decisions · BYOK</span>
+                        <span class="agy-md-pill" id="tk-byok-pill">10k / day</span>
+                    </div>
+
+                    <div class="agy-byok-intro" id="tk-byok-intro">
+                        <div class="agy-row-hint agy-byok-desc" id="tk-byok-intro-desc">Free Google AI Studio key gives AI agents up to 10,000 fast checks/day (0 quota tokens) and search Rerank. Stored locally on your PC only.</div>
+                        <button type="button" class="agy-byok-link-btn" id="tk-byok-get-key-link">Get free key in Google AI Studio ↗</button>
+                    </div>
+
+                    <div class="agy-byok-quota-wrap" id="tk-byok-quota-wrap" style="display:none;">
+                        <div class="agy-vec-status-row">
+                            <span class="agy-vec-dot ready" id="tk-byok-dot"></span>
+                            <span class="agy-vec-status-txt" id="tk-byok-quota-txt">0 / 9,500 RPD</span>
+                        </div>
+                        <div class="agy-vec-bar-wrap">
+                            <div class="agy-vec-bar-fill agy-byok-bar-fill" id="tk-byok-bar-fill" style="width:0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="agy-byok-keys-list" id="tk-byok-keys-list"></div>
+
+                    <button type="button" class="update-action-btn secondary agy-vec-btn" id="tk-byok-add-more-btn" style="display:none;">+ Add another key</button>
+
+                    <div class="agy-byok-add-form" id="tk-byok-add-form">
+                        <div class="agy-byok-field">
+                            <span class="agy-byok-field-lbl" id="tk-byok-key-lbl">Google AI Studio API key</span>
+                            <input type="password" id="tk-byok-key-inp" class="agy-byok-inp" placeholder="Paste AIza... key" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <div class="agy-byok-field">
+                            <span class="agy-byok-field-lbl agy-byok-field-opt" id="tk-byok-name-lbl">Key name (optional)</span>
+                            <input type="text" id="tk-byok-lbl-inp" class="agy-byok-inp" placeholder="e.g. Primary — to tell multiple keys apart" maxlength="24" autocomplete="off" />
+                        </div>
+                        <button type="button" class="update-action-btn primary agy-vec-btn" id="tk-byok-add-btn">Verify &amp; Save key</button>
+                        <div class="agy-byok-msg" id="tk-byok-msg" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="agy-section-card" id="tk-byok-pool-cfg" style="display:none;">
+                    <div class="agy-byok-cfg-block">
+                        <div class="agy-slider-head">
+                            <span class="update-toggle-label" id="tk-lbl-byok-cap-title">Daily limit per key</span>
+                            <span class="agy-width-cur" id="tk-val-byok-cap">9,500 / day</span>
+                        </div>
+                        <div class="agy-seg-group" id="tk-seg-byok-cap">
+                            <button type="button" class="agy-seg-btn" data-cap="5000">5k</button>
+                            <button type="button" class="agy-seg-btn active" data-cap="9500">9.5k</button>
+                            <button type="button" class="agy-seg-btn" data-cap="25000">25k</button>
+                            <button type="button" class="agy-seg-btn" data-cap="100000">100k</button>
+                        </div>
+                        <span class="agy-row-hint" id="tk-hint-byok-cap">Safe ceiling for a free key (10,000 requests/day)</span>
+                    </div>
+
+                    <div class="agy-byok-cfg-block agy-row-divider" id="tk-byok-rot-block" style="display:none;">
+                        <span class="update-toggle-label" id="tk-lbl-byok-rot">Switching between keys</span>
+                        <div class="agy-seg-group agy-vec-seg" id="tk-seg-byok-rot">
+                            <button type="button" class="agy-seg-btn active" data-rot="failover" id="tk-byok-rot-fail">Failover</button>
+                            <button type="button" class="agy-seg-btn" data-rot="round-robin" id="tk-byok-rot-rr">Round-robin</button>
+                        </div>
+                        <span class="agy-row-hint" id="tk-hint-byok-rot">Uses 1st key until limit/error, then switches to backup</span>
+                    </div>
+
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-rerank">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-rerank">Rerank chat search</span>
+                            <span class="agy-row-hint" id="tk-hint-rerank">Re-orders top 12 chats via Gemini (1 request per search)</span>
+                        </div>
+                        <div class="update-toggle-switch" id="tk-sw-rerank" role="switch" aria-checked="false">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: UPDATES & INFO -->
             <div class="agy-tab-pane" id="agy-pane-updates">
                 <div class="agy-section-card agy-status-card">
                     <div class="agy-upd-head">
@@ -30708,24 +30984,25 @@ function initLanguageSwitcher() {
             100% { transform: scale(1.25); opacity: 1; }
         }
 
-        /* Unified Tabbed Toolkit Popup (v3.2.0 Native Design System) */
+        /* Unified 4-Tab Toolkit Popup (v3.8.0 Compact Native Design System) */
         .update-popup {
             position: fixed;
             top: 40px;
             left: 16px;
-            width: 354px;
+            width: 372px;
+            max-width: calc(100vw - 24px);
             box-sizing: border-box;
             max-height: calc(100vh - 54px);
             overflow-y: auto;
             background: var(--card, var(--background, #1c1d22));
             border: 1px solid var(--card-border, var(--border, #34373e));
             border-radius: 14px;
-            padding: 14px;
+            padding: 13px;
             box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.18);
             color: var(--foreground, #e8eaed);
             display: none;
             flex-direction: column;
-            gap: 11px;
+            gap: 10px;
             z-index: 1000000;
             backdrop-filter: blur(16px);
         }
@@ -30797,8 +31074,8 @@ function initLanguageSwitcher() {
 
         .agy-tabs-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3px;
             padding: 3px;
             background: var(--secondary, rgba(128, 128, 128, 0.12));
             border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
@@ -30810,15 +31087,20 @@ function initLanguageSwitcher() {
             background: transparent;
             color: var(--muted-foreground, #9aa0a6);
             font-family: inherit;
-            font-size: 11.5px;
+            font-size: 10.5px;
             font-weight: 600;
-            padding: 6px 8px;
+            padding: 6px 4px;
             border-radius: 7px;
             cursor: pointer;
             display: inline-flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 3px;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             transition: background 0.15s ease, color 0.15s ease;
         }
         .agy-tab-btn:hover:not(.active) { color: var(--foreground, #e8eaed); }
@@ -30829,6 +31111,9 @@ function initLanguageSwitcher() {
         }
         .agy-tab-dot {
             display: none;
+            position: absolute;
+            top: 5px;
+            right: 10px;
             width: 6px;
             height: 6px;
             border-radius: 50%;
@@ -31052,14 +31337,42 @@ function initLanguageSwitcher() {
             white-space: nowrap;
         }
         .agy-vec-rm-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.10); }
-        .agy-byok-head { cursor: pointer; align-items: flex-start !important; }
-        .agy-byok-body {
+        .agy-byok-intro {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            padding-top: 8px;
-            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+            gap: 6px;
         }
+        .agy-byok-desc {
+            font-size: 11px !important;
+            line-height: 1.42 !important;
+            opacity: 0.92 !important;
+        }
+        .agy-byok-link-btn {
+            align-self: flex-start;
+            border: none;
+            background: transparent;
+            padding: 0;
+            color: #60a5fa;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .agy-byok-link-btn:hover { text-decoration: underline; }
+        .agy-byok-goto-btn {
+            flex-shrink: 0;
+            padding: 4px 9px;
+            border-radius: 7px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.24));
+            background: var(--card, rgba(20, 22, 26, 0.7));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.14s ease;
+        }
+        .agy-byok-goto-btn:hover { background: var(--onyx-selected, rgba(128, 128, 128, 0.22)); }
         .agy-byok-quota-wrap { display: flex; flex-direction: column; gap: 5px; }
         .agy-byok-bar-fill { background: linear-gradient(90deg, #34d399, #fbbf24); }
         .agy-byok-keys-list { display: flex; flex-direction: column; gap: 5px; }
@@ -31068,11 +31381,11 @@ function initLanguageSwitcher() {
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            padding: 5px 7px;
+            padding: 6px 8px;
             border-radius: 7px;
             background: var(--background, rgba(12, 13, 18, 0.42));
             border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
-            font-size: 10.5px;
+            font-size: 11px;
         }
         .agy-byok-key-left {
             display: inline-flex;
@@ -31087,12 +31400,12 @@ function initLanguageSwitcher() {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 78px;
+            max-width: 84px;
         }
         .agy-byok-key-mask {
             font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
             color: var(--muted-foreground, #9aa0a6);
-            font-size: 10px;
+            font-size: 10.5px;
         }
         .agy-byok-key-right {
             display: inline-flex;
@@ -31113,9 +31426,19 @@ function initLanguageSwitcher() {
             line-height: 1;
         }
         .agy-byok-del-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.12); }
-        .agy-byok-add-form { display: flex; flex-direction: column; gap: 6px; }
-        .agy-byok-inp-row { display: flex; gap: 5px; }
+        .agy-byok-add-form { display: flex; flex-direction: column; gap: 7px; }
+        .agy-byok-field { display: flex; flex-direction: column; gap: 3px; }
+        .agy-byok-field-lbl {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-byok-field-opt {
+            font-weight: 500;
+            color: var(--muted-foreground, #9aa0a6);
+        }
         .agy-byok-inp {
+            width: 100%;
             box-sizing: border-box;
             padding: 6px 8px;
             border-radius: 7px;
@@ -31128,8 +31451,7 @@ function initLanguageSwitcher() {
             min-width: 0;
         }
         .agy-byok-inp:focus { border-color: #60a5fa; }
-        .agy-byok-key { flex: 1.6; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-        .agy-byok-lbl { flex: 0.9; }
+        #tk-byok-key-inp { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
         .agy-byok-msg {
             font-size: 10.5px;
             line-height: 1.35;
@@ -31137,7 +31459,7 @@ function initLanguageSwitcher() {
         }
         .agy-byok-msg.ok { color: #34d399; }
         .agy-byok-msg.err { color: #f87171; }
-        .agy-byok-pool-cfg { display: flex; flex-direction: column; gap: 6px; }
+        .agy-byok-cfg-block { display: flex; flex-direction: column; gap: 5px; }
         .agy-export-btn {
             width: 100%;
             box-sizing: border-box;
@@ -31448,10 +31770,15 @@ function initLanguageSwitcher() {
     const versionBtn = document.getElementById('antigravity-version-btn');
     const popupCard = document.getElementById('update-popup-card');
     const popupClose = document.getElementById('update-popup-close');
-    const tabToolkitBtn = document.getElementById('agy-tab-toolkit');
+    const tabChatBtn = document.getElementById('agy-tab-chat');
+    const tabSearchBtn = document.getElementById('agy-tab-search');
+    const tabAiBtn = document.getElementById('agy-tab-ai');
+    const tabAiDot = document.getElementById('agy-tab-ai-dot');
     const tabUpdatesBtn = document.getElementById('agy-tab-updates');
     const tabUpdatesDot = document.getElementById('agy-tab-updates-dot');
-    const paneToolkit = document.getElementById('agy-pane-toolkit');
+    const paneChat = document.getElementById('agy-pane-chat');
+    const paneSearch = document.getElementById('agy-pane-search');
+    const paneAi = document.getElementById('agy-pane-ai');
     const paneUpdates = document.getElementById('agy-pane-updates');
     const popupTitle = document.getElementById('update-popup-title');
     const popupMeta = document.getElementById('update-popup-meta');
@@ -31473,22 +31800,37 @@ function initLanguageSwitcher() {
     const uninstallConfirmBtn = document.getElementById('update-uninstall-confirm-btn');
     const uninstallCancelBtn = document.getElementById('update-uninstall-cancel-btn');
 
-    function switchTab(nextTab) {
-        activeTab = nextTab === 'updates' ? 'updates' : 'toolkit';
-        tabToolkitBtn.classList.toggle('active', activeTab === 'toolkit');
-        tabUpdatesBtn.classList.toggle('active', activeTab === 'updates');
-        paneToolkit.classList.toggle('active', activeTab === 'toolkit');
-        paneUpdates.classList.toggle('active', activeTab === 'updates');
+    function getActiveTabSubtitle() {
+        if (activeTab === 'search') return tk('tabSearch');
+        if (activeTab === 'ai') return tk('tabAi');
+        if (activeTab === 'updates') return tk('tabInfo');
+        return tk('tabChat');
     }
-    tabToolkitBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('toolkit'); });
-    tabUpdatesBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('updates'); });
+
+    function switchTab(nextTab) {
+        const norm = (nextTab === 'search' || nextTab === 'ai' || nextTab === 'updates') ? nextTab : 'chat';
+        activeTab = norm;
+        if (tabChatBtn) tabChatBtn.classList.toggle('active', activeTab === 'chat');
+        if (tabSearchBtn) tabSearchBtn.classList.toggle('active', activeTab === 'search');
+        if (tabAiBtn) tabAiBtn.classList.toggle('active', activeTab === 'ai');
+        if (tabUpdatesBtn) tabUpdatesBtn.classList.toggle('active', activeTab === 'updates');
+        if (paneChat) paneChat.classList.toggle('active', activeTab === 'chat');
+        if (paneSearch) paneSearch.classList.toggle('active', activeTab === 'search');
+        if (paneAi) paneAi.classList.toggle('active', activeTab === 'ai');
+        if (paneUpdates) paneUpdates.classList.toggle('active', activeTab === 'updates');
+        if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${getActiveTabSubtitle()}`;
+    }
+    if (tabChatBtn) tabChatBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('chat'); });
+    if (tabSearchBtn) tabSearchBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('search'); });
+    if (tabAiBtn) tabAiBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('ai'); });
+    if (tabUpdatesBtn) tabUpdatesBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('updates'); });
 
     let lastVectorStatus = null;
     let vectorStatusUnavailable = false;
     let vectorPollTimer = null;
     let lastByokStatus = null;
     let byokUnavailable = false;
-    let byokExpanded = false;
+    let byokShowAddForm = false;
 
     function escByokHtml(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -31519,36 +31861,75 @@ function initLanguageSwitcher() {
         if (!api) return;
         const cfg = api.getSettings();
         const st = lastByokStatus;
+        const restartBox = document.getElementById('tk-byok-restart-box');
+        const mainCard = document.getElementById('tk-byok-main-card');
+        const introEl = document.getElementById('tk-byok-intro');
         const pill = document.getElementById('tk-byok-pill');
-        const body = document.getElementById('tk-byok-body');
         const qWrap = document.getElementById('tk-byok-quota-wrap');
         const dotEl = document.getElementById('tk-byok-dot');
         const qTxt = document.getElementById('tk-byok-quota-txt');
         const barFill = document.getElementById('tk-byok-bar-fill');
         const listEl = document.getElementById('tk-byok-keys-list');
+        const addMoreBtn = document.getElementById('tk-byok-add-more-btn');
+        const addForm = document.getElementById('tk-byok-add-form');
         const poolCfg = document.getElementById('tk-byok-pool-cfg');
+        const rotBlock = document.getElementById('tk-byok-rot-block');
+        const valCapEl = document.getElementById('tk-val-byok-cap');
+        const hintCapEl = document.getElementById('tk-hint-byok-cap');
+        const hintRotEl = document.getElementById('tk-hint-byok-rot');
         const swRerank = document.getElementById('tk-sw-rerank');
+        const swSearchRerank = document.getElementById('tk-sw-search-rerank');
+        const btnGotoAi = document.getElementById('tk-btn-goto-ai');
+        const hintSearchRerank = document.getElementById('tk-hint-search-rerank');
 
-        const configured = !!(st && st.configured);
-        if (pill) {
-            if (byokUnavailable) {
-                pill.textContent = '…';
-            } else if (configured) {
-                pill.textContent = `${formatCompactRpd(st.totalRpdUsed)} / ${formatCompactRpd(st.totalRpdCapacity)}`;
+        const configured = !byokUnavailable && !!(st && st.configured);
+        const keys = (!byokUnavailable && st && Array.isArray(st.keys)) ? st.keys : [];
+        if (tabAiDot) tabAiDot.classList.toggle('show', configured);
+
+        // Bridge row inside Search tab (Layer 4 Rerank)
+        if (btnGotoAi && swSearchRerank && hintSearchRerank) {
+            if (configured) {
+                btnGotoAi.style.display = 'none';
+                swSearchRerank.style.display = '';
+                const rrOn = cfg.decisionRerankEnabled === true;
+                swSearchRerank.classList.toggle('active', rrOn);
+                swSearchRerank.setAttribute('aria-checked', String(rrOn));
+                hintSearchRerank.textContent = tk('byokRerankHint');
             } else {
-                pill.textContent = tk('byokOff');
+                btnGotoAi.style.display = '';
+                swSearchRerank.style.display = 'none';
+                hintSearchRerank.textContent = tk('searchRerankNeedKey');
             }
         }
-        if (body) {
-            body.style.display = (byokExpanded || configured) ? 'flex' : 'none';
+
+        // Old backend (404) -> clean Restart card instead of cryptic "..."
+        if (restartBox && mainCard) {
+            if (byokUnavailable) {
+                restartBox.style.display = 'flex';
+                mainCard.style.display = 'none';
+                if (poolCfg) poolCfg.style.display = 'none';
+                return;
+            }
+            restartBox.style.display = 'none';
+            mainCard.style.display = 'flex';
         }
-        if (byokUnavailable) {
-            if (qWrap) qWrap.style.display = 'none';
-            if (poolCfg) poolCfg.style.display = 'none';
-            if (listEl) listEl.innerHTML = '';
-            setByokMsg(tk('searchRestartHint'), 'err');
-            return;
+
+        if (pill) {
+            if (configured) {
+                pill.textContent = `${formatCompactRpd(st.totalRpdUsed)} / ${formatCompactRpd(st.totalRpdCapacity)}`;
+            } else {
+                pill.textContent = tk('byokFreePill');
+            }
         }
+        if (introEl) introEl.style.display = configured ? 'none' : 'flex';
+        if (addMoreBtn) {
+            addMoreBtn.style.display = configured ? '' : 'none';
+            addMoreBtn.textContent = byokShowAddForm ? tk('btnCancel') : tk('byokAddMoreBtn');
+        }
+        if (addForm) {
+            addForm.style.display = (!configured || byokShowAddForm) ? 'flex' : 'none';
+        }
+
         if (qWrap && qTxt && barFill && dotEl) {
             if (configured) {
                 qWrap.style.display = 'flex';
@@ -31568,7 +31949,7 @@ function initLanguageSwitcher() {
         }
         if (listEl) {
             listEl.innerHTML = '';
-            const keys = (st && Array.isArray(st.keys)) ? st.keys : [];
+            listEl.style.display = keys.length ? 'flex' : 'none';
             keys.forEach((k) => {
                 const row = document.createElement('div');
                 row.className = 'agy-byok-key-row';
@@ -31598,6 +31979,7 @@ function initLanguageSwitcher() {
                                 const j = await r.json();
                                 if (j && j.status) lastByokStatus = j.status;
                                 if (!lastByokStatus || !lastByokStatus.configured) {
+                                    byokShowAddForm = false;
                                     api.saveSettings({ decisionRerankEnabled: false });
                                 }
                                 renderToolkitControls();
@@ -31611,12 +31993,28 @@ function initLanguageSwitcher() {
         if (poolCfg) {
             poolCfg.style.display = configured ? 'flex' : 'none';
         }
+        if (rotBlock) {
+            // Only show key switching mode when the user has 2+ keys (zero clutter for 1-key users!)
+            rotBlock.style.display = (configured && keys.length >= 2) ? 'flex' : 'none';
+        }
         if (st && configured) {
+            const capNum = Number(st.softRpdLimit || 9500);
+            if (valCapEl) valCapEl.textContent = tk('byokCapVal', { n: capNum.toLocaleString() });
+            if (hintCapEl) {
+                if (capNum <= 5000) hintCapEl.textContent = tk('byokCapHintLow');
+                else if (capNum <= 10000) hintCapEl.textContent = tk('byokCapHintFree');
+                else hintCapEl.textContent = tk('byokCapHintPaid');
+            }
+            if (hintRotEl) {
+                hintRotEl.textContent = st.rotationMode === 'round-robin'
+                    ? tk('byokRotHintRR')
+                    : tk('byokRotHintFail');
+            }
             document.querySelectorAll('#tk-seg-byok-rot .agy-seg-btn').forEach((b) => {
                 b.classList.toggle('active', b.getAttribute('data-rot') === st.rotationMode);
             });
             document.querySelectorAll('#tk-seg-byok-cap .agy-seg-btn').forEach((b) => {
-                b.classList.toggle('active', Number(b.getAttribute('data-cap')) === Number(st.softRpdLimit));
+                b.classList.toggle('active', Number(b.getAttribute('data-cap')) === capNum);
             });
         }
         if (swRerank) {
@@ -31864,9 +32262,11 @@ function initLanguageSwitcher() {
     function applyToolkitUiTranslations() {
         const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
         setTxt('agy-brand-title', 'AntiGravity Features');
-        if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${tk('tabToolkit')}`;
-        setTxt('agy-tab-toolkit-lbl', tk('tabToolkit'));
-        setTxt('agy-tab-updates-lbl', tk('tabUpdates'));
+        if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${getActiveTabSubtitle()}`;
+        setTxt('agy-tab-chat-lbl', tk('tabChat'));
+        setTxt('agy-tab-search-lbl', tk('tabSearch'));
+        setTxt('agy-tab-ai-lbl', tk('tabAi'));
+        setTxt('agy-tab-updates-lbl', tk('tabInfo'));
         setTxt('tk-sec-ctx', tk('ctxSection'));
         setTxt('tk-lbl-ctx-minibar', tk('ctxShowMiniBar'));
         setTxt('tk-hint-ctx-minibar', tk('ctxMiniBarHint'));
@@ -31888,15 +32288,25 @@ function initLanguageSwitcher() {
         setTxt('tk-hint-vector', tk('memVectorHint'));
         setTxt('tk-vec-m-fast', tk('vecFast'));
         setTxt('tk-vec-m-acc', tk('vecAccurate'));
+        setTxt('tk-lbl-search-rerank', tk('byokRerank'));
+        setTxt('tk-btn-goto-ai', tk('searchRerankSetupBtn'));
+        setTxt('tk-sec-byok-restart', tk('byokSection'));
+        setTxt('tk-hint-byok-restart', tk('searchRestartHint'));
+        setTxt('tk-byok-restart-lbl', tk('btnRestartShort'));
         setTxt('tk-sec-byok', tk('byokSection'));
-        setTxt('tk-hint-byok', tk('byokHint'));
+        setTxt('tk-byok-intro-desc', tk('byokIntroDesc'));
+        setTxt('tk-byok-get-key-link', tk('byokGetKeyLink'));
+        setTxt('tk-byok-key-lbl', tk('byokKeyLbl'));
+        setTxt('tk-byok-name-lbl', tk('byokNameLbl'));
         setTxt('tk-byok-add-btn', tk('byokAddBtn'));
+        setTxt('tk-lbl-byok-cap-title', tk('byokDailyCap'));
         setTxt('tk-lbl-byok-rot', tk('byokRotation'));
         setTxt('tk-byok-rot-fail', tk('byokFailover'));
         setTxt('tk-byok-rot-rr', tk('byokRoundRobin'));
-        setTxt('tk-lbl-byok-cap-hint', tk('byokDailyCap'));
         setTxt('tk-lbl-rerank', tk('byokRerank'));
         setTxt('tk-hint-rerank', tk('byokRerankHint'));
+        const byokKeyInpI18n = document.getElementById('tk-byok-key-inp');
+        if (byokKeyInpI18n) byokKeyInpI18n.placeholder = tk('byokKeyPh');
         const byokLblInp = document.getElementById('tk-byok-lbl-inp');
         if (byokLblInp) byokLblInp.placeholder = tk('byokLabelPh');
         setTxt('tk-lbl-open-search', tk('searchChatsBtn'));
@@ -32109,11 +32519,50 @@ function initLanguageSwitcher() {
             }
         });
     }
-    const byokHead = document.getElementById('tk-byok-head');
-    if (byokHead) {
-        byokHead.addEventListener('click', (e) => {
+    const btnGotoAi = document.getElementById('tk-btn-goto-ai');
+    if (btnGotoAi) {
+        btnGotoAi.addEventListener('click', (e) => {
             e.stopPropagation();
-            byokExpanded = !byokExpanded;
+            switchTab('ai');
+        });
+    }
+    const rowSearchRerank = document.getElementById('tk-row-search-rerank');
+    if (rowSearchRerank) {
+        rowSearchRerank.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!lastByokStatus || !lastByokStatus.configured) {
+                switchTab('ai');
+                return;
+            }
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ decisionRerankEnabled: cur.decisionRerankEnabled !== true });
+            renderToolkitControls();
+        });
+    }
+    const byokRestartBtn = document.getElementById('tk-byok-restart-btn');
+    if (byokRestartBtn) {
+        byokRestartBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            byokRestartBtn.disabled = true;
+            const lbl = document.getElementById('tk-byok-restart-lbl');
+            if (lbl) lbl.textContent = '…';
+            try { await fetch('http://127.0.0.1:39228/restart'); } catch (err) {}
+        });
+    }
+    const byokGetKeyLink = document.getElementById('tk-byok-get-key-link');
+    if (byokGetKeyLink) {
+        byokGetKeyLink.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openExternalUrl('https://aistudio.google.com/apikey');
+        });
+    }
+    const byokAddMoreBtn = document.getElementById('tk-byok-add-more-btn');
+    if (byokAddMoreBtn) {
+        byokAddMoreBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            byokShowAddForm = !byokShowAddForm;
+            setByokMsg('', '');
             renderByokPanel();
         });
     }
@@ -32138,7 +32587,7 @@ function initLanguageSwitcher() {
             if (resp.ok && data && data.ok) {
                 byokKeyInp.value = '';
                 if (byokLblInpEl) byokLblInpEl.value = '';
-                byokExpanded = true;
+                byokShowAddForm = false;
                 if (data.status) lastByokStatus = data.status;
                 setByokMsg(tk('byokVerifiedOk', { ms: Number(data.verifyMs || 0) }), 'ok');
                 renderToolkitControls();
@@ -32674,7 +33123,7 @@ function initLanguageSwitcher() {
         if (!popupCard) return;
         const anchorEl = (versionBtn && versionBtn.getBoundingClientRect().width > 0) ? versionBtn : wrapper;
         const aRect = anchorEl.getBoundingClientRect();
-        const popW = popupCard.offsetWidth || 354;
+        const popW = popupCard.offsetWidth || 372;
         const idealRight = Math.round(window.innerWidth - aRect.right);
         const maxRight = Math.max(10, window.innerWidth - popW - 10);
         const right = Math.max(10, Math.min(idealRight, maxRight));
@@ -32753,7 +33202,7 @@ function initLanguageSwitcher() {
         versionBtn.classList.remove('state-ok', 'state-attention', 'state-checking');
         popupCard.classList.remove('warn-mode', 'checking-mode');
         if (tabUpdatesDot) tabUpdatesDot.classList.toggle('show', hasRemoteUpdate || isUpdatePending);
-        if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${tk('tabToolkit')}`;
+        if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${getActiveTabSubtitle()}`;
         if (restartLbl) restartLbl.textContent = tk('btnRestartShort');
         if (restartBtn) restartBtn.title = tk('btnRestart');
 
@@ -32998,7 +33447,7 @@ function initLanguageSwitcher() {
             closePopup();
             return;
         }
-        switchTab((hasRemoteUpdate || isUpdatePending) ? 'updates' : 'toolkit');
+        switchTab((hasRemoteUpdate || isUpdatePending) ? 'updates' : activeTab);
         setPopupPinned(true);
         checkGithubRemoteVersion();
     });
