@@ -1,12 +1,12 @@
-# 🚀 AntiGravity Features (Toolkit) — Multi-Language & UX Suite for Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) — Multi-Language, Memory & AI Suite for Google AntiGravity 2.0
 
-![AntiGravity Features (Toolkit) v3.0](assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit) v3.8](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v3.8.0-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
-[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-1-12-languages-with-os-auto-detection--lazy-loading)
+[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-3-12-languages-with-os-auto-detection--lazy-loading)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
@@ -27,16 +27,16 @@
   <a href="docs/README_TR.md">Türkçe</a>
 </p>
 
-> **A clean, lightweight, 100% local UI & UX Toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux):**
-> **12 interface languages with automatic OS language detection (7,077 terms/locale)**, a **local real-time Chat Context Window Monitor** (miniature topbar progress bar + customizable threshold auto-alert before compaction), **Chat Width Control**, **Chat Message Bookmarks**, **1-Click Markdown Chat Export**, **Multi-Monitor & Tray fixes**, and **Zero-CDP Live Auto-Updates**.
+> **A clean, lightweight, 100% local UI, Memory & AI Toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux):**
+> **4-Layer Hybrid Chat Search & Cross-Chat Agent Memory** (`Ctrl+Shift+F` + SQLite `FTS5 BM25+` + Conversation Relation Graph + optional offline ONNX Semantic Vectors + optional `gemini-decision-1` Rerank + auto-synced MCP Skills), **BYOK Gemini Decisions (`gemini-decision-1` — up to 10,000 free zero-output-token checks/day with PT quota guard & key pool)**, **12 interface languages with OS auto-detection (7,077 terms/locale)**, **Local Context Window Monitor (X-Ray)**, **Chat Width & Bookmarks**, **1-Click Markdown Export**, and **Zero-CDP Live Auto-Updates** — neatly organized into a compact **4-tab `(i)` menu (`Chat · Search · AI · Info`)**.
 >
-> **🇷🇺 Ищете русификатор Google AntiGravity 2.0?** Это тот же проект — теперь выросший до **AntiGravity Features (Toolkit) v3.0**: 100% ручной русский перевод (включая все 116 плагинов и навыки) сохраняется и включается автоматически на русской ОС, плюс добавились ещё 10 языков мира, локальный монитор контекста чата, управление шириной чата, закладки сообщений в чате с подписями и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
+> **🇷🇺 Ищете русификатор, поиск и память для Google AntiGravity 2.0?** Это тот же проект — теперь **AntiGravity Features (Toolkit) v3.8.0**: 100% ручной русский перевод сохраняется и включается автоматически на русской ОС, плюс добавились **мгновенный 4-слойный поиск по всем чатам (`Ctrl+Shift+F` + Граф связей + офлайн AI-векторы ONNX + MCP-память агентов)**, **BYOK `gemini-decision-1` (до 10 000 проверок/сут бесплатно без траты квоты AntiGravity)**, локальный Context X-Ray, компактное 4-вкладочное меню `(i)`, ширина чата, закладки и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
 
 ---
 
 ## 🎬 1-Minute Live Demo (12 Audio Languages)
 
-[![Watch AntiGravity Features Toolkit v3.0 Demo on YouTube (12 Languages)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![Watch AntiGravity Features Toolkit Demo on YouTube (12 Languages)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
 
 *Click to watch on YouTube — native voiceover & subtitles available in all 12 languages.*
 
@@ -44,7 +44,7 @@
 ## 🖼️ Live Interface Previews
 
 ### Toolkit Controls, Local Context Monitor & 12-Language Menu
-![AntiGravity Features (Toolkit) v3.0 Controls](assets/preview-toolkit.png)
+![AntiGravity Features (Toolkit) Controls](assets/preview-toolkit.png)
 
 ### Live Multi-Language Localization (`RU`, `简体中文`, `日本語`, `Español`)
 ![Multi-Language Localization RU, ZH-CN, JA, ES](assets/preview-multilang.png)
@@ -58,13 +58,32 @@
 
 ---
 
-## ✨ What's New in `v3.3.0`
+## ✨ What's New in `v3.8.0`
 
-### 1. 🌍 12 Languages with OS Auto-Detection & Lazy Loading
+### 1. 🔍 4-Layer Hybrid Chat Search & Cross-Chat Agent Memory (`Ctrl+Shift+F` / `⌘⇧F` + MCP)
+Find anything across **thousands of past AntiGravity conversations** in milliseconds — and let AntiGravity's own AI agents recall past decisions automatically instead of grepping raw transcript files:
+- **Layer 1 — Smart SQLite `FTS5 BM25+` (always on, ~15–55 ms):** RU/EN stemming, stopword filtering, `AND → OR` fallback, recency & workspace boost, and full history search even inside giant >32 MB chats.
+- **Layer 2 — Local Conversation Relation Graph ([`memory_graph.js`](memory_graph.js)):** builds in **~0.5 s** across 2,000+ chats (~3 ms lookup, ~1.2 MB SQLite DB) — links chats by shared edited files, code symbols, direct `conversation://` citations, and same-project sessions. Surfaces *"Related to this chat"* in `Ctrl+Shift+F` and via MCP `get_related_conversations`.
+- **Layer 3 — Optional Local ONNX Semantic Vectors ([`memory_vectors.js`](memory_vectors.js)):** **0 MB base bloat** (installed on demand into isolated `backups/vector-runtime/` only when toggled ON, 1-click removal). Choose **Fast (`multilingual-e5-small`, ~130 MB)** or **Accurate (`EmbeddingGemma 300M`, ~210 MB)** for synonym & cross-lingual `RU↔EN` search fused via calibrated **Hybrid RRF**.
+- **Layer 4 — Optional Cross-Encoder Search Reranker:** re-scores top-12 candidates in a single `gemini-decision-1` pass (`1 request / search`) for maximum conceptual precision.
+- **Auto-Synced Global Skill ([`antigravity-memory`](skills/antigravity-memory/SKILL.md)):** automatically teaches every AntiGravity agent to use `search_conversations`, `get_related_conversations`, and `read_conversation_turns` with progressive retrieval.
+
+---
+
+### 2. ⚡ BYOK Gemini Decisions (`gemini-decision-1` — 10,000 Free Checks/Day, 0 Output Tokens)
+Paste your own free Google AI Studio key in the **AI** tab of the `(i)` menu ([`byok_decisions.js`](byok_decisions.js)):
+- **Up to 1,000 parallel typed questions in ONE call (`1 RPD`, `0` output tokens):** `noul` (calibrated Yes/No probability), `choice` (2–255 classes), and `score` (2–255 ordered rubric levels) over up to **256K multimodal input tokens** (text, logs, code diffs, local PNG/JPG/WebP screenshots, PDFs, audio/video).
+- **MCP Tools + Auto-Synced Skill ([`antigravity-decisions`](skills/antigravity-decisions/SKILL.md)):** exposes `gemini_decide` and `gemini_decision_status` so AI agents offload rubric grading, visual QA, and triage without spending main AntiGravity quota.
+- **Built-in Quota Guard & Multi-Key Pool:** tracks per-key daily usage with exact **00:00 America/Los_Angeles (PT)** reset, 60 s sliding `RPM`/`TPM` windows, configurable daily soft cap (`5k / 9.5k / 25k / 100k`), and optional **Failover** / **Round-robin** switching with automatic `429` cooldown.
+- **Local-Only Security:** API keys are stored strictly server-side in `.gitignore`'d `backups/byok-secrets.json` (`0600`), never stored in `localStorage`/cookies, and never exposed in plaintext to the UI or agents.
+
+---
+
+### 3. 🌍 12 Languages with OS Auto-Detection & Lazy Loading
 Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)** automatically detects your OS language on first launch (`navigator.languages` / `Intl`) — with zero manual setup:
 - **Japanese OS** → opens directly in Japanese (`[ EN | JA ▾ ]`)
 - **Russian OS** → opens directly in flagship 100%-polished Russian (`[ EN | RU ▾ ]`)
-- **English OS** → stays in original English (`[ 🌐 EN ▾ ]`) with all UX Toolkit features active, never forcing translation
+- **English OS** → stays in original English (`[ 🌐 EN ▾ ]`) with all UX, Search & AI Toolkit features active, never forcing translation
 - **Instant switching & zero bloat:** non-English locale packs (`7,077` UI & plugin terms each) are loaded lazily on demand and cached in `IndexedDB` — only **one** active language stays in memory.
 
 | Code | Language | README | Coverage |
@@ -84,27 +103,27 @@ Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)**
 
 ---
 
-### 2. 🧠 Local Context Window Monitor (Zero-Lag, Fully Configurable)
+### 4. 🧠 Local Context Window Monitor (Context X-Ray, Zero-Lag)
 Never get blindsided by sudden auto-compaction mid-task again. Reads your active conversation's local `transcript.jsonl` tail on disk in **< 4 ms** (zero server polling, zero lag):
-- **Toggleable On/Off** anytime in the Toolkit panel.
-- **Inline Miniature Progress Bar** (optional checkbox): sits sleekly right before the language switcher in the topbar (`[ ▓▓▓░░ 42% ]`), with smooth loading shimmer on chat switches, color stages (emerald → amber → coral), and click-to-inspect breakdown anchored cleanly beneath the bar (exact tokens `used / limit`, active model, cache hit rate, last reply tokens, 1-click `Copy /compact`).
-- **Customizable Threshold Auto-Alert** (`50%` – `95%`, default `80%`): when the miniature bar is hidden, automatically drops down calmly below the topbar once per fill cycle as your active chat approaches your chosen threshold.
+- **Toggleable On/Off** anytime in the **Chat** tab.
+- **Inline Miniature Progress Bar** (optional): sits cleanly in the topbar (`[ ▓▓▓░░ 42% ]`) with color stages (emerald → amber → coral) and click-to-inspect **Context X-Ray** breakdown (`Base / Chat / Tools / Media`, exact tokens `used / limit`, active model, cache hit rate, 1-click `Copy /compact`).
+- **Customizable Threshold Auto-Alert** (`50%` – `95%`, default `80%`): drops down calmly below the topbar once per fill cycle when the miniature bar is hidden.
 
 ---
 
-### 3. 📐 Chat Layout & Productivity Tools (Things Not in Native Appearance Settings)
-AntiGravity already handles color themes & font size natively — so **Toolkit** avoids duplication and adds only what's genuinely missing:
+### 5. 📐 Compact 4-Tab `(i)` Menu & Chat Productivity Tools
+Everything fits cleanly into **4 compact tabs (`Chat · Search · AI · Info`)** (~450 px tall — fits 13" laptops without scrolling) without duplicating native Appearance settings:
 - **Chat Column Width:** switch between `Std`, `960px`, `1200px`, and `Full (94%)` for ultrawide monitors.
-- **Chat Message Bookmarks:** hover any of your messages or AI replies and click the bookmark ribbon on the right to save it (with an optional custom label), then jump straight back to any bookmarked topic from the compact bookmark button in the topbar. Toggleable On/Off in Toolkit.
-- **1-Click Chat Export to Markdown (`.md`):** exports the full active conversation cleanly from disk (including scrolled-out turns) into a structured Markdown file.
-- **UI & OS Fixes:** widened Model Selector panel (prevents truncated model names/badges), multi-monitor window geometry persistence, Windows system tray left-click restore, and safe macOS `codesign` & `mac_updater.cjs` support.
+- **Chat Message Bookmarks:** hover any of your messages or AI replies and click the bookmark ribbon on the right (with an optional custom label), then jump straight back from the topbar button.
+- **1-Click Chat Export to Markdown (`.md`):** exports the full active conversation cleanly from disk into a structured Markdown file.
+- **UI & OS Fixes:** widened Model Selector panel, slash-command name protection (`/plan`, `/goal`, `/compact`), multi-monitor window geometry persistence, Windows system tray left-click restore, and safe macOS `codesign` & `mac_updater.cjs` support.
 
 ---
 
-### 4. 🛡️ Clean, Safe & 100% Local
+### 6. 🛡️ Clean, Safe & 100% Local
 - **No proxies, no network interception, no OAuth/account manipulation, zero telemetry.**
 - **Zero CDP port required:** hot-reloads over `127.0.0.1:39228` and validates every updated file with V8 syntax checking (`node --check`) before applying.
-- **1-click clean uninstall** directly from the topbar Toolkit panel (or 1-line terminal command) restoring factory `app.asar`.
+- **1-click clean uninstall** directly from the `(i)` menu → **Info** tab → **Uninstall toolkit…** (or 1-line terminal command), cleanly restoring factory `app.asar` and removing synced skills.
 
 ---
 
@@ -127,10 +146,10 @@ Paste this into any AntiGravity chat:
 - **Windows:**
   > `Install AntiGravity Features (Toolkit) from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in PowerShell: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
 - **macOS & Linux:**
-  > `Install AntiGravity Features (Toolkit) for macOS from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in bash: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+  > `Install AntiGravity Features (Toolkit) for macOS/Linux from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in bash: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
 
 ### 🗑️ Clean Uninstall
-Open the **`i`** Toolkit panel → **Updates** tab → **Uninstall toolkit…**, or run:
+Open the **`i`** Toolkit panel → **Info** tab → **Uninstall toolkit…**, or run:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
 - **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
 
@@ -140,9 +159,13 @@ Open the **`i`** Toolkit panel → **Updates** tab → **Uninstall toolkit…**,
 
 | File / Folder | Purpose |
 | :--- | :--- |
-| [`src/`](src/) + [`build.cjs`](build.cjs) | Modular source (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`) assembled with zero dependencies (`npm run build`). |
+| [`src/`](src/) + [`build.cjs`](build.cjs) | Modular UI source (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`) assembled with zero dependencies (`npm run build`). |
 | [`locales/`](locales/) | Lazy-loaded JSON dictionaries (7,077 terms each) for `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (cached locally in IndexedDB). |
-| [`index.js`](index.js) | Local MCP server, GitHub auto-updater, HTTP hot-reload (`/localization.js`), on-demand locale server (`/locales/:lang.json`), local context monitor (`/context-usage`), and Markdown exporter (`/export-chat`) on `127.0.0.1:39228`. |
+| [`index.js`](index.js) | Local MCP server (10 tools), GitHub auto-updater, HTTP hot-reload (`/localization.js`), on-demand locale server, context monitor (`/context-usage`), hybrid search (`/search-chats`), BYOK API (`/byok-status`, `/byok-keys`), and Markdown exporter on `127.0.0.1:39228`. |
+| [`memory_graph.js`](memory_graph.js) | Zero-dependency SQLite Conversation Relation Graph (`backups/memory-graph.db`, ~0.5 s build, ~3 ms lookup). |
+| [`memory_vectors.js`](memory_vectors.js) | Opt-in isolated ONNX semantic vector engine (`e5-small` / `EmbeddingGemma 300M`, `backups/vector-runtime/`, 0 MB until enabled). |
+| [`byok_decisions.js`](byok_decisions.js) | BYOK `gemini-decision-1` client, secure local key pool (`0600`), Pacific Time RPD/RPM/TPM quota guard, multimodal loader & Layer 4 Search Reranker. |
+| [`skills/`](skills/) | Auto-synced global AntiGravity agent skills ([`antigravity-memory`](skills/antigravity-memory/SKILL.md) & [`antigravity-decisions`](skills/antigravity-decisions/SKILL.md)). |
 | [`auto_patcher.cjs`](auto_patcher.cjs) & [`exit_patcher.cjs`](exit_patcher.cjs) | Safe `app.asar` patcher with V8 syntax validation and silent background update swapping. |
 | [`mac_updater.cjs`](mac_updater.cjs) | Safe macOS AntiGravity updater with SHA-512 + Google LLC `EQHXZ8M8AV` signature verification and atomic rollback. |
 | [`backup_manager.js`](backup_manager.js) | Multi-monitor window position & geometry persistence. |
