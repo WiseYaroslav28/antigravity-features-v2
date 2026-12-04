@@ -1,13 +1,14 @@
 {
-  "version": "3.5.0",
-  "releasedAt": "2026-12-03T23:48:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.5.0: локальный Граф связей чатов (SQLite memory-graph.db, сборка ~0.5 сек, запросы ~3 мс) — связывает диалоги по общим файлам, коду, прямым ссылкам и сессиям; блок «Связанные с этим чатом» в Ctrl+Shift+F, кнопка «Связи» на карточках, тумблер в меню (i), Graph-буст ранжирования и MCP-инструмент get_related_conversations.",
+  "version": "3.6.0",
+  "releasedAt": "2026-12-04T00:15:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.6.0: опциональный локальный AI-поиск по смыслу (ONNX memory_vectors.js) + гибридное слияние RRF (FTS5+ + Вектор + Граф) — понимает синонимы и кросс-языковые RU↔EN запросы; 0 МБ в базе (докачка по запросу в изолированную папку), выбор Fast (E5-Small) / Accurate (EmbeddingGemma 300M), прогресс-бар, бейджи AI/Гибрид в Ctrl+Shift+F и авто-обновление Capabilities для MCP-агентов.",
   "requiresRestart": true,
   "files": [
     "localization_injected.js",
     "auto_patcher.cjs",
     "index.js",
     "memory_graph.js",
+    "memory_vectors.js",
     "backup_manager.js",
     "exit_patcher.cjs",
     "mac_updater.cjs",

@@ -157,6 +157,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     promptNavEnabled: true,
     smartSearch: true,
     graphEnabled: true,
+    vectorEnabled: false,
+    vectorModel: 'e5-small',
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -182,6 +184,8 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
+    merged.vectorEnabled = merged.vectorEnabled === true;
+    merged.vectorModel = (merged.vectorModel === 'gemma-300m') ? 'gemma-300m' : 'e5-small';
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -1648,6 +1652,20 @@ function initToolkitFeatures() {
             background: var(--secondary, rgba(128,128,128,0.16));
             color: var(--muted-foreground, #9aa0a6);
             font-size: 10px;
+        }
+        .agy-search-ai-badge {
+            flex-shrink: 0;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            background: rgba(167, 139, 250, 0.16);
+            color: #c4b5fd;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .agy-search-ai-badge.hybrid {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
         }
         .agy-search-card-meta {
             display: inline-flex;
@@ -4070,12 +4088,19 @@ function initToolkitFeatures() {
             const dtStr = formatSearchDate(item.updatedAt);
             const stepLabel = item.stepIndex ? `#${item.stepIndex}` : '';
 
+            const aiBadgeHtml = item.matchSource === 'semantic'
+                ? `<span class="agy-search-ai-badge" title="${item.cosine ? 'cos ' + item.cosine : 'AI semantic'}">${escSearchHtml(tk('searchAiBadge'))}</span>`
+                : (item.matchSource === 'hybrid'
+                    ? `<span class="agy-search-ai-badge hybrid" title="${item.cosine ? 'FTS5 + AI (' + item.cosine + ')' : 'Hybrid'}">${escSearchHtml(tk('searchHybridBadge'))}</span>`
+                    : '');
+
             card.innerHTML = `
                 <div class="agy-search-card-top">
                     <span class="agy-search-card-title-wrap">
                         <span class="agy-role-pill ${rolePillCls}">${escSearchHtml(roleLabel)}</span>
                         <span class="agy-search-card-title" title="${escSearchHtml(item.title)}">${escSearchHtml(item.title)}</span>
                         ${item.isCurrent ? `<span class="agy-search-cur-badge">${escSearchHtml(tk('searchCurrentBadge'))}</span>` : ''}
+                        ${aiBadgeHtml}
                         ${item.workspace ? `<span class="agy-search-ws-badge" title="${escSearchHtml(item.workspace)}">${escSearchHtml(item.workspace)}</span>` : ''}
                     </span>
                     <span class="agy-search-card-meta">
@@ -4122,7 +4147,10 @@ function initToolkitFeatures() {
         });
 
         if (searchMetaEl) {
-            searchMetaEl.textContent = tk('searchMatchesMeta', { count: chatSearchResults.length, ms: Number(data.elapsedMs || 0) });
+            const baseMeta = tk('searchMatchesMeta', { count: chatSearchResults.length, ms: Number(data.elapsedMs || 0) });
+            searchMetaEl.textContent = data && data.engine === 'hybrid-rrf'
+                ? `${baseMeta} · ${tk('searchHybridBadge')}`
+                : baseMeta;
         }
     }
 
@@ -4146,6 +4174,8 @@ function initToolkitFeatures() {
             convId,
             smart: cfg.smartSearch !== false ? '1' : '0',
             graph: cfg.graphEnabled !== false ? '1' : '0',
+            vector: cfg.vectorEnabled === true ? '1' : '0',
+            vectorModel: cfg.vectorModel || 'e5-small',
             subagents: chatSearchSubagents ? '1' : '0',
             limit: '25'
         });

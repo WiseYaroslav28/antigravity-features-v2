@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.5.0';
+const AGY_TOOLKIT_VERSION = '3.6.0';
 const AGY_LOCALE_CACHE_REV = 3;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -1002,6 +1002,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "files",
         searchReasonSymbols: "code",
         searchReasonChain: "session",
+        memVector: "AI semantic search",
+        memVectorHint: "Finds chats by meaning & synonyms (local ONNX)",
+        vecFast: "Fast · 130 MB",
+        vecAccurate: "Accurate · 210 MB",
+        vecNotInstalled: "Optional · 0 MB until downloaded",
+        vecInstallingRt: "Installing local ONNX runtime…",
+        vecDownloading: "Downloading model… {pct}%",
+        vecIndexing: "Indexing chats: {done}/{total} ({pct}%)",
+        vecReady: "Ready · {count} chunks",
+        vecDownloadBtn: "Download & Index",
+        vecSyncBtn: "Sync",
+        vecRemoveBtn: "Remove model",
+        searchAiBadge: "AI",
+        searchHybridBadge: "Hybrid",
         ctxThresholdShort: "Limit {pct}%",
         ctxHintBase: "System prompt, MCP, skills & summary",
         ctxHintChat: "Your messages & AI replies",
@@ -1134,6 +1148,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "файлы",
         searchReasonSymbols: "код",
         searchReasonChain: "сессия",
+        memVector: "AI-поиск по смыслу",
+        memVectorHint: "Ищет по смыслу и синонимам (локальный ONNX)",
+        vecFast: "Быстрая · 130 МБ",
+        vecAccurate: "Точная · 210 МБ",
+        vecNotInstalled: "Опционально · 0 МБ до загрузки",
+        vecInstallingRt: "Установка ONNX-движка…",
+        vecDownloading: "Загрузка модели… {pct}%",
+        vecIndexing: "Индексация чатов: {done}/{total} ({pct}%)",
+        vecReady: "Готово · {count} фрагм.",
+        vecDownloadBtn: "Скачать и индексировать",
+        vecSyncBtn: "Доиндексировать",
+        vecRemoveBtn: "Удалить модель",
+        searchAiBadge: "AI",
+        searchHybridBadge: "Гибрид",
         ctxThresholdShort: "Порог {pct}%",
         ctxHintBase: "Промпт, MCP, скиллы и сводка",
         ctxHintChat: "Сообщения и ответы агента",
@@ -1266,6 +1294,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "文件",
         searchReasonSymbols: "代码",
         searchReasonChain: "会话",
+        memVector: "AI 语义搜索",
+        memVectorHint: "按语义和同义词搜索对话（本地 ONNX）",
+        vecFast: "快速 · 130 MB",
+        vecAccurate: "精准 · 210 MB",
+        vecNotInstalled: "可选 · 下载前占 0 MB",
+        vecInstallingRt: "正在安装本地 ONNX 运行时…",
+        vecDownloading: "正在下载模型… {pct}%",
+        vecIndexing: "正在索引对话：{done}/{total} ({pct}%)",
+        vecReady: "就绪 · {count} 个片段",
+        vecDownloadBtn: "下载并建立索引",
+        vecSyncBtn: "同步",
+        vecRemoveBtn: "移除模型",
+        searchAiBadge: "AI",
+        searchHybridBadge: "混合",
         ctxThresholdShort: "阈值 {pct}%",
         ctxHintBase: "系统提示词、MCP、技能与摘要",
         ctxHintChat: "你的消息与 AI 回复",
@@ -1398,6 +1440,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "檔案",
         searchReasonSymbols: "程式碼",
         searchReasonChain: "工作階段",
+        memVector: "AI 語意搜尋",
+        memVectorHint: "依語意與同義詞搜尋對話（本地 ONNX）",
+        vecFast: "快速 · 130 MB",
+        vecAccurate: "精準 · 210 MB",
+        vecNotInstalled: "選用 · 下載前佔 0 MB",
+        vecInstallingRt: "正在安裝本地 ONNX 執行階段…",
+        vecDownloading: "正在下載模型… {pct}%",
+        vecIndexing: "正在索引對話：{done}/{total} ({pct}%)",
+        vecReady: "就緒 · {count} 個片段",
+        vecDownloadBtn: "下載並建立索引",
+        vecSyncBtn: "同步",
+        vecRemoveBtn: "移除模型",
+        searchAiBadge: "AI",
+        searchHybridBadge: "混合",
         ctxThresholdShort: "閾值 {pct}%",
         ctxHintBase: "系統提示詞、MCP、技能與摘要",
         ctxHintChat: "你的訊息與 AI 回覆",
@@ -1530,6 +1586,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "archivos",
         searchReasonSymbols: "código",
         searchReasonChain: "sesión",
+        memVector: "Búsqueda semántica IA",
+        memVectorHint: "Encuentra chats por significado y sinónimos (ONNX local)",
+        vecFast: "Rápida · 130 MB",
+        vecAccurate: "Precisa · 210 MB",
+        vecNotInstalled: "Opcional · 0 MB hasta descargar",
+        vecInstallingRt: "Instalando motor ONNX local…",
+        vecDownloading: "Descargando modelo… {pct}%",
+        vecIndexing: "Indexando chats: {done}/{total} ({pct}%)",
+        vecReady: "Listo · {count} fragmentos",
+        vecDownloadBtn: "Descargar e indexar",
+        vecSyncBtn: "Sincronizar",
+        vecRemoveBtn: "Eliminar modelo",
+        searchAiBadge: "IA",
+        searchHybridBadge: "Híbrido",
         ctxThresholdShort: "Umbral {pct}%",
         ctxHintBase: "Prompt del sistema, MCP, skills y resumen",
         ctxHintChat: "Tus mensajes y respuestas de IA",
@@ -1662,6 +1732,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "arquivos",
         searchReasonSymbols: "código",
         searchReasonChain: "sessão",
+        memVector: "Busca semântica IA",
+        memVectorHint: "Encontra chats por significado e sinônimos (ONNX local)",
+        vecFast: "Rápida · 130 MB",
+        vecAccurate: "Precisa · 210 MB",
+        vecNotInstalled: "Opcional · 0 MB antes de baixar",
+        vecInstallingRt: "Instalando runtime ONNX local…",
+        vecDownloading: "Baixando modelo… {pct}%",
+        vecIndexing: "Indexando chats: {done}/{total} ({pct}%)",
+        vecReady: "Pronto · {count} trechos",
+        vecDownloadBtn: "Baixar e indexar",
+        vecSyncBtn: "Sincronizar",
+        vecRemoveBtn: "Remover modelo",
+        searchAiBadge: "IA",
+        searchHybridBadge: "Híbrido",
         ctxThresholdShort: "Limite {pct}%",
         ctxHintBase: "Prompt do sistema, MCP, skills e resumo",
         ctxHintChat: "Suas mensagens e respostas da IA",
@@ -1794,6 +1878,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "ファイル",
         searchReasonSymbols: "コード",
         searchReasonChain: "セッション",
+        memVector: "AIセマンティック検索",
+        memVectorHint: "意味や類義語でチャットを検索（ローカルONNX）",
+        vecFast: "高速 · 130 MB",
+        vecAccurate: "高精度 · 210 MB",
+        vecNotInstalled: "任意 · ダウンロード前は 0 MB",
+        vecInstallingRt: "ローカルONNXランタイムを導入中…",
+        vecDownloading: "モデルをダウンロード中… {pct}%",
+        vecIndexing: "チャットを索引中: {done}/{total} ({pct}%)",
+        vecReady: "準備完了 · {count} チャンク",
+        vecDownloadBtn: "ダウンロード＆索引作成",
+        vecSyncBtn: "同期",
+        vecRemoveBtn: "モデルを削除",
+        searchAiBadge: "AI",
+        searchHybridBadge: "ハイブリッド",
         ctxThresholdShort: "しきい値 {pct}%",
         ctxHintBase: "システム指示・MCP・スキル・要約",
         ctxHintChat: "チャット送受信メッセージ",
@@ -1926,6 +2024,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "파일",
         searchReasonSymbols: "코드",
         searchReasonChain: "세션",
+        memVector: "AI 시맨틱 검색",
+        memVectorHint: "의미와 유의어로 대화 검색 (로컬 ONNX)",
+        vecFast: "빠름 · 130 MB",
+        vecAccurate: "정밀 · 210 MB",
+        vecNotInstalled: "선택 사항 · 다운로드 전 0 MB",
+        vecInstallingRt: "로컬 ONNX 런타임 설치 중…",
+        vecDownloading: "모델 다운로드 중… {pct}%",
+        vecIndexing: "대화 인덱싱 중: {done}/{total} ({pct}%)",
+        vecReady: "준비됨 · {count}개 청크",
+        vecDownloadBtn: "다운로드 및 인덱싱",
+        vecSyncBtn: "동기화",
+        vecRemoveBtn: "모델 제거",
+        searchAiBadge: "AI",
+        searchHybridBadge: "하이브리드",
         ctxThresholdShort: "기준 {pct}%",
         ctxHintBase: "시스템 프롬프트, MCP, 스킬 및 요약",
         ctxHintChat: "사용자 메시지 및 AI 응답",
@@ -2058,6 +2170,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "Dateien",
         searchReasonSymbols: "Code",
         searchReasonChain: "Sitzung",
+        memVector: "KI-Semantiksuche",
+        memVectorHint: "Findet Chats nach Bedeutung & Synonymen (lokales ONNX)",
+        vecFast: "Schnell · 130 MB",
+        vecAccurate: "Präzise · 210 MB",
+        vecNotInstalled: "Optional · 0 MB bis Download",
+        vecInstallingRt: "Installiere lokale ONNX-Runtime…",
+        vecDownloading: "Lade Modell… {pct}%",
+        vecIndexing: "Indiziere Chats: {done}/{total} ({pct}%)",
+        vecReady: "Bereit · {count} Abschnitte",
+        vecDownloadBtn: "Herunterladen & indizieren",
+        vecSyncBtn: "Sync",
+        vecRemoveBtn: "Modell entfernen",
+        searchAiBadge: "KI",
+        searchHybridBadge: "Hybrid",
         ctxThresholdShort: "Grenze {pct}%",
         ctxHintBase: "System-Prompt, MCP, Skills & Zusammenfassung",
         ctxHintChat: "Deine Nachrichten & KI-Antworten",
@@ -2190,6 +2316,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "fichiers",
         searchReasonSymbols: "code",
         searchReasonChain: "session",
+        memVector: "Recherche sémantique IA",
+        memVectorHint: "Trouve par sens et synonymes (ONNX local)",
+        vecFast: "Rapide · 130 Mo",
+        vecAccurate: "Précise · 210 Mo",
+        vecNotInstalled: "Optionnel · 0 Mo avant téléchargement",
+        vecInstallingRt: "Installation du moteur ONNX local…",
+        vecDownloading: "Téléchargement du modèle… {pct}%",
+        vecIndexing: "Indexation : {done}/{total} ({pct}%)",
+        vecReady: "Prêt · {count} extraits",
+        vecDownloadBtn: "Télécharger et indexer",
+        vecSyncBtn: "Synchroniser",
+        vecRemoveBtn: "Supprimer le modèle",
+        searchAiBadge: "IA",
+        searchHybridBadge: "Hybride",
         ctxThresholdShort: "Seuil {pct}%",
         ctxHintBase: "Prompt système, MCP, skills et résumé",
         ctxHintChat: "Vos messages et réponses IA",
@@ -2322,6 +2462,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "файли",
         searchReasonSymbols: "код",
         searchReasonChain: "сесія",
+        memVector: "AI-пошук за змістом",
+        memVectorHint: "Шукає за сенсом і синонімами (локальний ONNX)",
+        vecFast: "Швидка · 130 МБ",
+        vecAccurate: "Точна · 210 МБ",
+        vecNotInstalled: "Опційно · 0 МБ до завантаження",
+        vecInstallingRt: "Встановлення ONNX-рушія…",
+        vecDownloading: "Завантаження моделі… {pct}%",
+        vecIndexing: "Індексація чатів: {done}/{total} ({pct}%)",
+        vecReady: "Готово · {count} фрагм.",
+        vecDownloadBtn: "Завантажити й індексувати",
+        vecSyncBtn: "Доіндексувати",
+        vecRemoveBtn: "Видалити модель",
+        searchAiBadge: "AI",
+        searchHybridBadge: "Гібрид",
         ctxThresholdShort: "Поріг {pct}%",
         ctxHintBase: "Промпт, MCP, скіли та підсумок",
         ctxHintChat: "Повідомлення й відповіді агента",
@@ -2454,6 +2608,20 @@ const TOOLKIT_I18N = {
         searchReasonFiles: "dosyalar",
         searchReasonSymbols: "kod",
         searchReasonChain: "oturum",
+        memVector: "AI anlamsal arama",
+        memVectorHint: "Anlam ve eş anlamlılarla sohbet bulur (yerel ONNX)",
+        vecFast: "Hızlı · 130 MB",
+        vecAccurate: "Hassas · 210 MB",
+        vecNotInstalled: "İsteğe bağlı · İndirilene kadar 0 MB",
+        vecInstallingRt: "Yerel ONNX motoru kuruluyor…",
+        vecDownloading: "Model indiriliyor… {pct}%",
+        vecIndexing: "Sohbetler dizinleniyor: {done}/{total} ({pct}%)",
+        vecReady: "Hazır · {count} parça",
+        vecDownloadBtn: "İndir ve dizinle",
+        vecSyncBtn: "Eşitle",
+        vecRemoveBtn: "Modeli kaldır",
+        searchAiBadge: "AI",
+        searchHybridBadge: "Hibrit",
         ctxThresholdShort: "Eşik %{pct}",
         ctxHintBase: "Sistem istemi, MCP, yetenekler ve özet",
         ctxHintChat: "Mesajlarınız ve yapay zeka yanıtları",
@@ -25362,6 +25530,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     promptNavEnabled: true,
     smartSearch: true,
     graphEnabled: true,
+    vectorEnabled: false,
+    vectorModel: 'e5-small',
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -25387,6 +25557,8 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
+    merged.vectorEnabled = merged.vectorEnabled === true;
+    merged.vectorModel = (merged.vectorModel === 'gemma-300m') ? 'gemma-300m' : 'e5-small';
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -26853,6 +27025,20 @@ function initToolkitFeatures() {
             background: var(--secondary, rgba(128,128,128,0.16));
             color: var(--muted-foreground, #9aa0a6);
             font-size: 10px;
+        }
+        .agy-search-ai-badge {
+            flex-shrink: 0;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            background: rgba(167, 139, 250, 0.16);
+            color: #c4b5fd;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .agy-search-ai-badge.hybrid {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
         }
         .agy-search-card-meta {
             display: inline-flex;
@@ -29275,12 +29461,19 @@ function initToolkitFeatures() {
             const dtStr = formatSearchDate(item.updatedAt);
             const stepLabel = item.stepIndex ? `#${item.stepIndex}` : '';
 
+            const aiBadgeHtml = item.matchSource === 'semantic'
+                ? `<span class="agy-search-ai-badge" title="${item.cosine ? 'cos ' + item.cosine : 'AI semantic'}">${escSearchHtml(tk('searchAiBadge'))}</span>`
+                : (item.matchSource === 'hybrid'
+                    ? `<span class="agy-search-ai-badge hybrid" title="${item.cosine ? 'FTS5 + AI (' + item.cosine + ')' : 'Hybrid'}">${escSearchHtml(tk('searchHybridBadge'))}</span>`
+                    : '');
+
             card.innerHTML = `
                 <div class="agy-search-card-top">
                     <span class="agy-search-card-title-wrap">
                         <span class="agy-role-pill ${rolePillCls}">${escSearchHtml(roleLabel)}</span>
                         <span class="agy-search-card-title" title="${escSearchHtml(item.title)}">${escSearchHtml(item.title)}</span>
                         ${item.isCurrent ? `<span class="agy-search-cur-badge">${escSearchHtml(tk('searchCurrentBadge'))}</span>` : ''}
+                        ${aiBadgeHtml}
                         ${item.workspace ? `<span class="agy-search-ws-badge" title="${escSearchHtml(item.workspace)}">${escSearchHtml(item.workspace)}</span>` : ''}
                     </span>
                     <span class="agy-search-card-meta">
@@ -29327,7 +29520,10 @@ function initToolkitFeatures() {
         });
 
         if (searchMetaEl) {
-            searchMetaEl.textContent = tk('searchMatchesMeta', { count: chatSearchResults.length, ms: Number(data.elapsedMs || 0) });
+            const baseMeta = tk('searchMatchesMeta', { count: chatSearchResults.length, ms: Number(data.elapsedMs || 0) });
+            searchMetaEl.textContent = data && data.engine === 'hybrid-rrf'
+                ? `${baseMeta} · ${tk('searchHybridBadge')}`
+                : baseMeta;
         }
     }
 
@@ -29351,6 +29547,8 @@ function initToolkitFeatures() {
             convId,
             smart: cfg.smartSearch !== false ? '1' : '0',
             graph: cfg.graphEnabled !== false ? '1' : '0',
+            vector: cfg.vectorEnabled === true ? '1' : '0',
+            vectorModel: cfg.vectorModel || 'e5-small',
             subagents: chatSearchSubagents ? '1' : '0',
             limit: '25'
         });
@@ -29726,7 +29924,7 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.5.0: добавлен Слой 2 — локальный Граф связей чатов (memory_graph.js на SQLite, сборка ~0.5 сек на 2 000 чатов, запросы ~3 мс): связывает диалоги по общим файлам кода, техническим символам, прямым ссылкам conversation:// и сессиям проекта; автоподсказки «Связанные с этим чатом» в Ctrl+Shift+F, кнопка «Связи», тумблер в меню (i) и новый MCP-инструмент get_related_conversations для агентов.';
+    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.6.0: добавлен Слой 3 — опциональный локальный AI-поиск по смыслу (ONNX, memory_vectors.js) с гибридным ранжированием RRF (FTS5+ + Вектор + Граф): понимает синонимы и кросс-языковые RU↔EN запросы, не утяжеляет базовый пакет (0 МБ пока выключен), выбор профиля Fast (E5-Small ~130 МБ) / Accurate (EmbeddingGemma 300M ~210 МБ), прогресс-бар индексации и удаление в 1 клик в меню (i).';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
@@ -29907,6 +30105,33 @@ function initLanguageSwitcher() {
                         </div>
                         <div class="update-toggle-switch active" id="tk-sw-graph" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-vector">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-vector">AI semantic search</span>
+                            <span class="agy-row-hint" id="tk-hint-vector">Finds chats by meaning &amp; synonyms (local ONNX)</span>
+                        </div>
+                        <div class="update-toggle-switch" id="tk-sw-vector" role="switch" aria-checked="false">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="agy-vec-panel" id="tk-vec-panel" style="display:none;">
+                        <div class="agy-seg-group agy-vec-seg" id="tk-seg-vec-model">
+                            <button type="button" class="agy-seg-btn active" data-model="e5-small" id="tk-vec-m-fast">Fast · 130 MB</button>
+                            <button type="button" class="agy-seg-btn" data-model="gemma-300m" id="tk-vec-m-acc">Accurate · 210 MB</button>
+                        </div>
+                        <div class="agy-vec-status-row">
+                            <span class="agy-vec-dot" id="tk-vec-dot"></span>
+                            <span class="agy-vec-status-txt" id="tk-vec-status-txt">Optional · 0 MB until downloaded</span>
+                        </div>
+                        <div class="agy-vec-bar-wrap" id="tk-vec-bar-wrap" style="display:none;">
+                            <div class="agy-vec-bar-fill" id="tk-vec-bar-fill" style="width:0%;"></div>
+                        </div>
+                        <div class="agy-vec-actions" id="tk-vec-actions">
+                            <button type="button" class="update-action-btn primary agy-vec-btn" id="tk-vec-install-btn">Download &amp; Index</button>
+                            <button type="button" class="update-action-btn secondary agy-vec-btn" id="tk-vec-sync-btn" style="display:none;">Sync</button>
+                            <button type="button" class="agy-vec-rm-btn" id="tk-vec-remove-btn" style="display:none;">Remove model</button>
                         </div>
                     </div>
                     <button type="button" class="agy-export-btn" id="tk-btn-open-search" style="margin-top:2px;">
@@ -30496,6 +30721,78 @@ function initLanguageSwitcher() {
             color: var(--foreground, #ffffff);
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
         }
+        .agy-vec-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 8px 9px;
+            border-radius: 9px;
+            background: var(--background, rgba(12, 13, 18, 0.38));
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+        }
+        .agy-vec-seg { grid-template-columns: 1fr 1fr; }
+        .agy-vec-status-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .agy-vec-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--muted-foreground, #80868b);
+            flex-shrink: 0;
+        }
+        .agy-vec-dot.ready { background: #34d399; }
+        .agy-vec-dot.busy { background: #60a5fa; animation: agy-dot-blink 0.6s infinite alternate; }
+        .agy-vec-dot.err { background: #f87171; }
+        .agy-vec-status-txt {
+            font-size: 10.5px;
+            line-height: 1.3;
+            color: var(--muted-foreground, #9aa0a6);
+            font-variant-numeric: tabular-nums;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .agy-vec-bar-wrap {
+            width: 100%;
+            height: 4px;
+            border-radius: 999px;
+            background: var(--border, rgba(128, 128, 128, 0.24));
+            overflow: hidden;
+        }
+        .agy-vec-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            transition: width 0.25s ease;
+        }
+        .agy-vec-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .agy-vec-btn {
+            flex: 1;
+            padding: 5px 8px !important;
+            font-size: 11px !important;
+        }
+        .agy-vec-rm-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted-foreground, #80868b);
+            font-family: inherit;
+            font-size: 10.5px;
+            padding: 4px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: color 0.14s ease, background 0.14s ease;
+            white-space: nowrap;
+        }
+        .agy-vec-rm-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.10); }
         .agy-export-btn {
             width: 100%;
             box-sizing: border-box;
@@ -30841,6 +31138,156 @@ function initLanguageSwitcher() {
     tabToolkitBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('toolkit'); });
     tabUpdatesBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('updates'); });
 
+    let lastVectorStatus = null;
+    let vectorStatusUnavailable = false;
+    let vectorPollTimer = null;
+
+    function stopVectorPoll() {
+        if (vectorPollTimer) {
+            clearInterval(vectorPollTimer);
+            vectorPollTimer = null;
+        }
+    }
+
+    function renderVectorPanel() {
+        const api = window.__agy_toolkit_api;
+        if (!api) return;
+        const cfg = api.getSettings();
+        const swVec = document.getElementById('tk-sw-vector');
+        const panel = document.getElementById('tk-vec-panel');
+        const dotEl = document.getElementById('tk-vec-dot');
+        const txtEl = document.getElementById('tk-vec-status-txt');
+        const barWrap = document.getElementById('tk-vec-bar-wrap');
+        const barFill = document.getElementById('tk-vec-bar-fill');
+        const instBtn = document.getElementById('tk-vec-install-btn');
+        const syncBtn = document.getElementById('tk-vec-sync-btn');
+        const rmBtn = document.getElementById('tk-vec-remove-btn');
+        const memBadge = document.getElementById('tk-mem-layers-badge');
+
+        const vecOn = cfg.vectorEnabled === true;
+        const selModel = cfg.vectorModel === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
+        const st = lastVectorStatus;
+
+        if (swVec) {
+            swVec.classList.toggle('active', vecOn);
+            swVec.setAttribute('aria-checked', String(vecOn));
+        }
+
+        document.querySelectorAll('#tk-seg-vec-model .agy-seg-btn').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-model') === selModel);
+        });
+
+        const showPanel = vecOn || !!(st && (st.busy || st.runtimeInstalled));
+        if (panel) panel.style.display = showPanel ? 'flex' : 'none';
+
+        if (memBadge) {
+            const parts = [cfg.smartSearch !== false ? 'FTS5+' : 'FTS5'];
+            if (cfg.graphEnabled !== false) parts.push('Graph');
+            if (vecOn && st && st.modelReady) parts.push('AI');
+            parts.push('MCP');
+            memBadge.textContent = parts.join(' · ');
+        }
+
+        if (!showPanel) return;
+
+        if (vectorStatusUnavailable) {
+            if (dotEl) dotEl.className = 'agy-vec-dot err';
+            if (txtEl) txtEl.textContent = tk('searchRestartHint');
+            if (barWrap) barWrap.style.display = 'none';
+            if (instBtn) instBtn.style.display = 'none';
+            if (syncBtn) syncBtn.style.display = 'none';
+            if (rmBtn) rmBtn.style.display = 'none';
+            return;
+        }
+
+        const phase = st ? st.phase : 'idle';
+        const isBusy = !!(st && st.busy);
+        const selProfileInfo = (st && Array.isArray(st.profiles))
+            ? st.profiles.find((p) => p.id === selModel)
+            : null;
+        const selCached = !!(st && st.runtimeInstalled && (selProfileInfo ? selProfileInfo.cached : st.modelCached));
+        const selReady = !!(st && st.modelProfile === selModel && st.modelReady);
+
+        if (dotEl) {
+            dotEl.className = 'agy-vec-dot' + (isBusy ? ' busy' : (phase === 'error' ? ' err' : (selReady ? ' ready' : '')));
+        }
+        if (txtEl) {
+            if (phase === 'installing_runtime') {
+                txtEl.textContent = tk('vecInstallingRt');
+            } else if (phase === 'downloading_model') {
+                txtEl.textContent = tk('vecDownloading', { pct: Number(st.downloadPct || 0) });
+            } else if (phase === 'indexing') {
+                txtEl.textContent = tk('vecIndexing', {
+                    done: Number(st.indexedDocs || 0),
+                    total: Number(st.totalDocs || 0),
+                    pct: Number(st.indexPct || 0)
+                });
+            } else if (phase === 'error' && st.lastError) {
+                txtEl.textContent = String(st.lastError).slice(0, 68);
+            } else if (selReady) {
+                txtEl.textContent = tk('vecReady', { count: Number(st.indexedDocs || 0) });
+            } else {
+                txtEl.textContent = tk('vecNotInstalled');
+            }
+        }
+        if (barWrap && barFill) {
+            if (isBusy) {
+                barWrap.style.display = '';
+                const pct = phase === 'installing_runtime'
+                    ? 15
+                    : (phase === 'downloading_model' ? Math.max(8, Number(st.downloadPct || 0)) : Math.max(4, Number(st.indexPct || 0)));
+                barFill.style.width = Math.min(100, pct) + '%';
+            } else {
+                barWrap.style.display = 'none';
+            }
+        }
+        if (instBtn) {
+            const needDownloadOrIndex = !isBusy && (!selCached || !selReady);
+            instBtn.style.display = needDownloadOrIndex ? '' : 'none';
+            instBtn.disabled = isBusy;
+            instBtn.textContent = tk('vecDownloadBtn');
+        }
+        if (syncBtn) {
+            const canSyncMore = !isBusy && selReady && st && Number(st.totalDocs || 0) > Number(st.indexedDocs || 0);
+            syncBtn.style.display = canSyncMore ? '' : 'none';
+            syncBtn.disabled = isBusy;
+            syncBtn.textContent = tk('vecSyncBtn');
+        }
+        if (rmBtn) {
+            rmBtn.style.display = (!isBusy && st && st.runtimeInstalled) ? '' : 'none';
+            rmBtn.textContent = tk('vecRemoveBtn');
+        }
+    }
+
+    async function fetchVectorStatus(allowPoll = false) {
+        try {
+            const api = window.__agy_toolkit_api;
+            const cfg = api ? api.getSettings() : {};
+            const selModel = cfg.vectorModel === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
+            const resp = await fetch('http://127.0.0.1:39228/vector-status?model=' + encodeURIComponent(selModel), { cache: 'no-store' });
+            if (resp.status === 404) {
+                vectorStatusUnavailable = true;
+                stopVectorPoll();
+                renderVectorPanel();
+                return null;
+            }
+            if (!resp.ok) return null;
+            vectorStatusUnavailable = false;
+            lastVectorStatus = await resp.json();
+            renderVectorPanel();
+            if (lastVectorStatus && lastVectorStatus.busy && wrapper.classList.contains('show-popup')) {
+                if (allowPoll && !vectorPollTimer) {
+                    vectorPollTimer = setInterval(() => { void fetchVectorStatus(false); }, 1200);
+                }
+            } else {
+                stopVectorPoll();
+            }
+            return lastVectorStatus;
+        } catch (e) {
+            return null;
+        }
+    }
+
     function renderToolkitControls() {
         const api = window.__agy_toolkit_api;
         if (!api) return;
@@ -30895,9 +31342,11 @@ function initLanguageSwitcher() {
         if (memBadge) {
             const parts = [cfg.smartSearch !== false ? 'FTS5+' : 'FTS5'];
             if (cfg.graphEnabled !== false) parts.push('Graph');
+            if (cfg.vectorEnabled === true && lastVectorStatus && lastVectorStatus.modelReady) parts.push('AI');
             parts.push('MCP');
             memBadge.textContent = parts.join(' · ');
         }
+        renderVectorPanel();
         let activeWidthText = tk('wDefault');
         document.querySelectorAll('#tk-seg-width .agy-seg-btn').forEach(b => {
             const isAct = b.getAttribute('data-width') === cfg.chatWidth;
@@ -30931,6 +31380,10 @@ function initLanguageSwitcher() {
         setTxt('tk-hint-smart-search', tk('memSmartSearchHint'));
         setTxt('tk-lbl-graph', tk('memGraph'));
         setTxt('tk-hint-graph', tk('memGraphHint'));
+        setTxt('tk-lbl-vector', tk('memVector'));
+        setTxt('tk-hint-vector', tk('memVectorHint'));
+        setTxt('tk-vec-m-fast', tk('vecFast'));
+        setTxt('tk-vec-m-acc', tk('vecAccurate'));
         setTxt('tk-lbl-open-search', tk('searchChatsBtn'));
         setTxt('tk-lbl-export-md', tk('exportChat'));
         if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
@@ -31048,6 +31501,97 @@ function initLanguageSwitcher() {
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ graphEnabled: cur.graphEnabled === false });
             renderToolkitControls();
+        });
+    }
+    const rowVector = document.getElementById('tk-row-vector');
+    if (rowVector) {
+        rowVector.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            const nextEnabled = cur.vectorEnabled !== true;
+            window.__agy_toolkit_api.saveSettings({ vectorEnabled: nextEnabled });
+            renderToolkitControls();
+            if (nextEnabled) {
+                const st = await fetchVectorStatus(true);
+                if (st && st.runtimeInstalled && st.modelCached && !st.busy && Number(st.indexedDocs || 0) < Number(st.totalDocs || 0)) {
+                    try {
+                        await fetch('http://127.0.0.1:39228/vector-reindex?model=' + encodeURIComponent(cur.vectorModel || 'e5-small'));
+                        void fetchVectorStatus(true);
+                    } catch (err) {}
+                }
+            }
+        });
+    }
+    document.querySelectorAll('#tk-seg-vec-model .agy-seg-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const nextModel = btn.getAttribute('data-model') === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
+            window.__agy_toolkit_api.saveSettings({ vectorModel: nextModel });
+            renderToolkitControls();
+            void fetchVectorStatus(true);
+        });
+    });
+    const vecInstallBtn = document.getElementById('tk-vec-install-btn');
+    if (vecInstallBtn) {
+        vecInstallBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            const model = cur.vectorModel === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
+            window.__agy_toolkit_api.saveSettings({ vectorEnabled: true, vectorModel: model });
+            vecInstallBtn.disabled = true;
+            try {
+                const resp = await fetch('http://127.0.0.1:39228/vector-install?model=' + encodeURIComponent(model), { cache: 'no-store' });
+                if (resp.status === 404) {
+                    vectorStatusUnavailable = true;
+                    renderVectorPanel();
+                    return;
+                }
+                if (resp.ok) {
+                    lastVectorStatus = await resp.json();
+                    renderVectorPanel();
+                    void fetchVectorStatus(true);
+                }
+            } catch (err) {
+                vecInstallBtn.disabled = false;
+            }
+        });
+    }
+    const vecSyncBtn = document.getElementById('tk-vec-sync-btn');
+    if (vecSyncBtn) {
+        vecSyncBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            const model = cur.vectorModel === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
+            vecSyncBtn.disabled = true;
+            try {
+                await fetch('http://127.0.0.1:39228/vector-reindex?model=' + encodeURIComponent(model), { cache: 'no-store' });
+                void fetchVectorStatus(true);
+            } catch (err) {
+                vecSyncBtn.disabled = false;
+            }
+        });
+    }
+    const vecRemoveBtn = document.getElementById('tk-vec-remove-btn');
+    if (vecRemoveBtn) {
+        vecRemoveBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            vecRemoveBtn.disabled = true;
+            try {
+                await fetch('http://127.0.0.1:39228/vector-uninstall', { cache: 'no-store' });
+                window.__agy_toolkit_api.saveSettings({ vectorEnabled: false });
+                lastVectorStatus = null;
+                stopVectorPoll();
+                renderToolkitControls();
+                void fetchVectorStatus(false);
+            } catch (err) {
+            } finally {
+                vecRemoveBtn.disabled = false;
+            }
         });
     }
     const btnOpenSearch = document.getElementById('tk-btn-open-search');
@@ -31529,6 +32073,9 @@ function initLanguageSwitcher() {
             positionMainPopupDirectly();
             renderToolkitControls();
             applyToolkitUiTranslations();
+            void fetchVectorStatus(true);
+        } else {
+            stopVectorPoll();
         }
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     };
@@ -31932,6 +32479,7 @@ function initLanguageSwitcher() {
             clearInterval(localTopbarInterval);
             clearInterval(localStatusInterval);
             clearInterval(localRemoteCheckInterval);
+            stopVectorPoll();
             try { window.removeEventListener('resize', localResizeHandler); } catch (e) {}
             try { window.removeEventListener('pointerdown', localPointerHandler, true); } catch (e) {}
             try { document.removeEventListener('pointerdown', onOutsidePointerDown, true); } catch (e) {}

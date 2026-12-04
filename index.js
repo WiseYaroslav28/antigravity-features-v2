@@ -12,6 +12,14 @@ import { exec, execSync, spawn } from 'child_process';
 import crypto from "crypto";
 import { startBackupLoop, runBackupCycle } from "./backup_manager.js";
 import { syncMemoryGraph, getMemoryGraphStats, getRelatedConversations, getGraphBoostMap } from "./memory_graph.js";
+import {
+  getVectorStatus,
+  startVectorInstallAndIndex,
+  syncVectorIndex,
+  searchVectorsLocal,
+  uninstallVectorRuntime,
+  normalizeVectorProfile
+} from "./memory_vectors.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,11 +33,13 @@ const GEOMETRY_FILE = path.join(__dirname, "backups", "window-geometry.json");
 const ANTIGRAVITY_BRAIN_DIR = path.join(os.homedir(), ".gemini", "antigravity", "brain");
 const ANTIGRAVITY_SUMMARIES_DB = path.join(os.homedir(), ".gemini", "antigravity", "conversation_summaries.db");
 const MEMORY_GRAPH_DB = path.join(__dirname, "backups", "memory-graph.db");
+const MEMORY_VECTOR_RUNTIME_DIR = path.join(__dirname, "backups", "vector-runtime");
+const MEMORY_VECTORS_DB = path.join(__dirname, "backups", "memory-vectors.db");
 const ANTIGRAVITY_GLOBAL_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-memory");
 const LOCAL_MEMORY_SKILL_FILE = path.join(__dirname, "skills", "antigravity-memory", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 5; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 6; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 
 const GITHUB_REPO = "WiseYaroslav28/antigravity-features-v2";
 const GITHUB_BRANCH = "main";
@@ -147,6 +157,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   promptNavEnabled: true,
   smartSearch: true,
   graphEnabled: true,
+  vectorEnabled: false,
+  vectorModel: "e5-small",
   starPromptDone: false,
   firstSeenAt: 0
 };
@@ -165,6 +177,8 @@ function sanitizeToolkitSettings(raw) {
     promptNavEnabled: merged.promptNavEnabled !== false,
     smartSearch: merged.smartSearch !== false,
     graphEnabled: merged.graphEnabled !== false,
+    vectorEnabled: merged.vectorEnabled === true,
+    vectorModel: normalizeVectorProfile(merged.vectorModel),
     starPromptDone: merged.starPromptDone === true,
     firstSeenAt: Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0
   };
@@ -978,13 +992,102 @@ function searchSingleConversationLive(convId, terms, role, limit, titleOverride 
   return combined.map(({ _matched, ...rest }) => rest);
 }
 
-function getSearchCapabilitiesSnapshot(smartSearch = true, graphEnabled = true) {
+function getSearchCapabilitiesSnapshot(smartSearch = true, graphEnabled = true, vectorMeta = null) {
   return {
     fts5: true,
     smartStemAndFallback: !!smartSearch,
-    vector: false,
+    vector: !!(vectorMeta && vectorMeta.available),
+    vectorModel: (vectorMeta && vectorMeta.modelId) ? vectorMeta.modelId : '',
+    vectorIndexedDocs: (vectorMeta && vectorMeta.indexedDocs) ? Number(vectorMeta.indexedDocs) : 0,
     graph: !!graphEnabled
   };
+}
+
+function fuseFtsAndVectorRrf(ftsItems, vecItems, opts = {}) {
+  const exactCount = Number(opts.exactCount || 0);
+  const limit = Number(opts.limit || 25);
+  const workspaceHint = String(opts.workspaceHint || '').toLowerCase();
+  const graphBoostMap = opts.graphBoostMap || null;
+  const convId = String(opts.convId || '');
+  const singleConvMode = !!opts.singleConvMode;
+  const minCosine = Number(opts.minCosine || 0.5);
+
+  const byKey = new Map();
+  const makeKey = (item) => singleConvMode ? `${item.convId}:${item.stepIndex}` : item.convId;
+
+  for (let i = 0; i < ftsItems.length; i++) {
+    const item = ftsItems[i];
+    const key = makeKey(item);
+    const isExact = i < exactCount;
+    const rank = i + 1;
+    // Exact AND matches carry high fidelity so code identifiers & exact phrases stay Top-1;
+    // weak smart-or fallback items receive lighter weight so strong semantic hits can win cleanly
+    const ftsBase = isExact ? (1.05 / (50 + rank)) + 0.011 : (0.72 / (50 + rank));
+    if (!byKey.has(key)) {
+      byKey.set(key, {
+        item: { ...item, matchSource: 'fts5' },
+        ftsScore: ftsBase,
+        vecScore: 0,
+        ftsRank: rank,
+        vecRank: 999,
+        inFts: true,
+        inVec: false,
+        isExactFts: isExact,
+        cosine: 0
+      });
+    }
+  }
+
+  for (let j = 0; j < vecItems.length; j++) {
+    const v = vecItems[j];
+    const key = makeKey(v);
+    const rank = j + 1;
+    const cos = Number(v.cosine || 0);
+    const cosMargin = Math.max(0, cos - minCosine);
+    const strongBonus = (exactCount === 0 && v.isStrongSemantic) ? 0.0085 : 0;
+    const rrfVec = (1.10 / (50 + rank)) + strongBonus + (cosMargin * 0.055);
+    const existing = byKey.get(key);
+    if (existing) {
+      existing.vecScore = Math.max(existing.vecScore, rrfVec);
+      existing.vecRank = Math.min(existing.vecRank, rank);
+      existing.inVec = true;
+      existing.cosine = Math.max(existing.cosine, cos);
+      existing.item.matchSource = 'hybrid';
+      existing.item.cosine = existing.cosine;
+    } else {
+      byKey.set(key, {
+        item: {
+          ...v,
+          matchSource: 'semantic'
+        },
+        ftsScore: 0,
+        vecScore: rrfVec,
+        ftsRank: 999,
+        vecRank: rank,
+        inFts: false,
+        inVec: true,
+        isExactFts: false,
+        cosine: cos
+      });
+    }
+  }
+
+  const fused = [];
+  for (const entry of byKey.values()) {
+    let consensusBonus = 0;
+    if (entry.inFts && entry.inVec) {
+      consensusBonus = (entry.isExactFts || (entry.ftsRank <= 6 && entry.vecRank <= 6)) ? 0.008 : 0.0025;
+    }
+    const recencyMicro = computeRecencyBoost(entry.item.updatedAt) * 0.0012;
+    const wsMicro = (workspaceHint && entry.item.workspace && entry.item.workspace.toLowerCase().includes(workspaceHint)) ? 0.004 : 0;
+    const graphMicro = ((graphBoostMap && graphBoostMap.get(entry.item.convId)) || 0) * 0.0018;
+    const curMicro = (!singleConvMode && convId && entry.item.convId === convId) ? 0.0005 : 0;
+    const finalScore = entry.ftsScore + entry.vecScore + consensusBonus + recencyMicro + wsMicro + graphMicro + curMicro;
+    fused.push({ score: finalScore, item: entry.item });
+  }
+
+  fused.sort((a, b) => b.score - a.score);
+  return fused.slice(0, limit).map((x) => x.item);
 }
 
 async function searchConversationsLocal(opts = {}) {
@@ -997,17 +1100,31 @@ async function searchConversationsLocal(opts = {}) {
   const workspaceHint = String(opts.workspace || '').trim().toLowerCase();
   const smartSearch = opts.smart !== false;
   const graphEnabled = opts.graph !== false;
+  const vectorRequested = opts.vector === true;
+  const vectorModel = normalizeVectorProfile(opts.vectorModel);
   const limit = Math.max(1, Math.min(50, parseInt(opts.limit, 10) || 25));
-  const capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled);
+  let capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, null);
   const graphBoostMap = (scope === 'all' && graphEnabled && convId)
     ? await getGraphBoostMap(MEMORY_GRAPH_DB, convId)
     : null;
 
   const { rawTerms, stemmedTerms } = extractSearchTerms(rawQuery, smartSearch);
   const terms = stemmedTerms;
-  if (!terms.length) {
+  if (!terms.length && !(vectorRequested && rawQuery.length >= 2)) {
     return { ok: true, engine: 'none', matchMode: 'none', capabilities, elapsedMs: 0, total: 0, results: [] };
   }
+
+  const vecPromise = (vectorRequested && rawQuery.length >= 2)
+    ? searchVectorsLocal(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, {
+        query: rawQuery,
+        modelProfile: vectorModel,
+        scope,
+        convId,
+        role,
+        includeSubagents,
+        limit: Math.max(limit, 15)
+      }).catch(() => ({ ok: false, available: false, results: [] }))
+    : Promise.resolve({ ok: false, available: false, results: [] });
 
   const runFtsRows = (db, expr, extraWhere, extraParams, cap) => {
     const sql = `
@@ -1127,30 +1244,32 @@ async function searchConversationsLocal(opts = {}) {
         db = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
         const row = db.prepare('SELECT title, preview FROM conversation_summaries WHERE conversation_id = ?').get(convId);
         if (row) titleOverride = (row.title || cleanExportUserText(row.preview || '') || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-        const andExpr = buildFtsMatchExpr(terms, role, 'AND');
-        let rows = runFtsRows(db, andExpr, 'AND f.conversation_id = ?', [convId], limit * 2);
-        let softUsed = false;
-        if (smartSearch && rows.length < Math.min(3, limit) && terms.length >= 2) {
-          const orExpr = buildFtsMatchExpr(terms, role, 'OR');
-          const orRows = runFtsRows(db, orExpr, 'AND f.conversation_id = ?', [convId], limit * 3);
-          const seenChunks = new Set(rows.map((x) => `${x.chunk_first_step}:${x.chunk_last_step}`));
-          for (const rr of orRows) {
-            const k = `${rr.chunk_first_step}:${rr.chunk_last_step}`;
-            if (!seenChunks.has(k)) {
-              rows.push(rr);
-              seenChunks.add(k);
+        if (terms.length > 0) {
+          const andExpr = buildFtsMatchExpr(terms, role, 'AND');
+          let rows = runFtsRows(db, andExpr, 'AND f.conversation_id = ?', [convId], limit * 2);
+          let softUsed = false;
+          if (smartSearch && rows.length < Math.min(3, limit) && terms.length >= 2) {
+            const orExpr = buildFtsMatchExpr(terms, role, 'OR');
+            const orRows = runFtsRows(db, orExpr, 'AND f.conversation_id = ?', [convId], limit * 3);
+            const seenChunks = new Set(rows.map((x) => `${x.chunk_first_step}:${x.chunk_last_step}`));
+            for (const rr of orRows) {
+              const k = `${rr.chunk_first_step}:${rr.chunk_last_step}`;
+              if (!seenChunks.has(k)) {
+                rows.push(rr);
+                seenChunks.add(k);
+              }
             }
+            if (rows.length > 0 && orRows.length > 0) softUsed = true;
           }
-          if (rows.length > 0 && orRows.length > 0) softUsed = true;
+          ftsHits = scoreAndMapFtsRows(rows, softUsed, true).out;
+          if (softUsed) matchMode = 'smart-or';
         }
-        ftsHits = scoreAndMapFtsRows(rows, softUsed, true).out;
-        if (softUsed) matchMode = 'smart-or';
       } catch (e) {
       } finally {
         if (db) try { db.close(); } catch (e) {}
       }
     }
-    const liveHits = searchSingleConversationLive(convId, terms, role, limit, titleOverride, smartSearch);
+    const liveHits = terms.length > 0 ? searchSingleConversationLive(convId, terms, role, limit, titleOverride, smartSearch) : [];
     // Merge live hits first (exact stepIndex & freshest turns), then FTS hits for older chunks beyond 32MB tail
     const merged = [];
     const seenSteps = new Set();
@@ -1165,18 +1284,35 @@ async function searchConversationsLocal(opts = {}) {
         merged.push(fh);
       }
     }
+    const vecRes = await vecPromise;
+    let finalCurrent = merged.slice(0, limit);
+    let curEngine = ftsHits.length > 0 ? 'fts5+transcript' : 'transcript';
+    if (vecRes && vecRes.ok && vecRes.available) {
+      capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, vecRes);
+      if (vecRes.results && vecRes.results.length > 0) {
+        finalCurrent = fuseFtsAndVectorRrf(merged, vecRes.results, {
+          exactCount: matchMode === 'exact' ? merged.length : liveHits.length,
+          limit,
+          convId,
+          minCosine: vecRes.minCosine,
+          singleConvMode: true
+        });
+        curEngine = 'hybrid-rrf';
+        matchMode = merged.length > 0 ? 'fts5+vector' : 'vector-semantic';
+      }
+    }
     return {
       ok: true,
-      engine: ftsHits.length > 0 ? 'fts5+transcript' : 'transcript',
+      engine: curEngine,
       matchMode,
       capabilities,
       elapsedMs: Date.now() - t0,
-      total: merged.length,
-      results: merged.slice(0, limit)
+      total: finalCurrent.length,
+      results: finalCurrent
     };
   }
 
-  // Scope: ALL conversations — native SQLite FTS5 with smart stemming, stopwords, AND->OR fallback, title & recency boost
+  // Scope: ALL conversations — native SQLite FTS5 with smart stemming, stopwords, AND->OR fallback, title & recency boost + optional ONNX Vector RRF
   const sqlite = await getNodeSqliteModule();
   if (sqlite && fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) {
     let db = null;
@@ -1186,34 +1322,39 @@ async function searchConversationsLocal(opts = {}) {
       const fetchCap = Math.min(160, Math.max(40, limit * 4));
       let matchMode = 'exact';
       let scoredCombined = [];
+      let exactCount = 0;
+      const perConvCount = new Map();
 
-      const andExpr = buildFtsMatchExpr(terms, role, 'AND');
-      const andRows = runFtsRows(db, andExpr, subFilter, [], fetchCap);
-      const exactMapped = scoreAndMapFtsRows(andRows, false, false);
-      scoredCombined = exactMapped.out;
-      const perConvCount = exactMapped.perConvCount;
+      if (terms.length > 0) {
+        const andExpr = buildFtsMatchExpr(terms, role, 'AND');
+        const andRows = runFtsRows(db, andExpr, subFilter, [], fetchCap);
+        const exactMapped = scoreAndMapFtsRows(andRows, false, false);
+        scoredCombined = exactMapped.out;
+        exactCount = scoredCombined.length;
+        for (const [k, v] of exactMapped.perConvCount.entries()) perConvCount.set(k, v);
 
-      // Smart OR fallback ONLY when strict AND yields zero (or 1) results (avoids slow OR scan when exact matches already exist)
-      if (smartSearch && scoredCombined.length < 2 && terms.length >= 2) {
-        const orTerms = terms.filter((t) => t.length >= 3);
-        const orExpr = buildFtsMatchExpr(orTerms.length >= 2 ? orTerms : terms, role, 'OR');
-        const orRows = runFtsRows(db, orExpr, subFilter, [], Math.min(100, fetchCap + 20));
-        const softMapped = scoreAndMapFtsRows(orRows, true, false);
-        for (const item of softMapped.out) {
-          const cnt = perConvCount.get(item.convId) || 0;
-          if (cnt >= 2) continue;
-          const dup = scoredCombined.some((e) => e.convId === item.convId && e.stepIndex === item.stepIndex);
-          if (dup) continue;
-          perConvCount.set(item.convId, cnt + 1);
-          scoredCombined.push(item);
-          if (scoredCombined.length >= limit) break;
+        // Smart OR fallback ONLY when strict AND yields zero (or 1) results (avoids slow OR scan when exact matches already exist)
+        if (smartSearch && scoredCombined.length < 2 && terms.length >= 2) {
+          const orTerms = terms.filter((t) => t.length >= 3);
+          const orExpr = buildFtsMatchExpr(orTerms.length >= 2 ? orTerms : terms, role, 'OR');
+          const orRows = runFtsRows(db, orExpr, subFilter, [], Math.min(100, fetchCap + 20));
+          const softMapped = scoreAndMapFtsRows(orRows, true, false);
+          for (const item of softMapped.out) {
+            const cnt = perConvCount.get(item.convId) || 0;
+            if (cnt >= 2) continue;
+            const dup = scoredCombined.some((e) => e.convId === item.convId && e.stepIndex === item.stepIndex);
+            if (dup) continue;
+            perConvCount.set(item.convId, cnt + 1);
+            scoredCombined.push(item);
+            if (scoredCombined.length >= limit) break;
+          }
+          if (andRows.length === 0 && scoredCombined.length > 0) matchMode = 'smart-or';
+          else if (scoredCombined.length > exactMapped.out.length) matchMode = 'exact+smart-or';
         }
-        if (andRows.length === 0 && scoredCombined.length > 0) matchMode = 'smart-or';
-        else if (scoredCombined.length > exactMapped.out.length) matchMode = 'exact+smart-or';
       }
 
       // If the active chat has fresh turns not yet flushed to SQLite FTS, prepend top live hit if absent
-      if (convId && !perConvCount.has(convId)) {
+      if (convId && terms.length > 0 && !perConvCount.has(convId)) {
         let curTitle = '';
         try {
           const row = db.prepare('SELECT title, preview FROM conversation_summaries WHERE conversation_id = ?').get(convId);
@@ -1222,19 +1363,40 @@ async function searchConversationsLocal(opts = {}) {
         const liveHits = searchSingleConversationLive(convId, terms, role, 1, curTitle, smartSearch);
         if (liveHits.length > 0) {
           scoredCombined.unshift(liveHits[0]);
+          exactCount++;
           if (scoredCombined.length > limit) scoredCombined.pop();
+        }
+      }
+
+      const vecRes = await vecPromise;
+      let finalResults = scoredCombined;
+      let engineName = 'fts5';
+      if (vecRes && vecRes.ok && vecRes.available) {
+        capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, vecRes);
+        if (vecRes.results && vecRes.results.length > 0) {
+          finalResults = fuseFtsAndVectorRrf(scoredCombined, vecRes.results, {
+            exactCount,
+            limit,
+            workspaceHint,
+            graphBoostMap,
+            convId,
+            minCosine: vecRes.minCosine,
+            singleConvMode: false
+          });
+          engineName = 'hybrid-rrf';
+          matchMode = scoredCombined.length > 0 ? 'fts5+vector' : 'vector-semantic';
         }
       }
 
       return {
         ok: true,
-        engine: 'fts5',
+        engine: engineName,
         matchMode,
         capabilities,
         termsUsed: rawTerms,
         elapsedMs: Date.now() - t0,
-        total: scoredCombined.length,
-        results: scoredCombined
+        total: finalResults.length,
+        results: finalResults
       };
     } catch (err) {
       log(`[Search] SQLite FTS5 query error, falling back to transcript scan: ${err.message}`);
@@ -1517,6 +1679,9 @@ const controlServer = http.createServer(async (req, res) => {
       const smartEnabled = smartParam !== null ? (smartParam !== '0') : (savedTk.smartSearch !== false);
       const graphParam = parsedUrl.searchParams.get('graph');
       const graphEnabled = graphParam !== null ? (graphParam !== '0') : (savedTk.graphEnabled !== false);
+      const vecParam = parsedUrl.searchParams.get('vector');
+      const vectorEnabled = vecParam !== null ? (vecParam === '1') : (savedTk.vectorEnabled === true);
+      const vecModelParam = parsedUrl.searchParams.get('vectorModel') || savedTk.vectorModel || 'e5-small';
       const result = await searchConversationsLocal({
         query: parsedUrl.searchParams.get('q') || '',
         scope: parsedUrl.searchParams.get('scope') || 'all',
@@ -1525,6 +1690,8 @@ const controlServer = http.createServer(async (req, res) => {
         workspace: parsedUrl.searchParams.get('workspace') || '',
         smart: smartEnabled,
         graph: graphEnabled,
+        vector: vectorEnabled,
+        vectorModel: vecModelParam,
         includeSubagents: parsedUrl.searchParams.get('subagents') === '1',
         limit: parsedUrl.searchParams.get('limit') || '25'
       });
@@ -1588,6 +1755,8 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const savedTk = (getSettings().toolkitSettings || {});
       const graphStats = await getMemoryGraphStats(MEMORY_GRAPH_DB);
+      const vectorModel = normalizeVectorProfile(savedTk.vectorModel);
+      const vectorStatus = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, vectorModel);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ok: true,
@@ -1595,8 +1764,80 @@ const controlServer = http.createServer(async (req, res) => {
         smartSearch: savedTk.smartSearch !== false,
         graphEnabled: savedTk.graphEnabled !== false,
         graphStats,
-        vectorEnabled: false
+        vectorEnabled: savedTk.vectorEnabled === true,
+        vectorModel,
+        vectorStatus
       }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/vector-status') {
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const savedTk = (getSettings().toolkitSettings || {});
+      const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
+      const status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        ...status,
+        vectorEnabled: savedTk.vectorEnabled === true,
+        savedModel: normalizeVectorProfile(savedTk.vectorModel)
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/vector-install') {
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const savedTk = (getSettings().toolkitSettings || {});
+      const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
+      saveSettings({ toolkitSettings: { vectorEnabled: true, vectorModel: model } });
+      log(`[Vector] Starting on-demand ONNX runtime/model setup & indexing (profile=${model})...`);
+      void startVectorInstallAndIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, { modelProfile: model }).then((r) => {
+        if (r && r.ok) log(`[Vector] Setup & indexing finished cleanly (profile=${model}).`);
+        else if (r && r.error) log(`[Vector] Setup warning (profile=${model}): ${r.error}`);
+      });
+      const status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ...status, started: true, vectorEnabled: true, savedModel: model }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/vector-reindex') {
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const savedTk = (getSettings().toolkitSettings || {});
+      const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
+      void syncVectorIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, { modelProfile: model });
+      const status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ...status, started: true, vectorEnabled: savedTk.vectorEnabled === true }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/vector-uninstall') {
+    try {
+      log(`[Vector] Uninstalling optional ONNX runtime and vector index...`);
+      saveSettings({ toolkitSettings: { vectorEnabled: false } });
+      const result = await uninstallVectorRuntime(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ...result, vectorEnabled: false }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
@@ -1622,7 +1863,9 @@ const controlServer = http.createServer(async (req, res) => {
           body.contextThreshold !== undefined ||
           body.promptNavEnabled !== undefined ||
           body.smartSearch !== undefined ||
-          body.graphEnabled !== undefined
+          body.graphEnabled !== undefined ||
+          body.vectorEnabled !== undefined ||
+          body.vectorModel !== undefined
         ) {
           patch.toolkitSettings = body;
         }
@@ -1665,6 +1908,8 @@ const controlServer = http.createServer(async (req, res) => {
             body.promptNavEnabled !== undefined ||
             body.smartSearch !== undefined ||
             body.graphEnabled !== undefined ||
+            body.vectorEnabled !== undefined ||
+            body.vectorModel !== undefined ||
             body.starPromptDone !== undefined ||
             body.firstSeenAt !== undefined
           ) {
@@ -2282,10 +2527,10 @@ server.tool(
   }
 );
 
-// MCP Tool: Fast Full-Text Search across AntiGravity Conversations (SQLite FTS5 BM25+ + live transcript)
+// MCP Tool: Fast Hybrid Search across AntiGravity Conversations (SQLite FTS5 BM25+ + optional Local ONNX Semantic Vectors + Memory Graph)
 server.tool(
   "search_conversations",
-  "Fast local search (SQLite FTS5 BM25+ with RU/EN stemming, stopword filtering, AND->OR fallback, recency & workspace boost) across all AntiGravity chats or one conversation. Returns capability header + clean snippets with conversation links.",
+  "Fast local hybrid search (SQLite FTS5 BM25+ with RU/EN stemming & AND->OR fallback, plus optional Local ONNX Semantic Vector RRF and Conversation Relation Graph) across all AntiGravity chats or one conversation. Returns capability header + clean snippets with conversation links.",
   {
     query: z.string().min(1).describe("Search keywords or natural phrase"),
     conversationId: z.string().optional().describe("Optional UUID to search strictly inside one conversation"),
@@ -2298,6 +2543,8 @@ server.tool(
     const savedTk = (getSettings().toolkitSettings || {});
     const smartEnabled = savedTk.smartSearch !== false;
     const graphEnabled = savedTk.graphEnabled !== false;
+    const vectorEnabled = savedTk.vectorEnabled === true;
+    const vectorModel = normalizeVectorProfile(savedTk.vectorModel);
     const res = await searchConversationsLocal({
       query,
       scope: conversationId ? 'current' : 'all',
@@ -2305,16 +2552,21 @@ server.tool(
       workspace: workspace || '',
       smart: smartEnabled,
       graph: graphEnabled,
+      vector: vectorEnabled,
+      vectorModel,
       role: role || 'all',
       includeSubagents: !!includeSubagents,
       limit: limit || 8
     });
-    const cap = res.capabilities || getSearchCapabilitiesSnapshot(smartEnabled, graphEnabled);
+    const cap = res.capabilities || getSearchCapabilitiesSnapshot(smartEnabled, graphEnabled, null);
     const graphStats = graphEnabled ? await getMemoryGraphStats(MEMORY_GRAPH_DB) : null;
     const graphTag = cap.graph
       ? `ON${graphStats && graphStats.indexedChats ? ` (${graphStats.indexedChats} chats)` : ''}`
       : 'OFF';
-    const capLine = `Capabilities: fts5=${cap.fts5 ? 'ON' : 'OFF'}${cap.smartStemAndFallback ? ' (BM25+stemming+AND->OR)' : ' (strict)'}, vector=${cap.vector ? 'ON' : 'OFF'}, graph=${graphTag} | Mode: ${res.matchMode || 'exact'} | ${res.elapsedMs}ms`;
+    const vectorTag = cap.vector
+      ? `ON (${cap.vectorModel || vectorModel}, ${cap.vectorIndexedDocs || 0} chunks)`
+      : (vectorEnabled ? `PENDING (${vectorModel})` : 'OFF');
+    const capLine = `Capabilities: fts5=${cap.fts5 ? 'ON' : 'OFF'}${cap.smartStemAndFallback ? ' (BM25+stemming+AND->OR)' : ' (strict)'}, vector=${vectorTag}, graph=${graphTag} | Mode: ${res.matchMode || 'exact'} | ${res.elapsedMs}ms`;
     if (!res.results.length) {
       return { content: [{ type: "text", text: `${capLine}\nNo matches for "${query}".` }] };
     }
@@ -2323,8 +2575,11 @@ server.tool(
       const r = res.results[i];
       const dateStr = r.updatedAt ? String(r.updatedAt).slice(0, 16).replace('T', ' ') : '';
       const ws = r.workspace ? ` · ${r.workspace}` : '';
+      const semTag = (r.matchSource === 'semantic' || r.matchSource === 'hybrid')
+        ? ` · ${r.matchSource}${r.cosine ? ` ${r.cosine}` : ''}`
+        : '';
       const snip = String(r.snippet || '').replace(/\[\[/g, '**').replace(/\]\]/g, '**');
-      lines.push(`- [${r.title}](conversation://${r.convId}) (step ~${r.stepIndex}, ${r.role}${dateStr ? ', ' + dateStr : ''}${ws})`);
+      lines.push(`- [${r.title}](conversation://${r.convId}) (step ~${r.stepIndex}, ${r.role}${dateStr ? ', ' + dateStr : ''}${ws}${semTag})`);
       lines.push(`  > ${snip}`);
       if (graphEnabled && !conversationId && i < 3) {
         const rel = await getRelatedConversations(MEMORY_GRAPH_DB, r.convId, { limit: 2 });
@@ -2456,6 +2711,33 @@ if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
       syncMemoryGraph(MEMORY_GRAPH_DB).catch(() => {});
     }
   }, 5 * 60 * 1000);
+
+  // Schedule gentle incremental ONNX Vector sync ONLY when user explicitly opted in (vectorEnabled === true & model already cached)
+  const maybeSyncVectorsQuietly = async (maxChunks) => {
+    try {
+      const tk = (getSettings().toolkitSettings || {});
+      if (tk.vectorEnabled !== true) return;
+      const model = normalizeVectorProfile(tk.vectorModel);
+      const st = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
+      if (!st || !st.runtimeInstalled || !st.modelCached || st.busy) return;
+      const r = await syncVectorIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, {
+        modelProfile: model,
+        maxChunks,
+        yieldMs: 40
+      });
+      if (r && r.ok && r.added > 0) {
+        log(`[Vector] Incrementally indexed ${r.added} chunks (${r.indexedDocs}/${r.totalDocs}, profile=${model}) in ${r.elapsedMs}ms.`);
+      }
+    } catch (e) {}
+  };
+
+  setTimeout(() => {
+    if (isPrimaryUiInstance) void maybeSyncVectorsQuietly(24);
+  }, 18000);
+
+  setInterval(() => {
+    if (isPrimaryUiInstance) void maybeSyncVectorsQuietly(16);
+  }, 3 * 60 * 1000);
 
   setInterval(() => {
     if (isPrimaryUiInstance) {
