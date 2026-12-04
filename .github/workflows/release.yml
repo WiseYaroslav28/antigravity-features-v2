@@ -102,6 +102,16 @@ jobs:
               install.sh \
               uninstall.sh \
               version.json \
+              locales/zh-CN.json \
+              locales/zh-TW.json \
+              locales/es.json \
+              locales/pt-BR.json \
+              locales/ja.json \
+              locales/ko.json \
+              locales/de.json \
+              locales/fr.json \
+              locales/uk.json \
+              locales/tr.json \
               --clobber
           else
             gh release create "$TAG_NAME" \
@@ -112,6 +122,16 @@ jobs:
               install.sh \
               uninstall.sh \
               version.json \
+              locales/zh-CN.json \
+              locales/zh-TW.json \
+              locales/es.json \
+              locales/pt-BR.json \
+              locales/ja.json \
+              locales/ko.json \
+              locales/de.json \
+              locales/fr.json \
+              locales/uk.json \
+              locales/tr.json \
               --title "$TAG_NAME" \
               --notes-file release_notes.md
           fi

@@ -1,7 +1,7 @@
 {
-  "version": "3.8.0",
-  "releasedAt": "2026-12-04T01:15:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.8.0: компактное 4-вкладочное меню (Чат · Поиск · AI · Инфо — высота уменьшена вдвое с ~940 до ~450 px, влезает на 13\" ноутбуки без скролла), понятный онбординг BYOK-ключа со ссылкой на Google AI Studio, явные подписи лимита запросов и ротации ключей (показывается только при 2+ ключах) и кнопка «Рестарт» при необновлённом бэкенде.",
+  "version": "3.9.0",
+  "releasedAt": "2026-12-04T02:45:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.9.0: полная локализация свежего UI Google AntiGravity v44.9.1 (+240 строк на 12 языках: Окно контекста, Сетевые секреты, Переменные окружения, Данные облачных агентов, Запасные сбросы квоты, API-ключ Gemini, Доступ к сайтам, Управление ПК, Доверие к проектам и голосовой ввод), исправлен перевод Free → Свободно в окне контекста и опечатка «Маркетинговые рассылки», плюс подсчёт статистики по всем 12 языкам и Linux через GitHub Release Assets без телеметрии.",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",
@@ -15,6 +15,7 @@
     "mac_updater.cjs",
     "launcher.js",
     "uninstaller.cjs",
+    "uninstall.sh",
     "skills/antigravity-memory/SKILL.md",
     "skills/antigravity-decisions/SKILL.md"
   ],

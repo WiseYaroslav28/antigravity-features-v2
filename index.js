@@ -1647,22 +1647,57 @@ const controlServer = http.createServer(async (req, res) => {
     }
     const localLocalePath = path.join(LOCALES_DIR, `${langCode}.json`);
     try {
+      const parsedLocaleUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const requestedRev = parseInt(parsedLocaleUrl.searchParams.get('rev') || '0', 10) || 0;
+
       if (fs.existsSync(localLocalePath)) {
         const content = fs.readFileSync(localLocalePath, 'utf8');
-        res.writeHead(200, {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'no-cache'
-        });
-        res.end(content);
-        return;
+        let localRev = 0;
+        try {
+          const parsedLocal = JSON.parse(content);
+          localRev = Number(parsedLocal && parsedLocal.meta && parsedLocal.meta.rev) || 0;
+        } catch (e) {}
+        if (!requestedRev || localRev >= requestedRev) {
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-cache'
+          });
+          res.end(content);
+          return;
+        }
       }
-      // On-demand download & local cache from GitHub if user upgraded from v2.x without locales/ yet
-      const remoteUrl = `${GITHUB_RAW_BASE}/locales/${encodeURIComponent(langCode)}.json?cb=${Date.now()}`;
-      const downloaded = await fetchHttpsText(remoteUrl);
-      JSON.parse(downloaded); // validate JSON
+
+      // On-demand download / rev upgrade: prefer GitHub Release Asset first (native zero-telemetry per-language counter),
+      // with seamless fallback to raw.githubusercontent.com.
+      let releaseTag = '';
+      try {
+        const verMeta = JSON.parse(fs.readFileSync(VERSION_FILE, 'utf8'));
+        if (verMeta && verMeta.version) {
+          releaseTag = `v${String(verMeta.version).replace(/^v/i, '').trim()}`;
+        }
+      } catch (e) {}
+
+      let downloaded = null;
+      if (releaseTag) {
+        const releaseLocaleUrl = `${GITHUB_RELEASE_DOWNLOAD_BASE}/${encodeURIComponent(releaseTag)}/${encodeURIComponent(langCode)}.json`;
+        try {
+          const text = await fetchHttpsText(releaseLocaleUrl);
+          JSON.parse(text);
+          downloaded = text;
+          log(`[Locales] Downloaded ${langCode}.json from Release Asset ${releaseTag} (${(text.length / 1024).toFixed(1)} KB)`);
+        } catch (relErr) {
+          log(`[Locales] Release asset unavailable for ${langCode}.json (${releaseTag}): ${relErr.message}. Falling back to raw.githubusercontent.com...`);
+        }
+      }
+      if (!downloaded) {
+        const remoteUrl = `${GITHUB_RAW_BASE}/locales/${encodeURIComponent(langCode)}.json?cb=${Date.now()}`;
+        downloaded = await fetchHttpsText(remoteUrl);
+        JSON.parse(downloaded); // validate JSON
+        log(`[Locales] Cached ${langCode}.json from raw fallback (${(downloaded.length / 1024).toFixed(1)} KB)`);
+      }
+
       fs.mkdirSync(LOCALES_DIR, { recursive: true });
       fs.writeFileSync(localLocalePath, downloaded, 'utf8');
-      log(`[Locales] Cached ${langCode}.json on demand (${(downloaded.length / 1024).toFixed(1)} KB)`);
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-cache'
@@ -1670,6 +1705,18 @@ const controlServer = http.createServer(async (req, res) => {
       res.end(downloaded);
       return;
     } catch (err) {
+      // If network failed but stale local file exists, serve stale file gracefully instead of 404
+      if (fs.existsSync(localLocalePath)) {
+        try {
+          const fallbackContent = fs.readFileSync(localLocalePath, 'utf8');
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-cache'
+          });
+          res.end(fallbackContent);
+          return;
+        } catch (e) {}
+      }
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: err.message }));
       return;
@@ -2373,10 +2420,11 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       const rawFileUrl = `${GITHUB_RAW_BASE}/${relPosix}?cb=${Date.now()}`;
 
       // Download primary release artifacts via GitHub Release Assets (with seamless fallback to raw.githubusercontent.com)
-      // so GitHub natively tracks per-version update counts (and macOS vs Windows breakdown via mac_updater.cjs).
+      // so GitHub natively tracks per-version update counts (Windows vs macOS via mac_updater.cjs vs Linux via uninstall.sh).
       const useReleaseAsset = !!releaseTag && (
         relPosix === "localization_injected.js" ||
-        (isMac && relPosix === "mac_updater.cjs")
+        (isMac && relPosix === "mac_updater.cjs") ||
+        (isLinux && relPosix === "uninstall.sh")
       );
 
       let downloadedContent;

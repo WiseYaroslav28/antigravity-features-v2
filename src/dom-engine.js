@@ -2542,7 +2542,31 @@ function translateTextNode(node) {
         const isRuLang = (activeLang === 'ru');
         const activeDict = getActiveDictionary();
 
-        if (!isRuLang) {
+        // Context-aware 12-language translation for native AntiGravity Context Window popup
+        // (avoids translating "Free" [available tokens] as "Бесплатно" [free of charge] and handles split text nodes)
+        if (!translated && pEl && typeof pEl.closest === 'function' && pEl.closest('[data-testid="context-usage-panel"]')) {
+            const ctxPack = {
+                ru:      { free: 'Свободно', pctUsed: '% использовано', of: 'из', tokens: 'токенов' },
+                'zh-CN': { free: '可用',     pctUsed: '% 已使用',        of: '/',  tokens: 'tokens' },
+                'zh-TW': { free: '可用',     pctUsed: '% 已使用',        of: '/',  tokens: 'tokens' },
+                es:      { free: 'Libre',    pctUsed: '% usado',         of: 'de', tokens: 'tokens' },
+                'pt-BR': { free: 'Livre',    pctUsed: '% usado',         of: 'de', tokens: 'tokens' },
+                ja:      { free: '空き',     pctUsed: '% 使用済み',      of: '/',  tokens: 'トークン' },
+                ko:      { free: '여유',     pctUsed: '% 사용됨',        of: '/',  tokens: '토큰' },
+                de:      { free: 'Frei',     pctUsed: '% verwendet',     of: 'von', tokens: 'Tokens' },
+                fr:      { free: 'Libre',    pctUsed: '% utilisé',       of: 'sur', tokens: 'jetons' },
+                uk:      { free: 'Вільно',   pctUsed: '% використано',   of: 'із', tokens: 'токенів' },
+                tr:      { free: 'Boş',      pctUsed: '% kullanıldı',    of: '/',  tokens: 'token' }
+            }[activeLang];
+            if (ctxPack) {
+                if (lowerText === 'free') translated = ctxPack.free;
+                else if (lowerText === '% used') translated = ctxPack.pctUsed;
+                else if (lowerText === 'of') translated = ctxPack.of;
+                else if (lowerText === 'tokens') translated = ctxPack.tokens;
+            }
+        }
+
+        if (!translated && !isRuLang) {
             const dictHit = lookupDictValue(activeDict, lowerText);
             if (dictHit) {
                 translated = dictHit;
@@ -2558,7 +2582,7 @@ function translateTextNode(node) {
                     regexTranslationCache.set(cacheKey, translated || '');
                 }
             }
-        } else {
+        } else if (!translated) {
         if (isTroubleshootingSentence) {
             if (lowerText === 'see our' || lowerText === 'see our:') {
                 translated = 'Подробнее см. в';
