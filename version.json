@@ -1,7 +1,7 @@
 {
-  "version": "3.9.0",
-  "releasedAt": "2026-12-04T02:45:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.9.0: полная локализация свежего UI Google AntiGravity v44.9.1 (+240 строк на 12 языках: Окно контекста, Сетевые секреты, Переменные окружения, Данные облачных агентов, Запасные сбросы квоты, API-ключ Gemini, Доступ к сайтам, Управление ПК, Доверие к проектам и голосовой ввод), исправлен перевод Free → Свободно в окне контекста и опечатка «Маркетинговые рассылки», плюс подсчёт статистики по всем 12 языкам и Linux через GitHub Release Assets без телеметрии.",
+  "version": "3.9.1",
+  "releasedAt": "2026-12-04T02:50:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.9.1: добавлен перевод пункта «Subtitle → Подзаголовок» (все 12 языков) в меню фильтров чатов + полная локализация AntiGravity v44.9.1 и zero-telemetry статистика 12 языков и Linux через GitHub Release Assets.",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",

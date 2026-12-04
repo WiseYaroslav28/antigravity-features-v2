@@ -4,7 +4,7 @@
     "name": "Turkish",
     "nativeName": "Türkçe",
     "rev": 4,
-    "count": 9273
+    "count": 9274
   },
   "dict": {
     "stop": "Durdur",
@@ -9279,6 +9279,7 @@
     "if your server requires an oauth redirect uri, register:": "Sunucunuz bir oauth yönlendirme uri'si gerektiriyorsa kaydedin:",
     "copy oauth redirect uri": "Oauth yönlendirme uri'sini kopyala",
     "you can open its conversations when it reconnects.": "Yeniden bağlandığında konuşmalarını açabilirsiniz.",
-    "agent's description (not verified)": "Ajanın açıklaması (doğrulanmadı)"
+    "agent's description (not verified)": "Ajanın açıklaması (doğrulanmadı)",
+    "subtitle": "Alt başlık"
   }
 }

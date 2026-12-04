@@ -4,7 +4,7 @@
     "name": "Traditional Chinese",
     "nativeName": "繁體中文",
     "rev": 4,
-    "count": 9272
+    "count": 9273
   },
   "dict": {
     "stop": "停止",
@@ -9278,6 +9278,7 @@
     "if your server requires an oauth redirect uri, register:": "如果您的伺服器需要 OAuth重新導向 URI，請註冊：",
     "copy oauth redirect uri": "複製 OAuth 重新導向 URI",
     "you can open its conversations when it reconnects.": "重新連線後即可開啟其對話。",
-    "agent's description (not verified)": "代理程式說明（未驗證）"
+    "agent's description (not verified)": "代理程式說明（未驗證）",
+    "subtitle": "副標題"
   }
 }

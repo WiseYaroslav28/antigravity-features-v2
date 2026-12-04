@@ -4,7 +4,7 @@
     "name": "Korean",
     "nativeName": "한국어",
     "rev": 4,
-    "count": 9273
+    "count": 9274
   },
   "dict": {
     "stop": "중지",
@@ -9279,6 +9279,7 @@
     "if your server requires an oauth redirect uri, register:": "서버에 OAuth 리디렉션 URI가 필요한 경우 등록하세요:",
     "copy oauth redirect uri": "OAuth 리디렉션 URI 복사",
     "you can open its conversations when it reconnects.": "다시 연결되면 대화를 열 수 있습니다.",
-    "agent's description (not verified)": "에이전트 설명 (미인증)"
+    "agent's description (not verified)": "에이전트 설명 (미인증)",
+    "subtitle": "부제목"
   }
 }

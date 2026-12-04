@@ -5106,5 +5106,6 @@ const dictUi = {
     "if your server requires an oauth redirect uri, register:": "Если вашему серверу требуется OAuth Redirect URI, укажите:",
     "copy oauth redirect uri": "Копировать OAuth Redirect URI",
     "you can open its conversations when it reconnects.": "Вы сможете открыть его диалоги после повторного подключения.",
-    "agent's description (not verified)": "Описание агента (не проверено)"
+    "agent's description (not verified)": "Описание агента (не проверено)",
+    "subtitle": "Подзаголовок"
 };

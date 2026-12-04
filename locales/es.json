@@ -4,7 +4,7 @@
     "name": "Spanish",
     "nativeName": "Español",
     "rev": 4,
-    "count": 9273
+    "count": 9274
   },
   "dict": {
     "stop": "Detener",
@@ -9279,6 +9279,7 @@
     "if your server requires an oauth redirect uri, register:": "Si tu servidor requiere un URI de redireccionamiento de OAuth, registra:",
     "copy oauth redirect uri": "Copiar URI de redireccionamiento de OAuth",
     "you can open its conversations when it reconnects.": "Podrás abrir sus conversaciones cuando se vuelva a conectar.",
-    "agent's description (not verified)": "Descripción del agente (no verificada)"
+    "agent's description (not verified)": "Descripción del agente (no verificada)",
+    "subtitle": "Subtítulo"
   }
 }

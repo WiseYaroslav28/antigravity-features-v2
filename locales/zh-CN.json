@@ -4,7 +4,7 @@
     "name": "Simplified Chinese",
     "nativeName": "简体中文",
     "rev": 4,
-    "count": 9273
+    "count": 9274
   },
   "dict": {
     "stop": "停止",
@@ -9279,6 +9279,7 @@
     "if your server requires an oauth redirect uri, register:": "如果您的服务器需要 OAuth 重定向 URI，请注册：",
     "copy oauth redirect uri": "复制 OAuth 重定向 URI",
     "you can open its conversations when it reconnects.": "重新连接后即可打开其对话。",
-    "agent's description (not verified)": "Agent 描述（未验证）"
+    "agent's description (not verified)": "Agent 描述（未验证）",
+    "subtitle": "副标题"
   }
 }

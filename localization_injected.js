@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.9.0';
+const AGY_TOOLKIT_VERSION = '3.9.1';
 const AGY_LOCALE_CACHE_REV = 4;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -8386,7 +8386,8 @@ const dictUi = {
     "if your server requires an oauth redirect uri, register:": "Если вашему серверу требуется OAuth Redirect URI, укажите:",
     "copy oauth redirect uri": "Копировать OAuth Redirect URI",
     "you can open its conversations when it reconnects.": "Вы сможете открыть его диалоги после повторного подключения.",
-    "agent's description (not verified)": "Описание агента (не проверено)"
+    "agent's description (not verified)": "Описание агента (не проверено)",
+    "subtitle": "Подзаголовок"
 };
 
 // ===== [MODULE: src/dict-plugins.js] =====

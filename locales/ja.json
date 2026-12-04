@@ -4,7 +4,7 @@
     "name": "Japanese",
     "nativeName": "日本語",
     "rev": 4,
-    "count": 9273
+    "count": 9274
   },
   "dict": {
     "stop": "停止",
@@ -9279,6 +9279,7 @@
     "if your server requires an oauth redirect uri, register:": "サーバーが OAuth リダイレクト URI を必要とする場合は、以下を登録してください:",
     "copy oauth redirect uri": "OAuth リダイレクト URI をコピー",
     "you can open its conversations when it reconnects.": "再接続すると会話を開くことができます。",
-    "agent's description (not verified)": "エージェントの説明（未検証）"
+    "agent's description (not verified)": "エージェントの説明（未検証）",
+    "subtitle": "サブタイトル"
   }
 }
