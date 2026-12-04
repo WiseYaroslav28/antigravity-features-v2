@@ -2,14 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.8](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.8.0-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-3-12-languages-with-os-auto-detection--lazy-loading)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
   <strong>🌐 README Languages:</strong><br/>
@@ -28,15 +28,15 @@
 </p>
 
 > **A clean, lightweight, 100% local UI, Memory & AI Toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux):**
-> **4-Layer Hybrid Chat Search & Cross-Chat Agent Memory** (`Ctrl+Shift+F` + SQLite `FTS5 BM25+` + Conversation Relation Graph + optional offline ONNX Semantic Vectors + optional `gemini-decision-1` Rerank + auto-synced MCP Skills), **BYOK Gemini Decisions (`gemini-decision-1` — up to 10,000 free zero-output-token checks/day with PT quota guard & key pool)**, **12 interface languages with OS auto-detection (7,077 terms/locale)**, **Local Context Window Monitor (X-Ray)**, **Chat Width & Bookmarks**, **1-Click Markdown Export**, and **Zero-CDP Live Auto-Updates** — neatly organized into a compact **4-tab `(i)` menu (`Chat · Search · AI · Info`)**.
+> **4-Layer Hybrid Chat Search & Cross-Chat Agent Memory** (`Ctrl+Shift+F` + SQLite `FTS5 BM25+` + Conversation Relation Graph + optional offline ONNX Semantic Vectors + optional `gemini-decision-1` Rerank + auto-synced MCP Skills), **BYOK Gemini Decisions (`gemini-decision-1` — up to 10,000 free zero-output-token checks/day with PT quota guard & key pool)**, **12 interface languages with OS auto-detection (9,270+ terms/locale)**, **Local Context Window Monitor (X-Ray)**, **Chat Width & Bookmarks**, **1-Click Markdown Export**, and **Zero-CDP Live Auto-Updates** — neatly organized into a compact **4-tab `(i)` menu (`Chat · Search · AI · Info`)**.
 >
-> **🇷🇺 Ищете русификатор, поиск и память для Google AntiGravity 2.0?** Это тот же проект — теперь **AntiGravity Features (Toolkit) v3.8.0**: 100% ручной русский перевод сохраняется и включается автоматически на русской ОС, плюс добавились **мгновенный 4-слойный поиск по всем чатам (`Ctrl+Shift+F` + Граф связей + офлайн AI-векторы ONNX + MCP-память агентов)**, **BYOK `gemini-decision-1` (до 10 000 проверок/сут бесплатно без траты квоты AntiGravity)**, локальный Context X-Ray, компактное 4-вкладочное меню `(i)`, ширина чата, закладки и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
+> **🇷🇺 Ищете русификатор, поиск и память для Google AntiGravity 2.0?** Это тот же проект — теперь **AntiGravity Features (Toolkit) v3.9.1**: 100% ручной русский перевод сохраняется и включается автоматически на русской ОС, плюс добавились **мгновенный 4-слойный поиск по всем чатам (`Ctrl+Shift+F` + Граф связей + офлайн AI-векторы ONNX + MCP-память агентов)**, **BYOK `gemini-decision-1` (до 10 000 проверок/сут бесплатно без траты квоты AntiGravity)**, локальный Context X-Ray, компактное 4-вкладочное меню `(i)`, ширина чата, закладки и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
 
 ---
 
-## 🎬 1-Minute Live Demo (12 Audio Languages)
+## 🎬 Full Walkthrough v3.9 (12 Audio Languages & Subtitles)
 
-[![Watch AntiGravity Features Toolkit Demo on YouTube (12 Languages)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![Watch AntiGravity Features Toolkit Demo on YouTube (12 Languages)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *Click to watch on YouTube — native voiceover & subtitles available in all 12 languages.*
 
@@ -58,7 +58,7 @@
 
 ---
 
-## ✨ What's New in `v3.8.0`
+## ✨ What's New in `v3.9.1`
 
 ### 1. 🔍 4-Layer Hybrid Chat Search & Cross-Chat Agent Memory (`Ctrl+Shift+F` / `⌘⇧F` + MCP)
 Find anything across **thousands of past AntiGravity conversations** in milliseconds — and let AntiGravity's own AI agents recall past decisions automatically instead of grepping raw transcript files:
@@ -84,22 +84,22 @@ Google AntiGravity 2.0 ships in English only. **AntiGravity Features (Toolkit)**
 - **Japanese OS** → opens directly in Japanese (`[ EN | JA ▾ ]`)
 - **Russian OS** → opens directly in flagship 100%-polished Russian (`[ EN | RU ▾ ]`)
 - **English OS** → stays in original English (`[ 🌐 EN ▾ ]`) with all UX, Search & AI Toolkit features active, never forcing translation
-- **Instant switching & zero bloat:** non-English locale packs (`7,077` UI & plugin terms each) are loaded lazily on demand and cached in `IndexedDB` — only **one** active language stays in memory.
+- **Instant switching & zero bloat:** non-English locale packs (`9,270+` UI & plugin terms each) are loaded lazily on demand and cached in `IndexedDB` — only **one** active language stays in memory.
 
 | Code | Language | README | Coverage |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](README.md) | Native original + full Toolkit UI |
 | `ru` | **Русский** | [docs/README_RU.md](docs/README_RU.md) | Flagship 100% hand-polished UI + 116 Marketplace plugins + dynamic step engine |
-| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](docs/README_ZH_CN.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](docs/README_ZH_TW.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `es` | **Español** | [docs/README_ES.md](docs/README_ES.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](docs/README_PT_BR.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `ja` | **日本語** | [docs/README_JA.md](docs/README_JA.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `ko` | **한국어** | [docs/README_KO.md](docs/README_KO.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `de` | **Deutsch** | [docs/README_DE.md](docs/README_DE.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `fr` | **Français** | [docs/README_FR.md](docs/README_FR.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `uk` | **Українська** | [docs/README_UK.md](docs/README_UK.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
-| `tr` | **Türkçe** | [docs/README_TR.md](docs/README_TR.md) | Full UI & plugins dictionary (7,077 terms) + dynamic templates + Toolkit UI |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](docs/README_ZH_CN.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](docs/README_ZH_TW.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `es` | **Español** | [docs/README_ES.md](docs/README_ES.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](docs/README_PT_BR.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `ja` | **日本語** | [docs/README_JA.md](docs/README_JA.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `ko` | **한국어** | [docs/README_KO.md](docs/README_KO.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `de` | **Deutsch** | [docs/README_DE.md](docs/README_DE.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `fr` | **Français** | [docs/README_FR.md](docs/README_FR.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `uk` | **Українська** | [docs/README_UK.md](docs/README_UK.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
+| `tr` | **Türkçe** | [docs/README_TR.md](docs/README_TR.md) | Full UI & plugins dictionary (9,270+ terms) + dynamic templates + Toolkit UI |
 
 ---
 
@@ -160,7 +160,7 @@ Open the **`i`** Toolkit panel → **Info** tab → **Uninstall toolkit…**, or
 | File / Folder | Purpose |
 | :--- | :--- |
 | [`src/`](src/) + [`build.cjs`](build.cjs) | Modular UI source (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`) assembled with zero dependencies (`npm run build`). |
-| [`locales/`](locales/) | Lazy-loaded JSON dictionaries (7,077 terms each) for `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (cached locally in IndexedDB). |
+| [`locales/`](locales/) | Lazy-loaded JSON dictionaries (9,270+ terms each) for `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (cached locally in IndexedDB). |
 | [`index.js`](index.js) | Local MCP server (10 tools), GitHub auto-updater, HTTP hot-reload (`/localization.js`), on-demand locale server, context monitor (`/context-usage`), hybrid search (`/search-chats`), BYOK API (`/byok-status`, `/byok-keys`), and Markdown exporter on `127.0.0.1:39228`. |
 | [`memory_graph.js`](memory_graph.js) | Zero-dependency SQLite Conversation Relation Graph (`backups/memory-graph.db`, ~0.5 s build, ~3 ms lookup). |
 | [`memory_vectors.js`](memory_vectors.js) | Opt-in isolated ONNX semantic vector engine (`e5-small` / `EmbeddingGemma 300M`, `backups/vector-runtime/`, 0 MB until enabled). |

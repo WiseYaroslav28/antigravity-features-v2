@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Versão](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
+[![Versão](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
 [![Licença: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Plataforma](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Alvo](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -31,9 +31,9 @@
 
 ---
 
-## 🎬 Demo ao vivo de 1 minuto (áudio e legendas em 12 idiomas)
+## 🎬 Tour completo v3.9 (áudio e legendas em 12 idiomas)
 
-[![Assistir demo do AntiGravity Features Toolkit no YouTube (12 idiomas)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![Assistir demo do AntiGravity Features Toolkit no YouTube (12 idiomas)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *Clique para assistir no YouTube — narração nativa e legendas disponíveis nos 12 idiomas.*
 

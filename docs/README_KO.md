@@ -2,14 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--os-자동-감지-및-지연-로딩을-지원하는-12개-언어)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
   <strong>🌐 README 언어:</strong><br/>
@@ -28,13 +28,13 @@
 </p>
 
 > **Google AntiGravity 2.0(Windows, macOS & Linux)을 위한 깔끔하고 가벼운 100% 로컬 UI & UX 툴킷:**
-> **OS 언어 자동 감지를 지원하는 12개 인터페이스 언어(로케일당 7,077개 용어)**, **로컬 실시간 채팅 컨텍스트 윈도우 모니터**(상단 바 미니 진행률 표시줄 + 컴팩션 전 사용자 지정 임계치 자동 알림), **채팅 너비 조절**, **채팅 메시지 북마크**, **원클릭 Markdown 채팅 내보내기**, **멀티 모니터 및 시스템 트레이 수정**, **Zero-CDP 실시간 자동 업데이트**를 제공합니다.
+> **OS 언어 자동 감지를 지원하는 12개 인터페이스 언어(로케일당 9,270+개 용어)**, **로컬 실시간 채팅 컨텍스트 윈도우 모니터**(상단 바 미니 진행률 표시줄 + 컴팩션 전 사용자 지정 임계치 자동 알림), **채팅 너비 조절**, **채팅 메시지 북마크**, **원클릭 Markdown 채팅 내보내기**, **멀티 모니터 및 시스템 트레이 수정**, **Zero-CDP 실시간 자동 업데이트**를 제공합니다.
 
 ---
 
-## 🎬 1분 실기 데모 영상 (한국어 포함 12개 언어 더빙·자막 지원)
+## 🎬 v3.9 전체 기능 가이드 영상 (한국어 포함 12개 언어 더빙·자막 지원)
 
-[![YouTube에서 AntiGravity Features Toolkit 데모 영상 보기 (12개 언어)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube에서 AntiGravity Features Toolkit 데모 영상 보기 (12개 언어)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *클릭하여 YouTube에서 시청 — 한국어를 포함한 12개 언어 네이티브 음성 및 자막을 지원합니다.*
 
@@ -63,22 +63,22 @@ Google AntiGravity 2.0은 기본적으로 영어만 지원합니다. **AntiGravi
 - **일본어 OS** → 일본어로 바로 실행 (`[ EN | JA ▾ ]`)
 - **러시아어 OS** → 100% 수작업으로 다듬어진 대표 러시아어 버전으로 바로 실행 (`[ EN | RU ▾ ]`)
 - **영어 OS** → 번역을 강제하지 않고 원본 영어 상태를 유지하며(`[ 🌐 EN ▾ ]`) 모든 UX Toolkit 기능만 활성화
-- **즉각적인 전환 & 경량화:** 영어가 아닌 언어 팩(각 `7,077`개의 UI 및 플러그인 용어 포함)은 필요할 때 지연 로딩(Lazy Loading)되어 `IndexedDB`에 캐싱되며, 메모리에는 현재 활성화된 **단 하나의** 언어만 유지됩니다.
+- **즉각적인 전환 & 경량화:** 영어가 아닌 언어 팩(각 `9,270+`개의 UI 및 플러그인 용어 포함)은 필요할 때 지연 로딩(Lazy Loading)되어 `IndexedDB`에 캐싱되며, 메모리에는 현재 활성화된 **단 하나의** 언어만 유지됩니다.
 
 | 코드 | 언어 | README | 지원 범위 |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | 네이티브 원본 + 전체 Toolkit UI |
 | `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100% 수작업 다듬어진 대표 UI + 116개 Marketplace 플러그인 + 동적 스텝 엔진 |
-| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `es` | **Español** | [docs/README_ES.md](README_ES.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
-| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | 전체 UI 및 플러그인 사전(7,077개 용어) + 동적 템플릿 + Toolkit UI |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `es` | **Español** | [docs/README_ES.md](README_ES.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
+| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | 전체 UI 및 플러그인 사전(9,270+개 용어) + 동적 템플릿 + Toolkit UI |
 
 ---
 
@@ -139,7 +139,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | 파일 / 폴더 | 역할 |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | 외부 의존성 없이(`npm run build`) 조립되는 모듈형 소스 코드 (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`). |
-| [`locales/`](../locales/) | `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr`용 지연 로딩 JSON 사전(각 7,077개 용어, 로컬 IndexedDB 캐싱). |
+| [`locales/`](../locales/) | `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr`용 지연 로딩 JSON 사전(각 9,270+개 용어, 로컬 IndexedDB 캐싱). |
 | [`index.js`](../index.js) | `127.0.0.1:39228`에서 동작하는 로컬 MCP 서버, GitHub 자동 업데이터, HTTP 핫 리로드(`/localization.js`), 온디맨드 로케일 서버(`/locales/:lang.json`), 로컬 컨텍스트 모니터(`/context-usage`), Markdown 내보내기(`/export-chat`). |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | V8 구문 검증과 백그라운드 무중단 업데이트 교체를 지원하는 안전한 `app.asar` 패처. |
 | [`mac_updater.cjs`](../mac_updater.cjs) | SHA-512 + Google LLC `EQHXZ8M8AV` 서명 검증 및 원자적 롤백을 지원하는 안전한 macOS AntiGravity 업데이터. |

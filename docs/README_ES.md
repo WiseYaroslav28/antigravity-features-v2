@@ -2,14 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-idiomas-con-autodetección-del-so-y-carga-diferida)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
   <strong>🌐 Idiomas del README:</strong><br/>
@@ -28,13 +28,13 @@
 </p>
 
 > **Un toolkit de UI y UX limpio, ligero y 100 % local para Google AntiGravity 2.0 (Windows y macOS):**
-> **12 idiomas de interfaz con detección automática del idioma del sistema operativo (7,077 términos por idioma)**, un **Monitor local en tiempo real de la ventana de contexto del chat** (barra de progreso en miniatura en la barra superior + alerta automática personalizable antes de la compactación), **Control de ancho del chat**, **Marcadores de mensajes**, **Exportación del chat a Markdown en 1 clic**, **correcciones para múltiples monitores y bandeja del sistema**, y **actualizaciones automáticas en vivo sin CDP**.
+> **12 idiomas de interfaz con detección automática del idioma del sistema operativo (9,270+ términos por idioma)**, un **Monitor local en tiempo real de la ventana de contexto del chat** (barra de progreso en miniatura en la barra superior + alerta automática personalizable antes de la compactación), **Control de ancho del chat**, **Marcadores de mensajes**, **Exportación del chat a Markdown en 1 clic**, **correcciones para múltiples monitores y bandeja del sistema**, y **actualizaciones automáticas en vivo sin CDP**.
 
 ---
 
-## 🎬 Demo en vivo de 1 minuto (audio y subtítulos en 12 idiomas)
+## 🎬 Recorrido completo v3.9 (audio y subtítulos en 12 idiomas)
 
-[![Ver demo de AntiGravity Features Toolkit en YouTube (12 idiomas)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![Ver demo de AntiGravity Features Toolkit en YouTube (12 idiomas)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *Haz clic para ver en YouTube — narración nativa y subtítulos disponibles en los 12 idiomas.*
 
@@ -63,22 +63,22 @@ Google AntiGravity 2.0 viene únicamente en inglés. **AntiGravity Features (Too
 - **SO en japonés** → se abre directamente en japonés (`[ EN | JA ▾ ]`)
 - **SO en ruso** → se abre directamente en ruso insignia pulido al 100 % (`[ EN | RU ▾ ]`)
 - **SO en inglés** → permanece en el inglés original (`[ 🌐 EN ▾ ]`) con todas las funciones del UX Toolkit activas, sin forzar traducciones
-- **Cambio instantáneo y cero sobrecarga:** los paquetes de idiomas distintos del inglés (`7,077` términos de UI y plugins cada uno) se cargan bajo demanda y se almacenan en caché en `IndexedDB` — solo **un** idioma activo permanece en memoria.
+- **Cambio instantáneo y cero sobrecarga:** los paquetes de idiomas distintos del inglés (`9,270+` términos de UI y plugins cada uno) se cargan bajo demanda y se almacenan en caché en `IndexedDB` — solo **un** idioma activo permanece en memoria.
 
 | Código | Idioma | README | Cobertura |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | Original nativo + UI completa del Toolkit |
 | `ru` | **Русский** | [README_RU.md](README_RU.md) | UI insignia pulida al 100 % a mano + 116 plugins del Marketplace + motor dinámico de pasos |
-| `zh-CN` | **简体中文** | [README_ZH_CN.md](README_ZH_CN.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `zh-TW` | **繁體中文** | [README_ZH_TW.md](README_ZH_TW.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `es` | **Español** | [README_ES.md](README_ES.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `pt-BR` | **Português (BR)** | [README_PT_BR.md](README_PT_BR.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `ja` | **日本語** | [README_JA.md](README_JA.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `ko` | **한국어** | [README_KO.md](README_KO.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `de` | **Deutsch** | [README_DE.md](README_DE.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `fr` | **Français** | [README_FR.md](README_FR.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `uk` | **Українська** | [README_UK.md](README_UK.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
-| `tr` | **Türkçe** | [README_TR.md](README_TR.md) | Diccionario completo de UI y plugins (7,077 términos) + plantillas dinámicas + UI del Toolkit |
+| `zh-CN` | **简体中文** | [README_ZH_CN.md](README_ZH_CN.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `zh-TW` | **繁體中文** | [README_ZH_TW.md](README_ZH_TW.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `es` | **Español** | [README_ES.md](README_ES.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `pt-BR` | **Português (BR)** | [README_PT_BR.md](README_PT_BR.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `ja` | **日本語** | [README_JA.md](README_JA.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `ko` | **한국어** | [README_KO.md](README_KO.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `de` | **Deutsch** | [README_DE.md](README_DE.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `fr` | **Français** | [README_FR.md](README_FR.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `uk` | **Українська** | [README_UK.md](README_UK.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
+| `tr` | **Türkçe** | [README_TR.md](README_TR.md) | Diccionario completo de UI y plugins (9,270+ términos) + plantillas dinámicas + UI del Toolkit |
 
 ---
 
@@ -139,7 +139,7 @@ Abre el panel **`i`** del Toolkit → pestaña **Actualizaciones** → **Desinst
 | Archivo / Carpeta | Propósito |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | Código fuente modular (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`) compilado sin dependencias (`npm run build`). |
-| [`locales/`](../locales/) | Diccionarios JSON de carga diferida (7,077 términos cada uno) para `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (en caché local en IndexedDB). |
+| [`locales/`](../locales/) | Diccionarios JSON de carga diferida (9,270+ términos cada uno) para `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (en caché local en IndexedDB). |
 | [`index.js`](../index.js) | Servidor MCP local, actualizador automático desde GitHub, recarga en caliente por HTTP (`/localization.js`), servidor de idiomas bajo demanda (`/locales/:lang.json`), monitor local de contexto (`/context-usage`) y exportador a Markdown (`/export-chat`) en `127.0.0.1:39228`. |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) y [`exit_patcher.cjs`](../exit_patcher.cjs) | Parcheador seguro de `app.asar` con validación de sintaxis V8 y reemplazo silencioso de actualizaciones en segundo plano. |
 | [`mac_updater.cjs`](../mac_updater.cjs) | Actualizador seguro de AntiGravity para macOS con verificación de firma SHA-512 + Google LLC `EQHXZ8M8AV` y reversión atómica. |

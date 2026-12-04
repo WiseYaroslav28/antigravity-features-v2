@@ -2,14 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-мов-з-автовизначенням-ос-та-відкладеним-завантаженням)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
   <strong>🌐 Мови README:</strong><br/>
@@ -28,13 +28,13 @@
 </p>
 
 > **Чистий, легкий і на 100% локальний UI/UX-інструментарій для Google AntiGravity 2.0 (Windows і macOS):**
-> **12 мов інтерфейсу з автоматичним визначенням мови ОС (7 077 термінів у локалі)**, **локальний монітор контекстного вікна чату в реальному часі** (мініатюрний індикатор прогресу у верхній панелі + налаштовуване автосповіщення про поріг перед стисненням), **керування шириною чату**, **закладки повідомлень у чаті**, **експорт чату в Markdown в 1 клік**, **виправлення для роботи з кількома моніторами й треєм** та **живі автооновлення без CDP (Zero-CDP)**.
+> **12 мов інтерфейсу з автоматичним визначенням мови ОС (9 270+ термінів у локалі)**, **локальний монітор контекстного вікна чату в реальному часі** (мініатюрний індикатор прогресу у верхній панелі + налаштовуване автосповіщення про поріг перед стисненням), **керування шириною чату**, **закладки повідомлень у чаті**, **експорт чату в Markdown в 1 клік**, **виправлення для роботи з кількома моніторами й треєм** та **живі автооновлення без CDP (Zero-CDP)**.
 
 ---
 
-## 🎬 Демо за 1 хвилину (озвучено 12 мовами)
+## 🎬 Повний огляд v3.9 (озвучено й із субтитрами 12 мовами)
 
-[![Дивитись демо AntiGravity Features Toolkit на YouTube (12 мов)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![Дивитись демо AntiGravity Features Toolkit на YouTube (12 мов)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *Натисніть, щоб переглянути на YouTube — доступні нативна озвучка та субтитри всіма 12 мовами.*
 
@@ -63,22 +63,22 @@ Google AntiGravity 2.0 постачається лише англійською 
 - **Японська ОС** → одразу відкривається японською (`[ EN | JA ▾ ]`)
 - **Російська ОС** → одразу відкривається флагманською, на 100% вивіреною російською (`[ EN | RU ▾ ]`)
 - **Англійська ОС** → залишається в оригінальній англійській (`[ 🌐 EN ▾ ]`) з усіма активними UX-функціями Toolkit, без нав'язування перекладу
-- **Миттєве перемикання без зайвого навантаження:** неангломовні мовні пакети (по `7,077` термінів інтерфейсу та плагінів у кожному) завантажуються відкладено за вимогою й кешуються в `IndexedDB` — у пам'яті залишається лише **одна** активна мова.
+- **Миттєве перемикання без зайвого навантаження:** неангломовні мовні пакети (по `9,270+` термінів інтерфейсу та плагінів у кожному) завантажуються відкладено за вимогою й кешуються в `IndexedDB` — у пам'яті залишається лише **одна** активна мова.
 
 | Код | Мова | README | Покриття |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | Оригінальна мова + повний інтерфейс Toolkit |
 | `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Флагманський інтерфейс, на 100% вивірений вручну + 116 плагінів Marketplace + рушій динамічних кроків |
-| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `es` | **Español** | [docs/README_ES.md](README_ES.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
-| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | Повний словник інтерфейсу й плагінів (7 077 термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `es` | **Español** | [docs/README_ES.md](README_ES.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
+| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | Повний словник інтерфейсу й плагінів (9 270+ термінів) + динамічні шаблони + інтерфейс Toolkit |
 
 ---
 
@@ -139,7 +139,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | Файл / Папка | Призначення |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | Модульний вихідний код (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`), який збирається без зовнішніх залежностей (`npm run build`). |
-| [`locales/`](../locales/) | JSON-словники з відкладеним завантаженням (по 7 077 термінів у кожному) для `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (локально кешуються в IndexedDB). |
+| [`locales/`](../locales/) | JSON-словники з відкладеним завантаженням (по 9 270+ термінів у кожному) для `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (локально кешуються в IndexedDB). |
 | [`index.js`](../index.js) | Локальний MCP-сервер, автооновлення з GitHub, гаряче перезавантаження через HTTP (`/localization.js`), сервер локалей за запитом (`/locales/:lang.json`), локальний монітор контексту (`/context-usage`) та експортер у Markdown (`/export-chat`) на `127.0.0.1:39228`. |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | Безпечний патчер `app.asar` із синтаксичною перевіркою V8 та тихою заміною оновлень у фоні. |
 | [`mac_updater.cjs`](../mac_updater.cjs) | Безпечний оновлювач AntiGravity для macOS із перевіркою SHA-512 + підпису Google LLC `EQHXZ8M8AV` та атомарним відкатом. |

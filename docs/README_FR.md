@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Plateforme](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Cible](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,13 +27,13 @@
 </p>
 
 > **Une boîte à outils UI & UX propre, légère et 100 % locale pour Google AntiGravity 2.0 (Windows et macOS) :**
-> **12 langues d'interface avec détection automatique de la langue du système (7 077 termes par langue)**, un **moniteur local de fenêtre de contexte en temps réel** (barre de progression miniature dans la barre supérieure + alerte automatique configurable avant la compaction), **largeur du chat**, **signets de messages**, **exportation du chat en Markdown en 1 clic**, **correctifs multi-écrans et barre d'état système (tray)**, ainsi que **mises à jour automatiques à chaud sans CDP (Zero-CDP)**.
+> **12 langues d'interface avec détection automatique de la langue du système (9 270+ termes par langue)**, un **moniteur local de fenêtre de contexte en temps réel** (barre de progression miniature dans la barre supérieure + alerte automatique configurable avant la compaction), **largeur du chat**, **signets de messages**, **exportation du chat en Markdown en 1 clic**, **correctifs multi-écrans et barre d'état système (tray)**, ainsi que **mises à jour automatiques à chaud sans CDP (Zero-CDP)**.
 
 ---
 
-## 🎬 Démo vidéo de 1 minute (audio et sous-titres en 12 langues)
+## 🎬 Présentation complète v3.9 (audio et sous-titres en 12 langues)
 
-[![Regarder la démo d AntiGravity Features Toolkit sur YouTube (12 langues)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![Regarder la démo d AntiGravity Features Toolkit sur YouTube (12 langues)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *Cliquez pour regarder sur YouTube — doublage natif et sous-titres disponibles dans les 12 langues.*
 
@@ -62,22 +62,22 @@ Google AntiGravity 2.0 n'est proposé qu'en anglais par défaut. **AntiGravity F
 - **OS en japonais** → s'ouvre directement en japonais (`[ EN | JA ▾ ]`)
 - **OS en russe** → s'ouvre directement dans la version russe phare soignée à 100 % (`[ EN | RU ▾ ]`)
 - **OS en anglais** → conserve l'anglais d'origine (`[ 🌐 EN ▾ ]`) avec toutes les fonctionnalités UX du Toolkit actives, sans jamais forcer la traduction
-- **Changement instantané sans surcharge :** les packs linguistiques non anglophones (`7 077` termes d'interface et de plugins chacun) sont chargés à la demande (lazy loading) et mis en cache dans `IndexedDB` — **une seule** langue active reste en mémoire.
+- **Changement instantané sans surcharge :** les packs linguistiques non anglophones (`9 270+` termes d'interface et de plugins chacun) sont chargés à la demande (lazy loading) et mis en cache dans `IndexedDB` — **une seule** langue active reste en mémoire.
 
 | Code | Langue | README | Couverture |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | Version originale native + interface complète du Toolkit |
 | `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Interface phare soignée à 100 % à la main + 116 plugins du Marketplace + moteur d'étapes dynamique |
-| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `es` | **Español** | [docs/README_ES.md](README_ES.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
-| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | Dictionnaire complet UI et plugins (7 077 termes) + modèles dynamiques + interface du Toolkit |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `es` | **Español** | [docs/README_ES.md](README_ES.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
+| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | Dictionnaire complet UI et plugins (9 270+ termes) + modèles dynamiques + interface du Toolkit |
 
 ---
 
@@ -138,7 +138,7 @@ Ouvrez le panneau **`i`** du Toolkit → onglet **Updates** → **Uninstall tool
 | Fichier / Dossier | Rôle |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | Sources modulaires (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`) assemblées sans aucune dépendance (`npm run build`). |
-| [`locales/`](../locales/) | Dictionnaires JSON chargés à la demande (7 077 termes chacun) pour `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (mis en cache localement dans IndexedDB). |
+| [`locales/`](../locales/) | Dictionnaires JSON chargés à la demande (9 270+ termes chacun) pour `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (mis en cache localement dans IndexedDB). |
 | [`index.js`](../index.js) | Serveur MCP local, mise à jour automatique via GitHub, hot-reload HTTP (`/localization.js`), serveur de langues à la demande (`/locales/:lang.json`), moniteur de contexte local (`/context-usage`) et exportateur Markdown (`/export-chat`) sur `127.0.0.1:39228`. |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | Patcheur `app.asar` sécurisé avec validation syntaxique V8 et remplacement silencieux des mises à jour en arrière-plan. |
 | [`mac_updater.cjs`](../mac_updater.cjs) | Programme de mise à jour sécurisé pour AntiGravity sur macOS avec vérification SHA-512 + signature Google LLC `EQHXZ8M8AV` et restauration atomique (rollback). |

@@ -2,12 +2,12 @@
 
 ![AntiGravity Features (Toolkit) v3.8](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.8.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/языков-12%20(авто%20ОС)-8b5cf6.svg)](#3-12-языков-с-автоопределением-языка-ос)
 [![Donate Tribute](https://img.shields.io/badge/💜_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
   <strong>🌐 Языки документации:</strong><br/>
@@ -26,13 +26,13 @@
 </p>
 
 > **Чистый, лёгкий и 100% локальный набор улучшений для Google AntiGravity 2.0 (Windows, macOS и Linux):**
-> **4-слойный гибридный поиск по всем чатам и память для AI-агентов** (`Ctrl+Shift+F` + SQLite `FTS5 BM25+` + Граф связей чатов + опциональные офлайн AI-векторы ONNX + опциональный `gemini-decision-1` Rerank + авто-скиллы MCP), **BYOK Gemini Decisions (`gemini-decision-1` — до 10 000 бесплатных проверок/сут без траты квоты AntiGravity)**, **100% ручной русский перевод + ещё 10 языков мира (7 077 терминов)**, **локальный Context X-Ray**, **ширина чата**, **закладки сообщений**, **экспорт в Markdown** и **компактное 4-вкладочное меню `(i)` (`Чат · Поиск · AI · Инфо`)**.
+> **4-слойный гибридный поиск по всем чатам и память для AI-агентов** (`Ctrl+Shift+F` + SQLite `FTS5 BM25+` + Граф связей чатов + опциональные офлайн AI-векторы ONNX + опциональный `gemini-decision-1` Rerank + авто-скиллы MCP), **BYOK Gemini Decisions (`gemini-decision-1` — до 10 000 бесплатных проверок/сут без траты квоты AntiGravity)**, **100% ручной русский перевод + ещё 10 языков мира (9 270+ терминов)**, **локальный Context X-Ray**, **ширина чата**, **закладки сообщений**, **экспорт в Markdown** и **компактное 4-вкладочное меню `(i)` (`Чат · Поиск · AI · Инфо`)**.
 
 ---
 
-## 🎬 Демо за 1 минуту (озвучено на 12 языках)
+## 🎬 Полный обзор v3.9 (озвучено и с субтитрами на 12 языках)
 
-[![Смотреть демо AntiGravity Features Toolkit на YouTube (12 языков)](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![Смотреть демо AntiGravity Features Toolkit на YouTube (12 языков)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *Нажмите, чтобы посмотреть на YouTube — доступны нативная озвучка и субтитры на всех 12 языках.*
 
@@ -54,7 +54,7 @@
 
 ---
 
-## ✨ Возможности `v3.8.0`
+## ✨ Возможности `v3.9.1`
 
 ### 1. 🔍 4-слойный гибридный поиск по чатам и память агентов (`Ctrl+Shift+F` / `⌘⇧F` + MCP)
 Мгновенно находите любые прошлые обсуждения среди **тысяч диалогов AntiGravity** — а сами AI-агенты автоматически вспоминают прошлые решения через MCP вместо медленного грепа логов:
@@ -78,7 +78,7 @@
 ### 3. 🌍 12 языков с автоопределением языка ОС
 На первом запуске инструмент сам определяет язык вашей операционной системы и подставляет его автоматически:
 - **Русский (`RU`)** — флагманский 100% ручной перевод всего интерфейса, настроек, 116 плагинов Marketplace, встроенных навыков (`Skills`), меню `/` (имена слэш-команд `/plan`, `/goal`, `/compact` защищены от искажения), статусов шагов агента и системных меню Electron.
-- **Ещё 10 мировых языков с ленивой загрузкой (`7 077` терминов в каждом):** `简体中文`, `繁體中文`, `Español`, `Português (BR)`, `日本語`, `한국어`, `Deutsch`, `Français`, `Українська`, `Türkçe` + оригинал `English`.
+- **Ещё 10 мировых языков с ленивой загрузкой (`9 270+` терминов в каждом):** `简体中文`, `繁體中文`, `Español`, `Português (BR)`, `日本語`, `한국어`, `Deutsch`, `Français`, `Українська`, `Türkçe` + оригинал `English`.
 - **Переключатель в шапке:** `[ EN | RU ▾ ]` — переключение в 1 клик + список всех 12 языков по стрелке `▾`.
 
 ---

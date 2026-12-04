@@ -2,14 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--os自動検出遅延読み込み対応の12言語)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
   <strong>🌐 README 言語:</strong><br/>
@@ -28,13 +28,13 @@
 </p>
 
 > **Google AntiGravity 2.0（Windows / macOS）向けのクリーン・軽量・100% ローカル動作の UI ＆ UX ツールキット：**
-> **OS 言語を自動検出する 12 の UI 言語（各ロケール 7,077 語彙）**、**ローカル・リアルタイムのチャットコンテキストウィンドウモニター**（トップバーのミニプログレスバー＋圧縮前のしきい値自動アラート）、**チャット幅調整**、**チャットメッセージのブックマーク**、**ワンクリック Markdown チャットエクスポート**、**マルチモニター＆システムトレイの不具合修正**、そして **Zero-CDP ライブ自動アップデート**を搭載しています。
+> **OS 言語を自動検出する 12 の UI 言語（各ロケール 9,270+ 語彙）**、**ローカル・リアルタイムのチャットコンテキストウィンドウモニター**（トップバーのミニプログレスバー＋圧縮前のしきい値自動アラート）、**チャット幅調整**、**チャットメッセージのブックマーク**、**ワンクリック Markdown チャットエクスポート**、**マルチモニター＆システムトレイの不具合修正**、そして **Zero-CDP ライブ自動アップデート**を搭載しています。
 
 ---
 
-## 🎬 1分間の実機デモ動画（日本語を含む12言語音声・字幕対応）
+## 🎬 v3.9 フル解説デモ動画（日本語を含む12言語音声・字幕対応）
 
-[![YouTube で AntiGravity Features Toolkit のデモ動画を視聴（12言語対応）](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube で AntiGravity Features Toolkit のデモ動画を視聴（12言語対応）](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *クリックして YouTube で視聴 — 日本語を含む全12言語の音声と字幕に対応しています。*
 
@@ -63,22 +63,22 @@ Google AntiGravity 2.0 は本来英語のみに対応しています。**AntiGra
 - **日本語 OS** → 起動時から日本語表示（`[ EN | JA ▾ ]`）
 - **ロシア語 OS** → 完成度 100% のフラッグシップ版ロシア語表示（`[ EN | RU ▾ ]`）
 - **英語 OS** → 元の英語（`[ 🌐 EN ▾ ]`）のまま維持しつつすべての UX Toolkit 機能を有効化（不要な翻訳は強制されません）
-- **高速切り替え＆省メモリ：** 英語以外のロケールパック（各 `7,077` 件の UI・プラグイン用語を収録）はオンデマンドで遅延読み込みされ、`IndexedDB` にキャッシュされます。メモリ上に保持されるのは現在有効な **1 言語のみ** です。
+- **高速切り替え＆省メモリ：** 英語以外のロケールパック（各 `9,270+` 件の UI・プラグイン用語を収録）はオンデマンドで遅延読み込みされ、`IndexedDB` にキャッシュされます。メモリ上に保持されるのは現在有効な **1 言語のみ** です。
 
 | コード | 言語 | README | 対応範囲 |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | オリジナル英語＋フル Toolkit UI |
 | `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100% 手動ブラッシュアップ済み UI ＋ 116 Marketplace プラグイン＋動的ステップエンジン |
-| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `es` | **Español** | [docs/README_ES.md](README_ES.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
-| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | UI ＆ プラグイン全辞書（7,077 語彙）＋動的テンプレート＋ Toolkit UI |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `es` | **Español** | [docs/README_ES.md](README_ES.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
 
 ---
 
@@ -139,7 +139,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | ファイル / フォルダ | 役割 |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | 依存関係ゼロ（`npm run build`）でビルドされるモジュール化ソース群（`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`）。 |
-| [`locales/`](../locales/) | `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` 向けの遅延読み込み用 JSON 辞書（各 7,077 語彙・ローカルの IndexedDB にキャッシュ）。 |
+| [`locales/`](../locales/) | `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` 向けの遅延読み込み用 JSON 辞書（各 9,270+ 語彙・ローカルの IndexedDB にキャッシュ）。 |
 | [`index.js`](../index.js) | ローカル MCP サーバー、GitHub 自動アップデータ、`127.0.0.1:39228` 上の HTTP ホットリロード（`/localization.js`）、オンデマンドロケール配信（`/locales/:lang.json`）、ローカルコンテキストモニター（`/context-usage`）、Markdown エクスポーター（`/export-chat`）。 |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | V8 構文検証とバックグラウンドでのサイレント更新スワップを備えた安全な `app.asar` パッチャー。 |
 | [`mac_updater.cjs`](../mac_updater.cjs) | SHA-512 ハッシュ検証・Google LLC `EQHXZ8M8AV` 署名検証およびアトミックロールバックを備えた安全な macOS 版 AntiGravity アップデータ。 |

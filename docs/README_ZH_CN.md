@@ -2,14 +2,14 @@
 
 ![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.3.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-1-12-种语言支持系统语言自动检测与按需懒加载)
 [![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
   <strong>🌐 README 语言：</strong><br/>
@@ -28,13 +28,13 @@
 </p>
 
 > **轻量、纯净、100% 本地运行的 Google AntiGravity 2.0 UI 与 UX 增强工具包（支持 Windows 与 macOS）：**
-> **支持 12 种界面语言与系统语言自动检测（每套语言含 7,077 条词条）**、**本地实时聊天上下文窗口监控器**（顶部栏迷你进度条 + 压缩前可自定义阈值自动提醒）、**聊天栏宽度调节**、**对话消息书签**、**一键导出对话为 Markdown**、**多显示器与系统托盘修复**，以及 **零 CDP 实时热更新**。
+> **支持 12 种界面语言与系统语言自动检测（每套语言含 9,270+ 条词条）**、**本地实时聊天上下文窗口监控器**（顶部栏迷你进度条 + 压缩前可自定义阈值自动提醒）、**聊天栏宽度调节**、**对话消息书签**、**一键导出对话为 Markdown**、**多显示器与系统托盘修复**，以及 **零 CDP 实时热更新**。
 
 ---
 
-## 🎬 1分钟实机演示视频（支持12种语言配音与字幕）
+## 🎬 v3.9 完整功能实机演示（支持12种语言配音与字幕）
 
-[![在 YouTube 观看 AntiGravity Features Toolkit 演示视频（12种语言）](https://img.youtube.com/vi/3LvMOjH44-U/maxresdefault.jpg)](https://www.youtube.com/watch?v=3LvMOjH44-U)
+[![在 YouTube 观看 AntiGravity Features Toolkit 演示视频（12种语言）](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 *点击前往 YouTube 观看 — 已内置简体中文及其他11种语言配音和字幕。*
 
@@ -63,22 +63,22 @@ Google AntiGravity 2.0 原生仅提供英文界面。**AntiGravity Features (Too
 - **日语系统** → 直接以日语界面启动（`[ EN | JA ▾ ]`）
 - **俄语系统** → 直接以旗舰级 100% 精校俄语界面启动（`[ EN | RU ▾ ]`）
 - **英文系统** → 保留原版英文界面（`[ 🌐 EN ▾ ]`），同时激活全部 UX 工具包功能，绝不强制翻译
-- **秒级切换且零冗余开销：** 非英文语言包（每套含 `7,077` 条 UI 与插件词条）均按需懒加载并缓存在 `IndexedDB` 中，内存中仅保留**当前激活的 1 种语言**。
+- **秒级切换且零冗余开销：** 非英文语言包（每套含 `9,270+` 条 UI 与插件词条）均按需懒加载并缓存在 `IndexedDB` 中，内存中仅保留**当前激活的 1 种语言**。
 
 | 语言代码 | 语言 | README | 覆盖范围 |
 | :--- | :--- | :--- | :--- |
 | `en` | **English** | [README.md](../README.md) | 原生英文原版 + 完整 Toolkit UI |
 | `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 旗舰级 100% 人工精校 UI + 116 个 Marketplace 插件 + 动态步骤引擎 |
-| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `es` | **Español** | [docs/README_ES.md](README_ES.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
-| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | 完整 UI 与插件词库（7,077 词条）+ 动态模板 + Toolkit UI |
+| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `es` | **Español** | [docs/README_ES.md](README_ES.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
+| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | 完整 UI 与插件词库（9,270+ 词条）+ 动态模板 + Toolkit UI |
 
 ---
 
@@ -139,7 +139,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | 文件 / 目录 | 用途 |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | 模块化源码（`i18n-core.js`、`helpers.js`、`dict-ui.js`、`dict-plugins.js`、`step-engine.js`、`regex-rules.js`、`dom-engine.js`、`toolkit-features.js`、`topbar-ui.js`、`terminal-boot.js`），零依赖打包构建（`npm run build`）。 |
-| [`locales/`](../locales/) | 面向 `zh-CN`、`zh-TW`、`es`、`pt-BR`、`ja`、`ko`、`de`、`fr`、`uk`、`tr` 的按需懒加载 JSON 词典（每套 7,077 条词条，本地缓存于 IndexedDB）。 |
+| [`locales/`](../locales/) | 面向 `zh-CN`、`zh-TW`、`es`、`pt-BR`、`ja`、`ko`、`de`、`fr`、`uk`、`tr` 的按需懒加载 JSON 词典（每套 9,270+ 条词条，本地缓存于 IndexedDB）。 |
 | [`index.js`](../index.js) | 本地 MCP 服务器，运行于 `127.0.0.1:39228`，提供 GitHub 自动更新、HTTP 热更新（`/localization.js`）、按需语言包服务（`/locales/:lang.json`）、本地上下文监控（`/context-usage`）与 Markdown 导出（`/export-chat`）。 |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | 安全的 `app.asar` 修补器，具备 V8 语法校验与静默后台更新替换能力。 |
 | [`mac_updater.cjs`](../mac_updater.cjs) | 安全的 macOS 版 AntiGravity 更新器，支持 SHA-512 + Google LLC `EQHXZ8M8AV` 签名验证与原子回滚。 |
