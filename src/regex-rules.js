@@ -5480,9 +5480,15 @@ const regexTranslations = [
         }
     },
     {
+        // "Upgrade to AI Ultra / AI Pro / Ultra / Pro" — must run BEFORE generic "Upgrade <target>" action rule
+        pattern: /^Upgrade\s+to\s+(Google\s+AI\s+\w+|AI\s+\w+|Pro|Ultra|Plus|Max|Team|Enterprise)$/i,
+        replace: (match) => `Перейти на ${match[1]}`
+    },
+    {
         // "Update / Updating / Upgrade / Upgrading <target> >"
         pattern: /^(?:Update|Updating|Upgrade|Upgrading)\s+(.+?)(\s*(?:—|–|-)\s*завершено|\s+finished)?(\s*([↺↻⟳⟲]|\.\.\.|\u2026)?\s*([>˅^v\u02c5\u2304\u25bc\u25be\u2228\ufe40›»])?)?$/i,
         replace: (match) => {
+            if (/^upgrade\s+to\s+/i.test(match[0])) return match[0];
             const suffix = match[2] ? match[2] : '';
             const arrow = match[3] ? (' ' + match[3].trim()) : '';
             const hasChevron = /[>˅^v\u02c5\u2304\u25bc\u25be\u2228\ufe40›»]/.test(arrow);

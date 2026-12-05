@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.9.1';
+const AGY_TOOLKIT_VERSION = '3.9.2';
 const AGY_LOCALE_CACHE_REV = 4;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -1032,6 +1032,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "Daily limit per key",
         byokRerank: "Rerank chat search",
         byokRerankHint: "Re-orders top 12 chats via Gemini (1 request per search)",
+        hideUpgrade: "Hide Upgrade banner",
+        hideUpgradeHint: "Hides AI Ultra promo card (moves link to Info tab)",
+        btnUpgradePlan: "Google AI Plan / Upgrade",
+        byokExamplesTitle: "Not just search: prompt examples",
+        byokExamplesSub: "Any agent can call gemini_decide (0 output tokens)",
+        byokEx1Lbl: "Ask agent what fits this project",
+        byokEx1Prompt: "Read the antigravity-decisions skill, check my quota via gemini_decision_status, and suggest which routine checks or routing steps in this project we should offload to gemini_decide.",
+        byokEx2Lbl: "Audit git diff in 1 pass",
+        byokEx2Prompt: "Run my current git diff through gemini_decide in one single call: check for leaked API keys, raw SQL injection, leftover debug logs, breaking API changes, and rate code quality 1-5.",
+        byokEx3Lbl: "Visual QA on a UI screenshot",
+        byokEx3Prompt: "Check screenshot.png directly from disk via gemini_decide (no base64): verify zero overlapping text, readable contrast, and clear primary CTA button.",
+        byokEx4Lbl: "Checklist over PDF / document",
+        byokEx4Prompt: "Evaluate document.pdf in one gemini_decide call against a checklist: auto-renewal traps, penalties, IP ownership, hidden fees, and overall risk score 1-5.",
+        copiedShort: "Copied",
         tabChat: "Chat",
         tabSearch: "Search",
         tabAi: "AI",
@@ -1213,6 +1227,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "Дневной лимит на ключ",
         byokRerank: "Точный Rerank поиска",
         byokRerankHint: "Уточняет порядок топ-12 чатов через Gemini (1 запрос за поиск)",
+        hideUpgrade: "Скрыть баннер Upgrade",
+        hideUpgradeHint: "Убирает плашку AI Ultra (ссылка остаётся в «Инфо»)",
+        btnUpgradePlan: "Тариф Google AI / Upgrade",
+        byokExamplesTitle: "Не только поиск: примеры для чата",
+        byokExamplesSub: "Любой агент умеет вызывать gemini_decide (0 токенов вывода)",
+        byokEx1Lbl: "Спросить агента, что ускорить в проекте",
+        byokEx1Prompt: "Почитай скилл antigravity-decisions, проверь статус квоты через gemini_decision_status и предложи простыми словами, какие рутинные проверки в этом проекте стоит перевести на gemini_decide.",
+        byokEx2Lbl: "Аудит git diff за 1 запрос",
+        byokEx2Prompt: "Прогони мой текущий git diff через gemini_decide одним запросом: проверь утечку API-ключей, SQL-инъекции, забытые логи, ломающие изменения API и оцени чистоту кода от 1 до 5.",
+        byokEx3Lbl: "Визуальный QA скриншота UI",
+        byokEx3Prompt: "Проверь скриншот screen.png прямо с диска через gemini_decide (без base64): не наехал ли текст на кнопки, хватает ли контраста и видна ли главная кнопка CTA.",
+        byokEx4Lbl: "Чеклист по PDF / договору",
+        byokEx4Prompt: "Отдай contract.pdf в gemini_decide одним запросом и проверь по чеклисту: автопродление, штрафы, передача прав, скрытые платежи и общий уровень риска от 1 до 5.",
+        copiedShort: "Готово",
         tabChat: "Чат",
         tabSearch: "Поиск",
         tabAi: "AI",
@@ -1394,6 +1422,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "单密钥每日上限",
         byokRerank: "搜索结果重排",
         byokRerankHint: "用 Gemini 精排前 12 条结果（每次搜索 1 次请求）",
+        hideUpgrade: "隐藏升级横幅",
+        hideUpgradeHint: "隐藏 AI Ultra 推广卡片（链接移至“信息”标签页）",
+        btnUpgradePlan: "Google AI 套餐 / 升级",
+        byokExamplesTitle: "不止搜索：聊天提示词示例",
+        byokExamplesSub: "任意 Agent 都可调用 gemini_decide（0 输出 Token）",
+        byokEx1Lbl: "让 Agent 推荐本项目用法",
+        byokEx1Prompt: "请阅读 antigravity-decisions 技能，用 gemini_decision_status 检查配额，并列出本项目中适合交给 gemini_decide 处理的常规检查或路由步骤。",
+        byokEx2Lbl: "一次调用审计 git diff",
+        byokEx2Prompt: "用一次 gemini_decide 调用检查当前 git diff：是否泄露 API 密钥、SQL 注入、残留调试日志、破坏性 API 变更，并给代码质量打 1-5 分。",
+        byokEx3Lbl: "UI 截图视觉质检",
+        byokEx3Prompt: "通过 gemini_decide 直接从磁盘检查 screenshot.png（不用 base64）：文字是否重叠、对比度是否清晰、主按钮是否可见。",
+        byokEx4Lbl: "PDF / 合同清单检查",
+        byokEx4Prompt: "用一次 gemini_decide 调用评估 document.pdf：自动续费、违约金、知识产权归属、隐藏费用及 1-5 风险评分。",
+        copiedShort: "已复制",
         tabChat: "聊天",
         tabSearch: "搜索",
         tabAi: "AI",
@@ -1575,6 +1617,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "單金鑰每日上限",
         byokRerank: "搜尋結果重排",
         byokRerankHint: "透過 Gemini 精排前 12 筆結果（每次搜尋 1 次請求）",
+        hideUpgrade: "隱藏升級橫幅",
+        hideUpgradeHint: "隱藏 AI Ultra 推廣卡片（連結移至「資訊」分頁）",
+        btnUpgradePlan: "Google AI 方案 / 升級",
+        byokExamplesTitle: "不只搜尋：對話提示詞範例",
+        byokExamplesSub: "任何 Agent 皆可呼叫 gemini_decide（0 輸出 Token）",
+        byokEx1Lbl: "請 Agent 推薦本專案用法",
+        byokEx1Prompt: "請閱讀 antigravity-decisions 技能，透過 gemini_decision_status 檢查額度，並建議本專案哪些常規檢查或路由可交給 gemini_decide。",
+        byokEx2Lbl: "單次呼叫稽核 git diff",
+        byokEx2Prompt: "用單次 gemini_decide 呼叫檢查目前 git diff：是否外洩 API 金鑰、SQL 注入、殘留日誌、破壞性 API 變更，並評分 1-5。",
+        byokEx3Lbl: "UI 截圖視覺 QA",
+        byokEx3Prompt: "透過 gemini_decide 直接從磁碟檢查 screenshot.png（免 base64）：文字是否重疊、對比度是否清晰、主要 CTA 是否可見。",
+        byokEx4Lbl: "PDF / 合約清單檢查",
+        byokEx4Prompt: "用單次 gemini_decide 呼叫評估 document.pdf：自動續約、違約金、智慧財產權、隱藏費用與 1-5 風險評分。",
+        copiedShort: "已複製",
         tabChat: "聊天",
         tabSearch: "搜尋",
         tabAi: "AI",
@@ -1756,6 +1812,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "Límite diario por clave",
         byokRerank: "Reordenar búsqueda",
         byokRerankHint: "Reevalúa los 12 mejores chats con Gemini (1 petición)",
+        hideUpgrade: "Ocultar banner Upgrade",
+        hideUpgradeHint: "Oculta el aviso AI Ultra (enlace en la pestaña Info)",
+        btnUpgradePlan: "Plan Google AI / Upgrade",
+        byokExamplesTitle: "No solo búsqueda: ejemplos de prompts",
+        byokExamplesSub: "Cualquier agente usa gemini_decide (0 tokens de salida)",
+        byokEx1Lbl: "Preguntar cómo usarlo en el proyecto",
+        byokEx1Prompt: "Lee el skill antigravity-decisions, revisa mi cuota con gemini_decision_status y sugiere qué validaciones o rutas de este proyecto conviene pasar a gemini_decide.",
+        byokEx2Lbl: "Auditar git diff en 1 llamada",
+        byokEx2Prompt: "Revisa mi git diff actual con una sola llamada a gemini_decide: claves API filtradas, inyección SQL, logs olvidados, cambios incompatibles y nota del 1 al 5.",
+        byokEx3Lbl: "QA visual de una captura UI",
+        byokEx3Prompt: "Evalúa screenshot.png desde disco con gemini_decide (sin base64): texto superpuesto, contraste legible y visibilidad del botón CTA.",
+        byokEx4Lbl: "Checklist sobre PDF / documento",
+        byokEx4Prompt: "Analiza document.pdf en una llamada a gemini_decide: renovación automática, penalizaciones, propiedad intelectual, comisiones ocultas y riesgo 1-5.",
+        copiedShort: "Copiado",
         tabChat: "Chat",
         tabSearch: "Buscar",
         tabAi: "IA",
@@ -1937,6 +2007,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "Limite diário por chave",
         byokRerank: "Reordenar busca",
         byokRerankHint: "Reavalia os 12 melhores chats com Gemini (1 req/busca)",
+        hideUpgrade: "Ocultar banner Upgrade",
+        hideUpgradeHint: "Oculta o cartão AI Ultra (link vai para a aba Info)",
+        btnUpgradePlan: "Plano Google AI / Upgrade",
+        byokExamplesTitle: "Não só busca: exemplos de prompts",
+        byokExamplesSub: "Qualquer agente usa gemini_decide (0 tokens de saída)",
+        byokEx1Lbl: "Perguntar como usar neste projeto",
+        byokEx1Prompt: "Leia a skill antigravity-decisions, verifique minha cota com gemini_decision_status e sugira quais checagens ou roteamentos deste projeto mover para gemini_decide.",
+        byokEx2Lbl: "Auditar git diff em 1 chamada",
+        byokEx2Prompt: "Verifique meu git diff atual em uma chamada gemini_decide: chaves vazadas, SQL injection, logs esquecidos, breaking changes e nota de 1 a 5.",
+        byokEx3Lbl: "QA visual em captura de tela",
+        byokEx3Prompt: "Avalie screenshot.png direto do disco via gemini_decide (sem base64): sobreposição de texto, contraste e visibilidade do botão CTA.",
+        byokEx4Lbl: "Checklist em PDF / contrato",
+        byokEx4Prompt: "Analise document.pdf em uma chamada gemini_decide: renovação automática, multas, propriedade intelectual, taxas ocultas e risco de 1 a 5.",
+        copiedShort: "Copiado",
         tabChat: "Chat",
         tabSearch: "Busca",
         tabAi: "IA",
@@ -2118,6 +2202,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "1キーあたりの日次上限",
         byokRerank: "チャット検索リランク",
         byokRerankHint: "上位12件を Gemini で再評価（検索1回につき1リクエスト）",
+        hideUpgrade: "アップグレード表示を隠す",
+        hideUpgradeHint: "AI Ultra 案内を非表示（情報タブへ移動）",
+        btnUpgradePlan: "Google AI プラン / アップグレード",
+        byokExamplesTitle: "検索だけじゃない：プロンプト例",
+        byokExamplesSub: "全エージェントが gemini_decide を利用可能（出力0トークン）",
+        byokEx1Lbl: "このプロジェクトでの活用法を聞く",
+        byokEx1Prompt: "antigravity-decisions スキルを読み、gemini_decision_status で枠を確認した上で、このプロジェクトで gemini_decide に任せられる定型チェックを提案してください。",
+        byokEx2Lbl: "git diff を1回で一括監査",
+        byokEx2Prompt: "現在の git diff を1回の gemini_decide で確認してください：APIキー漏洩、SQLインジェクション、デバッグログ残留、破壊的変更、品質スコア1〜5。",
+        byokEx3Lbl: "UIスクショのビジュアルQA",
+        byokEx3Prompt: "screenshot.png をディスクから直接 gemini_decide で検証（base64不要）：文字の重なり、コントラスト、主要CTAボタンの視認性。",
+        byokEx4Lbl: "PDF / 契約書チェックリスト",
+        byokEx4Prompt: "document.pdf を1回の gemini_decide で評価：自動更新、違約金、知的財産権、隠れた手数料、リスク評価1〜5。",
+        copiedShort: "完了",
         tabChat: "チャット",
         tabSearch: "検索",
         tabAi: "AI",
@@ -2299,6 +2397,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "키당 일일 한도",
         byokRerank: "채팅 검색 리랭크",
         byokRerankHint: "상위 12건을 Gemini로 재정렬 (검색당 1회 요청)",
+        hideUpgrade: "업그레이드 배너 숨기기",
+        hideUpgradeHint: "AI Ultra 안내 숨김 (정보 탭으로 링크 이동)",
+        btnUpgradePlan: "Google AI 요금제 / 업그레이드",
+        byokExamplesTitle: "검색 외 활용: 프롬프트 예시",
+        byokExamplesSub: "모든 에이전트가 gemini_decide 호출 가능 (출력 0토큰)",
+        byokEx1Lbl: "프로젝트 맞춤 활용법 물어보기",
+        byokEx1Prompt: "antigravity-decisions 스킬을 읽고 gemini_decision_status로 할당량을 확인한 뒤, 이 프로젝트에서 gemini_decide로 넘길 수 있는 반복 검증을 추천해 줘.",
+        byokEx2Lbl: "git diff 1회 일괄 감사",
+        byokEx2Prompt: "현재 git diff를 gemini_decide 한 번의 호출로 검사해 줘: API 키 노출, SQL 인젝션, 남은 디버그 로그, 호환성 깨짐 여부, 코드 품질 1~5점.",
+        byokEx3Lbl: "UI 스크린샷 시각 QA",
+        byokEx3Prompt: "screenshot.png를 디스크에서 바로 gemini_decide로 검사(base64 없이): 텍스트 겹침, 대비 가독성, 주요 CTA 버튼 표시 여부.",
+        byokEx4Lbl: "PDF / 문서 체크리스트",
+        byokEx4Prompt: "document.pdf를 gemini_decide 1회 호출로 점검: 자동 갱신, 위약금, 지식재산권, 숨은 비용, 리스크 점수 1~5.",
+        copiedShort: "복사됨",
         tabChat: "채팅",
         tabSearch: "검색",
         tabAi: "AI",
@@ -2480,6 +2592,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "Tageslimit pro Schlüssel",
         byokRerank: "Suche neu bewerten",
         byokRerankHint: "Sortiert Top-12-Chats mit Gemini neu (1 Anfrage/Suche)",
+        hideUpgrade: "Upgrade-Banner ausblenden",
+        hideUpgradeHint: "Blendet AI Ultra Hinweis aus (Link im Info-Tab)",
+        btnUpgradePlan: "Google AI Tarif / Upgrade",
+        byokExamplesTitle: "Nicht nur Suche: Prompt-Beispiele",
+        byokExamplesSub: "Jeder Agent nutzt gemini_decide (0 Output-Tokens)",
+        byokEx1Lbl: "Agent nach Projekt-Ideen fragen",
+        byokEx1Prompt: "Lies den Skill antigravity-decisions, prüfe mein Kontingent mit gemini_decision_status und schlage Routine-Checks vor, die wir in diesem Projekt an gemini_decide auslagern können.",
+        byokEx2Lbl: "git diff in 1 Aufruf prüfen",
+        byokEx2Prompt: "Prüfe mein aktuelles git diff in einem gemini_decide-Aufruf: geleakte API-Keys, SQL-Injection, vergessene Logs, Breaking Changes und Bewertung 1–5.",
+        byokEx3Lbl: "Visuelles QA für UI-Screenshot",
+        byokEx3Prompt: "Prüfe screenshot.png direkt von der Festplatte via gemini_decide (ohne base64): keine Textüberlappung, guter Kontrast, klarer CTA-Button.",
+        byokEx4Lbl: "Checkliste für PDF / Dokument",
+        byokEx4Prompt: "Bewerte document.pdf in einem gemini_decide-Aufruf: automatische Verlängerung, Vertragsstrafen, IP-Rechte, versteckte Kosten, Risiko 1–5.",
+        copiedShort: "Kopiert",
         tabChat: "Chat",
         tabSearch: "Suche",
         tabAi: "KI",
@@ -2661,6 +2787,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "Limite quotidienne par clé",
         byokRerank: "Réordonner la recherche",
         byokRerankHint: "Affine le top 12 des chats via Gemini (1 requête)",
+        hideUpgrade: "Masquer la bannière Upgrade",
+        hideUpgradeHint: "Cache la carte AI Ultra (lien déplacé dans Info)",
+        btnUpgradePlan: "Forfait Google AI / Upgrade",
+        byokExamplesTitle: "Pas que la recherche : exemples",
+        byokExamplesSub: "Tout agent peut appeler gemini_decide (0 token généré)",
+        byokEx1Lbl: "Demander les usages pour ce projet",
+        byokEx1Prompt: "Lis le skill antigravity-decisions, vérifie mon quota via gemini_decision_status et propose quelles vérifications de routine déléguer à gemini_decide dans ce projet.",
+        byokEx2Lbl: "Auditer git diff en 1 appel",
+        byokEx2Prompt: "Passe mon git diff actuel dans un seul appel gemini_decide : clés API exposées, injection SQL, logs oubliés, changements cassants et note de 1 à 5.",
+        byokEx3Lbl: "QA visuel d’une capture UI",
+        byokEx3Prompt: "Vérifie screenshot.png depuis le disque via gemini_decide (sans base64) : aucun chevauchement de texte, contraste lisible et bouton CTA visible.",
+        byokEx4Lbl: "Checklist sur PDF / document",
+        byokEx4Prompt: "Évalue document.pdf en un appel gemini_decide : renouvellement auto, pénalités, propriété intellectuelle, frais cachés et risque de 1 à 5.",
+        copiedShort: "Copié",
         tabChat: "Chat",
         tabSearch: "Rech.",
         tabAi: "IA",
@@ -2842,6 +2982,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "Денний ліміт на ключ",
         byokRerank: "Точний Rerank пошуку",
         byokRerankHint: "Уточнює порядок топ-12 чатів через Gemini (1 запит)",
+        hideUpgrade: "Сховати банер Upgrade",
+        hideUpgradeHint: "Прибирає плашку AI Ultra (посилання в «Інфо»)",
+        btnUpgradePlan: "Тариф Google AI / Upgrade",
+        byokExamplesTitle: "Не лише пошук: приклади для чату",
+        byokExamplesSub: "Будь-який агент може викликати gemini_decide (0 токенів)",
+        byokEx1Lbl: "Запитати агента, що прискорити",
+        byokEx1Prompt: "Прочитай скіл antigravity-decisions, перевір квоту через gemini_decision_status і запропонуй, які рутинні перевірки в цьому проєкті варто перенести на gemini_decide.",
+        byokEx2Lbl: "Аудит git diff за 1 запит",
+        byokEx2Prompt: "Перевір мій поточний git diff одним викликом gemini_decide: витік API-ключів, SQL-інʼєкції, забуті логи, ламаючі зміни API та оцінка 1–5.",
+        byokEx3Lbl: "Візуальний QA скриншота UI",
+        byokEx3Prompt: "Перевір screenshot.png прямо з диска через gemini_decide (без base64): накладання тексту, контраст і видимість головної кнопки CTA.",
+        byokEx4Lbl: "Чекліст по PDF / договору",
+        byokEx4Prompt: "Оціни contract.pdf одним викликом gemini_decide: автопродовження, штрафи, права власності, приховані платежі та ризик 1–5.",
+        copiedShort: "Готово",
         tabChat: "Чат",
         tabSearch: "Пошук",
         tabAi: "AI",
@@ -3023,6 +3177,20 @@ const TOOLKIT_I18N = {
         byokDailyCap: "Anahtar başı günlük limit",
         byokRerank: "Arama sonuçlarını sırala",
         byokRerankHint: "İlk 12 sohbeti Gemini ile yeniden sıralar (1 istek)",
+        hideUpgrade: "Upgrade bannerını gizle",
+        hideUpgradeHint: "AI Ultra kartını gizler (bağlantı Bilgi sekmesinde)",
+        btnUpgradePlan: "Google AI Planı / Upgrade",
+        byokExamplesTitle: "Sadece arama değil: prompt örnekleri",
+        byokExamplesSub: "Her ajan gemini_decide çağırabilir (0 çıktı tokenı)",
+        byokEx1Lbl: "Bu projede nasıl kullanılır?",
+        byokEx1Prompt: "antigravity-decisions becerisini oku, gemini_decision_status ile kotamı kontrol et ve bu projede hangi rutin kontrolleri gemini_decide ile yapabileceğimizi öner.",
+        byokEx2Lbl: "Tek çağrıda git diff denetimi",
+        byokEx2Prompt: "Mevcut git diff çıktısını tek bir gemini_decide çağrısıyla kontrol et: sızdırılmış API anahtarı, SQL injection, unutulmuş loglar, kırıcı API değişiklikleri ve 1-5 kalite puanı.",
+        byokEx3Lbl: "UI ekran görüntüsü görsel QA",
+        byokEx3Prompt: "screenshot.png dosyasını diskten doğrudan gemini_decide ile incele (base64 olmadan): çakışan metin, okunabilir kontrast ve ana CTA görünürlüğü.",
+        byokEx4Lbl: "PDF / sözleşme kontrol listesi",
+        byokEx4Prompt: "document.pdf dosyasını tek gemini_decide çağrısıyla değerlendir: otomatik yenileme, cezalar, fikri mülkiyet, gizli ücretler ve 1-5 risk puanı.",
+        copiedShort: "Kopyalandı",
         tabChat: "Sohbet",
         tabSearch: "Arama",
         tabAi: "AI",
@@ -3342,6 +3510,14 @@ const dictUi = {
     "fork in current workspace": "Ответвить в текущей рабочей области",
     "fork in shared workspace": "Ответвить в общей рабочей области",
     "fork in new workspace": "Ответвить в новой рабочей области",
+    "fork in current folder": "Ответвить в текущей папке",
+    "fork in shared folder": "Ответвить в общей папке",
+    "fork in new folder": "Ответвить в новой папке",
+    "fork to current folder": "Ответвить в текущей папке",
+    "fork to new folder": "Ответвить в новой папке",
+    "pin entire project": "Закрепить весь проект",
+    "unpin entire project": "Открепить весь проект",
+    "conversation forked": "Диалог ответвлён",
     "what's inside": "Что внутри",
     "what’s inside": "Что внутри",
     "rankings & serps": "Позиции и поисковая выдача (SERP)",
@@ -4211,6 +4387,10 @@ const dictUi = {
     "active plan": "Активный тариф",
     "upgrade plan": "Улучшить тариф",
     "upgrade to pro": "Перейти на Pro",
+    "upgrade to ai pro": "Перейти на AI Pro",
+    "upgrade to ultra": "Перейти на Ultra",
+    "upgrade to ai ultra": "Перейти на AI Ultra",
+    "upgrade to plus": "Перейти на Plus",
     "manage subscription": "Управление подпиской",
     // Вкладка Внешний вид (Appearance) (Скриншот 1)
     "theme mode": "Тема оформления",
@@ -19053,9 +19233,15 @@ const regexTranslations = [
         }
     },
     {
+        // "Upgrade to AI Ultra / AI Pro / Ultra / Pro" — must run BEFORE generic "Upgrade <target>" action rule
+        pattern: /^Upgrade\s+to\s+(Google\s+AI\s+\w+|AI\s+\w+|Pro|Ultra|Plus|Max|Team|Enterprise)$/i,
+        replace: (match) => `Перейти на ${match[1]}`
+    },
+    {
         // "Update / Updating / Upgrade / Upgrading <target> >"
         pattern: /^(?:Update|Updating|Upgrade|Upgrading)\s+(.+?)(\s*(?:—|–|-)\s*завершено|\s+finished)?(\s*([↺↻⟳⟲]|\.\.\.|\u2026)?\s*([>˅^v\u02c5\u2304\u25bc\u25be\u2228\ufe40›»])?)?$/i,
         replace: (match) => {
+            if (/^upgrade\s+to\s+/i.test(match[0])) return match[0];
             const suffix = match[2] ? match[2] : '';
             const arrow = match[3] ? (' ' + match[3].trim()) : '';
             const hasChevron = /[>˅^v\u02c5\u2304\u25bc\u25be\u2228\ufe40›»]/.test(arrow);
@@ -26214,6 +26400,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
+    hideUpgradeBanner: false,
     smartSearch: true,
     graphEnabled: true,
     vectorEnabled: false,
@@ -26242,6 +26429,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
+    merged.hideUpgradeBanner = merged.hideUpgradeBanner === true;
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
     merged.vectorEnabled = merged.vectorEnabled === true;
@@ -27069,7 +27257,12 @@ function initToolkitFeatures() {
             padding: 5px 2px;
         }
 
-        /* Topbar Bookmarks & Chat Navigator Button (right before Context Mini-Bar) */
+        /* Optional Hide Upgrade to AI Ultra / Pro promo banner (React-safe, reversible) */
+        html[data-agy-hide-upgrade="1"] [data-agy-upgrade-banner="1"] {
+            display: none !important;
+        }
+
+        /* Topbar Search & Bookmarks Buttons (high contrast on both Light & Dark themes) */
         .agy-bm-topbar-btn {
             display: none;
             align-items: center;
@@ -27080,9 +27273,9 @@ function initToolkitFeatures() {
             box-sizing: border-box;
             padding: 0 7px;
             border-radius: 9999px;
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
-            background: transparent;
-            color: var(--muted-foreground, #9aa0a6);
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.30)));
+            background: var(--secondary, rgba(128, 128, 128, 0.09));
+            color: var(--secondary-foreground, var(--foreground, #64748b));
             font-size: 10.5px;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
@@ -27090,21 +27283,27 @@ function initToolkitFeatures() {
             transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
             white-space: nowrap;
         }
+        .agy-bm-topbar-btn svg {
+            width: 14.5px;
+            height: 14.5px;
+            stroke-width: 2.25;
+        }
         .agy-bm-topbar-btn.visible { display: inline-flex; }
         .agy-bm-topbar-btn:hover {
-            border-color: var(--glass-border, rgba(128, 128, 128, 0.4));
-            background: var(--secondary, rgba(128, 128, 128, 0.12));
+            border-color: var(--glass-border, rgba(128, 128, 128, 0.48));
+            background: var(--muted, var(--secondary, rgba(128, 128, 128, 0.16)));
             color: var(--foreground, #e8eaed);
         }
         .agy-bm-topbar-btn.has-bm {
-            color: #fbbf24;
-            border-color: rgba(251, 191, 36, 0.38);
+            color: #d97706;
+            border-color: rgba(217, 119, 6, 0.45);
+            background: rgba(245, 158, 11, 0.10);
             padding: 0 8px;
         }
         .agy-bm-topbar-btn.has-bm:hover {
-            border-color: rgba(251, 191, 36, 0.62);
-            background: rgba(251, 191, 36, 0.12);
-            color: #fcd34d;
+            border-color: rgba(217, 119, 6, 0.70);
+            background: rgba(245, 158, 11, 0.18);
+            color: #f59e0b;
         }
         .agy-bm-topbar-icon {
             display: inline-flex;
@@ -27365,12 +27564,14 @@ function initToolkitFeatures() {
             letter-spacing: 0.02em;
         }
         .agy-role-pill.user {
-            background: rgba(129, 140, 248, 0.16);
-            color: #a5b4fc;
+            background: rgba(99, 102, 241, 0.15);
+            color: #6366f1;
+            border: 1px solid rgba(99, 102, 241, 0.24);
         }
         .agy-role-pill.agent {
-            background: rgba(52, 211, 153, 0.14);
-            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.14);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.24);
         }
 
         /* React-Safe On-Message Bookmark Overlay Stage (clipped strictly to chat viewport) */
@@ -27697,8 +27898,8 @@ function initToolkitFeatures() {
             flex-shrink: 0;
             padding: 1px 6px;
             border-radius: 9999px;
-            background: rgba(52, 211, 153, 0.16);
-            color: #34d399;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
             font-size: 10px;
             font-weight: 600;
         }
@@ -27711,26 +27912,26 @@ function initToolkitFeatures() {
             padding: 1px 6px;
             border-radius: 5px;
             background: var(--secondary, rgba(128,128,128,0.16));
-            color: var(--muted-foreground, #9aa0a6);
+            color: var(--muted-foreground, #64748b);
             font-size: 10px;
         }
         .agy-search-ai-badge {
             flex-shrink: 0;
             padding: 1px 6px;
             border-radius: 9999px;
-            background: rgba(167, 139, 250, 0.16);
-            color: #c4b5fd;
+            background: rgba(139, 92, 246, 0.15);
+            color: #8b5cf6;
             font-size: 9.5px;
             font-weight: 700;
             letter-spacing: 0.02em;
         }
         .agy-search-ai-badge.hybrid {
-            background: rgba(56, 189, 248, 0.15);
-            color: #7dd3fc;
+            background: rgba(14, 165, 233, 0.14);
+            color: #0284c7;
         }
         .agy-search-ai-badge.rerank {
-            background: rgba(251, 191, 36, 0.16);
-            color: #fcd34d;
+            background: rgba(217, 119, 6, 0.15);
+            color: #d97706;
         }
         .agy-search-card-meta {
             display: inline-flex;
@@ -27766,27 +27967,28 @@ function initToolkitFeatures() {
             margin-top: 2px;
         }
         .agy-search-mini-btn {
-            border: 1px solid var(--border, rgba(160,174,192,0.22));
-            background: var(--popover, rgba(24,26,31,0.7));
+            border: 1px solid var(--card-border, var(--border, rgba(128,128,128,0.28)));
+            background: var(--popover, var(--card, var(--background, rgba(128,128,128,0.12))));
             color: var(--foreground, #e8eaed);
             font-family: inherit;
             font-size: 10.5px;
             font-weight: 600;
-            padding: 3px 8px;
+            padding: 3px 9px;
             border-radius: 6px;
             cursor: pointer;
-            transition: background 0.13s ease, border-color 0.13s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+            transition: background 0.13s ease, border-color 0.13s ease, color 0.13s ease;
         }
         .agy-search-mini-btn:hover {
-            border-color: rgba(96, 165, 250, 0.55);
-            background: rgba(96, 165, 250, 0.14);
+            border-color: rgba(59, 130, 246, 0.58);
+            background: rgba(59, 130, 246, 0.14);
         }
         .agy-search-ctx-box {
             margin-top: 6px;
             padding: 8px 9px;
             border-radius: 8px;
-            background: var(--popover, rgba(15, 16, 20, 0.72));
-            border: 1px solid var(--border, rgba(160, 174, 192, 0.18));
+            background: var(--popover, var(--card, var(--background, rgba(128, 128, 128, 0.08))));
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.22)));
             display: flex;
             flex-direction: column;
             gap: 7px;
@@ -27847,8 +28049,8 @@ function initToolkitFeatures() {
             margin-top: 6px;
             padding: 7px 8px;
             border-radius: 8px;
-            background: var(--popover, rgba(15, 16, 20, 0.72));
-            border: 1px solid var(--border, rgba(160, 174, 192, 0.18));
+            background: var(--popover, var(--card, var(--background, rgba(128, 128, 128, 0.08))));
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.22)));
             display: flex;
             flex-direction: column;
             gap: 5px;
@@ -29555,8 +29757,96 @@ function initToolkitFeatures() {
     let bookmarksHydratedFromServer = false;
     const hydrationRetryTimers = [];
 
+    // React-safe optional hiding of Google AI Pro / Upgrade to AI Ultra promo banners
+    let upgradeBannerMo = null;
+    let upgradeScanTimer = null;
+    const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+to\s+(?:ai\s+)?(?:ultra|pro|plus))?|upgrade\s+plan|перейти\s+на\s+(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|улучшить\s+тариф|auf\s+(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*ai\s*(?:ultra|pro)|升級至\s*ai\s*(?:ultra|pro))$/i;
+
+    function findNativeUpgradeButtons() {
+        const hits = [];
+        try {
+            const btns = document.querySelectorAll('button, a, [role="button"]');
+            for (let i = 0; i < btns.length; i++) {
+                const b = btns[i];
+                if (b.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover')) continue;
+                const txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!txt || txt.length > 48) continue;
+                if (UPGRADE_CTA_RE.test(txt)) hits.push(b);
+            }
+        } catch (e) {}
+        return hits;
+    }
+
+    function scanAndMarkUpgradeBanners() {
+        try {
+            const hide = getToolkitSettings().hideUpgradeBanner === true;
+            if (!hide) return;
+            const btns = findNativeUpgradeButtons();
+            for (let i = 0; i < btns.length; i++) {
+                const btn = btns[i];
+                let target = btn;
+                let cur = btn.parentElement;
+                for (let d = 0; d < 4 && cur && cur !== document.body; d++) {
+                    const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
+                    // Stop before absorbing model list or sidebar navigation
+                    if (cTxt.length > 180 || /gemini\s*\d|claude\s+opus|claude\s+sonnet/i.test(cTxt)) break;
+                    const rect = cur.getBoundingClientRect();
+                    if (rect.height > 155) break;
+                    if (/(google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты)/i.test(cTxt)) {
+                        target = cur;
+                    }
+                    cur = cur.parentElement;
+                }
+                if (target && target.getAttribute('data-agy-upgrade-banner') !== '1') {
+                    target.setAttribute('data-agy-upgrade-banner', '1');
+                }
+            }
+        } catch (e) {}
+    }
+
+    function syncUpgradeBannerVisibility() {
+        try {
+            const hide = getToolkitSettings().hideUpgradeBanner === true;
+            if (document.documentElement) {
+                if (hide) document.documentElement.setAttribute('data-agy-hide-upgrade', '1');
+                else document.documentElement.removeAttribute('data-agy-hide-upgrade');
+            }
+            if (!hide) {
+                if (upgradeBannerMo) { try { upgradeBannerMo.disconnect(); } catch (e) {} upgradeBannerMo = null; }
+                if (upgradeScanTimer) { clearTimeout(upgradeScanTimer); upgradeScanTimer = null; }
+                document.querySelectorAll('[data-agy-upgrade-banner="1"]').forEach((el) => {
+                    try { el.removeAttribute('data-agy-upgrade-banner'); } catch (e) {}
+                });
+                return;
+            }
+            scanAndMarkUpgradeBanners();
+            if (!upgradeBannerMo && typeof MutationObserver !== 'undefined' && document.body) {
+                upgradeBannerMo = new MutationObserver(() => {
+                    if (upgradeScanTimer) return;
+                    upgradeScanTimer = setTimeout(() => {
+                        upgradeScanTimer = null;
+                        scanAndMarkUpgradeBanners();
+                    }, 90);
+                });
+                upgradeBannerMo.observe(document.body, { childList: true, subtree: true });
+            }
+        } catch (e) {}
+    }
+
+    function triggerUpgradePlanAction() {
+        try {
+            const btns = findNativeUpgradeButtons();
+            if (btns.length > 0 && typeof btns[0].click === 'function') {
+                btns[0].click();
+                return;
+            }
+        } catch (e) {}
+        try { window.open('https://one.google.com/about/google-ai-plans/', '_blank', 'noopener,noreferrer'); } catch (e) {}
+    }
+
     function applyToolkitSettingsUiSideEffects(next) {
         applyToolkitLayoutCss();
+        syncUpgradeBannerVisibility();
         if (!next.contextEnabled) {
             ctxPopover.classList.remove('open');
             ctxToast.classList.remove('visible');
@@ -30453,11 +30743,13 @@ function initToolkitFeatures() {
             }
         },
         exportChat: exportActiveChatMarkdown,
+        openUpgradePlan: triggerUpgradePlanAction,
         pollContextNow: pollContextUsage,
         getLastContextData: () => lastContextData
     };
 
     applyToolkitLayoutCss();
+    syncUpgradeBannerVisibility();
     renderContextMiniBar();
     pollContextUsage(180);
     syncPromptNavigator(false, false);
@@ -30586,6 +30878,8 @@ function initToolkitFeatures() {
             try { document.removeEventListener('keydown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onChatSearchGlobalKeydown, true); } catch (e) {}
             if (chatSearchDebounceTimer) clearTimeout(chatSearchDebounceTimer);
+            if (upgradeScanTimer) clearTimeout(upgradeScanTimer);
+            if (upgradeBannerMo) { try { upgradeBannerMo.disconnect(); } catch (e) {} }
             try { featStyle.remove(); } catch (e) {}
             const lay = document.getElementById('agy-toolkit-layout-style');
             if (lay) try { lay.remove(); } catch (e) {}
@@ -30783,6 +31077,15 @@ function initLanguageSwitcher() {
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-hide-upgrade">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-hide-upgrade">Hide Upgrade banner</span>
+                            <span class="agy-row-hint" id="tk-hint-hide-upgrade">Hides AI Ultra promo card (moves link to Info tab)</span>
+                        </div>
+                        <div class="update-toggle-switch" id="tk-sw-hide-upgrade" role="switch" aria-checked="false">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <button type="button" class="agy-export-btn" id="tk-btn-export-md">
@@ -30944,6 +31247,34 @@ function initLanguageSwitcher() {
                         </div>
                     </div>
                 </div>
+
+                <div class="agy-section-card agy-byok-ex-card" id="tk-byok-examples-card">
+                    <button type="button" class="agy-byok-ex-toggle" id="tk-byok-ex-toggle" aria-expanded="false">
+                        <span class="agy-row-text" style="text-align:left;">
+                            <span class="update-toggle-label" id="tk-lbl-byok-ex-title">Not just search: prompt examples</span>
+                            <span class="agy-row-hint" id="tk-hint-byok-ex-sub">Any agent uses gemini_decide (0 output tokens)</span>
+                        </span>
+                        <span class="agy-byok-ex-chev" id="tk-byok-ex-chev">▾</span>
+                    </button>
+                    <div class="agy-byok-ex-list" id="tk-byok-ex-list" style="display:none;">
+                        <button type="button" class="agy-byok-ex-btn" data-ex="1">
+                            <span class="agy-byok-ex-name" id="tk-byok-ex-1">Ask agent what fits this project</span>
+                            <span class="agy-byok-ex-copy" data-copy-badge="1">Copy</span>
+                        </button>
+                        <button type="button" class="agy-byok-ex-btn" data-ex="2">
+                            <span class="agy-byok-ex-name" id="tk-byok-ex-2">Audit git diff in 1 pass</span>
+                            <span class="agy-byok-ex-copy" data-copy-badge="2">Copy</span>
+                        </button>
+                        <button type="button" class="agy-byok-ex-btn" data-ex="3">
+                            <span class="agy-byok-ex-name" id="tk-byok-ex-3">Visual QA on a UI screenshot</span>
+                            <span class="agy-byok-ex-copy" data-copy-badge="3">Copy</span>
+                        </button>
+                        <button type="button" class="agy-byok-ex-btn" data-ex="4">
+                            <span class="agy-byok-ex-name" id="tk-byok-ex-4">Checklist over PDF / document</span>
+                            <span class="agy-byok-ex-copy" data-copy-badge="4">Copy</span>
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- TAB 4: UPDATES & INFO -->
@@ -30983,6 +31314,10 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
                     </div>
+                    <button type="button" class="agy-feedback-link" id="update-upgrade-action-btn" style="display:none;">
+                        <span class="agy-feedback-left">${AGY_TOP_ICONS.sparkle}<span id="update-upgrade-lbl">Google AI Plan / Upgrade</span></span>
+                        <span class="agy-feedback-arrow">↗</span>
+                    </button>
                     <button type="button" class="agy-feedback-link" id="update-feedback-action-btn">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.message}<span id="update-feedback-lbl">Suggest feature / Report bug</span></span>
                         <span class="agy-feedback-arrow">↗</span>
@@ -31036,14 +31371,14 @@ function initLanguageSwitcher() {
             align-items: center;
             height: 28px;
             box-sizing: border-box;
-            background: transparent;
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+            background: var(--secondary, rgba(128, 128, 128, 0.06));
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.28)));
             border-radius: 9999px;
             padding: 2px;
             gap: 1px;
             font-size: 11px;
             line-height: 1;
-            color: var(--muted-foreground, #80868b);
+            color: var(--secondary-foreground, var(--muted-foreground, #64748b));
             transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
         }
         .lang-switcher:hover {
@@ -31930,6 +32265,78 @@ function initLanguageSwitcher() {
             gap: 7px;
             min-width: 0;
         }
+        .agy-byok-ex-card { padding: 8px 10px; gap: 6px; }
+        .agy-byok-ex-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-family: inherit;
+            padding: 2px 0;
+            cursor: pointer;
+        }
+        .agy-byok-ex-chev {
+            font-size: 12px;
+            color: var(--muted-foreground, #64748b);
+            transition: transform 0.16s ease;
+            flex-shrink: 0;
+        }
+        .agy-byok-ex-toggle[aria-expanded="true"] .agy-byok-ex-chev {
+            transform: rotate(180deg);
+        }
+        .agy-byok-ex-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+        }
+        .agy-byok-ex-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            padding: 6px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.22)));
+            background: var(--card, var(--background, rgba(128, 128, 128, 0.08)));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.14s ease, background 0.14s ease;
+        }
+        .agy-byok-ex-btn:hover {
+            border-color: rgba(16, 185, 129, 0.55);
+            background: rgba(16, 185, 129, 0.10);
+        }
+        .agy-byok-ex-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .agy-byok-ex-copy {
+            flex-shrink: 0;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            color: var(--secondary-foreground, var(--muted-foreground, #64748b));
+        }
+        .agy-byok-ex-btn.copied .agy-byok-ex-copy {
+            background: rgba(16, 185, 129, 0.18);
+            color: #10b981;
+        }
+
         .agy-feedback-arrow { opacity: 0.7; font-size: 11px; flex-shrink: 0; }
 
         .update-popup-footer {
@@ -32468,6 +32875,8 @@ function initLanguageSwitcher() {
         const valThr = document.getElementById('tk-val-ctx-threshold');
         const valWidth = document.getElementById('tk-val-chat-width');
         const swPnav = document.getElementById('tk-sw-pnav');
+        const swHideUpd = document.getElementById('tk-sw-hide-upgrade');
+        const btnInfoUpgrade = document.getElementById('update-upgrade-action-btn');
         const swSmart = document.getElementById('tk-sw-smart-search');
         const swGraph = document.getElementById('tk-sw-graph');
         const memBadge = document.getElementById('tk-mem-layers-badge');
@@ -32496,6 +32905,13 @@ function initLanguageSwitcher() {
         if (swPnav) {
             swPnav.classList.toggle('active', !!cfg.promptNavEnabled);
             swPnav.setAttribute('aria-checked', String(!!cfg.promptNavEnabled));
+        }
+        if (swHideUpd) {
+            swHideUpd.classList.toggle('active', cfg.hideUpgradeBanner === true);
+            swHideUpd.setAttribute('aria-checked', String(cfg.hideUpgradeBanner === true));
+        }
+        if (btnInfoUpgrade) {
+            btnInfoUpgrade.style.display = cfg.hideUpgradeBanner === true ? '' : 'none';
         }
         if (swSmart) {
             swSmart.classList.toggle('active', cfg.smartSearch !== false);
@@ -32569,6 +32985,18 @@ function initLanguageSwitcher() {
         setTxt('tk-lbl-byok-rot', tk('byokRotation'));
         setTxt('tk-byok-rot-fail', tk('byokFailover'));
         setTxt('tk-byok-rot-rr', tk('byokRoundRobin'));
+        setTxt('tk-lbl-hide-upgrade', tk('hideUpgrade'));
+        setTxt('tk-hint-hide-upgrade', tk('hideUpgradeHint'));
+        setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
+        setTxt('tk-lbl-byok-ex-title', tk('byokExamplesTitle'));
+        setTxt('tk-hint-byok-ex-sub', tk('byokExamplesSub'));
+        setTxt('tk-byok-ex-1', tk('byokEx1Lbl'));
+        setTxt('tk-byok-ex-2', tk('byokEx2Lbl'));
+        setTxt('tk-byok-ex-3', tk('byokEx3Lbl'));
+        setTxt('tk-byok-ex-4', tk('byokEx4Lbl'));
+        document.querySelectorAll('#tk-byok-ex-list .agy-byok-ex-copy').forEach((badge) => {
+            if (!badge.closest('.copied')) badge.textContent = tk('searchCopy');
+        });
         setTxt('tk-lbl-rerank', tk('byokRerank'));
         setTxt('tk-hint-rerank', tk('byokRerankHint'));
         const byokKeyInpI18n = document.getElementById('tk-byok-key-inp');
@@ -32654,6 +33082,64 @@ function initLanguageSwitcher() {
             renderToolkitControls();
         });
     }
+    const rowHideUpgrade = document.getElementById('tk-row-hide-upgrade');
+    if (rowHideUpgrade) {
+        rowHideUpgrade.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ hideUpgradeBanner: cur.hideUpgradeBanner !== true });
+            renderToolkitControls();
+        });
+    }
+    const btnInfoUpgradeAct = document.getElementById('update-upgrade-action-btn');
+    if (btnInfoUpgradeAct) {
+        btnInfoUpgradeAct.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openUpgradePlan === 'function') {
+                window.__agy_toolkit_api.openUpgradePlan();
+            }
+        });
+    }
+    const byokExToggle = document.getElementById('tk-byok-ex-toggle');
+    const byokExList = document.getElementById('tk-byok-ex-list');
+    if (byokExToggle && byokExList) {
+        byokExToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = byokExList.style.display === 'none';
+            byokExList.style.display = open ? 'flex' : 'none';
+            byokExToggle.setAttribute('aria-expanded', String(open));
+        });
+    }
+    document.querySelectorAll('#tk-byok-ex-list .agy-byok-ex-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const idx = btn.getAttribute('data-ex');
+            const promptText = tk('byokEx' + idx + 'Prompt');
+            if (!promptText) return;
+            try {
+                await navigator.clipboard.writeText(promptText);
+            } catch (err) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = promptText;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                } catch (e2) {}
+            }
+            btn.classList.add('copied');
+            const badge = btn.querySelector('.agy-byok-ex-copy');
+            if (badge) badge.textContent = '✓ ' + tk('copiedShort');
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                if (badge) badge.textContent = tk('searchCopy');
+            }, 1600);
+        });
+    });
     const btnExport = document.getElementById('tk-btn-export-md');
     if (btnExport) {
         btnExport.addEventListener('click', async (e) => {
@@ -33422,10 +33908,11 @@ function initLanguageSwitcher() {
         resetUninstallConfirmUI();
     };
     const onOutsidePointerDown = (e) => {
-        if (langDropdown.classList.contains('open') && e && e.target && !langDropdown.contains(e.target) && !wrapper.contains(e.target)) {
+        if (!e || !e.target || e.target.isConnected === false) return;
+        if (langDropdown.classList.contains('open') && !langDropdown.contains(e.target) && !wrapper.contains(e.target)) {
             closeLangDropdown();
         }
-        if (wrapper.classList.contains('show-popup') && e && e.target && !wrapper.contains(e.target)) {
+        if (wrapper.classList.contains('show-popup') && !wrapper.contains(e.target)) {
             closePopup();
         }
     };
@@ -33548,6 +34035,9 @@ function initLanguageSwitcher() {
             }
             let applied = false;
             try {
+                if (wrapper && wrapper.classList.contains('show-popup')) {
+                    window.__agy_reopen_popup_state = { tab: activeTab, at: Date.now() };
+                }
                 (new Function(code))();
                 applied = true;
             } catch (evalErr) {
@@ -33682,14 +34172,14 @@ function initLanguageSwitcher() {
                 }
             } catch (errServer) {}
 
-            const isNotOlderOnGh = compareSemverClient(remoteVer, currentLocalVersion) >= 0;
-            if ((isNewerOnGh || (forceInstall && isNotOlderOnGh)) && !serverUpdated) {
+            if (isNewerOnGh && !serverUpdated) {
                 const scriptResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/localization_injected.js?cb=` + Date.now(), { cache: 'no-store' });
                 if (scriptResp.ok) {
                     const scriptCode = await scriptResp.text();
                     currentLocalVersion = remoteVer;
                     window.__antigravity_local_version = currentLocalVersion;
                     isHotUpdated = true;
+                    window.__agy_reopen_popup_state = { tab: 'updates', at: Date.now() };
                     setTimeout(() => { try { (0, eval)(scriptCode); } catch (e) {} }, 50);
                 }
             }
@@ -33840,6 +34330,20 @@ function initLanguageSwitcher() {
     checkUpdateStatus();
     checkGithubRemoteVersion();
     startTopbarTrackingBurst(450);
+
+    // Restore popup if user triggered an in-place hot-reload update while inspecting the panel
+    try {
+        const rs = window.__agy_reopen_popup_state;
+        if (rs && rs.tab && (Date.now() - (rs.at || 0)) < 10000) {
+            delete window.__agy_reopen_popup_state;
+            setTimeout(() => {
+                try {
+                    switchTab(rs.tab);
+                    setPopupPinned(true);
+                } catch (e) {}
+            }, 60);
+        }
+    } catch (e) {}
 
     // Boot active language cleanly (including lazy-loading non-RU OS auto-detected locales)
     const bootLang = getSavedLanguage();

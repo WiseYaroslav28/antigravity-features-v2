@@ -4,7 +4,8 @@
     "name": "German",
     "nativeName": "Deutsch",
     "rev": 4,
-    "count": 9274
+    "count": 9286,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "Stopp",
@@ -9280,6 +9281,18 @@
     "copy oauth redirect uri": "OAuth Redirect URI kopieren",
     "you can open its conversations when it reconnects.": "Du kannst seine Konversationen öffnen, wenn es wieder verbunden ist.",
     "agent's description (not verified)": "Beschreibung des Agenten (nicht verifiziert)",
-    "subtitle": "Untertitel"
+    "subtitle": "Untertitel",
+    "fork in current folder": "Im aktuellen Ordner verzweigen",
+    "fork in shared folder": "Im geteilten Ordner verzweigen",
+    "fork in new folder": "In neuem Ordner verzweigen",
+    "fork to current folder": "In aktuellen Ordner verzweigen",
+    "fork to new folder": "In neuen Ordner verzweigen",
+    "pin entire project": "Gesamtes Projekt anheften",
+    "unpin entire project": "Gesamtes Projekt lösen",
+    "conversation forked": "Unterhaltung verzweigt",
+    "upgrade to ai pro": "Auf AI Pro upgraden",
+    "upgrade to ultra": "Auf Ultra upgraden",
+    "upgrade to ai ultra": "Auf AI Ultra upgraden",
+    "upgrade to plus": "Auf Plus upgraden"
   }
 }

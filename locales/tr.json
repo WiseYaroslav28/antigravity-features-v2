@@ -4,7 +4,8 @@
     "name": "Turkish",
     "nativeName": "Türkçe",
     "rev": 4,
-    "count": 9274
+    "count": 9286,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "Durdur",
@@ -9280,6 +9281,18 @@
     "copy oauth redirect uri": "Oauth yönlendirme uri'sini kopyala",
     "you can open its conversations when it reconnects.": "Yeniden bağlandığında konuşmalarını açabilirsiniz.",
     "agent's description (not verified)": "Ajanın açıklaması (doğrulanmadı)",
-    "subtitle": "Alt başlık"
+    "subtitle": "Alt başlık",
+    "fork in current folder": "Geçerli klasörde çatalla",
+    "fork in shared folder": "Paylaşılan klasörde çatalla",
+    "fork in new folder": "Yeni klasörde çatalla",
+    "fork to current folder": "Geçerli klasöre çatalla",
+    "fork to new folder": "Yeni klasöre çatalla",
+    "pin entire project": "Tüm projeyi sabitle",
+    "unpin entire project": "Tüm projenin sabitlemesini kaldır",
+    "conversation forked": "Sohbet çatallandı",
+    "upgrade to ai pro": "AI Pro planına geç",
+    "upgrade to ultra": "Ultra planına geç",
+    "upgrade to ai ultra": "AI Ultra planına geç",
+    "upgrade to plus": "Plus planına geç"
   }
 }

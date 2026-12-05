@@ -155,6 +155,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
+    hideUpgradeBanner: false,
     smartSearch: true,
     graphEnabled: true,
     vectorEnabled: false,
@@ -183,6 +184,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
+    merged.hideUpgradeBanner = merged.hideUpgradeBanner === true;
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
     merged.vectorEnabled = merged.vectorEnabled === true;
@@ -1010,7 +1012,12 @@ function initToolkitFeatures() {
             padding: 5px 2px;
         }
 
-        /* Topbar Bookmarks & Chat Navigator Button (right before Context Mini-Bar) */
+        /* Optional Hide Upgrade to AI Ultra / Pro promo banner (React-safe, reversible) */
+        html[data-agy-hide-upgrade="1"] [data-agy-upgrade-banner="1"] {
+            display: none !important;
+        }
+
+        /* Topbar Search & Bookmarks Buttons (high contrast on both Light & Dark themes) */
         .agy-bm-topbar-btn {
             display: none;
             align-items: center;
@@ -1021,9 +1028,9 @@ function initToolkitFeatures() {
             box-sizing: border-box;
             padding: 0 7px;
             border-radius: 9999px;
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
-            background: transparent;
-            color: var(--muted-foreground, #9aa0a6);
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.30)));
+            background: var(--secondary, rgba(128, 128, 128, 0.09));
+            color: var(--secondary-foreground, var(--foreground, #64748b));
             font-size: 10.5px;
             font-weight: 700;
             font-variant-numeric: tabular-nums;
@@ -1031,21 +1038,27 @@ function initToolkitFeatures() {
             transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
             white-space: nowrap;
         }
+        .agy-bm-topbar-btn svg {
+            width: 14.5px;
+            height: 14.5px;
+            stroke-width: 2.25;
+        }
         .agy-bm-topbar-btn.visible { display: inline-flex; }
         .agy-bm-topbar-btn:hover {
-            border-color: var(--glass-border, rgba(128, 128, 128, 0.4));
-            background: var(--secondary, rgba(128, 128, 128, 0.12));
+            border-color: var(--glass-border, rgba(128, 128, 128, 0.48));
+            background: var(--muted, var(--secondary, rgba(128, 128, 128, 0.16)));
             color: var(--foreground, #e8eaed);
         }
         .agy-bm-topbar-btn.has-bm {
-            color: #fbbf24;
-            border-color: rgba(251, 191, 36, 0.38);
+            color: #d97706;
+            border-color: rgba(217, 119, 6, 0.45);
+            background: rgba(245, 158, 11, 0.10);
             padding: 0 8px;
         }
         .agy-bm-topbar-btn.has-bm:hover {
-            border-color: rgba(251, 191, 36, 0.62);
-            background: rgba(251, 191, 36, 0.12);
-            color: #fcd34d;
+            border-color: rgba(217, 119, 6, 0.70);
+            background: rgba(245, 158, 11, 0.18);
+            color: #f59e0b;
         }
         .agy-bm-topbar-icon {
             display: inline-flex;
@@ -1306,12 +1319,14 @@ function initToolkitFeatures() {
             letter-spacing: 0.02em;
         }
         .agy-role-pill.user {
-            background: rgba(129, 140, 248, 0.16);
-            color: #a5b4fc;
+            background: rgba(99, 102, 241, 0.15);
+            color: #6366f1;
+            border: 1px solid rgba(99, 102, 241, 0.24);
         }
         .agy-role-pill.agent {
-            background: rgba(52, 211, 153, 0.14);
-            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.14);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.24);
         }
 
         /* React-Safe On-Message Bookmark Overlay Stage (clipped strictly to chat viewport) */
@@ -1638,8 +1653,8 @@ function initToolkitFeatures() {
             flex-shrink: 0;
             padding: 1px 6px;
             border-radius: 9999px;
-            background: rgba(52, 211, 153, 0.16);
-            color: #34d399;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
             font-size: 10px;
             font-weight: 600;
         }
@@ -1652,26 +1667,26 @@ function initToolkitFeatures() {
             padding: 1px 6px;
             border-radius: 5px;
             background: var(--secondary, rgba(128,128,128,0.16));
-            color: var(--muted-foreground, #9aa0a6);
+            color: var(--muted-foreground, #64748b);
             font-size: 10px;
         }
         .agy-search-ai-badge {
             flex-shrink: 0;
             padding: 1px 6px;
             border-radius: 9999px;
-            background: rgba(167, 139, 250, 0.16);
-            color: #c4b5fd;
+            background: rgba(139, 92, 246, 0.15);
+            color: #8b5cf6;
             font-size: 9.5px;
             font-weight: 700;
             letter-spacing: 0.02em;
         }
         .agy-search-ai-badge.hybrid {
-            background: rgba(56, 189, 248, 0.15);
-            color: #7dd3fc;
+            background: rgba(14, 165, 233, 0.14);
+            color: #0284c7;
         }
         .agy-search-ai-badge.rerank {
-            background: rgba(251, 191, 36, 0.16);
-            color: #fcd34d;
+            background: rgba(217, 119, 6, 0.15);
+            color: #d97706;
         }
         .agy-search-card-meta {
             display: inline-flex;
@@ -1707,27 +1722,28 @@ function initToolkitFeatures() {
             margin-top: 2px;
         }
         .agy-search-mini-btn {
-            border: 1px solid var(--border, rgba(160,174,192,0.22));
-            background: var(--popover, rgba(24,26,31,0.7));
+            border: 1px solid var(--card-border, var(--border, rgba(128,128,128,0.28)));
+            background: var(--popover, var(--card, var(--background, rgba(128,128,128,0.12))));
             color: var(--foreground, #e8eaed);
             font-family: inherit;
             font-size: 10.5px;
             font-weight: 600;
-            padding: 3px 8px;
+            padding: 3px 9px;
             border-radius: 6px;
             cursor: pointer;
-            transition: background 0.13s ease, border-color 0.13s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+            transition: background 0.13s ease, border-color 0.13s ease, color 0.13s ease;
         }
         .agy-search-mini-btn:hover {
-            border-color: rgba(96, 165, 250, 0.55);
-            background: rgba(96, 165, 250, 0.14);
+            border-color: rgba(59, 130, 246, 0.58);
+            background: rgba(59, 130, 246, 0.14);
         }
         .agy-search-ctx-box {
             margin-top: 6px;
             padding: 8px 9px;
             border-radius: 8px;
-            background: var(--popover, rgba(15, 16, 20, 0.72));
-            border: 1px solid var(--border, rgba(160, 174, 192, 0.18));
+            background: var(--popover, var(--card, var(--background, rgba(128, 128, 128, 0.08))));
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.22)));
             display: flex;
             flex-direction: column;
             gap: 7px;
@@ -1788,8 +1804,8 @@ function initToolkitFeatures() {
             margin-top: 6px;
             padding: 7px 8px;
             border-radius: 8px;
-            background: var(--popover, rgba(15, 16, 20, 0.72));
-            border: 1px solid var(--border, rgba(160, 174, 192, 0.18));
+            background: var(--popover, var(--card, var(--background, rgba(128, 128, 128, 0.08))));
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.22)));
             display: flex;
             flex-direction: column;
             gap: 5px;
@@ -3496,8 +3512,96 @@ function initToolkitFeatures() {
     let bookmarksHydratedFromServer = false;
     const hydrationRetryTimers = [];
 
+    // React-safe optional hiding of Google AI Pro / Upgrade to AI Ultra promo banners
+    let upgradeBannerMo = null;
+    let upgradeScanTimer = null;
+    const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+to\s+(?:ai\s+)?(?:ultra|pro|plus))?|upgrade\s+plan|перейти\s+на\s+(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|улучшить\s+тариф|auf\s+(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*ai\s*(?:ultra|pro)|升級至\s*ai\s*(?:ultra|pro))$/i;
+
+    function findNativeUpgradeButtons() {
+        const hits = [];
+        try {
+            const btns = document.querySelectorAll('button, a, [role="button"]');
+            for (let i = 0; i < btns.length; i++) {
+                const b = btns[i];
+                if (b.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover')) continue;
+                const txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!txt || txt.length > 48) continue;
+                if (UPGRADE_CTA_RE.test(txt)) hits.push(b);
+            }
+        } catch (e) {}
+        return hits;
+    }
+
+    function scanAndMarkUpgradeBanners() {
+        try {
+            const hide = getToolkitSettings().hideUpgradeBanner === true;
+            if (!hide) return;
+            const btns = findNativeUpgradeButtons();
+            for (let i = 0; i < btns.length; i++) {
+                const btn = btns[i];
+                let target = btn;
+                let cur = btn.parentElement;
+                for (let d = 0; d < 4 && cur && cur !== document.body; d++) {
+                    const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
+                    // Stop before absorbing model list or sidebar navigation
+                    if (cTxt.length > 180 || /gemini\s*\d|claude\s+opus|claude\s+sonnet/i.test(cTxt)) break;
+                    const rect = cur.getBoundingClientRect();
+                    if (rect.height > 155) break;
+                    if (/(google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты)/i.test(cTxt)) {
+                        target = cur;
+                    }
+                    cur = cur.parentElement;
+                }
+                if (target && target.getAttribute('data-agy-upgrade-banner') !== '1') {
+                    target.setAttribute('data-agy-upgrade-banner', '1');
+                }
+            }
+        } catch (e) {}
+    }
+
+    function syncUpgradeBannerVisibility() {
+        try {
+            const hide = getToolkitSettings().hideUpgradeBanner === true;
+            if (document.documentElement) {
+                if (hide) document.documentElement.setAttribute('data-agy-hide-upgrade', '1');
+                else document.documentElement.removeAttribute('data-agy-hide-upgrade');
+            }
+            if (!hide) {
+                if (upgradeBannerMo) { try { upgradeBannerMo.disconnect(); } catch (e) {} upgradeBannerMo = null; }
+                if (upgradeScanTimer) { clearTimeout(upgradeScanTimer); upgradeScanTimer = null; }
+                document.querySelectorAll('[data-agy-upgrade-banner="1"]').forEach((el) => {
+                    try { el.removeAttribute('data-agy-upgrade-banner'); } catch (e) {}
+                });
+                return;
+            }
+            scanAndMarkUpgradeBanners();
+            if (!upgradeBannerMo && typeof MutationObserver !== 'undefined' && document.body) {
+                upgradeBannerMo = new MutationObserver(() => {
+                    if (upgradeScanTimer) return;
+                    upgradeScanTimer = setTimeout(() => {
+                        upgradeScanTimer = null;
+                        scanAndMarkUpgradeBanners();
+                    }, 90);
+                });
+                upgradeBannerMo.observe(document.body, { childList: true, subtree: true });
+            }
+        } catch (e) {}
+    }
+
+    function triggerUpgradePlanAction() {
+        try {
+            const btns = findNativeUpgradeButtons();
+            if (btns.length > 0 && typeof btns[0].click === 'function') {
+                btns[0].click();
+                return;
+            }
+        } catch (e) {}
+        try { window.open('https://one.google.com/about/google-ai-plans/', '_blank', 'noopener,noreferrer'); } catch (e) {}
+    }
+
     function applyToolkitSettingsUiSideEffects(next) {
         applyToolkitLayoutCss();
+        syncUpgradeBannerVisibility();
         if (!next.contextEnabled) {
             ctxPopover.classList.remove('open');
             ctxToast.classList.remove('visible');
@@ -4394,11 +4498,13 @@ function initToolkitFeatures() {
             }
         },
         exportChat: exportActiveChatMarkdown,
+        openUpgradePlan: triggerUpgradePlanAction,
         pollContextNow: pollContextUsage,
         getLastContextData: () => lastContextData
     };
 
     applyToolkitLayoutCss();
+    syncUpgradeBannerVisibility();
     renderContextMiniBar();
     pollContextUsage(180);
     syncPromptNavigator(false, false);
@@ -4527,6 +4633,8 @@ function initToolkitFeatures() {
             try { document.removeEventListener('keydown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onChatSearchGlobalKeydown, true); } catch (e) {}
             if (chatSearchDebounceTimer) clearTimeout(chatSearchDebounceTimer);
+            if (upgradeScanTimer) clearTimeout(upgradeScanTimer);
+            if (upgradeBannerMo) { try { upgradeBannerMo.disconnect(); } catch (e) {} }
             try { featStyle.remove(); } catch (e) {}
             const lay = document.getElementById('agy-toolkit-layout-style');
             if (lay) try { lay.remove(); } catch (e) {}

@@ -4,7 +4,8 @@
     "name": "Traditional Chinese",
     "nativeName": "繁體中文",
     "rev": 4,
-    "count": 9273
+    "count": 9285,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "停止",
@@ -9279,6 +9280,18 @@
     "copy oauth redirect uri": "複製 OAuth 重新導向 URI",
     "you can open its conversations when it reconnects.": "重新連線後即可開啟其對話。",
     "agent's description (not verified)": "代理程式說明（未驗證）",
-    "subtitle": "副標題"
+    "subtitle": "副標題",
+    "fork in current folder": "在目前資料夾中分叉",
+    "fork in shared folder": "在共用資料夾中分叉",
+    "fork in new folder": "在新資料夾中分叉",
+    "fork to current folder": "分叉到目前資料夾",
+    "fork to new folder": "分叉到新資料夾",
+    "pin entire project": "釘選整個專案",
+    "unpin entire project": "取消釘選整個專案",
+    "conversation forked": "對話已分叉",
+    "upgrade to ai pro": "升級至 AI Pro",
+    "upgrade to ultra": "升級至 Ultra",
+    "upgrade to ai ultra": "升級至 AI Ultra",
+    "upgrade to plus": "升級至 Plus"
   }
 }

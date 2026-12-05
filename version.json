@@ -1,7 +1,7 @@
 {
-  "version": "3.9.1",
-  "releasedAt": "2026-12-04T02:50:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.9.1: добавлен перевод пункта «Subtitle → Подзаголовок» (все 12 языков) в меню фильтров чатов + полная локализация AntiGravity v44.9.1 и zero-telemetry статистика 12 языков и Linux через GitHub Release Assets.",
+  "version": "3.9.2",
+  "releasedAt": "2026-12-05T11:50:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.9.2: 1) исправлена светлая тема в поиске (кнопки «Контекст / Связи / Открыть →» и бейджи) + более чёткие иконки поиска/закладок в топбаре; 2) допереведены Pin Entire Project, Fork in Current Folder, Conversation Forked и Upgrade to AI Ultra (все 12 языков); 3) исправлено автозакрытие окна (i) после «Проверить обновления»; 4) добавлен переключатель «Скрыть баннер Upgrade» (ссылка переносится в «Инфо»); 5) добавлены 1-клик примеры промптов для gemini-decision-1 во вкладке AI.",
   "requiresRestart": false,
   "files": [
     "localization_injected.js",

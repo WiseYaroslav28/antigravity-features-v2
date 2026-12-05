@@ -4,7 +4,8 @@
     "name": "French",
     "nativeName": "Français",
     "rev": 4,
-    "count": 9274
+    "count": 9286,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "Arrêter",
@@ -9280,6 +9281,18 @@
     "copy oauth redirect uri": "Copier l'URI de redirection OAuth",
     "you can open its conversations when it reconnects.": "Vous pourrez ouvrir ses conversations lorsqu'il se reconnectera.",
     "agent's description (not verified)": "Description de l'agent (non vérifiée)",
-    "subtitle": "Sous-titre"
+    "subtitle": "Sous-titre",
+    "fork in current folder": "Dupliquer dans le dossier actuel",
+    "fork in shared folder": "Dupliquer dans le dossier partagé",
+    "fork in new folder": "Dupliquer dans un nouveau dossier",
+    "fork to current folder": "Dupliquer vers le dossier actuel",
+    "fork to new folder": "Dupliquer vers un nouveau dossier",
+    "pin entire project": "Épingler tout le projet",
+    "unpin entire project": "Désépingler tout le projet",
+    "conversation forked": "Conversation dupliquée",
+    "upgrade to ai pro": "Passer à AI Pro",
+    "upgrade to ultra": "Passer à Ultra",
+    "upgrade to ai ultra": "Passer à AI Ultra",
+    "upgrade to plus": "Passer à Plus"
   }
 }

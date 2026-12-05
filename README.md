@@ -76,6 +76,11 @@ Paste your own free Google AI Studio key in the **AI** tab of the `(i)` menu ([`
 - **MCP Tools + Auto-Synced Skill ([`antigravity-decisions`](skills/antigravity-decisions/SKILL.md)):** exposes `gemini_decide` and `gemini_decision_status` so AI agents offload rubric grading, visual QA, and triage without spending main AntiGravity quota.
 - **Built-in Quota Guard & Multi-Key Pool:** tracks per-key daily usage with exact **00:00 America/Los_Angeles (PT)** reset, 60 s sliding `RPM`/`TPM` windows, configurable daily soft cap (`5k / 9.5k / 25k / 100k`), and optional **Failover** / **Round-robin** switching with automatic `429` cooldown.
 - **Local-Only Security:** API keys are stored strictly server-side in `.gitignore`'d `backups/byok-secrets.json` (`0600`), never stored in `localStorage`/cookies, and never exposed in plaintext to the UI or agents.
+- **Not just for search — 1-click prompt examples inside `(i) → AI`:** ask any agent directly in chat:
+  - *"Read the `antigravity-decisions` skill, check my quota via `gemini_decision_status`, and suggest which checks in this project to offload to `gemini_decide`."*
+  - *"Audit my current `git diff` in one `gemini_decide` call: leaked API keys, SQL injection, debug logs, breaking API changes, and quality score 1–5."*
+  - *"Check `screenshot.png` directly from disk via `gemini_decide` (no base64): overlapping text, readable contrast, primary CTA visibility."*
+  - *"Run a checklist on `contract.pdf` in one `gemini_decide` call: auto-renewal, penalties, IP ownership, hidden fees, risk score 1–5."*
 
 ---
 

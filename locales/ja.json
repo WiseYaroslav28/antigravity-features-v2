@@ -4,7 +4,8 @@
     "name": "Japanese",
     "nativeName": "日本語",
     "rev": 4,
-    "count": 9274
+    "count": 9286,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "停止",
@@ -9280,6 +9281,18 @@
     "copy oauth redirect uri": "OAuth リダイレクト URI をコピー",
     "you can open its conversations when it reconnects.": "再接続すると会話を開くことができます。",
     "agent's description (not verified)": "エージェントの説明（未検証）",
-    "subtitle": "サブタイトル"
+    "subtitle": "サブタイトル",
+    "fork in current folder": "現在のフォルダでフォーク",
+    "fork in shared folder": "共有フォルダでフォーク",
+    "fork in new folder": "新しいフォルダでフォーク",
+    "fork to current folder": "現在のフォルダへフォーク",
+    "fork to new folder": "新しいフォルダへフォーク",
+    "pin entire project": "プロジェクト全体をピン留め",
+    "unpin entire project": "プロジェクト全体のピン留めを解除",
+    "conversation forked": "会話をフォークしました",
+    "upgrade to ai pro": "AI Pro にアップグレード",
+    "upgrade to ultra": "Ultra にアップグレード",
+    "upgrade to ai ultra": "AI Ultra にアップグレード",
+    "upgrade to plus": "Plus にアップグレード"
   }
 }

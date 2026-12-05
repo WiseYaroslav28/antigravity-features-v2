@@ -4,7 +4,8 @@
     "name": "Brazilian Portuguese",
     "nativeName": "Português (BR)",
     "rev": 4,
-    "count": 9274
+    "count": 9286,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "Parar",
@@ -9280,6 +9281,18 @@
     "copy oauth redirect uri": "Copiar URI de redirecionamento OAuth",
     "you can open its conversations when it reconnects.": "Você poderá abrir as conversas dele quando reconectar.",
     "agent's description (not verified)": "Descrição do agente (não verificada)",
-    "subtitle": "Subtítulo"
+    "subtitle": "Subtítulo",
+    "fork in current folder": "Bifurcar na pasta atual",
+    "fork in shared folder": "Bifurcar na pasta compartilhada",
+    "fork in new folder": "Bifurcar em nova pasta",
+    "fork to current folder": "Bifurcar para a pasta atual",
+    "fork to new folder": "Bifurcar para nova pasta",
+    "pin entire project": "Fixar projeto inteiro",
+    "unpin entire project": "Desafixar projeto inteiro",
+    "conversation forked": "Conversa bifurcada",
+    "upgrade to ai pro": "Fazer upgrade para AI Pro",
+    "upgrade to ultra": "Fazer upgrade para Ultra",
+    "upgrade to ai ultra": "Fazer upgrade para AI Ultra",
+    "upgrade to plus": "Fazer upgrade para Plus"
   }
 }

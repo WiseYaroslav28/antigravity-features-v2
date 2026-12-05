@@ -4,7 +4,8 @@
     "name": "Spanish",
     "nativeName": "Español",
     "rev": 4,
-    "count": 9274
+    "count": 9286,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "Detener",
@@ -9280,6 +9281,18 @@
     "copy oauth redirect uri": "Copiar URI de redireccionamiento de OAuth",
     "you can open its conversations when it reconnects.": "Podrás abrir sus conversaciones cuando se vuelva a conectar.",
     "agent's description (not verified)": "Descripción del agente (no verificada)",
-    "subtitle": "Subtítulo"
+    "subtitle": "Subtítulo",
+    "fork in current folder": "Bifurcar en la carpeta actual",
+    "fork in shared folder": "Bifurcar en la carpeta compartida",
+    "fork in new folder": "Bifurcar en una carpeta nueva",
+    "fork to current folder": "Bifurcar a la carpeta actual",
+    "fork to new folder": "Bifurcar a una carpeta nueva",
+    "pin entire project": "Fijar todo el proyecto",
+    "unpin entire project": "Desfijar todo el proyecto",
+    "conversation forked": "Conversación bifurcada",
+    "upgrade to ai pro": "Cambiar a AI Pro",
+    "upgrade to ultra": "Cambiar a Ultra",
+    "upgrade to ai ultra": "Cambiar a AI Ultra",
+    "upgrade to plus": "Cambiar a Plus"
   }
 }

@@ -4,7 +4,8 @@
     "name": "Simplified Chinese",
     "nativeName": "简体中文",
     "rev": 4,
-    "count": 9274
+    "count": 9286,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "停止",
@@ -9280,6 +9281,18 @@
     "copy oauth redirect uri": "复制 OAuth 重定向 URI",
     "you can open its conversations when it reconnects.": "重新连接后即可打开其对话。",
     "agent's description (not verified)": "Agent 描述（未验证）",
-    "subtitle": "副标题"
+    "subtitle": "副标题",
+    "fork in current folder": "在当前文件夹中分叉",
+    "fork in shared folder": "在共享文件夹中分叉",
+    "fork in new folder": "在新文件夹中分叉",
+    "fork to current folder": "分叉到当前文件夹",
+    "fork to new folder": "分叉到新文件夹",
+    "pin entire project": "置顶整个项目",
+    "unpin entire project": "取消置顶整个项目",
+    "conversation forked": "对话已分叉",
+    "upgrade to ai pro": "升级到 AI Pro",
+    "upgrade to ultra": "升级到 Ultra",
+    "upgrade to ai ultra": "升级到 AI Ultra",
+    "upgrade to plus": "升级到 Plus"
   }
 }

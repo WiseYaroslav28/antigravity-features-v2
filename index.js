@@ -168,6 +168,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   contextThreshold: 80,
   chatWidth: "default",
   promptNavEnabled: true,
+  hideUpgradeBanner: false,
   smartSearch: true,
   graphEnabled: true,
   vectorEnabled: false,
@@ -189,6 +190,7 @@ function sanitizeToolkitSettings(raw) {
     contextThreshold: Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80,
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
     promptNavEnabled: merged.promptNavEnabled !== false,
+    hideUpgradeBanner: merged.hideUpgradeBanner === true,
     smartSearch: merged.smartSearch !== false,
     graphEnabled: merged.graphEnabled !== false,
     vectorEnabled: merged.vectorEnabled === true,
@@ -2011,6 +2013,7 @@ const controlServer = http.createServer(async (req, res) => {
           body.contextAutoPopup !== undefined ||
           body.contextThreshold !== undefined ||
           body.promptNavEnabled !== undefined ||
+          body.hideUpgradeBanner !== undefined ||
           body.smartSearch !== undefined ||
           body.graphEnabled !== undefined ||
           body.vectorEnabled !== undefined ||
@@ -2056,6 +2059,7 @@ const controlServer = http.createServer(async (req, res) => {
             body.contextAutoPopup !== undefined ||
             body.contextThreshold !== undefined ||
             body.promptNavEnabled !== undefined ||
+            body.hideUpgradeBanner !== undefined ||
             body.smartSearch !== undefined ||
             body.graphEnabled !== undefined ||
             body.vectorEnabled !== undefined ||

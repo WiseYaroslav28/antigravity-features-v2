@@ -4,7 +4,8 @@
     "name": "Ukrainian",
     "nativeName": "Українська",
     "rev": 4,
-    "count": 9274
+    "count": 9286,
+    "version": "3.9.2"
   },
   "dict": {
     "stop": "Зупинити",
@@ -9280,6 +9281,18 @@
     "copy oauth redirect uri": "Копіювати uri перенаправлення OAuth",
     "you can open its conversations when it reconnects.": "Ви зможете відкрити його розмови, коли він знову підключиться.",
     "agent's description (not verified)": "Опис агента (не перевірено)",
-    "subtitle": "Підзаголовок"
+    "subtitle": "Підзаголовок",
+    "fork in current folder": "Відгалузити в поточній папці",
+    "fork in shared folder": "Відгалузити у спільній папці",
+    "fork in new folder": "Відгалузити в новій папці",
+    "fork to current folder": "Відгалузити до поточної папки",
+    "fork to new folder": "Відгалузити до нової папки",
+    "pin entire project": "Закріпити весь проєкт",
+    "unpin entire project": "Відкріпити весь проєкт",
+    "conversation forked": "Діалог відгалужено",
+    "upgrade to ai pro": "Перейти на AI Pro",
+    "upgrade to ultra": "Перейти на Ultra",
+    "upgrade to ai ultra": "Перейти на AI Ultra",
+    "upgrade to plus": "Перейти на Plus"
   }
 }
