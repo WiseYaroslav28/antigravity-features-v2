@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.9.3';
+const AGY_TOOLKIT_VERSION = '3.10.0';
 const AGY_LOCALE_CACHE_REV = 4;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -1038,6 +1038,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "Hide Upgrade banner",
         hideUpgradeHint: "Hides AI Ultra promo card (moves link to Info tab)",
         btnUpgradePlan: "Google AI Plan / Upgrade",
+        btnWrapped: "Wrapped 2026 — Year in Review",
+        btnWrappedSub: "100% local · 13 slides + 1080×1920 PNG",
         byokExamplesTitle: "Not just search: prompt examples",
         byokExamplesSub: "Any agent can call gemini_decide (0 output tokens)",
         byokEx1Lbl: "Ask agent what fits this project",
@@ -1233,6 +1235,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "Скрыть баннер Upgrade",
         hideUpgradeHint: "Убирает плашку AI Ultra (ссылка остаётся в «Инфо»)",
         btnUpgradePlan: "Тариф Google AI / Upgrade",
+        btnWrapped: "Итоги 2026 (Wrapped)",
+        btnWrappedSub: "100% локально · 13 слайдов + PNG для сторис",
         byokExamplesTitle: "Не только поиск: примеры для чата",
         byokExamplesSub: "Любой агент умеет вызывать gemini_decide (0 токенов вывода)",
         byokEx1Lbl: "Спросить агента, что ускорить в проекте",
@@ -1428,6 +1432,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "隐藏升级横幅",
         hideUpgradeHint: "隐藏 AI Ultra 推广卡片（链接移至“信息”标签页）",
         btnUpgradePlan: "Google AI 套餐 / 升级",
+        btnWrapped: "2026 年度回顾 (Wrapped)",
+        btnWrappedSub: "100% 本地 · 13 页故事 + 1080×1920 PNG",
         byokExamplesTitle: "不止搜索：聊天提示词示例",
         byokExamplesSub: "任意 Agent 都可调用 gemini_decide（0 输出 Token）",
         byokEx1Lbl: "让 Agent 推荐本项目用法",
@@ -1623,6 +1629,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "隱藏升級橫幅",
         hideUpgradeHint: "隱藏 AI Ultra 推廣卡片（連結移至「資訊」分頁）",
         btnUpgradePlan: "Google AI 方案 / 升級",
+        btnWrapped: "2026 年度回顧 (Wrapped)",
+        btnWrappedSub: "100% 本機 · 13 頁故事 + 1080×1920 PNG",
         byokExamplesTitle: "不只搜尋：對話提示詞範例",
         byokExamplesSub: "任何 Agent 皆可呼叫 gemini_decide（0 輸出 Token）",
         byokEx1Lbl: "請 Agent 推薦本專案用法",
@@ -1818,6 +1826,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "Ocultar banner Upgrade",
         hideUpgradeHint: "Oculta el aviso AI Ultra (enlace en la pestaña Info)",
         btnUpgradePlan: "Plan Google AI / Upgrade",
+        btnWrapped: "Wrapped 2026 — Resumen anual",
+        btnWrappedSub: "100% local · 13 slides + PNG 1080×1920",
         byokExamplesTitle: "No solo búsqueda: ejemplos de prompts",
         byokExamplesSub: "Cualquier agente usa gemini_decide (0 tokens de salida)",
         byokEx1Lbl: "Preguntar cómo usarlo en el proyecto",
@@ -2013,6 +2023,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "Ocultar banner Upgrade",
         hideUpgradeHint: "Oculta o cartão AI Ultra (link vai para a aba Info)",
         btnUpgradePlan: "Plano Google AI / Upgrade",
+        btnWrapped: "Wrapped 2026 — Retrospectiva",
+        btnWrappedSub: "100% local · 13 slides + PNG 1080×1920",
         byokExamplesTitle: "Não só busca: exemplos de prompts",
         byokExamplesSub: "Qualquer agente usa gemini_decide (0 tokens de saída)",
         byokEx1Lbl: "Perguntar como usar neste projeto",
@@ -2208,6 +2220,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "アップグレード表示を隠す",
         hideUpgradeHint: "AI Ultra 案内を非表示（情報タブへ移動）",
         btnUpgradePlan: "Google AI プラン / アップグレード",
+        btnWrapped: "Wrapped 2026 — 年間まとめ",
+        btnWrappedSub: "100% ローカル · 13スライド + 1080×1920 PNG",
         byokExamplesTitle: "検索だけじゃない：プロンプト例",
         byokExamplesSub: "全エージェントが gemini_decide を利用可能（出力0トークン）",
         byokEx1Lbl: "このプロジェクトでの活用法を聞く",
@@ -2403,6 +2417,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "업그레이드 배너 숨기기",
         hideUpgradeHint: "AI Ultra 안내 숨김 (정보 탭으로 링크 이동)",
         btnUpgradePlan: "Google AI 요금제 / 업그레이드",
+        btnWrapped: "Wrapped 2026 — 연말 결산",
+        btnWrappedSub: "100% 로컬 · 13장 스토리 + 1080×1920 PNG",
         byokExamplesTitle: "검색 외 활용: 프롬프트 예시",
         byokExamplesSub: "모든 에이전트가 gemini_decide 호출 가능 (출력 0토큰)",
         byokEx1Lbl: "프로젝트 맞춤 활용법 물어보기",
@@ -2598,6 +2614,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "Upgrade-Banner ausblenden",
         hideUpgradeHint: "Blendet AI Ultra Hinweis aus (Link im Info-Tab)",
         btnUpgradePlan: "Google AI Tarif / Upgrade",
+        btnWrapped: "Wrapped 2026 — Jahresrückblick",
+        btnWrappedSub: "100% lokal · 13 Slides + 1080×1920 PNG",
         byokExamplesTitle: "Nicht nur Suche: Prompt-Beispiele",
         byokExamplesSub: "Jeder Agent nutzt gemini_decide (0 Output-Tokens)",
         byokEx1Lbl: "Agent nach Projekt-Ideen fragen",
@@ -2793,6 +2811,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "Masquer la bannière Upgrade",
         hideUpgradeHint: "Cache la carte AI Ultra (lien déplacé dans Info)",
         btnUpgradePlan: "Forfait Google AI / Upgrade",
+        btnWrapped: "Wrapped 2026 — Rétrospective",
+        btnWrappedSub: "100% local · 13 slides + PNG 1080×1920",
         byokExamplesTitle: "Pas que la recherche : exemples",
         byokExamplesSub: "Tout agent peut appeler gemini_decide (0 token généré)",
         byokEx1Lbl: "Demander les usages pour ce projet",
@@ -2988,6 +3008,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "Сховати банер Upgrade",
         hideUpgradeHint: "Прибирає плашку AI Ultra (посилання в «Інфо»)",
         btnUpgradePlan: "Тариф Google AI / Upgrade",
+        btnWrapped: "Підсумки 2026 (Wrapped)",
+        btnWrappedSub: "100% локально · 13 слайдів + PNG для сторіс",
         byokExamplesTitle: "Не лише пошук: приклади для чату",
         byokExamplesSub: "Будь-який агент може викликати gemini_decide (0 токенів)",
         byokEx1Lbl: "Запитати агента, що прискорити",
@@ -3183,6 +3205,8 @@ const TOOLKIT_I18N = {
         hideUpgrade: "Upgrade bannerını gizle",
         hideUpgradeHint: "AI Ultra kartını gizler (bağlantı Bilgi sekmesinde)",
         btnUpgradePlan: "Google AI Planı / Upgrade",
+        btnWrapped: "Wrapped 2026 — Yılın Özeti",
+        btnWrappedSub: "%100 yerel · 13 slayt + 1080×1920 PNG",
         byokExamplesTitle: "Sadece arama değil: prompt örnekleri",
         byokExamplesSub: "Her ajan gemini_decide çağırabilir (0 çıktı tokenı)",
         byokEx1Lbl: "Bu projede nasıl kullanılır?",
@@ -31436,6 +31460,16 @@ function initLanguageSwitcher() {
                 </div>
 
                 <div class="agy-community-block">
+                    <button type="button" class="agy-wrapped-btn" id="update-wrapped-action-btn">
+                        <span class="agy-wrapped-left">
+                            <span class="agy-wrapped-icon" aria-hidden="true">${AGY_TOP_ICONS.sparkle}</span>
+                            <span class="agy-wrapped-text">
+                                <span class="agy-wrapped-title" id="update-wrapped-lbl">Wrapped 2026</span>
+                                <span class="agy-wrapped-sub" id="update-wrapped-sub">Your local year in review · 1080×1920 PNG</span>
+                            </span>
+                        </span>
+                        <span class="agy-feedback-arrow">↗</span>
+                    </button>
                     <div class="agy-community-grid">
                         <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
@@ -32362,6 +32396,71 @@ function initLanguageSwitcher() {
             background: var(--onyx-selected, rgba(128, 128, 128, 0.18));
             border-color: var(--glass-border, rgba(160, 174, 192, 0.34));
         }
+        .agy-wrapped-btn {
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 11px;
+            margin-bottom: 2px;
+            border-radius: 12px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.24));
+            background: var(--secondary, rgba(128, 128, 128, 0.08));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, scale 0.14s ease;
+        }
+        .agy-wrapped-btn.is-seasonal {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.13) 0%, rgba(168, 85, 247, 0.15) 55%, rgba(163, 230, 53, 0.13) 100%);
+            border-color: rgba(168, 85, 247, 0.42);
+        }
+        .agy-wrapped-btn:hover {
+            border-color: rgba(168, 85, 247, 0.72);
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.18);
+        }
+        .agy-wrapped-btn:active { scale: 0.98; }
+        .agy-wrapped-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .agy-wrapped-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #38bdf8, #a855f7, #84cc16);
+            color: #ffffff;
+        }
+        .agy-wrapped-icon svg { width: 14px; height: 14px; }
+        .agy-wrapped-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+        .agy-wrapped-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--foreground, #e8eaed);
+            line-height: 1.25;
+        }
+        .agy-wrapped-sub {
+            font-size: 10.5px;
+            color: var(--muted-foreground, #9aa0a6);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         .agy-feedback-link {
             width: 100%;
             box-sizing: border-box;
@@ -33114,6 +33213,9 @@ function initLanguageSwitcher() {
         setTxt('tk-lbl-hide-upgrade', tk('hideUpgrade'));
         setTxt('tk-hint-hide-upgrade', tk('hideUpgradeHint'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
+        setTxt('update-wrapped-lbl', tk('btnWrapped'));
+        const wrappedSubEl = document.getElementById('update-wrapped-sub');
+        if (wrappedSubEl && !wrappedSubEl.dataset.errMsg) wrappedSubEl.textContent = tk('btnWrappedSub');
         setTxt('tk-lbl-byok-ex-title', tk('byokExamplesTitle'));
         setTxt('tk-hint-byok-ex-sub', tk('byokExamplesSub'));
         setTxt('tk-byok-ex-1', tk('byokEx1Lbl'));
@@ -33216,6 +33318,46 @@ function initLanguageSwitcher() {
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ hideUpgradeBanner: cur.hideUpgradeBanner !== true });
             renderToolkitControls();
+        });
+    }
+    const btnInfoWrappedAct = document.getElementById('update-wrapped-action-btn');
+    if (btnInfoWrappedAct) {
+        try {
+            const mo = new Date().getMonth();
+            if (mo === 11 || mo === 0) btnInfoWrappedAct.classList.add('is-seasonal');
+        } catch (e) {}
+        btnInfoWrappedAct.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const subEl = document.getElementById('update-wrapped-sub');
+            const nowD = new Date();
+            const yr = nowD.getMonth() === 0 ? (nowD.getFullYear() - 1) : nowD.getFullYear();
+            const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
+            const wrappedUrl = `http://127.0.0.1:39228/wrapped?lang=${encodeURIComponent(activeLang)}&year=${yr}`;
+            let ready = false;
+            try {
+                const pr = await fetch('http://127.0.0.1:39228/api/wrapped/ping', { cache: 'no-store' });
+                ready = pr.ok;
+            } catch (err) {}
+            if (!ready) {
+                if (subEl) {
+                    subEl.dataset.errMsg = '1';
+                    subEl.textContent = tk('searchRestartHint');
+                    subEl.style.color = '#d97706';
+                    setTimeout(() => {
+                        delete subEl.dataset.errMsg;
+                        subEl.textContent = tk('btnWrappedSub');
+                        subEl.style.color = '';
+                    }, 4500);
+                }
+                return;
+            }
+            try {
+                if (typeof window.__antigravity_open_external === 'function') {
+                    await window.__antigravity_open_external(wrappedUrl);
+                    return;
+                }
+            } catch (err) {}
+            try { window.open(wrappedUrl, '_blank', 'noopener,noreferrer'); } catch (err) {}
         });
     }
     const btnInfoUpgradeAct = document.getElementById('update-upgrade-action-btn');

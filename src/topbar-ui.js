@@ -413,6 +413,16 @@ function initLanguageSwitcher() {
                 </div>
 
                 <div class="agy-community-block">
+                    <button type="button" class="agy-wrapped-btn" id="update-wrapped-action-btn">
+                        <span class="agy-wrapped-left">
+                            <span class="agy-wrapped-icon" aria-hidden="true">${AGY_TOP_ICONS.sparkle}</span>
+                            <span class="agy-wrapped-text">
+                                <span class="agy-wrapped-title" id="update-wrapped-lbl">Wrapped 2026</span>
+                                <span class="agy-wrapped-sub" id="update-wrapped-sub">Your local year in review · 1080×1920 PNG</span>
+                            </span>
+                        </span>
+                        <span class="agy-feedback-arrow">↗</span>
+                    </button>
                     <div class="agy-community-grid">
                         <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
@@ -1339,6 +1349,71 @@ function initLanguageSwitcher() {
             background: var(--onyx-selected, rgba(128, 128, 128, 0.18));
             border-color: var(--glass-border, rgba(160, 174, 192, 0.34));
         }
+        .agy-wrapped-btn {
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 11px;
+            margin-bottom: 2px;
+            border-radius: 12px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.24));
+            background: var(--secondary, rgba(128, 128, 128, 0.08));
+            color: var(--foreground, #e8eaed);
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, scale 0.14s ease;
+        }
+        .agy-wrapped-btn.is-seasonal {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.13) 0%, rgba(168, 85, 247, 0.15) 55%, rgba(163, 230, 53, 0.13) 100%);
+            border-color: rgba(168, 85, 247, 0.42);
+        }
+        .agy-wrapped-btn:hover {
+            border-color: rgba(168, 85, 247, 0.72);
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.18);
+        }
+        .agy-wrapped-btn:active { scale: 0.98; }
+        .agy-wrapped-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .agy-wrapped-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #38bdf8, #a855f7, #84cc16);
+            color: #ffffff;
+        }
+        .agy-wrapped-icon svg { width: 14px; height: 14px; }
+        .agy-wrapped-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+        .agy-wrapped-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--foreground, #e8eaed);
+            line-height: 1.25;
+        }
+        .agy-wrapped-sub {
+            font-size: 10.5px;
+            color: var(--muted-foreground, #9aa0a6);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         .agy-feedback-link {
             width: 100%;
             box-sizing: border-box;
@@ -2091,6 +2166,9 @@ function initLanguageSwitcher() {
         setTxt('tk-lbl-hide-upgrade', tk('hideUpgrade'));
         setTxt('tk-hint-hide-upgrade', tk('hideUpgradeHint'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
+        setTxt('update-wrapped-lbl', tk('btnWrapped'));
+        const wrappedSubEl = document.getElementById('update-wrapped-sub');
+        if (wrappedSubEl && !wrappedSubEl.dataset.errMsg) wrappedSubEl.textContent = tk('btnWrappedSub');
         setTxt('tk-lbl-byok-ex-title', tk('byokExamplesTitle'));
         setTxt('tk-hint-byok-ex-sub', tk('byokExamplesSub'));
         setTxt('tk-byok-ex-1', tk('byokEx1Lbl'));
@@ -2193,6 +2271,46 @@ function initLanguageSwitcher() {
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ hideUpgradeBanner: cur.hideUpgradeBanner !== true });
             renderToolkitControls();
+        });
+    }
+    const btnInfoWrappedAct = document.getElementById('update-wrapped-action-btn');
+    if (btnInfoWrappedAct) {
+        try {
+            const mo = new Date().getMonth();
+            if (mo === 11 || mo === 0) btnInfoWrappedAct.classList.add('is-seasonal');
+        } catch (e) {}
+        btnInfoWrappedAct.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const subEl = document.getElementById('update-wrapped-sub');
+            const nowD = new Date();
+            const yr = nowD.getMonth() === 0 ? (nowD.getFullYear() - 1) : nowD.getFullYear();
+            const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
+            const wrappedUrl = `http://127.0.0.1:39228/wrapped?lang=${encodeURIComponent(activeLang)}&year=${yr}`;
+            let ready = false;
+            try {
+                const pr = await fetch('http://127.0.0.1:39228/api/wrapped/ping', { cache: 'no-store' });
+                ready = pr.ok;
+            } catch (err) {}
+            if (!ready) {
+                if (subEl) {
+                    subEl.dataset.errMsg = '1';
+                    subEl.textContent = tk('searchRestartHint');
+                    subEl.style.color = '#d97706';
+                    setTimeout(() => {
+                        delete subEl.dataset.errMsg;
+                        subEl.textContent = tk('btnWrappedSub');
+                        subEl.style.color = '';
+                    }, 4500);
+                }
+                return;
+            }
+            try {
+                if (typeof window.__antigravity_open_external === 'function') {
+                    await window.__antigravity_open_external(wrappedUrl);
+                    return;
+                }
+            } catch (err) {}
+            try { window.open(wrappedUrl, '_blank', 'noopener,noreferrer'); } catch (err) {}
         });
     }
     const btnInfoUpgradeAct = document.getElementById('update-upgrade-action-btn');

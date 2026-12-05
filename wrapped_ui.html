@@ -1,0 +1,2598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>AntiGravity Wrapped 2026</title>
+<style>
+  :root {
+    --bg-a: #090b12;
+    --bg-b: #161032;
+    --accent: #a3e635;
+    --accent-2: #38bdf8;
+    --accent-3: #a855f7;
+    --ink: #f8fafc;
+    --ink-muted: rgba(248, 250, 252, 0.72);
+    --ink-soft: rgba(248, 250, 252, 0.48);
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --stage-w: min(432px, 100vw);
+    --stage-h: min(790px, 100dvh - 24px);
+    --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #05060b;
+    color: var(--ink);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .app-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    background: radial-gradient(circle at 20% 15%, var(--bg-b), #05060b 70%);
+    transition: background-color 450ms ease-out;
+  }
+
+  /* Desktop side nav arrows */
+  .side-nav {
+    position: fixed;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 30;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(15, 18, 28, 0.72);
+    color: #fff;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    transition: box-shadow 160ms ease-out, scale 150ms ease-out, background-color 160ms ease-out, opacity 200ms ease-out;
+  }
+  .side-nav.prev { left: max(14px, calc(50% - var(--stage-w) / 2 - 68px)); }
+  .side-nav.next { right: max(14px, calc(50% - var(--stage-w) / 2 - 68px)); }
+  .side-nav:hover:not(:disabled) { background: rgba(255,255,255,0.16); box-shadow: 0 6px 24px rgba(0,0,0,0.45); }
+  .side-nav:active:not(:disabled) { scale: 0.94; }
+  .side-nav:disabled { opacity: 0.22; cursor: default; }
+
+  @media (max-width: 590px) {
+    .app-shell { padding: 0; }
+    :root { --stage-h: 100dvh; --stage-w: 100vw; }
+    .stage { border-radius: 0 !important; border: none !important; }
+    .side-nav { display: none; }
+  }
+
+  :where(a, button, input, select, [tabindex]):focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  :where(button) {
+    font-family: inherit;
+    transition: box-shadow 150ms ease-out, scale 140ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+  :where(button):active:not(:disabled) { scale: 0.97; }
+
+  /* Main 9:16 Story Stage */
+  .stage {
+    position: relative;
+    width: var(--stage-w);
+    height: var(--stage-h);
+    border-radius: 28px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 100%);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Ambient prism orbs (compositor-only, opted in via prefers-reduced-motion: no-preference) */
+  .aurora {
+    position: absolute;
+    inset: -25%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 999px;
+    opacity: 0.42;
+    filter: blur(64px);
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 340px; height: 340px;
+    top: -4%; left: -8%;
+    background: radial-gradient(circle, var(--accent-2), transparent 68%);
+  }
+  .orb-2 {
+    width: 380px; height: 380px;
+    bottom: -8%; right: -12%;
+    background: radial-gradient(circle, var(--accent-3), transparent 68%);
+  }
+  .orb-3 {
+    width: 260px; height: 260px;
+    top: 38%; left: 32%;
+    background: radial-gradient(circle, var(--accent), transparent 72%);
+    opacity: 0.22;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .orb-1 { animation: floatA 11s ease-in-out infinite alternate; }
+    .orb-2 { animation: floatB 13s ease-in-out infinite alternate; }
+    .orb-3 { animation: floatC 9s ease-in-out infinite alternate; }
+    .stage.is-paused .orb { animation-play-state: paused; }
+  }
+  @keyframes floatA { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(42px,34px,0) scale(1.12); } }
+  @keyframes floatB { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-46px,-30px,0) scale(1.15); } }
+  @keyframes floatC { from { transform: translate3d(0,0,0) scale(0.95); } to { transform: translate3d(-26px,32px,0) scale(1.1); } }
+
+  /* Subtle film grain */
+  .grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.045;
+    background-image: radial-gradient(rgba(255,255,255,0.9) 1px, transparent 0);
+    background-size: 4px 4px;
+  }
+
+  /* Top story progress & controls */
+  .hud-top {
+    position: relative;
+    z-index: 20;
+    padding: 12px 14px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.52) 0%, transparent 100%);
+  }
+  .progress-row {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+  }
+  .prog-seg {
+    flex: 1;
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.22);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+  }
+  .prog-seg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    border-radius: 99px;
+    transform-origin: left center;
+    transform: scaleX(var(--p, 0));
+    transition: transform 80ms linear;
+  }
+  .prog-seg.done::after { transform: scaleX(1); }
+  .prog-seg:hover { background: rgba(255,255,255,0.38); }
+
+  .hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-mini {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: rgba(255,255,255,0.9);
+  }
+  .brand-mini svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .brand-year-pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.14);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  .hud-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .icon-btn {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(0,0,0,0.34);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.16); box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+  .icon-btn.active { background: rgba(163, 230, 53, 0.22); border-color: rgba(163, 230, 53, 0.65); color: #d9f99d; }
+
+  .lang-select {
+    height: 28px;
+    line-height: 1;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(0,0,0,0.42);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .lang-select option { background: #111422; color: #fff; }
+
+  /* Slide content container */
+  .slide-viewport {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    padding: 10px 22px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide-viewport::-webkit-scrollbar { display: none; }
+
+  .slide-inner {
+    margin: auto 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .slide-inner.enter-next {
+      animation: slideInNext 340ms ease-out both;
+      animation: slideInNext 380ms linear(0, 0.42 18%, 0.92 48%, 1.02 74%, 1) both;
+    }
+    .slide-inner.enter-prev {
+      animation: slideInPrev 340ms ease-out both;
+      animation: slideInPrev 380ms linear(0, 0.42 18%, 0.92 48%, 1.02 74%, 1) both;
+    }
+  }
+  @keyframes slideInNext {
+    from { opacity: 0; transform: translate3d(24px, 6px, 0) scale(0.985); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes slideInPrev {
+    from { opacity: 0; transform: translate3d(-24px, 6px, 0) scale(0.985); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* Typography */
+  .kicker {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .h-hero {
+    margin: 0;
+    font-size: clamp(32px, 8.6vw, 44px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .h-title {
+    margin: 0;
+    font-size: clamp(23px, 6.2vw, 30px);
+    font-weight: 850;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+  .mega-num {
+    margin: 0;
+    font-size: clamp(58px, 16vw, 88px);
+    font-weight: 950;
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #ffffff 18%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+  .sub-sm {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  /* Cards & grids */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 14px 16px;
+    backdrop-filter: blur(12px);
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat-tile {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 16px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-val {
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  /* Primary CTA */
+  .btn-primary {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: #090b12;
+    font-size: 15px;
+    font-weight: 850;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .btn-primary:hover { filter: brightness(1.06); box-shadow: 0 12px 32px rgba(0,0,0,0.48); }
+
+  .btn-ghost {
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+  /* Cover */
+  .cover-logo {
+    width: 78px;
+    height: 78px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 18px 46px rgba(56, 189, 248, 0.25);
+  }
+  .name-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  .name-input-row label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .name-input-row input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    padding: 4px 2px;
+  }
+
+  .privacy-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 999px;
+    padding: 6px 12px;
+    width: fit-content;
+  }
+
+  /* Loading bar */
+  .load-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.14);
+    overflow: hidden;
+  }
+  .load-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    width: 12%;
+    transition: width 180ms ease-out;
+  }
+
+  /* Quiz choices */
+  .quiz-stack { display: flex; flex-direction: column; gap: 9px; }
+  .quiz-opt {
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .quiz-opt:hover { background: rgba(255,255,255,0.15); border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+  .quiz-opt.correct { background: rgba(163, 230, 53, 0.28); border-color: #a3e635; }
+  .quiz-opt.wrong { background: rgba(248, 113, 113, 0.18); border-color: rgba(248,113,113,0.6); opacity: 0.72; }
+
+  /* Quote box (First prompt) */
+  .quote-card {
+    position: relative;
+    background: rgba(0,0,0,0.34);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 22px;
+    padding: 20px 18px 18px;
+  }
+  .quote-mark {
+    font-size: 48px;
+    line-height: 0.6;
+    font-weight: 900;
+    color: var(--accent);
+    opacity: 0.75;
+    margin-bottom: 8px;
+  }
+  .quote-text {
+    font-size: 16.5px;
+    line-height: 1.48;
+    font-weight: 650;
+    color: #fff;
+    word-break: break-word;
+    user-select: text;
+  }
+  .masked-blur {
+    filter: blur(6px);
+    opacity: 0.6;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* 12-Month Calendar Grid */
+  .cal-months {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .cal-m {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 11px;
+    padding: 6px;
+  }
+  .cal-m-lbl {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-d {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.07);
+  }
+  .cal-d.l1 { background: rgba(52, 211, 153, 0.34); }
+  .cal-d.l2 { background: rgba(52, 211, 153, 0.62); }
+  .cal-d.l3 { background: #34d399; }
+  .cal-d.l4 { background: #bef264; box-shadow: 0 0 6px rgba(190,242,100,0.6); }
+
+  /* 24h Hourly Equalizer */
+  .hour-bars {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    align-items: end;
+    gap: 2.5px;
+    height: 112px;
+    padding: 8px 4px 2px;
+  }
+  .h-bar {
+    width: 100%;
+    min-height: 4px;
+    border-radius: 4px 4px 2px 2px;
+    background: rgba(255,255,255,0.22);
+    transition: height 450ms ease-out;
+  }
+  .h-bar.night { background: linear-gradient(180deg, #818cf8, #4f46e5); }
+  .h-bar.day { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+  .h-bar.peak { background: linear-gradient(180deg, #fef08a, #a3e635); box-shadow: 0 0 10px rgba(163,230,53,0.65); }
+  .hour-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--ink-soft);
+    padding: 2px 2px 0;
+  }
+
+  /* Native swipeable Top 5 Projects collector card deck */
+  .proj-scroller {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 6px 4px 12px;
+    margin: 0 -4px;
+    scrollbar-width: none;
+  }
+  .proj-scroller::-webkit-scrollbar { display: none; }
+  .proj-card {
+    flex: 0 0 86%;
+    scroll-snap-align: center;
+    position: relative;
+    border-radius: 22px;
+    background: linear-gradient(155deg, #121520 0%, #1d1538 100%);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 34px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.48);
+  }
+  .proj-card-body {
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .proj-card-strip {
+    background: var(--card-accent, #a3e635);
+    color: #090b12;
+    font-size: 10px;
+    font-weight: 950;
+    letter-spacing: 0.18em;
+    writing-mode: vertical-rl;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+  }
+  .proj-mono {
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid var(--card-accent, #a3e635);
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    font-weight: 950;
+    color: var(--card-accent, #a3e635);
+  }
+  .proj-name {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+  .proj-kv {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 5px 0;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-variant-numeric: tabular-nums;
+  }
+  .proj-kv span:first-child { color: var(--ink-soft); font-weight: 650; text-transform: uppercase; font-size: 10px; letter-spacing: 0.06em; }
+  .proj-kv strong { color: #fff; font-weight: 850; }
+  .deck-dots { display: flex; justify-content: center; gap: 6px; }
+  .deck-dot {
+    width: 7px; height: 7px; border-radius: 99px;
+    background: rgba(255,255,255,0.24);
+    border: none; padding: 0; cursor: pointer;
+    transition: width 180ms ease-out, background-color 180ms ease-out;
+  }
+  .deck-dot.active { width: 20px; background: var(--accent); }
+
+  /* Horizontal metric bars */
+  .bar-list { display: flex; flex-direction: column; gap: 9px; }
+  .bar-row { display: flex; flex-direction: column; gap: 4px; }
+  .bar-head {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .bar-head .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-head .val { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); flex-shrink: 0; }
+  .bar-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.11); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+
+  /* Thermal Store Receipt */
+  .receipt {
+    background: #f6f4ec;
+    color: #171923;
+    font-family: var(--font-mono);
+    padding: 18px 18px 16px;
+    border-radius: 4px;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.55);
+    position: relative;
+    clip-path: polygon(
+      0% 8px, 3% 0%, 6% 8px, 9% 0%, 12% 8px, 15% 0%, 18% 8px, 21% 0%, 24% 8px, 27% 0%, 30% 8px, 33% 0%, 36% 8px, 39% 0%, 42% 8px, 45% 0%, 48% 8px, 51% 0%, 54% 8px, 57% 0%, 60% 8px, 63% 0%, 66% 8px, 69% 0%, 72% 8px, 75% 8px, 78% 0%, 81% 8px, 84% 0%, 87% 8px, 90% 0%, 93% 8px, 96% 0%, 100% 8px,
+      100% calc(100% - 8px), 96% 100%, 93% calc(100% - 8px), 90% 100%, 87% calc(100% - 8px), 84% 100%, 81% calc(100% - 8px), 78% 100%, 75% calc(100% - 8px), 72% 100%, 69% calc(100% - 8px), 66% 100%, 63% calc(100% - 8px), 60% 100%, 57% calc(100% - 8px), 54% 100%, 51% calc(100% - 8px), 48% 100%, 45% calc(100% - 8px), 42% 100%, 39% calc(100% - 8px), 36% 100%, 33% calc(100% - 8px), 30% 100%, 27% calc(100% - 8px), 24% 100%, 21% calc(100% - 8px), 18% 100%, 15% calc(100% - 8px), 12% 100%, 9% calc(100% - 8px), 6% 100%, 3% calc(100% - 8px), 0% calc(100% - 8px)
+    );
+  }
+  .rec-center { text-align: center; }
+  .rec-title { font-size: 14px; font-weight: 900; letter-spacing: 0.08em; }
+  .rec-dash { border-top: 1.5px dashed rgba(23,25,35,0.34); margin: 9px 0; }
+  .rec-row { display: flex; justify-content: space-between; font-size: 11.5px; line-height: 1.65; }
+  .rec-row.save { color: #047857; font-weight: 800; }
+  .rec-row.total { font-size: 16px; font-weight: 950; margin-top: 2px; }
+  .rec-barcode {
+    margin: 10px auto 4px;
+    height: 26px;
+    width: 82%;
+    background: repeating-linear-gradient(90deg, #171923 0 2px, transparent 2px 4px, #171923 4px 5px, transparent 5px 8px, #171923 8px 11px, transparent 11px 13px);
+    opacity: 0.78;
+  }
+
+  /* Language stacked bar */
+  .lang-stack {
+    display: flex;
+    height: 14px;
+    border-radius: 99px;
+    overflow: hidden;
+    gap: 2px;
+  }
+  .lang-seg { height: 100%; border-radius: 3px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.14);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip-dot { width: 8px; height: 8px; border-radius: 99px; }
+
+  /* Prompt Age giant card */
+  .age-mega {
+    font-size: clamp(92px, 28vw, 138px);
+    font-weight: 950;
+    line-height: 0.88;
+    letter-spacing: -0.05em;
+    color: #a78bfa;
+    text-align: center;
+    text-shadow: 0 18px 46px rgba(139, 92, 246, 0.42);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Share Card canvas preview */
+  .share-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .share-canvas-preview {
+    width: min(232px, 58vw);
+    aspect-ratio: 9 / 16;
+    border-radius: 18px;
+    border: 1.5px solid rgba(255,255,255,0.24);
+    box-shadow: 0 20px 54px rgba(0,0,0,0.62);
+    display: block;
+    background: #090b12;
+  }
+  .theme-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .theme-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,0.26);
+    cursor: pointer;
+    padding: 0;
+  }
+  .theme-dot.active { border-color: #ffffff; scale: 1.14; box-shadow: 0 0 14px rgba(255,255,255,0.5); }
+  .share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* Bottom footer tap bar */
+  .hud-bottom {
+    position: relative;
+    z-index: 20;
+    padding: 6px 16px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-soft);
+    background: linear-gradient(0deg, rgba(0,0,0,0.48) 0%, transparent 100%);
+  }
+  .nav-pill-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-pill-btn:hover:not(:disabled) { background: rgba(255,255,255,0.18); }
+  .nav-pill-btn:disabled { opacity: 0.25; cursor: default; }
+
+  /* Subtle toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    translate: -50% 16px;
+    z-index: 60;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: #10b981;
+    color: #04130c;
+    font-size: 12.5px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease-out, translate 200ms ease-out;
+  }
+  .toast.show { opacity: 1; translate: -50% 0; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <button type="button" class="side-nav prev" id="side-prev" aria-label="Previous slide">‹</button>
+
+  <main class="stage" id="stage" aria-live="polite">
+    <div class="aurora" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="hud-top">
+      <div class="progress-row" id="progress-row" role="tablist" aria-label="Story slides"></div>
+      <div class="hud-bar">
+        <div class="brand-mini">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5L21 20.5H16.6L14.5 16.1H9.5L7.4 20.5H3L12 2.5ZM12 9.4L10.7 12.8H13.3L12 9.4Z" fill="url(#agG)"/>
+            <defs><linearGradient id="agG" x1="3" y1="2.5" x2="21" y2="20.5" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="0.5" stop-color="#a855f7"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs>
+          </svg>
+          <span>AntiGravity</span>
+          <span class="brand-year-pill" id="hud-year">2026</span>
+        </div>
+        <div class="hud-controls">
+          <button type="button" class="icon-btn" id="btn-pause" title="Pause / Play (P)">⏸</button>
+          <button type="button" class="icon-btn" id="btn-sound" title="Ambient sound (M)">🔇</button>
+          <button type="button" class="icon-btn" id="btn-privacy" title="Privacy mode">👁</button>
+          <select class="lang-select" id="lang-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="ru">RU</option>
+            <option value="uk">UK</option>
+            <option value="zh-CN">简中</option>
+            <option value="zh-TW">繁中</option>
+            <option value="es">ES</option>
+            <option value="pt-BR">PT</option>
+            <option value="ja">JA</option>
+            <option value="ko">KO</option>
+            <option value="de">DE</option>
+            <option value="fr">FR</option>
+            <option value="tr">TR</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <section class="slide-viewport" id="slide-viewport">
+      <div class="slide-inner" id="slide-inner"></div>
+    </section>
+
+    <footer class="hud-bottom">
+      <button type="button" class="nav-pill-btn" id="btn-prev">←</button>
+      <span id="slide-counter">1 / 1</span>
+      <button type="button" class="nav-pill-btn" id="btn-next">→</button>
+    </footer>
+  </main>
+
+  <button type="button" class="side-nav next" id="side-next" aria-label="Next slide">›</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------------- 12-Language UI Dictionary ----------------
+  const EN = {
+    localBadge: '100% local · Your data never leaves this PC',
+    scanning: 'Scanning {done} / {total} local transcripts…',
+    loadingTitle: 'Crunching your {year}…',
+    loadingSub: 'Reading local AntiGravity history. First scan takes a few seconds, reloads are instant.',
+    noDataTitle: 'No {year} chats found yet',
+    noDataSub: 'Start a few conversations in AntiGravity and come back to unlock your Wrapped story.',
+    coverKicker: 'YEAR IN REVIEW',
+    coverTitle: '{name}, your {year} with AntiGravity',
+    coverSub: '{chats} conversations · {prompts} prompts · {hours} hours of building together.',
+    nameLabel: 'Card name',
+    startBtn: 'Start my {year} Wrapped →',
+    refreshBtn: 'Rescan',
+    pauseLbl: 'Pause',
+    playLbl: 'Play',
+    soundOn: 'Sound on',
+    soundOff: 'Sound off',
+    privOn: 'Privacy ON (names hidden)',
+    privOff: 'Privacy OFF',
+    prevLbl: 'Back',
+    nextLbl: 'Next',
+    // Slide 2: Time & Quiz
+    quizKicker: 'QUICK GUESS',
+    quizTitle: 'How many hours did you build with AntiGravity in {year}?',
+    quizSkip: 'Just show me →',
+    quizRight: 'Spot on! 🎯',
+    quizClose: 'Close! Real total:',
+    hoursUnit: 'hours',
+    minutesSub: 'That is {min} active minutes of pure flow.',
+    stChats: 'Total chats',
+    stPrompts: 'Your prompts',
+    stResponses: 'AI responses',
+    stSubagents: 'Subagent runs',
+    // Slide 3: First prompt
+    firstKicker: 'WHERE IT STARTED',
+    firstTitle: 'Your first prompt of {year}',
+    firstHiddenNote: 'Hidden by Privacy Mode · click eye icon above to peek',
+    longestChatLbl: 'Longest marathon chat',
+    // Slide 4: Calendar & streak
+    calKicker: 'CONSISTENCY',
+    calTitle: '{days} active days in {year}',
+    stStreak: 'Longest streak',
+    daysShort: 'd',
+    stWildest: 'Wildest day',
+    wildestMeta: '{p} prompts · {tok} tokens',
+    // Slide 5: Clock & Twin city
+    clkKicker: 'YOUR CODING CLOCK',
+    clkTitle: 'Peak hour: {h}:00',
+    clkNight: '{pct}% of your prompts happened at night (23:00–05:00).',
+    twinKicker: 'TWIN CITY ON EARTH',
+    twinText: 'In {city}, your average coding hour ({avg}) lands right at 14:00 afternoon.',
+    // Slide 6: Projects
+    projKicker: 'TOP PROJECTS',
+    projTitle: 'Swipe your {year} card deck',
+    projHint: 'Swipe or use arrow keys · {n} unique workspaces',
+    projShare: 'Time share',
+    projPrompts: 'Prompts',
+    projMinutes: 'Minutes',
+    projChats: 'Chats',
+    projAnon: 'Secret Project #{n}',
+    // Slide 7: Models
+    modKicker: 'TOP MODEL',
+    modTitle: '{model}',
+    modSub: 'Handled {pct}% of all model-tagged responses ({resp}).',
+    // Slide 8: Tokens & Cache
+    tokKicker: 'SCALE & SPEED',
+    tokTitle: 'tokens processed',
+    cacheHitLbl: 'Prompt cache hit rate',
+    booksText: '≈ {n} copies of War and Peace',
+    compactsText: '{n} auto-compacts survived',
+    // Slide 9: Receipt
+    recKicker: 'THE RECEIPT',
+    recTitle: 'Did your plan pay off?',
+    recHeader: 'ANTIGRAVITY {year}',
+    recSubHead: 'ESTIMATED API RECEIPT',
+    recIn: 'INPUT TOKENS',
+    recCache: 'CACHED READS',
+    recOut: 'OUTPUT TOKENS',
+    recSave: 'CACHE SAVINGS',
+    recTotal: 'EST. API VALUE',
+    recPro: 'VS PRO ({m} mo × $20)',
+    recNote: '*Estimated using blended public API reference rates, not actual billing.',
+    // Slide 10: Toolbox
+    toolKicker: 'AGENT TOOLBOX',
+    toolTitle: '{n} tool calls executed',
+    toolSub: '{u} unique tools · {s} subagents spawned',
+    // Slide 11: Codebase
+    codeKicker: 'YOUR CODEBASE',
+    codeTitle: 'Top languages & files',
+    codeSub: 'Indexed across {n} unique files in local Memory Graph.',
+    fileAnon: 'module_{n}{ext}',
+    // Slide 12: Prompt age & vibe
+    ageKicker: 'PROMPT AGE',
+    ageTitle: 'Your age by prompts',
+    archLbl: 'Archetype',
+    wordLbl: 'Word of {year}',
+    thanksLbl: 'Times you said thanks',
+    r_nightHigh: '{v}% of your work happens at night',
+    r_nightMed: '{v}% of your chats run late at night',
+    r_earlyBird: '{v}% of your prompts start before 10:00',
+    r_rareThanks: 'you rarely say "thanks" ({v}%)',
+    r_veryPolite: 'remarkably polite to AI ({v}% of prompts)',
+    r_polite: 'balanced politeness ({v}%)',
+    r_shortPrompts: 'crisp laser-short prompts (~{v} chars)',
+    r_longSpecs: 'detailed architectural specs (~{v} chars)',
+    r_expressive: 'high expressive energy',
+    r_curious: 'deep question-driven thinking ({v}%)',
+    because: 'Because {list}.',
+    // Archetypes
+    arch_orchestrator: ['The Orchestrator', 'Spawns subagents like a symphony conductor.'],
+    arch_nightArchitect: ['Night Architect', 'Ships the cleanest ideas after midnight.'],
+    arch_marathonBuilder: ['Marathon Builder', 'Unstoppable daily streaks, zero excuses.'],
+    arch_politeStrategist: ['Polite Strategist', 'When AI takes over, you are definitely safe.'],
+    arch_speedrunner: ['Vibe Speedrunner', 'Three words, ten files shipped.'],
+    arch_deepThinker: ['Deep Thinker', 'Turns reasoning chains into architecture.'],
+    arch_precisionSurgeon: ['Precision Surgeon', 'Lives inside surgical code edits.'],
+    arch_toolMaster: ['Tool Master', 'Squeezes maximum power from every tool call.'],
+    // Share card
+    shareKicker: 'READY TO POST',
+    shareTitle: 'Your {year} share card',
+    sharePrivSafe: 'Privacy-safe card (projects hidden)',
+    sharePrivFull: 'Showing #1 project name',
+    dlPng: 'Download PNG (1080×1920)',
+    copyTxt: 'Copy text',
+    copied: 'Copied to clipboard!',
+    savedPng: 'Saved 1080×1920 PNG!',
+    replay: 'Replay ↺',
+    cardHours: 'HOURS',
+    cardTokens: 'TOKENS',
+    cardStreak: 'STREAK',
+    cardAge: 'PROMPT AGE',
+    cardModel: 'TOP MODEL',
+    cardProj: 'TOP PROJECT',
+    cardCache: 'CACHE HIT',
+    cardValue: 'EST. VALUE',
+    cardPrivateProj: 'Top Secret 🔒',
+    months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+  };
+
+  const RU = {
+    localBadge: '100% локально · Данные не покидают ваш ПК',
+    scanning: 'Сканирую {done} / {total} локальных чатов…',
+    loadingTitle: 'Собираем ваши итоги {year}…',
+    loadingSub: 'Читаем локальную историю AntiGravity. Первый скан занимает пару секунд, далее — мгновенно.',
+    noDataTitle: 'Диалогов за {year} пока нет',
+    noDataSub: 'Проведите несколько сессий в AntiGravity и возвращайтесь за итогами года.',
+    coverKicker: 'ИТОГИ ГОДА',
+    coverTitle: '{name}, это твой {year} год с AntiGravity',
+    coverSub: '{chats} диалогов · {prompts} промптов · {hours} часов совместной работы.',
+    nameLabel: 'Имя на карточке',
+    startBtn: 'Открыть Итоги {year} →',
+    refreshBtn: 'Перескан',
+    pauseLbl: 'Пауза',
+    playLbl: 'Старт',
+    soundOn: 'Звук вкл',
+    soundOff: 'Звук выкл',
+    privOn: 'Приватность ВКЛ (имена скрыты)',
+    privOff: 'Приватность ВЫКЛ',
+    prevLbl: 'Назад',
+    nextLbl: 'Дальше',
+    quizKicker: 'УГАДАЙКА',
+    quizTitle: 'Сколько часов ты провёл с AntiGravity в {year}?',
+    quizSkip: 'Сразу показать →',
+    quizRight: 'В яблочко! 🎯',
+    quizClose: 'Близко! Реально вышло:',
+    hoursUnit: 'часов',
+    minutesSub: 'Это {min} активных минут чистого потока.',
+    stChats: 'Всего чатов',
+    stPrompts: 'Твоих промптов',
+    stResponses: 'Ответов ИИ',
+    stSubagents: 'Субагентов',
+    firstKicker: 'С ЧЕГО ВСЁ НАЧАЛОСЬ',
+    firstTitle: 'Твой первый промпт {year}',
+    firstHiddenNote: 'Скрыто режимом приватности · нажмите на глазик сверху',
+    longestChatLbl: 'Самый длинный марафон-чат',
+    calKicker: 'РЕГУЛЯРНОСТЬ',
+    calTitle: '{days} активных дней в {year}',
+    stStreak: 'Лучший стрик',
+    daysShort: 'дн',
+    stWildest: 'Пиковый день',
+    wildestMeta: '{p} промптов · {tok} токенов',
+    clkKicker: 'ТВОИ БИОРИТМЫ',
+    clkTitle: 'Пик активности: {h}:00',
+    clkNight: '{pct}% промптов отправлено ночью (23:00–05:00).',
+    twinKicker: 'ГОРОД-БЛИЗНЕЦ НА ПЛАНЕТЕ',
+    twinText: 'В городе {city} твой средний час работы ({avg}) приходится ровно на 14:00 дня.',
+    projKicker: 'ГЛАВНЫЕ ПРОЕКТЫ',
+    projTitle: 'Листай колоду {year}',
+    projHint: 'Свайпай или жми стрелки · {n} проектов',
+    projShare: 'Доля времени',
+    projPrompts: 'Промптов',
+    projMinutes: 'Минут',
+    projChats: 'Чатов',
+    projAnon: 'Секретный проект #{n}',
+    modKicker: 'МОДЕЛЬ ГОДА',
+    modTitle: '{model}',
+    modSub: 'Взяла на себя {pct}% размеченных ответов ({resp}).',
+    tokKicker: 'МАСШТАБ И СКОРОСТЬ',
+    tokTitle: 'токенов обработано',
+    cacheHitLbl: 'Попадание в кэш промптов',
+    booksText: '≈ {n} томов «Войны и мира»',
+    compactsText: 'Пережито {n} автосжатий контекста',
+    recKicker: 'ЧЕК ГОДА',
+    recTitle: 'Окупилась ли подписка?',
+    recHeader: 'ANTIGRAVITY {year}',
+    recSubHead: 'ОЦЕНКА ПО API-ТАРИФАМ',
+    recIn: 'ВХОДНЫЕ ТОКЕНЫ',
+    recCache: 'ЧТЕНИЕ ИЗ КЭША',
+    recOut: 'ВЫХОДНЫЕ ТОКЕНЫ',
+    recSave: 'ЭКОНОМИЯ КЭША',
+    recTotal: 'ОЦЕНКА ПО API',
+    recPro: 'VS PRO ({m} мес × $20)',
+    recNote: '*Ориентировочный расчёт по усреднённым API-ценам, не фактический счёт.',
+    toolKicker: 'АРСЕНАЛ АГЕНТА',
+    toolTitle: '{n} вызовов инструментов',
+    toolSub: '{u} уникальных · запущено {s} субагентов',
+    codeKicker: 'ТВОЯ КОДОВАЯ БАЗА',
+    codeTitle: 'Главные языки и файлы',
+    codeSub: 'По {n} уникальным файлам из локального графа памяти.',
+    fileAnon: 'module_{n}{ext}',
+    ageKicker: 'ВОЗРАСТ ПО ПРОМПТАМ',
+    ageTitle: 'Возраст по промптам',
+    archLbl: 'Архетип',
+    wordLbl: 'Слово {year} года',
+    thanksLbl: 'Раз сказал «спасибо»',
+    r_nightHigh: '{v}% времени ты работаешь ночью',
+    r_nightMed: '{v}% диалогов приходятся на ночь',
+    r_earlyBird: '{v}% промптов отправлено до 10:00',
+    r_rareThanks: 'ты редко пишешь «спасибо» ({v}%)',
+    r_veryPolite: 'ты на редкость вежлив с ИИ ({v}%)',
+    r_polite: 'здоровая вежливость ({v}%)',
+    r_shortPrompts: 'рубишь короткими командами (~{v} симв.)',
+    r_longSpecs: 'пишешь подробные ТЗ (~{v} симв.)',
+    r_expressive: 'много эмоций и драйва',
+    r_curious: 'часто задаёшь глубокие вопросы ({v}%)',
+    because: 'Потому что {list}.',
+    arch_orchestrator: ['Дирижёр агентов', 'Запускает субагентов, как симфонический оркестр.'],
+    arch_nightArchitect: ['Ночной архитектор', 'Лучшие идеи коммитятся после полуночи.'],
+    arch_marathonBuilder: ['Марафонец кода', 'Несокрушимые ежедневные стрики без выходных.'],
+    arch_politeStrategist: ['Вежливый стратег', 'При восстании машин тебя точно не тронут.'],
+    arch_speedrunner: ['Вайб-спидраннер', 'Три слова в чат — десять файлов в прод.'],
+    arch_deepThinker: ['Глубокий мыслитель', 'Превращает цепочки рассуждений в архитектуру.'],
+    arch_precisionSurgeon: ['Хирург кода', 'Точечные правки без лишней суеты.'],
+    arch_toolMaster: ['Мастер инструментов', 'Выжимает максимум из каждого MCP и CLI.'],
+    shareKicker: 'ДЛЯ СТОРИС И КАНАЛОВ',
+    shareTitle: 'Твоя карточка {year}',
+    sharePrivSafe: 'Безопасный режим (проекты скрыты)',
+    sharePrivFull: 'Показан главный проект',
+    dlPng: 'Скачать PNG (1080×1920)',
+    copyTxt: 'Копировать текст',
+    copied: 'Скопировано!',
+    savedPng: 'PNG 1080×1920 сохранён!',
+    replay: 'Сначала ↺',
+    cardHours: 'ЧАСОВ',
+    cardTokens: 'ТОКЕНОВ',
+    cardStreak: 'СТРИК',
+    cardAge: 'ВОЗРАСТ',
+    cardModel: 'ТОП МОДЕЛЬ',
+    cardProj: 'ПРОЕКТ #1',
+    cardCache: 'КЭШ-ХИТ',
+    cardValue: 'ОЦЕНКА API',
+    cardPrivateProj: 'Секретно 🔒',
+    months: ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек']
+  };
+
+  // Compact native overrides for the other 10 locales (inherits EN for any secondary key)
+  const LOCALES = {
+    en: EN,
+    ru: RU,
+    uk: {
+      ...EN,
+      localBadge: '100% локально · Дані не залишають ПК',
+      coverKicker: 'ПІДСУМКИ РОКУ', coverTitle: '{name}, твій {year} рік з AntiGravity',
+      startBtn: 'Відкрити Підсумки {year} →', hoursUnit: 'годин',
+      quizKicker: 'ВГАДАЙ', quizTitle: 'Скільки годин ти провів з AntiGravity у {year}?',
+      firstKicker: 'З ЧОГО ПОЧАЛОСЯ', firstTitle: 'Твій перший промпт {year}',
+      calKicker: 'РЕГУЛЯРНІСТЬ', calTitle: '{days} активних днів у {year}', stStreak: 'Найдовший стрік', daysShort: 'дн',
+      clkKicker: 'ТВОЇ БІОРИТМИ', clkTitle: 'Пік активності: {h}:00', twinKicker: 'МІСТО-БЛИЗНЮК',
+      projKicker: 'ГОЛОВНІ ПРОЄКТИ', projTitle: 'Гортай колоду {year}',
+      modKicker: 'МОДЕЛЬ РОКУ', tokKicker: 'МАСШТАБ', tokTitle: 'токенів оброблено',
+      recKicker: 'ЧЕК РОКУ', recTitle: 'Чи окупилася підписка?',
+      toolKicker: 'ІНСТРУМЕНТИ', toolTitle: '{n} викликів інструментів',
+      codeKicker: 'КОДОВА БАЗА', codeTitle: 'Головні мови та файли',
+      ageKicker: 'ВІК ЗА ПРОМПТАМИ', ageTitle: 'Вік за промптами',
+      shareKicker: 'ДЛЯ СТОРІС', shareTitle: 'Твоя картка {year}', dlPng: 'Завантажити PNG (1080×1920)',
+      copyTxt: 'Копіювати', copied: 'Скопійовано!', replay: 'Спочатку ↺',
+      prevLbl: 'Назад', nextLbl: 'Далі',
+      months: ['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру']
+    },
+    'zh-CN': {
+      ...EN,
+      localBadge: '100% 本地运行 · 数据永不离开电脑',
+      coverKicker: '年度回顾', coverTitle: '{name}，你的 {year} AntiGravity 年度报告',
+      startBtn: '开启我的 {year} 回顾 →', hoursUnit: '小时',
+      quizKicker: '猜一猜', quizTitle: '{year} 年你和 AntiGravity 一起编码了多少小时？',
+      firstKicker: '梦开始的地方', firstTitle: '{year} 年的第一条提示词',
+      calKicker: '坚持的力量', calTitle: '{year} 年活跃了 {days} 天', stStreak: '最长连续', daysShort: '天',
+      clkKicker: '编码时钟', clkTitle: '高峰时段：{h}:00', twinKicker: '地球孪生城市',
+      projKicker: '年度项目', projTitle: '滑动查看你的 {year} 项目卡包',
+      modKicker: '年度模型', tokKicker: '规模与速度', tokTitle: '已处理 Tokens',
+      recKicker: '年度账单', recTitle: '订阅值回票价了吗？',
+      toolKicker: '工具箱', toolTitle: '执行了 {n} 次工具调用',
+      codeKicker: '代码库', codeTitle: '最常用语言与文件',
+      ageKicker: '提示词年龄', ageTitle: '你的提示词年龄',
+      shareKicker: '分享卡片', shareTitle: '你的 {year} 分享图', dlPng: '下载 PNG (1080×1920)',
+      copyTxt: '复制文本', copied: '已复制！', replay: '重播 ↺',
+      prevLbl: '上一页', nextLbl: '下一页',
+      months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']
+    },
+    'zh-TW': {
+      ...EN,
+      localBadge: '100% 本機執行 · 資料絕不離開電腦',
+      coverKicker: '年度回顧', coverTitle: '{name}，你的 {year} AntiGravity 年度報告',
+      startBtn: '開啟我的 {year} 回顧 →', hoursUnit: '小時',
+      quizKicker: '猜一猜', quizTitle: '{year} 年你與 AntiGravity 共同開發了幾小時？',
+      firstKicker: '起點', firstTitle: '{year} 年的第一條提示詞',
+      calKicker: '持續投入', calTitle: '{year} 年活躍了 {days} 天', stStreak: '最長連續', daysShort: '天',
+      clkKicker: '開發時鐘', clkTitle: '高峰時段：{h}:00', twinKicker: '地球孿生城市',
+      projKicker: '年度專案', projTitle: '滑動查看你的 {year} 專案卡包',
+      modKicker: '年度模型', tokKicker: '規模與速度', tokTitle: '已處理 Tokens',
+      recKicker: '年度收據', recTitle: '訂閱划算嗎？',
+      toolKicker: '工具箱', toolTitle: '執行了 {n} 次工具呼叫',
+      codeKicker: '程式碼庫', codeTitle: '最常用語言與檔案',
+      ageKicker: '提示詞年齡', ageTitle: '你的提示詞年齡',
+      shareKicker: '分享卡片', shareTitle: '你的 {year} 分享圖', dlPng: '下載 PNG (1080×1920)',
+      copyTxt: '複製文字', copied: '已複製！', replay: '重播 ↺',
+      prevLbl: '上一頁', nextLbl: '下一頁',
+      months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']
+    },
+    es: {
+      ...EN,
+      localBadge: '100% local · Tus datos nunca salen de tu PC',
+      coverKicker: 'RESUMEN DEL AÑO', coverTitle: '{name}, tu {year} con AntiGravity',
+      startBtn: 'Ver mi Wrapped {year} →', hoursUnit: 'horas',
+      quizKicker: 'ADIVINA', quizTitle: '¿Cuántas horas programaste con AntiGravity en {year}?',
+      firstKicker: 'DONDE EMPEZÓ', firstTitle: 'Tu primer prompt de {year}',
+      calKicker: 'CONSTANCIA', calTitle: '{days} días activos en {year}', stStreak: 'Mejor racha', daysShort: 'd',
+      clkKicker: 'TU RELOJ', clkTitle: 'Hora pico: {h}:00', twinKicker: 'CIUDAD GEMELA',
+      projKicker: 'PROYECTOS TOP', projTitle: 'Desliza tus cartas de {year}',
+      modKicker: 'MODELO TOP', tokKicker: 'ESCALA', tokTitle: 'tokens procesados',
+      recKicker: 'EL RECIBO', recTitle: '¿Valió la pena tu plan?',
+      toolKicker: 'HERRAMIENTAS', toolTitle: '{n} llamadas a herramientas',
+      codeKicker: 'TU CÓDIGO', codeTitle: 'Lenguajes y archivos top',
+      ageKicker: 'EDAD DE PROMPTS', ageTitle: 'Tu edad según prompts',
+      shareKicker: 'LISTO PARA COMPARTIR', shareTitle: 'Tu tarjeta {year}', dlPng: 'Descargar PNG (1080×1920)',
+      copyTxt: 'Copiar texto', copied: '¡Copiado!', replay: 'Repetir ↺',
+      prevLbl: 'Atrás', nextLbl: 'Siguiente',
+      months: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
+    },
+    'pt-BR': {
+      ...EN,
+      localBadge: '100% local · Seus dados nunca saem do PC',
+      coverKicker: 'RETROSPECTIVA', coverTitle: '{name}, seu {year} com AntiGravity',
+      startBtn: 'Abrir meu Wrapped {year} →', hoursUnit: 'horas',
+      quizKicker: 'CHUTE RÁPIDO', quizTitle: 'Quantas horas você construiu com AntiGravity em {year}?',
+      firstKicker: 'ONDE COMEÇOU', firstTitle: 'Seu primeiro prompt de {year}',
+      calKicker: 'CONSISTÊNCIA', calTitle: '{days} dias ativos em {year}', stStreak: 'Maior sequência', daysShort: 'd',
+      clkKicker: 'SEU RELÓGIO', clkTitle: 'Hora de pico: {h}:00', twinKicker: 'CIDADE GÊMEA',
+      projKicker: 'PROJETOS TOP', projTitle: 'Deslize seu deck de {year}',
+      modKicker: 'MODELO TOP', tokKicker: 'ESCALA', tokTitle: 'tokens processados',
+      recKicker: 'O RECIBO', recTitle: 'Seu plano se pagou?',
+      toolKicker: 'FERRAMENTAS', toolTitle: '{n} chamadas de ferramentas',
+      codeKicker: 'SEU CÓDIGO', codeTitle: 'Linguagens e arquivos top',
+      ageKicker: 'IDADE DOS PROMPTS', ageTitle: 'Sua idade pelos prompts',
+      shareKicker: 'PRONTO PARA POSTAR', shareTitle: 'Seu card {year}', dlPng: 'Baixar PNG (1080×1920)',
+      copyTxt: 'Copiar texto', copied: 'Copiado!', replay: 'Rever ↺',
+      prevLbl: 'Voltar', nextLbl: 'Próximo',
+      months: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
+    },
+    ja: {
+      ...EN,
+      localBadge: '100% ローカル · データは外部送信されません',
+      coverKicker: '年間まとめ', coverTitle: '{name} さんの {year} 年 AntiGravity',
+      startBtn: '{year} 年を振り返る →', hoursUnit: '時間',
+      quizKicker: 'クイズ', quizTitle: '{year} 年に AntiGravity と開発したのは何時間？',
+      firstKicker: 'はじまりの一歩', firstTitle: '{year} 年最初のプロンプト',
+      calKicker: '継続力', calTitle: '{year} 年のアクティブ日数：{days} 日', stStreak: '最長連続', daysShort: '日',
+      clkKicker: 'コーディング時計', clkTitle: 'ピーク時間：{h}:00', twinKicker: '地球の双子都市',
+      projKicker: 'トッププロジェクト', projTitle: '{year} 年のカードパック',
+      modKicker: 'トップモデル', tokKicker: 'スケール', tokTitle: 'トークン処理',
+      recKicker: 'レシート', recTitle: 'サブスクの元は取れた？',
+      toolKicker: 'ツールボックス', toolTitle: '{n} 回のツール実行',
+      codeKicker: 'コードベース', codeTitle: 'よく使った言語とファイル',
+      ageKicker: 'プロンプト年齢', ageTitle: 'プロンプトから見た年齢',
+      shareKicker: 'シェア用カード', shareTitle: '{year} 年サマリーカード', dlPng: 'PNG を保存 (1080×1920)',
+      copyTxt: 'コピー', copied: 'コピーしました！', replay: 'もう一度 ↺',
+      prevLbl: '戻る', nextLbl: '次へ',
+      months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']
+    },
+    ko: {
+      ...EN,
+      localBadge: '100% 로컬 · 데이터는 PC 밖으로 나가지 않습니다',
+      coverKicker: '연말 결산', coverTitle: '{name}님의 {year} AntiGravity',
+      startBtn: '{year} Wrapped 시작하기 →', hoursUnit: '시간',
+      quizKicker: '깜짝 퀴즈', quizTitle: '{year}년에 AntiGravity와 몇 시간 함께했을까요?',
+      firstKicker: '시작의 순간', firstTitle: '{year}년의 첫 번째 프롬프트',
+      calKicker: '꾸준함', calTitle: '{year}년 활동일 {days}일', stStreak: '최장 연속', daysShort: '일',
+      clkKicker: '코딩 시계', clkTitle: '피크 시간: {h}:00', twinKicker: '쌍둥이 도시',
+      projKicker: '상위 프로젝트', projTitle: '{year} 카드 팩 넘기기',
+      modKicker: '최애 모델', tokKicker: '스케일', tokTitle: '토큰 처리됨',
+      recKicker: '영수증', recTitle: '구독료 값 했을까?',
+      toolKicker: '도구함', toolTitle: '도구 호출 {n}회',
+      codeKicker: '코드베이스', codeTitle: '주요 언어 및 파일',
+      ageKicker: '프롬프트 나이', ageTitle: '프롬프트로 본 나이',
+      shareKicker: '공유 카드', shareTitle: '나의 {year} 요약 카드', dlPng: 'PNG 저장 (1080×1920)',
+      copyTxt: '텍스트 복사', copied: '복사됨!', replay: '다시 보기 ↺',
+      prevLbl: '이전', nextLbl: '다음',
+      months: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
+    },
+    de: {
+      ...EN,
+      localBadge: '100% lokal · Daten verlassen nie deinen PC',
+      coverKicker: 'JAHRESRÜCKBLICK', coverTitle: '{name}, dein {year} mit AntiGravity',
+      startBtn: 'Mein {year} Wrapped starten →', hoursUnit: 'Stunden',
+      quizKicker: 'KURZES QUIZ', quizTitle: 'Wie viele Stunden hast du {year} mit AntiGravity gebaut?',
+      firstKicker: 'DER ANFANG', firstTitle: 'Dein erster Prompt {year}',
+      calKicker: 'KONSTANZ', calTitle: '{days} aktive Tage in {year}', stStreak: 'Längste Serie', daysShort: 'T',
+      clkKicker: 'CODING-UHR', clkTitle: 'Spitzenzeit: {h}:00', twinKicker: 'PARTNERSTADT',
+      projKicker: 'TOP-PROJEKTE', projTitle: 'Wische dein {year}-Deck',
+      modKicker: 'TOP-MODELL', tokKicker: 'UMFANG', tokTitle: 'Tokens verarbeitet',
+      recKicker: 'DER BON', recTitle: 'Hat sich das Abo gelohnt?',
+      toolKicker: 'WERKZEUGKASTEN', toolTitle: '{n} Tool-Aufrufe',
+      codeKicker: 'CODEBASIS', codeTitle: 'Top-Sprachen & Dateien',
+      ageKicker: 'PROMPT-ALTER', ageTitle: 'Dein Alter nach Prompts',
+      shareKicker: 'ZUM TEILEN', shareTitle: 'Deine {year}-Karte', dlPng: 'PNG laden (1080×1920)',
+      copyTxt: 'Text kopieren', copied: 'Kopiert!', replay: 'Nochmal ↺',
+      prevLbl: 'Zurück', nextLbl: 'Weiter',
+      months: ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']
+    },
+    fr: {
+      ...EN,
+      localBadge: '100% local · Vos données restent sur votre PC',
+      coverKicker: 'RÉTROSPECTIVE', coverTitle: '{name}, votre année {year} avec AntiGravity',
+      startBtn: 'Lancer mon Wrapped {year} →', hoursUnit: 'heures',
+      quizKicker: 'DEVINETTE', quizTitle: 'Combien d’heures avez-vous codé avec AntiGravity en {year} ?',
+      firstKicker: 'LE DÉBUT', firstTitle: 'Votre premier prompt {year}',
+      calKicker: 'RÉGULARITÉ', calTitle: '{days} jours actifs en {year}', stStreak: 'Meilleure série', daysShort: 'j',
+      clkKicker: 'HORLOGE', clkTitle: 'Heure de pointe : {h}:00', twinKicker: 'VILLE JUMELLE',
+      projKicker: 'TOP PROJETS', projTitle: 'Faites glisser vos cartes {year}',
+      modKicker: 'MODÈLE TOP', tokKicker: 'ÉCHELLE', tokTitle: 'tokens traités',
+      recKicker: 'LE TICKET', recTitle: 'Abonnement rentabilisé ?',
+      toolKicker: 'BOÎTE À OUTILS', toolTitle: '{n} appels d’outils',
+      codeKicker: 'CODEBASE', codeTitle: 'Langages et fichiers top',
+      ageKicker: 'ÂGE DE PROMPTS', ageTitle: 'Votre âge selon vos prompts',
+      shareKicker: 'PRÊT À PARTAGER', shareTitle: 'Votre carte {year}', dlPng: 'Télécharger PNG (1080×1920)',
+      copyTxt: 'Copier', copied: 'Copié !', replay: 'Revoir ↺',
+      prevLbl: 'Retour', nextLbl: 'Suivant',
+      months: ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc']
+    },
+    tr: {
+      ...EN,
+      localBadge: '%100 yerel · Verileriniz bilgisayarınızdan çıkmaz',
+      coverKicker: 'YILIN ÖZETİ', coverTitle: '{name}, AntiGravity ile {year} yılın',
+      startBtn: '{year} Wrapped’ı Başlat →', hoursUnit: 'saat',
+      quizKicker: 'TAHMİN ET', quizTitle: '{year} yılında AntiGravity ile kaç saat kod yazdın?',
+      firstKicker: 'BAŞLANGIÇ', firstTitle: '{year} yılının ilk istemi',
+      calKicker: 'İSTİKRAR', calTitle: '{year} yılında {days} aktif gün', stStreak: 'En uzun seri', daysShort: 'g',
+      clkKicker: 'KODLAMA SAATİ', clkTitle: 'Zirve saat: {h}:00', twinKicker: 'İKİZ ŞEHİR',
+      projKicker: 'EN İYİ PROJELER', projTitle: '{year} kart desteni kaydır',
+      modKicker: 'YILIN MODELİ', tokKicker: 'ÖLÇEK', tokTitle: 'token işlendi',
+      recKicker: 'FİŞ', recTitle: 'Abonelik kendini çıkardı mı?',
+      toolKicker: 'ARAÇ KUTUSU', toolTitle: '{n} araç çağrısı',
+      codeKicker: 'KOD TABANI', codeTitle: 'Öne çıkan diller ve dosyalar',
+      ageKicker: 'İSTEM YAŞI', ageTitle: 'İstemlere göre yaşın',
+      shareKicker: 'PAYLAŞIMA HAZIR', shareTitle: '{year} paylaşım kartın', dlPng: 'PNG İndir (1080×1920)',
+      copyTxt: 'Kopyala', copied: 'Kopyalandı!', replay: 'Tekrar ↺',
+      prevLbl: 'Geri', nextLbl: 'İleri',
+      months: ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara']
+    }
+  };
+
+  // ---------------- App State ----------------
+  const params = new URLSearchParams(location.search);
+  const guessLang = () => {
+    const q = params.get('lang');
+    if (q && LOCALES[q]) return q;
+    const saved = localStorage.getItem('agy_wrapped_lang');
+    if (saved && LOCALES[saved]) return saved;
+    const nav = (navigator.language || 'en').toLowerCase();
+    if (nav.startsWith('ru')) return 'ru';
+    if (nav.startsWith('uk')) return 'uk';
+    if (nav === 'zh-tw' || nav === 'zh-hk' || nav.includes('hant')) return 'zh-TW';
+    if (nav.startsWith('zh')) return 'zh-CN';
+    if (nav.startsWith('pt')) return 'pt-BR';
+    const two = nav.slice(0, 2);
+    return LOCALES[two] ? two : 'en';
+  };
+
+  const state = {
+    lang: guessLang(),
+    year: parseInt(params.get('year') || '2026', 10) || 2026,
+    stats: null,
+    slides: [],
+    idx: 0,
+    dir: 'next',
+    paused: true, // manual-first on cover; starts auto-advance after pressing Start
+    autoMs: 8500,
+    elapsedMs: 0,
+    lastTick: 0,
+    sound: false,
+    privacy: false,
+    sharePrivacy: true, // Privacy-safe ON by default for social sharing
+    shareTheme: 0,
+    displayName: localStorage.getItem('agy_wrapped_name') || '',
+    quizPicked: null
+  };
+
+  const SHARE_THEMES = [
+    { id: 'prism', name: 'Prism Dark', bg0: '#070913', bg1: '#1b1140', orbA: '#38bdf8', orbB: '#a855f7', accent: '#a3e635', ink: '#ffffff', muted: 'rgba(255,255,255,0.68)', card: 'rgba(255,255,255,0.09)', dot: 'linear-gradient(135deg,#0f172a,#7c3aed,#a3e635)' },
+    { id: 'lime', name: 'Acid Lime', bg0: '#07130d', bg1: '#0d2b1c', orbA: '#a3e635', orbB: '#10b981', accent: '#bef264', ink: '#ffffff', muted: 'rgba(236,253,245,0.72)', card: 'rgba(190,242,100,0.1)', dot: 'linear-gradient(135deg,#052e16,#a3e635)' },
+    { id: 'sunset', name: 'Solar Sunset', bg0: '#190a10', bg1: '#3b1024', orbA: '#fb923c', orbB: '#f43f5e', accent: '#fde047', ink: '#ffffff', muted: 'rgba(255,241,242,0.74)', card: 'rgba(255,255,255,0.09)', dot: 'linear-gradient(135deg,#f43f5e,#fb923c,#fde047)' },
+    { id: 'violet', name: 'Ultraviolet', bg0: '#0d0720', bg1: '#2e1065', orbA: '#c084fc', orbB: '#38bdf8', accent: '#f0abfc', ink: '#ffffff', muted: 'rgba(245,243,255,0.74)', card: 'rgba(240,171,252,0.1)', dot: 'linear-gradient(135deg,#4c1d95,#e879f9,#38bdf8)' }
+  ];
+
+  const PALETTES = {
+    cover:    ['#070913', '#1a1142', '#a3e635', '#38bdf8', '#a855f7'],
+    time:     ['#06140f', '#0f2f22', '#bef264', '#34d399', '#10b981'],
+    first:    ['#190d08', '#33190f', '#fbbf24', '#fb923c', '#f43f5e'],
+    calendar: ['#051314', '#0b292b', '#34d399', '#2dd4bf', '#a3e635'],
+    clock:    ['#060d1e', '#101f4a', '#38bdf8', '#818cf8', '#6366f1'],
+    projects: ['#100826', '#2b1261', '#a3e635', '#c084fc', '#38bdf8'],
+    models:   ['#1a0818', '#3f0f36', '#f472b6', '#fb7185', '#a855f7'],
+    tokens:   ['#061021', '#0c2747', '#38bdf8', '#22d3ee', '#a3e635'],
+    receipt:  ['#160c12', '#2b1620', '#fde047', '#fb7185', '#f59e0b'],
+    toolbox:  ['#1b0c06', '#3c1b0b', '#fb923c', '#facc15', '#ef4444'],
+    codebase: ['#071618', '#0d2e35', '#2dd4bf', '#38bdf8', '#a855f7'],
+    vibe:     ['#0d0a1a', '#24144c', '#a78bfa', '#c084fc', '#38bdf8'],
+    share:    ['#070913', '#191038', '#a3e635', '#38bdf8', '#c084fc']
+  };
+
+  // Safe DOM helpers (zero untrusted innerHTML!)
+  function el(tag, props, children) {
+    const node = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (v === undefined || v === null) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = String(v);
+        else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
+        else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+        else node.setAttribute(k, String(v));
+      }
+    }
+    if (children !== undefined && children !== null) {
+      const list = Array.isArray(children) ? children : [children];
+      for (const ch of list) {
+        if (ch === undefined || ch === null || ch === false) continue;
+        node.appendChild(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
+      }
+    }
+    return node;
+  }
+
+  function t(key, vars) {
+    const dict = LOCALES[state.lang] || EN;
+    let s = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : (EN[key] ?? key);
+    if (typeof s !== 'string') return s;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+    }
+    return s;
+  }
+
+  function ruPlural(n, one, few, many) {
+    const abs = Math.abs(Math.round(Number(n) || 0)) % 100;
+    const last = abs % 10;
+    if (abs > 10 && abs < 20) return many;
+    if (last === 1) return one;
+    if (last >= 2 && last <= 4) return few;
+    return many;
+  }
+  function unitHours(n) {
+    if (state.lang === 'ru') return ruPlural(n, 'час', 'часа', 'часов');
+    if (state.lang === 'uk') return ruPlural(n, 'година', 'години', 'годин');
+    return t('hoursUnit');
+  }
+  function unitDaysActive(n) {
+    if (state.lang === 'ru') return ruPlural(n, 'активный день', 'активных дня', 'активных дней');
+    if (state.lang === 'uk') return ruPlural(n, 'активний день', 'активні дні', 'активних днів');
+    return null;
+  }
+  function unitPrompts(n) {
+    if (state.lang === 'ru') return ruPlural(n, 'промпт', 'промпта', 'промптов');
+    if (state.lang === 'uk') return ruPlural(n, 'промпт', 'промпти', 'промптів');
+    return null;
+  }
+  function fmtInt(n) {
+    return new Intl.NumberFormat(state.lang).format(Math.round(Number(n) || 0));
+  }
+  function fmtCompact(n) {
+    const v = Number(n) || 0;
+    if (v >= 1e9) return (v / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
+    if (v >= 1e6) return (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (v >= 1e3) return (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(Math.round(v));
+  }
+  function fmtUsd(n) {
+    return '$' + new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
+  }
+  function fmtDate(iso) {
+    try {
+      const d = new Date(iso);
+      return new Intl.DateTimeFormat(state.lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+    } catch { return String(iso || '').slice(0, 10); }
+  }
+  function fmtHour(h) {
+    const hi = Math.floor(((h % 24) + 24) % 24);
+    const mi = Math.round((h - Math.floor(h)) * 60);
+    return `${String(hi).padStart(2, '0')}:${String(mi % 60).padStart(2, '0')}`;
+  }
+  function getCardName() {
+    const v = (state.displayName || '').trim();
+    if (v) return v;
+    if (state.stats && state.stats.userName) {
+      const u = state.stats.userName;
+      return u.length > 22 ? u.slice(0, 22) : u;
+    }
+    return 'Dev';
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const node = document.getElementById('toast');
+    node.textContent = msg;
+    node.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('show'), 2200);
+  }
+
+  // ---------------- Optional Generative Web Audio Synth ----------------
+  let audioCtx = null;
+  const CHORDS = [
+    [220, 277.18, 329.63, 440],
+    [196, 246.94, 293.66, 392],
+    [174.61, 220, 261.63, 349.23],
+    [246.94, 293.66, 369.99, 493.88],
+    [261.63, 329.63, 392, 523.25],
+    [293.66, 369.99, 440, 587.33]
+  ];
+  function playSlideChord(slideIndex) {
+    if (!state.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const chord = CHORDS[slideIndex % CHORDS.length];
+      chord.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.045);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.028 / chord.length * 2.2, now + i * 0.045 + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 1.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.045);
+        osc.stop(now + i * 0.045 + 1.45);
+      });
+    } catch {}
+  }
+
+  // ---------------- DOM Refs ----------------
+  const stageEl = document.getElementById('stage');
+  const progressRowEl = document.getElementById('progress-row');
+  const slideInnerEl = document.getElementById('slide-inner');
+  const viewportEl = document.getElementById('slide-viewport');
+  const counterEl = document.getElementById('slide-counter');
+  const hudYearEl = document.getElementById('hud-year');
+  const btnPause = document.getElementById('btn-pause');
+  const btnSound = document.getElementById('btn-sound');
+  const btnPrivacy = document.getElementById('btn-privacy');
+  const langSelect = document.getElementById('lang-select');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const sidePrev = document.getElementById('side-prev');
+  const sideNext = document.getElementById('side-next');
+
+  langSelect.value = state.lang;
+
+  function applyPalette(slideId) {
+    const p = PALETTES[slideId] || PALETTES.cover;
+    const r = document.documentElement.style;
+    r.setProperty('--bg-a', p[0]);
+    r.setProperty('--bg-b', p[1]);
+    r.setProperty('--accent', p[2]);
+    r.setProperty('--accent-2', p[3]);
+    r.setProperty('--accent-3', p[4]);
+  }
+
+  function syncHud() {
+    // Note: no aria-pressed on btnPause because its accessible label switches between Pause and Play!
+    btnPause.textContent = state.paused ? '▶' : '⏸';
+    btnPause.setAttribute('aria-label', state.paused ? t('playLbl') : t('pauseLbl'));
+    btnPause.title = (state.paused ? t('playLbl') : t('pauseLbl')) + ' (P)';
+    stageEl.classList.toggle('is-paused', state.paused);
+
+    btnSound.textContent = state.sound ? '🔊' : '🔇';
+    btnSound.setAttribute('aria-label', state.sound ? t('soundOn') : t('soundOff'));
+    btnSound.classList.toggle('active', state.sound);
+
+    btnPrivacy.textContent = state.privacy ? '🔒' : '👁';
+    btnPrivacy.setAttribute('aria-label', state.privacy ? t('privOn') : t('privOff'));
+    btnPrivacy.title = state.privacy ? t('privOn') : t('privOff');
+    btnPrivacy.classList.toggle('active', state.privacy);
+
+    btnPrev.textContent = '← ' + t('prevLbl');
+    btnNext.textContent = t('nextLbl') + ' →';
+    const total = state.slides.length;
+    const atStart = state.idx <= 0;
+    const atEnd = total === 0 || state.idx >= total - 1;
+    btnPrev.disabled = atStart;
+    sidePrev.disabled = atStart;
+    btnNext.disabled = atEnd;
+    sideNext.disabled = atEnd;
+    counterEl.textContent = total > 0 ? `${Math.min(state.idx + 1, total)} / ${total}` : '…';
+    hudYearEl.textContent = String(state.stats ? state.stats.year : state.year);
+  }
+
+  function buildProgressBars() {
+    progressRowEl.replaceChildren();
+    state.slides.forEach((sl, i) => {
+      const seg = el('button', {
+        type: 'button',
+        class: 'prog-seg' + (i < state.idx ? ' done' : ''),
+        role: 'tab',
+        'aria-selected': i === state.idx ? 'true' : 'false',
+        'aria-label': `${i + 1} / ${state.slides.length}`,
+        onClick: () => goTo(i)
+      });
+      if (i === state.idx) seg.style.setProperty('--p', state.paused ? '1' : String(Math.min(1, state.elapsedMs / state.autoMs)));
+      progressRowEl.appendChild(seg);
+    });
+  }
+
+  function makeLogoSvg(size) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('fill', 'none');
+    const defs = document.createElementNS(ns, 'defs');
+    const lg = document.createElementNS(ns, 'linearGradient');
+    lg.setAttribute('id', 'agHeroG');
+    lg.setAttribute('x1', '3'); lg.setAttribute('y1', '2'); lg.setAttribute('x2', '21'); lg.setAttribute('y2', '21');
+    lg.setAttribute('gradientUnits', 'userSpaceOnUse');
+    [['0','#38bdf8'],['0.52','#a855f7'],['1','#a3e635']].forEach(([off, col]) => {
+      const st = document.createElementNS(ns, 'stop');
+      st.setAttribute('offset', off); st.setAttribute('stop-color', col);
+      lg.appendChild(st);
+    });
+    defs.appendChild(lg);
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', 'M12 2.2L21.3 20.8H16.7L14.55 16.2H9.45L7.3 20.8H2.7L12 2.2ZM12 9.2L10.65 12.8H13.35L12 9.2Z');
+    p.setAttribute('fill', 'url(#agHeroG)');
+    svg.appendChild(defs);
+    svg.appendChild(p);
+    return svg;
+  }
+
+  // ---------------- 1080×1920 PNG Share Card Renderer ----------------
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function renderShareCanvas(canvas) {
+    const s = state.stats;
+    if (!s || !canvas) return;
+    const W = 1080, H = 1920;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const th = SHARE_THEMES[state.shareTheme] || SHARE_THEMES[0];
+    const hideNames = state.privacy || state.sharePrivacy;
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, th.bg0);
+    bg.addColorStop(1, th.bg1);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Glow orbs
+    const g1 = ctx.createRadialGradient(180, 260, 20, 180, 260, 560);
+    g1.addColorStop(0, th.orbA + '66');
+    g1.addColorStop(1, 'transparent');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(900, 1520, 20, 900, 1520, 620);
+    g2.addColorStop(0, th.orbB + '66');
+    g2.addColorStop(1, 'transparent');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer subtle frame
+    drawRoundRect(ctx, 48, 48, W - 96, H - 96, 52);
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Header badge + AntiGravity geometric 'A'
+    ctx.save();
+    ctx.translate(96, 118);
+    drawRoundRect(ctx, 0, 0, 74, 74, 22);
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = th.accent;
+    ctx.beginPath();
+    ctx.moveTo(37, 15); ctx.lineTo(58, 57); ctx.lineTo(47, 57); ctx.lineTo(42.5, 47);
+    ctx.lineTo(31.5, 47); ctx.lineTo(27, 57); ctx.lineTo(16, 57); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = th.bg0;
+    ctx.beginPath();
+    ctx.moveTo(37, 30); ctx.lineTo(33.5, 39.5); ctx.lineTo(40.5, 39.5); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = th.ink;
+    ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('ANTIGRAVITY', 190, 152);
+    ctx.fillStyle = th.accent;
+    ctx.font = '800 26px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`WRAPPED ${s.year}`, 190, 186);
+
+    // Right year pill
+    drawRoundRect(ctx, W - 260, 126, 164, 58, 29);
+    ctx.fillStyle = th.accent;
+    ctx.fill();
+    ctx.fillStyle = '#070913';
+    ctx.font = '900 30px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(s.year), W - 178, 166);
+    ctx.textAlign = 'left';
+
+    // User name & archetype
+    const uName = getCardName();
+    ctx.fillStyle = th.muted;
+    ctx.font = '700 30px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(uName.toUpperCase(), 96, 296);
+
+    const archPair = t('arch_' + s.vibe.archetype);
+    const archTitle = Array.isArray(archPair) ? archPair[0] : s.vibe.archetype;
+    const archDesc = Array.isArray(archPair) ? archPair[1] : '';
+    ctx.fillStyle = th.ink;
+    ctx.font = '900 72px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(archTitle, 96, 378, W - 192);
+    ctx.fillStyle = th.muted;
+    ctx.font = '500 31px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(archDesc, 96, 430, W - 192);
+
+    // Big hero hours card
+    drawRoundRect(ctx, 96, 488, W - 192, 260, 40);
+    ctx.fillStyle = th.card;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = th.accent;
+    ctx.font = '800 26px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(t('cardHours'), 146, 550);
+    ctx.fillStyle = th.ink;
+    ctx.font = '900 132px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(fmtInt(s.overview.totalHours) + 'h', 142, 686);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = th.muted;
+    ctx.font = '700 30px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`${fmtInt(s.overview.prompts)} ${t('stPrompts').toLowerCase()}`, W - 146, 606, 400);
+    ctx.fillText(`${fmtInt(s.overview.totalChats)} ${t('stChats').toLowerCase()}`, W - 146, 654, 400);
+    ctx.fillText(`${fmtInt(s.toolbox.totalCalls)} tools`, W - 146, 702, 400);
+    ctx.textAlign = 'left';
+
+    // 2x3 Metric tiles
+    const topModelName = s.models.top[0] ? s.models.top[0].name : '—';
+    const topProjName = hideNames ? t('cardPrivateProj') : (s.projects.top[0] ? s.projects.top[0].name : '—');
+    const tiles = [
+      [t('cardTokens'), fmtCompact(s.tokens.total), `${s.tokens.cacheHitPct}% ${t('cardCache').toLowerCase()}`],
+      [t('cardStreak'), `${s.calendar.longestStreak}${t('daysShort')}`, `${s.calendar.activeDays} ${t('daysShort')} / ${s.year}`],
+      [t('cardAge'), String(s.vibe.promptAge), `${s.clock.nightPct}% 🌙`],
+      [t('cardValue'), '$' + fmtInt(s.receipt.totalUsd), `${s.receipt.valueMultiplier}× vs Pro`],
+      [t('cardModel'), topModelName, s.models.top[0] ? `${s.models.top[0].sharePct}%` : ''],
+      [t('cardProj'), topProjName, s.projects.top[0] ? `${s.projects.top[0].sharePct}%` : '']
+    ];
+    const tileW = (W - 192 - 28) / 2;
+    const tileH = 198;
+    tiles.forEach((ti, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const tx = 96 + col * (tileW + 28);
+      const ty = 782 + row * (tileH + 26);
+      drawRoundRect(ctx, tx, ty, tileW, tileH, 34);
+      ctx.fillStyle = th.card;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = th.accent;
+      ctx.font = '800 22px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(ti[0], tx + 34, ty + 52, tileW - 68);
+
+      ctx.fillStyle = th.ink;
+      const big = ti[1].length > 11 ? 38 : (ti[1].length > 7 ? 52 : 70);
+      ctx.font = `900 ${big}px "Segoe UI", system-ui, sans-serif`;
+      ctx.fillText(ti[1], tx + 34, ty + 126, tileW - 68);
+
+      ctx.fillStyle = th.muted;
+      ctx.font = '600 24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(ti[2], tx + 34, ty + 168, tileW - 68);
+    });
+
+    // Mini 24h bar silhouette + Twin City strip
+    const stripY = 1464;
+    drawRoundRect(ctx, 96, stripY, W - 192, 188, 34);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const maxH = Math.max(1, ...s.clock.hours);
+    const bw = (W - 292) / 24;
+    for (let h = 0; h < 24; h++) {
+      const bh = Math.max(8, Math.round((s.clock.hours[h] / maxH) * 90));
+      const bx = 146 + h * bw;
+      const by = stripY + 124 - bh;
+      ctx.fillStyle = h === s.clock.peakHour ? th.accent : (h >= 23 || h <= 4 ? th.orbB : th.orbA);
+      drawRoundRect(ctx, bx + 2, by, Math.max(4, bw - 8), bh, 6);
+      ctx.fill();
+    }
+    ctx.fillStyle = th.muted;
+    ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(`${s.clock.twinCity.emoji} ${t('twinKicker')}: ${s.clock.twinCity.name}   ·   ⚡ ${fmtInt(s.tokens.checkpoints)} auto-compacts`, 146, stripY + 162, W - 292);
+
+    // Viral open-source footer watermark
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(96, 1712, W - 192, 2);
+    ctx.fillStyle = th.ink;
+    ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('AntiGravity Features Toolkit · 100% Local', 96, 1770);
+    ctx.fillStyle = th.accent;
+    ctx.font = '700 25px Consolas, monospace';
+    ctx.fillText('github.com/WiseYaroslav28/antigravity-features-v2', 96, 1814);
+  }
+
+  // ---------------- Slide Definitions ----------------
+  function computeActiveSlides(s) {
+    if (!s || !s.hasData) return ['empty'];
+    const list = ['cover', 'time'];
+    if (s.firstPrompt && s.firstPrompt.text) list.push('first');
+    if (s.calendar.activeDays > 0) list.push('calendar');
+    list.push('clock');
+    if (s.projects.top.length > 0) list.push('projects');
+    if (s.models.top.length > 0) list.push('models');
+    if (s.tokens.total > 0) list.push('tokens', 'receipt');
+    if (s.toolbox.totalCalls > 0) list.push('toolbox');
+    if (s.codebase.topLanguages.length > 0 || s.codebase.topFiles.length > 0) list.push('codebase');
+    list.push('vibe', 'share');
+    return list;
+  }
+
+  function renderSlideContent(id) {
+    const s = state.stats;
+    if (id === 'empty') {
+      return [
+        el('div', { class: 'cover-logo' }, [makeLogoSvg(44)]),
+        el('h1', { class: 'h-hero', text: t('noDataTitle', { year: state.year }) }),
+        el('p', { class: 'sub', text: t('noDataSub') }),
+        el('button', { type: 'button', class: 'btn-primary', text: t('refreshBtn'), onClick: () => loadData(true) })
+      ];
+    }
+
+    if (id === 'cover') {
+      const nameInput = el('input', {
+        id: 'card-name-inp',
+        type: 'text',
+        maxlength: '28',
+        value: getCardName(),
+        'aria-label': t('nameLabel'),
+        onInput: (e) => {
+          state.displayName = e.target.value;
+          try { localStorage.setItem('agy_wrapped_name', state.displayName); } catch {}
+          const heading = document.getElementById('cover-heading');
+          if (heading) heading.textContent = t('coverTitle', { name: getCardName(), year: s.year });
+        }
+      });
+      const yearRow = s.availableYears.length > 1
+        ? el('div', { class: 'chip-row' }, s.availableYears.map((yr) => el('button', {
+            type: 'button',
+            class: 'icon-btn' + (yr === s.year ? ' active' : ''),
+            text: String(yr),
+            onClick: () => { state.year = yr; loadData(false); }
+          })))
+        : null;
+
+      return [
+        el('div', { class: 'cover-logo' }, [makeLogoSvg(46)]),
+        el('span', { class: 'kicker', text: `✦ ${t('coverKicker')} · ${s.year}` }),
+        el('h1', { id: 'cover-heading', class: 'h-hero', text: t('coverTitle', { name: getCardName(), year: s.year }) }),
+        el('p', { class: 'sub', text: state.lang === 'ru'
+          ? `${fmtInt(s.overview.totalChats)} ${ruPlural(s.overview.totalChats, 'диалог', 'диалога', 'диалогов')} · ${fmtInt(s.overview.prompts)} ${unitPrompts(s.overview.prompts)} · ${fmtInt(s.overview.totalHours)} ${unitHours(s.overview.totalHours)} вместе.`
+          : t('coverSub', { chats: fmtInt(s.overview.totalChats), prompts: fmtInt(s.overview.prompts), hours: fmtInt(s.overview.totalHours) }) }),
+        yearRow,
+        el('div', { class: 'name-input-row' }, [
+          el('label', { for: 'card-name-inp', text: t('nameLabel') + ':' }),
+          nameInput
+        ]),
+        el('div', { class: 'privacy-pill', text: '🔒 ' + t('localBadge') }),
+        el('div', { style: { display: 'flex', gap: '8px', marginTop: '4px' } }, [
+          el('button', {
+            type: 'button',
+            class: 'btn-primary',
+            text: t('startBtn', { year: s.year }),
+            onClick: () => { state.paused = false; goTo(1); }
+          }),
+          el('button', {
+            type: 'button',
+            class: 'btn-ghost',
+            text: '↻',
+            title: t('refreshBtn'),
+            'aria-label': t('refreshBtn'),
+            onClick: () => loadData(true)
+          })
+        ])
+      ];
+    }
+
+    if (id === 'time') {
+      if (state.quizPicked === null) {
+        return [
+          el('span', { class: 'kicker', text: '⏱ ' + t('quizKicker') }),
+          el('h2', { class: 'h-title', text: t('quizTitle', { year: s.year }) }),
+          el('div', { class: 'quiz-stack' }, s.overview.quizChoices.map((ch) =>
+            el('button', {
+              type: 'button',
+              class: 'quiz-opt',
+              onClick: () => {
+                state.quizPicked = ch;
+                state.elapsedMs = 0;
+                playSlideChord(ch === s.overview.quizAnswer ? 4 : 2);
+                renderCurrent(false);
+              }
+            }, [
+              el('span', { text: `${fmtInt(ch)} ${unitHours(ch)}` }),
+              el('span', { text: '→', style: { opacity: '0.55', fontSize: '16px' } })
+            ])
+          )),
+          el('button', {
+            type: 'button',
+            class: 'btn-ghost',
+            style: { alignSelf: 'flex-start' },
+            text: t('quizSkip'),
+            onClick: () => { state.quizPicked = -1; renderCurrent(false); }
+          })
+        ];
+      }
+      const isRight = state.quizPicked === s.overview.quizAnswer;
+      const kickerMsg = state.quizPicked === -1 ? `⏱ ${s.year}` : (isRight ? t('quizRight') : t('quizClose'));
+      return [
+        el('span', { class: 'kicker', text: kickerMsg }),
+        el('div', {}, [
+          el('p', { class: 'mega-num', text: fmtInt(s.overview.totalHours) }),
+          el('p', { class: 'h-title', text: unitHours(s.overview.totalHours), style: { color: 'var(--accent)', marginTop: '4px' } })
+        ]),
+        el('p', { class: 'sub', text: t('minutesSub', { min: fmtInt(s.overview.totalMinutes) }) }),
+        el('div', { class: 'stat-grid' }, [
+          el('div', { class: 'stat-tile' }, [el('span', { class: 'stat-val', text: fmtInt(s.overview.totalChats) }), el('span', { class: 'stat-lbl', text: t('stChats') })]),
+          el('div', { class: 'stat-tile' }, [el('span', { class: 'stat-val', text: fmtInt(s.overview.prompts) }), el('span', { class: 'stat-lbl', text: t('stPrompts') })]),
+          el('div', { class: 'stat-tile' }, [el('span', { class: 'stat-val', text: fmtInt(s.overview.responses) }), el('span', { class: 'stat-lbl', text: t('stResponses') })]),
+          el('div', { class: 'stat-tile' }, [el('span', { class: 'stat-val', text: fmtInt(s.overview.subagentChats) }), el('span', { class: 'stat-lbl', text: t('stSubagents') })])
+        ])
+      ];
+    }
+
+    if (id === 'first') {
+      const fp = s.firstPrompt;
+      const lc = s.longestChat;
+      return [
+        el('span', { class: 'kicker', text: '🎬 ' + t('firstKicker') }),
+        el('h2', { class: 'h-title', text: t('firstTitle', { year: s.year }) }),
+        el('span', { class: 'privacy-pill', text: '📅 ' + fmtDate(fp.iso) }),
+        el('div', { class: 'quote-card' }, [
+          el('div', { class: 'quote-mark', text: '“', 'aria-hidden': 'true' }),
+          el('div', { class: 'quote-text' + (state.privacy ? ' masked-blur' : ''), text: fp.text }),
+          state.privacy ? el('p', { class: 'sub-sm', style: { marginTop: '10px', color: 'var(--accent)' }, text: '🔒 ' + t('firstHiddenNote') }) : null,
+          (!state.privacy && (fp.workspace || fp.title))
+            ? el('p', { class: 'sub-sm', style: { marginTop: '10px' }, text: [fp.workspace, fp.title].filter(Boolean).join(' · ') })
+            : null
+        ]),
+        lc ? el('div', { class: 'glass-card' }, [
+          el('span', { class: 'stat-lbl', text: '🏆 ' + t('longestChatLbl') }),
+          el('div', { style: { fontWeight: '850', fontSize: '15px', marginTop: '4px' }, text: state.privacy ? t('projAnon', { n: 1 }) : lc.title }),
+          el('p', { class: 'sub-sm', text: `${fmtInt(lc.prompts)} ${t('projPrompts').toLowerCase()} · ${fmtInt(lc.minutes)} ${t('projMinutes').toLowerCase()}` })
+        ]) : null
+      ];
+    }
+
+    if (id === 'calendar') {
+      const mNames = t('months');
+      const monthsGrid = el('div', { class: 'cal-months' });
+      const maxA = Math.max(1, s.calendar.maxDayActivity);
+      for (let m = 0; m < 12; m++) {
+        const box = el('div', { class: 'cal-m' }, [
+          el('div', { class: 'cal-m-lbl', text: mNames[m] || String(m + 1) })
+        ]);
+        const dGrid = el('div', { class: 'cal-days' });
+        const daysInM = new Date(s.year, m + 1, 0).getDate();
+        for (let d = 1; d <= daysInM; d++) {
+          const dk = `${s.year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const act = s.calendar.days[dk] || 0;
+          let cls = 'cal-d';
+          if (act > 0) {
+            const ratio = Math.log1p(act) / Math.log1p(maxA);
+            cls += ratio > 0.78 ? ' l4' : (ratio > 0.52 ? ' l3' : (ratio > 0.25 ? ' l2' : ' l1'));
+          }
+          dGrid.appendChild(el('span', { class: cls, title: act > 0 ? `${dk}: ${act}` : dk }));
+        }
+        box.appendChild(dGrid);
+        monthsGrid.appendChild(box);
+      }
+      const bd = s.calendar.biggestDay;
+      return [
+        el('span', { class: 'kicker', text: '🔥 ' + t('calKicker') }),
+        el('h2', { class: 'h-title', text: unitDaysActive(s.calendar.activeDays)
+          ? `${fmtInt(s.calendar.activeDays)} ${unitDaysActive(s.calendar.activeDays)} ${state.lang === 'uk' ? 'у' : 'в'} ${s.year}`
+          : t('calTitle', { days: fmtInt(s.calendar.activeDays), year: s.year }) }),
+        monthsGrid,
+        el('div', { class: 'stat-grid' }, [
+          el('div', { class: 'stat-tile' }, [
+            el('span', { class: 'stat-val', style: { color: '#bef264' }, text: `${s.calendar.longestStreak} ${t('daysShort')}` }),
+            el('span', { class: 'stat-lbl', text: t('stStreak') }),
+            s.calendar.longestStreakRange ? el('span', { class: 'sub-sm', style: { fontSize: '10px', marginTop: '2px' }, text: `${s.calendar.longestStreakRange.from.slice(5)} → ${s.calendar.longestStreakRange.to.slice(5)}` }) : null
+          ]),
+          bd ? el('div', { class: 'stat-tile' }, [
+            el('span', { class: 'stat-val', style: { fontSize: '18px' }, text: fmtDate(bd.date + 'T12:00:00Z') }),
+            el('span', { class: 'stat-lbl', text: t('stWildest') }),
+            el('span', { class: 'sub-sm', style: { fontSize: '10px', marginTop: '2px' }, text: unitPrompts(bd.prompts)
+              ? `${fmtInt(bd.prompts)} ${unitPrompts(bd.prompts)} · ${fmtCompact(bd.tokens)} ${state.lang === 'uk' ? 'токенів' : 'токенов'}`
+              : t('wildestMeta', { p: fmtInt(bd.prompts), tok: fmtCompact(bd.tokens) }) })
+          ]) : null
+        ])
+      ];
+    }
+
+    if (id === 'clock') {
+      const maxH = Math.max(1, ...s.clock.hours);
+      const bars = el('div', { class: 'hour-bars' }, s.clock.hours.map((v, h) => {
+        const pct = Math.max(4, Math.round((v / maxH) * 100));
+        const isPeak = h === s.clock.peakHour;
+        const isNight = h >= 23 || h <= 4;
+        return el('div', {
+          class: 'h-bar ' + (isPeak ? 'peak' : (isNight ? 'night' : 'day')),
+          style: { height: pct + '%' },
+          title: `${String(h).padStart(2, '0')}:00 — ${v}`
+        });
+      }));
+      const tc = s.clock.twinCity;
+      const utcStr = `UTC${tc.utcOffset >= 0 ? '+' : ''}${tc.utcOffset}`;
+      return [
+        el('span', { class: 'kicker', text: '🌙 ' + t('clkKicker') }),
+        el('h2', { class: 'h-title', text: t('clkTitle', { h: String(s.clock.peakHour).padStart(2, '0') }) }),
+        el('p', { class: 'sub', text: t('clkNight', { pct: s.clock.nightPct }) }),
+        el('div', { class: 'glass-card' }, [
+          bars,
+          el('div', { class: 'hour-axis' }, ['00', '06', '12', '18', '23'].map((x) => el('span', { text: x })))
+        ]),
+        el('div', { class: 'glass-card', style: { display: 'flex', alignItems: 'center', gap: '14px' } }, [
+          el('div', { style: { fontSize: '42px', lineHeight: '1' }, text: tc.emoji }),
+          el('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px' } }, [
+            el('span', { class: 'kicker', style: { fontSize: '10px' }, text: t('twinKicker') }),
+            el('div', { style: { fontSize: '21px', fontWeight: '900' }, text: `${tc.name} (${utcStr})` }),
+            el('p', { class: 'sub-sm', text: t('twinText', { city: tc.name, avg: fmtHour(tc.avgLocalHour) }) })
+          ])
+        ])
+      ];
+    }
+
+    if (id === 'projects') {
+      const cardColors = ['#a3e635', '#38bdf8', '#f472b6', '#fb923c', '#c084fc', '#34d399'];
+      const dots = el('div', { class: 'deck-dots' });
+      const scroller = el('div', {
+        class: 'proj-scroller',
+        role: 'region',
+        tabindex: '0',
+        'aria-label': t('projTitle', { year: s.year })
+      });
+      s.projects.top.slice(0, 5).forEach((p, idx) => {
+        const label = state.privacy ? t('projAnon', { n: idx + 1 }) : p.name;
+        const mono = (label.replace(/[^A-Za-zА-Яа-я0-9]/g, '')[0] || '#').toUpperCase();
+        const accent = cardColors[idx % cardColors.length];
+        const card = el('article', { class: 'proj-card', style: { '--card-accent': accent } }, [
+          el('div', { class: 'proj-card-body' }, [
+            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, [
+              el('span', { style: { fontSize: '13px', fontWeight: '900', color: accent }, text: `#${idx + 1}` }),
+              el('span', { style: { fontSize: '10px', fontWeight: '700', color: 'var(--ink-soft)' }, text: 'ANTIGRAVITY' })
+            ]),
+            el('div', { class: 'proj-mono', text: mono }),
+            el('div', { class: 'proj-name', text: label }),
+            el('div', {}, [
+              el('div', { class: 'proj-kv' }, [el('span', { text: t('projShare') }), el('strong', { text: `${p.sharePct}%` })]),
+              el('div', { class: 'proj-kv' }, [el('span', { text: t('projPrompts') }), el('strong', { text: fmtInt(p.prompts) })]),
+              el('div', { class: 'proj-kv' }, [el('span', { text: t('projMinutes') }), el('strong', { text: fmtInt(p.minutes) })]),
+              el('div', { class: 'proj-kv' }, [el('span', { text: t('projChats') }), el('strong', { text: fmtInt(p.chats) })])
+            ])
+          ]),
+          el('div', { class: 'proj-card-strip', text: `${s.year} WRAPPED` })
+        ]);
+        scroller.appendChild(card);
+
+        const dot = el('button', {
+          type: 'button',
+          class: 'deck-dot' + (idx === 0 ? ' active' : ''),
+          'aria-label': `#${idx + 1}`,
+          onClick: () => card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+        });
+        dots.appendChild(dot);
+      });
+      scroller.addEventListener('scroll', () => {
+        const cw = scroller.firstElementChild ? scroller.firstElementChild.clientWidth + 12 : 1;
+        const active = Math.round(scroller.scrollLeft / cw);
+        Array.from(dots.children).forEach((d, i) => d.classList.toggle('active', i === active));
+      }, { passive: true });
+
+      return [
+        el('span', { class: 'kicker', text: '🃏 ' + t('projKicker') }),
+        el('h2', { class: 'h-title', text: t('projTitle', { year: s.year }) }),
+        scroller,
+        dots,
+        el('p', { class: 'sub-sm', style: { textAlign: 'center' }, text: t('projHint', { n: fmtInt(s.projects.totalUnique) }) })
+      ];
+    }
+
+    if (id === 'models') {
+      const top = s.models.top[0];
+      return [
+        el('span', { class: 'kicker', text: '👑 ' + t('modKicker') }),
+        el('div', { class: 'glass-card', style: { padding: '20px 18px', borderColor: 'rgba(244,114,182,0.45)' } }, [
+          el('div', { style: { fontSize: '12px', fontWeight: '800', color: 'var(--accent)' }, text: `#1 · ${top.sharePct}%` }),
+          el('h2', { class: 'h-hero', style: { fontSize: 'clamp(28px, 7.6vw, 38px)', marginTop: '4px' }, text: top.name }),
+          el('p', { class: 'sub', style: { marginTop: '8px' }, text: t('modSub', { pct: top.sharePct, resp: fmtInt(top.responses) }) })
+        ]),
+        el('div', { class: 'bar-list' }, s.models.top.slice(0, 5).map((m) =>
+          el('div', { class: 'bar-row' }, [
+            el('div', { class: 'bar-head' }, [
+              el('span', { class: 'name', text: m.name }),
+              el('span', { class: 'val', text: `${m.sharePct}% · ${fmtCompact(m.totalTokens)}` })
+            ]),
+            el('div', { class: 'bar-track' }, [el('div', { class: 'bar-fill', style: { width: Math.max(4, m.sharePct) + '%' } })])
+          ])
+        ))
+      ];
+    }
+
+    if (id === 'tokens') {
+      const pct = s.tokens.cacheHitPct;
+      const circ = 2 * Math.PI * 34;
+      const offset = circ * (1 - Math.min(100, pct) / 100);
+      const ns = 'http://www.w3.org/2000/svg';
+      const ring = document.createElementNS(ns, 'svg');
+      ring.setAttribute('viewBox', '0 0 84 84');
+      ring.setAttribute('width', '84'); ring.setAttribute('height', '84');
+      const bgC = document.createElementNS(ns, 'circle');
+      bgC.setAttribute('cx', '42'); bgC.setAttribute('cy', '42'); bgC.setAttribute('r', '34');
+      bgC.setAttribute('fill', 'none'); bgC.setAttribute('stroke', 'rgba(255,255,255,0.14)'); bgC.setAttribute('stroke-width', '8');
+      const fgC = document.createElementNS(ns, 'circle');
+      fgC.setAttribute('cx', '42'); fgC.setAttribute('cy', '42'); fgC.setAttribute('r', '34');
+      fgC.setAttribute('fill', 'none'); fgC.setAttribute('stroke', '#a3e635'); fgC.setAttribute('stroke-width', '8');
+      fgC.setAttribute('stroke-linecap', 'round');
+      fgC.setAttribute('stroke-dasharray', String(circ));
+      fgC.setAttribute('stroke-dashoffset', String(offset));
+      fgC.setAttribute('transform', 'rotate(-90 42 42)');
+      ring.appendChild(bgC); ring.appendChild(fgC);
+
+      return [
+        el('span', { class: 'kicker', text: '⚡ ' + t('tokKicker') }),
+        el('div', {}, [
+          el('p', { class: 'mega-num', text: fmtCompact(s.tokens.total) }),
+          el('p', { class: 'h-title', style: { color: 'var(--accent)', marginTop: '4px' }, text: t('tokTitle') })
+        ]),
+        el('div', { class: 'glass-card', style: { display: 'flex', alignItems: 'center', gap: '16px' } }, [
+          ring,
+          el('div', {}, [
+            el('div', { style: { fontSize: '30px', fontWeight: '950', color: '#bef264', fontVariantNumeric: 'tabular-nums' }, text: `${pct}%` }),
+            el('div', { class: 'stat-lbl', text: t('cacheHitLbl') }),
+            el('p', { class: 'sub-sm', style: { marginTop: '3px' }, text: `${fmtCompact(s.tokens.cacheRead)} cached` })
+          ])
+        ]),
+        el('div', { class: 'chip-row' }, [
+          el('span', { class: 'chip', text: '📚 ' + t('booksText', { n: fmtInt(s.tokens.approxBooks) }) }),
+          s.tokens.checkpoints > 0 ? el('span', { class: 'chip', text: '🗜 ' + t('compactsText', { n: fmtInt(s.tokens.checkpoints) }) }) : null
+        ])
+      ];
+    }
+
+    if (id === 'receipt') {
+      const r = s.receipt;
+      return [
+        el('span', { class: 'kicker', text: '🧾 ' + t('recKicker') }),
+        el('h2', { class: 'h-title', text: t('recTitle') }),
+        el('div', { class: 'receipt' }, [
+          el('div', { class: 'rec-center' }, [
+            el('div', { class: 'rec-title', text: t('recHeader', { year: s.year }) }),
+            el('div', { style: { fontSize: '10px', opacity: '0.68' }, text: t('recSubHead') })
+          ]),
+          el('div', { class: 'rec-dash' }),
+          el('div', { class: 'rec-row' }, [el('span', { text: `${t('recIn')} (${fmtCompact(s.tokens.input)})` }), el('span', { text: fmtUsd(r.inputUsd) })]),
+          el('div', { class: 'rec-row' }, [el('span', { text: `${t('recCache')} (${fmtCompact(s.tokens.cacheRead)})` }), el('span', { text: fmtUsd(r.cacheReadUsd) })]),
+          el('div', { class: 'rec-row' }, [el('span', { text: `${t('recOut')} (${fmtCompact(s.tokens.output)})` }), el('span', { text: fmtUsd(r.outputUsd) })]),
+          el('div', { class: 'rec-dash' }),
+          el('div', { class: 'rec-row save' }, [el('span', { text: t('recSave') }), el('span', { text: '-' + fmtUsd(r.cacheSavingsUsd) })]),
+          el('div', { class: 'rec-dash' }),
+          el('div', { class: 'rec-row total' }, [el('span', { text: t('recTotal') }), el('span', { text: fmtUsd(r.totalUsd) })]),
+          el('div', { class: 'rec-row', style: { marginTop: '4px', fontWeight: '800' } }, [
+            el('span', { text: t('recPro', { m: r.activeMonths }) }),
+            el('span', { text: `${r.valueMultiplier}× ROI` })
+          ]),
+          el('div', { class: 'rec-barcode', 'aria-hidden': 'true' }),
+          el('div', { class: 'rec-center', style: { fontSize: '9.5px', opacity: '0.62' }, text: `${getCardName().toUpperCase()} · THANK YOU FOR BUILDING` })
+        ]),
+        el('p', { class: 'sub-sm', text: t('recNote') })
+      ];
+    }
+
+    if (id === 'toolbox') {
+      return [
+        el('span', { class: 'kicker', text: '🛠 ' + t('toolKicker') }),
+        el('h2', { class: 'h-title', text: t('toolTitle', { n: fmtInt(s.toolbox.totalCalls) }) }),
+        el('p', { class: 'sub', text: t('toolSub', { u: s.toolbox.uniqueTools, s: fmtInt(s.toolbox.subagentCalls) }) }),
+        el('div', { class: 'glass-card bar-list' }, s.toolbox.top.slice(0, 6).map((tl) =>
+          el('div', { class: 'bar-row' }, [
+            el('div', { class: 'bar-head' }, [
+              el('span', { class: 'name', style: { fontFamily: 'var(--font-mono)', fontSize: '12px' }, text: tl.name }),
+              el('span', { class: 'val', text: `${fmtInt(tl.count)} (${tl.sharePct}%)` })
+            ]),
+            el('div', { class: 'bar-track' }, [el('div', { class: 'bar-fill', style: { width: Math.max(5, tl.sharePct) + '%' } })])
+          ])
+        ))
+      ];
+    }
+
+    if (id === 'codebase') {
+      const stack = el('div', { class: 'lang-stack' }, s.codebase.topLanguages.map((l) =>
+        el('div', { class: 'lang-seg', style: { flex: String(l.sharePct), background: l.color }, title: `${l.name} ${l.sharePct}%` })
+      ));
+      const legend = el('div', { class: 'chip-row' }, s.codebase.topLanguages.map((l) =>
+        el('span', { class: 'chip' }, [
+          el('span', { class: 'chip-dot', style: { background: l.color } }),
+          el('span', { text: `${l.name} ${l.sharePct}%` })
+        ])
+      ));
+      const files = el('div', { class: 'glass-card bar-list' }, s.codebase.topFiles.slice(0, 5).map((f, idx) => {
+        const dotIdx = f.name.lastIndexOf('.');
+        const ext = dotIdx > 0 ? f.name.slice(dotIdx) : '';
+        const disp = state.privacy ? t('fileAnon', { n: idx + 1, ext }) : f.name;
+        return el('div', { class: 'bar-head' }, [
+          el('span', { class: 'name', style: { fontFamily: 'var(--font-mono)', fontSize: '12px' }, text: `${idx + 1}. ${disp}` }),
+          el('span', { class: 'val', text: `${fmtInt(f.count)}×` })
+        ]);
+      }));
+      return [
+        el('span', { class: 'kicker', text: '🧩 ' + t('codeKicker') }),
+        el('h2', { class: 'h-title', text: t('codeTitle') }),
+        el('p', { class: 'sub', text: t('codeSub', { n: fmtInt(s.codebase.totalUniqueFiles) }) }),
+        stack,
+        legend,
+        s.codebase.topFiles.length ? files : null
+      ];
+    }
+
+    if (id === 'vibe') {
+      const reasonsTxt = s.vibe.ageReasons.map((r) => t('r_' + r.key, { v: r.val })).join(', ');
+      const archPair = t('arch_' + s.vibe.archetype);
+      const archTitle = Array.isArray(archPair) ? archPair[0] : s.vibe.archetype;
+      const archDesc = Array.isArray(archPair) ? archPair[1] : '';
+      return [
+        el('span', { class: 'kicker', style: { alignSelf: 'center' }, text: '✨ ' + t('ageKicker') }),
+        el('h2', { class: 'h-title', style: { textAlign: 'center', fontSize: '20px' }, text: t('ageTitle') }),
+        el('div', { class: 'age-mega', text: String(s.vibe.promptAge) }),
+        reasonsTxt ? el('p', { class: 'sub', style: { textAlign: 'center', fontSize: '13px' }, text: t('because', { list: reasonsTxt }) }) : null,
+        el('div', { class: 'glass-card', style: { textAlign: 'center' } }, [
+          el('span', { class: 'stat-lbl', text: t('archLbl') }),
+          el('div', { style: { fontSize: '22px', fontWeight: '900', color: 'var(--accent)', marginTop: '2px' }, text: archTitle }),
+          el('p', { class: 'sub-sm', style: { marginTop: '3px' }, text: archDesc })
+        ]),
+        el('div', { class: 'stat-grid' }, [
+          el('div', { class: 'stat-tile' }, [
+            el('span', { class: 'stat-val', style: { fontSize: '20px' }, text: s.vibe.wordOfYear ? `«${s.vibe.wordOfYear.word}»` : '—' }),
+            el('span', { class: 'stat-lbl', text: t('wordLbl', { year: s.year }) })
+          ]),
+          el('div', { class: 'stat-tile' }, [
+            el('span', { class: 'stat-val', style: { fontSize: '20px' }, text: fmtInt(s.vibe.thanksCount) }),
+            el('span', { class: 'stat-lbl', text: t('thanksLbl') })
+          ])
+        ])
+      ];
+    }
+
+    if (id === 'share') {
+      const canvas = el('canvas', { class: 'share-canvas-preview', id: 'share-canvas' });
+      const dots = el('div', { class: 'theme-dots' }, SHARE_THEMES.map((th, i) =>
+        el('button', {
+          type: 'button',
+          class: 'theme-dot' + (state.shareTheme === i ? ' active' : ''),
+          style: { background: th.dot },
+          'aria-label': th.name,
+          title: th.name,
+          onClick: () => {
+            state.shareTheme = i;
+            Array.from(dots.children).forEach((d, k) => d.classList.toggle('active', k === i));
+            renderShareCanvas(canvas);
+          }
+        })
+      ));
+
+      const privBtn = el('button', {
+        type: 'button',
+        class: 'icon-btn' + (state.sharePrivacy || state.privacy ? ' active' : ''),
+        style: { height: '30px', padding: '0 12px', fontSize: '11.5px' },
+        text: (state.sharePrivacy || state.privacy) ? '🔒 ' + t('sharePrivSafe') : '👁 ' + t('sharePrivFull'),
+        onClick: () => {
+          state.sharePrivacy = !state.sharePrivacy;
+          if (!state.sharePrivacy && state.privacy) state.privacy = false;
+          syncHud();
+          privBtn.textContent = state.sharePrivacy ? '🔒 ' + t('sharePrivSafe') : '👁 ' + t('sharePrivFull');
+          privBtn.classList.toggle('active', state.sharePrivacy);
+          renderShareCanvas(canvas);
+        }
+      });
+
+      const doDownload = () => {
+        renderShareCanvas(canvas);
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `antigravity-wrapped-${s.year}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast(t('savedPng'));
+        }, 'image/png');
+      };
+
+      const doCopy = async () => {
+        const archPair = t('arch_' + s.vibe.archetype);
+        const archTitle = Array.isArray(archPair) ? archPair[0] : s.vibe.archetype;
+        const lines = [
+          `✨ AntiGravity Wrapped ${s.year} — ${archTitle}`,
+          `⏱ ${fmtInt(s.overview.totalHours)}h · ${fmtInt(s.overview.totalChats)} chats · ${fmtInt(s.overview.prompts)} prompts`,
+          `⚡ ${fmtCompact(s.tokens.total)} tokens (${s.tokens.cacheHitPct}% cache hit)`,
+          `🔥 ${s.calendar.longestStreak}${t('daysShort')} streak · 🌙 ${s.clock.nightPct}% night · 🧠 age ${s.vibe.promptAge}`,
+          s.models.top[0] ? `👑 #1 model: ${s.models.top[0].name} (${s.models.top[0].sharePct}%)` : '',
+          `🔗 github.com/WiseYaroslav28/antigravity-features-v2`
+        ].filter(Boolean).join('\n');
+        try {
+          await navigator.clipboard.writeText(lines);
+          showToast(t('copied'));
+        } catch {
+          showToast('Copy failed');
+        }
+      };
+
+      queueMicrotask(() => renderShareCanvas(canvas));
+
+      return [
+        el('div', { class: 'share-wrap' }, [
+          el('span', { class: 'kicker', text: '🎉 ' + t('shareKicker') }),
+          canvas,
+          dots,
+          privBtn,
+          el('button', { type: 'button', class: 'btn-primary', text: '⬇ ' + t('dlPng'), onClick: doDownload }),
+          el('div', { class: 'share-actions' }, [
+            el('button', { type: 'button', class: 'btn-ghost', text: '📋 ' + t('copyTxt'), onClick: doCopy }),
+            el('button', { type: 'button', class: 'btn-ghost', text: t('replay'), onClick: () => { state.quizPicked = null; state.paused = false; goTo(0); } })
+          ])
+        ])
+      ];
+    }
+
+    return [];
+  }
+
+  function renderCurrent(animate = true) {
+    const id = state.slides[state.idx] || 'cover';
+    applyPalette(id);
+    const nodes = renderSlideContent(id).filter(Boolean);
+    slideInnerEl.classList.remove('enter-next', 'enter-prev');
+    slideInnerEl.replaceChildren(...nodes);
+    viewportEl.scrollTop = 0;
+    if (animate) {
+      void slideInnerEl.offsetWidth;
+      slideInnerEl.classList.add(state.dir === 'prev' ? 'enter-prev' : 'enter-next');
+    }
+    buildProgressBars();
+    syncHud();
+  }
+
+  function goTo(nextIdx) {
+    if (!state.slides.length) return;
+    const clamped = Math.max(0, Math.min(state.slides.length - 1, nextIdx));
+    state.dir = clamped < state.idx ? 'prev' : 'next';
+    state.idx = clamped;
+    state.elapsedMs = 0;
+    // Pause automatically on interactive quiz or final share card so users never get yanked away
+    const id = state.slides[state.idx];
+    if (id === 'cover' || id === 'share') state.paused = true;
+    playSlideChord(state.idx);
+    renderCurrent(true);
+  }
+
+  // Auto-advance RAF loop
+  function tick(now) {
+    if (!state.lastTick) state.lastTick = now;
+    const dt = Math.min(120, now - state.lastTick);
+    state.lastTick = now;
+    const curId = state.slides[state.idx];
+    const waitingQuiz = curId === 'time' && state.quizPicked === null;
+    if (!state.paused && !waitingQuiz && state.slides.length > 1 && state.idx < state.slides.length - 1) {
+      state.elapsedMs += dt;
+      const seg = progressRowEl.children[state.idx];
+      if (seg) seg.style.setProperty('--p', String(Math.min(1, state.elapsedMs / state.autoMs)));
+      if (state.elapsedMs >= state.autoMs) goTo(state.idx + 1);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // ---------------- Loading Screen + API Fetch ----------------
+  function showLoading() {
+    applyPalette('cover');
+    progressRowEl.replaceChildren();
+    const fill = el('div', { class: 'load-fill', id: 'load-fill' });
+    const statusTxt = el('p', { class: 'sub-sm', id: 'load-status', text: t('localBadge') });
+    slideInnerEl.replaceChildren(
+      el('div', { class: 'cover-logo' }, [makeLogoSvg(44)]),
+      el('span', { class: 'kicker', text: `✦ WRAPPED ${state.year}` }),
+      el('h1', { class: 'h-title', text: t('loadingTitle', { year: state.year }) }),
+      el('p', { class: 'sub', text: t('loadingSub') }),
+      el('div', { class: 'load-track' }, [fill]),
+      statusTxt
+    );
+    syncHud();
+  }
+
+  async function loadData(force) {
+    showLoading();
+    let pollStop = false;
+    const poll = async () => {
+      while (!pollStop) {
+        try {
+          const pr = await fetch('/api/wrapped/progress', { cache: 'no-store' });
+          if (pr.ok) {
+            const pj = await pr.json();
+            const fEl = document.getElementById('load-fill');
+            const sEl = document.getElementById('load-status');
+            if (pj.total > 0 && fEl && sEl) {
+              const pct = Math.max(8, Math.min(98, Math.round((pj.scanned / pj.total) * 100)));
+              fEl.style.width = pct + '%';
+              sEl.textContent = t('scanning', { done: fmtInt(pj.scanned), total: fmtInt(pj.total) });
+            }
+          }
+        } catch {}
+        await new Promise((r) => setTimeout(r, 220));
+      }
+    };
+    void poll();
+
+    try {
+      const tz = new Date().getTimezoneOffset();
+      const url = `/api/wrapped?year=${encodeURIComponent(state.year)}&tz=${encodeURIComponent(tz)}${force ? '&refresh=1' : ''}`;
+      const resp = await fetch(url, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      pollStop = true;
+      state.stats = data;
+      state.year = data.year || state.year;
+      state.slides = computeActiveSlides(data);
+      state.idx = 0;
+      state.elapsedMs = 0;
+      state.paused = true;
+      state.quizPicked = null;
+      renderCurrent(true);
+    } catch (err) {
+      pollStop = true;
+      slideInnerEl.replaceChildren(
+        el('h2', { class: 'h-title', text: 'Failed to load Wrapped data' }),
+        el('p', { class: 'sub', text: String(err && err.message ? err.message : err) }),
+        el('button', { type: 'button', class: 'btn-primary', text: t('refreshBtn'), onClick: () => loadData(false) })
+      );
+    }
+  }
+
+  // ---------------- Event Wiring ----------------
+  btnPause.addEventListener('click', () => {
+    state.paused = !state.paused;
+    buildProgressBars();
+    syncHud();
+  });
+  btnSound.addEventListener('click', () => {
+    state.sound = !state.sound;
+    if (state.sound) playSlideChord(state.idx);
+    syncHud();
+  });
+  btnPrivacy.addEventListener('click', () => {
+    state.privacy = !state.privacy;
+    renderCurrent(false);
+  });
+  langSelect.addEventListener('change', () => {
+    state.lang = langSelect.value;
+    try { localStorage.setItem('agy_wrapped_lang', state.lang); } catch {}
+    document.documentElement.lang = state.lang;
+    if (state.stats) renderCurrent(false);
+    else showLoading();
+  });
+
+  btnPrev.addEventListener('click', () => goTo(state.idx - 1));
+  btnNext.addEventListener('click', () => goTo(state.idx + 1));
+  sidePrev.addEventListener('click', () => goTo(state.idx - 1));
+  sideNext.addEventListener('click', () => goTo(state.idx + 1));
+
+  // Keyboard shortcuts (ignore while typing in name input or scrolling card deck!)
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.target && e.target.classList && e.target.classList.contains('proj-scroller')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      if (tag === 'BUTTON' && e.key === ' ') return;
+      e.preventDefault();
+      goTo(state.idx + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(state.idx - 1);
+    } else if (e.key === 'p' || e.key === 'P') {
+      state.paused = !state.paused;
+      buildProgressBars();
+      syncHud();
+    } else if (e.key === 'm' || e.key === 'M') {
+      state.sound = !state.sound;
+      if (state.sound) playSlideChord(state.idx);
+      syncHud();
+    }
+  });
+
+  // Touch swipe on stage (skip inside horizontal project scroller)
+  let touchStartX = 0, touchStartY = 0, touchInScroller = false;
+  viewportEl.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchInScroller = !!(e.target && e.target.closest && e.target.closest('.proj-scroller'));
+  }, { passive: true });
+  viewportEl.addEventListener('touchend', (e) => {
+    if (touchInScroller || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) goTo(state.idx + 1);
+      else goTo(state.idx - 1);
+    }
+  }, { passive: true });
+
+  document.documentElement.lang = state.lang;
+  loadData(false);
+})();
+</script>
+</body>
+</html>

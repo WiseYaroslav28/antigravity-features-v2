@@ -52,7 +52,15 @@ const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "conf
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 7; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 8; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+
+let __wrappedModulePromise = null;
+function loadWrappedModule() {
+  if (!__wrappedModulePromise) {
+    __wrappedModulePromise = import('./wrapped_stats.js');
+  }
+  return __wrappedModulePromise;
+}
 
 const GITHUB_REPO = "WiseYaroslav28/antigravity-features-v2";
 const GITHUB_BRANCH = "main";
@@ -2198,6 +2206,69 @@ const controlServer = http.createServer(async (req, res) => {
     pendingPatchToApply = false;
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true }));
+    return;
+  }
+
+  if (req.url && (req.url === '/wrapped' || req.url.startsWith('/wrapped?'))) {
+    const htmlPath = path.join(__dirname, 'wrapped_ui.html');
+    if (fs.existsSync(htmlPath)) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'self' 'unsafe-inline' blob: data:; connect-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none';"
+      });
+      res.end(fs.readFileSync(htmlPath, 'utf8'));
+    } else {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('wrapped_ui.html not found. Click Check for updates in (i) -> Info.');
+    }
+    return;
+  }
+
+  if (req.url && (req.url === '/api/wrapped/ping' || req.url.startsWith('/api/wrapped/ping?'))) {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, apiVersion: BACKEND_API_VERSION }));
+    return;
+  }
+
+  if (req.url && (req.url === '/api/wrapped/progress' || req.url.startsWith('/api/wrapped/progress?'))) {
+    try {
+      const mod = await loadWrappedModule();
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(mod.getWrappedProgress()));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ running: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (req.url && (req.url === '/api/wrapped' || req.url.startsWith('/api/wrapped?'))) {
+    try {
+      const parsed = new URL(req.url, 'http://127.0.0.1:39228');
+      const year = parseInt(parsed.searchParams.get('year') || String(new Date().getFullYear()), 10) || new Date().getFullYear();
+      const tzRaw = parsed.searchParams.get('tz');
+      const tzOffsetMin = tzRaw !== null && tzRaw !== '' && Number.isFinite(Number(tzRaw)) ? Number(tzRaw) : new Date().getTimezoneOffset();
+      const forceRefresh = parsed.searchParams.get('refresh') === '1' || parsed.searchParams.get('refresh') === 'true';
+      const mod = await loadWrappedModule();
+      const stats = await mod.buildWrappedStats({
+        brainDir: ANTIGRAVITY_BRAIN_DIR,
+        backupsDir: path.join(__dirname, 'backups'),
+        year,
+        tzOffsetMin,
+        forceRefresh
+      });
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store, no-cache, must-revalidate'
+      });
+      res.end(JSON.stringify(stats));
+    } catch (e) {
+      log(`[Wrapped] Error generating stats: ${e.message}`);
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: e.message }));
+    }
     return;
   }
 

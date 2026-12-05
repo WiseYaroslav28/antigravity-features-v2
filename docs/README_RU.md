@@ -1,8 +1,8 @@
-# 🚀 AntiGravity Features (Toolkit) v3.8 — Русификатор, 4-слойный поиск, память агентов и BYOK AI для Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v3.10 — Русификатор, 4-слойный поиск, память агентов, BYOK AI и Wrapped 2026 для Google AntiGravity 2.0
 
 ![AntiGravity Features (Toolkit) v3.8](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v3.10.0-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Languages](https://img.shields.io/badge/языков-12%20(авто%20ОС)-8b5cf6.svg)](#3-12-языков-с-автоопределением-языка-ос)
@@ -54,7 +54,15 @@
 
 ---
 
-## ✨ Возможности `v3.9.1`
+## ✨ Возможности `v3.10.0`
+
+### 0. 🎄 AntiGravity Wrapped 2026 — 100% локальные итоги года (`1080×1920 PNG`)
+Нажмите **✨ Итоги 2026 (Wrapped)** во вкладке **`(i) → Инфо`** (открывает `http://127.0.0.1:39228/wrapped` в браузере; **0 нагрузки на IDE** — [`wrapped_stats.js`](../wrapped_stats.js) подгружается лениво только по клику):
+- **13 интерактивных вертикальных слайдов** в духе Spotify Wrapped на **всех 12 языках**: часы работы и квиз-угадайка, самый первый промпт года, heatmap-календарь на 12 месяцев и лучший стрик, 24-часовые биоритмы и **город-близнец на планете**, свайпаемая **колода топ-5 проектов**, **модель года**, объём токенов + **процент попадания в кэш** + пережитые автосжатия, **чек окупаемости по API**, арсенал инструментов и субагенты, главные языки и файлы из графа памяти, ироничный **«Возраст по промптам»** и архетип разработчика.
+- **Privacy-режим и экспорт `1080×1920 PNG` для сторис** в **4 цветовых темах** (*Prism Dark, Acid Lime, Solar Sunset, Ultraviolet*) — по умолчанию скрывает названия проектов и тексты промптов для безопасной публикации в Telegram / X / Reddit / Threads.
+- **Быстро и приватно:** данные никогда не покидают ваш ПК, строки похожие на API-ключи автоматически маскируются, а инкрементальный кэш `backups/wrapped-cache-v1.json` делает повторное открытие почти мгновенным (~150 мс).
+
+---
 
 ### 1. 🔍 4-слойный гибридный поиск по чатам и память агентов (`Ctrl+Shift+F` / `⌘⇧F` + MCP)
 Мгновенно находите любые прошлые обсуждения среди **тысяч диалогов AntiGravity** — а сами AI-агенты автоматически вспоминают прошлые решения через MCP вместо медленного грепа логов:

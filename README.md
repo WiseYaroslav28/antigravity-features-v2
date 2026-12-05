@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit) v3.8](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v3.10.0-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -30,7 +30,7 @@
 > **A clean, lightweight, 100% local UI, Memory & AI Toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux):**
 > **4-Layer Hybrid Chat Search & Cross-Chat Agent Memory** (`Ctrl+Shift+F` + SQLite `FTS5 BM25+` + Conversation Relation Graph + optional offline ONNX Semantic Vectors + optional `gemini-decision-1` Rerank + auto-synced MCP Skills), **BYOK Gemini Decisions (`gemini-decision-1` — up to 10,000 free zero-output-token checks/day with PT quota guard & key pool)**, **12 interface languages with OS auto-detection (9,270+ terms/locale)**, **Local Context Window Monitor (X-Ray)**, **Chat Width & Bookmarks**, **1-Click Markdown Export**, and **Zero-CDP Live Auto-Updates** — neatly organized into a compact **4-tab `(i)` menu (`Chat · Search · AI · Info`)**.
 >
-> **🇷🇺 Ищете русификатор, поиск и память для Google AntiGravity 2.0?** Это тот же проект — теперь **AntiGravity Features (Toolkit) v3.9.1**: 100% ручной русский перевод сохраняется и включается автоматически на русской ОС, плюс добавились **мгновенный 4-слойный поиск по всем чатам (`Ctrl+Shift+F` + Граф связей + офлайн AI-векторы ONNX + MCP-память агентов)**, **BYOK `gemini-decision-1` (до 10 000 проверок/сут бесплатно без траты квоты AntiGravity)**, локальный Context X-Ray, компактное 4-вкладочное меню `(i)`, ширина чата, закладки и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
+> **🇷🇺 Ищете русификатор, поиск и память для Google AntiGravity 2.0?** Это тот же проект — теперь **AntiGravity Features (Toolkit) v3.10.0** (включая **✨ AntiGravity Wrapped 2026** — локальные итоги года с экспортом `1080×1920 PNG`!): 100% ручной русский перевод сохраняется и включается автоматически на русской ОС, плюс добавились **мгновенный 4-слойный поиск по всем чатам (`Ctrl+Shift+F` + Граф связей + офлайн AI-векторы ONNX + MCP-память агентов)**, **BYOK `gemini-decision-1` (до 10 000 проверок/сут бесплатно без траты квоты AntiGravity)**, локальный Context X-Ray, компактное 4-вкладочное меню `(i)`, ширина чата, закладки и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
 
 ---
 
@@ -58,7 +58,15 @@
 
 ---
 
-## ✨ What's New in `v3.9.1`
+## ✨ What's New in `v3.10.0`
+
+### 0. 🎄 AntiGravity Wrapped 2026 — 100% Local Year in Review (`1080×1920 PNG`)
+Click **✨ Wrapped 2026 — Year in Review** inside **`(i) → Info`** (opens `http://127.0.0.1:39228/wrapped` in your browser; zero overhead in the IDE — [`wrapped_stats.js`](wrapped_stats.js) loads lazily on demand):
+- **13 interactive mobile-first story slides** across **all 12 UI languages**: active hours & quick guess quiz, first prompt of 2026, 12-month activity heatmap & longest streak, 24h coding clock + **Twin City on Earth**, swipeable **Top 5 Projects collector deck**, **Top AI Model**, total tokens + **prompt cache hit rate** + auto-compacts survived, thermal **API value receipt**, agent toolbox & subagents, top languages & files from Memory Graph, playful **Prompt Age & Developer Archetype**.
+- **Privacy-Safe `1080×1920 PNG` Share Card** in **4 color themes** (*Prism Dark, Acid Lime, Solar Sunset, Ultraviolet*) — hides project names and prompts by default so it's safe to post to X / Telegram / Reddit / LinkedIn.
+- **Fast & Incremental:** skips giant tool outputs during streaming and caches per-file summaries in `backups/wrapped-cache-v1.json` (first scan of 2,000+ chats in seconds, reopens in ~150 ms). Secret-like tokens are redacted automatically.
+
+---
 
 ### 1. 🔍 4-Layer Hybrid Chat Search & Cross-Chat Agent Memory (`Ctrl+Shift+F` / `⌘⇧F` + MCP)
 Find anything across **thousands of past AntiGravity conversations** in milliseconds — and let AntiGravity's own AI agents recall past decisions automatically instead of grepping raw transcript files:
