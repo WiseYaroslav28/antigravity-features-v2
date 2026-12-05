@@ -29757,10 +29757,13 @@ function initToolkitFeatures() {
     let bookmarksHydratedFromServer = false;
     const hydrationRetryTimers = [];
 
-    // React-safe optional hiding of Google AI Pro / Upgrade to AI Ultra promo banners
+    // Безопасное скрытие промо-баннера Google AI Pro / Upgrade to AI Ultra (совместимо с React, обратимо)
     let upgradeBannerMo = null;
     let upgradeScanTimer = null;
-    const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+to\s+(?:ai\s+)?(?:ultra|pro|plus))?|upgrade\s+plan|перейти\s+на\s+(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|улучшить\s+тариф|auf\s+(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*ai\s*(?:ultra|pro)|升級至\s*ai\s*(?:ultra|pro))$/i;
+    const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+тариф|улучшить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
+    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan)/i;
+    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover, .monaco-editor, pre, code';
+    const UPGRADE_STOP_RE = /gemini\s*\d|claude\s+opus|claude\s+sonnet|gpt-\d|new\s+chat|новый\s+чат|settings|настройки/i;
 
     function findNativeUpgradeButtons() {
         const hits = [];
@@ -29768,35 +29771,71 @@ function initToolkitFeatures() {
             const btns = document.querySelectorAll('button, a, [role="button"]');
             for (let i = 0; i < btns.length; i++) {
                 const b = btns[i];
-                if (b.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover')) continue;
+                if (b.closest(UPGRADE_EXCLUDE_SEL)) continue;
+                const href = (b.getAttribute('href') || '').toLowerCase();
+                if (href.includes('one.google.com')) {
+                    hits.push(b);
+                    continue;
+                }
                 const txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
-                if (!txt || txt.length > 48) continue;
-                if (UPGRADE_CTA_RE.test(txt)) hits.push(b);
+                if (!txt) continue;
+                if (txt.length <= 72 && UPGRADE_CTA_RE.test(txt)) {
+                    hits.push(b);
+                    continue;
+                }
+                // Если вся промо-карточка сама является ссылкой или кнопкой
+                if (txt.length <= 220 && UPGRADE_PROMO_TEXT_RE.test(txt) && /(?:upgrade|перейти|улучшить|обновить|повысить|подключить|upgraden|cambiar|passer|升级|升級)/i.test(txt)) {
+                    hits.push(b);
+                }
             }
         } catch (e) {}
         return hits;
+    }
+
+    function promoteToUpgradeBannerCard(startEl) {
+        if (!startEl || startEl === document.body || startEl === document.documentElement) return null;
+        let target = startEl;
+        let cur = startEl.parentElement;
+        for (let d = 0; d < 6 && cur && cur !== document.body && cur !== document.documentElement; d++) {
+            if (cur.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover')) break;
+            const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
+            // Останавливаемся, чтобы не захватить список моделей, меню навигации или весь сайдбар
+            if (!cTxt || cTxt.length > 280 || UPGRADE_STOP_RE.test(cTxt)) break;
+            const rect = cur.getBoundingClientRect();
+            if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) break;
+            const interactiveCount = cur.querySelectorAll('button, a, [role="button"]').length;
+            if (interactiveCount > 3) break;
+            if (UPGRADE_PROMO_TEXT_RE.test(cTxt) || (d === 0 && interactiveCount <= 2)) {
+                target = cur;
+            }
+            cur = cur.parentElement;
+        }
+        return target;
     }
 
     function scanAndMarkUpgradeBanners() {
         try {
             const hide = getToolkitSettings().hideUpgradeBanner === true;
             if (!hide) return;
-            const btns = findNativeUpgradeButtons();
-            for (let i = 0; i < btns.length; i++) {
-                const btn = btns[i];
-                let target = btn;
-                let cur = btn.parentElement;
-                for (let d = 0; d < 4 && cur && cur !== document.body; d++) {
-                    const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
-                    // Stop before absorbing model list or sidebar navigation
-                    if (cTxt.length > 180 || /gemini\s*\d|claude\s+opus|claude\s+sonnet/i.test(cTxt)) break;
-                    const rect = cur.getBoundingClientRect();
-                    if (rect.height > 155) break;
-                    if (/(google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты)/i.test(cTxt)) {
-                        target = cur;
-                    }
-                    cur = cur.parentElement;
+            const candidates = findNativeUpgradeButtons();
+            // Дополнительный поиск по явному промо-тексту карточки, если кнопка имеет нестандартную подпись или тег
+            const textNodes = document.querySelectorAll('div, section, aside, article, p, span, h1, h2, h3, h4');
+            for (let i = 0; i < textNodes.length; i++) {
+                const el = textNodes[i];
+                if (el === document.body || el === document.documentElement || el.closest(UPGRADE_EXCLUDE_SEL)) continue;
+                const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!txt || txt.length > 180 || UPGRADE_STOP_RE.test(txt)) continue;
+                const rect = el.getBoundingClientRect();
+                if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) continue;
+                if (el.querySelectorAll('button, a, [role="button"]').length > 3) continue;
+                if (/(?:higher\s+limits\s+on\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro))/i.test(txt)) {
+                    candidates.push(el);
                 }
+            }
+            for (let i = 0; i < candidates.length; i++) {
+                const el = candidates[i];
+                if (!el || !el.isConnected) continue;
+                const target = promoteToUpgradeBannerCard(el);
                 if (target && target.getAttribute('data-agy-upgrade-banner') !== '1') {
                     target.setAttribute('data-agy-upgrade-banner', '1');
                 }
