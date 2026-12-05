@@ -29761,9 +29761,39 @@ function initToolkitFeatures() {
     let upgradeBannerMo = null;
     let upgradeScanTimer = null;
     const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+тариф|улучшить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
-    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan)/i;
+    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+ultra|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|upgrade\s+to\s+(?:google\s+)?ai\s+(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?ai\s+(?:ultra|pro))/i;
     const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover, .monaco-editor, pre, code';
     const UPGRADE_STOP_RE = /gemini\s*\d|claude\s+opus|claude\s+sonnet|gpt-\d|new\s+chat|новый\s+чат|settings|настройки/i;
+    // Признаки блока квоты / лимитов моделей — такие контейнеры скрывать нельзя
+    const QUOTA_LIMITS_RE = /(?:\b\d{1,3}\s*%|\b\d+\s*\/\s*\d+\b|ai\s+credits|кредит(?:ов|ы|а)?|quota|квот[аыу]|remaining|осталось|использовано|usage|resets?\s+in|refreshes?\s+in|обнов(?:ится|ление)\s+через|сброс\s+через|weekly\s+limit|недельн(?:ый|ого)\s+лимит|daily\s+limit|дневн(?:ой|ого)\s+лимит|rate\s+limit|model\s+limits?|лимиты\s+модел)/i;
+
+    function hasQuotaOrLimitsIndicator(el, txt) {
+        if (QUOTA_LIMITS_RE.test(txt)) return true;
+        try {
+            if (el.querySelector && el.querySelector('[role="progressbar"], progress, meter, [style*="width:"][style*="%"]')) {
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    function hasNonPromoSiblingContent(parentEl, childInsideEl) {
+        try {
+            const kids = parentEl.children;
+            if (!kids || kids.length < 2) return false;
+            for (let i = 0; i < kids.length; i++) {
+                const kid = kids[i];
+                if (kid === childInsideEl || (kid.contains && kid.contains(childInsideEl))) continue;
+                const kTxt = (kid.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!kTxt) continue;
+                if (hasQuotaOrLimitsIndicator(kid, kTxt)) return true;
+                if (!UPGRADE_PROMO_TEXT_RE.test(kTxt) && !UPGRADE_CTA_RE.test(kTxt)) {
+                    return true;
+                }
+            }
+        } catch (e) {}
+        return false;
+    }
 
     function findNativeUpgradeButtons() {
         const hits = [];
@@ -29772,12 +29802,13 @@ function initToolkitFeatures() {
             for (let i = 0; i < btns.length; i++) {
                 const b = btns[i];
                 if (b.closest(UPGRADE_EXCLUDE_SEL)) continue;
+                const txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+                if (hasQuotaOrLimitsIndicator(b, txt)) continue;
                 const href = (b.getAttribute('href') || '').toLowerCase();
                 if (href.includes('one.google.com')) {
                     hits.push(b);
                     continue;
                 }
-                const txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
                 if (!txt) continue;
                 if (txt.length <= 72 && UPGRADE_CTA_RE.test(txt)) {
                     hits.push(b);
@@ -29799,13 +29830,14 @@ function initToolkitFeatures() {
         for (let d = 0; d < 6 && cur && cur !== document.body && cur !== document.documentElement; d++) {
             if (cur.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover')) break;
             const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
-            // Останавливаемся, чтобы не захватить список моделей, меню навигации или весь сайдбар
-            if (!cTxt || cTxt.length > 280 || UPGRADE_STOP_RE.test(cTxt)) break;
+            // Останавливаемся, чтобы не захватить список моделей, блок лимитов/квоты или весь сайдбар
+            if (!cTxt || cTxt.length > 280 || UPGRADE_STOP_RE.test(cTxt) || hasQuotaOrLimitsIndicator(cur, cTxt)) break;
+            if (hasNonPromoSiblingContent(cur, target)) break;
             const rect = cur.getBoundingClientRect();
             if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) break;
             const interactiveCount = cur.querySelectorAll('button, a, [role="button"]').length;
-            if (interactiveCount > 3) break;
-            if (UPGRADE_PROMO_TEXT_RE.test(cTxt) || (d === 0 && interactiveCount <= 2)) {
+            if (interactiveCount > 2) break;
+            if (UPGRADE_PROMO_TEXT_RE.test(cTxt)) {
                 target = cur;
             }
             cur = cur.parentElement;
@@ -29824,10 +29856,10 @@ function initToolkitFeatures() {
                 const el = textNodes[i];
                 if (el === document.body || el === document.documentElement || el.closest(UPGRADE_EXCLUDE_SEL)) continue;
                 const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-                if (!txt || txt.length > 180 || UPGRADE_STOP_RE.test(txt)) continue;
+                if (!txt || txt.length > 180 || UPGRADE_STOP_RE.test(txt) || hasQuotaOrLimitsIndicator(el, txt)) continue;
                 const rect = el.getBoundingClientRect();
                 if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) continue;
-                if (el.querySelectorAll('button, a, [role="button"]').length > 3) continue;
+                if (el.querySelectorAll('button, a, [role="button"]').length > 2) continue;
                 if (/(?:higher\s+limits\s+on\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro))/i.test(txt)) {
                     candidates.push(el);
                 }
