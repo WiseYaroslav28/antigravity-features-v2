@@ -27261,6 +27261,9 @@ function initToolkitFeatures() {
         html[data-agy-hide-upgrade="1"] [data-agy-upgrade-banner="1"] {
             display: none !important;
         }
+        html[data-agy-hide-upgrade="1"] [data-agy-upgrade-prev-sep="1"] {
+            border-bottom: none !important;
+        }
 
         /* Topbar Search & Bookmarks Buttons (high contrast on both Light & Dark themes) */
         .agy-bm-topbar-btn {
@@ -29845,6 +29848,47 @@ function initToolkitFeatures() {
         return target;
     }
 
+    function isSeparatorElement(el) {
+        if (!el) return false;
+        const tag = (el.tagName || '').toUpperCase();
+        if (tag === 'HR' || el.getAttribute('role') === 'separator') return true;
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt) return false;
+        if (el.querySelector && el.querySelector('button, a, input, svg, img')) return false;
+        try {
+            const rect = el.getBoundingClientRect();
+            return rect.height <= 4 && rect.width > 20;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function markAdjacentUpgradeSeparator(bannerEl) {
+        try {
+            // Ищем разделитель сразу перед скрытым баннером (или перед его единственной обёрткой)
+            let anchor = bannerEl;
+            if (!anchor.previousElementSibling && anchor.parentElement && anchor.parentElement.children && anchor.parentElement.children.length === 1) {
+                anchor = anchor.parentElement;
+            }
+            const prev = anchor.previousElementSibling;
+            if (!prev) return;
+            if (isSeparatorElement(prev)) {
+                if (prev.getAttribute('data-agy-upgrade-banner') !== '1') {
+                    prev.setAttribute('data-agy-upgrade-banner', '1');
+                }
+                return;
+            }
+            // Если разделитель нарисован через border-bottom на предыдущей строке (например, «Просмотр использования»)
+            if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+                const cs = window.getComputedStyle(prev);
+                const bw = parseFloat(cs && cs.borderBottomWidth ? cs.borderBottomWidth : '0');
+                if (bw > 0 && prev.getAttribute('data-agy-upgrade-prev-sep') !== '1') {
+                    prev.setAttribute('data-agy-upgrade-prev-sep', '1');
+                }
+            }
+        } catch (e) {}
+    }
+
     function scanAndMarkUpgradeBanners() {
         try {
             const hide = getToolkitSettings().hideUpgradeBanner === true;
@@ -29871,6 +29915,9 @@ function initToolkitFeatures() {
                 if (target && target.getAttribute('data-agy-upgrade-banner') !== '1') {
                     target.setAttribute('data-agy-upgrade-banner', '1');
                 }
+                if (target) {
+                    markAdjacentUpgradeSeparator(target);
+                }
             }
         } catch (e) {}
     }
@@ -29887,6 +29934,9 @@ function initToolkitFeatures() {
                 if (upgradeScanTimer) { clearTimeout(upgradeScanTimer); upgradeScanTimer = null; }
                 document.querySelectorAll('[data-agy-upgrade-banner="1"]').forEach((el) => {
                     try { el.removeAttribute('data-agy-upgrade-banner'); } catch (e) {}
+                });
+                document.querySelectorAll('[data-agy-upgrade-prev-sep="1"]').forEach((el) => {
+                    try { el.removeAttribute('data-agy-upgrade-prev-sep'); } catch (e) {}
                 });
                 return;
             }
