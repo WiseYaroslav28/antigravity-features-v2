@@ -2306,11 +2306,14 @@ function checkCdpPortOpen() {
 }
 
 function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartIfCdpClosed = false) {
-  exec(`"${process.execPath}" "${path.join(__dirname, 'auto_patcher.cjs')}"`, { windowsHide: true }, async (err) => {
+  // Always use --build-only while AntiGravity is running: Electron caches ASAR byte offsets
+  // in RAM at startup, so overwriting resources/app.asar live corrupts preload.js & titlebar
+  // if the user closes a window to tray and reopens it. exit_patcher.cjs applies on full exit.
+  exec(`"${process.execPath}" "${path.join(__dirname, 'auto_patcher.cjs')}" --build-only`, { windowsHide: true }, async (err) => {
     if (err) {
       log(`Auto-patcher error: ${err.message}`);
     } else {
-      // Check if auto_patcher.cjs already directly updated resources/app.asar on disk
+      // Check whether the currently active resources/app.asar already carries the base preload patch
       let directlyPatched = false;
       try {
         if (fs.existsSync(ASAR_PATH)) {
@@ -2328,7 +2331,7 @@ function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartI
         pendingPatchToApply = true;
       }
 
-      log(`Auto-patcher built app.asar.patched successfully (directlyPatched=${directlyPatched}, uiConnected=${uiConnected})! Arming silent exit-patcher...`);
+      log(`Auto-patcher built app.asar.patched safely (--build-only, activeAsarPatched=${directlyPatched}, uiConnected=${uiConnected})! Arming silent exit-patcher...`);
 
       if (autoRestartIfCdpClosed && !uiConnected) {
         // Fresh official AntiGravity update launched without preload localization patch:

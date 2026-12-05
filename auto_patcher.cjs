@@ -143,9 +143,130 @@ const bakPath = path.join(resourcesDir, 'app.asar.bak');
 const tempDir = path.join(__dirname, 'temp_patcher_asar');
 const localizationFile = path.join(__dirname, 'localization_injected.js');
 const isBuildOnly = process.argv.includes('--build-only') || process.argv.includes('--no-apply');
+const isForceLive = process.argv.includes('--force-live');
 const unpatchToIdx = process.argv.indexOf('--unpatch-to');
 const unpatchOutputPath = unpatchToIdx !== -1 ? process.argv[unpatchToIdx + 1] : null;
 const forceSurgicalUnpatch = process.argv.includes('--force-surgical-unpatch');
+
+// Pure ASCII (\uXXXX) context menu map: immune to CP1251/Latin-1 codepage corruption on Windows (Issue #7)
+const CONTEXT_MENU_RU_ASCII = {
+    'cut': '\u0412\u044b\u0440\u0435\u0437\u0430\u0442\u044c',
+    'copy': '\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c',
+    'paste': '\u0412\u0441\u0442\u0430\u0432\u0438\u0442\u044c',
+    'paste as plain text': '\u0412\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u043a\u0430\u043a \u043e\u0431\u044b\u0447\u043d\u044b\u0439 \u0442\u0435\u043a\u0441\u0442',
+    'paste and match style': '\u0412\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0438 \u0441\u043e\u0433\u043b\u0430\u0441\u043e\u0432\u0430\u0442\u044c \u0441\u0442\u0438\u043b\u044c',
+    'select all': '\u0412\u044b\u0434\u0435\u043b\u0438\u0442\u044c \u0432\u0441\u0451',
+    'undo': '\u041e\u0442\u043c\u0435\u043d\u0438\u0442\u044c',
+    'redo': '\u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c',
+    'delete': '\u0423\u0434\u0430\u043b\u0438\u0442\u044c',
+    'copy link': '\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0441\u0441\u044b\u043b\u043a\u0443',
+    'copy link address': '\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0430\u0434\u0440\u0435\u0441 \u0441\u0441\u044b\u043b\u043a\u0438',
+    'open link': '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0441\u0441\u044b\u043b\u043a\u0443',
+    'inspect': '\u0418\u0441\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u0442\u044c \u044d\u043b\u0435\u043c\u0435\u043d\u0442',
+    'inspect element': '\u0418\u0441\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u0442\u044c \u044d\u043b\u0435\u043c\u0435\u043d\u0442',
+    'reload': '\u041f\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c',
+    'force reload': '\u041f\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u043f\u0440\u0438\u043d\u0443\u0434\u0438\u0442\u0435\u043b\u044c\u043d\u043e',
+    'close tab': '\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u0432\u043a\u043b\u0430\u0434\u043a\u0443',
+    'reopen closed tab': '\u0412\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0437\u0430\u043a\u0440\u044b\u0442\u0443\u044e \u0432\u043a\u043b\u0430\u0434\u043a\u0443',
+    'restore_page reopen closed tab': '\u0412\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0437\u0430\u043a\u0440\u044b\u0442\u0443\u044e \u0432\u043a\u043b\u0430\u0434\u043a\u0443',
+    'move conversation up': '\u041f\u0435\u0440\u0435\u043c\u0435\u0441\u0442\u0438\u0442\u044c \u0434\u0438\u0430\u043b\u043e\u0433 \u0432\u0432\u0435\u0440\u0445',
+    'move conversation down': '\u041f\u0435\u0440\u0435\u043c\u0435\u0441\u0442\u0438\u0442\u044c \u0434\u0438\u0430\u043b\u043e\u0433 \u0432\u043d\u0438\u0437',
+    'split conversation horizontally': '\u0420\u0430\u0437\u0434\u0435\u043b\u0438\u0442\u044c \u0434\u0438\u0430\u043b\u043e\u0433 \u043f\u043e \u0433\u043e\u0440\u0438\u0437\u043e\u043d\u0442\u0430\u043b\u0438',
+    'split conversation vertically': '\u0420\u0430\u0437\u0434\u0435\u043b\u0438\u0442\u044c \u0434\u0438\u0430\u043b\u043e\u0433 \u043f\u043e \u0432\u0435\u0440\u0442\u0438\u043a\u0430\u043b\u0438',
+    'open conversation history': '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0438\u0441\u0442\u043e\u0440\u0438\u044e \u0434\u0438\u0430\u043b\u043e\u0433\u043e\u0432',
+    'unpin this conversation': '\u041e\u0442\u043a\u0440\u0435\u043f\u0438\u0442\u044c \u044d\u0442\u043e\u0442 \u0434\u0438\u0430\u043b\u043e\u0433',
+    'unpin conversation': '\u041e\u0442\u043a\u0440\u0435\u043f\u0438\u0442\u044c \u0434\u0438\u0430\u043b\u043e\u0433',
+    'pin this conversation': '\u0417\u0430\u043a\u0440\u0435\u043f\u0438\u0442\u044c \u044d\u0442\u043e\u0442 \u0434\u0438\u0430\u043b\u043e\u0433',
+    'pin conversation': '\u0417\u0430\u043a\u0440\u0435\u043f\u0438\u0442\u044c \u0434\u0438\u0430\u043b\u043e\u0433',
+    'pin / unpin conversation': '\u0417\u0430\u043a\u0440\u0435\u043f\u0438\u0442\u044c / \u043e\u0442\u043a\u0440\u0435\u043f\u0438\u0442\u044c \u0434\u0438\u0430\u043b\u043e\u0433',
+    'pin entire project': '\u0417\u0430\u043a\u0440\u0435\u043f\u0438\u0442\u044c \u0432\u0435\u0441\u044c \u043f\u0440\u043e\u0435\u043a\u0442',
+    'unpin entire project': '\u041e\u0442\u043a\u0440\u0435\u043f\u0438\u0442\u044c \u0432\u0435\u0441\u044c \u043f\u0440\u043e\u0435\u043a\u0442',
+    'fork in current folder': '\u041e\u0442\u0432\u0435\u0442\u0432\u0438\u0442\u044c \u0432 \u0442\u0435\u043a\u0443\u0449\u0435\u0439 \u043f\u0430\u043f\u043a\u0435',
+    'fork in shared folder': '\u041e\u0442\u0432\u0435\u0442\u0432\u0438\u0442\u044c \u0432 \u043e\u0431\u0449\u0435\u0439 \u043f\u0430\u043f\u043a\u0435',
+    'fork in new folder': '\u041e\u0442\u0432\u0435\u0442\u0432\u0438\u0442\u044c \u0432 \u043d\u043e\u0432\u043e\u0439 \u043f\u0430\u043f\u043a\u0435',
+    'rename this conversation': '\u041f\u0435\u0440\u0435\u0438\u043c\u0435\u043d\u043e\u0432\u0430\u0442\u044c \u044d\u0442\u043e\u0442 \u0434\u0438\u0430\u043b\u043e\u0433',
+    'archive this conversation': '\u0410\u0440\u0445\u0438\u0432\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u044d\u0442\u043e\u0442 \u0434\u0438\u0430\u043b\u043e\u0433',
+    'copy conversation markdown': '\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c Markdown \u0434\u0438\u0430\u043b\u043e\u0433\u0430',
+    'find in conversation': '\u041d\u0430\u0439\u0442\u0438 \u0432 \u0434\u0438\u0430\u043b\u043e\u0433\u0435',
+    'remove from recent': '\u0423\u0434\u0430\u043b\u0438\u0442\u044c \u0438\u0437 \u043d\u0435\u0434\u0430\u0432\u043d\u0438\u0445',
+    'hide from this list': '\u0421\u043a\u0440\u044b\u0442\u044c \u0438\u0437 \u044d\u0442\u043e\u0433\u043e \u0441\u043f\u0438\u0441\u043a\u0430',
+    'show in the list again': '\u0421\u043d\u043e\u0432\u0430 \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u0432 \u0441\u043f\u0438\u0441\u043a\u0435',
+    'new terminal tab': '\u041d\u043e\u0432\u0430\u044f \u0432\u043a\u043b\u0430\u0434\u043a\u0430 \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b\u0430',
+    'split terminal': '\u0420\u0430\u0437\u0434\u0435\u043b\u0438\u0442\u044c \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b',
+    'next aux pane tab': '\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0430\u044f \u0432\u043a\u043b\u0430\u0434\u043a\u0430 \u0432\u0441\u043f\u043e\u043c\u043e\u0433\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u0439 \u043f\u0430\u043d\u0435\u043b\u0438',
+    'previous aux pane tab': '\u041f\u0440\u0435\u0434\u044b\u0434\u0443\u0449\u0430\u044f \u0432\u043a\u043b\u0430\u0434\u043a\u0430 \u0432\u0441\u043f\u043e\u043c\u043e\u0433\u0430\u0442\u0435\u043b\u044c\u043d\u043e\u0439 \u043f\u0430\u043d\u0435\u043b\u0438',
+    'download diagnostics': '\u0421\u043a\u0430\u0447\u0430\u0442\u044c \u0434\u0438\u0430\u0433\u043d\u043e\u0441\u0442\u0438\u043a\u0443',
+    'toggle between light/dark themes': '\u041f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0441\u0432\u0435\u0442\u043b\u0443\u044e/\u0442\u0451\u043c\u043d\u0443\u044e \u0442\u0435\u043c\u0443',
+    'open command palette': '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0430\u043b\u0438\u0442\u0440\u0443 \u043a\u043e\u043c\u0430\u043d\u0434',
+    'open project picker': '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0432\u044b\u0431\u043e\u0440 \u043f\u0440\u043e\u0435\u043a\u0442\u0430',
+    'open keyboard shortcuts': '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0441\u043e\u0447\u0435\u0442\u0430\u043d\u0438\u044f \u043a\u043b\u0430\u0432\u0438\u0448',
+    'collapse all folders': '\u0421\u0432\u0435\u0440\u043d\u0443\u0442\u044c \u0432\u0441\u0435 \u043f\u0430\u043f\u043a\u0438',
+    'expand all folders': '\u0420\u0430\u0437\u0432\u0435\u0440\u043d\u0443\u0442\u044c \u0432\u0441\u0435 \u043f\u0430\u043f\u043a\u0438',
+    'see plans': '\u041f\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0442\u0430\u0440\u0438\u0444\u044b',
+    'enable overages': '\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043f\u0435\u0440\u0435\u0440\u0430\u0441\u0445\u043e\u0434',
+    'enable ai credit overages': '\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043e\u043f\u043b\u0430\u0442\u0443 \u043f\u0435\u0440\u0435\u0440\u0430\u0441\u0445\u043e\u0434\u0430 (AI Credit)',
+    'confirm': '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c',
+    'apply': '\u041f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c',
+    'approve': '\u041e\u0434\u043e\u0431\u0440\u0438\u0442\u044c',
+    'reject': '\u041e\u0442\u043a\u043b\u043e\u043d\u0438\u0442\u044c',
+    'accept': '\u041f\u0440\u0438\u043d\u044f\u0442\u044c',
+    'proceed': '\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c',
+    'reset': '\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c'
+};
+
+function serializeAsciiJsObject(obj) {
+    return JSON.stringify(obj, null, 4).replace(/[^\x00-\x7F]/g, (ch) => {
+        return '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0');
+    });
+}
+
+function isAntigravityRunning() {
+    try {
+        if (isMac) {
+            const exe = path.join(appBundlePath, 'Contents', 'MacOS', 'Antigravity');
+            return execSync(`pgrep -f "${exe}"`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().length > 0;
+        }
+        if (isLinux) {
+            const out = execSync(`pgrep -f "${appBundlePath}"`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+            return out.length > 0;
+        }
+        const out = execSync('tasklist /FI "IMAGENAME eq Antigravity.exe" /NH', { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+        return /Antigravity\.exe/i.test(out);
+    } catch (e) {
+        return false;
+    }
+}
+
+function detectUnpackedDirs(archivePath) {
+    try {
+        if (!archivePath || !fs.existsSync(archivePath)) return [];
+        const hdr = asar.getRawHeader(archivePath).header;
+        const dirs = new Set();
+        const walk = (node, pref) => {
+            if (!node) return;
+            if (node.files) {
+                if (node.unpacked && pref) {
+                    dirs.add(pref);
+                    return;
+                }
+                for (const [k, v] of Object.entries(node.files)) {
+                    walk(v, pref ? `${pref}/${k}` : k);
+                }
+            } else if (node.unpacked && pref) {
+                const parts = pref.split('/');
+                if (parts.length >= 2 && parts[0] === 'node_modules') {
+                    dirs.add(parts[1].startsWith('@') && parts.length >= 3 ? parts.slice(0, 3).join('/') : parts.slice(0, 2).join('/'));
+                } else if (parts.length >= 2) {
+                    dirs.add(parts.slice(0, -1).join('/'));
+                }
+            }
+        };
+        walk(hdr, '');
+        return Array.from(dirs);
+    } catch (e) {
+        return [];
+    }
+}
 
 function readAsarPkgVersion(archivePath) {
     try {
@@ -293,7 +414,7 @@ async function runUnpatchTo(targetOutPath) {
         if (fs.existsSync(ipcFile)) {
             let c = fs.readFileSync(ipcFile, 'utf8');
             c = c.replace(/\/\/ ANTIGRAVITY CONTEXT MENU LOCALIZATION PATCH[\s\S]*?function buildContextMenuTemplate\(items,\s*onSelect\)\s*\{/, 'function buildContextMenuTemplate(items, onSelect) {');
-            c = c.replace(/label:\s*translateContextMenuLabel\(item\.label\)\s*\?\?\s*'',/g, "label: item.label ?? '',");
+            c = c.replace(/label:\s*translateContextMenuLabel\(item\.label(?:,\s*item\.__agNoRuFallback)?\)\s*\?\?\s*'',/g, "label: item.label ?? '',");
             c = c.replace(/showErrorBox\('Не удалось открыть папку',/g, "showErrorBox('Cannot open folder',");
             c = c.replace(/message:\s*'Папка находится в файловой системе Windows',/g, "message: 'Folder is on the Windows filesystem',");
             c = c.replace(/title:\s*'Открыть рабочую область',/g, "title: 'Open workspace',");
@@ -513,34 +634,43 @@ async function runPatch() {
             if (preloadContent.includes(beginMarker)) {
                 preloadContent = preloadContent.substring(0, preloadContent.indexOf(beginMarker)).trim();
             }
-            const ctxMapCode = `const ctxMap = {
-            'cut': 'Вырезать', 'copy': 'Копировать', 'paste': 'Вставить', 'paste as plain text': 'Вставить как обычный текст', 'select all': 'Выделить всё', 'undo': 'Отменить', 'redo': 'Повторить', 'delete': 'Удалить', 'copy link': 'Копировать ссылку', 'copy link address': 'Копировать адрес ссылки', 'open link': 'Открыть ссылку', 'inspect element': 'Исследовать элемент', 'inspect': 'Исследовать элемент',
-            'close tab': 'Закрыть вкладку', 'reopen closed tab': 'Восстановить закрытую вкладку', 'restore_page reopen closed tab': 'Восстановить закрытую вкладку', 'move conversation up': 'Переместить диалог вверх', 'move conversation down': 'Переместить диалог вниз', 'split conversation horizontally': 'Разделить диалог по горизонтали', 'split conversation vertically': 'Разделить диалог по вертикали', 'open conversation history': 'Открыть историю диалогов',
-            'unpin this conversation': 'Открепить этот диалог', 'unpin conversation': 'Открепить диалог', 'pin this conversation': 'Закрепить этот диалог', 'pin conversation': 'Закрепить диалог', 'pin / unpin conversation': 'Закрепить / открепить диалог',
-            'rename this conversation': 'Переименовать этот диалог', 'archive this conversation': 'Архивировать этот диалог', 'copy conversation markdown': 'Копировать Markdown диалога', 'find in conversation': 'Найти в диалоге', 'remove from recent': 'Удалить из недавних', 'hide from this list': 'Скрыть из этого списка', 'show in the list again': 'Снова показать в списке',
-            'new terminal tab': 'Новая вкладка терминала', 'split terminal': 'Разделить терминал', 'next aux pane tab': 'Следующая вкладка вспомогательной панели', 'previous aux pane tab': 'Предыдущая вкладка вспомогательной панели',
-            'download diagnostics': 'Скачать диагностику', 'toggle between light/dark themes': 'Переключить светлую/тёмную тему', 'open command palette': 'Открыть палитру команд', 'open project picker': 'Открыть выбор проекта',
-            'open keyboard shortcuts': 'Открыть сочетания клавиш', 'collapse all folders': 'Свернуть все папки', 'expand all folders': 'Развернуть все папки',
-            'see plans': 'Посмотреть тарифы', 'enable overages': 'Включить перерасход', 'enable ai credit overages': 'Включить оплату перерасхода (AI Credit)',
-            'confirm': 'Подтвердить', 'apply': 'Применить', 'approve': 'Одобрить', 'reject': 'Отклонить', 'accept': 'Принять', 'proceed': 'Продолжить', 'reset': 'Сбросить'
-        };`;
-            if (!preloadContent.includes('ANTIGRAVITY PRELOAD CONTEXT MENU TRANSLATE')) {
-                preloadContent = preloadContent.replace(
-                    /showContextMenu:\s*\(items\)\s*=>\s*electron_1\.ipcRenderer\.invoke\('window:show-context-menu',\s*items\),/,
-                    `showContextMenu: (items) => {
+            const ctxMapCode = `const ctxMap = ${serializeAsciiJsObject(CONTEXT_MENU_RU_ASCII)};`;
+            const showContextMenuPatchedBlock = `showContextMenu: (items) => {
         // ANTIGRAVITY PRELOAD CONTEXT MENU TRANSLATE
         ${ctxMapCode}
+        const activeLang = (typeof window !== 'undefined' && typeof window.__antigravity_get_lang === 'function')
+            ? window.__antigravity_get_lang()
+            : ((typeof localStorage !== 'undefined' && (localStorage.getItem('antigravity_ui_lang') || localStorage.getItem('antigravity_lang'))) || '');
         const mapItems = (arr) => Array.isArray(arr) ? arr.map(i => {
             const c = Object.assign({}, i);
-            if (c.label && typeof c.label === 'string') { const isEn = typeof localStorage !== 'undefined' && localStorage.getItem('antigravity_lang') === 'en'; if (!isEn) { const k = c.label.trim().toLowerCase(); c.label = ctxMap[k] || (typeof window !== 'undefined' && typeof window.__antigravity_translate_string === 'function' ? window.__antigravity_translate_string(c.label) : c.label); } }
+            if (c.label && typeof c.label === 'string') {
+                if (activeLang === 'en') {
+                    c.__agNoRuFallback = true;
+                } else if (activeLang && activeLang !== 'ru') {
+                    c.__agNoRuFallback = true;
+                    if (typeof window !== 'undefined' && typeof window.__antigravity_translate_string === 'function') {
+                        c.label = window.__antigravity_translate_string(c.label);
+                    }
+                } else {
+                    const k = c.label.trim().toLowerCase();
+                    c.label = ctxMap[k] || (typeof window !== 'undefined' && typeof window.__antigravity_translate_string === 'function' ? window.__antigravity_translate_string(c.label) : c.label);
+                }
+            }
             if (Array.isArray(c.submenu)) c.submenu = mapItems(c.submenu);
             return c;
         }) : arr;
         return electron_1.ipcRenderer.invoke('window:show-context-menu', mapItems(items));
-    },`
+    },`;
+            if (!preloadContent.includes('ANTIGRAVITY PRELOAD CONTEXT MENU TRANSLATE')) {
+                preloadContent = preloadContent.replace(
+                    /showContextMenu:\s*\(items\)\s*=>\s*electron_1\.ipcRenderer\.invoke\('window:show-context-menu',\s*items\),/,
+                    showContextMenuPatchedBlock
                 );
             } else {
-                preloadContent = preloadContent.replace(/const ctxMap = \{[\s\S]*?\};/, ctxMapCode);
+                preloadContent = preloadContent.replace(
+                    /showContextMenu:\s*\(items\)\s*=>\s*\{\s*\/\/ ANTIGRAVITY PRELOAD CONTEXT MENU TRANSLATE[\s\S]*?return electron_1\.ipcRenderer\.invoke\('window:show-context-menu',\s*mapItems\(items\)\);\s*\},/,
+                    showContextMenuPatchedBlock
+                );
             }
             const localizationCode = fs.readFileSync(localizationFile, 'utf8');
             const injectionCode = `
@@ -1207,72 +1337,29 @@ __agMacInitHook();
         const ipcHandlersExtracted = path.join(tempDir, 'dist', 'ipcHandlers.js');
         if (fs.existsSync(ipcHandlersExtracted)) {
             let ipcContent = fs.readFileSync(ipcHandlersExtracted, 'utf8');
-            const ipcMapCode = `const CONTEXT_MENU_RU_MAP = {
-    'cut': 'Вырезать',
-    'copy': 'Копировать',
-    'paste': 'Вставить',
-    'paste as plain text': 'Вставить как обычный текст',
-    'paste and match style': 'Вставить и согласовать стиль',
-    'select all': 'Выделить всё',
-    'undo': 'Отменить',
-    'redo': 'Повторить',
-    'delete': 'Удалить',
-    'copy link': 'Копировать ссылку',
-    'copy link address': 'Копировать адрес ссылки',
-    'open link': 'Открыть ссылку',
-    'inspect': 'Исследовать элемент',
-    'inspect element': 'Исследовать элемент',
-    'reload': 'Перезагрузить',
-    'force reload': 'Перезагрузить принудительно',
-    'close tab': 'Закрыть вкладку',
-    'reopen closed tab': 'Восстановить закрытую вкладку',
-    'restore_page reopen closed tab': 'Восстановить закрытую вкладку',
-    'move conversation up': 'Переместить диалог вверх',
-    'move conversation down': 'Переместить диалог вниз',
-    'split conversation horizontally': 'Разделить диалог по горизонтали',
-    'split conversation vertically': 'Разделить диалог по вертикали',
-    'open conversation history': 'Открыть историю диалогов',
-    'unpin this conversation': 'Открепить этот диалог',
-    'unpin conversation': 'Открепить диалог',
-    'pin this conversation': 'Закрепить этот диалог',
-    'pin conversation': 'Закрепить диалог',
-    'rename this conversation': 'Переименовать этот диалог',
-    'archive this conversation': 'Архивировать этот диалог',
-    'copy conversation markdown': 'Копировать Markdown диалога',
-    'find in conversation': 'Найти в диалоге',
-    'new terminal tab': 'Новая вкладка терминала',
-    'split terminal': 'Разделить терминал',
-    'next aux pane tab': 'Следующая вкладка вспомогательной панели',
-    'previous aux pane tab': 'Предыдущая вкладка вспомогательной панели',
-    'download diagnostics': 'Скачать диагностику',
-    'toggle between light/dark themes': 'Переключить светлую/тёмную тему',
-    'open command palette': 'Открыть палитру команд',
-    'open project picker': 'Открыть выбор проекта',
-    'open keyboard shortcuts': 'Открыть сочетания клавиш',
-    'collapse all folders': 'Свернуть все папки',
-    'expand all folders': 'Развернуть все папки',
-    'see plans': 'Посмотреть тарифы',
-    'enable overages': 'Включить перерасход',
-    'enable ai credit overages': 'Включить оплату перерасхода (AI Credit)'
-};`;
+            const ipcMapCode = `const CONTEXT_MENU_RU_MAP = ${serializeAsciiJsObject(CONTEXT_MENU_RU_ASCII)};`;
+            const ipcPatchHeader = `// ANTIGRAVITY CONTEXT MENU LOCALIZATION PATCH
+${ipcMapCode}
+function translateContextMenuLabel(lbl, noRuFallback) {
+    if (noRuFallback || !lbl || typeof lbl !== 'string') return lbl;
+    return CONTEXT_MENU_RU_MAP[lbl.trim().toLowerCase()] || lbl;
+}
+function buildContextMenuTemplate(items, onSelect) {`;
             if (!ipcContent.includes('ANTIGRAVITY CONTEXT MENU LOCALIZATION PATCH')) {
                 ipcContent = ipcContent.replace(
                     /function\s+buildContextMenuTemplate\s*\(\s*items\s*,\s*onSelect\s*\)\s*\{/,
-                    `// ANTIGRAVITY CONTEXT MENU LOCALIZATION PATCH
-${ipcMapCode}
-function translateContextMenuLabel(lbl) {
-    if (!lbl || typeof lbl !== 'string') return lbl;
-    return CONTEXT_MENU_RU_MAP[lbl.trim().toLowerCase()] || lbl;
-}
-function buildContextMenuTemplate(items, onSelect) {`
-                );
-                ipcContent = ipcContent.replace(
-                    /label:\s*item\.label\s*\?\?\s*'',/g,
-                    `label: translateContextMenuLabel(item.label) ?? '',`
+                    ipcPatchHeader
                 );
             } else {
-                ipcContent = ipcContent.replace(/const CONTEXT_MENU_RU_MAP = \{[\s\S]*?\};/, ipcMapCode);
+                ipcContent = ipcContent.replace(
+                    /\/\/ ANTIGRAVITY CONTEXT MENU LOCALIZATION PATCH[\s\S]*?function\s+buildContextMenuTemplate\s*\(\s*items\s*,\s*onSelect\s*\)\s*\{/,
+                    ipcPatchHeader
+                );
             }
+            ipcContent = ipcContent.replace(
+                /label:\s*(?:translateContextMenuLabel\(item\.label(?:,\s*item\.__agNoRuFallback)?\)|item\.label)\s*\?\?\s*'',/g,
+                `label: translateContextMenuLabel(item.label, item.__agNoRuFallback) ?? '',`
+            );
             ipcContent = ipcContent.replace(/showErrorBox\(['"]Cannot open folder['"],/g, "showErrorBox('Не удалось открыть папку',");
             ipcContent = ipcContent.replace(/message:\s*['"]Folder is on the Windows filesystem['"],/g, "message: 'Папка находится в файловой системе Windows',");
             ipcContent = ipcContent.replace(/title:\s*['"]Open workspace['"],/g, "title: 'Открыть рабочую область',");
@@ -1449,16 +1536,44 @@ function buildContextMenuTemplate(items, onSelect) {`
         }
         console.log('[AutoPatcher-v2] In-memory JS syntax validation PASSED for all files!');
 
-        // 6. RE-PACK ASAR VIA PURE JS
+        // 6. RE-PACK ASAR VIA PURE JS (preserve factory app.asar.unpacked entries so archive stays slim)
         console.log('[AutoPatcher-v2] Packing updated app.asar via native JS...');
         const patchedAsar = path.join(__dirname, 'app.asar.patched');
-        await asar.createPackage(tempDir, patchedAsar);
+        const patchedUnpacked = patchedAsar + '.unpacked';
+        let unpackedDirs = [];
+        try {
+            const curIdeVer = readAsarPkgVersion(asarPath);
+            const bakIdeVer = fs.existsSync(bakPath) ? readAsarPkgVersion(bakPath) : null;
+            const hdrSource = (bakIdeVer && (!curIdeVer || bakIdeVer === curIdeVer)) ? bakPath : asarPath;
+            const liveUnpackedDir = asarPath + '.unpacked';
+            if (fs.existsSync(liveUnpackedDir)) {
+                unpackedDirs = detectUnpackedDirs(hdrSource).filter((d) => fs.existsSync(path.join(liveUnpackedDir, d)));
+            }
+        } catch (e) {}
+        if (fs.existsSync(patchedUnpacked)) {
+            try { fs.rmSync(patchedUnpacked, { recursive: true, force: true }); } catch (e) {}
+        }
+        if (unpackedDirs.length > 0 && typeof asar.createPackageWithOptions === 'function') {
+            const unpackPattern = unpackedDirs.length === 1 ? unpackedDirs[0] : `{${unpackedDirs.join(',')}}`;
+            console.log(`[AutoPatcher-v2] Preserving unpacked directories: ${unpackPattern}`);
+            await asar.createPackageWithOptions(tempDir, patchedAsar, { unpackDir: unpackPattern });
+            if (fs.existsSync(patchedUnpacked)) {
+                try { fs.rmSync(patchedUnpacked, { recursive: true, force: true }); } catch (e) {}
+            }
+        } else {
+            await asar.createPackage(tempDir, patchedAsar);
+        }
 
         fs.rmSync(tempDir, { recursive: true, force: true });
 
-        // 6.5 IMMEDIATELY APPLY TO resources/app.asar ON DISK (WITH RENAME FALLBACK)
-        if (isBuildOnly) {
-            console.log('[AutoPatcher-v2] Build-only mode: skipped applying app.asar.patched to disk.');
+        // 6.5 APPLY TO resources/app.asar ONLY WHEN ANTIGRAVITY IS NOT RUNNING
+        // Overwriting resources/app.asar live invalidates Electron's cached ASAR byte-offset table,
+        // breaking preload.js & titlebar layout when a window is closed to tray and reopened.
+        const ideRunning = !isBuildOnly && !isForceLive && isAntigravityRunning();
+        if (isBuildOnly || ideRunning) {
+            console.log(isBuildOnly
+                ? '[AutoPatcher-v2] Build-only mode: skipped applying app.asar.patched to disk (deferred to exit_patcher).'
+                : '[AutoPatcher-v2] AntiGravity is running: skipped live app.asar overwrite to keep tray-reopened windows intact (deferred to exit_patcher on full quit).');
         } else {
             let applied = false;
             try {

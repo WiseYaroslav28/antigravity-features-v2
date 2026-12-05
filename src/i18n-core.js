@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.9.2';
+const AGY_TOOLKIT_VERSION = '3.9.3';
 const AGY_LOCALE_CACHE_REV = 4;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -269,6 +269,9 @@ function getSavedLanguage() {
     } catch (e) {}
     // First-time launch with no manual choice yet -> automatically match OS language
     return DETECTED_OS_LOCALE;
+}
+if (typeof window !== 'undefined') {
+    window.__antigravity_get_lang = getSavedLanguage;
 }
 
 function getPreferredNonEnLanguage() {

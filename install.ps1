@@ -93,11 +93,18 @@ $PatchedAsar = Join-Path $InstallDir "app.asar.patched"
 
 if (Test-Path $PatchedAsar) {
     Copy-Item $PatchedAsar (Join-Path $env:LOCALAPPDATA "Programs\Antigravity\resources\app.asar.patched") -Force -ErrorAction SilentlyContinue
-    try {
-        Copy-Item $PatchedAsar $AsarPath -Force -ErrorAction Stop
-        Write-Host "[УСПЕХ] app.asar успешно обновлён!" -ForegroundColor Green
-    } catch {
-        Write-Host "[ИНФО] AntiGravity сейчас запущена — патч app.asar.patched подготовлен и применится автоматически, пробуем горячую перезагрузку через CDP..." -ForegroundColor Yellow
+    $agRunning = Get-Process -Name "Antigravity" -ErrorAction SilentlyContinue
+    if ($agRunning) {
+        Write-Host "[ИНФО] AntiGravity сейчас запущена — не перезаписываем живой app.asar (чтобы не ломать окна из трея). Патч применится автоматически при полном закрытии IDE." -ForegroundColor Yellow
+        Start-Process -FilePath "node" -ArgumentList "`"$(Join-Path $InstallDir 'exit_patcher.cjs')`"" -WindowStyle Hidden -ErrorAction SilentlyContinue
+    } else {
+        try {
+            Copy-Item $PatchedAsar $AsarPath -Force -ErrorAction Stop
+            Write-Host "[УСПЕХ] app.asar успешно обновлён!" -ForegroundColor Green
+        } catch {
+            Write-Host "[ИНФО] Не удалось заменить app.asar прямо сейчас — патч app.asar.patched подготовлен и применится при закрытии IDE." -ForegroundColor Yellow
+            Start-Process -FilePath "node" -ArgumentList "`"$(Join-Path $InstallDir 'exit_patcher.cjs')`"" -WindowStyle Hidden -ErrorAction SilentlyContinue
+        }
     }
 }
 

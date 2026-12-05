@@ -115,7 +115,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.9.2';
+const AGY_TOOLKIT_VERSION = '3.9.3';
 const AGY_LOCALE_CACHE_REV = 4;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -383,6 +383,9 @@ function getSavedLanguage() {
     } catch (e) {}
     // First-time launch with no manual choice yet -> automatically match OS language
     return DETECTED_OS_LOCALE;
+}
+if (typeof window !== 'undefined') {
+    window.__antigravity_get_lang = getSavedLanguage;
 }
 
 function getPreferredNonEnLanguage() {
@@ -29760,14 +29763,15 @@ function initToolkitFeatures() {
     let bookmarksHydratedFromServer = false;
     const hydrationRetryTimers = [];
 
-    // Безопасное скрытие промо-баннера Google AI Pro / Upgrade to AI Ultra (совместимо с React, обратимо)
+    // React-safe optional hiding of Google AI Pro / Upgrade to AI Ultra promo banners (PR #8 by @MrRay57)
     let upgradeBannerMo = null;
     let upgradeScanTimer = null;
     const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+тариф|улучшить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
-    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+ultra|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|upgrade\s+to\s+(?:google\s+)?ai\s+(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?ai\s+(?:ultra|pro))/i;
-    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover, .monaco-editor, pre, code';
+    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|upgrade\s+to\s+(?:google\s+)?ai\s+(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?ai\s+(?:ultra|pro))/i;
+    const UPGRADE_EXPLICIT_BANNER_TEXT_RE = /(?:higher\s+limits\s+(?:on|in)\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro)(?:\s*[↗→›»>])?$)/i;
+    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
     const UPGRADE_STOP_RE = /gemini\s*\d|claude\s+opus|claude\s+sonnet|gpt-\d|new\s+chat|новый\s+чат|settings|настройки/i;
-    // Признаки блока квоты / лимитов / просмотра использования — такие контейнеры скрывать нельзя
+    // Protect quota / limits / View usage blocks from ever being hidden
     const QUOTA_LIMITS_RE = /(?:\b\d{1,3}\s*%|\b\d+\s*\/\s*\d+\b|view\s+usage|просмотр\s+использования|использовани[еяю]|перегляд\s+використання|ver\s+uso|voir\s+l['’]utilisation|nutzung\s+anzeigen|使用状況|사용량|查看使用|kullanımı\s+görüntüle|ai\s+credits|кредит(?:ов|ы|а)?|quota|квот[аыу]|remaining|осталось|использовано|usage|resets?\s+in|refreshes?\s+in|обнов(?:ится|ление)\s+через|сброс\s+через|weekly\s+limit|недельн(?:ый|ого)\s+лимит|daily\s+limit|дневн(?:ой|ого)\s+лимит|rate\s+limit|model\s+limits?|лимиты\s+модел)/i;
 
     function hasQuotaOrLimitsIndicator(el, txt) {
@@ -29817,7 +29821,7 @@ function initToolkitFeatures() {
                     hits.push(b);
                     continue;
                 }
-                // Если вся промо-карточка сама является ссылкой или кнопкой
+                // Whole promo card wrapped in a single link/button
                 if (txt.length <= 220 && UPGRADE_PROMO_TEXT_RE.test(txt) && /(?:upgrade|перейти|улучшить|обновить|повысить|подключить|upgraden|cambiar|passer|升级|升級)/i.test(txt)) {
                     hits.push(b);
                 }
@@ -29833,13 +29837,13 @@ function initToolkitFeatures() {
         for (let d = 0; d < 6 && cur && cur !== document.body && cur !== document.documentElement; d++) {
             if (cur.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover')) break;
             const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
-            // Останавливаемся, чтобы не захватить список моделей, блок лимитов/квоты или весь сайдбар
+            // Stop before absorbing model list, quota/limits block, or sidebar navigation
             if (!cTxt || cTxt.length > 280 || UPGRADE_STOP_RE.test(cTxt) || hasQuotaOrLimitsIndicator(cur, cTxt)) break;
             if (hasNonPromoSiblingContent(cur, target)) break;
-            const rect = cur.getBoundingClientRect();
-            if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) break;
             const interactiveCount = cur.querySelectorAll('button, a, [role="button"]').length;
             if (interactiveCount > 1) break;
+            const rect = cur.getBoundingClientRect();
+            if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) break;
             if (UPGRADE_PROMO_TEXT_RE.test(cTxt)) {
                 target = cur;
             }
@@ -29865,7 +29869,6 @@ function initToolkitFeatures() {
 
     function markAdjacentUpgradeSeparator(bannerEl) {
         try {
-            // Ищем разделитель сразу перед скрытым баннером (или перед его единственной обёрткой)
             let anchor = bannerEl;
             if (!anchor.previousElementSibling && anchor.parentElement && anchor.parentElement.children && anchor.parentElement.children.length === 1) {
                 anchor = anchor.parentElement;
@@ -29878,7 +29881,7 @@ function initToolkitFeatures() {
                 }
                 return;
             }
-            // Если разделитель нарисован через border-bottom на предыдущей строке (например, «Просмотр использования»)
+            // Also clear trailing border-bottom divider on the preceding row (e.g. "View usage")
             if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
                 const cs = window.getComputedStyle(prev);
                 const bw = parseFloat(cs && cs.borderBottomWidth ? cs.borderBottomWidth : '0');
@@ -29894,19 +29897,21 @@ function initToolkitFeatures() {
             const hide = getToolkitSettings().hideUpgradeBanner === true;
             if (!hide) return;
             const candidates = findNativeUpgradeButtons();
-            // Дополнительный поиск по явному промо-тексту карточки, если кнопка имеет нестандартную подпись или тег
+            // Fallback scan by explicit promo card text (test regex BEFORE getBoundingClientRect to avoid reflows)
             const textNodes = document.querySelectorAll('div, section, aside, article, p, span, h1, h2, h3, h4');
             for (let i = 0; i < textNodes.length; i++) {
                 const el = textNodes[i];
-                if (el === document.body || el === document.documentElement || el.closest(UPGRADE_EXCLUDE_SEL)) continue;
-                const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-                if (!txt || txt.length > 180 || UPGRADE_STOP_RE.test(txt) || hasQuotaOrLimitsIndicator(el, txt)) continue;
+                if (el === document.body || el === document.documentElement) continue;
+                const rawTxt = el.textContent;
+                if (!rawTxt || rawTxt.length > 260) continue;
+                const txt = rawTxt.replace(/\s+/g, ' ').trim();
+                if (!txt || txt.length > 180 || !UPGRADE_EXPLICIT_BANNER_TEXT_RE.test(txt)) continue;
+                if (el.closest('[data-agy-upgrade-banner="1"]') || el.closest(UPGRADE_EXCLUDE_SEL)) continue;
+                if (UPGRADE_STOP_RE.test(txt) || hasQuotaOrLimitsIndicator(el, txt)) continue;
+                if (el.querySelectorAll('button, a, [role="button"]').length > 1) continue;
                 const rect = el.getBoundingClientRect();
                 if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) continue;
-                if (el.querySelectorAll('button, a, [role="button"]').length > 1) continue;
-                if (/(?:higher\s+limits\s+on\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro))/i.test(txt)) {
-                    candidates.push(el);
-                }
+                candidates.push(el);
             }
             for (let i = 0; i < candidates.length; i++) {
                 const el = candidates[i];
@@ -34219,7 +34224,9 @@ function initLanguageSwitcher() {
                     if (reloaded) return;
                 }
                 if (data.hotUpdateNotice && data.hotUpdateNotice.to && compareSemverClient(data.hotUpdateNotice.to, currentLocalVersion) >= 0) {
-                    isHotUpdated = true;
+                    if (!data.hotUpdateNotice.from || compareSemverClient(data.hotUpdateNotice.to, data.hotUpdateNotice.from) > 0) {
+                        isHotUpdated = true;
+                    }
                     currentLocalVersion = data.hotUpdateNotice.to;
                     window.__antigravity_local_version = currentLocalVersion;
                     if (data.hotUpdateNotice.changelog) latestGithubChangelog = data.hotUpdateNotice.changelog;
@@ -34281,11 +34288,23 @@ function initLanguageSwitcher() {
                 if (resp.ok) {
                     const resData = await resp.json();
                     if (resData.status === 'updated') {
+                        const nextVer = resData.to || remoteVer;
+                        const nextHash = resData.localizationHash || '';
+                        const verChanged = compareSemverClient(nextVer, currentLocalVersion) > 0;
+                        const hashChanged = !!(nextHash && window.__antigravity_loaded_loc_hash && nextHash !== window.__antigravity_loaded_loc_hash);
                         serverUpdated = true;
-                        currentLocalVersion = resData.to || remoteVer;
+                        currentLocalVersion = nextVer;
                         window.__antigravity_local_version = currentLocalVersion;
-                        isHotUpdated = true;
-                        await pullHttpHotReload(currentLocalVersion, resData.localizationHash || '', resData.changelog || '');
+                        if (verChanged || hashChanged || forceInstall) {
+                            isHotUpdated = true;
+                            await pullHttpHotReload(currentLocalVersion, nextHash, resData.changelog || '');
+                        }
+                    } else if (resData.status === 'up_to_date') {
+                        if (!isNewerOnGh) isHotUpdated = false;
+                        if (resData.remoteVersion && compareSemverClient(resData.remoteVersion, currentLocalVersion) >= 0) {
+                            latestGithubVersion = resData.remoteVersion;
+                            window.__antigravity_remote_version = latestGithubVersion;
+                        }
                     } else if (resData.remoteVersion && compareSemverClient(resData.remoteVersion, currentLocalVersion) >= 0) {
                         latestGithubVersion = resData.remoteVersion;
                         window.__antigravity_remote_version = latestGithubVersion;
@@ -34331,7 +34350,7 @@ function initLanguageSwitcher() {
 
     checkInstallBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        await triggerUpdateCheckAndInstall(true);
+        await triggerUpdateCheckAndInstall(!!e.shiftKey);
     });
 
     if (autoUpdateRow) {

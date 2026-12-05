@@ -3201,7 +3201,9 @@ function initLanguageSwitcher() {
                     if (reloaded) return;
                 }
                 if (data.hotUpdateNotice && data.hotUpdateNotice.to && compareSemverClient(data.hotUpdateNotice.to, currentLocalVersion) >= 0) {
-                    isHotUpdated = true;
+                    if (!data.hotUpdateNotice.from || compareSemverClient(data.hotUpdateNotice.to, data.hotUpdateNotice.from) > 0) {
+                        isHotUpdated = true;
+                    }
                     currentLocalVersion = data.hotUpdateNotice.to;
                     window.__antigravity_local_version = currentLocalVersion;
                     if (data.hotUpdateNotice.changelog) latestGithubChangelog = data.hotUpdateNotice.changelog;
@@ -3263,11 +3265,23 @@ function initLanguageSwitcher() {
                 if (resp.ok) {
                     const resData = await resp.json();
                     if (resData.status === 'updated') {
+                        const nextVer = resData.to || remoteVer;
+                        const nextHash = resData.localizationHash || '';
+                        const verChanged = compareSemverClient(nextVer, currentLocalVersion) > 0;
+                        const hashChanged = !!(nextHash && window.__antigravity_loaded_loc_hash && nextHash !== window.__antigravity_loaded_loc_hash);
                         serverUpdated = true;
-                        currentLocalVersion = resData.to || remoteVer;
+                        currentLocalVersion = nextVer;
                         window.__antigravity_local_version = currentLocalVersion;
-                        isHotUpdated = true;
-                        await pullHttpHotReload(currentLocalVersion, resData.localizationHash || '', resData.changelog || '');
+                        if (verChanged || hashChanged || forceInstall) {
+                            isHotUpdated = true;
+                            await pullHttpHotReload(currentLocalVersion, nextHash, resData.changelog || '');
+                        }
+                    } else if (resData.status === 'up_to_date') {
+                        if (!isNewerOnGh) isHotUpdated = false;
+                        if (resData.remoteVersion && compareSemverClient(resData.remoteVersion, currentLocalVersion) >= 0) {
+                            latestGithubVersion = resData.remoteVersion;
+                            window.__antigravity_remote_version = latestGithubVersion;
+                        }
                     } else if (resData.remoteVersion && compareSemverClient(resData.remoteVersion, currentLocalVersion) >= 0) {
                         latestGithubVersion = resData.remoteVersion;
                         window.__antigravity_remote_version = latestGithubVersion;
@@ -3313,7 +3327,7 @@ function initLanguageSwitcher() {
 
     checkInstallBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        await triggerUpdateCheckAndInstall(true);
+        await triggerUpdateCheckAndInstall(!!e.shiftKey);
     });
 
     if (autoUpdateRow) {
