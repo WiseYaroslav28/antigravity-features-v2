@@ -202,6 +202,8 @@ If **AntiGravity Features (Toolkit)** saves you time every day, you can support 
 
 Created by **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Habr](https://habr.com/ru/articles/1104106/) · [VC.ru](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp)
 
-Special thanks to **[@MrRay57](https://github.com/MrRay57)** for macOS adaptation, `codesign` re-signing, adaptive topbar styling, and [`mac_updater.cjs`](mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)).
+Special thanks to **Arseniy ([@MrRay57](https://github.com/MrRay57))** for macOS adaptation, `codesign` re-signing, adaptive topbar styling, [`mac_updater.cjs`](mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)), Upgrade-banner detection improvements ([PR #8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), sparking the **AntiGravity Wrapped 2026** feature idea (`v3.10.0`), and helping catch the CDN cache race (`v3.10.1`).
+
+> 💡 **Have an idea for a new feature?** Open a [GitHub Issue](https://github.com/WiseYaroslav28/antigravity-features-v2/issues) or drop a comment on [YouTube](https://www.youtube.com/@Yaroslav_Wise) — the best community suggestions ship in future releases with full credit!
 
 Licensed under the [MIT License](LICENSE).
