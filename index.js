@@ -2496,9 +2496,13 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       const targetPath = path.join(__dirname, safeRel);
       const tmpPath = targetPath.replace(/(\.[^.]+)$/, '.tmp$1');
       const rawFileUrl = `${GITHUB_RAW_BASE}/${relPosix}?cb=${Date.now()}`;
+      const tagRawFileUrl = releaseTag
+        ? `https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(releaseTag)}/${relPosix}`
+        : null;
 
       // Download primary release artifacts via GitHub Release Assets (with seamless fallback to raw.githubusercontent.com)
       // so GitHub natively tracks per-version update counts (Windows vs macOS via mac_updater.cjs vs Linux via uninstall.sh).
+      // For all other files, prefer the immutable Git tag URL so Fastly's 300s /main/ cache can never mix old & new release files.
       const useReleaseAsset = !!releaseTag && (
         relPosix === "localization_injected.js" ||
         (isMac && relPosix === "mac_updater.cjs") ||
@@ -2511,7 +2515,18 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
         try {
           downloadedContent = await fetchHttpsText(releaseAssetUrl);
         } catch (releaseErr) {
-          log(`[AutoUpdater] Release asset unavailable for ${relPosix} (${releaseTag}): ${releaseErr.message}. Falling back to raw.githubusercontent.com...`);
+          log(`[AutoUpdater] Release asset unavailable for ${relPosix} (${releaseTag}): ${releaseErr.message}. Falling back to tag/main raw...`);
+          try {
+            downloadedContent = tagRawFileUrl ? await fetchHttpsText(tagRawFileUrl) : await fetchHttpsText(rawFileUrl);
+          } catch {
+            downloadedContent = await fetchHttpsText(rawFileUrl);
+          }
+        }
+      } else if (tagRawFileUrl) {
+        try {
+          downloadedContent = await fetchHttpsText(tagRawFileUrl);
+        } catch (tagErr) {
+          log(`[AutoUpdater] Tag raw unavailable for ${relPosix} (${releaseTag}): ${tagErr.message}. Falling back to main raw...`);
           downloadedContent = await fetchHttpsText(rawFileUrl);
         }
       } else {
@@ -2562,8 +2577,19 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       if (safeRel === "auto_patcher.cjs" && downloadedContent.trim() !== oldPatcherContent.trim()) {
         autoPatcherChanged = true;
       }
-      if (safeRel === "index.js" && extractBackendApiVer(downloadedContent) > BACKEND_API_VERSION) {
-        backendApiChanged = true;
+      if (safeRel === "index.js") {
+        const remoteApiVer = extractBackendApiVer(downloadedContent);
+        const expectedApiVer = Number.isInteger(remoteMeta.backendApiVersion) ? remoteMeta.backendApiVersion : 0;
+        if (expectedApiVer > 0 && remoteApiVer < expectedApiVer) {
+          try { fs.unlinkSync(tmpPath); } catch (e) {}
+          for (const prev of stagedFiles) {
+            try { fs.unlinkSync(prev.tmpPath); } catch (e) {}
+          }
+          throw new Error(`Stale CDN index.js detected (got API v${remoteApiVer}, expected >= v${expectedApiVer}). Aborting atomic update; will retry automatically.`);
+        }
+        if (remoteApiVer > BACKEND_API_VERSION) {
+          backendApiChanged = true;
+        }
       }
 
       stagedFiles.push({ safeRel, targetPath, tmpPath });

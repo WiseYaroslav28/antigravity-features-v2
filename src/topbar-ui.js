@@ -1409,10 +1409,16 @@ function initLanguageSwitcher() {
         .agy-wrapped-sub {
             font-size: 10.5px;
             color: var(--muted-foreground, #9aa0a6);
-            line-height: 1.25;
+            line-height: 1.3;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+        .agy-wrapped-sub.is-notice {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+            color: #d97706;
         }
         .agy-feedback-link {
             width: 100%;
@@ -2295,12 +2301,12 @@ function initLanguageSwitcher() {
                 if (subEl) {
                     subEl.dataset.errMsg = '1';
                     subEl.textContent = tk('searchRestartHint');
-                    subEl.style.color = '#d97706';
+                    subEl.classList.add('is-notice');
                     setTimeout(() => {
                         delete subEl.dataset.errMsg;
                         subEl.textContent = tk('btnWrappedSub');
-                        subEl.style.color = '';
-                    }, 4500);
+                        subEl.classList.remove('is-notice');
+                    }, 5500);
                 }
                 return;
             }
