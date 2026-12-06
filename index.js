@@ -52,7 +52,7 @@ const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "conf
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 8; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 9; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 
 let __wrappedModulePromise = null;
 function loadWrappedModule() {
@@ -2449,7 +2449,7 @@ const controlServer = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ok: true,
-        version: localInfo.version || '3.10.3',
+        version: localInfo.version || '3.11.0',
         apiVersion: BACKEND_API_VERSION,
         platform: process.platform,
         uiLang: resolveActiveUiLang(),
