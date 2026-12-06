@@ -177,6 +177,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   chatWidth: "default",
   promptNavEnabled: true,
   hideUpgradeBanner: false,
+  hideLangCapsule: false,
   smartSearch: true,
   graphEnabled: true,
   vectorEnabled: false,
@@ -199,6 +200,7 @@ function sanitizeToolkitSettings(raw) {
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
     promptNavEnabled: merged.promptNavEnabled !== false,
     hideUpgradeBanner: merged.hideUpgradeBanner === true,
+    hideLangCapsule: merged.hideLangCapsule === true,
     smartSearch: merged.smartSearch !== false,
     graphEnabled: merged.graphEnabled !== false,
     vectorEnabled: merged.vectorEnabled === true,
@@ -2166,6 +2168,7 @@ const controlServer = http.createServer(async (req, res) => {
           body.contextThreshold !== undefined ||
           body.promptNavEnabled !== undefined ||
           body.hideUpgradeBanner !== undefined ||
+          body.hideLangCapsule !== undefined ||
           body.smartSearch !== undefined ||
           body.graphEnabled !== undefined ||
           body.vectorEnabled !== undefined ||
@@ -2212,6 +2215,7 @@ const controlServer = http.createServer(async (req, res) => {
             body.contextThreshold !== undefined ||
             body.promptNavEnabled !== undefined ||
             body.hideUpgradeBanner !== undefined ||
+            body.hideLangCapsule !== undefined ||
             body.smartSearch !== undefined ||
             body.graphEnabled !== undefined ||
             body.vectorEnabled !== undefined ||

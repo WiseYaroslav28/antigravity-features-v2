@@ -156,6 +156,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
     hideUpgradeBanner: false,
+    hideLangCapsule: false,
     smartSearch: true,
     graphEnabled: true,
     vectorEnabled: false,
@@ -185,6 +186,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
     merged.hideUpgradeBanner = merged.hideUpgradeBanner === true;
+    merged.hideLangCapsule = merged.hideLangCapsule === true;
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
     merged.vectorEnabled = merged.vectorEnabled === true;

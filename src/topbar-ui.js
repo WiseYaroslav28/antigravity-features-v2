@@ -72,7 +72,8 @@ function initLanguageSwitcher() {
         message: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
         trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
         search: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>',
-        sparkle: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>'
+        sparkle: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>',
+        globe: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
     };
 
     const isMacPlatform = (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent || ''));
@@ -186,6 +187,15 @@ function initLanguageSwitcher() {
                             <span class="agy-row-hint" id="tk-hint-hide-upgrade">Hides AI Ultra promo card (moves link to Info tab)</span>
                         </div>
                         <div class="update-toggle-switch" id="tk-sw-hide-upgrade" role="switch" aria-checked="false">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-hide-lang">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-hide-lang">Hide language switcher</span>
+                            <span class="agy-row-hint" id="tk-hint-hide-lang">Hides topbar capsule (switch inside Info tab)</span>
+                        </div>
+                        <div class="update-toggle-switch" id="tk-sw-hide-lang" role="switch" tabindex="0" aria-checked="false">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
@@ -427,6 +437,10 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
                     </div>
+                    <button type="button" class="agy-feedback-link" id="update-lang-action-btn" style="display:none;" aria-haspopup="listbox">
+                        <span class="agy-feedback-left">${AGY_TOP_ICONS.globe}<span id="update-lang-lbl">Interface language</span></span>
+                        <span class="agy-feedback-arrow" id="update-lang-cur-badge">EN ▾</span>
+                    </button>
                     <button type="button" class="agy-feedback-link" id="update-upgrade-action-btn" style="display:none;">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.sparkle}<span id="update-upgrade-lbl">Google AI Plan / Upgrade</span></span>
                         <span class="agy-feedback-arrow">↗</span>
@@ -2061,6 +2075,9 @@ function initLanguageSwitcher() {
         const swPnav = document.getElementById('tk-sw-pnav');
         const swHideUpd = document.getElementById('tk-sw-hide-upgrade');
         const btnInfoUpgrade = document.getElementById('update-upgrade-action-btn');
+        const swHideLang = document.getElementById('tk-sw-hide-lang');
+        const langSwEl = document.getElementById('antigravity-lang-switcher');
+        const btnInfoLang = document.getElementById('update-lang-action-btn');
         const swSmart = document.getElementById('tk-sw-smart-search');
         const swGraph = document.getElementById('tk-sw-graph');
         const memBadge = document.getElementById('tk-mem-layers-badge');
@@ -2096,6 +2113,24 @@ function initLanguageSwitcher() {
         }
         if (btnInfoUpgrade) {
             btnInfoUpgrade.style.display = cfg.hideUpgradeBanner === true ? '' : 'none';
+        }
+        const hideLang = cfg.hideLangCapsule === true;
+        if (swHideLang) {
+            swHideLang.classList.toggle('active', hideLang);
+            swHideLang.setAttribute('aria-checked', String(hideLang));
+        }
+        if (langSwEl) {
+            const wasHidden = langSwEl.style.display === 'none';
+            langSwEl.style.display = hideLang ? 'none' : '';
+            if (wasHidden !== hideLang) {
+                if (hideLang && typeof closeLangDropdown === 'function') closeLangDropdown();
+                if (typeof syncTopbarPosition === 'function') {
+                    requestAnimationFrame(() => syncTopbarPosition());
+                }
+            }
+        }
+        if (btnInfoLang) {
+            btnInfoLang.style.display = hideLang ? '' : 'none';
         }
         if (swSmart) {
             swSmart.classList.toggle('active', cfg.smartSearch !== false);
@@ -2171,6 +2206,9 @@ function initLanguageSwitcher() {
         setTxt('tk-byok-rot-rr', tk('byokRoundRobin'));
         setTxt('tk-lbl-hide-upgrade', tk('hideUpgrade'));
         setTxt('tk-hint-hide-upgrade', tk('hideUpgradeHint'));
+        setTxt('tk-lbl-hide-lang', tk('hideLangCapsule'));
+        setTxt('tk-hint-hide-lang', tk('hideLangCapsuleHint'));
+        setTxt('update-lang-lbl', tk('btnInfoLang'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
         setTxt('update-wrapped-lbl', tk('btnWrapped'));
         const wrappedSubEl = document.getElementById('update-wrapped-sub');
@@ -2277,6 +2315,30 @@ function initLanguageSwitcher() {
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ hideUpgradeBanner: cur.hideUpgradeBanner !== true });
             renderToolkitControls();
+        });
+    }
+    const rowHideLang = document.getElementById('tk-row-hide-lang');
+    if (rowHideLang) {
+        const toggleHideLang = (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ hideLangCapsule: cur.hideLangCapsule !== true });
+            renderToolkitControls();
+        };
+        rowHideLang.addEventListener('click', toggleHideLang);
+        rowHideLang.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleHideLang(e);
+            }
+        });
+    }
+    const btnInfoLangAct = document.getElementById('update-lang-action-btn');
+    if (btnInfoLangAct) {
+        btnInfoLangAct.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleLangDropdown();
         });
     }
     const btnInfoWrappedAct = document.getElementById('update-wrapped-action-btn');
@@ -2747,6 +2809,11 @@ function initLanguageSwitcher() {
             btnAlt.classList.toggle('active', active !== 'en');
         }
 
+        const infoLangBadge = document.getElementById('update-lang-cur-badge');
+        if (infoLangBadge) {
+            infoLangBadge.textContent = `${getLocaleMeta(active).short} ▾`;
+        }
+
         // Populate 12-language dropdown
         langDropdown.innerHTML = `<div class="agy-lang-drop-title">${tk('langMenuTitle')}</div>`;
         SUPPORTED_LOCALES.forEach((loc) => {
@@ -2786,10 +2853,15 @@ function initLanguageSwitcher() {
             window.__agy_toolkit_api.closePopovers();
         }
         renderLangPillAndMenu();
-        const swRect = document.getElementById('antigravity-lang-switcher').getBoundingClientRect();
-        langDropdown.style.top = Math.round(swRect.bottom + 6) + 'px';
+        const swEl = document.getElementById('antigravity-lang-switcher');
+        const verEl = document.getElementById('antigravity-version-btn');
+        const swBox = swEl ? swEl.getBoundingClientRect() : null;
+        const anchorBox = (swBox && swBox.width > 0 && swBox.height > 0)
+            ? swBox
+            : (verEl ? verEl.getBoundingClientRect() : { bottom: 38, right: window.innerWidth - 16 });
+        langDropdown.style.top = Math.round(anchorBox.bottom + 6) + 'px';
         langDropdown.style.left = 'auto';
-        langDropdown.style.right = Math.max(10, Math.round(window.innerWidth - swRect.right)) + 'px';
+        langDropdown.style.right = Math.max(10, Math.round(window.innerWidth - anchorBox.right)) + 'px';
         langDropdown.classList.add('open');
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }

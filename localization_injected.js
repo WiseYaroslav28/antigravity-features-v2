@@ -1037,6 +1037,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "Re-orders top 12 chats via Gemini (1 request per search)",
         hideUpgrade: "Hide Upgrade banner",
         hideUpgradeHint: "Hides AI Ultra promo card (moves link to Info tab)",
+        hideLangCapsule: "Hide language switcher",
+        hideLangCapsuleHint: "Hides topbar capsule (switch inside Info tab)",
+        btnInfoLang: "Interface language",
         btnUpgradePlan: "Google AI Plan / Upgrade",
         btnWrapped: "Wrapped 2026 — Year in Review",
         btnWrappedSub: "100% local · 13 slides + 1080×1920 PNG",
@@ -1234,6 +1237,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "Уточняет порядок топ-12 чатов через Gemini (1 запрос за поиск)",
         hideUpgrade: "Скрыть баннер Upgrade",
         hideUpgradeHint: "Убирает плашку AI Ultra (ссылка остаётся в «Инфо»)",
+        hideLangCapsule: "Скрыть капсулу языка",
+        hideLangCapsuleHint: "Убирает переключатель в шапке (выбор в «Инфо»)",
+        btnInfoLang: "Язык интерфейса",
         btnUpgradePlan: "Тариф Google AI / Upgrade",
         btnWrapped: "Итоги 2026 (Wrapped)",
         btnWrappedSub: "100% локально · 13 слайдов + PNG для сторис",
@@ -1431,6 +1437,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "用 Gemini 精排前 12 条结果（每次搜索 1 次请求）",
         hideUpgrade: "隐藏升级横幅",
         hideUpgradeHint: "隐藏 AI Ultra 推广卡片（链接移至“信息”标签页）",
+        hideLangCapsule: "隐藏语言切换胶囊",
+        hideLangCapsuleHint: "隐藏顶栏语言按钮（可在“信息”标签页切换）",
+        btnInfoLang: "界面语言",
         btnUpgradePlan: "Google AI 套餐 / 升级",
         btnWrapped: "2026 年度回顾 (Wrapped)",
         btnWrappedSub: "100% 本地 · 13 页故事 + 1080×1920 PNG",
@@ -1628,6 +1637,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "透過 Gemini 精排前 12 筆結果（每次搜尋 1 次請求）",
         hideUpgrade: "隱藏升級橫幅",
         hideUpgradeHint: "隱藏 AI Ultra 推廣卡片（連結移至「資訊」分頁）",
+        hideLangCapsule: "隱藏語言切換膠囊",
+        hideLangCapsuleHint: "隱藏頂欄語言按鈕（可在「資訊」分頁切換）",
+        btnInfoLang: "介面語言",
         btnUpgradePlan: "Google AI 方案 / 升級",
         btnWrapped: "2026 年度回顧 (Wrapped)",
         btnWrappedSub: "100% 本機 · 13 頁故事 + 1080×1920 PNG",
@@ -1825,6 +1837,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "Reevalúa los 12 mejores chats con Gemini (1 petición)",
         hideUpgrade: "Ocultar banner Upgrade",
         hideUpgradeHint: "Oculta el aviso AI Ultra (enlace en la pestaña Info)",
+        hideLangCapsule: "Ocultar selector de idioma",
+        hideLangCapsuleHint: "Oculta la cápsula superior (cambia en la pestaña Info)",
+        btnInfoLang: "Idioma de la interfaz",
         btnUpgradePlan: "Plan Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Resumen anual",
         btnWrappedSub: "100% local · 13 slides + PNG 1080×1920",
@@ -2022,6 +2037,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "Reavalia os 12 melhores chats com Gemini (1 req/busca)",
         hideUpgrade: "Ocultar banner Upgrade",
         hideUpgradeHint: "Oculta o cartão AI Ultra (link vai para a aba Info)",
+        hideLangCapsule: "Ocultar seletor de idioma",
+        hideLangCapsuleHint: "Oculta a cápsula superior (altere na aba Info)",
+        btnInfoLang: "Idioma da interface",
         btnUpgradePlan: "Plano Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Retrospectiva",
         btnWrappedSub: "100% local · 13 slides + PNG 1080×1920",
@@ -2219,6 +2237,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "上位12件を Gemini で再評価（検索1回につき1リクエスト）",
         hideUpgrade: "アップグレード表示を隠す",
         hideUpgradeHint: "AI Ultra 案内を非表示（情報タブへ移動）",
+        hideLangCapsule: "言語スイッチャーを隠す",
+        hideLangCapsuleHint: "上部カプセルを非表示（情報タブから切替可）",
+        btnInfoLang: "表示言語",
         btnUpgradePlan: "Google AI プラン / アップグレード",
         btnWrapped: "Wrapped 2026 — 年間まとめ",
         btnWrappedSub: "100% ローカル · 13スライド + 1080×1920 PNG",
@@ -2416,6 +2437,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "상위 12건을 Gemini로 재정렬 (검색당 1회 요청)",
         hideUpgrade: "업그레이드 배너 숨기기",
         hideUpgradeHint: "AI Ultra 안내 숨김 (정보 탭으로 링크 이동)",
+        hideLangCapsule: "언어 전환 캡슐 숨기기",
+        hideLangCapsuleHint: "상단 언어 버튼 숨김 (정보 탭에서 전환 가능)",
+        btnInfoLang: "인터페이스 언어",
         btnUpgradePlan: "Google AI 요금제 / 업그레이드",
         btnWrapped: "Wrapped 2026 — 연말 결산",
         btnWrappedSub: "100% 로컬 · 13장 스토리 + 1080×1920 PNG",
@@ -2613,6 +2637,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "Sortiert Top-12-Chats mit Gemini neu (1 Anfrage/Suche)",
         hideUpgrade: "Upgrade-Banner ausblenden",
         hideUpgradeHint: "Blendet AI Ultra Hinweis aus (Link im Info-Tab)",
+        hideLangCapsule: "Sprachumschalter ausblenden",
+        hideLangCapsuleHint: "Blendet die obere Kapsel aus (Wechsel im Info-Tab)",
+        btnInfoLang: "Oberflächensprache",
         btnUpgradePlan: "Google AI Tarif / Upgrade",
         btnWrapped: "Wrapped 2026 — Jahresrückblick",
         btnWrappedSub: "100% lokal · 13 Slides + 1080×1920 PNG",
@@ -2810,6 +2837,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "Affine le top 12 des chats via Gemini (1 requête)",
         hideUpgrade: "Masquer la bannière Upgrade",
         hideUpgradeHint: "Cache la carte AI Ultra (lien déplacé dans Info)",
+        hideLangCapsule: "Masquer le sélecteur de langue",
+        hideLangCapsuleHint: "Cache la capsule en haut (accessible dans Info)",
+        btnInfoLang: "Langue de l'interface",
         btnUpgradePlan: "Forfait Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Rétrospective",
         btnWrappedSub: "100% local · 13 slides + PNG 1080×1920",
@@ -3007,6 +3037,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "Уточнює порядок топ-12 чатів через Gemini (1 запит)",
         hideUpgrade: "Сховати банер Upgrade",
         hideUpgradeHint: "Прибирає плашку AI Ultra (посилання в «Інфо»)",
+        hideLangCapsule: "Сховати капсулу мови",
+        hideLangCapsuleHint: "Прибирає перемикач у шапці (вибір у «Інфо»)",
+        btnInfoLang: "Мова інтерфейсу",
         btnUpgradePlan: "Тариф Google AI / Upgrade",
         btnWrapped: "Підсумки 2026 (Wrapped)",
         btnWrappedSub: "100% локально · 13 слайдів + PNG для сторіс",
@@ -3204,6 +3237,9 @@ const TOOLKIT_I18N = {
         byokRerankHint: "İlk 12 sohbeti Gemini ile yeniden sıralar (1 istek)",
         hideUpgrade: "Upgrade bannerını gizle",
         hideUpgradeHint: "AI Ultra kartını gizler (bağlantı Bilgi sekmesinde)",
+        hideLangCapsule: "Dil seçiciyi gizle",
+        hideLangCapsuleHint: "Üst çubuk kapsülünü gizler (Bilgi sekmesinden değiştir)",
+        btnInfoLang: "Arayüz dili",
         btnUpgradePlan: "Google AI Planı / Upgrade",
         btnWrapped: "Wrapped 2026 — Yılın Özeti",
         btnWrappedSub: "%100 yerel · 13 slayt + 1080×1920 PNG",
@@ -26569,6 +26605,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
     hideUpgradeBanner: false,
+    hideLangCapsule: false,
     smartSearch: true,
     graphEnabled: true,
     vectorEnabled: false,
@@ -26598,6 +26635,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
     merged.hideUpgradeBanner = merged.hideUpgradeBanner === true;
+    merged.hideLangCapsule = merged.hideLangCapsule === true;
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
     merged.vectorEnabled = merged.vectorEnabled === true;
@@ -31260,7 +31298,8 @@ function initLanguageSwitcher() {
         message: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
         trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
         search: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>',
-        sparkle: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>'
+        sparkle: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>',
+        globe: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
     };
 
     const isMacPlatform = (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent || ''));
@@ -31374,6 +31413,15 @@ function initLanguageSwitcher() {
                             <span class="agy-row-hint" id="tk-hint-hide-upgrade">Hides AI Ultra promo card (moves link to Info tab)</span>
                         </div>
                         <div class="update-toggle-switch" id="tk-sw-hide-upgrade" role="switch" aria-checked="false">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-hide-lang">
+                        <div class="agy-row-text">
+                            <span class="update-toggle-label" id="tk-lbl-hide-lang">Hide language switcher</span>
+                            <span class="agy-row-hint" id="tk-hint-hide-lang">Hides topbar capsule (switch inside Info tab)</span>
+                        </div>
+                        <div class="update-toggle-switch" id="tk-sw-hide-lang" role="switch" tabindex="0" aria-checked="false">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
@@ -31615,6 +31663,10 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
                     </div>
+                    <button type="button" class="agy-feedback-link" id="update-lang-action-btn" style="display:none;" aria-haspopup="listbox">
+                        <span class="agy-feedback-left">${AGY_TOP_ICONS.globe}<span id="update-lang-lbl">Interface language</span></span>
+                        <span class="agy-feedback-arrow" id="update-lang-cur-badge">EN ▾</span>
+                    </button>
                     <button type="button" class="agy-feedback-link" id="update-upgrade-action-btn" style="display:none;">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.sparkle}<span id="update-upgrade-lbl">Google AI Plan / Upgrade</span></span>
                         <span class="agy-feedback-arrow">↗</span>
@@ -33249,6 +33301,9 @@ function initLanguageSwitcher() {
         const swPnav = document.getElementById('tk-sw-pnav');
         const swHideUpd = document.getElementById('tk-sw-hide-upgrade');
         const btnInfoUpgrade = document.getElementById('update-upgrade-action-btn');
+        const swHideLang = document.getElementById('tk-sw-hide-lang');
+        const langSwEl = document.getElementById('antigravity-lang-switcher');
+        const btnInfoLang = document.getElementById('update-lang-action-btn');
         const swSmart = document.getElementById('tk-sw-smart-search');
         const swGraph = document.getElementById('tk-sw-graph');
         const memBadge = document.getElementById('tk-mem-layers-badge');
@@ -33284,6 +33339,24 @@ function initLanguageSwitcher() {
         }
         if (btnInfoUpgrade) {
             btnInfoUpgrade.style.display = cfg.hideUpgradeBanner === true ? '' : 'none';
+        }
+        const hideLang = cfg.hideLangCapsule === true;
+        if (swHideLang) {
+            swHideLang.classList.toggle('active', hideLang);
+            swHideLang.setAttribute('aria-checked', String(hideLang));
+        }
+        if (langSwEl) {
+            const wasHidden = langSwEl.style.display === 'none';
+            langSwEl.style.display = hideLang ? 'none' : '';
+            if (wasHidden !== hideLang) {
+                if (hideLang && typeof closeLangDropdown === 'function') closeLangDropdown();
+                if (typeof syncTopbarPosition === 'function') {
+                    requestAnimationFrame(() => syncTopbarPosition());
+                }
+            }
+        }
+        if (btnInfoLang) {
+            btnInfoLang.style.display = hideLang ? '' : 'none';
         }
         if (swSmart) {
             swSmart.classList.toggle('active', cfg.smartSearch !== false);
@@ -33359,6 +33432,9 @@ function initLanguageSwitcher() {
         setTxt('tk-byok-rot-rr', tk('byokRoundRobin'));
         setTxt('tk-lbl-hide-upgrade', tk('hideUpgrade'));
         setTxt('tk-hint-hide-upgrade', tk('hideUpgradeHint'));
+        setTxt('tk-lbl-hide-lang', tk('hideLangCapsule'));
+        setTxt('tk-hint-hide-lang', tk('hideLangCapsuleHint'));
+        setTxt('update-lang-lbl', tk('btnInfoLang'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
         setTxt('update-wrapped-lbl', tk('btnWrapped'));
         const wrappedSubEl = document.getElementById('update-wrapped-sub');
@@ -33465,6 +33541,30 @@ function initLanguageSwitcher() {
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ hideUpgradeBanner: cur.hideUpgradeBanner !== true });
             renderToolkitControls();
+        });
+    }
+    const rowHideLang = document.getElementById('tk-row-hide-lang');
+    if (rowHideLang) {
+        const toggleHideLang = (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ hideLangCapsule: cur.hideLangCapsule !== true });
+            renderToolkitControls();
+        };
+        rowHideLang.addEventListener('click', toggleHideLang);
+        rowHideLang.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleHideLang(e);
+            }
+        });
+    }
+    const btnInfoLangAct = document.getElementById('update-lang-action-btn');
+    if (btnInfoLangAct) {
+        btnInfoLangAct.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleLangDropdown();
         });
     }
     const btnInfoWrappedAct = document.getElementById('update-wrapped-action-btn');
@@ -33935,6 +34035,11 @@ function initLanguageSwitcher() {
             btnAlt.classList.toggle('active', active !== 'en');
         }
 
+        const infoLangBadge = document.getElementById('update-lang-cur-badge');
+        if (infoLangBadge) {
+            infoLangBadge.textContent = `${getLocaleMeta(active).short} ▾`;
+        }
+
         // Populate 12-language dropdown
         langDropdown.innerHTML = `<div class="agy-lang-drop-title">${tk('langMenuTitle')}</div>`;
         SUPPORTED_LOCALES.forEach((loc) => {
@@ -33974,10 +34079,15 @@ function initLanguageSwitcher() {
             window.__agy_toolkit_api.closePopovers();
         }
         renderLangPillAndMenu();
-        const swRect = document.getElementById('antigravity-lang-switcher').getBoundingClientRect();
-        langDropdown.style.top = Math.round(swRect.bottom + 6) + 'px';
+        const swEl = document.getElementById('antigravity-lang-switcher');
+        const verEl = document.getElementById('antigravity-version-btn');
+        const swBox = swEl ? swEl.getBoundingClientRect() : null;
+        const anchorBox = (swBox && swBox.width > 0 && swBox.height > 0)
+            ? swBox
+            : (verEl ? verEl.getBoundingClientRect() : { bottom: 38, right: window.innerWidth - 16 });
+        langDropdown.style.top = Math.round(anchorBox.bottom + 6) + 'px';
         langDropdown.style.left = 'auto';
-        langDropdown.style.right = Math.max(10, Math.round(window.innerWidth - swRect.right)) + 'px';
+        langDropdown.style.right = Math.max(10, Math.round(window.innerWidth - anchorBox.right)) + 'px';
         langDropdown.classList.add('open');
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
