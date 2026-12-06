@@ -216,12 +216,127 @@
   .brand-year-pill {
     font-size: 10px;
     font-weight: 800;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 99px;
     background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.18);
     color: var(--accent);
     letter-spacing: 0.04em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: background 140ms ease, border-color 140ms ease;
+    max-width: 142px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
+  .brand-year-pill:hover, .brand-year-pill.open {
+    background: rgba(163, 230, 53, 0.2);
+    border-color: rgba(163, 230, 53, 0.55);
+  }
+  .period-popover {
+    position: absolute;
+    top: 54px;
+    left: 14px;
+    right: 14px;
+    z-index: 45;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(11, 14, 28, 0.96);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 18px 46px rgba(0,0,0,0.65);
+    backdrop-filter: blur(18px);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .period-popover.open { display: flex; }
+  .period-pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .period-chip-row, .cover-period-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .cover-period-bar { margin-top: 2px; }
+  .period-chip {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.88);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .period-chip:hover { background: rgba(255,255,255,0.15); }
+  .period-chip.active {
+    background: rgba(163, 230, 53, 0.22);
+    border-color: rgba(163, 230, 53, 0.7);
+    color: #d9f99d;
+  }
+  .period-custom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    align-items: end;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .period-date-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .period-date-col label {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .period-date-inp {
+    width: 100%;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color-scheme: dark;
+  }
+  .period-date-inp:focus { outline: none; border-color: var(--accent); }
+  .period-apply-btn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #070913;
+    font-size: 11px;
+    font-weight: 850;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .period-apply-btn:hover { filter: brightness(1.08); }
 
   .hud-controls {
     display: flex;
@@ -582,6 +697,7 @@
   .cal-d.l2 { background: rgba(52, 211, 153, 0.62); }
   .cal-d.l3 { background: #34d399; }
   .cal-d.l4 { background: #bef264; box-shadow: 0 0 6px rgba(190,242,100,0.6); }
+  .cal-d.out { opacity: 0.16; }
 
   /* 24h Hourly Equalizer */
   .hour-bars {
@@ -869,7 +985,7 @@
             <defs><linearGradient id="agG" x1="3" y1="2.5" x2="21" y2="20.5" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="0.5" stop-color="#a855f7"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs>
           </svg>
           <span>AntiGravity</span>
-          <span class="brand-year-pill" id="hud-year">2026</span>
+          <button type="button" class="brand-year-pill" id="hud-year" aria-haspopup="dialog" aria-expanded="false">2026 ▾</button>
         </div>
         <div class="hud-controls">
           <button type="button" class="icon-btn" id="btn-pause" title="Pause / Play (P)">⏸</button>
@@ -891,6 +1007,7 @@
           </select>
         </div>
       </div>
+      <div class="period-popover" id="period-popover" role="dialog" aria-label="Select period"></div>
     </header>
 
     <section class="slide-viewport" id="slide-viewport">
@@ -1225,9 +1342,16 @@
     return LOCALES[two] ? two : 'en';
   };
 
+  const VALID_PERIODS = new Set(['year', '7d', '30d', '90d', 'all', 'custom']);
+  const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const rawPeriodParam = (params.get('period') || 'year').toLowerCase();
   const state = {
     lang: guessLang(),
-    year: parseInt(params.get('year') || '2026', 10) || 2026,
+    year: parseInt(params.get('year') || String(new Date().getFullYear()), 10) || new Date().getFullYear(),
+    period: VALID_PERIODS.has(rawPeriodParam) ? rawPeriodParam : 'year',
+    from: ISO_DATE_RE.test(params.get('from') || '') ? params.get('from') : '',
+    to: ISO_DATE_RE.test(params.get('to') || '') ? params.get('to') : '',
+    periodPopOpen: false,
     stats: null,
     slides: [],
     idx: 0,
@@ -1243,6 +1367,125 @@
     displayName: localStorage.getItem('agy_wrapped_name') || '',
     quizPicked: null
   };
+
+  // Native 12-language period labels & range phrasing (year mode keeps classic Wrapped copy)
+  const PERIOD_I18N = {
+    en: { title: 'Time period', p7d: '7d', p30d: '30d', p90d: '90d', pAll: 'All', pCustom: 'Custom', f7d: 'Last 7 days', f30d: 'Last 30 days', f90d: 'Last 90 days', fAll: 'All time', b7d: '7D', b30d: '30D', b90d: '90D', bAll: 'ALL', from: 'From', to: 'To', apply: 'Apply', kicker: 'WRAPPED', coverTitle: '{name}, your recap · {p}', startBtn: 'Open recap →', quizTitle: 'How many hours with AntiGravity ({p})?', firstTitle: 'First prompt of the period', calTitle: '{days} active days · {p}', projTitle: 'Swipe your deck · {p}', wordLbl: 'Top word', recProDays: 'VS PRO ({d}d ≈ {usd})', emptyTitle: 'No chats in {p}', emptySub: 'Try another period or expand your date range.' },
+    ru: { title: 'Период отчёта', p7d: '7д', p30d: '30д', p90d: '90д', pAll: 'Всё', pCustom: 'Даты', f7d: '7 дней', f30d: '30 дней', f90d: '90 дней', fAll: 'Всё время', b7d: '7Д', b30d: '30Д', b90d: '90Д', bAll: 'ВСЁ', from: 'С', to: 'По', apply: 'Показать', kicker: 'ИТОГИ ПЕРИОДА', coverTitle: '{name}, твои итоги · {p}', startBtn: 'Открыть итоги →', quizTitle: 'Сколько часов с AntiGravity ({p})?', firstTitle: 'Первый промпт периода', calTitle: '{days} · {p}', projTitle: 'Листай колоду · {p}', wordLbl: 'Топ-слово периода', recProDays: 'VS PRO ({d} дн ≈ {usd})', emptyTitle: 'Нет диалогов за {p}', emptySub: 'Выберите другой пресет или расширьте диапазон дат.' },
+    uk: { title: 'Період звіту', p7d: '7д', p30d: '30д', p90d: '90д', pAll: 'Усе', pCustom: 'Дати', f7d: '7 днів', f30d: '30 днів', f90d: '90 днів', fAll: 'Весь час', b7d: '7Д', b30d: '30Д', b90d: '90Д', bAll: 'УСЕ', from: 'З', to: 'По', apply: 'Показати', kicker: 'ПІДСУМКИ ПЕРІОДУ', coverTitle: '{name}, твої підсумки · {p}', startBtn: 'Відкрити підсумки →', quizTitle: 'Скільки годин з AntiGravity ({p})?', firstTitle: 'Перший промпт періоду', calTitle: '{days} · {p}', projTitle: 'Гортай колоду · {p}', wordLbl: 'Топ-слово періоду', recProDays: 'VS PRO ({d} дн ≈ {usd})', emptyTitle: 'Немає діалогів за {p}', emptySub: 'Оберіть інший пресет або розширте діапазон дат.' },
+    'zh-CN': { title: '统计周期', p7d: '7天', p30d: '30天', p90d: '90天', pAll: '全部', pCustom: '自定义', f7d: '近 7 天', f30d: '近 30 天', f90d: '近 90 天', fAll: '全部时间', b7d: '7天', b30d: '30天', b90d: '90天', bAll: '全部', from: '开始', to: '结束', apply: '应用', kicker: '阶段回顾', coverTitle: '{name}，你的回顾 · {p}', startBtn: '开启回顾 →', quizTitle: '你在 {p} 和 AntiGravity 编码了多少小时？', firstTitle: '该周期首条提示词', calTitle: '活跃 {days} 天 · {p}', projTitle: '滑动项目卡包 · {p}', wordLbl: '周期热词', recProDays: '对比 PRO ({d}天 ≈ {usd})', emptyTitle: '{p} 暂无对话', emptySub: '请尝试切换其他周期或扩大日期范围。' },
+    'zh-TW': { title: '統計週期', p7d: '7天', p30d: '30天', p90d: '90天', pAll: '全部', pCustom: '自訂', f7d: '近 7 天', f30d: '近 30 天', f90d: '近 90 天', fAll: '全部時間', b7d: '7天', b30d: '30天', b90d: '90天', bAll: '全部', from: '開始', to: '結束', apply: '套用', kicker: '階段回顧', coverTitle: '{name}，你的回顧 · {p}', startBtn: '開啟回顧 →', quizTitle: '你在 {p} 與 AntiGravity 開發了幾小時？', firstTitle: '該週期首條提示詞', calTitle: '活躍 {days} 天 · {p}', projTitle: '滑動專案卡包 · {p}', wordLbl: '週期熱詞', recProDays: '對比 PRO ({d}天 ≈ {usd})', emptyTitle: '{p} 尚無對話', emptySub: '請嘗試切換其他週期或擴大日期範圍。' },
+    es: { title: 'Período', p7d: '7d', p30d: '30d', p90d: '90d', pAll: 'Todo', pCustom: 'Fechas', f7d: 'Últimos 7 días', f30d: 'Últimos 30 días', f90d: 'Últimos 90 días', fAll: 'Todo el tiempo', b7d: '7D', b30d: '30D', b90d: '90D', bAll: 'TODO', from: 'Desde', to: 'Hasta', apply: 'Aplicar', kicker: 'RESUMEN', coverTitle: '{name}, tu resumen · {p}', startBtn: 'Abrir resumen →', quizTitle: '¿Cuántas horas con AntiGravity ({p})?', firstTitle: 'Primer prompt del período', calTitle: '{days} días activos · {p}', projTitle: 'Desliza tus cartas · {p}', wordLbl: 'Palabra top', recProDays: 'VS PRO ({d}d ≈ {usd})', emptyTitle: 'Sin chats en {p}', emptySub: 'Prueba otro período o amplía el rango de fechas.' },
+    'pt-BR': { title: 'Período', p7d: '7d', p30d: '30d', p90d: '90d', pAll: 'Tudo', pCustom: 'Datas', f7d: 'Últimos 7 dias', f30d: 'Últimos 30 dias', f90d: 'Últimos 90 dias', fAll: 'Todo o período', b7d: '7D', b30d: '30D', b90d: '90D', bAll: 'TUDO', from: 'De', to: 'Até', apply: 'Aplicar', kicker: 'RESUMO', coverTitle: '{name}, seu resumo · {p}', startBtn: 'Abrir resumo →', quizTitle: 'Quantas horas com AntiGravity ({p})?', firstTitle: 'Primeiro prompt do período', calTitle: '{days} dias ativos · {p}', projTitle: 'Deslize seu deck · {p}', wordLbl: 'Palavra top', recProDays: 'VS PRO ({d}d ≈ {usd})', emptyTitle: 'Sem chats em {p}', emptySub: 'Escolha outro período ou amplie as datas.' },
+    ja: { title: '集計期間', p7d: '7日', p30d: '30日', p90d: '90日', pAll: '全期間', pCustom: '指定', f7d: '直近7日間', f30d: '直近30日間', f90d: '直近90日間', fAll: '全期間', b7d: '7日', b30d: '30日', b90d: '90日', bAll: '全期間', from: '開始', to: '終了', apply: '適用', kicker: '期間まとめ', coverTitle: '{name} さんのまとめ · {p}', startBtn: 'まとめを見る →', quizTitle: '{p} の AntiGravity 開発時間は？', firstTitle: '期間内最初のプロンプト', calTitle: 'アクティブ {days} 日 · {p}', projTitle: 'カードパック · {p}', wordLbl: '頻出ワード', recProDays: 'PRO 比較 ({d}日 ≈ {usd})', emptyTitle: '{p} の会話なし', emptySub: '別の期間を選択するか日付範囲を広げてください。' },
+    ko: { title: '집계 기간', p7d: '7일', p30d: '30일', p90d: '90일', pAll: '전체', pCustom: '직접', f7d: '최근 7일', f30d: '최근 30일', f90d: '최근 90일', fAll: '전체 기간', b7d: '7일', b30d: '30일', b90d: '90일', bAll: '전체', from: '시작', to: '종료', apply: '적용', kicker: '기간 결산', coverTitle: '{name}님의 결산 · {p}', startBtn: '결산 보기 →', quizTitle: '{p} 동안 AntiGravity와 몇 시간?', firstTitle: '기간 내 첫 프롬프트', calTitle: '활동일 {days}일 · {p}', projTitle: '카드 팩 · {p}', wordLbl: '인기 단어', recProDays: 'PRO 대비 ({d}일 ≈ {usd})', emptyTitle: '{p} 대화 없음', emptySub: '다른 기간을 선택하거나 날짜 범위를 넓혀 보세요.' },
+    de: { title: 'Zeitraum', p7d: '7T', p30d: '30T', p90d: '90T', pAll: 'Alle', pCustom: 'Datum', f7d: 'Letzte 7 Tage', f30d: 'Letzte 30 Tage', f90d: 'Letzte 90 Tage', fAll: 'Gesamtzeit', b7d: '7T', b30d: '30T', b90d: '90T', bAll: 'ALLE', from: 'Von', to: 'Bis', apply: 'OK', kicker: 'RÜCKBLICK', coverTitle: '{name}, dein Rückblick · {p}', startBtn: 'Rückblick öffnen →', quizTitle: 'Wie viele Stunden mit AntiGravity ({p})?', firstTitle: 'Erster Prompt im Zeitraum', calTitle: '{days} aktive Tage · {p}', projTitle: 'Dein Deck · {p}', wordLbl: 'Top-Wort', recProDays: 'VS PRO ({d}T ≈ {usd})', emptyTitle: 'Keine Chats ({p})', emptySub: 'Wähle einen anderen Zeitraum oder erweitere das Datum.' },
+    fr: { title: 'Période', p7d: '7j', p30d: '30j', p90d: '90j', pAll: 'Tout', pCustom: 'Dates', f7d: '7 derniers jours', f30d: '30 derniers jours', f90d: '90 derniers jours', fAll: 'Depuis le début', b7d: '7J', b30d: '30J', b90d: '90J', bAll: 'TOUT', from: 'Du', to: 'Au', apply: 'OK', kicker: 'RÉCAP', coverTitle: '{name}, ton récap · {p}', startBtn: 'Ouvrir le récap →', quizTitle: 'Combien d’heures avec AntiGravity ({p}) ?', firstTitle: 'Premier prompt de la période', calTitle: '{days} jours actifs · {p}', projTitle: 'Ton deck · {p}', wordLbl: 'Mot clé', recProDays: 'VS PRO ({d}j ≈ {usd})', emptyTitle: 'Aucun chat ({p})', emptySub: 'Essayez une autre période ou élargissez les dates.' },
+    tr: { title: 'Dönem', p7d: '7g', p30d: '30g', p90d: '90g', pAll: 'Tümü', pCustom: 'Tarih', f7d: 'Son 7 gün', f30d: 'Son 30 gün', f90d: 'Son 90 gün', fAll: 'Tüm zamanlar', b7d: '7G', b30d: '30G', b90d: '90G', bAll: 'TÜMÜ', from: 'Başlangıç', to: 'Bitiş', apply: 'Uygula', kicker: 'ÖZET', coverTitle: '{name}, özetin · {p}', startBtn: 'Özeti aç →', quizTitle: 'AntiGravity ile kaç saat ({p})?', firstTitle: 'Dönemin ilk istemi', calTitle: '{days} aktif gün · {p}', projTitle: 'Kart desten · {p}', wordLbl: 'En çok kelime', recProDays: 'VS PRO ({d}g ≈ {usd})', emptyTitle: '{p} için sohbet yok', emptySub: 'Başka bir dönem seçin veya tarih aralığını genişletin.' }
+  };
+
+  function pt(key, vars) {
+    const dict = PERIOD_I18N[state.lang] || PERIOD_I18N.en;
+    let s = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : (PERIOD_I18N.en[key] || key);
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+    }
+    return s;
+  }
+
+  function fmtShortIso(isoDay, includeYear) {
+    try {
+      const d = new Date(isoDay + 'T12:00:00Z');
+      const opts = includeYear ? { day: 'numeric', month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' };
+      return new Intl.DateTimeFormat(state.lang, opts).format(d);
+    } catch { return String(isoDay || ''); }
+  }
+
+  function isYearMode(stats) {
+    const mode = (stats && stats.period && stats.period.mode) || state.period;
+    return mode === 'year';
+  }
+
+  function getPeriodLabel(stats) {
+    const p = stats && stats.period;
+    const mode = (p && p.mode) || state.period;
+    const yr = (stats && stats.year) || state.year;
+    if (mode === 'year') return String(yr);
+    if (mode === '7d') return pt('f7d');
+    if (mode === '30d') return pt('f30d');
+    if (mode === '90d') return pt('f90d');
+    if (mode === 'all') return pt('fAll');
+    const from = (p && p.from) || state.from;
+    const to = (p && p.to) || state.to;
+    if (from && to) {
+      const sameYr = from.slice(0, 4) === to.slice(0, 4);
+      const curYr = String(new Date().getFullYear());
+      if (from === to) return fmtShortIso(from, from.slice(0, 4) !== curYr);
+      return `${fmtShortIso(from, !sameYr)} – ${fmtShortIso(to, !sameYr || to.slice(0, 4) !== curYr)}`;
+    }
+    return pt('pCustom');
+  }
+
+  function getPeriodBadge(stats) {
+    const p = stats && stats.period;
+    const mode = (p && p.mode) || state.period;
+    const yr = (stats && stats.year) || state.year;
+    if (mode === 'year') return String(yr);
+    if (mode === '7d') return pt('b7d');
+    if (mode === '30d') return pt('b30d');
+    if (mode === '90d') return pt('b90d');
+    if (mode === 'all') return pt('bAll');
+    const days = (p && p.spanDays) || 0;
+    const from = (p && p.from) || state.from;
+    const to = (p && p.to) || state.to;
+    if (days > 0) return `${days}${t('daysShort').toUpperCase()}`;
+    if (from && to) return `${from.slice(5)}..${to.slice(5)}`;
+    return pt('pCustom');
+  }
+
+  function getPeriodFileSlug(stats) {
+    const p = stats && stats.period;
+    const mode = (p && p.mode) || state.period;
+    if (mode === 'year') return String((stats && stats.year) || state.year);
+    if (mode === 'all') return 'all-time';
+    if (mode === 'custom' && p && p.from && p.to) return `${p.from}_to_${p.to}`;
+    return `${mode}-${(p && p.to) || new Date().toISOString().slice(0, 10)}`;
+  }
+
+  function syncUrlParams() {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('lang', state.lang);
+      u.searchParams.set('year', String(state.year));
+      if (state.period === 'year') {
+        u.searchParams.delete('period');
+        u.searchParams.delete('from');
+        u.searchParams.delete('to');
+      } else {
+        u.searchParams.set('period', state.period);
+        if (state.period === 'custom' && state.from && state.to) {
+          u.searchParams.set('from', state.from);
+          u.searchParams.set('to', state.to);
+        } else {
+          u.searchParams.delete('from');
+          u.searchParams.delete('to');
+        }
+      }
+      history.replaceState(null, '', u.pathname + u.search);
+    } catch {}
+  }
+
+  function applyPeriodSelection(mode, opts = {}) {
+    state.period = VALID_PERIODS.has(mode) ? mode : 'year';
+    if (opts.year) state.year = Number(opts.year) || state.year;
+    if (state.period === 'custom') {
+      state.from = opts.from || state.from;
+      state.to = opts.to || state.to;
+    }
+    setPeriodPopoverOpen(false);
+    syncUrlParams();
+    loadData(false);
+  }
 
   const SHARE_THEMES = [
     { id: 'prism', name: 'Prism Dark', bg0: '#070913', bg1: '#1b1140', orbA: '#38bdf8', orbB: '#a855f7', accent: '#a3e635', ink: '#ffffff', muted: 'rgba(255,255,255,0.68)', card: 'rgba(255,255,255,0.09)', dot: 'linear-gradient(135deg,#0f172a,#7c3aed,#a3e635)' },
@@ -1408,6 +1651,7 @@
   const viewportEl = document.getElementById('slide-viewport');
   const counterEl = document.getElementById('slide-counter');
   const hudYearEl = document.getElementById('hud-year');
+  const periodPopoverEl = document.getElementById('period-popover');
   const btnPause = document.getElementById('btn-pause');
   const btnSound = document.getElementById('btn-sound');
   const btnPrivacy = document.getElementById('btn-privacy');
@@ -1455,7 +1699,116 @@
     btnNext.disabled = atEnd;
     sideNext.disabled = atEnd;
     counterEl.textContent = total > 0 ? `${Math.min(state.idx + 1, total)} / ${total}` : '…';
-    hudYearEl.textContent = String(state.stats ? state.stats.year : state.year);
+    const badgeTxt = isYearMode(state.stats)
+      ? String(state.stats ? state.stats.year : state.year)
+      : (state.period === 'custom' ? getPeriodLabel(state.stats) : getPeriodBadge(state.stats));
+    hudYearEl.textContent = `${badgeTxt} ▾`;
+    hudYearEl.title = `${pt('title')}: ${getPeriodLabel(state.stats)}`;
+    hudYearEl.classList.toggle('open', state.periodPopOpen);
+    hudYearEl.setAttribute('aria-expanded', String(state.periodPopOpen));
+  }
+
+  function renderPeriodPopover() {
+    const s = state.stats;
+    const years = (s && Array.isArray(s.availableYears) && s.availableYears.length) ? s.availableYears : [state.year];
+    const pMeta = (s && s.period) || {};
+    const todayIso = pMeta.today || new Date().toISOString().slice(0, 10);
+    const defaultFrom = state.from || pMeta.from || todayIso.slice(0, 8) + '01';
+    const defaultTo = state.to || pMeta.to || todayIso;
+
+    const chips = [
+      ...years.map((yr) => el('button', {
+        type: 'button',
+        class: 'period-chip' + (state.period === 'year' && state.year === yr ? ' active' : ''),
+        text: String(yr),
+        onClick: () => applyPeriodSelection('year', { year: yr })
+      })),
+      el('button', { type: 'button', class: 'period-chip' + (state.period === '7d' ? ' active' : ''), text: pt('p7d'), onClick: () => applyPeriodSelection('7d') }),
+      el('button', { type: 'button', class: 'period-chip' + (state.period === '30d' ? ' active' : ''), text: pt('p30d'), onClick: () => applyPeriodSelection('30d') }),
+      el('button', { type: 'button', class: 'period-chip' + (state.period === '90d' ? ' active' : ''), text: pt('p90d'), onClick: () => applyPeriodSelection('90d') }),
+      el('button', { type: 'button', class: 'period-chip' + (state.period === 'all' ? ' active' : ''), text: pt('pAll'), onClick: () => applyPeriodSelection('all') })
+    ];
+
+    const fromInp = el('input', {
+      type: 'date',
+      id: 'period-from-inp',
+      class: 'period-date-inp',
+      value: defaultFrom,
+      min: pMeta.minDate || undefined,
+      max: todayIso
+    });
+    const toInp = el('input', {
+      type: 'date',
+      id: 'period-to-inp',
+      class: 'period-date-inp',
+      value: defaultTo,
+      min: pMeta.minDate || undefined,
+      max: todayIso
+    });
+    const applyCustom = () => {
+      const f = fromInp.value;
+      const to = toInp.value;
+      if (!ISO_DATE_RE.test(f) && !ISO_DATE_RE.test(to)) return;
+      applyPeriodSelection('custom', { from: f || to, to: to || f });
+    };
+
+    periodPopoverEl.replaceChildren(
+      el('div', { class: 'period-pop-head' }, [
+        el('span', { text: '📅 ' + pt('title') }),
+        el('button', {
+          type: 'button',
+          class: 'period-chip',
+          style: { height: '22px', padding: '0 7px', fontSize: '10px' },
+          text: '✕',
+          'aria-label': 'Close',
+          onClick: () => setPeriodPopoverOpen(false)
+        })
+      ]),
+      el('div', { class: 'period-chip-row' }, chips),
+      el('div', { class: 'period-custom-row' }, [
+        el('div', { class: 'period-date-col' }, [
+          el('label', { for: 'period-from-inp', text: pt('from') }),
+          fromInp
+        ]),
+        el('div', { class: 'period-date-col' }, [
+          el('label', { for: 'period-to-inp', text: pt('to') }),
+          toInp
+        ]),
+        el('button', { type: 'button', class: 'period-apply-btn', text: pt('apply'), onClick: applyCustom })
+      ])
+    );
+  }
+
+  function setPeriodPopoverOpen(open) {
+    state.periodPopOpen = !!open;
+    if (state.periodPopOpen) {
+      state.paused = true;
+      renderPeriodPopover();
+    }
+    periodPopoverEl.classList.toggle('open', state.periodPopOpen);
+    syncHud();
+  }
+
+  function buildCoverPeriodBar(stats) {
+    const years = (stats && Array.isArray(stats.availableYears) && stats.availableYears.length) ? stats.availableYears : [state.year];
+    return el('div', { class: 'cover-period-bar' }, [
+      ...years.map((yr) => el('button', {
+        type: 'button',
+        class: 'period-chip' + (state.period === 'year' && state.year === yr ? ' active' : ''),
+        text: String(yr),
+        onClick: () => applyPeriodSelection('year', { year: yr })
+      })),
+      el('button', { type: 'button', class: 'period-chip' + (state.period === '7d' ? ' active' : ''), text: pt('p7d'), onClick: () => applyPeriodSelection('7d') }),
+      el('button', { type: 'button', class: 'period-chip' + (state.period === '30d' ? ' active' : ''), text: pt('p30d'), onClick: () => applyPeriodSelection('30d') }),
+      el('button', { type: 'button', class: 'period-chip' + (state.period === '90d' ? ' active' : ''), text: pt('p90d'), onClick: () => applyPeriodSelection('90d') }),
+      el('button', { type: 'button', class: 'period-chip' + (state.period === 'all' ? ' active' : ''), text: pt('pAll'), onClick: () => applyPeriodSelection('all') }),
+      el('button', {
+        type: 'button',
+        class: 'period-chip' + (state.period === 'custom' ? ' active' : ''),
+        text: state.period === 'custom' ? `📅 ${getPeriodLabel(stats)}` : `📅 ${pt('pCustom')}`,
+        onClick: (e) => { e.stopPropagation(); setPeriodPopoverOpen(!state.periodPopOpen); }
+      })
+    ]);
   }
 
   function buildProgressBars() {
@@ -1567,21 +1920,27 @@
     ctx.fill();
     ctx.restore();
 
+    const pLabel = getPeriodLabel(s);
+    const pBadge = getPeriodBadge(s);
+    const yrMode = isYearMode(s);
+
     ctx.fillStyle = th.ink;
     ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
     ctx.fillText('ANTIGRAVITY', 190, 152);
     ctx.fillStyle = th.accent;
     ctx.font = '800 26px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(`WRAPPED ${s.year}`, 190, 186);
+    ctx.fillText(yrMode ? `WRAPPED ${s.year}` : `WRAPPED · ${pLabel.toUpperCase()}`, 190, 186, W - 490);
 
-    // Right year pill
-    drawRoundRect(ctx, W - 260, 126, 164, 58, 29);
+    // Right period/year pill (auto-sized so 7D / 90D / ALL / 2026 never clips)
+    ctx.font = '900 28px "Segoe UI", system-ui, sans-serif';
+    const pillW = Math.max(156, Math.min(240, Math.round(ctx.measureText(pBadge).width + 58)));
+    const pillX = W - 96 - pillW;
+    drawRoundRect(ctx, pillX, 126, pillW, 58, 29);
     ctx.fillStyle = th.accent;
     ctx.fill();
     ctx.fillStyle = '#070913';
-    ctx.font = '900 30px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(String(s.year), W - 178, 166);
+    ctx.fillText(pBadge, pillX + pillW / 2, 165, pillW - 24);
     ctx.textAlign = 'left';
 
     // User name & archetype
@@ -1628,7 +1987,7 @@
     const topProjName = hideNames ? t('cardPrivateProj') : (s.projects.top[0] ? s.projects.top[0].name : '—');
     const tiles = [
       [t('cardTokens'), fmtCompact(s.tokens.total), `${s.tokens.cacheHitPct}% ${t('cardCache').toLowerCase()}`],
-      [t('cardStreak'), `${s.calendar.longestStreak}${t('daysShort')}`, `${s.calendar.activeDays} ${t('daysShort')} / ${s.year}`],
+      [t('cardStreak'), `${s.calendar.longestStreak}${t('daysShort')}`, `${s.calendar.activeDays} ${t('daysShort')} / ${pBadge}`],
       [t('cardAge'), String(s.vibe.promptAge), `${s.clock.nightPct}% 🌙`],
       [t('cardValue'), '$' + fmtInt(s.receipt.totalUsd), `${s.receipt.valueMultiplier}× ${t('cardVsPro')}`],
       [t('cardModel'), topModelName, s.models.top[0] ? `${s.models.top[0].sharePct}%` : ''],
@@ -1714,16 +2073,23 @@
 
   function renderSlideContent(id) {
     const s = state.stats;
+    const yrMode = isYearMode(s);
+    const pLabel = getPeriodLabel(s);
+    const pBadge = getPeriodBadge(s);
     if (id === 'empty') {
       return [
         el('div', { class: 'cover-logo' }, [makeLogoSvg(44)]),
-        el('h1', { class: 'h-hero', text: t('noDataTitle', { year: state.year }) }),
-        el('p', { class: 'sub', text: t('noDataSub') }),
+        el('h1', { class: 'h-hero', text: yrMode ? t('noDataTitle', { year: state.year }) : pt('emptyTitle', { p: pLabel }) }),
+        el('p', { class: 'sub', text: yrMode ? t('noDataSub') : pt('emptySub') }),
+        buildCoverPeriodBar(s),
         el('button', { type: 'button', class: 'btn-primary', text: t('refreshBtn'), onClick: () => loadData(true) })
       ];
     }
 
     if (id === 'cover') {
+      const makeCoverHeading = () => yrMode
+        ? t('coverTitle', { name: getCardName(), year: s.year })
+        : pt('coverTitle', { name: getCardName(), p: pLabel });
       const nameInput = el('input', {
         id: 'card-name-inp',
         type: 'text',
@@ -1734,26 +2100,18 @@
           state.displayName = e.target.value;
           try { localStorage.setItem('agy_wrapped_name', state.displayName); } catch {}
           const heading = document.getElementById('cover-heading');
-          if (heading) heading.textContent = t('coverTitle', { name: getCardName(), year: s.year });
+          if (heading) heading.textContent = makeCoverHeading();
         }
       });
-      const yearRow = s.availableYears.length > 1
-        ? el('div', { class: 'chip-row' }, s.availableYears.map((yr) => el('button', {
-            type: 'button',
-            class: 'icon-btn' + (yr === s.year ? ' active' : ''),
-            text: String(yr),
-            onClick: () => { state.year = yr; loadData(false); }
-          })))
-        : null;
 
       return [
         el('div', { class: 'cover-logo' }, [makeLogoSvg(46)]),
-        el('span', { class: 'kicker', text: `✦ ${t('coverKicker')} · ${s.year}` }),
-        el('h1', { id: 'cover-heading', class: 'h-hero', text: t('coverTitle', { name: getCardName(), year: s.year }) }),
+        el('span', { class: 'kicker', text: `✦ ${yrMode ? t('coverKicker') : pt('kicker')} · ${pLabel}` }),
+        el('h1', { id: 'cover-heading', class: 'h-hero', text: makeCoverHeading() }),
         el('p', { class: 'sub', text: state.lang === 'ru'
           ? `${fmtInt(s.overview.totalChats)} ${ruPlural(s.overview.totalChats, 'диалог', 'диалога', 'диалогов')} · ${fmtInt(s.overview.prompts)} ${unitPrompts(s.overview.prompts)} · ${fmtInt(s.overview.totalHours)} ${unitHours(s.overview.totalHours)} вместе.`
           : t('coverSub', { chats: fmtInt(s.overview.totalChats), prompts: fmtInt(s.overview.prompts), hours: fmtInt(s.overview.totalHours) }) }),
-        yearRow,
+        buildCoverPeriodBar(s),
         el('div', { class: 'name-input-row' }, [
           el('label', { for: 'card-name-inp', text: t('nameLabel') + ':' }),
           nameInput
@@ -1763,7 +2121,7 @@
           el('button', {
             type: 'button',
             class: 'btn-primary',
-            text: t('startBtn', { year: s.year }),
+            text: yrMode ? t('startBtn', { year: s.year }) : pt('startBtn'),
             onClick: () => { state.paused = false; goTo(1); }
           }),
           el('button', {
@@ -1782,7 +2140,7 @@
       if (state.quizPicked === null) {
         return [
           el('span', { class: 'kicker', text: '⏱ ' + t('quizKicker') }),
-          el('h2', { class: 'h-title', text: t('quizTitle', { year: s.year }) }),
+          el('h2', { class: 'h-title', text: yrMode ? t('quizTitle', { year: s.year }) : pt('quizTitle', { p: pLabel }) }),
           el('div', { class: 'quiz-stack' }, s.overview.quizChoices.map((ch) =>
             el('button', {
               type: 'button',
@@ -1808,7 +2166,7 @@
         ];
       }
       const isRight = state.quizPicked === s.overview.quizAnswer;
-      const kickerMsg = state.quizPicked === -1 ? `⏱ ${s.year}` : (isRight ? t('quizRight') : t('quizClose'));
+      const kickerMsg = state.quizPicked === -1 ? `⏱ ${pLabel}` : (isRight ? t('quizRight') : t('quizClose'));
       return [
         el('span', { class: 'kicker', text: kickerMsg }),
         el('div', {}, [
@@ -1830,7 +2188,7 @@
       const lc = s.longestChat;
       return [
         el('span', { class: 'kicker', text: '🎬 ' + t('firstKicker') }),
-        el('h2', { class: 'h-title', text: t('firstTitle', { year: s.year }) }),
+        el('h2', { class: 'h-title', text: yrMode ? t('firstTitle', { year: s.year }) : pt('firstTitle') }),
         el('span', { class: 'privacy-pill', text: '📅 ' + fmtDate(fp.iso) }),
         el('div', { class: 'quote-card' }, [
           el('div', { class: 'quote-mark', text: '“', 'aria-hidden': 'true' }),
@@ -1852,16 +2210,43 @@
       const mNames = t('months');
       const monthsGrid = el('div', { class: 'cal-months' });
       const maxA = Math.max(1, s.calendar.maxDayActivity);
-      for (let m = 0; m < 12; m++) {
+      const pFrom = (s.period && s.period.from) || `${s.year}-01-01`;
+      const pTo = (s.period && s.period.to) || `${s.year}-12-31`;
+      const monthSlots = [];
+      if (yrMode) {
+        for (let m = 0; m < 12; m++) monthSlots.push({ yr: s.year, m });
+      } else {
+        const sy = Number(pFrom.slice(0, 4)) || s.year;
+        const sm = Math.max(0, Math.min(11, (Number(pFrom.slice(5, 7)) || 1) - 1));
+        const ey = Number(pTo.slice(0, 4)) || s.year;
+        const em = Math.max(0, Math.min(11, (Number(pTo.slice(5, 7)) || 12) - 1));
+        let cy = sy, cm = sm;
+        while (cy < ey || (cy === ey && cm <= em)) {
+          monthSlots.push({ yr: cy, m: cm });
+          cm++;
+          if (cm > 11) { cm = 0; cy++; }
+          if (monthSlots.length > 48) break;
+        }
+        if (monthSlots.length > 12) monthSlots.splice(0, monthSlots.length - 12);
+      }
+      const multiYr = monthSlots.length > 1 && monthSlots[0].yr !== monthSlots[monthSlots.length - 1].yr;
+      if (!yrMode) {
+        const cols = Math.min(4, Math.max(1, monthSlots.length));
+        monthsGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        if (cols === 1) monthsGrid.style.maxWidth = '220px';
+      }
+      for (const { yr, m } of monthSlots) {
+        const lbl = (mNames[m] || String(m + 1)) + (multiYr ? ` '${String(yr).slice(2)}` : '');
         const box = el('div', { class: 'cal-m' }, [
-          el('div', { class: 'cal-m-lbl', text: mNames[m] || String(m + 1) })
+          el('div', { class: 'cal-m-lbl', text: lbl })
         ]);
         const dGrid = el('div', { class: 'cal-days' });
-        const daysInM = new Date(s.year, m + 1, 0).getDate();
+        const daysInM = new Date(yr, m + 1, 0).getDate();
         for (let d = 1; d <= daysInM; d++) {
-          const dk = `${s.year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const act = s.calendar.days[dk] || 0;
-          let cls = 'cal-d';
+          const dk = `${yr}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const inRange = yrMode || (dk >= pFrom && dk <= pTo);
+          const act = inRange ? (s.calendar.days[dk] || 0) : 0;
+          let cls = 'cal-d' + (inRange ? '' : ' out');
           if (act > 0) {
             const ratio = Math.log1p(act) / Math.log1p(maxA);
             cls += ratio > 0.78 ? ' l4' : (ratio > 0.52 ? ' l3' : (ratio > 0.25 ? ' l2' : ' l1'));
@@ -1872,11 +2257,16 @@
         monthsGrid.appendChild(box);
       }
       const bd = s.calendar.biggestDay;
+      const calHeading = yrMode
+        ? (unitDaysActive(s.calendar.activeDays)
+            ? `${fmtInt(s.calendar.activeDays)} ${unitDaysActive(s.calendar.activeDays)} ${state.lang === 'uk' ? 'у' : 'в'} ${s.year}`
+            : t('calTitle', { days: fmtInt(s.calendar.activeDays), year: s.year }))
+        : (unitDaysActive(s.calendar.activeDays)
+            ? `${fmtInt(s.calendar.activeDays)} ${unitDaysActive(s.calendar.activeDays)} · ${pLabel}`
+            : pt('calTitle', { days: fmtInt(s.calendar.activeDays), p: pLabel }));
       return [
         el('span', { class: 'kicker', text: '🔥 ' + t('calKicker') }),
-        el('h2', { class: 'h-title', text: unitDaysActive(s.calendar.activeDays)
-          ? `${fmtInt(s.calendar.activeDays)} ${unitDaysActive(s.calendar.activeDays)} ${state.lang === 'uk' ? 'у' : 'в'} ${s.year}`
-          : t('calTitle', { days: fmtInt(s.calendar.activeDays), year: s.year }) }),
+        el('h2', { class: 'h-title', text: calHeading }),
         monthsGrid,
         el('div', { class: 'stat-grid' }, [
           el('div', { class: 'stat-tile' }, [
@@ -1935,7 +2325,7 @@
         class: 'proj-scroller',
         role: 'region',
         tabindex: '0',
-        'aria-label': t('projTitle', { year: s.year })
+        'aria-label': yrMode ? t('projTitle', { year: s.year }) : pt('projTitle', { p: pLabel })
       });
       s.projects.top.slice(0, 5).forEach((p, idx) => {
         const label = state.privacy ? t('projAnon', { n: idx + 1 }) : p.name;
@@ -1956,7 +2346,7 @@
               el('div', { class: 'proj-kv' }, [el('span', { text: t('projChats') }), el('strong', { text: fmtInt(p.chats) })])
             ])
           ]),
-          el('div', { class: 'proj-card-strip', text: `${s.year} WRAPPED` })
+          el('div', { class: 'proj-card-strip', text: `${pBadge} WRAPPED` })
         ]);
         scroller.appendChild(card);
 
@@ -1976,7 +2366,7 @@
 
       return [
         el('span', { class: 'kicker', text: '🃏 ' + t('projKicker') }),
-        el('h2', { class: 'h-title', text: t('projTitle', { year: s.year }) }),
+        el('h2', { class: 'h-title', text: yrMode ? t('projTitle', { year: s.year }) : pt('projTitle', { p: pLabel }) }),
         scroller,
         dots,
         el('p', { class: 'sub-sm', style: { textAlign: 'center' }, text: t('projHint', { n: fmtInt(s.projects.totalUnique) }) })
@@ -2052,7 +2442,7 @@
         el('h2', { class: 'h-title', text: t('recTitle') }),
         el('div', { class: 'receipt' }, [
           el('div', { class: 'rec-center' }, [
-            el('div', { class: 'rec-title', text: t('recHeader', { year: s.year }) }),
+            el('div', { class: 'rec-title', text: t('recHeader', { year: yrMode ? s.year : pLabel.toUpperCase() }) }),
             el('div', { style: { fontSize: '10px', opacity: '0.68' }, text: t('recSubHead') })
           ]),
           el('div', { class: 'rec-dash' }),
@@ -2064,7 +2454,9 @@
           el('div', { class: 'rec-dash' }),
           el('div', { class: 'rec-row total' }, [el('span', { text: t('recTotal') }), el('span', { text: fmtUsd(r.totalUsd) })]),
           el('div', { class: 'rec-row', style: { marginTop: '4px', fontWeight: '800' } }, [
-            el('span', { text: t('recPro', { m: r.activeMonths }) }),
+            el('span', { text: (!yrMode && r.isProRated && r.billingDays < 30)
+              ? pt('recProDays', { d: r.billingDays, usd: fmtUsd(r.proPlanEstUsd) })
+              : t('recPro', { m: r.billingMonths != null ? r.billingMonths : r.activeMonths }) }),
             el('span', { text: `${r.valueMultiplier}× ROI` })
           ]),
           el('div', { class: 'rec-barcode', 'aria-hidden': 'true' }),
@@ -2138,7 +2530,7 @@
         el('div', { class: 'stat-grid' }, [
           el('div', { class: 'stat-tile' }, [
             el('span', { class: 'stat-val', style: { fontSize: '20px' }, text: s.vibe.wordOfYear ? `«${s.vibe.wordOfYear.word}»` : '—' }),
-            el('span', { class: 'stat-lbl', text: t('wordLbl', { year: s.year }) })
+            el('span', { class: 'stat-lbl', text: yrMode ? t('wordLbl', { year: s.year }) : pt('wordLbl') })
           ]),
           el('div', { class: 'stat-tile' }, [
             el('span', { class: 'stat-val', style: { fontSize: '20px' }, text: fmtInt(s.vibe.thanksCount) }),
@@ -2187,7 +2579,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `antigravity-wrapped-${s.year}.png`;
+          a.download = `antigravity-wrapped-${getPeriodFileSlug(s)}.png`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -2200,7 +2592,7 @@
         const archPair = t('arch_' + s.vibe.archetype);
         const archTitle = Array.isArray(archPair) ? archPair[0] : s.vibe.archetype;
         const lines = [
-          `✨ AntiGravity Wrapped ${s.year} — ${archTitle}`,
+          `✨ AntiGravity Wrapped ${yrMode ? s.year : '· ' + pLabel} — ${archTitle}`,
           `⏱ ${fmtInt(s.overview.totalHours)}h · ${fmtInt(s.overview.totalChats)} chats · ${fmtInt(s.overview.prompts)} prompts`,
           `⚡ ${fmtCompact(s.tokens.total)} tokens (${s.tokens.cacheHitPct}% cache hit)`,
           `🔥 ${s.calendar.longestStreak}${t('daysShort')} streak · 🌙 ${s.clock.nightPct}% night · 🧠 age ${s.vibe.promptAge}`,
@@ -2288,8 +2680,8 @@
     const statusTxt = el('p', { class: 'sub-sm', id: 'load-status', text: t('localBadge') });
     slideInnerEl.replaceChildren(
       el('div', { class: 'cover-logo' }, [makeLogoSvg(44)]),
-      el('span', { class: 'kicker', text: `✦ WRAPPED ${state.year}` }),
-      el('h1', { class: 'h-title', text: t('loadingTitle', { year: state.year }) }),
+      el('span', { class: 'kicker', text: `✦ WRAPPED ${isYearMode(null) ? state.year : '· ' + getPeriodBadge(null)}` }),
+      el('h1', { class: 'h-title', text: t('loadingTitle', { year: isYearMode(null) ? state.year : getPeriodLabel(null) }) }),
       el('p', { class: 'sub', text: t('loadingSub') }),
       el('div', { class: 'load-track' }, [fill]),
       statusTxt
@@ -2322,13 +2714,25 @@
 
     try {
       const tz = new Date().getTimezoneOffset();
-      const url = `/api/wrapped?year=${encodeURIComponent(state.year)}&tz=${encodeURIComponent(tz)}${force ? '&refresh=1' : ''}`;
+      const q = new URLSearchParams({ year: String(state.year), period: state.period, tz: String(tz) });
+      if (state.period === 'custom' && state.from) q.set('from', state.from);
+      if (state.period === 'custom' && state.to) q.set('to', state.to);
+      if (force) q.set('refresh', '1');
+      const url = `/api/wrapped?${q.toString()}`;
       const resp = await fetch(url, { cache: 'no-store' });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
       pollStop = true;
       state.stats = data;
       state.year = data.year || state.year;
+      if (data.period) {
+        state.period = data.period.mode || state.period;
+        if (state.period === 'custom') {
+          state.from = data.period.from || state.from;
+          state.to = data.period.to || state.to;
+        }
+      }
+      syncUrlParams();
       state.slides = computeActiveSlides(data);
       state.idx = 0;
       state.elapsedMs = 0;
@@ -2360,10 +2764,22 @@
     state.privacy = !state.privacy;
     renderCurrent(false);
   });
+  hudYearEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setPeriodPopoverOpen(!state.periodPopOpen);
+  });
+  periodPopoverEl.addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', (e) => {
+    if (state.periodPopOpen && !periodPopoverEl.contains(e.target) && e.target !== hudYearEl) {
+      setPeriodPopoverOpen(false);
+    }
+  });
   langSelect.addEventListener('change', () => {
     state.lang = langSelect.value;
     try { localStorage.setItem('agy_wrapped_lang', state.lang); } catch {}
     document.documentElement.lang = state.lang;
+    syncUrlParams();
+    if (state.periodPopOpen) renderPeriodPopover();
     if (state.stats) renderCurrent(false);
     else showLoading();
   });
@@ -2375,6 +2791,7 @@
 
   // Keyboard shortcuts (ignore while typing in name input or scrolling card deck!)
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.periodPopOpen) { setPeriodPopoverOpen(false); return; }
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.target && e.target.classList && e.target.classList.contains('proj-scroller')) return;

@@ -295,10 +295,84 @@ function parseHugeLineFast(line) {
   return { type, created_at, source: srcM ? srcM[1] : undefined, content: '' };
 }
 
-async function scanTranscriptFile(filePath, tzOffsetMin) {
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const VALID_PERIOD_MODES = new Set(['year', '7d', '30d', '90d', 'all', 'custom']);
+
+function addDaysToIsoKey(dayKey, deltaDays) {
+  const base = Date.parse(dayKey + 'T00:00:00Z');
+  if (!Number.isFinite(base)) return dayKey;
+  return new Date(base + deltaDays * 86_400_000).toISOString().slice(0, 10);
+}
+
+function diffDaysInclusive(fromKey, toKey) {
+  const a = Date.parse(fromKey + 'T00:00:00Z');
+  const b = Date.parse(toKey + 'T00:00:00Z');
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return 1;
+  return Math.floor((b - a) / 86_400_000) + 1;
+}
+
+function mergeBuckets(list) {
+  if (!list || list.length === 0) return null;
+  if (list.length === 1) return list[0];
+  const out = {
+    prompts: 0, responses: 0, checkpoints: 0, activeMs: 0,
+    inTok: 0, cacheTok: 0, outTok: 0, thinkingCount: 0, thinkingChars: 0,
+    toolCallsTotal: 0, tools: {}, models: {}, modelTokens: {},
+    hours: new Array(24).fill(0), userHours: new Array(24).fill(0),
+    days: {}, thanks: 0, please: 0, polite: 0, exclam: 0, questions: 0, emoji: 0,
+    promptChars: 0, promptWords: 0, words: {}, firstPrompt: null, firstTs: 0, lastTs: 0
+  };
+  for (const b of list) {
+    if (!b) continue;
+    out.prompts += b.prompts || 0;
+    out.responses += b.responses || 0;
+    out.checkpoints += b.checkpoints || 0;
+    out.activeMs += b.activeMs || 0;
+    out.inTok += b.inTok || 0;
+    out.cacheTok += b.cacheTok || 0;
+    out.outTok += b.outTok || 0;
+    out.thinkingCount += b.thinkingCount || 0;
+    out.thinkingChars += b.thinkingChars || 0;
+    out.toolCallsTotal += b.toolCallsTotal || 0;
+    out.thanks += b.thanks || 0;
+    out.please += b.please || 0;
+    out.polite += b.polite || 0;
+    out.exclam += b.exclam || 0;
+    out.questions += b.questions || 0;
+    out.emoji += b.emoji || 0;
+    out.promptChars += b.promptChars || 0;
+    out.promptWords += b.promptWords || 0;
+    if (b.firstTs && (!out.firstTs || b.firstTs < out.firstTs)) out.firstTs = b.firstTs;
+    if (b.lastTs && b.lastTs > out.lastTs) out.lastTs = b.lastTs;
+    if (b.firstPrompt && (!out.firstPrompt || b.firstPrompt.ms < out.firstPrompt.ms)) out.firstPrompt = b.firstPrompt;
+    for (const [k, v] of Object.entries(b.tools || {})) out.tools[k] = (out.tools[k] || 0) + v;
+    for (const [k, v] of Object.entries(b.models || {})) out.models[k] = (out.models[k] || 0) + v;
+    for (const [k, arr] of Object.entries(b.modelTokens || {})) {
+      if (!out.modelTokens[k]) out.modelTokens[k] = [0, 0, 0];
+      out.modelTokens[k][0] += arr[0] || 0;
+      out.modelTokens[k][1] += arr[1] || 0;
+      out.modelTokens[k][2] += arr[2] || 0;
+    }
+    for (let h = 0; h < 24; h++) {
+      out.hours[h] += (b.hours && b.hours[h]) || 0;
+      out.userHours[h] += (b.userHours && b.userHours[h]) || 0;
+    }
+    for (const [dk, dv] of Object.entries(b.days || {})) {
+      if (!out.days[dk]) out.days[dk] = { p: 0, r: 0, tok: 0, ms: 0 };
+      out.days[dk].p += dv.p || 0;
+      out.days[dk].r += dv.r || 0;
+      out.days[dk].tok += dv.tok || 0;
+      out.days[dk].ms += dv.ms || 0;
+    }
+    for (const [w, wc] of Object.entries(b.words || {})) out.words[w] = (out.words[w] || 0) + wc;
+  }
+  return out;
+}
+
+async function scanTranscriptFile(filePath, tzOffsetMin, rangeFilter = null) {
   const byYear = {};
   const ensureYear = (yr) => {
-    const key = String(yr);
+    const key = rangeFilter ? 'range' : String(yr);
     if (!byYear[key]) {
       byYear[key] = {
         prompts: 0,
@@ -361,7 +435,13 @@ async function scanTranscriptFile(filePath, tzOffsetMin) {
 
     const { yr, dayKey, hr } = shiftDateToTz(ms, tzOffsetMin);
     if (yr < 2020 || yr > 2035) continue;
+    if (rangeFilter && (dayKey < rangeFilter.fromDate || dayKey > rangeFilter.toDate)) {
+      prevEventMs = 0;
+      prevYear = null;
+      continue;
+    }
 
+    const bucketKey = rangeFilter ? 'range' : yr;
     const y = ensureYear(yr);
     if (!y.firstTs || ms < y.firstTs) y.firstTs = ms;
     if (ms > y.lastTs) y.lastTs = ms;
@@ -372,7 +452,7 @@ async function scanTranscriptFile(filePath, tzOffsetMin) {
       y.days[dayKey] = d;
     }
 
-    if (prevEventMs > 0 && prevYear === yr) {
+    if (prevEventMs > 0 && prevYear === bucketKey) {
       const dt = ms - prevEventMs;
       if (dt > 0 && dt <= SESSION_GAP_MS) {
         y.activeMs += dt;
@@ -387,7 +467,7 @@ async function scanTranscriptFile(filePath, tzOffsetMin) {
     }
     if (ms >= prevEventMs) {
       prevEventMs = ms;
-      prevYear = yr;
+      prevYear = bucketKey;
     }
 
     if (isCheckpoint) {
@@ -487,7 +567,7 @@ async function scanTranscriptFile(filePath, tzOffsetMin) {
   return byYear;
 }
 
-async function readMemoryGraphMetadata(graphDbPath, yearStr) {
+async function readMemoryGraphMetadata(graphDbPath, yearStr, includedConvIds = null) {
   const chatMeta = new Map();
   const fileCounts = {};
   const extCounts = {};
@@ -504,7 +584,7 @@ async function readMemoryGraphMetadata(graphDbPath, yearStr) {
     const db = new DatabaseSync(graphDbPath, { readOnly: true });
     try {
       const nodes = db.prepare('SELECT conv_id, title, workspace_label, workspace_full, last_modified_time FROM chat_nodes').all();
-      const yearConvIds = new Set();
+      const scopeConvIds = new Set();
       for (const n of nodes) {
         const ws = (n.workspace_label || '').trim();
         const title = (n.title || '').trim();
@@ -514,14 +594,20 @@ async function readMemoryGraphMetadata(graphDbPath, yearStr) {
           workspaceFull: n.workspace_full || '',
           lastModified: n.last_modified_time || ''
         });
-        if (!yearStr || (n.last_modified_time && n.last_modified_time.startsWith(yearStr))) {
-          yearConvIds.add(n.conv_id);
+        if (includedConvIds) {
+          if (includedConvIds.has(n.conv_id)) scopeConvIds.add(n.conv_id);
+        } else if (!yearStr || (n.last_modified_time && n.last_modified_time.startsWith(yearStr))) {
+          scopeConvIds.add(n.conv_id);
         }
       }
 
       const fileRows = db.prepare("SELECT conv_id, entity, freq FROM chat_entities WHERE kind = 'file'").all();
       for (const r of fileRows) {
-        if (yearConvIds.size > 0 && !yearConvIds.has(r.conv_id)) continue;
+        if (includedConvIds) {
+          if (!includedConvIds.has(r.conv_id)) continue;
+        } else if (scopeConvIds.size > 0 && !scopeConvIds.has(r.conv_id)) {
+          continue;
+        }
         const fname = String(r.entity || '').trim();
         if (!fname || fname.length > 96) continue;
         const freq = Number(r.freq) || 1;
@@ -548,9 +634,9 @@ async function readMemoryGraphMetadata(graphDbPath, yearStr) {
   return { chatMeta, fileCounts, extCounts, totalLinks };
 }
 
-function computeStreaks(daysMap, year) {
+function computeStreaks(daysMap, fromDate, toDate) {
   const activeDates = Object.keys(daysMap)
-    .filter((k) => k.startsWith(`${year}-`) && ((daysMap[k].p || 0) + (daysMap[k].r || 0)) > 0)
+    .filter((k) => (!fromDate || k >= fromDate) && (!toDate || k <= toDate) && ((daysMap[k].p || 0) + (daysMap[k].r || 0)) > 0)
     .sort();
   if (activeDates.length === 0) {
     return { activeDays: 0, longestStreak: 0, longestStreakRange: null, currentStreak: 0, biggestDay: null };
@@ -743,9 +829,15 @@ export async function buildWrappedStats(options = {}) {
     backupsDir = path.join(process.cwd(), 'backups'),
     year: requestedYear = new Date().getFullYear(),
     tzOffsetMin = new Date().getTimezoneOffset(),
-    forceRefresh = false
+    forceRefresh = false,
+    period: requestedPeriod = 'year',
+    from: requestedFrom = '',
+    to: requestedTo = ''
   } = options;
 
+  const periodMode = VALID_PERIOD_MODES.has(String(requestedPeriod || '').toLowerCase())
+    ? String(requestedPeriod).toLowerCase()
+    : 'year';
   const yearNum = Math.max(2020, Math.min(2035, parseInt(requestedYear, 10) || new Date().getFullYear()));
   const tzMin = Number.isFinite(Number(tzOffsetMin)) ? Math.max(-840, Math.min(840, Math.round(Number(tzOffsetMin)))) : new Date().getTimezoneOffset();
 
@@ -848,21 +940,130 @@ export async function buildWrappedStats(options = {}) {
   currentJob = runScan().finally(() => { currentJob = null; });
   await currentJob;
 
-  // Discover available years across all transcripts
+  // Discover available years & global min/max dates across all cached transcripts
   const availableYearsSet = new Set();
+  let minDate = null;
+  let maxDate = null;
   for (const entry of Object.values(cache.files)) {
     if (!entry || !entry.byYear) continue;
     for (const [yk, yv] of Object.entries(entry.byYear)) {
-      if ((yv.prompts || 0) + (yv.responses || 0) > 0) availableYearsSet.add(Number(yk));
+      if ((yv.prompts || 0) + (yv.responses || 0) > 0) {
+        availableYearsSet.add(Number(yk));
+        for (const [dk, dv] of Object.entries(yv.days || {})) {
+          if (((dv.p || 0) + (dv.r || 0)) <= 0) continue;
+          if (!minDate || dk < minDate) minDate = dk;
+          if (!maxDate || dk > maxDate) maxDate = dk;
+        }
+      }
     }
   }
   const availableYears = Array.from(availableYearsSet).sort((a, b) => b - a);
   const targetYear = availableYearsSet.has(yearNum) ? yearNum : (availableYears[0] || yearNum);
   const yearStr = String(targetYear);
+  const todayKey = shiftDateToTz(Date.now(), tzMin).dayKey;
 
-  const { chatMeta, fileCounts, extCounts, totalLinks } = await readMemoryGraphMetadata(graphDbPath, yearStr);
+  let fromDate = `${yearStr}-01-01`;
+  let toDate = `${yearStr}-12-31`;
+  if (periodMode === '7d') {
+    toDate = todayKey;
+    fromDate = addDaysToIsoKey(todayKey, -6);
+  } else if (periodMode === '30d') {
+    toDate = todayKey;
+    fromDate = addDaysToIsoKey(todayKey, -29);
+  } else if (periodMode === '90d') {
+    toDate = todayKey;
+    fromDate = addDaysToIsoKey(todayKey, -89);
+  } else if (periodMode === 'all') {
+    fromDate = minDate || `${yearStr}-01-01`;
+    toDate = maxDate || todayKey;
+  } else if (periodMode === 'custom') {
+    const cleanFrom = ISO_DATE_RE.test(String(requestedFrom || '').trim()) ? String(requestedFrom).trim() : '';
+    const cleanTo = ISO_DATE_RE.test(String(requestedTo || '').trim()) ? String(requestedTo).trim() : '';
+    toDate = cleanTo || todayKey;
+    fromDate = cleanFrom || addDaysToIsoKey(toDate, -29);
+    if (fromDate > toDate) {
+      const tmpD = fromDate;
+      fromDate = toDate;
+      toDate = tmpD;
+    }
+  }
+  const spanDays = diffDaysInclusive(fromDate, toDate);
 
-  // Aggregate targetYear across all cached conversations
+  // Resolve per-conversation buckets using zero-cache-bust hybrid filtering:
+  // - 'year': reuse entry.byYear[yearStr] directly (0 extra disk I/O)
+  // - 'all': merge all entry.byYear buckets per convId (0 extra disk I/O)
+  // - '7d'|'30d'|'90d'|'custom': reuse cached buckets when all active days lie inside [fromDate, toDate];
+  //   only stream-scan the tiny subset of multi-day conversations crossing a boundary.
+  const convBuckets = [];
+  const boundaryJobs = [];
+  for (const [convId, entry] of Object.entries(cache.files)) {
+    if (!entry || !entry.byYear) continue;
+    if (periodMode === 'year') {
+      const y = entry.byYear[yearStr];
+      if (y && ((y.prompts || 0) + (y.responses || 0)) > 0) convBuckets.push({ convId, y });
+      continue;
+    }
+    if (periodMode === 'all') {
+      const vals = Object.values(entry.byYear).filter((v) => v && ((v.prompts || 0) + (v.responses || 0)) > 0);
+      if (vals.length > 0) convBuckets.push({ convId, y: mergeBuckets(vals) });
+      continue;
+    }
+    let hasInside = false;
+    let hasOutside = false;
+    const overlapping = [];
+    for (const yv of Object.values(entry.byYear)) {
+      if (!yv || ((yv.prompts || 0) + (yv.responses || 0)) === 0) continue;
+      let yHasIn = false;
+      for (const dk of Object.keys(yv.days || {})) {
+        if (dk >= fromDate && dk <= toDate) {
+          hasInside = true;
+          yHasIn = true;
+        } else {
+          hasOutside = true;
+        }
+      }
+      if (yHasIn) overlapping.push(yv);
+    }
+    if (!hasInside) continue;
+    if (!hasOutside) {
+      convBuckets.push({ convId, y: mergeBuckets(overlapping) });
+    } else {
+      boundaryJobs.push({ convId, fallback: overlapping });
+    }
+  }
+
+  let boundaryRescanned = 0;
+  if (boundaryJobs.length > 0) {
+    let bCursor = 0;
+    const bWorker = async () => {
+      while (bCursor < boundaryJobs.length) {
+        const job = boundaryJobs[bCursor++];
+        const tp = path.join(brainDir, job.convId, '.system_generated', 'logs', 'transcript.jsonl');
+        try {
+          const res = await scanTranscriptFile(tp, tzMin, { fromDate, toDate });
+          const rBucket = res && res.range;
+          boundaryRescanned++;
+          if (rBucket && ((rBucket.prompts || 0) + (rBucket.responses || 0)) > 0) {
+            convBuckets.push({ convId: job.convId, y: rBucket });
+          }
+        } catch {
+          // If transcript became unreadable mid-scan, skip safely
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(6, boundaryJobs.length) }, bWorker));
+  }
+
+  const includedConvIds = periodMode === 'year'
+    ? null
+    : new Set(convBuckets.map((item) => item.convId));
+  const { chatMeta, fileCounts, extCounts, totalLinks } = await readMemoryGraphMetadata(
+    graphDbPath,
+    periodMode === 'year' ? yearStr : '',
+    includedConvIds
+  );
+
+  // Aggregate selected period across resolved conversation buckets
   let totalChats = 0;
   let humanChats = 0;
   let subagentChats = 0;
@@ -896,8 +1097,7 @@ export async function buildWrappedStats(options = {}) {
   const words = {};
   const projects = {};
 
-  for (const [convId, entry] of Object.entries(cache.files)) {
-    const y = entry && entry.byYear && entry.byYear[yearStr];
+  for (const { convId, y } of convBuckets) {
     if (!y || ((y.prompts || 0) + (y.responses || 0)) === 0) continue;
 
     totalChats++;
@@ -1051,20 +1251,37 @@ export async function buildWrappedStats(options = {}) {
   const approxBooks = Math.round(((totalTokens * 0.75) / WAR_AND_PEACE_WORDS) * 10) / 10;
 
   // Calendar heatmap & streaks
-  const streakInfo = computeStreaks(days, targetYear);
+  const streakInfo = computeStreaks(days, fromDate, toDate);
   const calendarDays = {};
   let maxDayActivity = 1;
   for (const [dk, dv] of Object.entries(days)) {
-    if (!dk.startsWith(`${yearStr}-`)) continue;
+    if (dk < fromDate || dk > toDate) continue;
     const act = (dv.p || 0) * 3 + (dv.r || 0);
     if (act > maxDayActivity) maxDayActivity = act;
     calendarDays[dk] = act;
   }
 
-  // Months active count (for Pro plan estimate: activeMonths * $20)
+  // Subscription cost estimate (Pro $20/mo):
+  // - 'year' / 'all': exact activeMonths * $20 (preserves existing Wrapped math)
+  // - '7d' / '30d' / '90d' / 'custom': pro-rated fairly by range length so short windows don't distort ROI
   const activeMonthsSet = new Set(Object.keys(calendarDays).map((k) => k.slice(0, 7)));
   const activeMonths = Math.max(1, activeMonthsSet.size);
-  const estSubCost = activeMonths * 20;
+  let billingMonths = activeMonths;
+  let isProRated = false;
+  if (periodMode !== 'year' && periodMode !== 'all') {
+    if (spanDays < 30) {
+      billingMonths = Math.max(0.03, Math.round((spanDays / 30) * 100) / 100);
+      isProRated = true;
+    } else if (spanDays === 30) {
+      billingMonths = 1;
+      isProRated = false;
+    } else {
+      const spanMonths = Math.round((spanDays / 30) * 10) / 10;
+      billingMonths = Math.max(1, Math.min(activeMonths, spanMonths));
+      isProRated = Math.abs(billingMonths - Math.round(billingMonths)) > 0.01;
+    }
+  }
+  const estSubCost = Math.round(billingMonths * 20 * 100) / 100;
   const estMultiplier = estSubCost > 0 ? Math.round((estTotalCost / estSubCost) * 10) / 10 : 0;
 
   // Hourly clock & Twin City (prefer human userHours, fallback to all hours)
@@ -1146,6 +1363,16 @@ export async function buildWrappedStats(options = {}) {
     scannedFiles: progressState.total,
     year: targetYear,
     availableYears: availableYears.length ? availableYears : [targetYear],
+    period: {
+      mode: periodMode,
+      from: fromDate,
+      to: toDate,
+      spanDays,
+      minDate: minDate || fromDate,
+      maxDate: maxDate || todayKey,
+      today: todayKey,
+      boundaryRescanned
+    },
     tzOffsetMin: tzMin,
     userName: osUser,
     hasData: totalChats > 0,
@@ -1202,6 +1429,9 @@ export async function buildWrappedStats(options = {}) {
     },
     receipt: {
       activeMonths,
+      billingMonths,
+      billingDays: spanDays,
+      isProRated,
       proPlanEstUsd: estSubCost,
       inputUsd: Math.round(estInputCost * 100) / 100,
       cacheReadUsd: Math.round(estCacheCost * 100) / 100,

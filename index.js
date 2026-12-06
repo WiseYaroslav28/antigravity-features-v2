@@ -2396,6 +2396,9 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const parsed = new URL(req.url, 'http://127.0.0.1:39228');
       const year = parseInt(parsed.searchParams.get('year') || String(new Date().getFullYear()), 10) || new Date().getFullYear();
+      const period = (parsed.searchParams.get('period') || 'year').trim().toLowerCase();
+      const from = (parsed.searchParams.get('from') || '').trim();
+      const to = (parsed.searchParams.get('to') || '').trim();
       const tzRaw = parsed.searchParams.get('tz');
       const tzOffsetMin = tzRaw !== null && tzRaw !== '' && Number.isFinite(Number(tzRaw)) ? Number(tzRaw) : new Date().getTimezoneOffset();
       const forceRefresh = parsed.searchParams.get('refresh') === '1' || parsed.searchParams.get('refresh') === 'true';
@@ -2404,6 +2407,9 @@ const controlServer = http.createServer(async (req, res) => {
         brainDir: ANTIGRAVITY_BRAIN_DIR,
         backupsDir: path.join(__dirname, 'backups'),
         year,
+        period,
+        from,
+        to,
         tzOffsetMin,
         forceRefresh
       });
