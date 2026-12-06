@@ -34,11 +34,13 @@ jobs:
           node --check memory_graph.js
           node --check memory_vectors.js
           node --check byok_decisions.js
+          node --check wrapped_stats.js
           node --check backup_manager.js
           node --check exit_patcher.cjs
           node --check mac_updater.cjs
           node --check launcher.js
           node --check uninstaller.cjs
+          node --check stats.cjs
           bash -n install.sh
           bash -n uninstall.sh
           node -e '
@@ -49,6 +51,9 @@ jobs:
               for (const f of fs.readdirSync(dir)) {
                 if (!f.endsWith(".json")) continue;
                 const parsed = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+                if (parsed && parsed.meta && parsed.meta.builtin === true && parsed.dict && typeof parsed.dict === "object") {
+                  continue; // Built-in marker asset (e.g. en.json)
+                }
                 if (!parsed || !parsed.dict || Object.keys(parsed.dict).length < 500) {
                   throw new Error("Invalid locale file: " + f);
                 }
@@ -102,6 +107,7 @@ jobs:
               install.sh \
               uninstall.sh \
               version.json \
+              locales/en.json \
               locales/zh-CN.json \
               locales/zh-TW.json \
               locales/es.json \
@@ -122,6 +128,7 @@ jobs:
               install.sh \
               uninstall.sh \
               version.json \
+              locales/en.json \
               locales/zh-CN.json \
               locales/zh-TW.json \
               locales/es.json \
