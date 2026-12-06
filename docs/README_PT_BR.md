@@ -161,7 +161,7 @@ Se o **AntiGravity Features (Toolkit)** economiza seu tempo todos os dias, você
 
 ## 👨💻 Autor e Contribuidores
 
-Criado por **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Habr](https://habr.com/ru/articles/1104106/) · [VC.ru](https://vc.ru/id6168328/3229744-rusifikator-google-antigravity-2-0-avtoobnovleniem-cherez-mcp)
+Criado por **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav) · [Hashnode (PT-BR · 8 idiomas)](https://wiseyaroslav.hashnode.dev) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Habr (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts)
 
 Agradecimento especial a **[@MrRay57](https://github.com/MrRay57)** pela adaptação para macOS, reassinatura via `codesign`, estilização adaptativa da barra superior e pelo [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)).
 
