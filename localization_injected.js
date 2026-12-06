@@ -115,8 +115,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '3.10.2';
-const AGY_LOCALE_CACHE_REV = 4;
+const AGY_TOOLKIT_VERSION = '3.10.3';
+const AGY_LOCALE_CACHE_REV = 5;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
@@ -8594,7 +8594,31 @@ const dictUi = {
     "copy oauth redirect uri": "Копировать OAuth Redirect URI",
     "you can open its conversations when it reconnects.": "Вы сможете открыть его диалоги после повторного подключения.",
     "agent's description (not verified)": "Описание агента (не проверено)",
-    "subtitle": "Подзаголовок"
+    "subtitle": "Подзаголовок",
+
+    // === v3.10.3: remote environments, secret/env modals & v44.9.1 UI gaps ===
+    "configure global network secrets and environment variables for your remote environments.": "Настройте глобальные сетевые секреты и переменные окружения для удалённых сред.",
+    "configure global network secrets for your remote environments.": "Настройте глобальные сетевые секреты для удалённых сред.",
+    "saved securely. secret values are hidden after saving.": "Надёжно сохранено. Значения секретов скрыты после сохранения.",
+    "delete environment variable": "Удалить переменную окружения",
+    "delete network secret": "Удалить сетевой секрет",
+    "deleted environment variables cannot be recovered.": "Удалённые переменные окружения невозможно восстановить.",
+    "deleted secrets cannot be recovered.": "Удалённые секреты невозможно восстановить.",
+    "deleting...": "Удаление...",
+    "credentials": "Учётные данные",
+    "a personal skill named": "Личный навык с именем",
+    "already exists. replace it with the selected folder?": "уже существует. Заменить его выбранной папкой?",
+    "always isn't offered for": "Режим «Всегда» недоступен для",
+    ": it can reach your messages, files or the web.": ": приложение имеет доступ к вашим сообщениям, файлам или интернету.",
+    "chrome blocked cookie access while running. open chrome://inspect/#remote-debugging in chrome, turn on remote debugging, then try again.": "Chrome заблокировал доступ к cookie во время работы. Откройте chrome://inspect/#remote-debugging в Chrome, включите удалённую отладку и повторите попытку.",
+    "import cookies from chrome (": "Импортировать cookie из Chrome (",
+    "this will restore your": "Это восстановит ваш лимит",
+    "back to 100% using your": "до 100%, используя",
+    "soonest-expiring banked reset": "ближайший истекающий запасной сброс",
+    "banked reset": "запасной сброс",
+    "speech recognition service is failing, and the current model doesn't support direct audio file input.": "Служба распознавания речи недоступна, а текущая модель не поддерживает прямой ввод аудиофайлов.",
+    "your crowdstrike falcon mcp server url": "URL вашего MCP-сервера CrowdStrike Falcon",
+    "no command.": "Нет команды."
 };
 
 // ===== [MODULE: src/dict-plugins.js] =====
@@ -12542,7 +12566,91 @@ const dictPlugins = {
     ": invoke a starter prompt or use the bundled skills (": ": Запустите стартовый промпт или используйте встроенные навыки (",
     "create and edit serialized wordpress block markup using theme presets and registered blocks.": "Создание и редактирование сериализованной разметки блоков WordPress с использованием пресетов темы и зарегистрированных блоков.",
     "draft, update, and manage posts, pages, media, comments, taxonomies, templates, and navigation menus.": "Создание черновиков, обновление и управление записями, страницами, медиафайлами, комментариями, таксономиями, шаблонами и меню навигации.",
-    "discover sites, provision new sites, analyze traffic stats, and manage plugins, users, domains, and settings.": "Обзор существующих сайтов, развёртывание новых сайтов, анализ статистики трафика и управление плагинами, пользователями, доменами и настройками."
+    "discover sites, provision new sites, analyze traffic stats, and manage plugins, users, domains, and settings.": "Обзор существующих сайтов, развёртывание новых сайтов, анализ статистики трафика и управление плагинами, пользователями, доменами и настройками.",
+
+    // === v3.10.3: LegalQuants, PolicyMate, Databricks & Lawve ===
+    "before you install": "Перед установкой",
+    "what is included": "Что входит в плагин",
+    "what the agent can do": "Что умеет агент",
+    "connecting": "Подключение",
+    "example workflows": "Примеры сценариев",
+    "read-only": "только для чтения",
+    "mit license": "лицензией MIT",
+    "or read the": "или откройте",
+    "request a demo": "Запросите демо",
+    "two-step verification": "Двухэтапная аутентификация",
+    "settings → security": "Настройки → Безопасность",
+    "before you connect.": "перед подключением.",
+    "install the plugin, then open": "Установите плагин, затем откройте",
+    "settings → integrations → mcp access": "Настройки → Интеграции → MCP access",
+    "mcp server documentation": "документацию MCP-сервера",
+    "the files in this repository are released under the": "Файлы в этом репозитории распространяются под",
+
+    // LegalQuants (1.0.1)
+    "search what legalquants members know about legal ai: community discussions, curated notes and your member profile. sign in with your legalquants account.": "Поиск по базе знаний участников LegalQuants о юридическом ИИ: обсуждения сообщества, отобранные заметки и ваш профиль участника. Войдите через аккаунт LegalQuants.",
+    "what have legalquants members learned about using ai for contract review?": "Что участники LegalQuants узнали об использовании ИИ для проверки договоров?",
+    "find legalquants community discussions on evaluating legal ai tools, with citations.": "Найди обсуждения сообщества LegalQuants об оценке юридических ИИ-инструментов со ссылками на источники.",
+    "show my legalquants profile and what is missing before i can publish it.": "Покажи мой профиль LegalQuants и чего не хватает для его публикации.",
+    "legalquants for google antigravity": "LegalQuants для Google Antigravity",
+    "legalquants is a community of lawyers and engineers who build with ai. this plugin connects antigravity to the legalquants knowledge server, so your agent can search what members have discussed and learned, and help you keep your member profile up to date.": "LegalQuants — сообщество юристов и инженеров, создающих решения с ИИ. Этот плагин подключает Antigravity к серверу знаний LegalQuants, чтобы агент мог искать обсуждения и выводы участников, а также помогать поддерживать ваш профиль в актуальном состоянии.",
+    "you need a legalquants account. apply at": "Нужен аккаунт LegalQuants. Подайте заявку на",
+    "community knowledge is open to members with an approved, published profile. if your profile is not published yet, you can still sign in and use the profile tools to finish it.": "База знаний сообщества открыта участникам с одобренным и опубликованным профилем. Если ваш профиль ещё не опубликован, вы всё равно можете войти и заполнить его с помощью инструментов профиля.",
+    ". the first time your agent uses it, antigravity opens a browser window. sign in with your legalquants account. there is no api key to copy.": ". При первом обращении агента Antigravity откроет окно браузера. Войдите в аккаунт LegalQuants — копировать API-ключ не нужно.",
+    "one mcp server,": "Один MCP-сервер,",
+    ", with two groups of tools.": ", с двумя группами инструментов.",
+    "community knowledge": "База знаний сообщества",
+    ": browse, read and search community discussions and curated notes.": ": просмотр, чтение и поиск по обсуждениям сообщества и отобранным заметкам.",
+    ": read a discussion thread in full.": ": чтение ветки обсуждения целиком.",
+    ": follow links between related notes.": ": переход по связям между заметками.",
+    ": read a file that was shared in a discussion.": ": чтение файла, прикреплённого к обсуждению.",
+    "results keep their source, path and line, so your agent can cite them. members appear only under pseudonyms.": "В результатах сохраняются источник, путь и номер строки, чтобы агент мог на них ссылаться. Участники отображаются только под псевдонимами.",
+    "your account and profile": "Ваш аккаунт и профиль",
+    ": check your membership and what you can access.": ": проверка статуса участия и доступных разделов.",
+    "and related tools: view and edit your own profile, works, media and links. nothing is published without your approval.": "и связанные инструменты: просмотр и редактирование профиля, работ, медиа и ссылок. Ничего не публикуется без вашего подтверждения.",
+    ": see community events and reply to them.": ": просмотр мероприятий сообщества и ответ на приглашения.",
+    "\"what have legalquants members learned about using ai for contract review?\"": "«Что участники LegalQuants узнали об использовании ИИ для проверки договоров?»",
+    "\"find legalquants community discussions on evaluating legal ai tools, with citations.\"": "«Найди обсуждения сообщества LegalQuants об оценке юридических ИИ-инструментов со ссылками на источники.»",
+    "\"draft an update to my legalquants profile from my latest project, and show me before saving.\"": "«Подготовь черновик обновления моего профиля LegalQuants на основе последнего проекта и покажи перед сохранением.»",
+    "draft an update to my legalquants profile from my latest project, and show me before saving.": "Подготовь черновик обновления моего профиля LegalQuants на основе последнего проекта и покажи перед сохранением.",
+
+    // PolicyMate (1.0.1)
+    "search legislation, regulation, hearings and transcripts, and read your policymate feed, daily briefings and upcoming events.": "Поиск законов, нормативных актов, слушаний и стенограмм, а также чтение ленты PolicyMate, ежедневных брифингов и предстоящих событий.",
+    "what are the three most important updates in my policymate feed this week?": "Какие три самых важных обновления вышли в моей ленте PolicyMate на этой неделе?",
+    "which hearings and committee meetings are coming up in my policymate spaces?": "Какие слушания и заседания комитетов предстоят в моих пространствах PolicyMate?",
+    "turn this morning's policymate briefing into a short client email": "Преврати сегодняшний утренний брифинг PolicyMate в короткое письмо клиенту",
+    "turn this morning’s policymate briefing into a short client email": "Преврати сегодняшний утренний брифинг PolicyMate в короткое письмо клиенту",
+    "policymate monitors legislation, regulation, parliamentary and regulatory events, and hearing transcripts across the jurisdictions your team follows. this plugin brings that work into antigravity: ask about your feed, your briefings, bills and policymakers, and the agent answers from policymate's sources, with a link to each one.": "PolicyMate отслеживает законы, регуляторные акты, парламентские и профильные события, а также стенограммы слушаний по юрисдикциям вашей команды. Плагин переносит эту работу в Antigravity: спрашивайте о ленте, брифингах, законопроектах и политиках — агент отвечает по источникам PolicyMate со ссылкой на каждый.",
+    "a policymate account with an active subscription.": "Аккаунт PolicyMate с активной подпиской.",
+    "the plugin signs in as you, so there is no api key to copy.": "Плагин выполняет вход от вашего имени, поэтому копировать API-ключ не нужно.",
+    "if your organisation does not use policymate yet.": ", если ваша организация ещё не использует PolicyMate.",
+    ", if your organisation requires it. set it up in policymate under": ", если этого требует ваша организация. Настройте её в PolicyMate в разделе",
+    "next to policymate.": "рядом с PolicyMate.",
+    "sign in to policymate in your browser and approve the connection.": "Войдите в PolicyMate в браузере и подтвердите подключение.",
+    "copy the authorization code back into antigravity and click": "Скопируйте код авторизации обратно в Antigravity и нажмите",
+    "the agent only sees what your policymate account can see. a colleague's private space stays private.": "Агент видит только то, к чему есть доступ у вашего аккаунта PolicyMate. Приватное пространство коллеги остаётся приватным.",
+    "to disconnect, open policymate's": "Чтобы отключить интеграцию, откройте в PolicyMate",
+    "next to antigravity. access ends at once.": "рядом с Antigravity. Доступ прекратится сразу.",
+    "lists your spaces, and reads a space's mandate, topics, regions and instructions.": "Выводит список пространств и читает мандат, темы, регионы и инструкции пространства.",
+    "reads your personal preferences.": "Читает ваши личные настройки.",
+    "reads your personalised feed, with the reason each item matters to each space.": "Читает персональную ленту с пояснением, почему каждая запись важна для пространства.",
+    "reads your saved daily briefings.": "Читает сохранённые ежедневные брифинги.",
+    "lists upcoming hearings, committee meetings and consultations relevant to you.": "Показывает предстоящие слушания, заседания комитетов и консультации по вашим темам.",
+    "searches bills, regulations, reports and other official publications.": "Ищет законопроекты, регламенты, отчёты и другие официальные публикации.",
+    "searches policymakers, institutions, committees and legislative files.": "Ищет политиков, ведомства, комитеты и законодательные досье.",
+    "searches parliamentary and regulatory events.": "Ищет парламентские и регуляторные события.",
+    "searches hearing and debate transcripts.": "Ищет стенограммы слушаний и дебатов.",
+    "reads the full content behind a policymate link.": "Читает полное содержимое по ссылке PolicyMate.",
+    "by default the connection is": "По умолчанию подключение работает в режиме",
+    ". if you also allow changes when you approve it, the agent can, when you ask, update a space's preferences and regions, create, edit and delete topics, follow and unfollow entities, and give feedback on recommendations. changes to a shared space apply to every member.": ". Если при подтверждении разрешить изменения, агент сможет по вашей просьбе обновлять настройки и регионы пространства, создавать, редактировать и удалять темы, подписываться и отписываться от объектов, а также оставлять отзывы о рекомендациях. Изменения в общем пространстве видны всем участникам.",
+    "which hearings and committee meetings are coming up in my spaces?": "Какие слушания и заседания комитетов предстоят в моих пространствах?",
+    "find recent eu publications on ai liability and summarise where each one stands.": "Найди свежие публикации ЕС об ответственности за ИИ и кратко опиши статус каждой.",
+    "who sits on the committee handling the packaging waste file?": "Кто входит в комитет, ведущий законопроект об отходах упаковки?",
+    "turn this morning's briefing into a short client email.": "Преврати сегодняшний утренний брифинг в короткое письмо клиенту.",
+    ". the policymate name and logo are trademarks of policymate sas and are not covered by this license. using the policymate service requires a policymate account.": ". Название и логотип PolicyMate являются товарными знаками PolicyMate SAS и не подпадают под эту лицензию. Для работы с сервисом требуется аккаунт PolicyMate.",
+
+    // Databricks (0.2.57) & Lawve (curly apostrophe prompt)
+    "databricks skills for the cli, apps, lakebase, model serving, lakeflow jobs, spark declarative pipelines, declarative automation bundles (dabs), and classic-to-serverless migration. on cli v1.27.0+, the skills tag cli requests with loaded skill names in the user-agent, sent to your databricks workspace or account and, for some auth types, the token provider. opt out with databricks_cli_disable_telemetry=1.": "Навыки Databricks для CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, DABs и миграции с classic на serverless. Начиная с CLI v1.27.0+, навыки добавляют имена загруженных навыков в User-Agent запросов CLI, отправляемых в ваше рабочее пространство или аккаунт Databricks (и при некоторых типах аутентификации — провайдеру токенов). Отключить можно через DATABRICKS_CLI_DISABLE_TELEMETRY=1.",
+    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Найди навык в Lawve, чтобы проверить этот юридический аргумент с позиции оппонента и выявить слабые места, которые стоит усилить."
 };
 
 const translationDictionary = Object.assign({}, dictUi, dictPlugins);
@@ -22829,6 +22937,39 @@ const regexTranslations = [
     {
         pattern: /^Upgrade\s+to\s+(.+?)\s+to\s+(?:use|access|unlock)\s+(.+?)\.?$/i,
         replace: (m) => `Перейдите на ${m[1].trim()}, чтобы использовать ${m[2].trim()}.`
+    },
+    // === v3.10.3: remote environments, secrets/env vars & v44.9.1 dynamic UI strings ===
+    {
+        pattern: /^Replace\s+environment\s+variable:\s*(.+)$/i,
+        replace: (m) => `Заменить переменную окружения: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Replace\s+secret:\s*(.+)$/i,
+        replace: (m) => `Заменить секрет: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Add\s+environment\s+variable:\s*(.+)$/i,
+        replace: (m) => `Добавить переменную окружения: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Add\s+network\s+secret:\s*(.+)$/i,
+        replace: (m) => `Добавить сетевой секрет: ${m[1].trim()}`
+    },
+    {
+        pattern: /^No\s+server\s+is\s+listening\s+on\s+port\s+(\d+)\s+inside\s+the\s+(remote|cloud)\s+workspace\.\s*Start\s+it,\s*or\s+ask\s+the\s+agent\s+to,\s*then\s+retry\.?$/i,
+        replace: (m) => `На порту ${m[1]} в ${m[2].toLowerCase() === 'cloud' ? 'облачной' : 'удалённой'} рабочей области не запущен сервер. Запустите его или попросите агента, затем повторите попытку.`
+    },
+    {
+        pattern: /^Always\s+isn['’]t\s+offered\s+for\s+(.+?):\s*it\s+can\s+reach\s+your\s+messages,\s*files\s+or\s+the\s+web\.?$/i,
+        replace: (m) => `Режим «Всегда» недоступен для ${m[1].trim()}: приложение имеет доступ к вашим сообщениям, файлам или интернету.`
+    },
+    {
+        pattern: /^Import\s+cookies\s+from\s+Chrome\s*\((.+)\)$/i,
+        replace: (m) => `Импортировать cookie из Chrome (${m[1].trim()})`
+    },
+    {
+        pattern: /^Search\s+(Remote|Cloud)(…|\.\.\.)$/i,
+        replace: (m) => `Поиск в ${m[1]}${m[2]}`
     }
 ];
 
@@ -25870,7 +26011,7 @@ function translateTextNode(node) {
             }
 
             
-            const match = node.nodeValue.match(/^(\s*)(.*?)(\s*)$/);
+            const match = node.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
             if (match) {
                 let leadingSpaces = match[1];
                 const trailingSpaces = match[3];

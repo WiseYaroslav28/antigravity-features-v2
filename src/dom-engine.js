@@ -3035,7 +3035,7 @@ function translateTextNode(node) {
             }
 
             
-            const match = node.nodeValue.match(/^(\s*)(.*?)(\s*)$/);
+            const match = node.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
             if (match) {
                 let leadingSpaces = match[1];
                 const trailingSpaces = match[3];

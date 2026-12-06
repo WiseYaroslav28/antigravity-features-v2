@@ -5119,5 +5119,29 @@ const dictUi = {
     "copy oauth redirect uri": "Копировать OAuth Redirect URI",
     "you can open its conversations when it reconnects.": "Вы сможете открыть его диалоги после повторного подключения.",
     "agent's description (not verified)": "Описание агента (не проверено)",
-    "subtitle": "Подзаголовок"
+    "subtitle": "Подзаголовок",
+
+    // === v3.10.3: remote environments, secret/env modals & v44.9.1 UI gaps ===
+    "configure global network secrets and environment variables for your remote environments.": "Настройте глобальные сетевые секреты и переменные окружения для удалённых сред.",
+    "configure global network secrets for your remote environments.": "Настройте глобальные сетевые секреты для удалённых сред.",
+    "saved securely. secret values are hidden after saving.": "Надёжно сохранено. Значения секретов скрыты после сохранения.",
+    "delete environment variable": "Удалить переменную окружения",
+    "delete network secret": "Удалить сетевой секрет",
+    "deleted environment variables cannot be recovered.": "Удалённые переменные окружения невозможно восстановить.",
+    "deleted secrets cannot be recovered.": "Удалённые секреты невозможно восстановить.",
+    "deleting...": "Удаление...",
+    "credentials": "Учётные данные",
+    "a personal skill named": "Личный навык с именем",
+    "already exists. replace it with the selected folder?": "уже существует. Заменить его выбранной папкой?",
+    "always isn't offered for": "Режим «Всегда» недоступен для",
+    ": it can reach your messages, files or the web.": ": приложение имеет доступ к вашим сообщениям, файлам или интернету.",
+    "chrome blocked cookie access while running. open chrome://inspect/#remote-debugging in chrome, turn on remote debugging, then try again.": "Chrome заблокировал доступ к cookie во время работы. Откройте chrome://inspect/#remote-debugging в Chrome, включите удалённую отладку и повторите попытку.",
+    "import cookies from chrome (": "Импортировать cookie из Chrome (",
+    "this will restore your": "Это восстановит ваш лимит",
+    "back to 100% using your": "до 100%, используя",
+    "soonest-expiring banked reset": "ближайший истекающий запасной сброс",
+    "banked reset": "запасной сброс",
+    "speech recognition service is failing, and the current model doesn't support direct audio file input.": "Служба распознавания речи недоступна, а текущая модель не поддерживает прямой ввод аудиофайлов.",
+    "your crowdstrike falcon mcp server url": "URL вашего MCP-сервера CrowdStrike Falcon",
+    "no command.": "Нет команды."
 };

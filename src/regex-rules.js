@@ -9049,5 +9049,38 @@ const regexTranslations = [
     {
         pattern: /^Upgrade\s+to\s+(.+?)\s+to\s+(?:use|access|unlock)\s+(.+?)\.?$/i,
         replace: (m) => `Перейдите на ${m[1].trim()}, чтобы использовать ${m[2].trim()}.`
+    },
+    // === v3.10.3: remote environments, secrets/env vars & v44.9.1 dynamic UI strings ===
+    {
+        pattern: /^Replace\s+environment\s+variable:\s*(.+)$/i,
+        replace: (m) => `Заменить переменную окружения: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Replace\s+secret:\s*(.+)$/i,
+        replace: (m) => `Заменить секрет: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Add\s+environment\s+variable:\s*(.+)$/i,
+        replace: (m) => `Добавить переменную окружения: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Add\s+network\s+secret:\s*(.+)$/i,
+        replace: (m) => `Добавить сетевой секрет: ${m[1].trim()}`
+    },
+    {
+        pattern: /^No\s+server\s+is\s+listening\s+on\s+port\s+(\d+)\s+inside\s+the\s+(remote|cloud)\s+workspace\.\s*Start\s+it,\s*or\s+ask\s+the\s+agent\s+to,\s*then\s+retry\.?$/i,
+        replace: (m) => `На порту ${m[1]} в ${m[2].toLowerCase() === 'cloud' ? 'облачной' : 'удалённой'} рабочей области не запущен сервер. Запустите его или попросите агента, затем повторите попытку.`
+    },
+    {
+        pattern: /^Always\s+isn['’]t\s+offered\s+for\s+(.+?):\s*it\s+can\s+reach\s+your\s+messages,\s*files\s+or\s+the\s+web\.?$/i,
+        replace: (m) => `Режим «Всегда» недоступен для ${m[1].trim()}: приложение имеет доступ к вашим сообщениям, файлам или интернету.`
+    },
+    {
+        pattern: /^Import\s+cookies\s+from\s+Chrome\s*\((.+)\)$/i,
+        replace: (m) => `Импортировать cookie из Chrome (${m[1].trim()})`
+    },
+    {
+        pattern: /^Search\s+(Remote|Cloud)(…|\.\.\.)$/i,
+        replace: (m) => `Поиск в ${m[1]}${m[2]}`
     }
 ];

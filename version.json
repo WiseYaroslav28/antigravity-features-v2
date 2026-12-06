@@ -1,8 +1,8 @@
 {
-  "version": "3.10.2",
+  "version": "3.10.3",
   "backendApiVersion": 8,
-  "releasedAt": "2026-12-06T02:45:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.10.2: 1) исправлен бесконечный 30-мин цикл ENOENT у старых установок v2.2.8–v2.2.13 (вложенные skills/*/SKILL.md перенесены из version.json.files в фоновый sync с mkdirSync — все застрявшие клиенты обновятся автоматически); 2) ассеты-счётчики (localization_injected.js, mac_updater.cjs, uninstall.sh) перенесены в конец очереди + добавлен экспоненциальный backoff (1ч→2ч→4ч) при ошибках обновления; 3) точный zero-telemetry учёт 12 языков (маркер en.json + подгрузка активного <lang>.json из Release Assets при обновлении + вычитание бот-шума и колонка времени жизни релиза в stats.cjs).",
+  "releasedAt": "2026-12-06T03:15:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.10.3: 1) переведены на все 12 языков (+100 ключей, rev=5) новые плагины Маркетплейса LegalQuants и PolicyMate (описания, промпты, полные README), обновлённое описание Databricks (CLI v1.27.0+) и промпт Lawve; 2) переведены строки раздела «Среда выполнения» (remote environments), модалки сетевых секретов/переменных окружения и 8 динамических шаблонов v44.9.1; 3) исправлен баг склейки пробелов в dom-engine.js при переносе строки внутри текстовых узлов Markdown/React.",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",
