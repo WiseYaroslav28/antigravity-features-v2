@@ -337,6 +337,171 @@
     white-space: nowrap;
   }
   .period-apply-btn:hover { filter: brightness(1.08); }
+  .scope-pill-btn {
+    color: #38bdf8;
+    max-width: 112px;
+  }
+  .scope-pill-btn.is-scoped {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.62);
+    color: #bae6fd;
+  }
+  .scope-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: rgba(255,255,255,0.06);
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .scope-tab {
+    height: 26px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.72);
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .scope-tab.active {
+    background: rgba(56, 189, 248, 0.24);
+    color: #e0f2fe;
+  }
+  .scope-search-row {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .scope-inp {
+    flex: 1;
+    min-width: 0;
+    height: 29px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.07);
+    color: #fff;
+    font-size: 11.5px;
+  }
+  .scope-inp:focus { outline: none; border-color: #38bdf8; }
+  .scope-sel {
+    max-width: 115px;
+    height: 29px;
+    padding: 0 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(15,20,38,0.95);
+    color: #fff;
+    font-size: 10.5px;
+  }
+  .scope-list {
+    max-height: 196px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 2px;
+  }
+  .scope-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+    font-size: 11.5px;
+    transition: background 110ms ease, border-color 110ms ease;
+  }
+  .scope-item:hover { background: rgba(255,255,255,0.1); }
+  .scope-item.selected {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+  .scope-item input[type="checkbox"] {
+    accent-color: #38bdf8;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .scope-item-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .scope-item-title {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11.5px;
+  }
+  .scope-item-meta {
+    font-size: 9.8px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .scope-footer {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding-top: 7px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .scope-banner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #bae6fd;
+    font-size: 11px;
+    font-weight: 750;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .share-format-row {
+    display: inline-flex;
+    gap: 4px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .share-fmt-btn {
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.74);
+    font-size: 10.5px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .share-fmt-btn.active {
+    background: var(--accent);
+    color: #070913;
+  }
+  .share-canvas-preview.is-square {
+    width: min(296px, 78%) !important;
+    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
+  }
 
   .hud-controls {
     display: flex;
@@ -986,6 +1151,7 @@
           </svg>
           <span>AntiGravity</span>
           <button type="button" class="brand-year-pill" id="hud-year" aria-haspopup="dialog" aria-expanded="false">2026 ▾</button>
+          <button type="button" class="brand-year-pill scope-pill-btn" id="hud-scope" aria-haspopup="dialog" aria-expanded="false">All ▾</button>
         </div>
         <div class="hud-controls">
           <button type="button" class="icon-btn" id="btn-pause" title="Pause / Play (P)">⏸</button>
@@ -1008,6 +1174,7 @@
         </div>
       </div>
       <div class="period-popover" id="period-popover" role="dialog" aria-label="Select period"></div>
+      <div class="period-popover" id="scope-popover" role="dialog" aria-label="Select scope"></div>
     </header>
 
     <section class="slide-viewport" id="slide-viewport">
@@ -1352,6 +1519,19 @@
     from: ISO_DATE_RE.test(params.get('from') || '') ? params.get('from') : '',
     to: ISO_DATE_RE.test(params.get('to') || '') ? params.get('to') : '',
     periodPopOpen: false,
+    scope: (['all', 'project', 'chats'].includes((params.get('scope') || '').toLowerCase()) ? (params.get('scope') || '').toLowerCase() : 'all'),
+    scopeProject: (params.get('project') || '').trim(),
+    scopeChats: (params.get('chats') || '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x)).slice(0, 100),
+    scopeCustomTitle: (params.get('title') || '').trim().slice(0, 64),
+    initialSlide: (params.get('slide') || '').trim().toLowerCase(),
+    scopePopOpen: false,
+    scopeTab: 'all',
+    scopeDraftChats: new Set(),
+    scopeChatCache: null,
+    scopeChatLoading: false,
+    scopeQuery: '',
+    scopeProjFilter: '',
+    shareFormat: (params.get('format') === 'square' || (params.get('scope') || '').toLowerCase() === 'chats') ? 'square' : 'story',
     stats: null,
     slides: [],
     idx: 0,
@@ -1452,6 +1632,72 @@
     return `${mode}-${(p && p.to) || new Date().toISOString().slice(0, 10)}`;
   }
 
+  // Native 12-language scope & receipt labels
+  const SCOPE_I18N = {
+    en: { title: 'Scope / Receipt', tabAll: 'All', tabProj: 'Project', tabChats: 'Chats', allDesc: 'Include all projects & conversations in the selected period.', allBtn: 'Use all chats', searchProj: 'Filter projects…', searchChat: 'Search chats by title…', allProjOpt: 'All projects', customTitlePh: 'Optional receipt title (e.g. Auth refactor)', buildBtn: 'Build receipt ({n}) →', clear: 'Clear', noProj: 'No named workspaces found yet.', noChat: 'No matching chats.', loadingChats: 'Loading chats…', nChats: '{n} chats', oneChat: '1 chat', receiptTag: 'RECEIPT', projTag: 'PROJECT RECAP', featTag: 'FEATURE RECEIPT', secretScope: 'Top Secret 🔒', chipLbl: 'Scope', fmtStory: '9:16 Story', fmtSquare: '1:1 Receipt', dlSquare: 'Download PNG (1080×1080)', savedSquare: '1080×1080 PNG saved!' },
+    ru: { title: 'Область / Чек', tabAll: 'Всё', tabProj: 'Проект', tabChats: 'Чаты', allDesc: 'Все проекты и диалоги за выбранный период.', allBtn: 'Показать всё', searchProj: 'Поиск проекта…', searchChat: 'Поиск чата по названию…', allProjOpt: 'Все проекты', customTitlePh: 'Название чека (напр. Фича оплаты)', buildBtn: 'Собрать чек ({n}) →', clear: 'Сброс', noProj: 'Пока нет именованных проектов.', noChat: 'Чаты не найдены.', loadingChats: 'Загружаю чаты…', nChats: '{n} чат.', oneChat: '1 чат', receiptTag: 'ЧЕК СЕССИИ', projTag: 'ЧЕК ПРОЕКТА', featTag: 'ЧЕК ФИЧИ', secretScope: 'Секретно 🔒', chipLbl: 'Область', fmtStory: '9:16 Сторис', fmtSquare: '1:1 Чек', dlSquare: 'Скачать PNG (1080×1080)', savedSquare: 'PNG 1080×1080 сохранён!' },
+    uk: { title: 'Область / Чек', tabAll: 'Усе', tabProj: 'Проєкт', tabChats: 'Чати', allDesc: 'Усі проєкти та діалоги за обраний період.', allBtn: 'Показати все', searchProj: 'Пошук проєкту…', searchChat: 'Пошук чату за назвою…', allProjOpt: 'Усі проєкти', customTitlePh: 'Назва чека (напр. Рефакторинг)', buildBtn: 'Зібрати чек ({n}) →', clear: 'Скинути', noProj: 'Поки немає іменованих проєктів.', noChat: 'Чатів не знайдено.', loadingChats: 'Завантажую чати…', nChats: '{n} чат.', oneChat: '1 чат', receiptTag: 'ЧЕК СЕСІЇ', projTag: 'ЧЕК ПРОЄКТУ', featTag: 'ЧЕК ФІЧІ', secretScope: 'Секретно 🔒', chipLbl: 'Область', fmtStory: '9:16 Сторіс', fmtSquare: '1:1 Чек', dlSquare: 'Завантажити PNG (1080×1080)', savedSquare: 'PNG 1080×1080 збережено!' },
+    'zh-CN': { title: '范围 / 账单', tabAll: '全部', tabProj: '项目', tabChats: '对话', allDesc: '包含所选周期内的所有项目与对话。', allBtn: '使用全部对话', searchProj: '筛选项目…', searchChat: '按标题搜索对话…', allProjOpt: '全部项目', customTitlePh: '自定义卡片标题（如：登录重构）', buildBtn: '生成账单 ({n}) →', clear: '清空', noProj: '暂无已命名工作区。', noChat: '未找到匹配的对话。', loadingChats: '正在加载对话…', nChats: '{n} 个对话', oneChat: '1 个对话', receiptTag: '对话账单', projTag: '项目总结', featTag: '功能账单', secretScope: '高度机密 🔒', chipLbl: '范围', fmtStory: '9:16 竖版', fmtSquare: '1:1 方形账单', dlSquare: '下载 PNG (1080×1080)', savedSquare: '已保存 1080×1080 PNG！' },
+    'zh-TW': { title: '範圍 / 收據', tabAll: '全部', tabProj: '專案', tabChats: '對話', allDesc: '包含所選週期內的所有專案與對話。', allBtn: '使用全部對話', searchProj: '篩選專案…', searchChat: '依標題搜尋對話…', allProjOpt: '全部專案', customTitlePh: '自訂卡片標題（如：驗證重構）', buildBtn: '產生收據 ({n}) →', clear: '清除', noProj: '尚無已命名工作區。', noChat: '找不到相符的對話。', loadingChats: '正在載入對話…', nChats: '{n} 個對話', oneChat: '1 個對話', receiptTag: '對話收據', projTag: '專案總結', featTag: '功能收據', secretScope: '高度機密 🔒', chipLbl: '範圍', fmtStory: '9:16 直式', fmtSquare: '1:1 方形收據', dlSquare: '下載 PNG (1080×1080)', savedSquare: '已儲存 1080×1080 PNG！' },
+    es: { title: 'Alcance / Recibo', tabAll: 'Todo', tabProj: 'Proyecto', tabChats: 'Chats', allDesc: 'Incluye todos los proyectos y chats del período.', allBtn: 'Usar todos', searchProj: 'Filtrar proyectos…', searchChat: 'Buscar chats por título…', allProjOpt: 'Todos', customTitlePh: 'Título opcional (ej. Refactor auth)', buildBtn: 'Crear recibo ({n}) →', clear: 'Limpiar', noProj: 'Sin proyectos con nombre aún.', noChat: 'No hay chats coincidentes.', loadingChats: 'Cargando chats…', nChats: '{n} chats', oneChat: '1 chat', receiptTag: 'RECIBO', projTag: 'RESUMEN PROYECTO', featTag: 'RECIBO FEATURE', secretScope: 'Secreto 🔒', chipLbl: 'Alcance', fmtStory: '9:16 Story', fmtSquare: '1:1 Recibo', dlSquare: 'Descargar PNG (1080×1080)', savedSquare: '¡PNG 1080×1080 guardado!' },
+    'pt-BR': { title: 'Escopo / Recibo', tabAll: 'Tudo', tabProj: 'Projeto', tabChats: 'Chats', allDesc: 'Inclui todos os projetos e chats do período.', allBtn: 'Usar todos', searchProj: 'Filtrar projetos…', searchChat: 'Buscar chats por título…', allProjOpt: 'Todos', customTitlePh: 'Título opcional (ex. Refactor auth)', buildBtn: 'Gerar recibo ({n}) →', clear: 'Limpar', noProj: 'Nenhum workspace nomeado ainda.', noChat: 'Nenhum chat encontrado.', loadingChats: 'Carregando chats…', nChats: '{n} chats', oneChat: '1 chat', receiptTag: 'RECIBO', projTag: 'RESUMO PROJETO', featTag: 'RECIBO FEATURE', secretScope: 'Secreto 🔒', chipLbl: 'Escopo', fmtStory: '9:16 Story', fmtSquare: '1:1 Recibo', dlSquare: 'Baixar PNG (1080×1080)', savedSquare: 'PNG 1080×1080 salvo!' },
+    ja: { title: '対象 / レシート', tabAll: 'すべて', tabProj: 'プロジェクト', tabChats: 'チャット', allDesc: '選択期間内のすべてのプロジェクトと会話を含めます。', allBtn: 'すべて表示', searchProj: 'プロジェクト検索…', searchChat: 'タイトルで検索…', allProjOpt: '全プロジェクト', customTitlePh: '任意のタイトル（例: 認証リファクタ）', buildBtn: 'レシート作成 ({n}) →', clear: 'クリア', noProj: 'ワークスペースが見つかりません。', noChat: '一致するチャットがありません。', loadingChats: '読み込み中…', nChats: '{n} 件', oneChat: '1 件', receiptTag: 'セッション明細', projTag: 'プロジェクトまとめ', featTag: '機能レシート', secretScope: '非公開 🔒', chipLbl: '対象', fmtStory: '9:16 縦長', fmtSquare: '1:1 正方形', dlSquare: 'PNG を保存 (1080×1080)', savedSquare: '1080×1080 PNG を保存しました！' },
+    ko: { title: '범위 / 영수증', tabAll: '전체', tabProj: '프로젝트', tabChats: '채팅', allDesc: '선택 기간의 모든 프로젝트와 대화를 포함합니다.', allBtn: '전체 보기', searchProj: '프로젝트 검색…', searchChat: '제목으로 채팅 검색…', allProjOpt: '전체 프로젝트', customTitlePh: '선택 제목 (예: 인증 리팩터링)', buildBtn: '영수증 만들기 ({n}) →', clear: '초기화', noProj: '이름이 있는 워크스페이스가 없습니다.', noChat: '일치하는 채팅이 없습니다.', loadingChats: '불러오는 중…', nChats: '{n}개 채팅', oneChat: '1개 채팅', receiptTag: '세션 영수증', projTag: '프로젝트 요약', featTag: '기능 영수증', secretScope: '비공개 🔒', chipLbl: '범위', fmtStory: '9:16 스토리', fmtSquare: '1:1 정사각', dlSquare: 'PNG 저장 (1080×1080)', savedSquare: '1080×1080 PNG 저장 완료!' },
+    de: { title: 'Bereich / Bon', tabAll: 'Alle', tabProj: 'Projekt', tabChats: 'Chats', allDesc: 'Alle Projekte und Gespräche im Zeitraum.', allBtn: 'Alle anzeigen', searchProj: 'Projekte filtern…', searchChat: 'Chats suchen…', allProjOpt: 'Alle Projekte', customTitlePh: 'Optionaler Titel (z. B. Auth-Refactor)', buildBtn: 'Bon erstellen ({n}) →', clear: 'Leeren', noProj: 'Keine benannten Workspaces.', noChat: 'Keine passenden Chats.', loadingChats: 'Lade Chats…', nChats: '{n} Chats', oneChat: '1 Chat', receiptTag: 'SESSION-BON', projTag: 'PROJEKT-RÜCKBLICK', featTag: 'FEATURE-BON', secretScope: 'Geheim 🔒', chipLbl: 'Bereich', fmtStory: '9:16 Story', fmtSquare: '1:1 Quadrat', dlSquare: 'PNG laden (1080×1080)', savedSquare: '1080×1080 PNG gespeichert!' },
+    fr: { title: 'Périmètre / Reçu', tabAll: 'Tout', tabProj: 'Projet', tabChats: 'Chats', allDesc: 'Tous les projets et chats de la période.', allBtn: 'Tout inclure', searchProj: 'Filtrer les projets…', searchChat: 'Rechercher un chat…', allProjOpt: 'Tous', customTitlePh: 'Titre optionnel (ex. Refonte auth)', buildBtn: 'Créer le reçu ({n}) →', clear: 'Effacer', noProj: 'Aucun espace nommé.', noChat: 'Aucun chat correspondant.', loadingChats: 'Chargement…', nChats: '{n} chats', oneChat: '1 chat', receiptTag: 'REÇU SESSION', projTag: 'RÉCAP PROJET', featTag: 'REÇU FEATURE', secretScope: 'Secret 🔒', chipLbl: 'Périmètre', fmtStory: '9:16 Story', fmtSquare: '1:1 Carré', dlSquare: 'Télécharger PNG (1080×1080)', savedSquare: 'PNG 1080×1080 enregistré !' },
+    tr: { title: 'Kapsam / Fiş', tabAll: 'Tümü', tabProj: 'Proje', tabChats: 'Sohbet', allDesc: 'Seçilen dönemdeki tüm proje ve sohbetler.', allBtn: 'Tümünü göster', searchProj: 'Proje filtrele…', searchChat: 'Sohbet ara…', allProjOpt: 'Tüm projeler', customTitlePh: 'İsteğe bağlı başlık (örn. Auth)', buildBtn: 'Fiş oluştur ({n}) →', clear: 'Temizle', noProj: 'Adlandırılmış proje yok.', noChat: 'Eşleşen sohbet yok.', loadingChats: 'Yükleniyor…', nChats: '{n} sohbet', oneChat: '1 sohbet', receiptTag: 'OTURUM FİŞİ', projTag: 'PROJE ÖZETİ', featTag: 'ÖZELLİK FİŞİ', secretScope: 'Gizli 🔒', chipLbl: 'Kapsam', fmtStory: '9:16 Hikaye', fmtSquare: '1:1 Kare', dlSquare: 'PNG indir (1080×1080)', savedSquare: '1080×1080 PNG kaydedildi!' }
+  };
+
+  function st(key, vars) {
+    const dict = SCOPE_I18N[state.lang] || SCOPE_I18N.en;
+    let s = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : (SCOPE_I18N.en[key] || key);
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+    }
+    return s;
+  }
+
+  function isScoped(stats) {
+    const m = (stats && stats.scope && stats.scope.mode) || state.scope;
+    return m === 'project' || m === 'chats';
+  }
+
+  function getScopeDisplayName(stats, maskPrivate) {
+    const sc = (stats && stats.scope) || {};
+    const mode = sc.mode || state.scope;
+    if (mode === 'all') return st('tabAll');
+    if (maskPrivate) {
+      if (mode === 'chats' && (sc.selectedCount || state.scopeChats.length) > 1) {
+        return `${st('secretScope')} · ${st('nChats', { n: sc.selectedCount || state.scopeChats.length })}`;
+      }
+      return st('secretScope');
+    }
+    if (state.scopeCustomTitle) return state.scopeCustomTitle;
+    if (mode === 'project') return sc.project || state.scopeProject || st('tabProj');
+    const n = (sc.convIds && sc.convIds.length) || state.scopeChats.length || 1;
+    if (n === 1 && sc.selectedTitle) return sc.selectedTitle;
+    return n === 1 ? st('oneChat') : st('nChats', { n });
+  }
+
+  function getScopeHudBadge(stats) {
+    const sc = (stats && stats.scope) || {};
+    const mode = sc.mode || state.scope;
+    if (mode === 'all') return st('tabAll');
+    if (mode === 'project') return '📁 ' + (state.privacy ? '•••' : (sc.project || state.scopeProject || st('tabProj')));
+    const n = (sc.convIds && sc.convIds.length) || state.scopeChats.length || 1;
+    return '💬 ' + (n === 1 ? st('oneChat') : st('nChats', { n }));
+  }
+
+  function getScopeFilePrefix(stats) {
+    const sc = (stats && stats.scope) || {};
+    const mode = sc.mode || state.scope;
+    if (mode === 'all') return 'antigravity-wrapped';
+    const rawName = (state.scopeCustomTitle || (mode === 'project' ? sc.project : '') || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28);
+    if (rawName) return `antigravity-receipt-${rawName}`;
+    if (mode === 'chats') return `antigravity-receipt-${(sc.convIds || []).length || 1}chat`;
+    return 'antigravity-receipt';
+  }
+
   function syncUrlParams() {
     try {
       const u = new URL(window.location.href);
@@ -1471,6 +1717,24 @@
           u.searchParams.delete('to');
         }
       }
+      if (state.scope === 'project' && state.scopeProject) {
+        u.searchParams.set('scope', 'project');
+        u.searchParams.set('project', state.scopeProject);
+        u.searchParams.delete('chats');
+      } else if (state.scope === 'chats' && state.scopeChats.length > 0) {
+        u.searchParams.set('scope', 'chats');
+        u.searchParams.set('chats', state.scopeChats.join(','));
+        u.searchParams.delete('project');
+      } else {
+        u.searchParams.delete('scope');
+        u.searchParams.delete('project');
+        u.searchParams.delete('chats');
+      }
+      if (state.scopeCustomTitle) u.searchParams.set('title', state.scopeCustomTitle);
+      else u.searchParams.delete('title');
+      if (state.shareFormat === 'square') u.searchParams.set('format', 'square');
+      else u.searchParams.delete('format');
+      u.searchParams.delete('slide');
       history.replaceState(null, '', u.pathname + u.search);
     } catch {}
   }
@@ -1652,6 +1916,8 @@
   const counterEl = document.getElementById('slide-counter');
   const hudYearEl = document.getElementById('hud-year');
   const periodPopoverEl = document.getElementById('period-popover');
+  const hudScopeEl = document.getElementById('hud-scope');
+  const scopePopoverEl = document.getElementById('scope-popover');
   const btnPause = document.getElementById('btn-pause');
   const btnSound = document.getElementById('btn-sound');
   const btnPrivacy = document.getElementById('btn-privacy');
@@ -1706,6 +1972,248 @@
     hudYearEl.title = `${pt('title')}: ${getPeriodLabel(state.stats)}`;
     hudYearEl.classList.toggle('open', state.periodPopOpen);
     hudYearEl.setAttribute('aria-expanded', String(state.periodPopOpen));
+    const scoped = isScoped(state.stats);
+    hudScopeEl.textContent = `${getScopeHudBadge(state.stats)} ▾`;
+    hudScopeEl.title = `${st('title')}: ${getScopeDisplayName(state.stats, state.privacy)}`;
+    hudScopeEl.classList.toggle('open', state.scopePopOpen);
+    hudScopeEl.classList.toggle('is-scoped', scoped);
+    hudScopeEl.setAttribute('aria-expanded', String(state.scopePopOpen));
+  }
+
+  async function ensureScopeChatsLoaded() {
+    if (state.scopeChatCache || state.scopeChatLoading) return;
+    state.scopeChatLoading = true;
+    renderScopePopover();
+    try {
+      const resp = await fetch('/api/wrapped/chats?limit=250', { cache: 'no-store' });
+      if (resp.ok) {
+        const j = await resp.json();
+        state.scopeChatCache = Array.isArray(j.chats) ? j.chats : [];
+      } else {
+        state.scopeChatCache = [];
+      }
+    } catch {
+      state.scopeChatCache = [];
+    } finally {
+      state.scopeChatLoading = false;
+      if (state.scopePopOpen) renderScopePopover();
+    }
+  }
+
+  function applyScopeSelection(mode, opts = {}) {
+    if (mode === 'project' && opts.project) {
+      state.scope = 'project';
+      state.scopeProject = opts.project;
+      state.scopeChats = [];
+      state.scopeCustomTitle = '';
+    } else if (mode === 'chats' && Array.isArray(opts.chats) && opts.chats.length > 0) {
+      state.scope = 'chats';
+      state.scopeChats = opts.chats.slice(0, 100);
+      state.scopeProject = '';
+      state.scopeCustomTitle = String(opts.title || '').trim().slice(0, 64);
+      // Use 'all' period automatically so picked older chats aren't clipped by a narrow default window
+      if (opts.autoAllPeriod !== false) state.period = 'all';
+      if (opts.jumpShare) state.initialSlide = 'share';
+    } else {
+      state.scope = 'all';
+      state.scopeProject = '';
+      state.scopeChats = [];
+      state.scopeCustomTitle = '';
+    }
+    setScopePopoverOpen(false);
+    syncUrlParams();
+    loadData(false);
+  }
+
+  function renderScopePopover() {
+    const s = state.stats;
+    const availProjs = (s && s.scope && Array.isArray(s.scope.availableProjects)) ? s.scope.availableProjects : [];
+    const tab = state.scopeTab || state.scope || 'all';
+
+    const tabsRow = el('div', { class: 'scope-tabs' }, [
+      el('button', { type: 'button', class: 'scope-tab' + (tab === 'all' ? ' active' : ''), text: st('tabAll'), onClick: () => { state.scopeTab = 'all'; renderScopePopover(); } }),
+      el('button', { type: 'button', class: 'scope-tab' + (tab === 'project' ? ' active' : ''), text: '📁 ' + st('tabProj'), onClick: () => { state.scopeTab = 'project'; state.scopeQuery = ''; renderScopePopover(); } }),
+      el('button', { type: 'button', class: 'scope-tab' + (tab === 'chats' ? ' active' : ''), text: '💬 ' + st('tabChats'), onClick: () => { state.scopeTab = 'chats'; state.scopeQuery = ''; void ensureScopeChatsLoaded(); renderScopePopover(); } })
+    ]);
+
+    const bodyNodes = [];
+    if (tab === 'all') {
+      bodyNodes.push(
+        el('p', { class: 'sub-sm', style: { fontSize: '11.5px', opacity: '0.85' }, text: st('allDesc') }),
+        el('button', { type: 'button', class: 'period-apply-btn', style: { alignSelf: 'flex-start', padding: '0 14px' }, text: st('allBtn'), onClick: () => applyScopeSelection('all') })
+      );
+    } else if (tab === 'project') {
+      const q = (state.scopeQuery || '').toLowerCase();
+      const filtered = availProjs.filter((p) => !q || p.name.toLowerCase().includes(q));
+      const inp = el('input', {
+        type: 'text',
+        class: 'scope-inp',
+        placeholder: st('searchProj'),
+        value: state.scopeQuery,
+        onInput: (e) => {
+          state.scopeQuery = e.target.value;
+          const listEl = scopePopoverEl.querySelector('.scope-list');
+          if (!listEl) return;
+          const qq = state.scopeQuery.toLowerCase();
+          const f2 = availProjs.filter((p) => !qq || p.name.toLowerCase().includes(qq));
+          listEl.replaceChildren(...(f2.length ? f2.map(makeProjRow) : [el('p', { class: 'sub-sm', text: st('noProj') })]));
+        }
+      });
+      const makeProjRow = (p) => el('button', {
+        type: 'button',
+        class: 'scope-item' + (state.scope === 'project' && state.scopeProject === p.name ? ' selected' : ''),
+        onClick: () => applyScopeSelection('project', { project: p.name })
+      }, [
+        el('span', { text: '📁' }),
+        el('div', { class: 'scope-item-body' }, [
+          el('span', { class: 'scope-item-title', text: p.name }),
+          el('span', { class: 'scope-item-meta', text: `${fmtInt(p.chats)} ${t('stChats').toLowerCase()} · ${fmtInt(p.prompts)} ${t('stPrompts').toLowerCase()}` })
+        ])
+      ]);
+      bodyNodes.push(
+        inp,
+        el('div', { class: 'scope-list' }, filtered.length ? filtered.map(makeProjRow) : [el('p', { class: 'sub-sm', text: st('noProj') })])
+      );
+    } else {
+      const renderChatRows = (listEl) => {
+        if (state.scopeChatLoading) {
+          listEl.replaceChildren(el('p', { class: 'sub-sm', text: st('loadingChats') }));
+          return;
+        }
+        const allC = state.scopeChatCache || [];
+        const qq = (state.scopeQuery || '').toLowerCase();
+        const pf = state.scopeProjFilter || '';
+        const filt = allC.filter((c) => {
+          if (pf && c.workspace !== pf) return false;
+          if (!qq) return true;
+          return (c.title || '').toLowerCase().includes(qq) || (c.workspace || '').toLowerCase().includes(qq) || c.convId.includes(qq);
+        }).slice(0, 80);
+        if (!filt.length) {
+          listEl.replaceChildren(el('p', { class: 'sub-sm', text: st('noChat') }));
+          return;
+        }
+        listEl.replaceChildren(...filt.map((c) => {
+          const checked = state.scopeDraftChats.has(c.convId);
+          const cb = el('input', { type: 'checkbox' });
+          cb.checked = checked;
+          const toggle = () => {
+            if (state.scopeDraftChats.has(c.convId)) state.scopeDraftChats.delete(c.convId);
+            else if (state.scopeDraftChats.size < 100) state.scopeDraftChats.add(c.convId);
+            cb.checked = state.scopeDraftChats.has(c.convId);
+            row.classList.toggle('selected', cb.checked);
+            const btn = scopePopoverEl.querySelector('#scope-build-btn');
+            if (btn) {
+              btn.textContent = st('buildBtn', { n: state.scopeDraftChats.size });
+              btn.disabled = state.scopeDraftChats.size === 0;
+            }
+          };
+          const row = el('div', {
+            class: 'scope-item' + (checked ? ' selected' : ''),
+            role: 'checkbox',
+            'aria-checked': String(checked),
+            onClick: (e) => { if (e.target !== cb) toggle(); else { if (cb.checked) state.scopeDraftChats.add(c.convId); else state.scopeDraftChats.delete(c.convId); row.classList.toggle('selected', cb.checked); const btn = scopePopoverEl.querySelector('#scope-build-btn'); if (btn) { btn.textContent = st('buildBtn', { n: state.scopeDraftChats.size }); btn.disabled = state.scopeDraftChats.size === 0; } } }
+          }, [
+            cb,
+            el('div', { class: 'scope-item-body' }, [
+              el('span', { class: 'scope-item-title', text: c.title }),
+              el('span', { class: 'scope-item-meta', text: [c.workspace || null, c.lastDate || null, `${c.prompts}p`, `${fmtCompact(c.tokens)} tok`].filter(Boolean).join(' · ') })
+            ])
+          ]);
+          return row;
+        }));
+      };
+      const listEl = el('div', { class: 'scope-list' });
+      const searchInp = el('input', {
+        type: 'text',
+        class: 'scope-inp',
+        placeholder: st('searchChat'),
+        value: state.scopeQuery,
+        onInput: (e) => { state.scopeQuery = e.target.value; renderChatRows(listEl); }
+      });
+      const projSel = el('select', {
+        class: 'scope-sel',
+        'aria-label': st('tabProj'),
+        onChange: (e) => { state.scopeProjFilter = e.target.value; renderChatRows(listEl); }
+      }, [
+        el('option', { value: '', text: st('allProjOpt') }),
+        ...availProjs.map((p) => {
+          const o = el('option', { value: p.name, text: p.name });
+          if (state.scopeProjFilter === p.name) o.selected = true;
+          return o;
+        })
+      ]);
+      const titleInp = el('input', {
+        type: 'text',
+        class: 'scope-inp',
+        maxlength: '64',
+        placeholder: st('customTitlePh'),
+        value: state.scopeCustomTitle,
+        onInput: (e) => { state.scopeCustomTitle = e.target.value; }
+      });
+      const buildBtn = el('button', {
+        type: 'button',
+        id: 'scope-build-btn',
+        class: 'period-apply-btn',
+        style: { flex: '1' },
+        text: st('buildBtn', { n: state.scopeDraftChats.size }),
+        onClick: () => {
+          if (state.scopeDraftChats.size === 0) return;
+          applyScopeSelection('chats', { chats: Array.from(state.scopeDraftChats), title: titleInp.value, autoAllPeriod: true });
+        }
+      });
+      buildBtn.disabled = state.scopeDraftChats.size === 0;
+      const clearBtn = el('button', {
+        type: 'button',
+        class: 'period-chip',
+        text: st('clear'),
+        onClick: () => {
+          state.scopeDraftChats.clear();
+          renderChatRows(listEl);
+          buildBtn.textContent = st('buildBtn', { n: 0 });
+          buildBtn.disabled = true;
+        }
+      });
+      renderChatRows(listEl);
+      bodyNodes.push(
+        el('div', { class: 'scope-search-row' }, [searchInp, availProjs.length ? projSel : null]),
+        listEl,
+        titleInp,
+        el('div', { class: 'scope-footer' }, [clearBtn, buildBtn])
+      );
+    }
+
+    scopePopoverEl.replaceChildren(
+      el('div', { class: 'period-pop-head' }, [
+        el('span', { text: '🎯 ' + st('title') }),
+        el('button', {
+          type: 'button',
+          class: 'period-chip',
+          style: { height: '22px', padding: '0 7px', fontSize: '10px' },
+          text: '✕',
+          'aria-label': 'Close',
+          onClick: () => setScopePopoverOpen(false)
+        })
+      ]),
+      tabsRow,
+      ...bodyNodes
+    );
+  }
+
+  function setScopePopoverOpen(open, preferredTab) {
+    state.scopePopOpen = !!open;
+    if (state.scopePopOpen) {
+      if (state.periodPopOpen) {
+        state.periodPopOpen = false;
+        periodPopoverEl.classList.remove('open');
+      }
+      state.paused = true;
+      state.scopeTab = preferredTab || state.scope || 'project';
+      state.scopeDraftChats = new Set(state.scopeChats || []);
+      if (state.scopeTab === 'chats') void ensureScopeChatsLoaded();
+      renderScopePopover();
+    }
+    scopePopoverEl.classList.toggle('open', state.scopePopOpen);
+    syncHud();
   }
 
   function renderPeriodPopover() {
@@ -1782,6 +2290,10 @@
   function setPeriodPopoverOpen(open) {
     state.periodPopOpen = !!open;
     if (state.periodPopOpen) {
+      if (state.scopePopOpen) {
+        state.scopePopOpen = false;
+        scopePopoverEl.classList.remove('open');
+      }
       state.paused = true;
       renderPeriodPopover();
     }
@@ -1807,6 +2319,13 @@
         class: 'period-chip' + (state.period === 'custom' ? ' active' : ''),
         text: state.period === 'custom' ? `📅 ${getPeriodLabel(stats)}` : `📅 ${pt('pCustom')}`,
         onClick: (e) => { e.stopPropagation(); setPeriodPopoverOpen(!state.periodPopOpen); }
+      }),
+      el('button', {
+        type: 'button',
+        class: 'period-chip' + (isScoped(stats) ? ' active' : ''),
+        style: isScoped(stats) ? { borderColor: 'rgba(56,189,248,0.7)', color: '#bae6fd', background: 'rgba(56,189,248,0.2)' } : undefined,
+        text: isScoped(stats) ? `🎯 ${getScopeHudBadge(stats)}` : `🎯 ${st('chipLbl')}`,
+        onClick: (e) => { e.stopPropagation(); setScopePopoverOpen(!state.scopePopOpen, isScoped(stats) ? state.scope : 'chats'); }
       })
     ]);
   }
@@ -1867,12 +2386,165 @@
   function renderShareCanvas(canvas) {
     const s = state.stats;
     if (!s || !canvas) return;
-    const W = 1080, H = 1920;
+    const isSq = state.shareFormat === 'square';
+    const W = 1080, H = isSq ? 1080 : 1920;
     canvas.width = W;
     canvas.height = H;
+    canvas.classList.toggle('is-square', isSq);
     const ctx = canvas.getContext('2d');
     const th = SHARE_THEMES[state.shareTheme] || SHARE_THEMES[0];
     const hideNames = state.privacy || state.sharePrivacy;
+    const scoped = isScoped(s);
+    const scMode = (s.scope && s.scope.mode) || 'all';
+    const scopeName = getScopeDisplayName(s, hideNames);
+    const pLabel = getPeriodLabel(s);
+    const pBadge = getPeriodBadge(s);
+    const yrMode = isYearMode(s);
+
+    if (isSq) {
+      // Crisp 1080x1080 Square Receipt / Session Card
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, th.bg0);
+      bg.addColorStop(1, th.bg1);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      const g1 = ctx.createRadialGradient(180, 180, 20, 180, 180, 480);
+      g1.addColorStop(0, th.orbA + '55');
+      g1.addColorStop(1, 'transparent');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+      const g2 = ctx.createRadialGradient(900, 900, 20, 900, 900, 500);
+      g2.addColorStop(0, th.orbB + '55');
+      g2.addColorStop(1, 'transparent');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+
+      drawRoundRect(ctx, 38, 38, W - 76, H - 76, 44);
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Logo badge
+      ctx.save();
+      ctx.translate(80, 82);
+      drawRoundRect(ctx, 0, 0, 62, 62, 18);
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      ctx.fill();
+      ctx.fillStyle = th.accent;
+      ctx.beginPath();
+      ctx.moveTo(31, 12); ctx.lineTo(49, 48); ctx.lineTo(39, 48); ctx.lineTo(35.5, 39.5);
+      ctx.lineTo(26.5, 39.5); ctx.lineTo(23, 48); ctx.lineTo(13, 48); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = th.bg0;
+      ctx.beginPath();
+      ctx.moveTo(31, 25); ctx.lineTo(28, 33); ctx.lineTo(34, 33); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const sqSubTag = scoped
+        ? (scMode === 'project' ? st('projTag') : ((s.scope.convIds || []).length > 1 ? st('featTag') : st('receiptTag')))
+        : (yrMode ? `WRAPPED ${s.year}` : `WRAPPED · ${pLabel.toUpperCase()}`);
+      ctx.fillStyle = th.ink;
+      ctx.font = '800 28px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('ANTIGRAVITY', 160, 110);
+      ctx.fillStyle = th.accent;
+      ctx.font = '800 21px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(sqSubTag, 160, 138, 520);
+
+      // Right badge
+      ctx.font = '900 24px "Segoe UI", system-ui, sans-serif';
+      const rightTxt = scoped && scMode === 'chats'
+        ? ((s.scope.convIds || []).length === 1 ? st('oneChat').toUpperCase() : st('nChats', { n: s.scope.convIds.length }).toUpperCase())
+        : pBadge;
+      const pw = Math.max(138, Math.min(240, Math.round(ctx.measureText(rightTxt).width + 48)));
+      const px = W - 80 - pw;
+      drawRoundRect(ctx, px, 88, pw, 50, 25);
+      ctx.fillStyle = th.accent;
+      ctx.fill();
+      ctx.fillStyle = '#070913';
+      ctx.textAlign = 'center';
+      ctx.fillText(rightTxt, px + pw / 2, 121, pw - 20);
+      ctx.textAlign = 'left';
+
+      // Title (Scope name or Archetype)
+      const uName = getCardName();
+      const archPair = t('arch_' + s.vibe.archetype);
+      const archTitle = Array.isArray(archPair) ? archPair[0] : s.vibe.archetype;
+      ctx.fillStyle = th.muted;
+      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(`${uName.toUpperCase()}  ·  ${pLabel.toUpperCase()}`, 80, 214, W - 160);
+
+      ctx.fillStyle = th.ink;
+      ctx.font = '900 54px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(scoped ? scopeName : archTitle, 80, 278, W - 160);
+
+      // Hero Hours + API value strip
+      drawRoundRect(ctx, 80, 318, W - 160, 200, 32);
+      ctx.fillStyle = th.card;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = th.accent;
+      ctx.font = '800 22px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(t('cardHours'), 120, 368);
+      ctx.fillStyle = th.ink;
+      ctx.font = '900 96px "Segoe UI", system-ui, sans-serif';
+      const hrDisplay = s.overview.totalHours < 10 ? String(s.overview.totalHours) : fmtInt(s.overview.totalHours);
+      ctx.fillText(hrDisplay + t('hourShort'), 118, 468, 420);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = th.muted;
+      ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(`${fmtInt(s.overview.prompts)} ${t('stPrompts').toLowerCase()}`, W - 120, 392, 420);
+      ctx.fillText(`${fmtInt(s.overview.totalChats)} ${t('stChats').toLowerCase()}`, W - 120, 434, 420);
+      ctx.fillText(`${fmtInt(s.toolbox.totalCalls)} ${t('cardTools')}`, W - 120, 476, 420);
+      ctx.textAlign = 'left';
+
+      // 2x2 Key Metrics
+      const topModelName = s.models.top[0] ? s.models.top[0].name : '—';
+      const sqTiles = [
+        [t('cardTokens'), fmtCompact(s.tokens.total), `${s.tokens.cacheHitPct}% ${t('cardCache').toLowerCase()}`],
+        [t('cardValue'), fmtUsd(s.receipt.totalUsd), `${s.receipt.valueMultiplier}× ${t('cardVsPro')}`],
+        [t('cardModel'), topModelName, s.models.top[0] ? `${s.models.top[0].sharePct}%` : ''],
+        [t('cardStreak'), `${s.calendar.longestStreak}${t('daysShort')}`, `${s.calendar.activeDays} ${t('daysShort')} · ${s.clock.nightPct}% 🌙`]
+      ];
+      const tw = (W - 160 - 24) / 2;
+      const thBox = 166;
+      sqTiles.forEach((ti, i) => {
+        const col = i % 2, row = Math.floor(i / 2);
+        const tx = 80 + col * (tw + 24);
+        const ty = 548 + row * (thBox + 22);
+        drawRoundRect(ctx, tx, ty, tw, thBox, 28);
+        ctx.fillStyle = th.card;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = th.muted;
+        ctx.font = '800 20px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(ti[0], tx + 32, ty + 46, tw - 64);
+        ctx.fillStyle = th.ink;
+        ctx.font = '900 48px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(ti[1], tx + 32, ty + 106, tw - 64);
+        ctx.fillStyle = th.accent;
+        ctx.font = '700 22px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(ti[2], tx + 32, ty + 142, tw - 64);
+      });
+
+      // Footer bar
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(80, H - 128, W - 160, 2);
+      ctx.fillStyle = th.muted;
+      ctx.font = '700 22px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('github.com/WiseYaroslav28/antigravity-features-v2', 80, H - 84, 660);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = th.accent;
+      ctx.fillText('🔒 ' + t('cardLocalTag'), W - 80, H - 84);
+      ctx.textAlign = 'left';
+      return;
+    }
 
     // Background gradient
     const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -1920,16 +2592,15 @@
     ctx.fill();
     ctx.restore();
 
-    const pLabel = getPeriodLabel(s);
-    const pBadge = getPeriodBadge(s);
-    const yrMode = isYearMode(s);
-
     ctx.fillStyle = th.ink;
     ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
     ctx.fillText('ANTIGRAVITY', 190, 152);
     ctx.fillStyle = th.accent;
     ctx.font = '800 26px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(yrMode ? `WRAPPED ${s.year}` : `WRAPPED · ${pLabel.toUpperCase()}`, 190, 186, W - 490);
+    const subTag916 = scoped
+      ? `${scMode === 'project' ? st('projTag') : ((s.scope.convIds || []).length > 1 ? st('featTag') : st('receiptTag'))} · ${pLabel.toUpperCase()}`
+      : (yrMode ? `WRAPPED ${s.year}` : `WRAPPED · ${pLabel.toUpperCase()}`);
+    ctx.fillText(subTag916, 190, 186, W - 490);
 
     // Right period/year pill (auto-sized so 7D / 90D / ALL / 2026 never clips)
     ctx.font = '900 28px "Segoe UI", system-ui, sans-serif';
@@ -1953,11 +2624,11 @@
     const archTitle = Array.isArray(archPair) ? archPair[0] : s.vibe.archetype;
     const archDesc = Array.isArray(archPair) ? archPair[1] : '';
     ctx.fillStyle = th.ink;
-    ctx.font = '900 72px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(archTitle, 96, 378, W - 192);
+    ctx.font = '900 68px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(scoped ? scopeName : archTitle, 96, 378, W - 192);
     ctx.fillStyle = th.muted;
     ctx.font = '500 31px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(archDesc, 96, 430, W - 192);
+    ctx.fillText(scoped ? `${archTitle} · ${archDesc}` : archDesc, 96, 430, W - 192);
 
     // Big hero hours card
     drawRoundRect(ctx, 96, 488, W - 192, 260, 40);
@@ -2111,6 +2782,10 @@
         el('p', { class: 'sub', text: state.lang === 'ru'
           ? `${fmtInt(s.overview.totalChats)} ${ruPlural(s.overview.totalChats, 'диалог', 'диалога', 'диалогов')} · ${fmtInt(s.overview.prompts)} ${unitPrompts(s.overview.prompts)} · ${fmtInt(s.overview.totalHours)} ${unitHours(s.overview.totalHours)} вместе.`
           : t('coverSub', { chats: fmtInt(s.overview.totalChats), prompts: fmtInt(s.overview.prompts), hours: fmtInt(s.overview.totalHours) }) }),
+        isScoped(s) ? el('div', { class: 'scope-banner-pill' }, [
+          el('span', { text: `🎯 ${getScopeDisplayName(s, state.privacy)}` }),
+          el('button', { type: 'button', style: { background: 'none', border: 'none', color: '#bae6fd', cursor: 'pointer', fontWeight: '900', fontSize: '12px', padding: '0 2px' }, text: '✕', title: st('allBtn'), onClick: () => applyScopeSelection('all') })
+        ]) : null,
         buildCoverPeriodBar(s),
         el('div', { class: 'name-input-row' }, [
           el('label', { for: 'card-name-inp', text: t('nameLabel') + ':' }),
@@ -2442,7 +3117,7 @@
         el('h2', { class: 'h-title', text: t('recTitle') }),
         el('div', { class: 'receipt' }, [
           el('div', { class: 'rec-center' }, [
-            el('div', { class: 'rec-title', text: t('recHeader', { year: yrMode ? s.year : pLabel.toUpperCase() }) }),
+            el('div', { class: 'rec-title', text: isScoped(s) ? `${getScopeDisplayName(s, state.privacy).toUpperCase().slice(0, 34)} · ${pBadge}` : t('recHeader', { year: yrMode ? s.year : pLabel.toUpperCase() }) }),
             el('div', { style: { fontSize: '10px', opacity: '0.68' }, text: t('recSubHead') })
           ]),
           el('div', { class: 'rec-dash' }),
@@ -2454,7 +3129,7 @@
           el('div', { class: 'rec-dash' }),
           el('div', { class: 'rec-row total' }, [el('span', { text: t('recTotal') }), el('span', { text: fmtUsd(r.totalUsd) })]),
           el('div', { class: 'rec-row', style: { marginTop: '4px', fontWeight: '800' } }, [
-            el('span', { text: (!yrMode && r.isProRated && r.billingDays < 30)
+            el('span', { text: (r.isProRated && r.billingDays < 30)
               ? pt('recProDays', { d: r.billingDays, usd: fmtUsd(r.proPlanEstUsd) })
               : t('recPro', { m: r.billingMonths != null ? r.billingMonths : r.activeMonths }) }),
             el('span', { text: `${r.valueMultiplier}× ROI` })
@@ -2579,12 +3254,13 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `antigravity-wrapped-${getPeriodFileSlug(s)}.png`;
+          const fmtSuffix = state.shareFormat === 'square' ? '-1x1' : '';
+          a.download = `${getScopeFilePrefix(s)}-${getPeriodFileSlug(s)}${fmtSuffix}.png`;
           document.body.appendChild(a);
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast(t('savedPng'));
+          showToast(state.shareFormat === 'square' ? st('savedSquare') : t('savedPng'));
         }, 'image/png');
       };
 
@@ -2592,7 +3268,9 @@
         const archPair = t('arch_' + s.vibe.archetype);
         const archTitle = Array.isArray(archPair) ? archPair[0] : s.vibe.archetype;
         const lines = [
-          `✨ AntiGravity Wrapped ${yrMode ? s.year : '· ' + pLabel} — ${archTitle}`,
+          isScoped(s)
+            ? `🧾 AntiGravity Receipt · ${getScopeDisplayName(s, state.privacy || state.sharePrivacy)} (${pLabel})`
+            : `✨ AntiGravity Wrapped ${yrMode ? s.year : '· ' + pLabel} — ${archTitle}`,
           `⏱ ${fmtInt(s.overview.totalHours)}h · ${fmtInt(s.overview.totalChats)} chats · ${fmtInt(s.overview.prompts)} prompts`,
           `⚡ ${fmtCompact(s.tokens.total)} tokens (${s.tokens.cacheHitPct}% cache hit)`,
           `🔥 ${s.calendar.longestStreak}${t('daysShort')} streak · 🌙 ${s.clock.nightPct}% night · 🧠 age ${s.vibe.promptAge}`,
@@ -2609,13 +3287,32 @@
 
       queueMicrotask(() => renderShareCanvas(canvas));
 
+      const dlBtn = el('button', {
+        type: 'button',
+        class: 'btn-primary',
+        text: '⬇ ' + (state.shareFormat === 'square' ? st('dlSquare') : t('dlPng')),
+        onClick: doDownload
+      });
+      const setFmt = (fmt) => {
+        state.shareFormat = fmt;
+        btnFmtStory.classList.toggle('active', fmt === 'story');
+        btnFmtSq.classList.toggle('active', fmt === 'square');
+        dlBtn.textContent = '⬇ ' + (fmt === 'square' ? st('dlSquare') : t('dlPng'));
+        syncUrlParams();
+        renderShareCanvas(canvas);
+      };
+      const btnFmtStory = el('button', { type: 'button', class: 'share-fmt-btn' + (state.shareFormat === 'story' ? ' active' : ''), text: '📱 ' + st('fmtStory'), onClick: () => setFmt('story') });
+      const btnFmtSq = el('button', { type: 'button', class: 'share-fmt-btn' + (state.shareFormat === 'square' ? ' active' : ''), text: '🧾 ' + st('fmtSquare'), onClick: () => setFmt('square') });
+      const fmtRow = el('div', { class: 'share-format-row' }, [btnFmtStory, btnFmtSq]);
+
       return [
         el('div', { class: 'share-wrap' }, [
           el('span', { class: 'kicker', text: '🎉 ' + t('shareKicker') }),
           canvas,
+          fmtRow,
           dots,
           privBtn,
-          el('button', { type: 'button', class: 'btn-primary', text: '⬇ ' + t('dlPng'), onClick: doDownload }),
+          dlBtn,
           el('div', { class: 'share-actions' }, [
             el('button', { type: 'button', class: 'btn-ghost', text: '📋 ' + t('copyTxt'), onClick: doCopy }),
             el('button', { type: 'button', class: 'btn-ghost', text: t('replay'), onClick: () => { state.quizPicked = null; state.paused = false; goTo(0); } })
@@ -2717,6 +3414,13 @@
       const q = new URLSearchParams({ year: String(state.year), period: state.period, tz: String(tz) });
       if (state.period === 'custom' && state.from) q.set('from', state.from);
       if (state.period === 'custom' && state.to) q.set('to', state.to);
+      if (state.scope === 'project' && state.scopeProject) {
+        q.set('scope', 'project');
+        q.set('project', state.scopeProject);
+      } else if (state.scope === 'chats' && state.scopeChats.length > 0) {
+        q.set('scope', 'chats');
+        q.set('chats', state.scopeChats.join(','));
+      }
       if (force) q.set('refresh', '1');
       const url = `/api/wrapped?${q.toString()}`;
       const resp = await fetch(url, { cache: 'no-store' });
@@ -2733,8 +3437,18 @@
         }
       }
       syncUrlParams();
+      if (data.scope) {
+        state.scope = data.scope.mode || 'all';
+        state.scopeProject = data.scope.project || '';
+        state.scopeChats = Array.isArray(data.scope.convIds) ? data.scope.convIds : [];
+      }
       state.slides = computeActiveSlides(data);
-      state.idx = 0;
+      let startIdx = 0;
+      if (state.initialSlide && state.slides.includes(state.initialSlide)) {
+        startIdx = state.slides.indexOf(state.initialSlide);
+      }
+      state.initialSlide = '';
+      state.idx = startIdx;
       state.elapsedMs = 0;
       state.paused = true;
       state.quizPicked = null;
@@ -2769,9 +3483,17 @@
     setPeriodPopoverOpen(!state.periodPopOpen);
   });
   periodPopoverEl.addEventListener('click', (e) => e.stopPropagation());
+  hudScopeEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setScopePopoverOpen(!state.scopePopOpen);
+  });
+  scopePopoverEl.addEventListener('click', (e) => e.stopPropagation());
   document.addEventListener('click', (e) => {
     if (state.periodPopOpen && !periodPopoverEl.contains(e.target) && e.target !== hudYearEl) {
       setPeriodPopoverOpen(false);
+    }
+    if (state.scopePopOpen && !scopePopoverEl.contains(e.target) && e.target !== hudScopeEl) {
+      setScopePopoverOpen(false);
     }
   });
   langSelect.addEventListener('change', () => {
@@ -2780,6 +3502,7 @@
     document.documentElement.lang = state.lang;
     syncUrlParams();
     if (state.periodPopOpen) renderPeriodPopover();
+    if (state.scopePopOpen) renderScopePopover();
     if (state.stats) renderCurrent(false);
     else showLoading();
   });
@@ -2791,7 +3514,7 @@
 
   // Keyboard shortcuts (ignore while typing in name input or scrolling card deck!)
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.periodPopOpen) { setPeriodPopoverOpen(false); return; }
+    if (e.key === 'Escape' && (state.periodPopOpen || state.scopePopOpen)) { setPeriodPopoverOpen(false); setScopePopoverOpen(false); return; }
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.target && e.target.classList && e.target.classList.contains('proj-scroller')) return;

@@ -296,7 +296,10 @@ function parseHugeLineFast(line) {
 }
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const UUID_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const VALID_PERIOD_MODES = new Set(['year', '7d', '30d', '90d', 'all', 'custom']);
+const VALID_SCOPE_MODES = new Set(['all', 'project', 'chats']);
+const GENERIC_WS_RE = /^(sessions|tmp|temp|\.vitc)$/i;
 
 function addDaysToIsoKey(dayKey, deltaDays) {
   const base = Date.parse(dayKey + 'T00:00:00Z');
@@ -832,12 +835,27 @@ export async function buildWrappedStats(options = {}) {
     forceRefresh = false,
     period: requestedPeriod = 'year',
     from: requestedFrom = '',
-    to: requestedTo = ''
+    to: requestedTo = '',
+    scope: requestedScope = 'all',
+    project: requestedProject = '',
+    convIds: requestedConvIds = []
   } = options;
 
   const periodMode = VALID_PERIOD_MODES.has(String(requestedPeriod || '').toLowerCase())
     ? String(requestedPeriod).toLowerCase()
     : 'year';
+  const rawScope = String(requestedScope || 'all').toLowerCase();
+  const scopeProject = String(requestedProject || '').trim().slice(0, 140);
+  const rawConvArr = Array.isArray(requestedConvIds)
+    ? requestedConvIds
+    : String(requestedConvIds || '').split(',');
+  const scopeConvIds = Array.from(new Set(
+    rawConvArr.map((x) => String(x || '').trim().toLowerCase()).filter((x) => UUID_RE.test(x))
+  )).slice(0, 100);
+  const scopeMode = rawScope === 'project' && scopeProject
+    ? 'project'
+    : (rawScope === 'chats' && scopeConvIds.length > 0 ? 'chats' : 'all');
+  const scopeConvSet = scopeMode === 'chats' ? new Set(scopeConvIds) : null;
   const yearNum = Math.max(2020, Math.min(2035, parseInt(requestedYear, 10) || new Date().getFullYear()));
   const tzMin = Number.isFinite(Number(tzOffsetMin)) ? Math.max(-840, Math.min(840, Math.round(Number(tzOffsetMin)))) : new Date().getTimezoneOffset();
 
@@ -989,6 +1007,30 @@ export async function buildWrappedStats(options = {}) {
   }
   const spanDays = diffDaysInclusive(fromDate, toDate);
 
+  // Pre-read chat node titles/workspaces so we can list availableProjects and apply project/chat scope BEFORE boundary scans
+  const { chatMeta: preChatMeta } = await readMemoryGraphMetadata(graphDbPath, '', new Set());
+  const availProjMap = new Map();
+  for (const [cid, entry] of Object.entries(cache.files)) {
+    if (!entry || !entry.byYear) continue;
+    const ws = (preChatMeta.get(cid)?.workspace || '').trim();
+    if (!ws || GENERIC_WS_RE.test(ws)) continue;
+    let pCnt = 0;
+    let hasAct = false;
+    for (const yv of Object.values(entry.byYear)) {
+      if (!yv || ((yv.prompts || 0) + (yv.responses || 0)) === 0) continue;
+      hasAct = true;
+      pCnt += yv.prompts || 0;
+    }
+    if (!hasAct) continue;
+    const prev = availProjMap.get(ws) || { name: ws, chats: 0, prompts: 0 };
+    prev.chats++;
+    prev.prompts += pCnt;
+    availProjMap.set(ws, prev);
+  }
+  const availableProjects = Array.from(availProjMap.values())
+    .sort((a, b) => (b.prompts - a.prompts) || (b.chats - a.chats) || a.name.localeCompare(b.name))
+    .slice(0, 60);
+
   // Resolve per-conversation buckets using zero-cache-bust hybrid filtering:
   // - 'year': reuse entry.byYear[yearStr] directly (0 extra disk I/O)
   // - 'all': merge all entry.byYear buckets per convId (0 extra disk I/O)
@@ -998,6 +1040,11 @@ export async function buildWrappedStats(options = {}) {
   const boundaryJobs = [];
   for (const [convId, entry] of Object.entries(cache.files)) {
     if (!entry || !entry.byYear) continue;
+    if (scopeMode === 'chats' && !scopeConvSet.has(convId.toLowerCase())) continue;
+    if (scopeMode === 'project') {
+      const ws = (preChatMeta.get(convId)?.workspace || '').trim();
+      if (ws !== scopeProject) continue;
+    }
     if (periodMode === 'year') {
       const y = entry.byYear[yearStr];
       if (y && ((y.prompts || 0) + (y.responses || 0)) > 0) convBuckets.push({ convId, y });
@@ -1054,12 +1101,12 @@ export async function buildWrappedStats(options = {}) {
     await Promise.all(Array.from({ length: Math.min(6, boundaryJobs.length) }, bWorker));
   }
 
-  const includedConvIds = periodMode === 'year'
+  const includedConvIds = (periodMode === 'year' && scopeMode === 'all')
     ? null
     : new Set(convBuckets.map((item) => item.convId));
   const { chatMeta, fileCounts, extCounts, totalLinks } = await readMemoryGraphMetadata(
     graphDbPath,
-    periodMode === 'year' ? yearStr : '',
+    (periodMode === 'year' && scopeMode === 'all') ? yearStr : '',
     includedConvIds
   );
 
@@ -1262,13 +1309,25 @@ export async function buildWrappedStats(options = {}) {
   }
 
   // Subscription cost estimate (Pro $20/mo):
-  // - 'year' / 'all': exact activeMonths * $20 (preserves existing Wrapped math)
-  // - '7d' / '30d' / '90d' / 'custom': pro-rated fairly by range length so short windows don't distort ROI
-  const activeMonthsSet = new Set(Object.keys(calendarDays).map((k) => k.slice(0, 7)));
+  // - 'year' / 'all' (global/project): exact activeMonths * $20 (preserves existing Wrapped math)
+  // - short date ranges or hand-picked 'chats' receipts: pro-rated fairly by day span so ROI stays accurate
+  const activeDayKeysSorted = Object.keys(calendarDays).sort();
+  const activeMonthsSet = new Set(activeDayKeysSorted.map((k) => k.slice(0, 7)));
   const activeMonths = Math.max(1, activeMonthsSet.size);
+  let billingDays = spanDays;
   let billingMonths = activeMonths;
   let isProRated = false;
-  if (periodMode !== 'year' && periodMode !== 'all') {
+  if (scopeMode === 'chats' && (periodMode === 'all' || periodMode === 'year') && activeDayKeysSorted.length > 0) {
+    billingDays = diffDaysInclusive(activeDayKeysSorted[0], activeDayKeysSorted[activeDayKeysSorted.length - 1]);
+    if (billingDays < 30) {
+      billingMonths = Math.max(0.03, Math.round((billingDays / 30) * 100) / 100);
+      isProRated = true;
+    } else {
+      const spanM = Math.round((billingDays / 30) * 10) / 10;
+      billingMonths = Math.max(1, Math.min(activeMonths, spanM));
+      isProRated = Math.abs(billingMonths - Math.round(billingMonths)) > 0.01;
+    }
+  } else if (periodMode !== 'year' && periodMode !== 'all') {
     if (spanDays < 30) {
       billingMonths = Math.max(0.03, Math.round((spanDays / 30) * 100) / 100);
       isProRated = true;
@@ -1283,6 +1342,14 @@ export async function buildWrappedStats(options = {}) {
   }
   const estSubCost = Math.round(billingMonths * 20 * 100) / 100;
   const estMultiplier = estSubCost > 0 ? Math.round((estTotalCost / estSubCost) * 10) / 10 : 0;
+
+  let selectedTitle = '';
+  if (scopeMode === 'project') {
+    selectedTitle = scopeProject;
+  } else if (scopeMode === 'chats' && scopeConvIds.length === 1) {
+    const mSingle = chatMeta.get(scopeConvIds[0]) || preChatMeta.get(scopeConvIds[0]);
+    selectedTitle = (mSingle && mSingle.title) || (firstPrompt && firstPrompt.text ? firstPrompt.text.slice(0, 64) : '');
+  }
 
   // Hourly clock & Twin City (prefer human userHours, fallback to all hours)
   const clockHours = userHours.some((v) => v > 0) ? userHours : hours;
@@ -1373,6 +1440,14 @@ export async function buildWrappedStats(options = {}) {
       today: todayKey,
       boundaryRescanned
     },
+    scope: {
+      mode: scopeMode,
+      project: scopeMode === 'project' ? scopeProject : '',
+      convIds: scopeMode === 'chats' ? scopeConvIds : [],
+      selectedCount: scopeMode === 'chats' ? scopeConvIds.length : totalChats,
+      selectedTitle,
+      availableProjects
+    },
     tzOffsetMin: tzMin,
     userName: osUser,
     hasData: totalChats > 0,
@@ -1430,7 +1505,7 @@ export async function buildWrappedStats(options = {}) {
     receipt: {
       activeMonths,
       billingMonths,
-      billingDays: spanDays,
+      billingDays,
       isProRated,
       proPlanEstUsd: estSubCost,
       inputUsd: Math.round(estInputCost * 100) / 100,
@@ -1465,5 +1540,78 @@ export async function buildWrappedStats(options = {}) {
       questionPct,
       emojiCount: emoji
     }
+  };
+}
+
+/**
+ * Fast cached conversation list for the Wrapped / Receipt multi-chat picker (~10-25ms, zero transcript streaming).
+ */
+export async function listWrappedChats(options = {}) {
+  const {
+    backupsDir,
+    limit = 150,
+    query = '',
+    project = ''
+  } = options;
+  const safeLimit = Math.max(10, Math.min(400, parseInt(limit, 10) || 150));
+  const qLower = String(query || '').trim().toLowerCase();
+  const projFilter = String(project || '').trim();
+  const cacheFile = path.join(backupsDir, 'wrapped-cache-v1.json');
+  const graphDbPath = path.join(backupsDir, 'memory-graph.db');
+
+  const { chatMeta } = await readMemoryGraphMetadata(graphDbPath, '', new Set());
+  let filesMap = {};
+  if (fs.existsSync(cacheFile)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+      if (parsed && parsed.files && typeof parsed.files === 'object') filesMap = parsed.files;
+    } catch {}
+  }
+
+  const rows = [];
+  for (const [convId, entry] of Object.entries(filesMap)) {
+    if (!entry || !entry.byYear) continue;
+    let prompts = 0, responses = 0, activeMs = 0, tokens = 0, lastTs = 0;
+    let firstDate = '', lastDate = '', fallbackSnippet = '';
+    for (const yv of Object.values(entry.byYear)) {
+      if (!yv) continue;
+      prompts += yv.prompts || 0;
+      responses += yv.responses || 0;
+      activeMs += yv.activeMs || 0;
+      tokens += (yv.inTok || 0) + (yv.cacheTok || 0) + (yv.outTok || 0);
+      if ((yv.lastTs || 0) > lastTs) lastTs = yv.lastTs || 0;
+      if (!fallbackSnippet && yv.firstPrompt && yv.firstPrompt.text) fallbackSnippet = yv.firstPrompt.text;
+      for (const dk of Object.keys(yv.days || {})) {
+        if (!firstDate || dk < firstDate) firstDate = dk;
+        if (!lastDate || dk > lastDate) lastDate = dk;
+      }
+    }
+    if (prompts <= 0) continue; // Only human-initiated chats in picker (skip noisy background subagents)
+    const meta = chatMeta.get(convId) || {};
+    const ws = (meta.workspace || '').trim();
+    const cleanWs = GENERIC_WS_RE.test(ws) ? '' : ws;
+    if (projFilter && cleanWs !== projFilter) continue;
+    const title = (meta.title || fallbackSnippet || convId.slice(0, 8)).slice(0, 96);
+    if (qLower && !title.toLowerCase().includes(qLower) && !cleanWs.toLowerCase().includes(qLower) && !convId.toLowerCase().includes(qLower)) {
+      continue;
+    }
+    rows.push({
+      convId,
+      title,
+      workspace: cleanWs,
+      prompts,
+      responses,
+      minutes: Math.max(1, Math.round(activeMs / 60_000)),
+      tokens,
+      firstDate,
+      lastDate,
+      lastTs: lastTs || entry.mtimeMs || 0
+    });
+  }
+  rows.sort((a, b) => (b.lastTs - a.lastTs) || (b.prompts - a.prompts));
+  return {
+    ok: true,
+    total: rows.length,
+    chats: rows.slice(0, safeLimit)
   };
 }

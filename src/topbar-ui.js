@@ -73,7 +73,9 @@ function initLanguageSwitcher() {
         trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
         search: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>',
         sparkle: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>',
-        globe: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+        globe: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+        book: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        receipt: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>'
     };
 
     const isMacPlatform = (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent || ''));
@@ -204,6 +206,10 @@ function initLanguageSwitcher() {
                 <button type="button" class="agy-export-btn" id="tk-btn-export-md">
                     <span class="agy-export-left">${AGY_TOP_ICONS.download}<span id="tk-lbl-export-md">Export chat to Markdown</span></span>
                     <span class="agy-md-pill">.md</span>
+                </button>
+                <button type="button" class="agy-export-btn" id="tk-btn-chat-receipt" style="margin-top:6px;">
+                    <span class="agy-export-left">${AGY_TOP_ICONS.receipt}<span id="tk-lbl-chat-receipt">Chat receipt / card</span></span>
+                    <span class="agy-md-pill">PNG</span>
                 </button>
             </div>
 
@@ -404,6 +410,9 @@ function initLanguageSwitcher() {
                         <div class="update-version-badge" id="update-version-badge">v${currentLocalVersion}</div>
                     </div>
                     <div class="update-popup-desc" id="update-popup-desc">${latestGithubChangelog}</div>
+                    <div style="display:flex;justify-content:flex-end;margin:-4px 0 6px;">
+                        <button type="button" id="update-all-releases-btn" style="background:none;border:none;padding:0;color:rgba(125,211,252,0.9);font-size:10.5px;font-weight:700;cursor:pointer;text-decoration:none;">All releases ↗</button>
+                    </div>
                     <div class="agy-upd-btn-pair">
                         <button type="button" class="update-action-btn secondary" id="update-check-install-btn">${AGY_TOP_ICONS.refresh}<span id="update-check-install-lbl">Check updates</span></button>
                         <button type="button" class="update-action-btn secondary agy-restart-btn" id="update-restart-action-btn">${AGY_TOP_ICONS.power}<span id="update-restart-lbl">Restart</span></button>
@@ -437,6 +446,10 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
                     </div>
+                    <button type="button" class="agy-feedback-link" id="update-guide-action-btn">
+                        <span class="agy-feedback-left">${AGY_TOP_ICONS.book}<span id="update-guide-lbl">Full guide &amp; What's new</span></span>
+                        <span class="agy-feedback-arrow">↗</span>
+                    </button>
                     <button type="button" class="agy-feedback-link" id="update-lang-action-btn" style="display:none;" aria-haspopup="listbox">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.globe}<span id="update-lang-lbl">Interface language</span></span>
                         <span class="agy-feedback-arrow" id="update-lang-cur-badge">EN ▾</span>
@@ -2209,6 +2222,9 @@ function initLanguageSwitcher() {
         setTxt('tk-lbl-hide-lang', tk('hideLangCapsule'));
         setTxt('tk-hint-hide-lang', tk('hideLangCapsuleHint'));
         setTxt('update-lang-lbl', tk('btnInfoLang'));
+        setTxt('tk-lbl-chat-receipt', tk('btnChatReceipt'));
+        setTxt('update-guide-lbl', tk('btnGuide'));
+        setTxt('update-all-releases-btn', tk('btnAllReleases'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
         setTxt('update-wrapped-lbl', tk('btnWrapped'));
         const wrappedSubEl = document.getElementById('update-wrapped-sub');
@@ -2339,6 +2355,49 @@ function initLanguageSwitcher() {
         btnInfoLangAct.addEventListener('click', (e) => {
             e.stopPropagation();
             toggleLangDropdown();
+        });
+    }
+    const btnChatReceipt = document.getElementById('tk-btn-chat-receipt');
+    if (btnChatReceipt) {
+        btnChatReceipt.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
+            const pathM = (window.location && window.location.pathname || '').match(/\/c\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})/i);
+            const url = pathM
+                ? `http://127.0.0.1:39228/wrapped?lang=${encodeURIComponent(activeLang)}&period=all&scope=chats&chats=${encodeURIComponent(pathM[1].toLowerCase())}&format=square&slide=share`
+                : `http://127.0.0.1:39228/wrapped?lang=${encodeURIComponent(activeLang)}&format=square`;
+            closePopup();
+            openExternalUrl(url);
+        });
+    }
+    const btnInfoGuide = document.getElementById('update-guide-action-btn');
+    if (btnInfoGuide) {
+        btnInfoGuide.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
+            const localUrl = `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
+            let localReady = false;
+            try {
+                const r = await fetch('http://127.0.0.1:39228/api/guide/status', { cache: 'no-store' });
+                if (r && r.ok) localReady = true;
+            } catch {}
+            closePopup();
+            if (localReady) {
+                openExternalUrl(localUrl);
+            } else {
+                const suffixMap = { ru: 'README_RU.md', uk: 'README_UK.md', 'zh-CN': 'README_ZH_CN.md', 'zh-TW': 'README_ZH_TW.md', es: 'README_ES.md', 'pt-BR': 'README_PT_BR.md', ja: 'README_JA.md', ko: 'README_KO.md', de: 'README_DE.md', fr: 'README_FR.md', tr: 'README_TR.md' };
+                const ghDoc = suffixMap[activeLang]
+                    ? `https://github.com/${AGY_GITHUB_REPO}/blob/main/docs/${suffixMap[activeLang]}`
+                    : `https://github.com/${AGY_GITHUB_REPO}#readme`;
+                openExternalUrl(ghDoc);
+            }
+        });
+    }
+    const btnAllReleases = document.getElementById('update-all-releases-btn');
+    if (btnAllReleases) {
+        btnAllReleases.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openExternalUrl(`https://github.com/${AGY_GITHUB_REPO}/releases`);
         });
     }
     const btnInfoWrappedAct = document.getElementById('update-wrapped-action-btn');

@@ -2392,6 +2392,93 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.url && (req.url === '/guide' || req.url.startsWith('/guide?'))) {
+    const htmlPath = path.join(__dirname, 'guide_ui.html');
+    if (fs.existsSync(htmlPath)) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'self' 'unsafe-inline' blob: data:; connect-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none';"
+      });
+      res.end(fs.readFileSync(htmlPath, 'utf8'));
+    } else {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('guide_ui.html not found');
+    }
+    return;
+  }
+
+  if (req.url && (req.url === '/api/guide/status' || req.url.startsWith('/api/guide/status?'))) {
+    try {
+      const localInfo = getLocalVersionInfo();
+      const s = getSettings();
+      const tk = sanitizeToolkitSettings(s.toolkitSettings || {});
+      let graphStats = { indexedChats: 0, entityEdges: 0 };
+      try {
+        const gs = getMemoryGraphStats(MEMORY_GRAPH_DB);
+        if (gs && typeof gs === 'object') {
+          graphStats = {
+            indexedChats: Number(gs.indexedChats || gs.totalChats || 0),
+            entityEdges: Number(gs.entityEdges || gs.totalLinks || 0)
+          };
+        }
+      } catch {}
+      let vectorReady = false;
+      try {
+        const vs = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, tk.vectorModel);
+        vectorReady = Boolean(vs && vs.runtimeInstalled && vs.modelCached);
+      } catch {}
+      let byokConfigured = false;
+      let byokKeyCount = 0;
+      try {
+        const bs = getByokStatus(BYOK_SECRETS_FILE, BYOK_USAGE_FILE);
+        byokConfigured = Boolean(bs && bs.configured);
+        byokKeyCount = Array.isArray(bs && bs.keys) ? bs.keys.length : 0;
+      } catch {}
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        ok: true,
+        version: localInfo.version || '3.10.3',
+        apiVersion: BACKEND_API_VERSION,
+        platform: process.platform,
+        uiLang: resolveActiveUiLang(),
+        autoUpdate: s.autoUpdate !== false,
+        toolkitSettings: tk,
+        graph: graphStats,
+        vectorReady,
+        byokConfigured,
+        byokKeyCount
+      }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (req.url && (req.url === '/api/wrapped/chats' || req.url.startsWith('/api/wrapped/chats?'))) {
+    try {
+      const parsed = new URL(req.url, 'http://127.0.0.1:39228');
+      const query = (parsed.searchParams.get('q') || '').trim();
+      const project = (parsed.searchParams.get('project') || '').trim();
+      const limit = parseInt(parsed.searchParams.get('limit') || '160', 10) || 160;
+      const mod = await loadWrappedModule();
+      const data = await mod.listWrappedChats({
+        backupsDir: path.join(__dirname, 'backups'),
+        query,
+        project,
+        limit
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(data));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message, chats: [] }));
+    }
+    return;
+  }
+
   if (req.url && (req.url === '/api/wrapped' || req.url.startsWith('/api/wrapped?'))) {
     try {
       const parsed = new URL(req.url, 'http://127.0.0.1:39228');
@@ -2399,6 +2486,10 @@ const controlServer = http.createServer(async (req, res) => {
       const period = (parsed.searchParams.get('period') || 'year').trim().toLowerCase();
       const from = (parsed.searchParams.get('from') || '').trim();
       const to = (parsed.searchParams.get('to') || '').trim();
+      const scope = (parsed.searchParams.get('scope') || 'all').trim().toLowerCase();
+      const project = (parsed.searchParams.get('project') || '').trim();
+      const chatsRaw = (parsed.searchParams.get('chats') || '').trim();
+      const convIds = chatsRaw ? chatsRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
       const tzRaw = parsed.searchParams.get('tz');
       const tzOffsetMin = tzRaw !== null && tzRaw !== '' && Number.isFinite(Number(tzRaw)) ? Number(tzRaw) : new Date().getTimezoneOffset();
       const forceRefresh = parsed.searchParams.get('refresh') === '1' || parsed.searchParams.get('refresh') === 'true';
@@ -2410,6 +2501,9 @@ const controlServer = http.createServer(async (req, res) => {
         period,
         from,
         to,
+        scope,
+        project,
+        convIds,
         tzOffsetMin,
         forceRefresh
       });

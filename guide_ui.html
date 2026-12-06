@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AntiGravity Features — Guide &amp; What's New</title>
+<style>
+  :root {
+    --bg: #070913;
+    --bg-elev: #0f1324;
+    --card: rgba(255, 255, 255, 0.045);
+    --card-hover: rgba(255, 255, 255, 0.075);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-hi: rgba(163, 230, 53, 0.48);
+    --ink: #f8fafc;
+    --ink-soft: rgba(248, 250, 252, 0.68);
+    --ink-dim: rgba(248, 250, 252, 0.48);
+    --accent: #a3e635;
+    --accent-2: #38bdf8;
+    --accent-3: #c084fc;
+    --ok-bg: rgba(16, 185, 129, 0.16);
+    --ok-ink: #6ee7b7;
+    --off-bg: rgba(148, 163, 184, 0.14);
+    --off-ink: #cbd5e1;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(640px 420px at 12% -5%, rgba(56, 189, 248, 0.14), transparent 70%),
+      radial-gradient(620px 420px at 88% 4%, rgba(168, 85, 247, 0.15), transparent 70%),
+      radial-gradient(500px 360px at 52% 100%, rgba(163, 230, 53, 0.08), transparent 70%);
+    z-index: 0;
+  }
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px 64px;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 0;
+    background: rgba(7, 9, 19, 0.84);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.16);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand-name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .ver-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(163, 230, 53, 0.16);
+    border: 1px solid rgba(163, 230, 53, 0.42);
+    color: #d9f99d;
+    font-family: var(--mono);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .search-inp {
+    width: 210px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: var(--ink);
+    font-size: 12.5px;
+  }
+  .search-inp:focus { outline: none; border-color: var(--accent-2); }
+  .lang-sel, .top-link {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 650;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .lang-sel { background: #101528; }
+  .top-link:hover, .lang-sel:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.24); }
+  .top-link.accent {
+    background: rgba(163, 230, 53, 0.16);
+    border-color: rgba(163, 230, 53, 0.45);
+    color: #d9f99d;
+  }
+  .top-link.accent:hover { background: rgba(163, 230, 53, 0.25); }
+
+  .hero {
+    padding: 34px 0 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hero-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .hero h1 {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    max-width: 780px;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 720px;
+  }
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .stat-chip {
+    font-size: 12px;
+    font-weight: 650;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #64748b;
+  }
+  .dot.on { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
+
+  .tabs-bar {
+    display: flex;
+    gap: 6px;
+    margin: 10px 0 22px;
+    padding: 4px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.045);
+    border: 1px solid var(--border);
+    width: fit-content;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .tab-btn:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #070913;
+  }
+  .tab-count {
+    font-size: 10.5px;
+    font-weight: 850;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.22);
+  }
+  .tab-btn:not(.active) .tab-count { background: rgba(255,255,255,0.1); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(316px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+  }
+  .card:hover {
+    background: var(--card-hover);
+    border-color: rgba(255,255,255,0.2);
+    transform: translateY(-1px);
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+  .pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .pill.on { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid rgba(52,211,153,0.35); }
+  .pill.off { background: var(--off-bg); color: var(--off-ink); border: 1px solid rgba(148,163,184,0.25); }
+  .pill.new { background: rgba(163, 230, 53, 0.18); color: #d9f99d; border: 1px solid rgba(163,230,53,0.45); }
+  .card h3 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .card p { font-size: 13px; color: var(--ink-soft); line-height: 1.52; }
+  .card-meta {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--ink-dim);
+  }
+  .where-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent-2);
+    background: rgba(56, 189, 248, 0.1);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .mini-btn {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.07);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mini-btn:hover { background: rgba(163,230,53,0.2); border-color: var(--border-hi); color: #d9f99d; }
+
+  .sec-title {
+    font-size: 18px;
+    font-weight: 850;
+    margin: 6px 0 12px;
+    letter-spacing: -0.01em;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+  }
+  .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+  kbd {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 750;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+  .tool-code {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #bae6fd;
+  }
+  .prompt-card {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prompt-text {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #e2e8f0;
+    background: rgba(0,0,0,0.32);
+    border-radius: 9px;
+    padding: 10px;
+    line-height: 1.48;
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rel-ver {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.16);
+    border: 1px solid rgba(56,189,248,0.42);
+    color: #bae6fd;
+  }
+  .rel-ver.latest {
+    background: rgba(163,230,53,0.18);
+    border-color: rgba(163,230,53,0.5);
+    color: #d9f99d;
+  }
+  .rel-title { font-size: 15.5px; font-weight: 800; }
+  .rel-list {
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .empty-msg {
+    padding: 36px;
+    text-align: center;
+    color: var(--ink-dim);
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+  }
+  .footer-cta {
+    margin-top: 22px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: var(--accent);
+    color: #070913;
+    font-size: 12.5px;
+    font-weight: 850;
+    padding: 8px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 180ms ease;
+    z-index: 80;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 640px) {
+    .search-inp { width: 100%; }
+    .top-actions { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <a class="brand" href="https://github.com/WiseYaroslav28/antigravity-features-v2" target="_blank" rel="noopener noreferrer">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.5L21 20.5H16.6L14.5 16.1H9.5L7.4 20.5H3L12 2.5ZM12 9.4L10.7 12.8H13.3L12 9.4Z" fill="url(#gLogo)"/>
+          <defs><linearGradient id="gLogo" x1="3" y1="2.5" x2="21" y2="20.5" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="0.5" stop-color="#a855f7"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs>
+        </svg>
+      </div>
+      <span class="brand-name">AntiGravity Features</span>
+      <span class="ver-pill" id="ver-pill">v3.10.3</span>
+    </a>
+    <div class="top-actions">
+      <input type="search" id="search-inp" class="search-inp" placeholder="Filter features…" aria-label="Filter features" />
+      <select id="lang-sel" class="lang-sel" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="ru">RU</option>
+        <option value="uk">UK</option>
+        <option value="zh-CN">简中</option>
+        <option value="zh-TW">繁中</option>
+        <option value="es">ES</option>
+        <option value="pt-BR">PT</option>
+        <option value="ja">JA</option>
+        <option value="ko">KO</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="tr">TR</option>
+      </select>
+      <a id="wrapped-link" class="top-link accent" href="/wrapped">✨ Wrapped ↗</a>
+      <a id="gh-link" class="top-link" href="https://github.com/WiseYaroslav28/antigravity-features-v2" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </header>
+
+  <section class="hero" id="hero"></section>
+  <nav class="tabs-bar" id="tabs-bar" role="tablist"></nav>
+  <main id="content"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const EN = {
+    kicker: '100% LOCAL · ZERO TELEMETRY · MIT OPEN SOURCE',
+    heroTitle: 'Complete Guide & What’s New',
+    heroSub: 'Everything inside AntiGravity Features (Toolkit) in one local page — live status of every module, keyboard shortcuts, copy-ready MCP prompts, and release history.',
+    searchPh: 'Filter features, tools…',
+    tabFeatures: 'All Features',
+    tabShortcuts: 'Shortcuts & MCP',
+    tabChangelog: 'What’s New',
+    stLocal: '100% local',
+    stAutoOn: 'Auto-update: ON',
+    stAutoOff: 'Auto-update: OFF',
+    stGraph: 'Graph: {n} chats',
+    stVecOn: 'ONNX vectors: ready',
+    stVecOff: 'ONNX vectors: optional',
+    stByokOn: 'BYOK: {n} key(s)',
+    stByokOff: 'BYOK: not set',
+    badgeOn: 'Active',
+    badgeOff: 'Off',
+    badgeOpt: 'Optional',
+    badgeNew: 'New',
+    badgeAlways: 'Built-in',
+    openWrapped: 'Open Wrapped →',
+    openReceipt: '1:1 Receipt →',
+    openAiStudio: 'Get free key ↗',
+    openReleases: 'Full GitHub Releases ↗',
+    openReadme: 'README on GitHub ↗',
+    copyBtn: 'Copy',
+    copied: 'Copied to clipboard!',
+    noMatches: 'Nothing matches your filter.',
+    secShortcuts: 'Keyboard Shortcuts',
+    secMcp: 'Built-in MCP Server Tools',
+    secPrompts: 'Copy-Ready Agent Prompts',
+    // 9 features
+    f1Title: '12-Language UI Localization',
+    f1Desc: 'Native translation of the Google AntiGravity 2.0 interface and 118+ Agent Marketplace plugins with OS auto-detect. Includes a toggle to hide the topbar language capsule (keeping the switcher inside the Info tab).',
+    f1Where: 'Topbar · (i) → Chat',
+    f2Title: '4-Layer Local Conversation Memory',
+    f2Desc: 'Instant search across all past chats in ~38 ms: SQLite FTS5+ BM25 stemming (RU/EN), Knowledge Graph linking shared files/topics, optional offline ONNX semantic vectors (e5-small / gemma-300m), and optional BYOK Gemini reranking.',
+    f2Where: '(i) → Search · {k}',
+    f3Title: 'BYOK gemini-decision-1 (0 Output Tokens)',
+    f3Desc: 'Zero-output-token calibrated Yes/No, multi-choice, rubric scoring, visual QA on screenshots/PDFs, and candidate reranking via your own free Google AI Studio key. Supports multi-key failover/round-robin and daily cap.',
+    f3Where: '(i) → AI tab',
+    f4Title: 'Context X-Ray Monitor',
+    f4Desc: 'Real-time context window usage bar in the topbar with configurable auto-alert threshold (50–95%), checkpoint tracking, and compaction reclaim estimates before your chat hits limits.',
+    f4Where: 'Topbar % · (i) → Chat',
+    f5Title: 'Wrapped & Flexible Receipts (PNG)',
+    f5Desc: 'Local analytics with period picker (Year · 7d · 30d · 90d · All · Custom dates) and 3-mode scope (All · Single project · 1 chat or custom feature group). Export 9:16 Story (1080×1920) or 1:1 Receipt (1080×1080) with Privacy Mode and fair pro-rated ROI.',
+    f5Where: '(i) → Info / Chat',
+    f6Title: 'Chat Message Bookmarks',
+    f6Desc: 'Pin important messages in long conversations with optional custom labels and jump right back to them via the floating navigator or topbar bookmark counter.',
+    f6Where: 'Message hover · Topbar',
+    f7Title: 'Chat Width & Clean UI',
+    f7Desc: 'Expand narrow chat columns to 960px, 1200px, or Full width on widescreen monitors, and optionally hide the AI Ultra Upgrade promo banner (keeping the link neatly inside the Info tab).',
+    f7Where: '(i) → Chat',
+    f8Title: 'Export Chat to Markdown (.md)',
+    f8Desc: 'Clean one-click export of the active conversation to a structured Markdown file preserving headings, user prompts, assistant replies, and fenced code blocks.',
+    f8Where: '(i) → Chat',
+    f9Title: 'Atomic Auto-Updater & Config Backups',
+    f9Desc: 'Tag-pinned GitHub updates with V8 syntax validation (node --check), stale-CDN guard, exponential retry backoff, zero-telemetry stats, and automatic background backups of AntiGravity configs.',
+    f9Where: '(i) → Info',
+    // Shortcuts
+    sc1: 'Open global 4-layer chat search',
+    sc2: 'Next / previous slide in Wrapped',
+    sc3: 'Pause / play Wrapped auto-advance',
+    sc4: 'Toggle ambient chords in Wrapped',
+    sc5: 'Close open popover / search modal',
+    // MCP tools
+    m1: 'Full-text + graph + vector + rerank search across past chats',
+    m2: 'Find related conversations sharing files, errors, or entities',
+    m3: 'Read exact turn ranges even inside giant 30+ MB transcripts',
+    m4: 'Zero-output-token Yes/No, MCQ, rubric & visual QA scoring',
+    m5: 'Check BYOK decision keys, daily cap & quota usage',
+    m6: 'Inspect plugin version, patch hash & updater status',
+    m7: 'Toggle automatic background GitHub updates',
+    m8: 'Manually check & apply the latest GitHub release',
+    m9: 'Force an immediate local config backup snapshot',
+    m10: 'Rebuild patched app.asar safely in the background',
+    // Prompts
+    p1Title: 'Recall a past decision or bug fix',
+    p1Body: 'Search our past conversations for how we fixed the authentication redirect issue and list the exact files we touched.',
+    p2Title: 'Audit git diff via gemini-decision-1',
+    p2Body: 'Use gemini_decide to score the current git diff across 3 checks (regression risk, missing validation, secret leak) before I commit.',
+    p3Title: 'Visual QA on a UI screenshot',
+    p3Body: 'Run gemini_decide on the latest screenshot to check if any button overlaps, text clips, or contrast fails in dark mode.',
+    p4Title: 'Checklist review over a PDF / spec',
+    p4Body: 'Score this PDF specification with gemini_decide against our release checklist and list only failing criteria.',
+    // Changelog milestones
+    c1Ver: 'v3.11 (next)',
+    c1Title: 'Interactive Guide, Flexible Wrapped Periods & 3-Mode Receipts',
+    c1Items: [
+      'New local /guide handbook in 12 languages with live module status, shortcuts, MCP prompts & changelog.',
+      'Wrapped flexible period picker: Year · 7d · 30d · 90d · All · Custom dates with pro-rated Pro ROI.',
+      '3-mode Scope / Receipt builder: All · Single project · 1 chat or custom chat group (checkboxes) + 1:1 square PNG export.',
+      'One-click “Chat receipt (PNG)” button inside (i) → Chat + “Hide language switcher” capsule toggle.'
+    ],
+    c2Ver: 'v3.10.2–v3.10.3',
+    c2Title: 'Auto-Updater Rescue, Zero-Telemetry Language Stats & New Plugins',
+    c2Items: [
+      'Auto-healed legacy v2.2.8–v2.2.13 ENOENT 30-min retry loop (flat version.json + background skill sync).',
+      'Added counter tail ordering, exponential backoff (1h → 4h) & zero-telemetry en.json + bot-noise subtraction in stats.cjs.',
+      'Translated LegalQuants, PolicyMate, updated Databricks & Runtime remote environments across 12 languages + fixed multiline whitespace gluing.'
+    ],
+    c3Ver: 'v3.10.0–v3.10.1',
+    c3Title: 'AntiGravity Wrapped 2026',
+    c3Items: [
+      '100% local 13-slide year-in-review story with API receipt estimate, coding clock, twin city, archetype quiz & 1080×1920 PNG export.',
+      'Atomic tag-pinned AutoUpdater with backendApiVersion stale-CDN protection & 100% native 12-language cards.'
+    ],
+    c4Ver: 'v3.9.0–v3.9.3',
+    c4Title: 'AntiGravity v44.9.1 UI, Tray Safety & Light Theme Polish',
+    c4Items: [
+      '+240 new UI strings × 12 languages, light theme contrast fixes & Hide Upgrade banner toggle (credit @MrRay57).',
+      'Prevented live app.asar tray crash & fixed CP1251 Windows context-menu mojibake.'
+    ],
+    c5Ver: 'v3.8.0',
+    c5Title: '4-Layer Memory, BYOK gemini-decision-1 & 4-Tab Menu',
+    c5Items: [
+      'Compact 4-tab popup (Chat · Search · AI · Info) fitting 13" screens with zero scroll.',
+      'Added Knowledge Graph, optional local ONNX vectors & BYOK gemini-decision-1 reranking and MCP tool.'
+    ],
+    c6Ver: 'v3.0–v3.4',
+    c6Title: '12 Languages, Bookmarks, Context X-Ray & FTS5+ Search',
+    c6Items: [
+      'Modularized build with OS auto-detect for 12 languages, Context X-Ray mini-bar, chat bookmarks, width switcher & Markdown export.',
+      'Introduced smart BM25+ search (RU/EN stemming) & global antigravity-memory skill sync.'
+    ]
+  };
+
+  const RU = {
+    kicker: '100% ЛОКАЛЬНО · БЕЗ ТЕЛЕМЕТРИИ · MIT OPEN SOURCE',
+    heroTitle: 'Полный гайд и что нового',
+    heroSub: 'Все возможности AntiGravity Features (Toolkit) на одной локальной странице — живые статусы модулей, горячие клавиши, готовые MCP-промпты и история релизов.',
+    searchPh: 'Поиск по фичам и MCP…',
+    tabFeatures: 'Все функции',
+    tabShortcuts: 'Клавиши и MCP',
+    tabChangelog: 'Что нового',
+    stLocal: '100% локально',
+    stAutoOn: 'Автообновление: ВКЛ',
+    stAutoOff: 'Автообновление: ВЫКЛ',
+    stGraph: 'Граф: {n} чатов',
+    stVecOn: 'ONNX-векторы: готовы',
+    stVecOff: 'ONNX-векторы: опция',
+    stByokOn: 'BYOK: {n} ключ(а)',
+    stByokOff: 'BYOK: не задан',
+    badgeOn: 'Включено',
+    badgeOff: 'Выкл',
+    badgeOpt: 'Опционально',
+    badgeNew: 'Новое',
+    badgeAlways: 'Встроено',
+    openWrapped: 'Открыть Wrapped →',
+    openReceipt: 'Чек 1:1 →',
+    openAiStudio: 'Бесплатный ключ ↗',
+    openReleases: 'Все релизы на GitHub ↗',
+    openReadme: 'README на GitHub ↗',
+    copyBtn: 'Копировать',
+    copied: 'Скопировано!',
+    noMatches: 'По вашему запросу ничего не найдено.',
+    secShortcuts: 'Горячие клавиши',
+    secMcp: 'Инструменты встроенного MCP-сервера',
+    secPrompts: 'Готовые промпты для агента',
+    f1Title: 'Локализация на 12 языков',
+    f1Desc: 'Нативный перевод интерфейса Google AntiGravity 2.0 и 118+ плагинов Маркетплейса с автоопределением языка ОС. Есть тумблер скрытия капсулы языка из шапки (переключатель остаётся во вкладке «Инфо»).',
+    f1Where: 'Шапка · (i) → Чат',
+    f2Title: '4-слойная локальная память чатов',
+    f2Desc: 'Мгновенный поиск по всей истории за ~38 мс: SQLite FTS5+ BM25 (стемминг RU/EN), граф связей по файлам и темам, опциональные офлайн ONNX-векторы (e5-small / gemma-300m) и BYOK-реранкинг через Gemini.',
+    f2Where: '(i) → Поиск · {k}',
+    f3Title: 'BYOK gemini-decision-1 (0 выходных токенов)',
+    f3Desc: 'Быстрая калиброванная оценка Да/Нет, выбор варианта, скоринг по рубрикам, визуальный QA скриншотов/PDF и реранкинг через ваш бесплатный ключ Google AI Studio. Поддержка нескольких ключей (failover / round-robin) и дневного лимита.',
+    f3Where: 'Вкладка (i) → AI',
+    f4Title: 'Монитор контекста (Context X-Ray)',
+    f4Desc: 'Компактный индикатор заполнения контекстного окна (%) в шапке, настраиваемый порог предупреждения (50–95%), учёт чекпоинтов и оценка освобождаемой памяти при сжатии.',
+    f4Where: 'Шапка % · (i) → Чат',
+    f5Title: 'Wrapped и чеки сессий / проектов (PNG)',
+    f5Desc: 'Локальная аналитика с выбором периода (Год · 7д · 30д · 90д · Всё · Свои даты) и 3 режимами области (Всё · Один проект · 1 чат или группа чатов по фиче). Экспорт в 9:16 сторис (1080×1920) или 1:1 чек (1080×1080) с режимом приватности и честным ROI.',
+    f5Where: '(i) → Инфо / Чат',
+    f6Title: 'Закладки на сообщения в чате',
+    f6Desc: 'Закрепляйте важные сообщения в длинных диалогах с опциональными подписями и мгновенно прыгайте к ним через навигатор или счётчик закладок в шапке.',
+    f6Where: 'Наведение на сообщение · Шапка',
+    f7Title: 'Ширина чата и чистый интерфейс',
+    f7Desc: 'Расширяйте узкую колонку диалога до 960px, 1200px или Full на широких мониторах и при желании скрывайте промо-баннер Upgrade AI Ultra (ссылка остаётся во вкладке «Инфо»).',
+    f7Where: '(i) → Чат',
+    f8Title: 'Экспорт чата в Markdown (.md)',
+    f8Desc: 'Аккуратный экспорт текущего диалога в 1 клик в структурированный `.md` файл с сохранением заголовков, запросов, ответов и блоков кода.',
+    f8Where: '(i) → Чат',
+    f9Title: 'Атомарное автообновление и бэкапы',
+    f9Desc: 'Обновления с GitHub по неизменяемым Git-тегам, проверка синтаксиса V8 (`node --check`), защита от рассинхрона CDN, backoff при ошибках, zero-telemetry статистика и фоновый бэкап конфигов.',
+    f9Where: '(i) → Инфо',
+    sc1: 'Открыть глобальный 4-слойный поиск по чатам',
+    sc2: 'Следующий / предыдущий слайд в Wrapped',
+    sc3: 'Пауза / автопрокрутка в Wrapped',
+    sc4: 'Включить / выключить фоновый звук в Wrapped',
+    sc5: 'Закрыть открытый поповер или окно поиска',
+    m1: 'Полнотекстовый + граф + векторный + реранк поиск по прошлым чатам',
+    m2: 'Найти связанные диалоги по общим файлам, ошибкам и сущностям',
+    m3: 'Прочитать точный диапазон ходов даже в гигантских логах 30+ МБ',
+    m4: 'Оценка Да/Нет, выбор, рубрики и визуальный QA за 0 выходных токенов',
+    m5: 'Проверить BYOK-ключи, дневной лимит и статистику запросов',
+    m6: 'Узнать версию плагина, хеш патча и статус автообновления',
+    m7: 'Включить или отключить фоновые автообновления с GitHub',
+    m8: 'Принудительно проверить и установить последний релиз',
+    m9: 'Сделать немедленный локальный бэкап конфигураций',
+    m10: 'Безопасно пересобрать app.asar.patched в фоне',
+    p1Title: 'Вспомнить прошлое решение или фикс бага',
+    p1Body: 'Найди в наших прошлых диалогах, как мы чинили редирект авторизации, и перечисли точные файлы, которые меняли.',
+    p2Title: 'Быстрый аудит git diff через gemini-decision-1',
+    p2Body: 'Проверь текущий git diff через gemini_decide по 3 критериям (риск регрессии, пропущенная валидация, утечка секретов) перед коммитом.',
+    p3Title: 'Визуальный QA скриншота интерфейса',
+    p3Body: 'Оцени последний скриншот через gemini_decide: нет ли наезжающих кнопок, обрезанного текста или проблем с контрастом в тёмной теме.',
+    p4Title: 'Проверка PDF / ТЗ по чек-листу',
+    p4Body: 'Прогони эту PDF-спецификацию через gemini_decide по нашему релизному чек-листу и выведи только пункты, которые не пройдены.',
+    c1Ver: 'v3.11 (готовится)',
+    c1Title: 'Интерактивный гайд, периоды Wrapped и 3-режимные чеки',
+    c1Items: [
+      'Новая локальная страница /guide на 12 языках: карта всех фич с live-статусами, клавиши, MCP-промпты и история версий.',
+      'Гибкий выбор периода в Wrapped: Год · 7д · 30д · 90д · Всё · Свои даты с пропорциональным расчётом ROI.',
+      '3 режима области / чека: Всё · Один проект · 1 чат или группа чатов галочками + квадратный экспорт PNG 1:1 (1080×1080).',
+      'Кнопка «Чек этого чата (PNG)» в (i) → Чат и тумблер скрытия капсулы языка.'
+    ],
+    c2Ver: 'v3.10.2–v3.10.3',
+    c2Title: 'Автолечение v2.2.x, чистая статистика языков и новые плагины',
+    c2Items: [
+      'Исправлен 30-мин цикл ENOENT у старых установок v2.2.8–v2.2.13 (плоский version.json + фоновая синхронизация скиллов).',
+      'Ассеты-счётчики перенесены в конец очереди, добавлен backoff (1ч → 4ч), маркер en.json и вычитание бот-шума в stats.cjs.',
+      'Переведены LegalQuants, PolicyMate, обновлённый Databricks и «Среда выполнения» (remote) на 12 языков + исправлена склейка пробелов при переносе строки.'
+    ],
+    c3Ver: 'v3.10.0–v3.10.1',
+    c3Title: 'AntiGravity Wrapped 2026',
+    c3Items: [
+      '100% локальные итоги года на 13 слайдах: чек API, биоритмы, город-близнец, квиз, архетип и экспорт PNG 1080×1920.',
+      'Атомарный автообновлятор по Git-тегам с проверкой backendApiVersion и 100% нативная локализация карточек на 12 языков.'
+    ],
+    c4Ver: 'v3.9.0–v3.9.3',
+    c4Title: 'Интерфейс v44.9.1, защита трея и светлая тема',
+    c4Items: [
+      '+240 новых строк UI × 12 языков, улучшенный контраст светлой темы и скрытие баннера Upgrade (благодарность @MrRay57).',
+      'Устранён краш трея при живом app.asar и исправлена кодировка CP1251 в контекстном меню Windows.'
+    ],
+    c5Ver: 'v3.8.0',
+    c5Title: '4-слойная память, BYOK gemini-decision-1 и 4 вкладки',
+    c5Items: [
+      'Компактное 4-вкладочное меню (Чат · Поиск · AI · Инфо) без скролла на 13" экранах.',
+      'Добавлены граф знаний, опциональные локальные ONNX-векторы и BYOK gemini-decision-1 для реранкинга и агентов.'
+    ],
+    c6Ver: 'v3.0–v3.4',
+    c6Title: '12 языков, закладки, Context X-Ray и поиск FTS5+',
+    c6Items: [
+      'Модульная сборка с автоопределением 12 языков ОС, индикатор Context X-Ray, закладки сообщений, ширина чата и экспорт в .md.',
+      'Умный поиск BM25+ (стемминг RU/EN) и синхронизация глобального скилла antigravity-memory.'
+    ]
+  };
+
+  const EXTRA_LOCALES = {
+    "uk": {"kicker":"100% ЛОКАЛЬНО · ЖОДНОЇ ТЕЛЕМЕТРІЇ · ВІДКРИТИЙ КОД MIT","heroTitle":"Повний посібник та нові можливості","heroSub":"Усе, що є в Google AntiGravity Features (Toolkit), на одній локальній сторінці: стан кожного модуля в реальному часі, клавіатурні скорочення, готові до копіювання запити MCP та історія випусків.","searchPh":"Фільтрувати функції, інструменти…","tabFeatures":"Усі функції","tabShortcuts":"Скорочення та MCP","tabChangelog":"Що нового","stLocal":"100% локально","stAutoOn":"Автооновлення: УВІМК.","stAutoOff":"Автооновлення: ВИМК.","stGraph":"Граф: {n} чатів","stVecOn":"Вектори ONNX: готові","stVecOff":"Вектори ONNX: необов'язково","stByokOn":"BYOK: {n} ключ(-і/-ів)","stByokOff":"BYOK: не налаштовано","badgeOn":"Активно","badgeOff":"Вимк.","badgeOpt":"Необов'язково","badgeNew":"Нове","badgeAlways":"Вбудовано","openWrapped":"Відкрити Wrapped →","openReceipt":"Чек 1:1 →","openAiStudio":"Отримати безплатний ключ ↗","openReleases":"Усі випуски на GitHub ↗","openReadme":"README на GitHub ↗","copyBtn":"Копіювати","copied":"Скопійовано в буфер обміну!","noMatches":"Нічого не знайдено за вашим фільтром.","secShortcuts":"Клавіатурні скорочення","secMcp":"Вбудовані інструменти сервера MCP","secPrompts":"Готові запити для агентів","f1Title":"Локалізація інтерфейсу на 12 мовах","f1Desc":"Нативний переклад інтерфейсу Google AntiGravity 2.0 та понад 118 плагінів з маркета агентів з автовизначенням ОС. Містить перемикач для приховування верхньої мовної капсули (перемикач залишається всередині вкладки Info).","f1Where":"Верхня панель · (i) → Chat","f2Title":"4-шарова локальна пам'ять розмов","f2Desc":"Миттєвий пошук у всіх минулих чатах за ~38 мс: SQLite FTS5+ стеммінг BM25 (RU/EN), зв'язування файлів/тем через граф знань, необов'язкові офлайн-вектори ONNX (e5-small / gemma-300m) та необов'язкове ранжування BYOK Gemini.","f2Where":"(i) → Search · {k}","f3Title":"BYOK gemini-decision-1 (0 вихідних токенів)","f3Desc":"Відкалібровані на основі нульових вихідних токенів рішення «Так/Ні», множинний вибір, оцінювання за рубрикатором, візуальний QA на знімках екрана/PDF та переранжування кандидатів за допомогою власного безплатного ключа Google AI Studio. Підтримує перемикання між кількома ключами (failover/round-robin) та денний ліміт.","f3Where":"(i) → вкладка AI","f4Title":"Монітор Context X-Ray","f4Desc":"Індикатор використання вікна контексту в реальному часі на верхній панелі з налаштовуваним порогом автосповіщення (50–95%), відстеженням контрольних точок та оцінками звільнення пам'яті до того, як ваш чат досягне лімітів.","f4Where":"Верхня панель % · (i) → Chat","f5Title":"Wrapped та гнучкі чеки (PNG)","f5Desc":"Локальна аналітика з вибором періоду (Рік · 7д · 30д · 90д · Усі · Власні дати) та 3 режимами охоплення (Усі · Один проєкт · 1 чат або власна група функцій). Експорт історій 9:16 (1080×1920) або чеків 1:1 (1080×1080) з режимом конфіденційності та пропорційною окупністю (ROI).","f5Where":"(i) → Info / Chat","f6Title":"Закладки повідомлень чату","f6Desc":"Закріплюйте важливі повідомлення в довгих розмовах з додатковими власними мітками та переходьте до них за допомогою плаваючого навігатора або лічильника закладок на верхній панелі.","f6Where":"Наведення на повідомлення · Верхня панель","f7Title":"Ширина чату та чистий інтерфейс","f7Desc":"Розширюйте вузькі колонки чату до 960px, 1200px або на всю ширину (Full width) на широкоформатних моніторах, а також за бажанням приховуйте промобанер AI Ultra Upgrade (посилання залишається акуратно всередині вкладки Info).","f7Where":"(i) → Chat","f8Title":"Експорт чату в Markdown (.md)","f8Desc":"Зручний експорт активної розмови у впорядкований файл Markdown одним кліком зі збереженням заголовків, запитів користувача, відповідей асистента та блоків коду.","f8Where":"(i) → Chat","f9Title":"Атомарне автооновлення та резервне копіювання конфігурацій","f9Desc":"Закріплені за тегами оновлення GitHub з перевіркою синтаксису V8 (node --check), захистом від застарілого CDN, експоненційною затримкою повторних спроб, телеметрією з нульовими показниками та автоматичним фоновим резервним копіюванням конфігурацій AntiGravity.","f9Where":"(i) → Info","sc1":"Відкрити глобальний 4-шаровий пошук по чатах","sc2":"Наступний / попередній слайд у Wrapped","sc3":"Призупинити / відтворити автопрогортання Wrapped","sc4":"Увімкнути/вимкнути фонові акорди у Wrapped","sc5":"Закрити відкритий спливний вікно / модальне вікно пошуку","m1":"Повнотекстовий пошук + граф + вектори + ранжування по минулих чатах","m2":"Знаходження пов'язаних розмов, які мають спільні файли, помилки або сутності","m3":"Читання точних діапазонів реплік навіть у гігантських стенограмах розміром понад 30 МБ","m4":"Оцінювання «Так/Ні», з множинним вибором, за рубрикатором та візуальним QA без вихідних токенів","m5":"Перевірка ключів прийняття рішень BYOK, денного ліміту та використання квот","m6":"Перевірка версії плагіна, хешу патча та стану оновлювача","m7":"Увімкнення/вимкнення автоматичних фонових оновлень GitHub","m8":"Ручна перевірка та застосування останнього випуску GitHub","m9":"Примусове створення негайного зрізу резервної копії локальної конфігурації","m10":"Безпечна перезбірка пропатченого app.asar у фоновому режимі","p1Title":"Згадати минуле рішення або виправлення помилки","p1Body":"Знайдіть у наших минулих розмовах, як саме ми вирішили проблему перенаправлення автентифікації, та перелічіть точні файли, яких ми торкалися.","p2Title":"Перевірити git diff через gemini-decision-1","p2Body":"Використовуйте gemini_decide для оцінки поточного git diff за 3 критеріями (ризик регресії, відсутність валідації, витік секретів) перед моїм комітом.","p3Title":"Візуальний QA знімка екрана інтерфейсу","p3Body":"Запустіть gemini_decide на останньому скріншоті, щоб перевірити, чи не накладаються кнопки, чи не обрізається текст і чи немає проблем із контрастністю в темній темі.","p4Title":"Перевірка за чек-листом для PDF / специфікації","p4Body":"Оцініть цю специфікацію у форматі PDF за допомогою gemini_decide на відповідність нашому чек-листу випуску та виведіть лише ті критерії, які не пройшли перевірку.","c1Ver":"v3.11 (далі)","c1Title":"Інтерактивний посібник, гнучкі періоди Wrapped та чеки у 3 режимах","c1Items":["Новий локальний посібник /guide 12 мовами зі станом модулів у реальному часі, скороченнями, запитами MCP та списком змін.","Гнучкий вибір періоду Wrapped: Рік · 7д · 30д · 90д · Усі · Власні дати з пропорційною окупністю Pro ROI.","Конструктор охоплення / чека з 3 режимами: Усі · Один проєкт · 1 чат або власна група чатів (прапорці) + експорт у квадратний PNG 1:1.","Кнопка «Чек чату (PNG)» в один клік всередині (i) → Chat + перемикач капсули «Приховати мовний перемикач»."],"c2Ver":"v3.10.2–v3.10.3","c2Title":"Порятунок автооновлювача, мовна статистика без телеметрії та нові плагіни","c2Items":["Автоматично виправлено цикл повторних спроб за 30 хв для застарілих версій v2.2.8–v2.2.13 через ENOENT (плаский version.json + фонова синхронізація навичок).","Додано впорядкування хвоста лічильників, експоненційну затримку (1 год → 4 год), en.json без телеметрії та віднімання «шуму ботів» у stats.cjs.","Перекладено LegalQuants, PolicyMate, оновлено віддалені середовища Databricks і Runtime на 12 мовах + виправлено склеювання багаторядкових пробілів."],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["100% локальна історія за рік із 13 слайдів: оцінка чека API, годинник кодування, місто-побратим, квиток-архетип та експорт у PNG 1080×1920.","Атомарний автооновлювач із прив'язкою до тегів, захистом від застарілого CDN через backendApiVersion та нативними картами на 12 мовах."],"c4Ver":"v3.9.0–v3.9.3","c4Title":"Інтерфейс AntiGravity v44.9.1, безпека трея та полірування світлої теми","c4Items":["+240 нових рядків інтерфейсу × 12 мов, виправлення контрастності світлої теми та перемикач приховання банера Upgrade (подяка @MrRay57).","Запобігано збою трея живої програми app.asar та виправлено спотворення кодування CP1251 у контекстному меню Windows."],"c5Ver":"v3.8.0","c5Title":"4-шарова пам'ять, BYOK gemini-decision-1 та меню з 4 вкладок","c5Items":["Компактне спливне вікно з 4 вкладок (Chat · Search · AI · Info), що вміщується на екранах 13\" без прокручування.","Додано граф знань, необов'язкові локальні вектори ONNX, ранжування BYOK gemini-decision-1 та інструмент MCP."],"c6Ver":"v3.0–v3.4","c6Title":"12 мов, закладки, Context X-Ray та пошук FTS5+","c6Items":["Модульна збірка з автовизначенням ОС для 12 мов, мініпанель Context X-Ray, закладки чатів, перемикач ширини та експорт у Markdown.","Запроваджено розумний пошук BM25+ (стеммінг RU/EN) та глобальну синхронізацію навичок antigravity-memory."]},
+    "zh-CN": {"kicker":"100% 本地运行 · 零遥测 · MIT 开源","heroTitle":"完整指南与更新说明","heroSub":"AntiGravity Features (Toolkit) 的全部功能尽在一个本地页面中——各模块实时状态、快捷键、可直接复制的 MCP 提示词以及版本发布历史。","searchPh":"过滤功能、工具…","tabFeatures":"所有功能","tabShortcuts":"快捷键与 MCP","tabChangelog":"更新日志","stLocal":"100% 本地","stAutoOn":"自动更新：开","stAutoOff":"自动更新：关","stGraph":"图谱：{n} 个对话","stVecOn":"ONNX 向量：就绪","stVecOff":"ONNX 向量：可选","stByokOn":"BYOK：{n} 个密钥","stByokOff":"BYOK：未设置","badgeOn":"已激活","badgeOff":"已关闭","badgeOpt":"可选","badgeNew":"新功能","badgeAlways":"内置","openWrapped":"打开 Wrapped →","openReceipt":"1:1 总结单 →","openAiStudio":"获取免费密钥 ↗","openReleases":"查看完整 GitHub Releases ↗","openReadme":"查看 GitHub 上的 README ↗","copyBtn":"复制","copied":"已复制到剪贴板！","noMatches":"没有找到匹配的功能。","secShortcuts":"键盘快捷键","secMcp":"内置 MCP 服务端工具","secPrompts":"可直接复制的 Agent 提示词","f1Title":"12 语言 UI 本地化","f1Desc":"对 Google AntiGravity 2.0 界面以及 118+ 个 Agent Marketplace 插件进行原生翻译，支持操作系统自动检测。包含一个用于隐藏顶栏语言胶囊的开关（切换器仍保留在“信息”标签页中）。","f1Where":"顶栏 · (i) → 聊天","f2Title":"四层本地对话记忆","f2Desc":"在 ~38 毫秒内对所有历史对话进行即时搜索：SQLite FTS5+ BM25 词干提取（俄语/英语）、链接共享文件/主题的知识图谱、可选的离线 ONNX 语义向量（e5-small / gemma-300m），以及可选的 BYOK Gemini 重排。","f2Where":"(i) → 搜索 · {k}","f3Title":"BYOK gemini-decision-1（0 输出 Token）","f3Desc":"通过你自己的免费 Google AI Studio 密钥，实现零输出 Token 校准的“是/否”、多选题、评分标准、截图/PDF 的视觉 QA 以及候选重排。支持多密钥故障转移/轮询和每日上限。","f3Where":"(i) → AI 标签页","f4Title":"上下文 X 射线监视器","f4Desc":"顶栏实时上下文窗口使用率进度条，带有可配置的自动警报阈值（50–95%）、检查点跟踪，以及在你的聊天达到限制之前的压缩回收估算。","f4Where":"顶栏 % · (i) → 聊天","f5Title":"Wrapped 与灵活总结单（PNG）","f5Desc":"本地分析功能，支持周期选择器（年 · 7天 · 30天 · 90天 · 全部 · 自定义日期）和 3 种作用域模式（全部 · 单个项目 · 1 个聊天或自定义功能组）。支持导出 9:16 故事海报 (1080×1920) 或 1:1 总结单 (1080×1080)，具备隐私模式和公平按比例计算的 ROI。","f5Where":"(i) → 信息 / 聊天","f6Title":"聊天消息书签","f6Desc":"在长对话中固定重要消息，支持可选的自定义标签，并通过悬浮导航器或顶栏书签计数器快速跳转回这些消息。","f6Where":"消息悬浮 · 顶栏","f7Title":"聊天宽度与清爽界面","f7Desc":"在宽屏显示器上将狭窄的聊天列扩展至 960px、1200px 或全宽，并可选择隐藏 AI Ultra Upgrade 推广横幅（链接整洁地保留在“信息”标签页中）。","f7Where":"(i) → 聊天","f8Title":"将聊天导出为 Markdown (.md)","f8Desc":"一键轻松将活动对话导出为结构化的 Markdown 文件，完美保留标题、用户提示词、助手回复以及围栏代码块。","f8Where":"(i) → 聊天","f9Title":"原子级自动更新程序与配置备份","f9Desc":"绑定标签的 GitHub 更新，带有 V8 语法验证 (node --check)、防陈旧 CDN 机制、指数退避重试、零遥测统计数据，以及 AntiGravity 配置的自动后台备份。","f9Where":"(i) → 信息","sc1":"打开全局四层聊天搜索","sc2":"Wrapped 中的下一页 / 上一页幻灯片","sc3":"暂停 / 播放 Wrapped 自动播放","sc4":"切换 Wrapped 中的环境和弦音效","sc5":"关闭打开的弹出菜单 / 搜索模态框","m1":"跨历史聊天进行全文 + 图谱 + 向量 + 重排搜索","m2":"查找共享文件、错误或实体的相关对话","m3":"即使在 30+ MB 的巨型转录中也能读取确切的轮次范围","m4":"零输出 Token 的“是/否”、多选题、评分标准与视觉 QA 评分","m5":"检查 BYOK 决策密钥、每日上限与配额使用情况","m6":"检查插件版本、补丁哈希值与更新程序状态","m7":"切换后台自动 GitHub 更新","m8":"手动检查并应用最新的 GitHub 发布版本","m9":"强制立即进行本地配置备份快照","m10":"在后台安全地重建打过补丁的 app.asar","p1Title":"回溯过去的决策或 Bug 修复","p1Body":"在我们的历史对话中搜索我们是如何修复身份验证重定向问题的，并列出我们修改的具体文件。","p2Title":"通过 gemini-decision-1 审阅 git diff","p2Body":"在我提交代码之前，使用 gemini_decide 对当前的 git diff 进行 3 项检查评分（回归风险、缺失的验证、密钥泄露）。","p3Title":"对 UI 截图执行视觉 QA","p3Body":"对最新截图运行 gemini_decide，检查深色模式下是否有按钮重叠、文本裁剪或对比度不达标的情况。","p4Title":"对 PDF / 规范进行检查清单审查","p4Body":"对照我们的发布检查清单，用 gemini_decide 对此 PDF 规范进行评分，并仅列出未通过的标准。","c1Ver":"v3.11 (next)","c1Title":"交互式指南、灵活的 Wrapped 周期与 3 种模式的总结单","c1Items":["全新的 12 语言本地 /guide 手册，提供实时模块状态、快捷键、MCP 提示词和更新日志。","Wrapped 灵活周期选择器：年 · 7天 · 30天 · 90天 · 全部 · 自定义日期，附带按比例计算的 Pro ROI。","3 种模式的作用域 / 总结单生成器：全部 · 单个项目 · 1 个聊天或自定义聊天组（复选框）+ 1:1 正方形 PNG 导出。","(i) → 聊天内一键“聊天总结单 (PNG)”按钮 + “隐藏语言切换器”胶囊开关。"],"c2Ver":"v3.10.2–v3.10.3","c2Title":"自动更新程序修复、零遥测语言统计与新插件","c2Items":["自动修复了旧版 v2.2.8–v2.2.13 的 ENOENT 30分钟重试循环（扁平的 version.json + 后台技能同步）。","添加了计数器尾部排序、指数退避（1小时 → 4小时）、零遥测 en.json 以及 stats.cjs 中的机器人噪音减法。","跨 12 种语言翻译了 LegalQuants、PolicyMate，更新了 Databricks 与 Runtime 远程环境，并修复了多行空白黏连问题。"],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["100% 本地的 13 页年度回顾故事，包含 API 总结单估算、编码时钟、双生城市、原型测试以及 1080×1920 PNG 导出。","带有 backendApiVersion 防陈旧 CDN 保护的原子级绑定标签 AutoUpdater，以及 100% 原生的 12 语言卡片。"],"c4Ver":"v3.9.0–v3.9.3","c4Title":"AntiGravity v44.9.1 UI、托盘安全与亮色主题润色","c4Items":["+240 个新 UI 字符串 × 12 种语言，亮色主题对比度修复及隐藏升级横幅开关（鸣谢 @MrRay57）。","防止了活跃的 app.asar 托盘崩溃，并修复了 Windows 上的 CP1251 上下文菜单乱码问题。"],"c5Ver":"v3.8.0","c5Title":"四层内存、BYOK gemini-decision-1 与四标签页菜单","c5Items":["紧凑的 4 标签页弹窗（聊天 · 搜索 · AI · 信息），完美适配 13 英寸屏幕且无需滚动。","添加了知识图谱、可选的本地 ONNX 向量、BYOK gemini-decision-1 重排以及 MCP 工具。"],"c6Ver":"v3.0–v3.4","c6Title":"12 种语言、书签、上下文 X 射线与 FTS5+ 搜索","c6Items":["模块化构建，支持 12 种语言的操作系统自动检测、上下文 X 射线迷你进度条、聊天书签、宽度切换器和 Markdown 导出。","引入了智能 BM25+ 搜索（俄语/英语词干提取）和全局 antigravity-memory 技能同步。"]},
+    "zh-TW": {"kicker":"100% 本地 · 零遙測 · MIT 開源","heroTitle":"完整指南與最新功能","heroSub":"AntiGravity Features (Toolkit) 的所有功能盡在同一個本地頁面 —— 每個模組的即時狀態、鍵盤快速鍵、隨貼即用的 MCP 提示詞，以及版本歷史記錄。","searchPh":"篩選功能、工具…","tabFeatures":"所有功能","tabShortcuts":"快速鍵與 MCP","tabChangelog":"最新動態","stLocal":"100% 本地","stAutoOn":"自動更新：開啟","stAutoOff":"自動更新：關閉","stGraph":"圖譜：{n} 個對話","stVecOn":"ONNX 向量：就緒","stVecOff":"ONNX 向量：選用","stByokOn":"BYOK：{n} 個金鑰","stByokOff":"BYOK：未設定","badgeOn":"啟用","badgeOff":"關閉","badgeOpt":"選用","badgeNew":"新功能","badgeAlways":"內建","openWrapped":"開啟 Wrapped →","openReceipt":"1:1 收據 →","openAiStudio":"取得免費金鑰 ↗","openReleases":"完整 GitHub 發布紀錄 ↗","openReadme":"GitHub 上的 README ↗","copyBtn":"複製","copied":"已複製到剪貼簿！","noMatches":"沒有符合您篩選條件的項目。","secShortcuts":"鍵盤快速鍵","secMcp":"內建 MCP 伺服器工具","secPrompts":"隨貼即用的 Agent 提示詞","f1Title":"12 語言 UI在地化","f1Desc":"原生翻譯 Google AntiGravity 2.0 介面與 118+ 個 Agent Marketplace 外掛程式，並支援作業系統自動偵測。包含一個可隱藏頂端列語言膠囊的開關（切換器會保留在「資訊」分頁內）。","f1Where":"頂端列 · (i) → Chat","f2Title":"4 層本地對話記憶","f2Desc":"在 ~38 毫秒內即時搜尋所有過去的對話：SQLite FTS5+ BM25 詞幹提取 (RU/EN)、連結共用檔案/主題的知識圖譜、選用的離線 ONNX 語意向量 (e5-small / gemma-300m)，以及選用的 BYOK Gemini 重新排序。","f2Where":"(i) → Search · {k}","f3Title":"BYOK gemini-decision-1 (0 輸出 Token)","f3Desc":"透過您自己的免費 Google AI Studio 金鑰，提供零輸出 Token 的校準「是/否」、多選題、評分規準、截圖/PDF 視覺 QA，以及候選項目重新排序。支援多金鑰備援/輪詢與每日上限。","f3Where":"(i) → AI tab","f4Title":"Context X-Ray 監控器","f4Desc":"頂端列中的即時上下文視窗使用量條，具有可設定的自動警示閾值 (50–95%)、檢查點追蹤，以及在對話達到極限之前的壓縮回收估算。","f4Where":"Topbar % · (i) → Chat","f5Title":"Wrapped 與靈活收據 (PNG)","f5Desc":"本地分析功能，包含週期選擇器（年度 · 7 天 · 30 天 · 90 天 · 全部 · 自訂日期）與 3 種範圍模式（全部 · 單一專案 · 1 個對話或自訂功能群組）。可匯出 9:16 Story (1080×1920) 或 1:1 Receipt (1080×1080)，並具備隱私模式與公平的按比例 ROI。","f5Where":"(i) → Info / Chat","f6Title":"對話訊息書籤","f6Desc":"在長對話中標記重要訊息，可自訂標籤，並透過浮動導覽器或頂端列書籤計數器直接跳回該訊息。","f6Where":"Message hover · Topbar","f7Title":"對話視窗寬度與簡潔 UI","f7Desc":"在大螢幕顯示器上將狹窄的對話欄位擴展至 960px、1200px 或全寬，並可選擇隱藏 AI Ultra Upgrade 推廣橫幅（連結會整齊地保留在「資訊」分頁內）。","f7Where":"(i) → Chat","f8Title":"將對話匯出為 Markdown (.md)","f8Desc":"一鍵將有效對話整潔地匯出為結構化的 Markdown 檔案，完整保留標題、使用者提示詞、助理回覆與程式碼區塊。","f8Where":"(i) → Chat","f9Title":"原子化自動更新與設定備份","f9Desc":"採用標籤釘選的 GitHub 更新，具備 V8 語法驗證 (node --check)、不新鮮 CDN 防護、指數退避重試、零遙測統計資料，以及 AntiGravity 設定的自動背景備份。","f9Where":"(i) → Info","sc1":"開啟全域 4 層對話搜尋","sc2":"Wrapped 中的下一張/上一張幻燈片","sc3":"暫停/播放 Wrapped 自動播放","sc4":"切換 Wrapped 中的環境和弦","sc5":"關閉開啟的彈出視窗/搜尋視窗","m1":"對過去的對話進行全文 + 圖譜 + 向量 + 重新排序搜尋","m2":"尋找共用檔案、錯誤或實體的相關對話","m3":"即使在超過 30+ MB 的巨大轉錄稿中也能讀取確切的輪次範圍","m4":"零輸出 Token 的「是/否」、MCQ、評分規準與視覺 QA 評分","m5":"檢查 BYOK 決策金鑰、每日上限與配額使用量","m6":"檢查外掛程式版本、修補程式雜湊與更新程式狀態","m7":"切換自動背景 GitHub 更新","m8":"手動檢查並套用最新的 GitHub 發布版本","m9":"強制立即建立本地設定備份快照","m10":"在背景中安全地重建修補後的 app.asar","p1Title":"回顧過去的決策或錯誤修復","p1Body":"搜尋我們過去的對話，找出我們是如何修復驗證重新導向問題的，並列出我們觸及的確切檔案。","p2Title":"透過 gemini-decision-1 審查 git diff","p2Body":"在我提交之前，使用 gemini_decide 針對 3 項檢查（迴歸風險、缺少驗證、機密外洩）對目前的 git diff 進行評分。","p3Title":"對 UI 截圖進行視覺 QA","p3Body":"對最新的截圖執行 gemini_decide，以檢查在深色模式下是否有任何按鈕重疊、文字裁切或對比度不足的問題。","p4Title":"針對 PDF / 規格進行檢查清單審查","p4Body":"根據我們的發布檢查清單，使用 gemini_decide 對此 PDF 規格進行評分，並僅列出未通過的標準。","c1Ver":"v3.11 (次一版本)","c1Title":"互動式指南、靈活的 Wrapped 週期與 3 種模式收據","c1Items":["提供 12 種語言的全新本地 /guide 手冊，包含即時模組狀態、快速鍵、MCP 提示詞與變更日誌。","Wrapped 靈活週期選擇器：年度 · 7 天 · 30 天 · 90 天 · 全部 · 自訂日期，並附帶按比例計算的 Pro ROI。","3 種模式範圍/收據產生器：全部 · 單一專案 · 1 個對話或自訂對話群組（核取方塊）+ 1:1 正方形 PNG 匯出。","在 (i) → Chat 內提供一鍵式「Chat receipt (PNG)」按鈕 +「隱藏語言切換器」膠囊開關。"],"c2Ver":"v3.10.2–v3.10.3","c2Title":"自動更新程式救援、零遙測語言統計與新外掛程式","c2Items":["自動修復舊版 v2.2.8–v2.2.13 的 ENOENT 30 分鐘重試迴圈（扁平化 version.json + 背景技能同步）。","在 stats.cjs 中新增計數器結尾排序、指數退避 (1h → 4h)、零遙測 en.json + 機器人雜訊扣除。","跨 12 種語言翻譯 LegalQuants、PolicyMate，更新 Databricks 與 Runtime 遠端環境，並修復多行空白黏合問題。"],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["100% 本地的 13 張幻燈片年度回顧故事，包含 API 收據估算、編碼時鐘、雙生城市、原型測驗與 1080×1920 PNG 匯出。","採用原子化標籤釘選的 AutoUpdater，具備 backendApiVersion 不新鮮 CDN 防護與 100% 原生 12 語言卡片。"],"c4Ver":"v3.9.0–v3.9.3","c4Title":"AntiGravity v44.9.1 UI、工作列安全性與淺色主題潤飾","c4Items":["+240 個新 UI 字串 × 12 種語言，淺色主題對比度修復與隱藏升級橫幅開關（感謝 @MrRay57）。","防止即時 app.asar 工作列當機，並修復 CP1251 Windows 右鍵選單亂碼。"],"c5Ver":"v3.8.0","c5Title":"4 層記憶、BYOK gemini-decision-1 與 4 分頁選單","c5Items":["精簡的 4 分頁彈出視窗（Chat · Search · AI · Info），可在 13 吋螢幕上完美顯示且無需捲動。","新增知識圖譜、選用的本地 ONNX 向量與 BYOK gemini-decision-1 重新排序及 MCP 工具。"],"c6Ver":"v3.0–v3.4","c6Title":"12 種語言、書籤、Context X-Ray 與 FTS5+ 搜尋","c6Items":["模組化建構，支援 12 種語言的作業系統自動偵測、Context X-Ray 迷你列、對話書籤、寬度切換器與 Markdown 匯出。","引入智慧 BM25+ 搜尋（RU/EN 詞幹提取）與全域 antigravity-memory 技能同步。"]},
+    "es": {"kicker":"100% LOCAL · CERO TELEMETRÍA · CÓDIGO ABIERTO MIT","heroTitle":"Guía completa y Novedades","heroSub":"Todo lo que incluye AntiGravity Features (Toolkit) en una sola página local: estado en vivo de cada módulo, atajos de teclado, comandos MCP listos para copiar y historial de versiones.","searchPh":"Filtrar funciones, herramientas…","tabFeatures":"Todas las funciones","tabShortcuts":"Atajos y MCP","tabChangelog":"Novedades","stLocal":"100% local","stAutoOn":"Actualización automática: ACTIVA","stAutoOff":"Actualización automática: DESACTIVADA","stGraph":"Grafo: {n} chats","stVecOn":"Vectores ONNX: listos","stVecOff":"Vectores ONNX: opcionales","stByokOn":"BYOK: {n} clave(s)","stByokOff":"BYOK: sin configurar","badgeOn":"Activo","badgeOff":"Desactivado","badgeOpt":"Opcional","badgeNew":"Nuevo","badgeAlways":"Integrado","openWrapped":"Abrir Wrapped →","openReceipt":"Recibo 1:1 →","openAiStudio":"Obtener clave gratis ↗","openReleases":"Ver releases en GitHub ↗","openReadme":"README en GitHub ↗","copyBtn":"Copiar","copied":"¡Copiado al portapapeles!","noMatches":"No hay resultados para tu filtro.","secShortcuts":"Atajos de teclado","secMcp":"Herramientas del servidor MCP integrado","secPrompts":"Prompts para agentes listos para copiar","f1Title":"Localización de interfaz en 12 idiomas","f1Desc":"Traducción nativa de la interfaz de Google AntiGravity 2.0 y más de 118 plugins del Agent Marketplace con autodetección del sistema operativo. Incluye un interruptor para ocultar la cápsula de idioma superior (manteniendo el selector dentro de la pestaña Información).","f1Where":"Barra superior · (i) → Chat","f2Title":"Memoria de conversación local de 4 capas","f2Desc":"Búsqueda instantánea en todos los chats anteriores en ~38 ms: SQLite FTS5+ con lematización BM25 (RU/EN), vinculación de archivos/temas mediante grafo de conocimiento, vectores semánticos ONNX offline opcionales (e5-small / gemma-300m) y reordenamiento BYOK con Gemini opcional.","f2Where":"(i) → Buscar · {k}","f3Title":"BYOK gemini-decision-1 (0 tokens de salida)","f3Desc":"Respuestas Sí/No calibradas con cero tokens de salida, opción múltiple, puntuación por rúbrica, control de calidad visual en capturas de pantalla/PDFs y reordenamiento de candidatos mediante tu propia clave gratuita de Google AI Studio. Compatible con conmutación por error multiclave/round-robin y límite diario.","f3Where":"(i) → Pestaña AI","f4Title":"Monitor Context X-Ray","f4Desc":"Barra de uso de la ventana de contexto en tiempo real en la barra superior con umbral de alerta automática configurable (50–95%), seguimiento de puntos de control y estimaciones de recuperación por compactación antes de que tu chat alcance los límites.","f4Where":"% en barra superior · (i) → Chat","f5Title":"Recibos Wrapped y flexibles (PNG)","f5Desc":"Analítica local con selector de período (Año · 7d · 30d · 90d · Todos · Fechas personalizadas) y alcance de 3 modos (Todos · Proyecto único · 1 chat o grupo de funciones personalizado). Exporta historias 9:16 (1080×1920) o recibos 1:1 (1080×1080) con modo de privacidad y ROI proporcional justo.","f5Where":"(i) → Información / Chat","f6Title":"Marcadores de mensajes de chat","f6Desc":"Marca mensajes importantes en conversaciones largas con etiquetas personalizadas opcionales y vuelve directamente a ellos mediante el navegador flotante o el contador de marcadores de la barra superior.","f6Where":"Al pasar el cursor sobre el mensaje · Barra superior","f7Title":"Ancho de chat y UI limpia","f7Desc":"Amplía las columnas de chat estrechas a 960px, 1200px o ancho completo en monitores panorámicos, y oculta opcionalmente el banner promocional de actualización AI Ultra (manteniendo el enlace ordenadamente dentro de la pestaña Información).","f7Where":"(i) → Chat","f8Title":"Exportar chat a Markdown (.md)","f8Desc":"Exportación limpia en un clic de la conversación activa a un archivo Markdown estructurado que conserva los encabezados, los prompts del usuario, las respuestas del asistente y los bloques de código delimitados.","f8Where":"(i) → Chat","f9Title":"Actualizador automático atómico y respaldos de configuración","f9Desc":"Actualizaciones de GitHub fijadas por etiqueta con validación de sintaxis V8 (node --check), protección contra CDN obsoleta, reintentos exponenciales, estadísticas sin telemetría y copias de seguridad automáticas en segundo plano de las configuraciones de AntiGravity.","f9Where":"(i) → Información","sc1":"Abrir búsqueda global de chat de 4 capas","sc2":"Diapositiva siguiente / anterior en Wrapped","sc3":"Pausar / reproducir avance automático en Wrapped","sc4":"Alternar acordes ambientales en Wrapped","sc5":"Cerrar ventana emergente / modal de búsqueda abierto","m1":"Búsqueda de texto completo + grafo + vectores + reordenamiento en chats anteriores","m2":"Encontrar conversaciones relacionadas que compartan archivos, errores o entidades","m3":"Leer rangos de turnos exactos incluso dentro de transcripciones gigantes de más de 30 MB","m4":"Puntuación Sí/No, opción múltiple, rúbrica y control de calidad visual con cero tokens de salida","m5":"Verificar claves de decisión BYOK, límite diario y uso de cuota","m6":"Inspeccionar versión del plugin, hash del parche y estado del actualizador","m7":"Alternar actualizaciones automáticas de GitHub en segundo plano","m8":"Comprobar y aplicar manualmente el último release de GitHub","m9":"Forzar una instantánea de respaldo de configuración local inmediata","m10":"Reconstruir app.asar parcheado de forma segura en segundo plano","p1Title":"Recordar una decisión anterior o corrección de error","p1Body":"Busca en nuestras conversaciones pasadas cómo solucionamos el problema de redirección de autenticación y enumera los archivos exactos que tocamos.","p2Title":"Auditar git diff mediante gemini-decision-1","p2Body":"Usa gemini_decide para evaluar el git diff actual en función de 3 comprobaciones (riesgo de regresión, validación faltante, fuga de secretos) antes de hacer commit.","p3Title":"Control de calidad visual en una captura de pantalla de UI","p3Body":"Ejecuta gemini_decide en la captura de pantalla más reciente para comprobar si algún botón se solapa, el texto se corta o el contraste falla en el modo oscuro.","p4Title":"Revisión de lista de verificación sobre un PDF / especificación","p4Body":"Evalúa esta especificación en PDF con gemini_decide frente a nuestra lista de verificación de lanzamiento y enumera únicamente los criterios que no se cumplan.","c1Ver":"v3.11 (siguiente)","c1Title":"Guía interactiva, períodos de Wrapped flexibles y recibos de 3 modos","c1Items":["Nuevo manual local /guide en 12 idiomas con estado de módulos en vivo, atajos, prompts MCP y registro de cambios.","Selector de período flexible para Wrapped: Año · 7d · 30d · 90d · Todos · Fechas personalizadas con ROI Pro proporcional.","Creador de alcance / recibo de 3 modos: Todos · Proyecto único · 1 chat o grupo de chat personalizado (casillas de verificación) + exportación PNG cuadrada 1:1.","Botón «Recibo de chat (PNG)» con un clic dentro de (i) → Chat + interruptor para «Ocultar selector de idioma» en la cápsula."],"c2Ver":"v3.10.2–v3.10.3","c2Title":"Rescate del actualizador automático, estadísticas de idiomas sin telemetría y nuevos plugins","c2Items":["Bucle de reintento de 30 min ENOENT heredado de v2.2.8–v2.2.13 corregido automáticamente (version.json plano + sincronización de habilidades en segundo plano).","Se agregó ordenamiento de cola de contadores, retroceso exponencial (1h → 4h) + en.json sin telemetría y sustracción de ruido de bots en stats.cjs.","Traducción de LegalQuants, PolicyMate, actualización de entornos remotos de Databricks y Runtime en 12 idiomas + corrección de unión de espacios en blanco multilínea."],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["Historia anual de 13 diapositivas 100% local con estimación de recibo de API, reloj de código, ciudad gemela, test de arquetipos y exportación PNG de 1080×1920.","Actualizador automático atómico fijado por etiqueta con protección contra CDN obsoleta en backendApiVersion y tarjetas nativas en 12 idiomas al 100%."],"c4Ver":"v3.9.0–v3.9.3","c4Title":"UI de AntiGravity v44.9.1, seguridad de bandeja y pulido de tema claro","c4Items":["+240 nuevas cadenas de interfaz × 12 idiomas, correcciones de contraste en el tema claro y alternador para ocultar el banner de actualización (crédito a @MrRay57).","Se evitó el bloqueo de la bandeja en app.asar activo y se corrigió el texto corrupto (mojibake) del menú contextual de Windows en CP1251."],"c5Ver":"v3.8.0","c5Title":"Memoria de 4 capas, BYOK gemini-decision-1 y menú de 4 pestañas","c5Items":["Ventana emergente compacta de 4 pestañas (Chat · Buscar · AI · Info) adaptable a pantallas de 13\" sin desplazamiento.","Se agregó grafo de conocimiento, vectores ONNX locales opcionales, reordenamiento BYOK con gemini-decision-1 y herramienta MCP."],"c6Ver":"v3.0–v3.4","c6Title":"12 idiomas, marcadores, Context X-Ray y búsqueda FTS5+","c6Items":["Compilación modular con autodetección de sistema operativo para 12 idiomas, minibarra Context X-Ray, marcadores de chat, selector de ancho y exportación a Markdown.","Se introdujo búsqueda inteligente BM25+ (lematización RU/EN) y sincronización global de habilidades antigravity-memory."]},
+    "pt-BR": {"kicker":"100% LOCAL · ZERO TELEMETRIA · MIT OPEN SOURCE","heroTitle":"Guia Completo e O Que Há de Novo","heroSub":"Tudo sobre o AntiGravity Features (Toolkit) em uma única página local — status ao vivo de cada módulo, atalhos de teclado, prompts MCP prontos para cópia e histórico de versões.","searchPh":"Filtrar recursos, ferramentas…","tabFeatures":"Todos os Recursos","tabShortcuts":"Atalhos e MCP","tabChangelog":"O Que Há de Novo","stLocal":"100% local","stAutoOn":"Atualização automática: LIGADA","stAutoOff":"Atualização automática: DESLIGADA","stGraph":"Grafo: {n} chats","stVecOn":"Vetores ONNX: pronto","stVecOff":"Vetores ONNX: opcional","stByokOn":"BYOK: {n} chave(s)","stByokOff":"BYOK: não definida","badgeOn":"Ativo","badgeOff":"Desligado","badgeOpt":"Opcional","badgeNew":"Novo","badgeAlways":"Integrado","openWrapped":"Abrir Wrapped →","openReceipt":"Recibo 1:1 →","openAiStudio":"Obter chave grátis ↗","openReleases":"Releases completos no GitHub ↗","openReadme":"README no GitHub ↗","copyBtn":"Copiar","copied":"Copiado para a área de transferência!","noMatches":"Nenhum resultado corresponde ao seu filtro.","secShortcuts":"Atalhos de Teclado","secMcp":"Ferramentas do Servidor MCP Integrado","secPrompts":"Prompts de Agente Prontos para Uso","f1Title":"Localização de IU em 12 Idiomas","f1Desc":"Tradução nativa da interface do Google AntiGravity 2.0 e mais de 118 plugins do Agent Marketplace com detecção automática do SO. Inclui uma chave para ocultar a cápsula de idioma da barra superior (mantendo o seletor dentro da aba Informações).","f1Where":"Barra superior · (i) → Chat","f2Title":"Memória de Conversa Local em 4 Camadas","f2Desc":"Busca instantânea em todos os chats anteriores em ~38 ms: SQLite FTS5+ com radicalização BM25 (RU/EN), vinculação por Grafo de Conhecimento de arquivos/tópicos compartilhados, vetores semânticos ONNX offline opcionais (e5-small / gemma-300m) e reclassificação (reranking) Gemini BYOK opcional.","f2Where":"(i) → Pesquisa · {k}","f3Title":"BYOK gemini-decision-1 (0 Tokens de Saída)","f3Desc":"Sim/Não calibrado com zero tokens de saída, múltipla escolha, pontuação por rubrica, QA visual em capturas de tela/PDFs e reclassificação de candidatos via sua própria chave gratuita do Google AI Studio. Suporta failover/round-robin com várias chaves e limite diário.","f3Where":"(i) → Aba IA","f4Title":"Monitor Context X-Ray","f4Desc":"Barra de uso da janela de contexto em tempo real na barra superior com limite de alerta automático configurável (50–95%), rastreamento de pontos de verificação (checkpoints) e estimativas de recuperação de compactação antes que seu chat atinja os limites.","f4Where":"% da barra superior · (i) → Chat","f5Title":"Wrapped e Recibos Flexíveis (PNG)","f5Desc":"Análises locais com seletor de período (Ano · 7d · 30d · 90d · Todos · Datas personalizadas) e escopo de 3 modos (Todos · Projeto único · 1 chat ou grupo de recursos personalizado). Exporte Stories 9:16 (1080×1920) ou Recibos 1:1 (1080×1080) com Modo de Privacidade e ROI proporcional justo.","f5Where":"(i) → Info / Chat","f6Title":"Marcadores de Mensagem no Chat","f6Desc":"Fixe mensagens importantes em conversas longas com rótulos personalizados opcionais e volte diretamente a elas através do navegador flutuante ou do contador de marcadores da barra superior.","f6Where":"Passar o mouse sobre a mensagem · Barra superior","f7Title":"Largura de Chat e IU Limpa","f7Desc":"Expanda colunas de chat estreitas para 960px, 1200px ou largura total em monitores widescreen e, opcionalmente, oculte o banner promocional do AI Ultra Upgrade (mantendo o link organizadamente dentro da aba Informações).","f7Where":"(i) → Chat","f8Title":"Exportar Chat para Markdown (.md)","f8Desc":"Exportação limpa com um clique da conversa ativa para um arquivo Markdown estruturado, preservando títulos, prompts do usuário, respostas do assistente e blocos de código formatados.","f8Where":"(i) → Chat","f9Title":"Atualizador Automático Atômico e Backups de Configuração","f9Desc":"Atualizações do GitHub fixadas por tag com validação de sintaxe V8 (node --check), proteção contra CDN obsoleta (stale-CDN), tentativa com espera exponencial (backoff), estatísticas sem telemetria e backups automáticos em segundo plano das configurações do AntiGravity.","f9Where":"(i) → Info","sc1":"Abrir busca global de chat em 4 camadas","sc2":"Próximo / anterior slide no Wrapped","sc3":"Pausar / reproduzir avanço automático do Wrapped","sc4":"Alternar acordes ambientes no Wrapped","sc5":"Fechar popover aberto / modal de pesquisa","m1":"Pesquisa de texto completo + grafo + vetor + reclassificação em chats anteriores","m2":"Encontrar conversas relacionadas que compartilham arquivos, erros ou entidades","m3":"Ler intervalos exatos de turnos mesmo dentro de transcrições gigantes de mais de 30 MB","m4":"Pontuação Sim/Não, múltipla escolha, rubrica e QA visual com zero tokens de saída","m5":"Verificar chaves de decisão BYOK, limite diário e uso de cota","m6":"Inspecionar versão do plugin, hash do patch e status do atualizador","m7":"Alternar atualizações automáticas do GitHub em segundo plano","m8":"Verificar e aplicar manualmente o release mais recente do GitHub","m9":"Forçar um snapshot de backup de configuração local imediato","m10":"Recompilar o app.asar com patch com segurança em segundo plano","p1Title":"Lembrar de uma decisão anterior ou correção de bug","p1Body":"Pesquise em nossas conversas anteriores como resolvemos o problema de redirecionamento de autenticação e liste os arquivos exatos que tocamos.","p2Title":"Auditar git diff via gemini-decision-1","p2Body":"Use gemini_decide para pontuar o git diff atual em 3 verificações (risco de regressão, validação ausente, vazamento de segredo) antes que eu faça o commit.","p3Title":"QA visual em uma captura de tela da IU","p3Body":"Execute gemini_decide na captura de tela mais recente para verificar se algum botão se sobrepõe, se há corte de texto ou falha de contraste no modo escuro.","p4Title":"Revisão de checklist sobre um PDF / especificação","p4Body":"Pontue esta especificação em PDF com gemini_decide em relação ao nosso checklist de lançamento e liste apenas os critérios reprovados.","c1Ver":"v3.11 (next)","c1Title":"Guia Interativo, Períodos Wrapped Flexíveis e Recibos em 3 Modos","c1Items":["Novo manual local /guide em 12 idiomas com status de módulos ao vivo, atalhos, prompts MCP e changelog.","Seletor de período flexível no Wrapped: Ano · 7d · 30d · 90d · Todos · Datas personalizadas com ROI Pro proporcional.","Construtor de Escopo / Recibo em 3 modos: Todos · Projeto único · 1 chat ou grupo de chats personalizado (caixas de seleção) + exportação de PNG quadrado 1:1.","Botão de um clique \"Recibo do chat (PNG)\" dentro de (i) → Chat + botão seletor \"Ocultar seletor de idioma\"."],"c2Ver":"v3.10.2–v3.10.3","c2Title":"Resgate do Atualizador Automático, Estatísticas de Idioma Sem Telemetria e Novos Plugins","c2Items":["Loop de repetição de 30 minutos ENOENT legado v2.2.8–v2.2.13 corrigido automaticamente (version.json plano + sincronização de skill em segundo plano).","Adicionada ordenação de cauda de contador, espera exponencial (1h → 4h) e en.json sem telemetria + subtração de ruído de bot em stats.cjs.","Tradução de LegalQuants, PolicyMate, Databricks atualizado e ambientes remotos de Runtime em 12 idiomas + correção de colagem de espaços em branco multilinha."],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["Retrospectiva de ano em story de 13 slides 100% local com estimativa de recibo de API, relógio de código, cidade gêmea, quiz de arquétipo e exportação em PNG 1080×1920.","Atualizador automático atômico fixado por tag com proteção de CDN obsoleta backendApiVersion e cards 100% nativos em 12 idiomas."],"c4Ver":"v3.9.0–v3.9.3","c4Title":"IU do AntiGravity v44.9.1, Segurança da Bandeja e Polimento do Tema Claro","c4Items":["+240 novas strings de IU × 12 idiomas, correções de contraste no tema claro e botão para ocultar banner de Upgrade (crédito de @MrRay57).","Prevenção de falha na bandeja do app.asar ao vivo e correção de mojibake de menu de contexto do Windows CP1251."],"c5Ver":"v3.8.0","c5Title":"Memória em 4 Camadas, BYOK gemini-decision-1 e Menu de 4 Abas","c5Items":["Popup compacto de 4 abas (Chat · Pesquisa · IA · Info) ajustado para telas de 13\" sem rolagem.","Adicionados Grafo de Conhecimento, vetores ONNX locais opcionais, reclassificação BYOK gemini-decision-1 e ferramenta MCP."],"c6Ver":"v3.0–v3.4","c6Title":"12 Idiomas, Marcadores, Context X-Ray e Busca FTS5+","c6Items":["Compilação modularizada com detecção automática de SO para 12 idiomas, minibarra Context X-Ray, marcadores de chat, alternador de largura e exportação em Markdown.","Introdução da busca inteligente BM25+ (radicalização RU/EN) e sincronização global de skills de antigravity-memory."]},
+    "ja": {"kicker":"完全ローカル · テレメトリー一切なし · MITオープンソース","heroTitle":"完全ガイド＆新機能","heroSub":"AntiGravity Features (Toolkit) のすべての機能が1つのローカルページに — 各モジュールの稼働状況、キーボードショートカット、そのまま使えるMCPプロンプト、リリース履歴を確認できます。","searchPh":"機能やツールを絞り込み…","tabFeatures":"すべての機能","tabShortcuts":"ショートカット＆MCP","tabChangelog":"新着情報","stLocal":"100%ローカル","stAutoOn":"自動アップデート：ON","stAutoOff":"自動アップデート：OFF","stGraph":"グラフ: {n} 件のチャット","stVecOn":"ONNXベクター：準備完了","stVecOff":"ONNX vectors: optional","stByokOn":"BYOK: {n} 個のキー","stByokOff":"BYOK：未設定","badgeOn":"有効","badgeOff":"オフ","badgeOpt":"オプション","badgeNew":"新機能","badgeAlways":"内蔵","openWrapped":"Wrappedを開く →","openReceipt":"1:1 レシート →","openAiStudio":"無料キーを取得 ↗","openReleases":"GitHubの全リリース ↗","openReadme":"GitHub上のREADME ↗","copyBtn":"コピー","copied":"クリップボードにコピーしました！","noMatches":"条件に一致する機能がありません。","secShortcuts":"キーボードショートカット","secMcp":"内蔵MCPサーバーツール","secPrompts":"すぐに使えるエージェントプロンプト","f1Title":"12言語のUIローカライズ","f1Desc":"Google AntiGravity 2.0 インターフェースおよび118種類以上のAgent Marketplaceプラグインを、OSの自動検出しネイティブ翻訳します。トップバーの言語カプセルを非表示にするトグル（切り替え機能は「情報」タブ内に保持）も含まれています。","f1Where":"トップバー · (i) → チャット","f2Title":"4層ローカル会話メモリ","f2Desc":"過去のすべてのチャットを約38msで高速検索：SQLite FTS5+ BM25ステミング（ロシア語/英語）、共有ファイルやトピックをリンクするナレッジグラフ、オプションのオフラインONNXセマンティックベクター（e5-small / gemma-300m）、およびオプションのBYOK Geminiリランキング。","f2Where":"(i) → 検索 · {k}","f3Title":"BYOK gemini-decision-1（出力トークン0）","f3Desc":"出力トークン消費ゼロでキャリブレーションされたYes/No判定、多肢選択問題、ルーブリック採点、スクリーンショット/PDFの視覚的QA、およびご自身の無料の Google AI Studio キーによる候補リランキングを行います。複数キーのフェイルオーバー/ラウンドロビンや、1日の上限設定をサポートしています。","f3Where":"(i) → AIタブ","f4Title":"コンテキスト X-Ray モニター","f4Desc":"チャットが制限に達する前に、設定可能な自動警告閾値（50〜95%）、チェックポイント追跡、コンパクション回収予測を備えたリアルタイムのコンテキストウィンドウ使用状況バーをトップバーに表示します。","f4Where":"トップバー % · (i) → チャット","f5Title":"Wrapped & 柔軟なレシート (PNG)","f5Desc":"期間ピッカー（年間 · 7日 · 30日 · 90日 · 全期間 · カスタム日付）と3つのスコープモード（すべて · 単一プロジェクト · 1つのチャットまたはカスタム機能グループ）を備えたローカルアナリティクス。プライバシーモードと公正な日割りROIを備えた、9:16のストーリー（1080×1920）または1:1のレシート（1080×1080）のエクスポート。","f5Where":"(i) → 情報 / チャット","f6Title":"チャットメッセージのブックマーク","f6Desc":"長文の会話の中で重要なメッセージにカスタムラベルを付けてピン留めし、フローティングナビゲーターやトップバーのブックマークカウンターからすぐにジャンプできます。","f6Where":"メッセージホバー · トップバー","f7Title":"チャット幅の調整 ＆ クリーンUI","f7Desc":"ワイド画面モニターに合わせて、狭いチャットカラムを960px、1200px、または全幅に拡大できます。また、AI Ultra Upgradeのプロモバナーをオプションで非表示にすることもできます（リンクは「情報」タブ内に綺麗に保持されます）。","f7Where":"(i) → チャット","f8Title":"チャットをMarkdown (.md)形式でエクスポート","f8Desc":"見出し、ユーザープロンプト、アシスタントの返答、コードブロックを保持したまま、アクティブな会話を構造化されたMarkdownファイルにワンクリックでクリーンに書き出せます。","f8Where":"(i) → チャット","f9Title":"アトミック自動アップグレーダー ＆ 設定バックアップ","f9Desc":"V8構文検証（node --check）、古いCDNのガード、指数バックオフ再試行、テレメトリーゼロの統計情報を備えた、タグ付きのGitHubアップデート、およびAntiGravity設定の自動バックアップ。","f9Where":"(i) → 情報","sc1":"グローバルな4層チャット検索を開く","sc2":"Wrappedの次のスライド / 前のスライド","sc3":"Wrappedの自動送りの一時停止 / 再生","sc4":"Wrappedのアンビエントコードの切り替え","sc5":"開いているポップオーバー / 検索モーダルを閉じる","m1":"過去のチャット全体に対する全文検索 + グラフ + ベクター + リランキング検索","m2":"ファイル、エラー、エンティティを共有している関連する会話を見つける","m3":"30MBを超えるような巨大なトランスクリプト内でも、正確なターンの範囲を読み取る","m4":"出力トークンゼロでのYes/No、MCQ、ルーブリックおよび視覚的QAスコアリング","m5":"BYOK決定キー、1日の上限、クオータの使用状況を確認する","m6":"プラグインのバージョン、パッチハッシュ、アップグレーダーの状態を検査する","m7":"GitHubのバックグラウンド自動アップデートの切り替え","m8":"手動で最新のGitHubリリースを確認して適用する","m9":"ローカル設定バックアップのスナップショットを即座に強制実行する","m10":"パッチ適用済みの app.asar をバックグラウンドで安全に再ビルドする","p1Title":"過去の決定事項やバグ修正を呼び出す","p1Body":"認証リダイレクトの問題をどのように修正したか過去の会話から検索し、触ったファイルの正確なリストアップを行います。","p2Title":"gemini-decision-1 で git diff を監査する","p2Body":"コミットする前に、gemini_decide を使用して現在の git diff を3つのチェック項目（リグレッションリスク、バリデーション漏れ、シークレット漏洩）でスコア化します。","p3Title":"UIのスクリーンショットの視覚的QA","p3Body":"最新のスクリーンショットに対して gemini_decide を実行し、ダークモード時にボタンの重なり、テキストの切れ、コントラストの不備がないかチェックします。","p4Title":"PDF / 仕様書に対するチェックリストレビュー","p4Body":"このPDFの仕様書をリリースチェックリストと照らし合わせて gemini_decide でスコア化し、不合格となった基準のみを一覧表示します。","c1Ver":"v3.11 (next)","c1Title":"インタラクティブガイド、柔軟なWrapped期間、3モードレシート","c1Items":["モジュールのライブステータス、ショートカット、MCPプロンプト、変更履歴を備えた12言語の新しいローカル /guide ハンドブック。","Wrappedの柔軟な期間ピッカー：年間 · 7日 · 30日 · 90日 · 全期間 · 日割りPro ROI付きカスタム日付。","3モードスコープ / レシートビルダー：すべて · 単一プロジェクト · 1つのチャットまたはカスタムチャットグループ（チェックボックス） ＋ 1:1の正方形PNGエクスポート。","(i) → チャット 内にワンクリックの「チャットレシート (PNG)」ボタンを追加 ＋ 「言語スイッチャーを隠す」カプセルトグル。"],"c2Ver":"v3.10.2–v3.10.3","c2Title":"自動アップグレーダーの復旧、テレメトリーゼロの言語統計、および新プラグイン","c2Items":["従来の v2.2.8–v2.2.13 における ENOENT 30分リトライループを自動修復（フラットな version.json ＋ バックグラウンドのスキル同期）。","カウンターの末尾順序の追加、指数バックオフ（1h → 4h） ＋ stats.cjs におけるテレメトリーゼロの en.json ＋ ボットノイズの除外。","LegalQuants、PolicyMateの翻訳、12言語にわたるDatabricksおよびRuntimeリモート環境の更新 ＋ 複数行の空白の結合を修正。"],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["100%ローカルの13スライドの年間振り返りストーリー（APIレシート見積もり、コーディング時計、双子の都市、アーキタイプクイズ ＋ 1080×1920のPNGエクスポート）。","backendApiVersionの古いCDN保護機能を備えた、タグピン留めアトミックAutoUpdater ＋ 100%ネイティブの12言語カード。"],"c4Ver":"v3.9.0–v3.9.3","c4Title":"AntiGravity v44.9.1 UI、トレイの安全性 ＆ ライトテーマのブラッシュアップ","c4Items":["+240の新UI文字列 × 12言語、ライトテーマのコントラスト修正 ＆ 制限バナー非表示トグルの追加（クレジット @MrRay57）。","ライブの app.asar トレイのクラッシュを防止し、Windowsコンテキストメニューの CP1251 文字化けを修正。"],"c5Ver":"v3.8.0","c5Title":"4層メモリ、BYOK gemini-decision-1 ＆ 4タブメニュー","c5Items":["スクロールなしで13インチ画面に収まる、コンパクトな4タブポップアップ（チャット · 検索 · AI · 情報）。","ナレッジグラフ、オプションのローカルONNXベクター、BYOK gemini-decision-1 リランキングおよびMCPツールを追加。"],"c6Ver":"v3.0–v3.4","c6Title":"12言語対応、ブックマーク、コンテキスト X-Ray ＆ FTS5+ 検索","c6Items":["12言語のOS自動検出を備えたモジュール型ビルド、Context X-Rayミニバー、チャットブックマーク、幅スイッチャー、Markdownエクスポート。","スマートな BM25+ 検索（ロシア語/英語のステミング）およびグローバルな antigravity-memory のスキル同期を導入。"]},
+    "ko": {"kicker":"100% 로컬 · 제로 텔레메트리 · MIT 오픈 소스","heroTitle":"완벽 가이드 및 새로운 기능","heroSub":"모든 AntiGravity Features (Toolkit) 기능이 하나의 로컬 페이지에 담겨 있습니다 — 모든 모듈의 실시간 상태, 키보드 단축키, 복사하여 바로 쓰는 MCP 프롬프트, 그리고 릴리스 내역을 확인하세요.","searchPh":"기능, 도구 필터링…","tabFeatures":"모든 기능","tabShortcuts":"단축키 및 MCP","tabChangelog":"새로운 소식","stLocal":"100% 로컬","stAutoOn":"자동 업데이트: 켜짐","stAutoOff":"자동 업데이트: 꺼짐","stGraph":"그래프: {n}개 채팅","stVecOn":"ONNX 벡터: 준비됨","stVecOff":"ONNX 벡터: 선택 사항","stByokOn":"BYOK: {n}개 키","stByokOff":"BYOK: 설정 안 됨","badgeOn":"활성","badgeOff":"꺼짐","badgeOpt":"선택 사항","badgeNew":"신규","badgeAlways":"내장됨","openWrapped":"Wrapped 열기 →","openReceipt":"1:1 영수증 →","openAiStudio":"무료 키 받기 ↗","openReleases":"전체 GitHub 릴리스 ↗","openReadme":"GitHub의 README ↗","copyBtn":"복사","copied":"클립보드에 복사되었습니다!","noMatches":"필터와 일치하는 항목이 없습니다.","secShortcuts":"키보드 단축키","secMcp":"내장 MCP 서버 도구","secPrompts":"바로 복사해 쓰는 에이전트 프롬프트","f1Title":"12개 언어 UI 현지화","f1Desc":"OS 자동 감지를 지원하는 Google AntiGravity 2.0 인터페이스 및 118개 이상의 에이전트 마켓플레이스 플러그인 기본 번역. 상단바 언어 캡슐을 숨기는 토글(정보 탭 내부의 스위치 유지)을 포함합니다.","f1Where":"상단바 · (i) → 채팅","f2Title":"4계층 로컬 대화 메모리","f2Desc":"~38ms 만에 모든 과거 채팅 즉시 검색: SQLite FTS5+ BM25 형태소 분석(러시아어/영어), 공유 파일/주소를 연결하는 지식 그래프, 오프라인 ONNX 의미론적 벡터(e5-small / gemma-300m, 선택 사항), 그리고 BYOK Gemini 순위 재지정(선택 사항).","f2Where":"(i) → 검색 · {k}","f3Title":"BYOK gemini-decision-1 (출력 토큰 0)","f3Desc":"출력 토큰 없이 보정된 Yes/No, 객관식, 채점 기준표(루브릭) 평가, 스크린샷/PDF 시각적 QA, 그리고 사용자의 무료 Google AI Studio 키를 통한 후보 순위 재지정. 멀티 키 장애 조치/라운드 로빈 및 일일 한도 지원.","f3Where":"(i) → AI 탭","f4Title":"Context X-Ray 모니터","f4Desc":"채팅이 한계에 도달하기 전에 설정 가능한 자동 알림 임계값(50–95%), 체크포인트 추적, 압축 복구 예상치를 제공하는 상단바 실시간 컨텍스트 창 사용량 바.","f4Where":"상단바 % · (i) → 채팅","f5Title":"Wrapped 및 유연한 영수증 (PNG)","f5Desc":"기간 선택기(연도 · 7일 · 30일 · 90일 · 전체 · 사용자 지정 날짜)와 3가지 모드 범위(전체 · 단일 프로젝트 · 채팅 1개 또는 사용자 지정 기능 그룹)를 지원하는 로컬 분석. 개인정보 보호 모드와 공정한 비례 배분 ROI를 갖춘 9:16 스토리(1080×1920) 또는 1:1 영수증(1080×1080) 내보내기.","f5Where":"(i) → 정보 / 채팅","f6Title":"채팅 메시지 북마크","f6Desc":"사용자 지정 라벨(선택 사항)을 사용하여 긴 대화에서 중요한 메시지를 고정하고, 플로팅 내비게이터나 상단바 북마크 카운터를 통해 해당 메시지로 바로 이동할 수 있습니다.","f6Where":"메시지 호버 · 상단바","f7Title":"채팅 너비 및 깔끔한 UI","f7Desc":"와이드스크린 모니터에서 좁은 채팅 열을 960px, 1200px 또는 전체 너비로 확장하고, AI Ultra Upgrade 프로모션 배너를 선택적으로 숨깁니다(링크는 정보 탭 내부에 깔끔하게 유지됨).","f7Where":"(i) → 채팅","f8Title":"Markdown(.md)으로 채팅 내보내기","f8Desc":"제목, 사용자 프롬프트, 어시스턴트 답변, 코드 블록을 보존하면서 활성 대화를 구조화된 Markdown 파일로 한 번에 깔끔하게 내보냅니다.","f8Where":"(i) → 채팅","f9Title":"원자적 자동 업데이트 및 설정 백업","f9Desc":"V8 구문 검사(node --check), 부실 CDN 보호, 지수 백오프 재시도, 제로 텔레메트리 통계, 그리고 AntiGravity 설정의 자동 백그라운드 백업이 적용된 태그 고정 GitHub 업데이트.","f9Where":"(i) → 정보","sc1":"전글로벌 4계층 채팅 검색 열기","sc2":"Wrapped의 다음/이전 슬라이드","sc3":"Wrapped 자동 진행 일시정지/재생","sc4":"Wrapped 주변 코드 토글","sc5":"열린 팝오버/검색 모달 닫기","m1":"과거 채팅에 대한 전문 검색 + 그래프 + 벡터 + 순위 재지정 검색","m2":"파일, 오류 또는 개체를 공유하는 관련 대화 찾기","m3":"30MB가 넘는 거대한 대화 기록 내에서도 정확한 턴 범위 읽기","m4":"출력 토큰 없는 Yes/No, 객관식, 루브릭 및 시각적 QA 채점","m5":"BYOK 결정 키, 일일 한도 및 할당량 사용량 확인","m6":"플러그인 버전, 패치 해시 및 업데이터 상태 검사","m7":"자동 백그라운드 GitHub 업데이트 토글","m8":"최신 GitHub 릴리스 수동 확인 및 적용","m9":"즉시 로컬 설정 백업 스냅샷 강제 실행","m10":"백그라운드에서 패치된 app.asar 안전하게 재빌드","p1Title":"과거 결정이나 버그 수정 기억하기","p1Body":"인증 리디렉션 문제를 어떻게 해결했는지 과거 대화에서 검색하고 우리가 수정한 정확한 파일들을 나열해 주세요.","p2Title":"gemini-decision-1을 통한 git diff 검토","p2Body":"커밋하기 전에 gemini_decide를 사용하여 현재 git diff를 3가지 검사 항목(회귀 위험, 누락된 유효성 검사, 시크릿 유출)으로 평가하세요.","p3Title":"UI 스크린샷에 대한 시각적 QA","p3Body":"최신 스크린샷에서 gemini_decide를 실행하여 다크 모드에서 버튼 겹침, 텍스트 잘림 또는 대비 부족 문제가 있는지 확인하세요.","p4Title":"PDF / 사양서에 대한 체크리스트 검토","p4Body":"릴리스 체크리스트를 기준으로 gemini_decide로 이 PDF 사양서를 평가하고 실패한 기준만 나열해 주세요.","c1Ver":"v3.11 (다음)","c1Title":"대화형 가이드, 유연한 Wrapped 기간 및 3모드 영수증","c1Items":["라이브 모듈 상태, 단축키, MCP 프롬프트 및 변경 로그를 포함하는 12개 언어의 새로운 로컬 /guide 핸드북.","Wrapped 유연한 기간 선택기: 연도 · 7일 · 30일 · 90일 · 전체 · 비례 배분 프로 ROI가 포함된 사용자 지정 날짜.","3모드 범위/영수증 빌더: 전체 · 단일 프로젝트 · 채팅 1개 또는 사용자 지정 채팅 그룹(체크박스) + 1:1 정사각형 PNG 내보내기.","(i) → 채팅 내 원클릭 \"채팅 영수증 (PNG)\" 버튼 + \"언어 스위치 숨기기\" 캡슐 토글 추가."],"c2Ver":"v3.10.2–v3.10.3","c2Title":"자동 업데이터 복구, 제로 텔레메트리 언어 통계 및 신규 플러그인","c2Items":["레거시 v2.2.8–v2.2.13 ENOENT 30분 재시도 루프 자동 복구 (flat version.json + 백그라운드 스킬 동기화).","카운터 테일 순서 지정, 지수 백오프(1시간 → 4시간) 및 stats.cjs 내 제로 텔레메트리 en.json + 봇 노이즈 제거 추가.","12개 언어로 LegalQuants, PolicyMate 번역, Databricks 및 Runtime 원격 환경 업데이트 + 여러 줄 공백 붙여넣기 문제 수정."],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["API 영수증 추정치, 코딩 시계, 트윈 시티, 성향 퀴즈 및 1080×1920 PNG 내보내기를 포함하는 100% 로컬 13슬라이드 올해의 리뷰 스토리.","backendApiVersion 부실 CDN 보호 및 100% 네이티브 12개 언어 카드가 포함된 원자적 태그 고정 AutoUpdater."],"c4Ver":"v3.9.0–v3.9.3","c4Title":"AntiGravity v44.9.1 UI, 트레이 안정성 및 라이트 테마 다듬기","c4Items":["+240개의 새로운 UI 문자열 × 12개 언어, 라이트 테마 대비 수정 및 업그레이드 배너 숨기기 토글 추가 (기여자 @MrRay57).","실행 중인 app.asar 트레이 충돌 방지 및 CP1251 Windows 컨텍스트 메뉴 깨짐 현상 수정."],"c5Ver":"v3.8.0","c5Title":"4계층 메모리, BYOK gemini-decision-1 및 4탭 메뉴","c5Items":["스크롤 없이 13인치 화면에 맞는 컴팩트한 4탭 팝업(채팅 · 검색 · AI · 정보).","지식 그래프, 선택적 로컬 ONNX 벡터 및 BYOK gemini-decision-1 순위 재지정 및 MCP 도구 추가."],"c6Ver":"v3.0–v3.4","c6Title":"12개 언어, 북마크, Context X-Ray 및 FTS5+ 검색","c6Items":["12개 언어 OS 자동 감지, Context X-Ray 미니바, 채팅 북마크, 너비 스위치 및 Markdown 내보내기가 적용된 모듈화된 빌드.","스마트 BM25+ 검색(러시아어/영어 형태소 분석) 및 글로벌 antigravity-memory 스킬 동기화 도입."]},
+    "de": {"kicker":"100 % LOKAL · KEINE TELEMETRIE · MIT OPEN SOURCE","heroTitle":"Vollständiger Leitfaden & Was ist neu","heroSub":"Alles in AntiGravity Features (Toolkit) auf einer lokalen Seite vereint — Live-Status aller Module, Tastenkombinationen, kopierbereite MCP-Prompts und Release-Historie.","searchPh":"Funktionen, Tools filtern…","tabFeatures":"Alle Funktionen","tabShortcuts":"Tastenkombinationen & MCP","tabChangelog":"Was ist neu","stLocal":"100 % lokal","stAutoOn":"Automatische Updates: EIN","stAutoOff":"Automatische Updates: AUS","stGraph":"Graph: {n} Chats","stVecOn":"ONNX-Vektoren: bereit","stVecOff":"ONNX-Vektoren: optional","stByokOn":"BYOK: {n} Schlüssel","stByokOff":"BYOK: nicht festgelegt","badgeOn":"Aktiv","badgeOff":"Aus","badgeOpt":"Optional","badgeNew":"Neu","badgeAlways":"Integriert","openWrapped":"Wrapped öffnen →","openReceipt":"1:1 Beleg →","openAiStudio":"Kostenlosen Schlüssel holen ↗","openReleases":"Vollständige GitHub-Releases ↗","openReadme":"README auf GitHub ↗","copyBtn":"Kopieren","copied":"In die Zwischenablage kopiert!","noMatches":"Keine Treffer für deinen Filter.","secShortcuts":"Tastenkombinationen","secMcp":"Integrierte MCP-Server-Tools","secPrompts":"Kopierbereite Agent-Prompts","f1Title":"12-Sprachen-UI-Lokalisierung","f1Desc":"Native Übersetzung der Google AntiGravity 2.0-Oberfläche und von über 118 Agent-Marketplace-Plugins mit automatischer Betriebssystem-Erkennung. Enthält einen Umschalter, um die Sprachkapsel in der oberen Leiste auszublenden (wobei der Umschalter im Info-Tab erhalten bleibt).","f1Where":"Obere Leiste · (i) → Chat","f2Title":"4-Schichten-Lokaler Konversationsspeicher","f2Desc":"Sofortige Suche über alle vergangenen Chats in ca. 38 ms: SQLite FTS5+ BM25 Stemming (RU/EN), Knowledge-Graph-Verknüpfung gemeinsam genutzter Dateien/Themen, optionale Offline-ONNX-Semantikvektoren (e5-small / gemma-300m) und optionales BYOK Gemini-Reranking.","f2Where":"(i) → Suchen · {k}","f3Title":"BYOK gemini-decision-1 (0 Ausgabetokens)","f3Desc":"Kalibrierte Ja/Nein-Entscheidungen mit null Ausgabetokens, Multiple-Choice, Rubrikbewertung, visuelle QA zu Screenshots/PDFs und Kandidaten-Reranking über deinen eigenen kostenlosen Google AI Studio-Schlüssel. Unterstützt Failover/Round-Robin mit mehreren Schlüsseln und ein tägliches Limit.","f3Where":"(i) → KI-Tab","f4Title":"Context X-Ray Monitor","f4Desc":"Kontextfenster-Nutzungsleiste in Echtzeit in der oberen Leiste mit konfigurierbarem Auto-Warnschwellenwert (50–95%), Checkpoint-Verfolgung und Schätzungen zur Komprimierungsbereinigung, bevor dein Chat die Limits erreicht.","f4Where":"Obere Leiste % · (i) → Chat","f5Title":"Wrapped & Flexible Belege (PNG)","f5Desc":"Lokale Analysen mit Zeitraumauswahl (Jahr · 7T · 30T · 90T · Alle · Benutzerdefinierte Daten) und 3-Modus-Umfang (Alle · Einzelnes Projekt · 1 Chat oder benutzerdefinierte Funktionsgruppe). Exportiere 9:16 Story (1080×1920) oder 1:1 Beleg (1080×1080) mit Datenschutzmodus und fairem anteiligem ROI.","f5Where":"(i) → Info / Chat","f6Title":"Chat-Nachrichten-Lesezeichen","f6Desc":"Pinhole wichtige Nachrichten in langen Konversationen mit optionalen benutzerdefinierten Labels fest und springe über den flotten Navigator oder den Lesezeichen-Zähler in der oberen Leiste direkt zu ihnen zurück.","f6Where":"Nachricht-Hover · Obere Leiste","f7Title":"Chat-Breite & Saubere UI","f7Desc":"Erweitere schmale Chat-Spalten auf Breitbildmonitoren auf 960px, 1200px oder volle Breite und blende optional das AI Ultra Upgrade-Werbebanner aus (wobei der Link übersichtlich im Info-Tab bleibt).","f7Where":"(i) → Chat","f8Title":"Chat nach Markdown (.md) exportieren","f8Desc":"Sauberer Export der aktiven Konversation mit nur einem Klick in eine strukturierte Markdown-Datei unter Beibehaltung von Überschriften, Nutzer-Prompts, Assistenten-Antworten und Code-Blöcken.","f8Where":"(i) → Chat","f9Title":"Atomarer Auto-Updater & Konfigurations-Backups","f9Desc":"An Tags angeheftete GitHub-Updates mit V8-Syntaxvalidierung (node --check), Schutz vor veraltetem CDN, exponentiellem Backoff bei Wiederholungen, telemetriefreien Statistiken und automatischen Hintergrund-Backups der AntiGravity-Konfigurationen.","f9Where":"(i) → Info","sc1":"Globale 4-Schichten-Chat-Suche öffnen","sc2":"Nächste / vorherige Folie in Wrapped","sc3":"Automatisches Weiterlaufen in Wrapped anhalten / fortsetzen","sc4":"Umgebungsakkorde in Wrapped umschalten","sc5":"Offenes Popover / Suchmodal schließen","m1":"Volltext- + Graph- + Vektor- + Rerank-Suche über vergangene Chats","m2":"Verwandte Konversationen finden, die Dateien, Fehler oder Entitäten gemeinsam haben","m3":"Genaue Antwortbereiche selbst in riesigen Transkripten von über 30 MB lesen","m4":"Ja/Nein, MCQ-, Rubrik- und visuelle QA-Bewertung mit null Ausgabetokens","m5":"BYOK-Entscheidungsschlüssel, tägliches Limit & Quota-Nutzung überprüfen","m6":"Plugin-Version, Patch-Hash & Updater-Status untersuchen","m7":"Automatische GitHub-Hintergrundupdates umschalten","m8":"Manuell nach dem neuesten GitHub-Release suchen und dieses anwenden","m9":"Einen sofortigen Snapshot des lokalen Konfigurations-Backups erzwingen","m10":"Gepatchte app.asar sicher im Hintergrund neu erstellen","p1Title":"Eine vergangene Entscheidung oder Fehlerbehebung in Erinnerung rufen","p1Body":"Durchsuche unsere vergangenen Konversationen danach, wie wir das Authentifizierungs-Weiterleitungsproblem behoben haben, und liste die genauen Dateien auf, die wir berührt haben.","p2Title":"Git diff über gemini-decision-1 prüfen","p2Body":"Verwende gemini_decide, um das aktuelle git diff vor meinem Commit anhand von 3 Prüfungen zu bewerten (Regressionsrisiko, fehlende Validierung, Geheimnisleck).","p3Title":"Visuelle QA für einen UI-Screenshot","p3Body":"Führe gemini_decide auf dem neuesten Screenshot aus, um zu prüfen, ob sich Schaltflächen überlappen, Text abgeschnitten wird oder der Kontrast im Dunkelmodus fehlschlägt.","p4Title":"Checklisten-Überprüfung für ein PDF / eine Spezifikation","p4Body":"Bewerte diese PDF-Spezifikation mit gemini_decide anhand unserer Release-Checkliste und liste nur die Kriterien auf, die nicht bestanden wurden.","c1Ver":"v3.11 (nächste)","c1Title":"Interaktiver Leitfaden, flexible Wrapped-Zeiträume & Belege mit 3 Modi","c1Items":["Neues lokales /guide-Handbuch in 12 Sprachen mit Live-Modulstatus, Tastenkombinationen, MCP-Prompts & Changelog.","Flexibler Wrapped-Zeitraumwähler: Jahr · 7T · 30T · 90T · Alle · Benutzerdefinierte Daten mit anteiligem Pro-ROI.","3-Modus-Umfang / Beleg-Generator: Alle · Einzelnes Projekt · 1 Chat oder benutzerdefinierte Chat-Gruppe (Kontrollkästchen) + 1:1 quadratischer PNG-Export.","„Chat-Beleg (PNG)“-Schaltfläche mit einem Klick in (i) → Chat + Umschalter für „Sprachumschalter ausblenden“."],"c2Ver":"v3.10.2–v3.10.3","c2Title":"Auto-Updater-Rettung, telemetriefreie Sprachstatistiken & neue Plugins","c2Items":["Automatische Behebung der Legacy-v2.2.8–v2.2.13 ENOENT 30-Minuten-Wiederholungsschleife (flache version.json + Hintergrund-Skill-Sync).","Zähler-Ende-Reihenfolge, exponentielles Backoff (1 Std. → 4 Std.) & telemetriefreie en.json + Bot-Rausch-Subtraktion in stats.cjs hinzugefügt.","LegalQuants und PolicyMate übersetzt, Databricks & Runtime-Remote-Umgebungen in 12 Sprachen aktualisiert + Zusammenkleben von mehrzeiligen Leerzeichen behoben."],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["100 % lokale 13-Folien-Jahresrückblick-Story mit API-Belegschätzung, Programmieruhr, Partnerstadt, Archetyp-Quiz & 1080×1920 PNG-Export.","Atomarer, an Tags angehefteter AutoUpdater mit backendApiVersion-Schutz vor veraltetem CDN & 100 % nativen 12-Sprachen-Karten."],"c4Ver":"v3.9.0–v3.9.3","c4Title":"AntiGravity v44.9.1 UI, Tray-Sicherheit & Feinschliff des hellen Designs","c4Items":["+240 neue UI-Strings × 12 Sprachen, Korrekturen des Kontrasts im hellen Design & Umschalter zum Ausblenden des Upgrade-Banners (Dank an @MrRay57).","Absturz des Live-app.asar-Trays verhindert und Windows-Kontextmenü-Mojibake für CP1251 behoben."],"c5Ver":"v3.8.0","c5Title":"4-Schichten-Speicher, BYOK gemini-decision-1 & 4-Tab-Menü","c5Items":["Kompaktes 4-Tab-Popup (Chat · Suchen · KI · Info), das ohne Scrollen auf 13\"-Bildschirme passt.","Knowledge-Graph, optionale lokale ONNX-Vektoren & BYOK gemini-decision-1 Reranking sowie MCP-Tool hinzugefügt."],"c6Ver":"v3.0–v3.4","c6Title":"12 Sprachen, Lesezeichen, Context X-Ray & FTS5+ Suche","c6Items":["Modularisierter Build mit automatischer Betriebssystemerkennung für 12 Sprachen, Context X-Ray Mini-Leiste, Chat-Lesezeichen, Breitenschalter & Markdown-Export.","Intelligente BM25+-Suche (RU/EN Stemming) & globale antigravity-memory-Skill-Synchronisierung eingeführt."]},
+    "fr": {"kicker":"100% LOCAL · ZÉRO TÉLÉMÉTRIE · OPEN SOURCE MIT","heroTitle":"Guide complet et nouveautés","heroSub":"Tout ce qui se trouve dans AntiGravity Features (Toolkit) sur une seule page locale — état en direct de chaque module, raccourcis clavier, prompts MCP prêts à l'emploi et historique des versions.","searchPh":"Filtrer les fonctionnalités, outils…","tabFeatures":"Toutes les fonctionnalités","tabShortcuts":"Raccourcis et MCP","tabChangelog":"Nouveautés","stLocal":"100 % local","stAutoOn":"Mise à jour auto : ACTIVER","stAutoOff":"Mise à jour auto : DÉSACTIVER","stGraph":"Graphe : {n} chats","stVecOn":"Vecteurs ONNX : prêts","stVecOff":"Vecteurs ONNX : optionnels","stByokOn":"BYOK : {n} clé(s)","stByokOff":"BYOK : non définie","badgeOn":"Actif","badgeOff":"Désactivé","badgeOpt":"Optionnel","badgeNew":"Nouveau","badgeAlways":"Intégré","openWrapped":"Ouvrir Wrapped →","openReceipt":"Reçu 1:1 →","openAiStudio":"Obtenir une clé gratuite ↗","openReleases":"Toutes les versions GitHub ↗","openReadme":"README sur GitHub ↗","copyBtn":"Copier","copied":"Copié dans le presse-papier !","noMatches":"Aucun résultat ne correspond à votre filtre.","secShortcuts":"Raccourcis clavier","secMcp":"Outils de serveur MCP intégrés","secPrompts":"Prompts d'agent prêts à l'emploi","f1Title":"Traduction de l'interface en 12 langues","f1Desc":"Traduction native de l'interface de Google AntiGravity 2.0 et de plus de 118 plugins du Marketplace des agents avec détection automatique du système d'exploitation. Inclut une option pour masquer la capsule de langue de la barre supérieure (en conservant le sélecteur dans l'onglet Info).","f1Where":"Barre sup. · (i) → Chat","f2Title":"Mémoire de conversation locale à 4 couches","f2Desc":"Recherche instantanée dans tous les chats précédents en ~38 ms : SQLite FTS5+ avec racinisation BM25+ (RU/EN), liaison par graphe de connaissances des fichiers/sujets partagés, vecteurs sémantiques ONNX hors ligne optionnels (e5-small / gemma-300m) et réordonnancement BYOK Gemini optionnel.","f2Where":"(i) → Recherche · {k}","f3Title":"BYOK gemini-decision-1 (0 jeton de sortie)","f3Desc":"Évaluation Oui/Non calibrée à zéro jeton de sortie, choix multiples, notation par grille, AQ visuelle sur captures d'écran/PDF et réordonnancement des candidats via votre propre clé gratuite Google AI Studio. Prend en charge la bascule multi-clé/round-robin et la limite quotidienne.","f3Where":"(i) → Onglet AI","f4Title":"Moniteur Context X-Ray","f4Desc":"Barre d'utilisation de la fenêtre de contexte en temps réel dans la barre supérieure avec seuil d'alerte automatique configurable (50–95%), suivi des points de contrôle et estimations de récupération par compaction avant que votre chat n'atteigne ses limites.","f4Where":"% barre sup. · (i) → Chat","f5Title":"Wrapped et reçus flexibles (PNG)","f5Desc":"Analyses locales avec sélecteur de période (Année · 7j · 30j · 90j · Tout · Dates personnalisées) et portée à 3 modes (Tout · Projet unique · 1 chat ou groupe de fonctionnalités personnalisé). Exportez une Story 9:16 (1080×1920) ou un reçu 1:1 (1080×1080) avec le mode de confidentialité et un retour sur investissement (ROI) proportionnel équitable.","f5Where":"(i) → Info / Chat","f6Title":"Marque-pages de messages de chat","f6Desc":"Épinglez les messages importants dans les longues conversations avec des étiquettes personnalisées optionnelles et revenez-y directement via le navigateur flottant ou le compteur de marque-pages de la barre supérieure.","f6Where":"Survol du message · Barre sup.","f7Title":"Largeur de chat et interface épurée","f7Desc":"Élargissez les colonnes de chat étroites à 960px, 1200px ou en largeur maximale sur les moniteurs grand écran, et masquez éventuellement la bannière promotionnelle AI Ultra Upgrade (en gardant le lien bien rangé dans l'onglet Info).","f7Where":"(i) → Chat","f8Title":"Exporter le chat en Markdown (.md)","f8Desc":"Exportation propre en un clic de la conversation active vers un fichier Markdown structuré préservant les titres, les prompts utilisateur, les réponses de l'assistant et les blocs de code délimités.","f8Where":"(i) → Chat","f9Title":"Mise à jour automatique atomique et sauvegardes de configuration","f9Desc":"Mises à jour GitHub épinglées par tag avec validation de syntaxe V8 (node --check), protection contre les CDN obsolètes, tentatives exponentielles avec recul, statistiques sans télémétrie et sauvegardes automatiques en arrière-plan des configurations AntiGravity.","f9Where":"(i) → Info","sc1":"Ouvrir la recherche globale de chat à 4 couches","sc2":"Diapositive suivante / précédente dans Wrapped","sc3":"Mettre en pause / lire l'avancement automatique de Wrapped","sc4":"Activer/désactiver les accords d'ambiance dans Wrapped","sc5":"Fermer le menu contextuel / modal de recherche ouvert","m1":"Recherche plein texte + graphe + vecteur + réordonnancement dans les chats passés","m2":"Trouver des conversations connexes partageant des fichiers, des erreurs ou des entités","m3":"Lire des plages de tours exactes même dans des transcriptions géantes de plus de 30 Mo","m4":"Notation Oui/Non, QCM, grille et AQ visuelle à zéro jeton de sortie","m5":"Vérifier les clés de décision BYOK, la limite quotidienne et l'utilisation du quota","m6":"Inspecter la version du plugin, le hachage du correctif et l'état du programme de mise à jour","m7":"Activer/désactiver les mises à jour GitHub automatiques en arrière-plan","m8":"Vérifier et appliquer manuellement la dernière version GitHub","m9":"Forcer un instantané de sauvegarde de la configuration locale immédiat","m10":"Reconstruire l'application patchée app.asar en toute sécurité en arrière-plan","p1Title":"Se souvenir d'une décision passée ou d'un correctif de bug","p1Body":"Recherchez dans nos conversations passées comment nous avons résolu le problème de redirection d'authentification et listez les fichiers exacts que nous avons touchés.","p2Title":"Auditer le git diff via gemini-decision-1","p2Body":"Utilisez gemini_decide pour noter le git diff actuel selon 3 critères (risque de régression, validation manquante, fuite de secret) avant de valider (commit).","p3Title":"AQ visuelle sur une capture d'écran de l'interface","p3Body":"Exécutez gemini_decide sur la dernière capture d'écran pour vérifier si des boutons se superposent, si du texte est tronqué ou si le contraste échoue en mode sombre.","p4Title":"Vérification de la liste de contrôle sur un PDF / spécification","p4Body":"Évaluez cette spécification PDF avec gemini_decide par rapport à notre liste de contrôle de version et ne listez que les critères non satisfaits.","c1Ver":"v3.11 (prochainement)","c1Title":"Guide interactif, périodes Wrapped flexibles et reçus à 3 modes","c1Items":["Nouveau guide local /guide en 12 langues avec état des modules en direct, raccourcis, prompts MCP et journal des modifications.","Sélecteur de période flexible Wrapped : Année · 7j · 30j · 90j · Tout · Dates personnalisées avec ROI Pro au prorata.","Générateur de portée / reçu à 3 modes : Tout · Projet unique · 1 chat ou groupe de chats personnalisé (cases à cocher) + export PNG carré 1:1.","Bouton « Reçu de chat (PNG) » en un clic dans (i) → Chat + option de bascule « Masquer le sélecteur de langue »."],"c2Ver":"v3.10.2–v3.10.3","c2Title":"Sauvetage de la mise à jour auto, statistiques de langue sans télémétrie et nouveaux plugins","c2Items":["Correction automatique de la boucle de nouvelle tentative ENOENT de 30 min des versions héritées v2.2.8–v2.2.13 (version.json plat + synchronisation des compétences en arrière-plan).","Ajout du tri de la fin des compteurs, recul exponentiel (1h → 4h) et en.json sans télémétrie + soustraction du bruit des bots dans stats.cjs.","Traduction de LegalQuants, PolicyMate, mise à jour des environnements distants Databricks & Runtime dans 12 langues + correction du collage d'espaces blancs multilignes."],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["Story de bilan de l'année en 13 diapositives 100 % locale avec estimation du reçu API, horloge de codage, ville jumelle, quiz d'archétype et export PNG 1080×1920.","Mise à jour automatique atomique épinglée par tag avec protection contre les CDN obsolètes backendApiVersion et cartes 12 langues 100 % natives."],"c4Ver":"v3.9.0–v3.9.3","c4Title":"Interface AntiGravity v44.9.1, sécurité de la zone de notification et fignolage du thème clair","c4Items":["+240 nouvelles chaînes d'interface × 12 langues, corrections de contraste du thème clair et option pour masquer la bannière de mise à niveau (crédit @MrRay57).","Prévention du plantage de la zone de notification de l'application app.asar en direct et correction des caractères illisibles (mojibake) du menu contextuel Windows CP1251."],"c5Ver":"v3.8.0","c5Title":"Mémoire à 4 couches, BYOK gemini-decision-1 et menu à 4 onglets","c5Items":["Fenêtre contextuelle compacte à 4 onglets (Chat · Recherche · AI · Info) adaptée aux écrans de 13 pouces sans défilement.","Ajout du graphe de connaissances, des vecteurs ONNX locaux optionnels, du réordonnancement BYOK gemini-decision-1 et de l'outil MCP."],"c6Ver":"v3.0–v3.4","c6Title":"12 langues, marque-pages, Context X-Ray et recherche FTS5+","c6Items":["Build modulaire avec détection automatique du système d'exploitation pour 12 langues, mini-barre Context X-Ray, marque-pages de chat, sélecteur de largeur et export Markdown.","Introduction de la recherche intelligente BM25+ (racinisation RU/EN) et synchronisation globale des compétences antigravity-memory."]},
+    "tr": {"kicker":"ŞEFFAF VE %100 YEREL · SIFIR TELEMETRİ · MIT AÇIK KAYNAK","heroTitle":"Kapsamlı Kılavuz ve Yenilikler","heroSub":"AntiGravity Features (Toolkit) ile ilgili her şey tek bir yerel sayfada — tüm modüllerin anlık durumu, klavye kısayolları, kopyalamaya hazır MCP komut istemleri ve sürüm geçmişi.","searchPh":"Özellikleri, araçları filtrele…","tabFeatures":"Tüm Özellikler","tabShortcuts":"Kısayollar ve MCP","tabChangelog":"Yenilikler","stLocal":"%100 yerel","stAutoOn":"Otomatik güncelleme: AÇIK","stAutoOff":"Otomatik güncelleme: KAPALI","stGraph":"Grafik: {n} sohbet","stVecOn":"ONNX vektörleri: hazır","stVecOff":"ONNX vektörleri: isteğe bağlı","stByokOn":"BYOK: {n} anahtar","stByokOff":"BYOK: ayarlanmadı","badgeOn":"Aktif","badgeOff":"Kapalı","badgeOpt":"İsteğe bağlı","badgeNew":"Yeni","badgeAlways":"Yerleşik","openWrapped":"Wrapped Aç →","openReceipt":"1:1 Fiş →","openAiStudio":"Ücretsiz anahtar al ↗","openReleases":"Tüm GitHub Sürümleri ↗","openReadme":"GitHub üzerinde README ↗","copyBtn":"Kopyala","copied":"Panoya kopyalandı!","noMatches":"Filtrenizle eşleşen sonuç bulunamadı.","secShortcuts":"Klavye Kısayolları","secMcp":"Yerleşik MCP Sunucu Araçları","secPrompts":"Kopyalamaya Hazır Ajan Komut İstemleri","f1Title":"12 Dilde Arayüz Yerelleştirmesi","f1Desc":"İşletim sistemi otomatik algılama özelliğiyle Google AntiGravity 2.0 arayüzünün ve 118'den fazla Ajan Pazar Yeri eklentisinin yerel çevirisi. Üst çubuk dil kapsülünü gizlemek için bir geçiş anahtarı içerir (seçiciyi Bilgi sekmesinin içinde tutar).","f1Where":"Üst çubuk · (i) → Sohbet","f2Title":"4 Katmanlı Yerel Sohbet Hafızası","f2Desc":"~38 ms içinde tüm geçmiş sohbetlerde anında arama: SQLite FTS5+ BM25 kökleme (RU/EN), paylaşılan dosyaları/konuları birbirine bağlayan Bilgi Grafiği, isteğe bağlı çevrimdışı ONNX anlamsal vektörleri (e5-small / gemma-300m) ve isteğe bağlı BYOK Gemini yeniden sıralaması.","f2Where":"(i) → Arama · {k}","f3Title":"BYOK gemini-decision-1 (0 Çıktı Token'ı)","f3Desc":"Sıfır çıktı token'lı kalibre edilmiş Evet/Hayır, çoktan seçmeli, rubrik puanlama, ekran görüntülerinde/PDF'lerde görsel QA ve kendi ücretsiz Google AI Studio anahtarınız aracılığıyla aday yeniden sıralaması. Çoklu anahtar yük devretme / round-robin ve günlük üst sınırı destekler.","f3Where":"(i) → Yapay Zeka sekmesi","f4Title":"Bağlam X-Işını Monitörü","f4Desc":"Sohbetiniz sınırlarına ulaşmadan önce yapılandırılabilir otomatik uyarı eşiği (%50–95), kontrol noktası takibi ve sıkıştırma geri kazanım tahminleriyle üst çubukta gerçek zamanlı bağlam penceresi kullanım çubuğu.","f4Where":"Üst çubuk % · (i) → Sohbet","f5Title":"Wrapped ve Esnek Fişler (PNG)","f5Desc":"Dönem seçiciye (Yıl · 7g · 30g · 90g · Tümü · Özel tarihler) ve 3 modlu kapsama (Tümü · Tek proje · 1 sohbet veya özel özellik grubu) sahip yerel analitik. Gizlilik Modu ve adil orantılı ROI ile 9:16 Hikaye (1080×1920) veya 1:1 Fiş (1080×1080) dışa aktarımı.","f5Where":"(i) → Bilgi / Sohbet","f6Title":"Sohbet Mesajı Yer İmleri","f6Desc":"İsteğe bağlı özel etiketlerle uzun konuşmalardaki önemli mesajları sabitleyin ve kayan gezgin veya üst çubuk yer imi sayacı aracılığıyla bunlara doğrudan geri dönün.","f6Where":"Mesaj üzerine gelme · Üst çubuk","f7Title":"Sohbet Genişliği ve Temiz Arayüz","f7Desc":"Geniş ekran monitörlerde dar sohbet sütunlarını 960px, 1200px veya Tam genişliğe genişletin ve isteğe bağlı olarak AI Ultra Yükseltme promosyon banner'ını gizleyin (bağlantıyı düzgün bir şekilde Bilgi sekmesinin içinde tutarak).","f7Where":"(i) → Sohbet","f8Title":"Sohbeti Markdown (.md) Olarak Dışa Aktar","f8Desc":"Başlıkları, kullanıcı komut istemlerini, asistan yanıtlarını ve sınırlandırılmış kod bloklarını koruyarak etkin konuşmanın yapılandırılmış bir Markdown dosyasına tek tıkla temiz dışa aktarımı.","f8Where":"(i) → Sohbet","f9Title":"Atomik Otomatik Güncelleyici ve Yapılandırma Yedeklemeleri","f9Desc":"V8 sözdizimi doğrulaması (node --check), eski CDN koruması, üstel yeniden deneme geri çekilmesi, sıfır telemetri istatistikleri ve AntiGravity yapılandırmalarının otomatik arka plan yedeklemeleri ile etiket sabitli GitHub güncellemeleri.","f9Where":"(i) → Bilgi","sc1":"Genel 4 katmanlı sohbet aramasını aç","sc2":"Wrapped içindeki sonraki / önceki slayt","sc3":"Wrapped otomatik ilerlemesini duraklat / oynat","sc4":"Wrapped içindeki ortam akorlarını aç/kapat","sc5":"Açık açılır pencereyi / arama modalını kapat","m1":"Geçmiş sohbetlerde tam metin + grafik + vektör + yeniden sıralama araması","m2":"Dosyaları, hataları veya varlıkları paylaşan ilgili konuşmaları bul","m3":"Devasa 30+ MB dökümlerin içinde bile tam dönüş aralıklarını oku","m4":"Sıfır çıktı token'lı Evet/Hayır, çoktan seçmeli, rubrik ve görsel QA puanlaması","m5":"BYOK karar anahtarlarını, günlük üst sınırı ve kota kullanımını kontrol et","m6":"Eklenti sürümünü, yama hash'ini ve güncelleyici durumunu incele","m7":"Otomatik arka plan GitHub güncellemelerini aç/kapat","m8":"En son GitHub sürümünü manuel olarak kontrol et ve uygula","m9":"Anında yerel bir yapılandırma yedeği anlık görüntüsü almaya zorla","m10":"Yamalanmış app.asar dosyasını arka planda güvenli bir şekilde yeniden oluştur","p1Title":"Geçmiş bir kararı veya hata düzeltmesini hatırla","p1Body":"Kimlik doğrulama yönlendirme sorununu nasıl düzelttiğimizi ve dokunduğumuz tam dosyaları listelemek için geçmiş konuşmalarımızı arayın.","p2Title":"gemini-decision-1 ile git diff denetimi yap","p2Body":"İşlem yapmadan önce mevcut git diff'i 3 kontrol (gerileme riski, eksik doğrulama, gizli anahtar sızıntısı) üzerinden puanlamak için gemini_decide kullanın.","p3Title":"Bir UI ekran görüntüsü üzerinde görsel QA","p3Body":"Karanlık modda herhangi bir butonun üst üste binip binmediğini, metnin kesilip kesilmediğini veya kontrastın başarısız olup olmadığını kontrol etmek için en son ekran görüntüsünde gemini_decide çalıştırın.","p4Title":"Bir PDF / şartname üzerinde kontrol listesi incelemesi","p4Body":"Bu PDF şartnamesini sürüm kontrol listemize göre gemini_decide ile puanlayın ve yalnızca başarısız olan kriterleri listeleyin.","c1Ver":"v3.11 (sonraki)","c1Title":"Etkileşimli Kılavuz, Esnek Wrapped Dönemleri ve 3 Modlu Fişler","c1Items":["Canlı modül durumu, kısayollar, MCP komut istemleri ve değişiklik günlüğü ile 12 dilde yeni yerel /guide el kitabı.","Wrapped esnek dönem seçici: Yıl · 7g · 30g · 90g · Tümü · Orantılı Pro ROI ile özel tarihler.","3 modlu Kapsam / Fiş oluşturucu: Tümü · Tek proje · 1 sohbet veya özel sohbet grubu (onay kutuları) + 1:1 kare PNG dışa aktarımı.","(i) → Sohbet içinde tek tıkla “Sohbet fişi (PNG)” düğmesi + “Dil seçiciyi gizle” kapsül geçişi."],"c2Ver":"v3.10.2–v3.10.3","c2Title":"Otomatik Güncelleyici Kurtarma, Sıfır Telemetri Dil İstatistikleri ve Yeni Eklentiler","c2Items":["Otomatik olarak iyileştirilen eski v2.2.8–v2.2.13 ENOENT 30 dakikalık yeniden deneme döngüsü (düz version.json + arka plan beceri eşitlemesi).","Sayaç kuyruğu sıralaması, üstel geri çekilme (1s → 4s) ve stats.cjs içinde sıfır telemetri en.json + bot gürültüsü çıkarma eklendi.","LegalQuants, PolicyMate çevrildi, Databricks ve Runtime uzak ortamları 12 dilde güncellendi + çok satırlı boşluk yapıştırma hatası düzeltildi."],"c3Ver":"v3.10.0–v3.10.1","c3Title":"AntiGravity Wrapped 2026","c3Items":["API fiş tahmini, kodlama saati, ikiz şehir, arketip testi ve 1080×1920 PNG dışa aktarımı ile %100 yerel 13 slaytlık yılın özeti hikayesi.","backendApiVersion eski CDN koruması ve %100 yerel 12 dil kartı ile atomik etiket sabitli AutoUpdater."],"c4Ver":"v3.9.0–v3.9.3","c4Title":"AntiGravity v44.9.1 Arayüzü, Tepsi Güvenliği ve Açık Tema İyileştirmesi","c4Items":["+240 yeni UI dizeyi × 12 dil, açık tema kontrast düzeltmeleri ve Yükseltme banner'ını gizle geçişi (kredi @MrRay57).","Canlı app.asar tepsi çökmesi önlendi ve CP1251 Windows bağlam menüsü bozulmaları düzeltildi."],"c5Ver":"v3.8.0","c5Title":"4 Katmanlı Hafıza, BYOK gemini-decision-1 ve 4 Sekmeli Menü","c5Items":["13\" ekranlara kaydırma yapmadan sığan kompakt 4 sekmeli açılır pencere (Sohbet · Arama · Yapay Zeka · Bilgi).","Bilgi Grafiği, isteğe bağlı yerel ONNX vektörleri ve BYOK gemini-decision-1 yeniden sıralaması ve MCP aracı eklendi."],"c6Ver":"v3.0–v3.4","c6Title":"12 Dil, Yer İmleri, Bağlam X-Işını ve FTS5+ Arama","c6Items":["12 dil için işletim sistemi otomatik algılamalı modüler yapı, Bağlam X-Işını mini çubuğu, sohbet yer imleri, genişlik seçici ve Markdown dışa aktarımı.","Akıllı BM25+ arama (RU/EN kökleme) ve genel antigravity-memory beceri eşitlemesi sunuldu."]}
+  };
+  const LOCALES = Object.assign({ en: EN, ru: RU }, typeof EXTRA_LOCALES !== 'undefined' ? EXTRA_LOCALES : {});
+
+  const README_MAP = {
+    en: 'https://github.com/WiseYaroslav28/antigravity-features-v2#readme',
+    ru: 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_RU.md',
+    uk: 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_UK.md',
+    'zh-CN': 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_ZH_CN.md',
+    'zh-TW': 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_ZH_TW.md',
+    es: 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_ES.md',
+    'pt-BR': 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_PT_BR.md',
+    ja: 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_JA.md',
+    ko: 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_KO.md',
+    de: 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_DE.md',
+    fr: 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_FR.md',
+    tr: 'https://github.com/WiseYaroslav28/antigravity-features-v2/blob/main/docs/README_TR.md'
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const guessLang = () => {
+    const q = params.get('lang');
+    if (q && LOCALES[q]) return q;
+    const saved = localStorage.getItem('agy_wrapped_lang');
+    if (saved && LOCALES[saved]) return saved;
+    const nav = (navigator.language || 'en').toLowerCase();
+    if (nav.startsWith('ru') || nav.startsWith('be')) return 'ru';
+    if (nav.startsWith('uk')) return 'uk';
+    if (nav.includes('hant') || nav.includes('-tw') || nav.includes('-hk')) return 'zh-TW';
+    if (nav.startsWith('zh')) return 'zh-CN';
+    if (nav.startsWith('pt')) return 'pt-BR';
+    const two = nav.slice(0, 2);
+    return LOCALES[two] ? two : 'en';
+  };
+
+  const isMac = /mac/i.test(navigator.platform || navigator.userAgent || '');
+  const state = {
+    lang: guessLang(),
+    tab: ['features', 'shortcuts', 'changelog'].includes(params.get('tab')) ? params.get('tab') : 'features',
+    query: '',
+    status: null
+  };
+
+  function t(key, vars) {
+    const d = LOCALES[state.lang] || EN;
+    let v = Object.prototype.hasOwnProperty.call(d, key) ? d[key] : (EN[key] ?? key);
+    if (typeof v !== 'string') return v;
+    if (vars) {
+      for (const [k, val] of Object.entries(vars)) v = v.replaceAll('{' + k + '}', String(val));
+    }
+    return v;
+  }
+
+  function el(tag, props, children) {
+    const node = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (v === undefined || v === null) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = String(v);
+        else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+        else node.setAttribute(k, String(v));
+      }
+    }
+    if (children !== undefined && children !== null) {
+      const list = Array.isArray(children) ? children : [children];
+      for (const ch of list) {
+        if (ch === undefined || ch === null || ch === false) continue;
+        node.appendChild(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
+      }
+    }
+    return node;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const elT = document.getElementById('toast');
+    elT.textContent = msg;
+    elT.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elT.classList.remove('show'), 1900);
+  }
+
+  async function copyText(str) {
+    try {
+      await navigator.clipboard.writeText(str);
+      showToast(t('copied'));
+    } catch {
+      showToast('Copy failed');
+    }
+  }
+
+  function syncUrl() {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('lang', state.lang);
+      if (state.tab === 'features') u.searchParams.delete('tab');
+      else u.searchParams.set('tab', state.tab);
+      history.replaceState(null, '', u.pathname + u.search);
+    } catch {}
+  }
+
+  function render() {
+    const st = state.status;
+    const tk = (st && st.toolkitSettings) || {};
+    const searchKey = isMac ? '⌘⇧F' : 'Ctrl+Shift+F';
+    document.documentElement.lang = state.lang;
+    document.title = `AntiGravity Features — ${t('heroTitle')}`;
+
+    const verPill = document.getElementById('ver-pill');
+    if (verPill && st && st.version) verPill.textContent = 'v' + st.version;
+    const searchInp = document.getElementById('search-inp');
+    searchInp.placeholder = t('searchPh');
+    const langSel = document.getElementById('lang-sel');
+    langSel.value = state.lang;
+    const wrappedLink = document.getElementById('wrapped-link');
+    wrappedLink.href = `/wrapped?lang=${encodeURIComponent(state.lang)}`;
+
+    // Hero & live status strip
+    const chips = [
+      el('span', { class: 'stat-chip' }, [el('span', { class: 'dot on' }), t('stLocal')]),
+      st ? el('span', { class: 'stat-chip' }, [el('span', { class: 'dot' + (st.autoUpdate ? ' on' : '') }), st.autoUpdate ? t('stAutoOn') : t('stAutoOff')]) : null,
+      st && st.graph && st.graph.indexedChats > 0 ? el('span', { class: 'stat-chip' }, [el('span', { class: 'dot on' }), t('stGraph', { n: new Intl.NumberFormat(state.lang).format(st.graph.indexedChats) })]) : null,
+      st ? el('span', { class: 'stat-chip' }, [el('span', { class: 'dot' + (st.vectorReady ? ' on' : '') }), st.vectorReady ? t('stVecOn') : t('stVecOff')]) : null,
+      st ? el('span', { class: 'stat-chip' }, [el('span', { class: 'dot' + (st.byokConfigured ? ' on' : '') }), st.byokConfigured ? t('stByokOn', { n: st.byokKeyCount || 1 }) : t('stByokOff')]) : null
+    ];
+    document.getElementById('hero').replaceChildren(
+      el('span', { class: 'hero-kicker', text: '✦ ' + t('kicker') }),
+      el('h1', { text: t('heroTitle') }),
+      el('p', { class: 'hero-sub', text: t('heroSub') }),
+      el('div', { class: 'status-strip' }, chips)
+    );
+
+    // Tabs
+    const tabs = [
+      { id: 'features', icon: '⚡', label: t('tabFeatures'), count: '9' },
+      { id: 'shortcuts', icon: '⌨', label: t('tabShortcuts'), count: '10' },
+      { id: 'changelog', icon: '🧾', label: t('tabChangelog'), count: '6' }
+    ];
+    document.getElementById('tabs-bar').replaceChildren(...tabs.map((tb) =>
+      el('button', {
+        type: 'button',
+        role: 'tab',
+        'aria-selected': String(state.tab === tb.id),
+        class: 'tab-btn' + (state.tab === tb.id ? ' active' : ''),
+        onClick: () => { state.tab = tb.id; syncUrl(); render(); }
+      }, [tb.icon + ' ' + tb.label, el('span', { class: 'tab-count', text: tb.count })])
+    ));
+
+    const q = state.query.trim().toLowerCase();
+    const content = document.getElementById('content');
+
+    if (state.tab === 'features') {
+      const items = [
+        { icon: '🌐', title: t('f1Title'), desc: t('f1Desc'), where: t('f1Where'), badge: [tk.hideLangCapsule ? t('badgeOn') : t('badgeOn'), 'on'] },
+        { icon: '🧠', title: t('f2Title'), desc: t('f2Desc'), where: t('f2Where', { k: searchKey }), badge: [tk.smartSearch !== false ? t('badgeOn') : t('badgeOff'), tk.smartSearch !== false ? 'on' : 'off'] },
+        { icon: '✨', title: t('f3Title'), desc: t('f3Desc'), where: t('f3Where'), badge: st ? [st.byokConfigured ? t('badgeOn') : t('badgeOpt'), st.byokConfigured ? 'on' : 'off'] : [t('badgeOpt'), 'off'], cta: { label: t('openAiStudio'), href: 'https://aistudio.google.com/apikey', ext: true } },
+        { icon: '📊', title: t('f4Title'), desc: t('f4Desc'), where: t('f4Where'), badge: [tk.contextEnabled !== false ? t('badgeOn') : t('badgeOff'), tk.contextEnabled !== false ? 'on' : 'off'] },
+        { icon: '🎁', title: t('f5Title'), desc: t('f5Desc'), where: t('f5Where'), badge: [t('badgeNew'), 'new'], cta: { label: t('openWrapped'), href: `/wrapped?lang=${encodeURIComponent(state.lang)}` } },
+        { icon: '🔖', title: t('f6Title'), desc: t('f6Desc'), where: t('f6Where'), badge: [tk.promptNavEnabled !== false ? t('badgeOn') : t('badgeOff'), tk.promptNavEnabled !== false ? 'on' : 'off'] },
+        { icon: '📐', title: t('f7Title'), desc: t('f7Desc'), where: t('f7Where'), badge: [t('badgeAlways'), 'on'] },
+        { icon: '📝', title: t('f8Title'), desc: t('f8Desc'), where: t('f8Where'), badge: [t('badgeAlways'), 'on'] },
+        { icon: '🔄', title: t('f9Title'), desc: t('f9Desc'), where: t('f9Where'), badge: st ? [st.autoUpdate ? t('badgeOn') : t('badgeOff'), st.autoUpdate ? 'on' : 'off'] : [t('badgeOn'), 'on'] }
+      ].filter((it) => !q || (it.title + ' ' + it.desc + ' ' + it.where).toLowerCase().includes(q));
+
+      if (!items.length) {
+        content.replaceChildren(el('div', { class: 'empty-msg', text: t('noMatches') }));
+        return;
+      }
+      content.replaceChildren(
+        el('div', { class: 'grid' }, items.map((it) =>
+          el('article', { class: 'card' }, [
+            el('div', { class: 'card-head' }, [
+              el('div', { class: 'card-icon', text: it.icon }),
+              el('span', { class: 'pill ' + it.badge[1], text: it.badge[0] })
+            ]),
+            el('h3', { text: it.title }),
+            el('p', { text: it.desc }),
+            el('div', { class: 'card-meta' }, [
+              el('span', { class: 'where-tag', text: it.where }),
+              it.cta ? el('a', {
+                class: 'mini-btn',
+                href: it.cta.href,
+                target: it.cta.ext ? '_blank' : undefined,
+                rel: it.cta.ext ? 'noopener noreferrer' : undefined,
+                text: it.cta.label
+              }) : null
+            ])
+          ])
+        )),
+        el('div', { class: 'footer-cta' }, [
+          el('a', { class: 'top-link', href: README_MAP[state.lang] || README_MAP.en, target: '_blank', rel: 'noopener noreferrer', text: '📘 ' + t('openReadme') }),
+          el('a', { class: 'top-link', href: 'https://github.com/WiseYaroslav28/antigravity-features-v2/releases', target: '_blank', rel: 'noopener noreferrer', text: '🏷 ' + t('openReleases') })
+        ])
+      );
+      return;
+    }
+
+    if (state.tab === 'shortcuts') {
+      const scRows = [
+        [searchKey, t('sc1')],
+        ['← / → / Space', t('sc2')],
+        ['P', t('sc3')],
+        ['M', t('sc4')],
+        ['Esc', t('sc5')]
+      ].filter((r) => !q || (r[0] + ' ' + r[1]).toLowerCase().includes(q));
+
+      const mcpRows = [
+        ['search_conversations', t('m1')],
+        ['get_related_conversations', t('m2')],
+        ['read_conversation_turns', t('m3')],
+        ['gemini_decide', t('m4')],
+        ['gemini_decision_status', t('m5')],
+        ['get_features_status', t('m6')],
+        ['set_auto_update', t('m7')],
+        ['check_github_updates', t('m8')],
+        ['force_backup_sync', t('m9')],
+        ['apply_update_patch', t('m10')]
+      ].filter((r) => !q || (r[0] + ' ' + r[1]).toLowerCase().includes(q));
+
+      const prompts = [
+        [t('p1Title'), t('p1Body')],
+        [t('p2Title'), t('p2Body')],
+        [t('p3Title'), t('p3Body')],
+        [t('p4Title'), t('p4Body')]
+      ].filter((r) => !q || (r[0] + ' ' + r[1]).toLowerCase().includes(q));
+
+      content.replaceChildren(
+        el('div', { class: 'two-col' }, [
+          el('section', { class: 'panel' }, [
+            el('h2', { class: 'sec-title', text: '⌨ ' + t('secShortcuts') }),
+            ...(scRows.length ? scRows.map(([k, lbl]) => el('div', { class: 'kv-row' }, [el('span', { text: lbl }), el('kbd', { text: k })])) : [el('div', { class: 'empty-msg', text: t('noMatches') })])
+          ]),
+          el('section', { class: 'panel' }, [
+            el('h2', { class: 'sec-title', text: '🔌 ' + t('secMcp') }),
+            ...(mcpRows.length ? mcpRows.map(([name, desc]) => el('div', { class: 'kv-row' }, [el('div', {}, [el('div', { class: 'tool-code', text: name }), el('div', { style: 'font-size:12px;color:var(--ink-soft);', text: desc })])])) : [el('div', { class: 'empty-msg', text: t('noMatches') })])
+          ])
+        ]),
+        el('h2', { class: 'sec-title', text: '📋 ' + t('secPrompts') }),
+        el('div', { class: 'grid' }, prompts.length ? prompts.map(([title, body]) =>
+          el('div', { class: 'prompt-card' }, [
+            el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;' }, [
+              el('strong', { style: 'font-size:13.5px;', text: title }),
+              el('button', { type: 'button', class: 'mini-btn', text: '📋 ' + t('copyBtn'), onClick: () => copyText(body) })
+            ]),
+            el('div', { class: 'prompt-text', text: body })
+          ])
+        ) : [el('div', { class: 'empty-msg', text: t('noMatches') })])
+      );
+      return;
+    }
+
+    // Changelog tab
+    const rels = [
+      { ver: t('c1Ver'), title: t('c1Title'), items: t('c1Items'), latest: true },
+      { ver: t('c2Ver'), title: t('c2Title'), items: t('c2Items') },
+      { ver: t('c3Ver'), title: t('c3Title'), items: t('c3Items') },
+      { ver: t('c4Ver'), title: t('c4Title'), items: t('c4Items') },
+      { ver: t('c5Ver'), title: t('c5Title'), items: t('c5Items') },
+      { ver: t('c6Ver'), title: t('c6Title'), items: t('c6Items') }
+    ].filter((r) => !q || (r.ver + ' ' + r.title + ' ' + (Array.isArray(r.items) ? r.items.join(' ') : '')).toLowerCase().includes(q));
+
+    content.replaceChildren(
+      el('div', { class: 'timeline' }, rels.length ? rels.map((r) =>
+        el('article', { class: 'rel-card' }, [
+          el('div', { class: 'rel-head' }, [
+            el('span', { class: 'rel-ver' + (r.latest ? ' latest' : ''), text: r.ver }),
+            el('span', { class: 'rel-title', text: r.title })
+          ]),
+          el('ul', { class: 'rel-list' }, (Array.isArray(r.items) ? r.items : []).map((li) => el('li', { text: li })))
+        ])
+      ) : [el('div', { class: 'empty-msg', text: t('noMatches') })]),
+      el('div', { class: 'footer-cta' }, [
+        el('a', { class: 'top-link accent', href: 'https://github.com/WiseYaroslav28/antigravity-features-v2/releases', target: '_blank', rel: 'noopener noreferrer', text: '🏷 ' + t('openReleases') }),
+        el('a', { class: 'top-link', href: README_MAP[state.lang] || README_MAP.en, target: '_blank', rel: 'noopener noreferrer', text: '📘 ' + t('openReadme') })
+      ])
+    );
+  }
+
+  document.getElementById('search-inp').addEventListener('input', (e) => {
+    state.query = e.target.value;
+    render();
+  });
+  document.getElementById('lang-sel').addEventListener('change', (e) => {
+    state.lang = e.target.value;
+    try { localStorage.setItem('agy_wrapped_lang', state.lang); } catch {}
+    syncUrl();
+    render();
+  });
+
+  render();
+  fetch('/api/guide/status', { cache: 'no-store' })
+    .then((r) => r.ok ? r.json() : null)
+    .then((j) => {
+      if (j && j.ok) {
+        state.status = j;
+        render();
+      }
+    })
+    .catch(() => {});
+})();
+</script>
+</body>
+</html>
