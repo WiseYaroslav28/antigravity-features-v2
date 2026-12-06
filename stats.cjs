@@ -129,17 +129,42 @@ const EXTERNAL_LOCALES = [
     { code: 'tr',    label: 'tr    (Türkçe)' }
 ];
 
+function formatLiveDuration(hours) {
+    if (!Number.isFinite(hours) || hours < 0) return '—';
+    if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}м`;
+    if (hours < 100) return `${hours.toFixed(1)}ч`;
+    return `${Math.round(hours)}ч`;
+}
+
+function isLegacyRetryInflatedTag(tag) {
+    const m = String(tag || '').match(/^v?(\d+)\.(\d+)\.(\d+)/);
+    if (!m) return false;
+    const major = Number(m[1]), minor = Number(m[2]), patch = Number(m[3]);
+    const code = major * 10000 + minor * 100 + patch;
+    // v3.4.1 .. v3.10.1 had nested skills/.../SKILL.md inside version.json.files (ENOENT retry loop on v2.2.8-v2.2.13)
+    return code >= 30401 && code <= 31001;
+}
+
+    const nowMs = Date.now();
     const releaseRows = Array.isArray(releases)
-        ? releases.map((r) => {
+        ? releases.map((r, idx) => {
               const assets = Array.isArray(r.assets) ? r.assets : [];
               const locAsset = assets.find((a) => a.name === 'localization_injected.js');
               const macAsset = assets.find((a) => a.name === 'mac_updater.cjs');
               const linuxAsset = assets.find((a) => a.name === 'uninstall.sh');
+              const enAsset = assets.find((a) => a.name === 'en.json');
               const total = locAsset ? Number(locAsset.download_count) || 0 : 0;
               const hasMacAsset = !!macAsset;
               const mac = macAsset ? Number(macAsset.download_count) || 0 : 0;
 
+              const pubMs = Date.parse(r.published_at || r.created_at || '') || 0;
+              const newerRel = idx > 0 ? releases[idx - 1] : null;
+              const nextPubMs = newerRel ? (Date.parse(newerRel.published_at || newerRel.created_at || '') || nowMs) : nowMs;
+              const liveHours = pubMs > 0 ? Math.max(0, (nextPubMs - pubMs) / 3600000) : null;
+              const updatesPerHour = liveHours !== null && liveHours >= 0.05 ? Number((total / liveHours).toFixed(1)) : null;
+
               const localeCounts = {};
+              const rawValues = [];
               let hasLocaleAssets = false;
               let externalLangSum = 0;
               for (const loc of EXTERNAL_LOCALES) {
@@ -148,19 +173,45 @@ const EXTERNAL_LOCALES = [
                       hasLocaleAssets = true;
                       const cnt = Number(a.download_count) || 0;
                       localeCounts[loc.code] = cnt;
+                      rawValues.push(cnt);
                       externalLangSum += cnt;
                   }
               }
+
+              // GitHub mirror/archive bots download every release asset identically (+1/+2 per release).
+              // Subtract min() across the 10 external locale packs to isolate real human locale pulls.
+              const botBaseline = hasLocaleAssets && rawValues.length === EXTERNAL_LOCALES.length
+                  ? Math.min(...rawValues)
+                  : 0;
+              const localeCountsNet = {};
+              let externalLangNetSum = 0;
+              if (hasLocaleAssets) {
+                  for (const loc of EXTERNAL_LOCALES) {
+                      const raw = localeCounts[loc.code] || 0;
+                      const net = Math.max(0, raw - botBaseline);
+                      localeCountsNet[loc.code] = net;
+                      externalLangNetSum += net;
+                  }
+              }
+
+              const hasEnMarker = hasLocaleAssets && !!enAsset;
+              const enCountRaw = hasEnMarker ? (Number(enAsset.download_count) || 0) : null;
+              const enCountNet = hasEnMarker ? Math.max(0, enCountRaw - botBaseline) : null;
 
               // Linux tracking via uninstall.sh Release Asset starts cleanly alongside locale assets (v3.9.0+)
               const hasLinuxTracking = hasLocaleAssets && !!linuxAsset;
               const linux = hasLinuxTracking ? Number(linuxAsset.download_count) || 0 : null;
               const win = hasMacAsset ? Math.max(0, total - mac - (linux || 0)) : null;
+              const totalNet = Math.max(0, total - botBaseline);
 
               return {
                   tag: r.tag_name,
                   date: String(r.published_at || r.created_at || '').slice(0, 10),
+                  publishedAt: r.published_at || r.created_at || null,
+                  liveHours: liveHours !== null ? Number(liveHours.toFixed(2)) : null,
+                  updatesPerHour,
                   totalUpdates: total,
+                  totalUpdatesNet: totalNet,
                   windowsUpdates: win,
                   macosUpdates: hasMacAsset ? mac : null,
                   linuxUpdates: linux,
@@ -168,9 +219,17 @@ const EXTERNAL_LOCALES = [
                   hasMacAsset,
                   hasLinuxTracking,
                   hasLocaleAssets,
+                  hasEnMarker,
+                  hasLegacyRetryInflation: isLegacyRetryInflatedTag(r.tag_name),
+                  botBaseline,
+                  enCountRaw,
+                  enCountNet,
                   localeCounts: hasLocaleAssets ? localeCounts : null,
+                  localeCountsNet: hasLocaleAssets ? localeCountsNet : null,
                   externalLangTotal: hasLocaleAssets ? externalLangSum : null,
-                  ruEnEstimated: hasLocaleAssets ? Math.max(0, total - externalLangSum) : null
+                  externalLangNetTotal: hasLocaleAssets ? externalLangNetSum : null,
+                  ruEnEstimated: hasLocaleAssets ? Math.max(0, totalNet - externalLangNetSum) : null,
+                  ruNetEstimated: hasEnMarker ? Math.max(0, totalNet - externalLangNetSum - enCountNet) : null
               };
           })
         : [];
@@ -221,107 +280,192 @@ const EXTERNAL_LOCALES = [
     console.log('--- 1. Регулярные обновления по версиям (GitHub Release Assets) --------');
     console.log(
         '  ' +
-            padRight('Версия', 10) +
+            padRight('Версия', 9) +
             ' | ' +
             padRight('Дата', 10) +
             ' | ' +
-            padLeft('Обновлений', 10) +
+            padLeft('Жил', 6) +
             ' | ' +
-            padLeft('Windows', 8) +
+            padLeft('Обновл.', 7) +
             ' | ' +
-            padLeft('macOS', 6) +
+            padLeft('/ч', 5) +
             ' | ' +
-            padLeft('Linux', 5) +
+            padLeft('Win', 5) +
+            ' | ' +
+            padLeft('Mac', 4) +
+            ' | ' +
+            padLeft('Lin', 3) +
             ' | Примечание'
     );
-    console.log('  ' + '-'.repeat(76));
+    console.log('  ' + '-'.repeat(80));
 
+    let sawLegacyRetryNote = false;
     for (const row of releaseRows) {
         const winStr = row.windowsUpdates === null ? '—' : String(row.windowsUpdates);
         const macStr = row.macosUpdates === null ? '—' : String(row.macosUpdates);
         const linStr = row.linuxUpdates === null ? '—' : String(row.linuxUpdates);
+        const liveStr = formatLiveDuration(row.liveHours);
+        const rateStr = row.updatesPerHour === null ? '—' : row.updatesPerHour.toFixed(1);
         let note = '';
         if (!row.hasReleaseAsset) note = 'нет ассета';
-        else if (!row.hasMacAsset) note = 'до v2.2.7 (качалось с raw)';
-        else if (row.hasLocaleAssets) note = '12 яз. + Linux';
+        else if (!row.hasMacAsset) note = 'до v2.2.7 (raw)';
+        else if (row.hasEnMarker) note = '12 яз. + en';
+        else if (row.hasLocaleAssets) note = '12 яз. + Lin';
+        if (row.hasLegacyRetryInflation) {
+            note = note ? `${note}, v2.2*` : 'v2.2*';
+            sawLegacyRetryNote = true;
+        }
         console.log(
             '  ' +
-                padRight(row.tag, 10) +
+                padRight(row.tag, 9) +
                 ' | ' +
                 padRight(row.date, 10) +
                 ' | ' +
-                padLeft(row.totalUpdates, 10) +
+                padLeft(liveStr, 6) +
                 ' | ' +
-                padLeft(winStr, 8) +
+                padLeft(row.totalUpdates, 7) +
                 ' | ' +
-                padLeft(macStr, 6) +
+                padLeft(rateStr, 5) +
                 ' | ' +
-                padLeft(linStr, 5) +
+                padLeft(winStr, 5) +
+                ' | ' +
+                padLeft(macStr, 4) +
+                ' | ' +
+                padLeft(linStr, 3) +
                 ' | ' +
                 note
         );
     }
     console.log('');
     console.log('  ℹ️ OS-разбивка: macOS по mac_updater.cjs (с v2.2.8), Linux по uninstall.sh (с v3.9.0).');
+    if (sawLegacyRetryNote) {
+        console.log('  * v2.2*: в v3.4.1–v3.10.1 застрявшие v2.2.8–v2.2.13 давали повторные 30-мин ретраи (исправлено в v3.10.2).');
+    }
     console.log('');
 
     const localeReleases = releaseRows.filter((r) => r.hasLocaleAssets);
-    console.log('--- 2. Языки пользователей (GitHub Release Assets, без телеметрии) -----');
+    console.log('--- 2. Языки пользователей (net, без бот-шума и телеметрии) ------------');
     if (localeReleases.length === 0) {
         console.log('  ⏳ Появится автоматически после публикации релиза v3.9.0+ со словарями в Release Assets.');
     } else {
         const latestLoc = localeReleases[0];
-        const sumByLang = {};
-        let totalAllLocReleases = 0;
-        let sumExternalAll = 0;
-        for (const loc of EXTERNAL_LOCALES) sumByLang[loc.code] = 0;
+        const sumNetByLang = {};
+        const sumRawByLang = {};
+        let totalNetAll = 0;
+        let totalRawExtAll = 0;
+        let totalNetExtAll = 0;
+        let totalBotSubtracted = 0;
+        let enReleasesCount = 0;
+        let sumEnNet = 0;
+        let sumEnRaw = 0;
+        let sumRuNet = 0;
+        let sumLegacyRuEn = 0;
+
+        for (const loc of EXTERNAL_LOCALES) {
+            sumNetByLang[loc.code] = 0;
+            sumRawByLang[loc.code] = 0;
+        }
         for (const r of localeReleases) {
-            totalAllLocReleases += r.totalUpdates;
-            sumExternalAll += r.externalLangTotal || 0;
+            totalNetAll += r.totalUpdatesNet;
+            totalRawExtAll += r.externalLangTotal || 0;
+            totalNetExtAll += r.externalLangNetTotal || 0;
+            totalBotSubtracted += r.botBaseline || 0;
+            if (r.hasEnMarker) {
+                enReleasesCount++;
+                sumEnNet += r.enCountNet || 0;
+                sumEnRaw += r.enCountRaw || 0;
+                sumRuNet += r.ruNetEstimated || 0;
+            } else {
+                sumLegacyRuEn += r.ruEnEstimated || 0;
+            }
             for (const loc of EXTERNAL_LOCALES) {
-                sumByLang[loc.code] += (r.localeCounts && r.localeCounts[loc.code]) || 0;
+                sumRawByLang[loc.code] += (r.localeCounts && r.localeCounts[loc.code]) || 0;
+                sumNetByLang[loc.code] += (r.localeCountsNet && r.localeCountsNet[loc.code]) || 0;
             }
         }
-        const ruEnLatest = latestLoc.ruEnEstimated || 0;
-        const ruEnAll = Math.max(0, totalAllLocReleases - sumExternalAll);
-        const langRows = [
-            { label: 'ru+en (встроенные)', latest: ruEnLatest, total: ruEnAll },
-            ...EXTERNAL_LOCALES.map((loc) => ({
-                label: loc.label,
-                latest: (latestLoc.localeCounts && latestLoc.localeCounts[loc.code]) || 0,
-                total: sumByLang[loc.code]
-            }))
-        ].sort((a, b) => b.total - a.total);
-        const maxLangVal = Math.max(1, ...langRows.map((x) => x.total));
-        const denomAll = Math.max(1, totalAllLocReleases);
 
-        console.log(`  Релизов с учётом языков: ${localeReleases.length} (последний: ${latestLoc.tag}, обновлений: ${latestLoc.totalUpdates})`);
+        const primaryRows = [];
+        if (enReleasesCount > 0) {
+            primaryRows.push({
+                label: 'ru (встроенный)*',
+                latest: latestLoc.hasEnMarker ? (latestLoc.ruNetEstimated || 0) : 0,
+                total: sumRuNet,
+                rawTotal: null
+            });
+            primaryRows.push({
+                label: 'en (English)',
+                latest: latestLoc.hasEnMarker ? (latestLoc.enCountNet || 0) : 0,
+                total: sumEnNet,
+                rawTotal: sumEnRaw
+            });
+            if (sumLegacyRuEn > 0) {
+                primaryRows.push({
+                    label: 'ru+en (до v3.10.2)',
+                    latest: latestLoc.hasEnMarker ? 0 : (latestLoc.ruEnEstimated || 0),
+                    total: sumLegacyRuEn,
+                    rawTotal: null
+                });
+            }
+        } else {
+            primaryRows.push({
+                label: 'ru+en (встроенные)',
+                latest: latestLoc.ruEnEstimated || 0,
+                total: Math.max(0, totalNetAll - totalNetExtAll),
+                rawTotal: null
+            });
+        }
+
+        const extRows = EXTERNAL_LOCALES.map((loc) => ({
+            label: loc.label,
+            latest: (latestLoc.localeCountsNet && latestLoc.localeCountsNet[loc.code]) || 0,
+            total: sumNetByLang[loc.code],
+            rawTotal: sumRawByLang[loc.code]
+        })).sort((a, b) => b.total - a.total || b.rawTotal - a.rawTotal);
+
+        const langRows = [...primaryRows, ...extRows];
+        const maxLangVal = Math.max(1, ...langRows.map((x) => x.total));
+        const denomAll = Math.max(1, totalNetAll);
+
+        console.log(
+            `  Релизов: ${localeReleases.length} (последний: ${latestLoc.tag}, net=${latestLoc.totalUpdatesNet}, бот-база: -${latestLoc.botBaseline}/ассет)`
+        );
         console.log(
             '  ' +
                 padRight('Язык', 20) +
                 ' | ' +
                 padLeft(latestLoc.tag, 8) +
                 ' | ' +
-                padLeft('Всего', 7) +
+                padLeft('Net', 6) +
+                ' | ' +
+                padLeft('Raw', 5) +
                 ' | ' +
                 padLeft('Доля', 6) +
                 ' | График'
         );
-        console.log('  ' + '-'.repeat(72));
+        console.log('  ' + '-'.repeat(76));
         for (const lr of langRows) {
-            const pct = totalAllLocReleases > 0 ? ((lr.total / denomAll) * 100).toFixed(1) + '%' : '0.0%';
+            const pct = totalNetAll > 0 ? ((lr.total / denomAll) * 100).toFixed(1) + '%' : '0.0%';
+            const rawStr = lr.rawTotal === null ? '—' : String(lr.rawTotal);
             console.log(
                 '  ' +
                     padRight(lr.label, 20) +
                     ' | ' +
                     padLeft(lr.latest, 8) +
                     ' | ' +
-                    padLeft(lr.total, 7) +
+                    padLeft(lr.total, 6) +
+                    ' | ' +
+                    padLeft(rawStr, 5) +
                     ' | ' +
                     padLeft(pct, 6) +
                     ' | ' +
-                    makeBar(lr.total, maxLangVal, 18)
+                    makeBar(lr.total, maxLangVal, 16)
             );
+        }
+        console.log(
+            `  ℹ️ Вычтен шум ботов/зеркал: min() по 10 внешним словарям (всего -${totalBotSubtracted} на каждый ассет; raw внешних=${totalRawExtAll} → net=${totalNetExtAll}).`
+        );
+        if (enReleasesCount > 0) {
+            console.log('  * Активный учёт en.json и 10 локалей срабатывает на клиентах, обновляющихся УЖЕ с v3.10.2+ (полный срез — с v3.10.3).');
         }
     }
     console.log('');

@@ -1,11 +1,10 @@
 {
-  "version": "3.10.1",
+  "version": "3.10.2",
   "backendApiVersion": 8,
-  "releasedAt": "2026-12-05T13:26:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v3.10.1: 1) полная 100% нативная локализация AntiGravity Wrapped 2026 и PNG-карточки 1080×1920 (все 8 архетипов, чек API, причины возраста, квиз и подписи) на все 12 языков; 2) автообновлятор теперь качает файлы атомарно по Git-тегу (vX.Y.Z) с проверкой backendApiVersion — защита от 5-минутного рассинхрона CDN на raw.githubusercontent.com; 3) убрана обрезка подсказки перезапуска на кнопке Wrapped.",
-  "requiresRestart": true,
+  "releasedAt": "2026-12-06T02:45:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v3.10.2: 1) исправлен бесконечный 30-мин цикл ENOENT у старых установок v2.2.8–v2.2.13 (вложенные skills/*/SKILL.md перенесены из version.json.files в фоновый sync с mkdirSync — все застрявшие клиенты обновятся автоматически); 2) ассеты-счётчики (localization_injected.js, mac_updater.cjs, uninstall.sh) перенесены в конец очереди + добавлен экспоненциальный backoff (1ч→2ч→4ч) при ошибках обновления; 3) точный zero-telemetry учёт 12 языков (маркер en.json + подгрузка активного <lang>.json из Release Assets при обновлении + вычитание бот-шума и колонка времени жизни релиза в stats.cjs).",
+  "requiresRestart": false,
   "files": [
-    "localization_injected.js",
     "auto_patcher.cjs",
     "index.js",
     "memory_graph.js",
@@ -15,12 +14,11 @@
     "wrapped_ui.html",
     "backup_manager.js",
     "exit_patcher.cjs",
-    "mac_updater.cjs",
     "launcher.js",
     "uninstaller.cjs",
     "uninstall.sh",
-    "skills/antigravity-memory/SKILL.md",
-    "skills/antigravity-decisions/SKILL.md"
+    "mac_updater.cjs",
+    "localization_injected.js"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/localization_injected.js"
 }

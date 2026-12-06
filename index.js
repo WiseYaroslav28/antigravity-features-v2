@@ -343,6 +343,9 @@ let pendingPatchToApply = false;
 let latestRemoteVersion = null;
 let lastUpdateCheckAt = null;
 let isCheckingUpdate = false;
+let consecutiveUpdateFailures = 0;
+let nextAutoUpdateAllowedAt = 0;
+let lastFailedRemoteVersion = null;
 let versionTransition = null;
 let hotUpdateNotice = null;
 let lastUiHeartbeatAt = 0;
@@ -1500,10 +1503,151 @@ function syncSingleSkillFile(localPath, targetDir, label) {
   }
 }
 
+const MANAGED_SKILLS = [
+  {
+    rel: "skills/antigravity-memory/SKILL.md",
+    localPath: LOCAL_MEMORY_SKILL_FILE,
+    targetDir: ANTIGRAVITY_GLOBAL_SKILL_DIR,
+    label: "antigravity-memory"
+  },
+  {
+    rel: "skills/antigravity-decisions/SKILL.md",
+    localPath: LOCAL_DECISIONS_SKILL_FILE,
+    targetDir: ANTIGRAVITY_DECISIONS_SKILL_DIR,
+    label: "antigravity-decisions"
+  }
+];
+
 function syncAntigravityMemorySkill() {
-  const okMem = syncSingleSkillFile(LOCAL_MEMORY_SKILL_FILE, ANTIGRAVITY_GLOBAL_SKILL_DIR, 'antigravity-memory');
-  const okDec = syncSingleSkillFile(LOCAL_DECISIONS_SKILL_FILE, ANTIGRAVITY_DECISIONS_SKILL_DIR, 'antigravity-decisions');
-  return okMem && okDec;
+  let allOk = true;
+  for (const sk of MANAGED_SKILLS) {
+    if (!syncSingleSkillFile(sk.localPath, sk.targetDir, sk.label)) {
+      allOk = false;
+    }
+  }
+  return allOk;
+}
+
+async function refreshAndSyncSkills(releaseTag, { onlyIfMissing = false } = {}) {
+  for (const sk of MANAGED_SKILLS) {
+    try {
+      if (onlyIfMissing && fs.existsSync(sk.localPath)) {
+        syncSingleSkillFile(sk.localPath, sk.targetDir, sk.label);
+        continue;
+      }
+      const tagUrl = releaseTag
+        ? `https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(releaseTag)}/${sk.rel}`
+        : null;
+      const rawUrl = `${GITHUB_RAW_BASE}/${sk.rel}?cb=${Date.now()}`;
+      let content = null;
+      if (tagUrl) {
+        try {
+          content = await fetchHttpsText(tagUrl);
+        } catch (tagErr) {
+          log(`[SkillSync] Tag raw unavailable for ${sk.rel} (${releaseTag}): ${tagErr.message}. Falling back to main raw...`);
+        }
+      }
+      if (!content) {
+        content = await fetchHttpsText(rawUrl);
+      }
+      if (content && content.trim().length > 0) {
+        fs.mkdirSync(path.dirname(sk.localPath), { recursive: true });
+        fs.writeFileSync(sk.localPath, content, 'utf8');
+      }
+      syncSingleSkillFile(sk.localPath, sk.targetDir, sk.label);
+    } catch (e) {
+      log(`[SkillSync] Warning refreshing ${sk.label} (${releaseTag || 'main'}): ${e.message}`);
+      syncSingleSkillFile(sk.localPath, sk.targetDir, sk.label);
+    }
+  }
+}
+
+function normalizeLocaleTagNode(rawTag) {
+  if (!rawTag || typeof rawTag !== 'string') return null;
+  const tag = rawTag.trim().replace(/\..*$/, '').replace(/@.*$/, '').replace(/_/g, '-').toLowerCase();
+  if (!tag || tag === 'c' || tag === 'posix') return null;
+  if (tag.startsWith('zh')) {
+    if (tag.includes('hant') || tag.includes('-tw') || tag.includes('-hk') || tag.includes('-mo')) {
+      return 'zh-TW';
+    }
+    return 'zh-CN';
+  }
+  if (tag.startsWith('pt')) return 'pt-BR';
+  if (tag.startsWith('ru') || tag.startsWith('be')) return 'ru';
+  if (tag.startsWith('uk')) return 'uk';
+  if (tag.startsWith('ja')) return 'ja';
+  if (tag.startsWith('ko')) return 'ko';
+  if (tag.startsWith('es')) return 'es';
+  if (tag.startsWith('de')) return 'de';
+  if (tag.startsWith('fr')) return 'fr';
+  if (tag.startsWith('tr')) return 'tr';
+  if (tag.startsWith('en')) return 'en';
+  return null;
+}
+
+function resolveActiveUiLang() {
+  const s = getSettings();
+  if (s.uiLang && VALID_UI_LANGS.has(s.uiLang)) return s.uiLang;
+  try {
+    const candidates = [
+      Intl.DateTimeFormat().resolvedOptions().locale,
+      process.env.LC_ALL,
+      process.env.LC_MESSAGES,
+      process.env.LANG
+    ];
+    for (const c of candidates) {
+      const m = normalizeLocaleTagNode(c);
+      if (m && VALID_UI_LANGS.has(m)) return m;
+    }
+  } catch (e) {}
+  return 'en';
+}
+
+async function syncActiveLocaleReleaseAsset(releaseTag) {
+  if (!releaseTag) return;
+  const activeLang = resolveActiveUiLang();
+  if (!activeLang || activeLang === 'ru') return; // Built-in RU is derived as (total - en - external)
+  const isEnglishMarker = activeLang === 'en';
+  if (!isEnglishMarker && !ALLOWED_EXTERNAL_LOCALES.has(activeLang)) return;
+
+  const assetName = `${activeLang}.json`;
+  const releaseAssetUrl = `${GITHUB_RELEASE_DOWNLOAD_BASE}/${encodeURIComponent(releaseTag)}/${encodeURIComponent(assetName)}`;
+  const tagRawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(releaseTag)}/locales/${encodeURIComponent(assetName)}`;
+  let downloaded = null;
+  let source = 'release';
+  try {
+    const text = await fetchHttpsText(releaseAssetUrl);
+    JSON.parse(text);
+    downloaded = text;
+  } catch (relErr) {
+    if (!isEnglishMarker) {
+      source = 'tag-raw';
+      log(`[Locales] Release asset unavailable for ${assetName} (${releaseTag}): ${relErr.message}. Falling back to tag raw...`);
+      try {
+        const text = await fetchHttpsText(tagRawUrl);
+        JSON.parse(text);
+        downloaded = text;
+      } catch (rawErr) {
+        log(`[Locales] Warning refreshing ${assetName} on upgrade: ${rawErr.message}`);
+        return;
+      }
+    } else {
+      log(`[Locales] Marker asset en.json unavailable (${releaseTag}): ${relErr.message}`);
+      return;
+    }
+  }
+
+  try {
+    fs.mkdirSync(LOCALES_DIR, { recursive: true });
+    const targetPath = path.join(LOCALES_DIR, assetName);
+    const tmpPath = path.join(LOCALES_DIR, `${activeLang}.tmp.json`);
+    fs.writeFileSync(tmpPath, downloaded, 'utf8');
+    fs.copyFileSync(tmpPath, targetPath);
+    try { fs.unlinkSync(tmpPath); } catch (e) {}
+    log(`[Locales] Synced active locale ${assetName} (${releaseTag}, ${source}, ${(downloaded.length / 1024).toFixed(1)} KB).`);
+  } catch (writeErr) {
+    log(`[Locales] Warning saving ${assetName}: ${writeErr.message}`);
+  }
 }
 
 async function readConversationTurnsWindow(opts = {}) {
@@ -2440,6 +2584,8 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     return { status: "busy", message: "Update check already in progress" };
   }
   isCheckingUpdate = true;
+  const stagedFiles = [];
+  let attemptedRemoteVersion = null;
   try {
     const localInfo = getLocalVersionInfo();
     const localVersion = localInfo.version || "2.1.0";
@@ -2452,6 +2598,9 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     latestRemoteVersion = cmp >= 0 ? (remoteMeta.version || localVersion) : localVersion;
 
     if (cmp < 0 || (cmp === 0 && !force)) {
+      consecutiveUpdateFailures = 0;
+      nextAutoUpdateAllowedAt = 0;
+      lastFailedRemoteVersion = null;
       log(`[AutoUpdater] Local version v${localVersion} is up to date (GitHub: v${latestRemoteVersion}, cmp=${cmp}).`);
       return {
         status: "up_to_date",
@@ -2473,10 +2622,37 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       };
     }
 
+    attemptedRemoteVersion = remoteMeta.version || null;
+    if (attemptedRemoteVersion !== lastFailedRemoteVersion) {
+      consecutiveUpdateFailures = 0;
+      nextAutoUpdateAllowedAt = 0;
+    }
+    if (!force && nextAutoUpdateAllowedAt > Date.now()) {
+      const retryAfterMs = nextAutoUpdateAllowedAt - Date.now();
+      log(`[AutoUpdater] Backoff active for v${remoteMeta.version} after ${consecutiveUpdateFailures} failure(s); next retry in ${Math.ceil(retryAfterMs / 60000)}m.`);
+      return {
+        status: "backoff",
+        localVersion,
+        remoteVersion: latestRemoteVersion,
+        retryAfterMs
+      };
+    }
+
     log(`[AutoUpdater] New GitHub release detected: v${localVersion} -> v${remoteMeta.version}! Downloading files...`);
-    const filesToUpdate = Array.isArray(remoteMeta.files) && remoteMeta.files.length > 0
+    const rawFilesToUpdate = Array.isArray(remoteMeta.files) && remoteMeta.files.length > 0
       ? remoteMeta.files
-      : ["localization_injected.js", "auto_patcher.cjs", "index.js", "backup_manager.js", "exit_patcher.cjs", "mac_updater.cjs", "launcher.js"];
+      : ["auto_patcher.cjs", "index.js", "backup_manager.js", "exit_patcher.cjs", "launcher.js", "mac_updater.cjs", "localization_injected.js"];
+
+    const isCounterAsset = (rel) => {
+      const p = String(rel || "").replace(/\\/g, "/");
+      return p === "localization_injected.js" || (isMac && p === "mac_updater.cjs") || (isLinux && p === "uninstall.sh");
+    };
+    // Download all non-counter files first (including index.js & backendApiVersion check) so failed/stale updates
+    // never inflate GitHub Release Asset download counters.
+    const filesToUpdate = [
+      ...rawFilesToUpdate.filter((f) => !isCounterAsset(f)),
+      ...rawFilesToUpdate.filter((f) => isCounterAsset(f))
+    ];
 
     let autoPatcherChanged = false;
     let backendApiChanged = false;
@@ -2488,7 +2664,6 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     };
 
     const releaseTag = remoteMeta.version ? `v${String(remoteMeta.version).replace(/^v/i, '').trim()}` : '';
-    const stagedFiles = [];
     for (const relFile of filesToUpdate) {
       // Prevent path traversal
       const safeRel = path.normalize(relFile).replace(/^(\.\.(\/|\\|$))+/, '');
@@ -2600,7 +2775,15 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       fs.copyFileSync(item.tmpPath, item.targetPath);
       try { fs.unlinkSync(item.tmpPath); } catch (e) {}
     }
-    syncAntigravityMemorySkill();
+    stagedFiles.length = 0;
+
+    // Non-fatal skill refresh (kept outside version.json.files so legacy v2.2.x without mkdirSync auto-heals cleanly)
+    await refreshAndSyncSkills(releaseTag);
+
+    // Non-fatal zero-telemetry active locale refresh/marker (strictly paired 1:1 with real version upgrades cmp > 0)
+    if (cmp > 0 && releaseTag) {
+      await syncActiveLocaleReleaseAsset(releaseTag);
+    }
 
     // Save new version.json and update package.json version
     fs.writeFileSync(VERSION_FILE, JSON.stringify(remoteMeta, null, 2) + "\n", "utf8");
@@ -2611,6 +2794,10 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
         fs.writeFileSync(PACKAGE_FILE, JSON.stringify(pkg, null, 2) + "\n", "utf8");
       } catch (e) {}
     }
+
+    consecutiveUpdateFailures = 0;
+    nextAutoUpdateAllowedAt = 0;
+    lastFailedRemoteVersion = null;
 
     const transition = {
       from: localVersion,
@@ -2642,7 +2829,18 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       localizationHash: freshMeta ? freshMeta.hash : null
     };
   } catch (err) {
-    log(`[AutoUpdater] Check/update error: ${err.message}`);
+    for (const item of stagedFiles) {
+      try { fs.unlinkSync(item.tmpPath); } catch (e) {}
+    }
+    if (attemptedRemoteVersion) {
+      consecutiveUpdateFailures = Math.min(consecutiveUpdateFailures + 1, 6);
+      lastFailedRemoteVersion = attemptedRemoteVersion;
+      const delayMs = Math.min(4 * 60 * 60 * 1000, 30 * 60 * 1000 * Math.pow(2, consecutiveUpdateFailures));
+      nextAutoUpdateAllowedAt = Date.now() + delayMs;
+      log(`[AutoUpdater] Check/update error for v${attemptedRemoteVersion} (#${consecutiveUpdateFailures}, backoff ${Math.round(delayMs / 60000)}m): ${err.message}`);
+    } else {
+      log(`[AutoUpdater] Check/update error: ${err.message}`);
+    }
     return { status: "error", error: err.message };
   } finally {
     isCheckingUpdate = false;
@@ -3043,6 +3241,15 @@ if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
       checkAndApplyGithubUpdate({ checkOnly: !autoUpd }).catch(() => {});
     }
   }, 10000);
+
+  // Backfill local skills/ files for legacy v2.2.x installs that auto-healed via flat version.json.files
+  setTimeout(() => {
+    if (isPrimaryUiInstance && MANAGED_SKILLS.some((sk) => !fs.existsSync(sk.localPath))) {
+      const localVer = (getLocalVersionInfo().version || "").replace(/^v/i, "").trim();
+      const tag = localVer ? `v${localVer}` : "";
+      refreshAndSyncSkills(tag, { onlyIfMissing: true }).catch(() => {});
+    }
+  }, 14000);
 
   // Schedule lightweight incremental Memory Graph sync (6s after boot, then every 5 minutes)
   setTimeout(() => {

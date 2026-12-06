@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "code": "en",
+    "name": "English",
+    "nativeName": "English",
+    "builtin": true,
+    "rev": 4,
+    "count": 0,
+    "version": "3.10.2"
+  },
+  "dict": {}
+}
