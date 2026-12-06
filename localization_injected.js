@@ -19,6 +19,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const ct = document.getElementById('agy-ctx-alert-toast');
             const st = document.getElementById('agy-star-toast');
             const bi = document.getElementById('agy-bm-inline-popover');
+            const tb = document.getElementById('agy-tour-backdrop');
             return !!(
                 (tw && tw.classList.contains('show-popup')) ||
                 (ld && ld.classList.contains('open')) ||
@@ -26,7 +27,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (bp && bp.classList.contains('open')) ||
                 (ct && ct.classList.contains('visible')) ||
                 (st && st.classList.contains('visible')) ||
-                (bi && bi.classList.contains('open'))
+                (bi && bi.classList.contains('open')) ||
+                (tb && tb.classList.contains('open'))
             );
         };
         if (!window.__agy_main_portal_bridge_v2) {
@@ -1042,6 +1044,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "Interface language",
         btnChatReceipt: "Chat receipt / card",
         btnGuide: "Full guide & What's new",
+        btnTour: "Quick interface tour",
+        btnTourBadge: "6 steps",
+        tourStepOf: "Step {n} of {total}",
+        tourBack: "Back",
+        tourNext: "Next",
+        tourDone: "Done",
+        tourSkip: "Skip",
+        tourOpenGuide: "Open guide ↗",
+        tourCloseAria: "Close tour",
+        tourS1Title: "12-language interface",
+        tourS1Desc: "Switch between EN and any of 12 languages at any time. Prefer a cleaner bar? Hide this pill in Chat settings — the language picker stays in Info.",
+        tourS2Title: "Quick search, context & Hub",
+        tourS2Desc: "Open instant offline chat search, glance at the live context % bar (when enabled), and open the main Toolkit panel from the (i) button.",
+        tourS3Title: "Chat comfort & PNG receipts",
+        tourS3Desc: "Tune context alerts, column width, font size, or hide the language pill. Export any dialog to Markdown or snap a shareable 1:1 PNG receipt of the active chat.",
+        tourS4Title: "Local search & AI memory",
+        tourS4Desc: "Search all chats offline with BM25+ and the chat relation graph, optionally enable local ONNX semantic search, and share memory with agents via MCP.",
+        tourS5Title: "Gemini Decisions (BYOK)",
+        tourS5Desc: "Add a free Google AI Studio key stored strictly on your PC for fast 0-token agent checks (up to 10k/day) and smarter search reranking.",
+        tourS6Title: "Wrapped cards & full guide",
+        tourS6Desc: "Create shareable Wrapped cards (9:16 or 1:1 PNG) for any period, single project, or group of chats. Open the offline 12-language guide anytime for MCP prompts and shortcuts.",
         btnAllReleases: "All releases ↗",
         btnUpgradePlan: "Google AI Plan / Upgrade",
         btnWrapped: "Wrapped 2026 — Year in Review",
@@ -1245,6 +1268,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "Язык интерфейса",
         btnChatReceipt: "Чек этого чата",
         btnGuide: "Полный гайд и что нового",
+        btnTour: "Тур по интерфейсу",
+        btnTourBadge: "6 шагов",
+        tourStepOf: "Шаг {n} из {total}",
+        tourBack: "Назад",
+        tourNext: "Далее",
+        tourDone: "Готово",
+        tourSkip: "Пропустить",
+        tourOpenGuide: "Открыть гайд ↗",
+        tourCloseAria: "Закрыть тур",
+        tourS1Title: "Интерфейс на 12 языках",
+        tourS1Desc: "Переключайтесь между EN и любым из 12 языков в один клик. Капсулу можно скрыть в настройках «Чат» — выбор языка останется во вкладке «Инфо».",
+        tourS2Title: "Поиск, контекст и центр (i)",
+        tourS2Desc: "Мгновенный оффлайн-поиск по чатам, индикатор заполнения контекста в % (если включён) и главная кнопка (i) для открытия всего тулкита.",
+        tourS3Title: "Настройки чата и PNG-чеки",
+        tourS3Desc: "Порог алерта контекста, ширина колонки, шрифт и скрытие языковой капсулы. Внизу — экспорт в Markdown и квадратный 1:1 PNG-чек текущего чата.",
+        tourS4Title: "Локальный поиск и память",
+        tourS4Desc: "Поиск по всем чатам без интернета: BM25+, граф связей по файлам и опциональный локальный ONNX-поиск по смыслу. Эта же память доступна агентам через MCP.",
+        tourS5Title: "Gemini Decisions (свой ключ)",
+        tourS5Desc: "Бесплатный ключ Google AI Studio хранится только на вашем ПК: до 10k быстрых проверок в день (0 токенов квоты) и умное переранжирование поиска.",
+        tourS6Title: "Wrapped-карточки и полный гайд",
+        tourS6Desc: "Собирайте карточки Wrapped (9:16 или 1:1 PNG) за любой период, один проект или группу чатов. В оффлайн-гайде — все 10 MCP-инструментов, промпты и история версий.",
         btnAllReleases: "Все релизы ↗",
         btnUpgradePlan: "Тариф Google AI / Upgrade",
         btnWrapped: "Итоги 2026 (Wrapped)",
@@ -1448,6 +1492,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "界面语言",
         btnChatReceipt: "当前对话账单",
         btnGuide: "完整指南与更新日志",
+        btnTour: "界面快速导览",
+        btnTourBadge: "6 步",
+        tourStepOf: "第 {n} / {total} 步",
+        tourBack: "上一步",
+        tourNext: "下一步",
+        tourDone: "完成",
+        tourSkip: "跳过",
+        tourOpenGuide: "打开指南 ↗",
+        tourCloseAria: "关闭导览",
+        tourS1Title: "12 种语言界面",
+        tourS1Desc: "随时在英文和 12 种语言之间一键切换。可在「对话」设置中隐藏此胶囊，语言选择器仍会保留在「信息」标签页内。",
+        tourS2Title: "快捷搜索、上下文与中心 (i)",
+        tourS2Desc: "打开即时离线对话搜索，查看实时上下文百分比条（启用后），并通过 (i) 按钮打开主工具面板。",
+        tourS3Title: "对话体验与 PNG 回执卡",
+        tourS3Desc: "调整上下文提醒阈值、列宽、字号或隐藏语言胶囊。支持导出 Markdown，或一键生成当前对话的 1:1 PNG 回执卡片。",
+        tourS4Title: "本地搜索与 AI 记忆",
+        tourS4Desc: "离线检索全部对话：BM25+、对话关系图谱，以及可选的本地 ONNX 语义搜索，并通过 MCP 与智能体共享记忆。",
+        tourS5Title: "Gemini Decisions（自有密钥）",
+        tourS5Desc: "绑定仅保存在本地电脑的免费 Google AI Studio 密钥，即可为智能体提供零输出 Token 的快速判定及搜索重排。",
+        tourS6Title: "Wrapped 卡片与完整指南",
+        tourS6Desc: "按任意时间段、单个项目或对话分组生成 9:16 或 1:1 PNG 总结卡片。随时打开 12 语言离线指南查看 MCP 提示词与快捷键。",
         btnAllReleases: "全部版本 ↗",
         btnUpgradePlan: "Google AI 套餐 / 升级",
         btnWrapped: "2026 年度回顾 (Wrapped)",
@@ -1651,6 +1716,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "介面語言",
         btnChatReceipt: "目前對話收據",
         btnGuide: "完整指南與更新日誌",
+        btnTour: "介面快速導覽",
+        btnTourBadge: "6 步",
+        tourStepOf: "第 {n} / {total} 步",
+        tourBack: "上一步",
+        tourNext: "下一步",
+        tourDone: "完成",
+        tourSkip: "略過",
+        tourOpenGuide: "開啟指南 ↗",
+        tourCloseAria: "關閉導覽",
+        tourS1Title: "12 種語言介面",
+        tourS1Desc: "隨時在英文與 12 種語言之間一鍵切換。可在「對話」設定中隱藏此膠囊，語言選擇器仍會保留在「資訊」分頁內。",
+        tourS2Title: "快速搜尋、上下文與中心 (i)",
+        tourS2Desc: "開啟即時離線對話搜尋、檢視即時上下文百分比條（啟用後），並透過 (i) 按鈕開啟主工具面板。",
+        tourS3Title: "對話體驗與 PNG 收據卡",
+        tourS3Desc: "調整上下文提醒閾值、欄寬、字體大小或隱藏語言膠囊。支援匯出 Markdown，或一鍵產生目前對話的 1:1 PNG 卡片。",
+        tourS4Title: "本機搜尋與 AI 記憶",
+        tourS4Desc: "離線檢索所有對話：BM25+、對話關聯圖譜與可選的本機 ONNX 語意搜尋，並透過 MCP 與代理共享記憶。",
+        tourS5Title: "Gemini Decisions（自備金鑰）",
+        tourS5Desc: "加入僅儲存在本機電腦的免費 Google AI Studio 金鑰，提供代理零輸出 Token 的快速判斷與更精準的搜尋重排。",
+        tourS6Title: "Wrapped 卡片與完整指南",
+        tourS6Desc: "針對任意期間、單一專案或對話群組製作 9:16 或 1:1 PNG 總結卡。隨時開啟 12 語言離線指南查看 MCP 提示詞與快捷鍵。",
         btnAllReleases: "所有版本 ↗",
         btnUpgradePlan: "Google AI 方案 / 升級",
         btnWrapped: "2026 年度回顧 (Wrapped)",
@@ -1854,6 +1940,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "Idioma de la interfaz",
         btnChatReceipt: "Recibo de este chat",
         btnGuide: "Guía completa y novedades",
+        btnTour: "Tour rápido de interfaz",
+        btnTourBadge: "6 pasos",
+        tourStepOf: "Paso {n} de {total}",
+        tourBack: "Atrás",
+        tourNext: "Siguiente",
+        tourDone: "Listo",
+        tourSkip: "Omitir",
+        tourOpenGuide: "Abrir guía ↗",
+        tourCloseAria: "Cerrar tour",
+        tourS1Title: "Interfaz en 12 idiomas",
+        tourS1Desc: "Cambia entre EN y cualquiera de los 12 idiomas al instante. Puedes ocultar esta cápsula en los ajustes de Chat; el selector sigue en Info.",
+        tourS2Title: "Búsqueda, contexto y centro (i)",
+        tourS2Desc: "Abre la búsqueda offline de chats, revisa el % de contexto en vivo (si está activo) y despliega el panel principal desde el botón (i).",
+        tourS3Title: "Ajustes de chat y recibos PNG",
+        tourS3Desc: "Configura alertas de contexto, ancho de columna, fuente o la cápsula de idioma. Exporta a Markdown o crea un recibo PNG 1:1 del chat actual.",
+        tourS4Title: "Búsqueda local y memoria IA",
+        tourS4Desc: "Busca en todos tus chats sin conexión con BM25+ y el grafo de relaciones, activa búsqueda semántica ONNX local opcional y compártela vía MCP.",
+        tourS5Title: "Gemini Decisions (BYOK)",
+        tourS5Desc: "Añade una clave gratuita de Google AI Studio guardada solo en tu PC para verificaciones rápidas de 0 tokens y reordenación inteligente.",
+        tourS6Title: "Tarjetas Wrapped y guía completa",
+        tourS6Desc: "Genera tarjetas Wrapped (PNG 9:16 o 1:1) por cualquier período, proyecto o grupo de chats. Abre la guía offline para ver prompts MCP y atajos.",
         btnAllReleases: "Todas las versiones ↗",
         btnUpgradePlan: "Plan Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Resumen anual",
@@ -2057,6 +2164,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "Idioma da interface",
         btnChatReceipt: "Recibo deste chat",
         btnGuide: "Guia completo e novidades",
+        btnTour: "Tour rápido da interface",
+        btnTourBadge: "6 passos",
+        tourStepOf: "Passo {n} de {total}",
+        tourBack: "Voltar",
+        tourNext: "Próximo",
+        tourDone: "Concluir",
+        tourSkip: "Pular",
+        tourOpenGuide: "Abrir guia ↗",
+        tourCloseAria: "Fechar tour",
+        tourS1Title: "Interface em 12 idiomas",
+        tourS1Desc: "Alterne entre EN e qualquer um dos 12 idiomas a qualquer momento. Você pode ocultar esta cápsula em Chat — o seletor continua em Info.",
+        tourS2Title: "Busca rápida, contexto e hub (i)",
+        tourS2Desc: "Abra a busca offline de conversas, acompanhe a barra de % de contexto ao vivo (se ativa) e abra o painel principal pelo botão (i).",
+        tourS3Title: "Conforto do chat e recibos PNG",
+        tourS3Desc: "Ajuste alertas de contexto, largura da coluna, fonte ou oculte a cápsula de idioma. Exporte em Markdown ou gere um recibo PNG 1:1 do chat ativo.",
+        tourS4Title: "Busca local e memória IA",
+        tourS4Desc: "Pesquise todos os chats offline com BM25+ e grafo de relações, ative a busca semântica ONNX local opcional e compartilhe memória via MCP.",
+        tourS5Title: "Gemini Decisions (BYOK)",
+        tourS5Desc: "Conecte uma chave gratuita do Google AI Studio salva apenas no seu PC para checagens rápidas com 0 tokens e reordenação de busca.",
+        tourS6Title: "Cartões Wrapped e guia completo",
+        tourS6Desc: "Crie cartões Wrapped (PNG 9:16 ou 1:1) para qualquer período, projeto ou grupo de chats. Abra o guia offline para prompts MCP e atalhos.",
         btnAllReleases: "Todas as versões ↗",
         btnUpgradePlan: "Plano Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Retrospectiva",
@@ -2260,6 +2388,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "表示言語",
         btnChatReceipt: "このチャットの明細",
         btnGuide: "完全ガイド＆新機能",
+        btnTour: "クイックUIツアー",
+        btnTourBadge: "6ステップ",
+        tourStepOf: "ステップ {n} / {total}",
+        tourBack: "戻る",
+        tourNext: "次へ",
+        tourDone: "完了",
+        tourSkip: "スキップ",
+        tourOpenGuide: "ガイドを開く ↗",
+        tourCloseAria: "ツアーを閉じる",
+        tourS1Title: "12言語インターフェース",
+        tourS1Desc: "いつでもENと12言語をワンクリックで切り替えられます。チャット設定でこのカプセルを非表示にしても、Infoタブから変更できます。",
+        tourS2Title: "クイック検索・コンテキスト・(i)",
+        tourS2Desc: "高速オフライン検索を開き、有効時はコンテキスト使用率バーを確認できます。(i)ボタンからメインパネルを開けます。",
+        tourS3Title: "チャット設定＆PNGレシート",
+        tourS3Desc: "コンテキスト警告、列幅、文字サイズ、言語カプセル表示を調整。Markdown書き出しや現在のチャットの1:1 PNGカード作成も可能です。",
+        tourS4Title: "ローカル検索＆AIメモリ",
+        tourS4Desc: "BM25+と関連グラフで全チャットをオフライン検索。ローカルONNX意味検索も追加でき、MCP経由でエージェントと記憶を共有します。",
+        tourS5Title: "Gemini Decisions（BYOK）",
+        tourS5Desc: "ローカルPCのみに保存される無料のGoogle AI Studioキーで、出力トークン0の高速判定（最大1万回/日）と検索リランクが使えます。",
+        tourS6Title: "Wrappedカード＆完全ガイド",
+        tourS6Desc: "任意の期間・単一プロジェクト・チャット群から9:16または1:1 PNGカードを作成。MCPプロンプトやショートカットはオフラインガイドで確認できます。",
         btnAllReleases: "全リリース ↗",
         btnUpgradePlan: "Google AI プラン / アップグレード",
         btnWrapped: "Wrapped 2026 — 年間まとめ",
@@ -2463,6 +2612,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "인터페이스 언어",
         btnChatReceipt: "이 채팅 영수증",
         btnGuide: "전체 가이드 및 새 기능",
+        btnTour: "빠른 인터페이스 투어",
+        btnTourBadge: "6단계",
+        tourStepOf: "{n} / {total}단계",
+        tourBack: "이전",
+        tourNext: "다음",
+        tourDone: "완료",
+        tourSkip: "건너뛰기",
+        tourOpenGuide: "가이드 열기 ↗",
+        tourCloseAria: "투어 닫기",
+        tourS1Title: "12개 언어 인터페이스",
+        tourS1Desc: "언제든 EN과 12개 언어 중 원하는 언어로 전환하세요. 채팅 설정에서 이 캡슐을 숨겨도 정보 탭에서 언어를 바꿀 수 있습니다.",
+        tourS2Title: "빠른 검색, 컨텍스트 및 허브 (i)",
+        tourS2Desc: "오프라인 대화 검색을 즉시 열고, 실시간 컨텍스트 % 바(활성화 시)를 확인하며, (i) 버튼으로 메인 툴킷 패널을 엽니다.",
+        tourS3Title: "채팅 설정 및 PNG 영수증",
+        tourS3Desc: "컨텍스트 알림, 열 너비, 글꼴 크기, 언어 캡슐 숨김을 설정합니다. Markdown 내보내기나 현재 채팅의 1:1 PNG 카드 생성도 가능합니다.",
+        tourS4Title: "로컬 검색 및 AI 메모리",
+        tourS4Desc: "BM25+와 대화 관계 그래프로 모든 채팅을 오프라인 검색하고, 선택형 로컬 ONNX 의미 검색 및 MCP 에이전트 메모리를 활용하세요.",
+        tourS5Title: "Gemini Decisions (BYOK)",
+        tourS5Desc: "내 PC에만 저장되는 무료 Google AI Studio 키로 빠른 0-토큰 에이전트 판정(일 최대 1만 회)과 스마트 검색 재정렬을 사용합니다.",
+        tourS6Title: "Wrapped 카드 및 전체 가이드",
+        tourS6Desc: "원하는 기간, 단일 프로젝트, 채팅 그룹으로 9:16 또는 1:1 PNG 카드를 만드세요. MCP 프롬프트와 단축키는 오프라인 가이드에서 확인할 수 있습니다.",
         btnAllReleases: "모든 릴리스 ↗",
         btnUpgradePlan: "Google AI 요금제 / 업그레이드",
         btnWrapped: "Wrapped 2026 — 연말 결산",
@@ -2666,6 +2836,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "Oberflächensprache",
         btnChatReceipt: "Chat-Bon / Karte",
         btnGuide: "Handbuch & Neuigkeiten",
+        btnTour: "Kurze Oberflächentour",
+        btnTourBadge: "6 Schritte",
+        tourStepOf: "Schritt {n} von {total}",
+        tourBack: "Zurück",
+        tourNext: "Weiter",
+        tourDone: "Fertig",
+        tourSkip: "Überspringen",
+        tourOpenGuide: "Handbuch ↗",
+        tourCloseAria: "Tour schließen",
+        tourS1Title: "Oberfläche in 12 Sprachen",
+        tourS1Desc: "Wechsle jederzeit zwischen EN und 12 Sprachen. In den Chat-Einstellungen lässt sich diese Kapsel ausblenden — die Auswahl bleibt unter Info.",
+        tourS2Title: "Schnellsuche, Kontext & Hub (i)",
+        tourS2Desc: "Öffne die sofortige Offline-Chatsuche, behalte den Kontext-%-Balken im Blick (falls aktiv) und öffne über (i) das Hauptmenü.",
+        tourS3Title: "Chat-Komfort & PNG-Belege",
+        tourS3Desc: "Passe Kontext-Warnungen, Spaltenbreite, Schriftgröße oder Sprachkapsel an. Exportiere Markdown oder erstelle eine 1:1-PNG-Karte des aktiven Chats.",
+        tourS4Title: "Lokale Suche & KI-Gedächtnis",
+        tourS4Desc: "Durchsuche alle Chats offline per BM25+ und Beziehungsgraph, optional mit lokaler ONNX-Semantiksuche — per MCP auch für Agenten nutzbar.",
+        tourS5Title: "Gemini Decisions (BYOK)",
+        tourS5Desc: "Ein kostenloser Google-AI-Studio-Schlüssel (nur lokal gespeichert) ermöglicht schnelle 0-Token-Prüfungen und besseres Such-Reranking.",
+        tourS6Title: "Wrapped-Karten & Handbuch",
+        tourS6Desc: "Erstelle Wrapped-Karten (9:16 oder 1:1 PNG) für jeden Zeitraum, ein Projekt oder eine Chat-Gruppe. Im Offline-Handbuch stehen alle MCP-Prompts & Kürzel.",
         btnAllReleases: "Alle Releases ↗",
         btnUpgradePlan: "Google AI Tarif / Upgrade",
         btnWrapped: "Wrapped 2026 — Jahresrückblick",
@@ -2869,6 +3060,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "Langue de l'interface",
         btnChatReceipt: "Reçu de ce chat",
         btnGuide: "Guide complet et nouveautés",
+        btnTour: "Visite rapide de l'interface",
+        btnTourBadge: "6 étapes",
+        tourStepOf: "Étape {n} sur {total}",
+        tourBack: "Retour",
+        tourNext: "Suivant",
+        tourDone: "Terminer",
+        tourSkip: "Passer",
+        tourOpenGuide: "Ouvrir le guide ↗",
+        tourCloseAria: "Fermer la visite",
+        tourS1Title: "Interface en 12 langues",
+        tourS1Desc: "Passez d'EN à l'une des 12 langues à tout moment. Vous pouvez masquer cette pastille dans Chat — le sélecteur reste accessible dans Info.",
+        tourS2Title: "Recherche, contexte et hub (i)",
+        tourS2Desc: "Lancez la recherche hors ligne, suivez la jauge de contexte en % (si activée) et ouvrez le panneau principal via le bouton (i).",
+        tourS3Title: "Confort du chat et reçus PNG",
+        tourS3Desc: "Réglez les alertes de contexte, la largeur, la police ou la pastille de langue. Exportez en Markdown ou créez un reçu PNG 1:1 du chat actif.",
+        tourS4Title: "Recherche locale et mémoire IA",
+        tourS4Desc: "Explorez tous vos chats hors ligne avec BM25+ et le graphe de relations, la recherche sémantique ONNX locale en option, partagée via MCP.",
+        tourS5Title: "Gemini Decisions (BYOK)",
+        tourS5Desc: "Ajoutez une clé gratuite Google AI Studio stockée uniquement sur votre PC pour des contrôles rapides à 0 token et le réordonnancement.",
+        tourS6Title: "Cartes Wrapped et guide complet",
+        tourS6Desc: "Générez des cartes Wrapped (PNG 9:16 ou 1:1) pour toute période, un projet ou un groupe de chats. Retrouvez prompts MCP et raccourcis dans le guide.",
         btnAllReleases: "Toutes les versions ↗",
         btnUpgradePlan: "Forfait Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Rétrospective",
@@ -3072,6 +3284,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "Мова інтерфейсу",
         btnChatReceipt: "Чек цього чату",
         btnGuide: "Повний гайд і що нового",
+        btnTour: "Тур інтерфейсом",
+        btnTourBadge: "6 кроків",
+        tourStepOf: "Крок {n} із {total}",
+        tourBack: "Назад",
+        tourNext: "Далі",
+        tourDone: "Готово",
+        tourSkip: "Пропустити",
+        tourOpenGuide: "Відкрити гайд ↗",
+        tourCloseAria: "Закрити тур",
+        tourS1Title: "Інтерфейс 12 мовами",
+        tourS1Desc: "Перемикайтеся між EN та будь-якою з 12 мов в один клік. Капсулу можна приховати в налаштуваннях «Чат» — вибір мови залишиться в «Інфо».",
+        tourS2Title: "Пошук, контекст і центр (i)",
+        tourS2Desc: "Миттєвий офлайн-пошук по чатах, індикатор заповнення контексту у % (якщо увімкнено) та головна кнопка (i) для відкриття панелі.",
+        tourS3Title: "Налаштування чату й PNG-чеки",
+        tourS3Desc: "Поріг сповіщень контексту, ширина колонки, шрифт і приховування капсули мови. Експорт у Markdown та квадратний 1:1 PNG-чек активного чату.",
+        tourS4Title: "Локальний пошук і пам'ять",
+        tourS4Desc: "Пошук по всіх чатах без інтернету: BM25+, граф зв'язків і опціональний локальний ONNX-пошук за змістом, доступний агентам через MCP.",
+        tourS5Title: "Gemini Decisions (свій ключ)",
+        tourS5Desc: "Безкоштовний ключ Google AI Studio зберігається лише на вашому ПК: до 10k швидких перевірок на день (0 токенів квоти) і переранжування пошуку.",
+        tourS6Title: "Wrapped-картки та повний гайд",
+        tourS6Desc: "Створюйте картки Wrapped (9:16 або 1:1 PNG) за будь-який період, один проєкт чи групу чатів. В офлайн-гайді є всі MCP-промпти та клавіші.",
         btnAllReleases: "Усі релізи ↗",
         btnUpgradePlan: "Тариф Google AI / Upgrade",
         btnWrapped: "Підсумки 2026 (Wrapped)",
@@ -3275,6 +3508,27 @@ const TOOLKIT_I18N = {
         btnInfoLang: "Arayüz dili",
         btnChatReceipt: "Bu sohbetin fişi",
         btnGuide: "Tam rehber ve yenilikler",
+        btnTour: "Hızlı arayüz turu",
+        btnTourBadge: "6 adım",
+        tourStepOf: "Adım {n} / {total}",
+        tourBack: "Geri",
+        tourNext: "İleri",
+        tourDone: "Bitti",
+        tourSkip: "Geç",
+        tourOpenGuide: "Rehberi aç ↗",
+        tourCloseAria: "Turu kapat",
+        tourS1Title: "12 dilli arayüz",
+        tourS1Desc: "İstediğiniz zaman EN ve 12 dil arasında geçiş yapın. Bu kapsülü Sohbet ayarlarından gizleyebilirsiniz — dil seçici Bilgi sekmesinde kalır.",
+        tourS2Title: "Hızlı arama, bağlam ve merkez (i)",
+        tourS2Desc: "Anında çevrimdışı sohbet aramasını açın, canlı bağlam % çubuğunu izleyin (açıksa) ve (i) düğmesiyle ana paneli açın.",
+        tourS3Title: "Sohbet ayarları ve PNG fişler",
+        tourS3Desc: "Bağlam uyarıları, sütun genişliği, yazı tipi veya dil kapsülünü ayarlayın. Markdown dışa aktarın veya aktif sohbetin 1:1 PNG fişini alın.",
+        tourS4Title: "Yerel arama ve AI hafızası",
+        tourS4Desc: "BM25+ ve ilişki grafiğiyle tüm sohbetlerde çevrimdışı arayın, isteğe bağlı yerel ONNX anlamsal aramayı açın ve hafızayı MCP ile paylaşın.",
+        tourS5Title: "Gemini Decisions (BYOK)",
+        tourS5Desc: "Yalnızca bilgisayarınızda saklanan ücretsiz Google AI Studio anahtarıyla günde 10 bine kadar 0-token kontrol ve akıllı arama sıralaması kullanın.",
+        tourS6Title: "Wrapped kartları ve tam rehber",
+        tourS6Desc: "İstediğiniz dönem, proje veya sohbet grubu için 9:16 ya da 1:1 PNG Wrapped kartları üretin. MCP komutları ve kısayollar çevrimdışı rehberde.",
         btnAllReleases: "Tüm sürümler ↗",
         btnUpgradePlan: "Google AI Planı / Upgrade",
         btnWrapped: "Wrapped 2026 — Yılın Özeti",
@@ -24189,7 +24443,7 @@ function shouldIgnore(node) {
     const isSpecialUiText = isMatchSpecial(textVal) || isMatchSpecial(ariaVal) || isMatchSpecial(titleVal) || isMatchSpecial(tooltipVal) || isMatchSpecial(placeholderVal);
 
     if (checkEl && typeof checkEl.closest === 'function') {
-        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, #agy-tour-backdrop, #agy-tour-card, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
             return true;
         }
         // Защита терминальных команд внутри карточек run-command / terminal-card (не затрагивая кнопки и тултипы)
@@ -28726,6 +28980,7 @@ function initToolkitFeatures() {
     function isAnyAgyPopupOpen() {
         const topWrap = document.getElementById('antigravity-topbar-controls');
         const langDrop = document.getElementById('agy-lang-dropdown');
+        const tourBack = document.getElementById('agy-tour-backdrop');
         return !!(
             (topWrap && topWrap.classList.contains('show-popup')) ||
             (langDrop && langDrop.classList.contains('open')) ||
@@ -28734,7 +28989,8 @@ function initToolkitFeatures() {
             searchBackdrop.classList.contains('open') ||
             ctxToast.classList.contains('visible') ||
             starToast.classList.contains('visible') ||
-            bmInlinePop.classList.contains('open')
+            bmInlinePop.classList.contains('open') ||
+            (tourBack && tourBack.classList.contains('open'))
         );
     }
 
@@ -31267,6 +31523,10 @@ function initLanguageSwitcher() {
     if (existingBackdrop) existingBackdrop.remove();
     const existingLangDrop = document.getElementById('agy-lang-dropdown');
     if (existingLangDrop) existingLangDrop.remove();
+    const existingTourBackdrop = document.getElementById('agy-tour-backdrop');
+    if (existingTourBackdrop) existingTourBackdrop.remove();
+    const existingTourCard = document.getElementById('agy-tour-card');
+    if (existingTourCard) existingTourCard.remove();
     const existingSwitcher = document.getElementById('antigravity-lang-switcher');
     if (existingSwitcher) existingSwitcher.remove();
     const existingStyle = document.getElementById('antigravity-lang-switcher-style');
@@ -31337,7 +31597,8 @@ function initLanguageSwitcher() {
         sparkle: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>',
         globe: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
         book: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
-        receipt: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>'
+        receipt: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
+        compass: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
     };
 
     const isMacPlatform = (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent || ''));
@@ -31711,6 +31972,10 @@ function initLanguageSwitcher() {
                     <button type="button" class="agy-feedback-link" id="update-guide-action-btn">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.book}<span id="update-guide-lbl">Full guide &amp; What's new</span></span>
                         <span class="agy-feedback-arrow">↗</span>
+                    </button>
+                    <button type="button" class="agy-feedback-link" id="update-tour-action-btn">
+                        <span class="agy-feedback-left">${AGY_TOP_ICONS.compass}<span id="update-tour-lbl">Quick interface tour</span></span>
+                        <span class="agy-md-pill" id="update-tour-badge">6 steps</span>
                     </button>
                     <button type="button" class="agy-feedback-link" id="update-lang-action-btn" style="display:none;" aria-haspopup="listbox">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.globe}<span id="update-lang-lbl">Interface language</span></span>
@@ -32900,6 +33165,302 @@ function initLanguageSwitcher() {
             padding-left: 10px;
             padding-right: 10px;
         }
+
+        /* Manual 6-step Spotlight UI Tour (never auto-launched) */
+        .agy-tour-backdrop {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            max-height: none;
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+            overflow: hidden;
+            z-index: 9998;
+            display: none;
+            opacity: 0;
+            pointer-events: auto;
+            -webkit-app-region: no-drag;
+            transition: opacity 0.18s ease;
+        }
+        .agy-tour-backdrop::backdrop,
+        .agy-tour-card::backdrop {
+            display: none;
+            background: transparent;
+        }
+        .agy-tour-backdrop.open {
+            display: block;
+            opacity: 1;
+        }
+        .agy-tour-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-radius: 10px;
+            background: transparent;
+            pointer-events: none;
+            box-sizing: border-box;
+            border: 2px solid rgba(129, 140, 248, 0.96);
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+                0 0 0 3px rgba(99, 102, 241, 0.28),
+                0 0 18px 2px rgba(99, 102, 241, 0.34),
+                0 0 0 max(220vw, 220vh) rgba(5, 7, 14, 0.62);
+            transition:
+                left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .agy-tour-ring.no-anim { transition: none !important; }
+
+        .agy-tour-card {
+            position: fixed;
+            inset: auto;
+            top: 0;
+            left: 0;
+            margin: 0;
+            padding: 14px 15px 13px;
+            width: min(312px, calc(100vw - 24px));
+            max-width: calc(100vw - 24px);
+            box-sizing: border-box;
+            background: var(--card, var(--background, #1c1d22));
+            color: var(--foreground, #e8eaed);
+            border: 1px solid var(--card-border, var(--border, #34373e));
+            border-radius: 13px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(129, 140, 248, 0.24);
+            font-family: inherit;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            overflow: visible;
+            opacity: 0;
+            -webkit-app-region: no-drag;
+            transition:
+                left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.16s ease;
+        }
+        .agy-tour-card.open {
+            display: flex;
+            opacity: 1;
+        }
+        .agy-tour-card.no-anim { transition: none !important; }
+        .agy-tour-card[data-side="none"] {
+            max-height: calc(100vh - 24px);
+            overflow-y: auto;
+        }
+        .agy-tour-arrow {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--card, var(--background, #1c1d22));
+            border: 1px solid var(--card-border, var(--border, #34373e));
+            transform: rotate(45deg);
+            pointer-events: none;
+            display: none;
+        }
+        .agy-tour-card[data-side="left"] .agy-tour-arrow {
+            display: block;
+            right: -6px;
+            top: var(--agy-arrow-y, 26px);
+            margin-top: -5px;
+            border-left: none;
+            border-bottom: none;
+        }
+        .agy-tour-card[data-side="right"] .agy-tour-arrow {
+            display: block;
+            left: -6px;
+            top: var(--agy-arrow-y, 26px);
+            margin-top: -5px;
+            border-right: none;
+            border-top: none;
+        }
+        .agy-tour-card[data-side="bottom"] .agy-tour-arrow {
+            display: block;
+            top: -6px;
+            left: var(--agy-arrow-x, 50%);
+            margin-left: -5px;
+            border-right: none;
+            border-bottom: none;
+        }
+        .agy-tour-card[data-side="top"] .agy-tour-arrow {
+            display: block;
+            bottom: -6px;
+            left: var(--agy-arrow-x, 50%);
+            margin-left: -5px;
+            border-left: none;
+            border-top: none;
+        }
+        .agy-tour-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agy-tour-step-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: rgba(99, 102, 241, 0.16);
+            color: #818cf8;
+            color: color-mix(in srgb, #6366f1 70%, var(--foreground, #e8eaed));
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+        }
+        .agy-tour-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .agy-tour-kbd {
+            font-size: 9.5px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 3px 5px;
+            border-radius: 5px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.28));
+            color: var(--muted-foreground, #9aa0a6);
+            background: var(--secondary, rgba(128, 128, 128, 0.08));
+            font-family: inherit;
+        }
+        .agy-tour-close {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            line-height: 1;
+            transition: background-color 0.14s ease, color 0.14s ease;
+        }
+        .agy-tour-close:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.16));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-tour-title {
+            margin: 2px 0 0;
+            font-size: 13.5px;
+            font-weight: 650;
+            line-height: 1.3;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-tour-desc {
+            margin: 0;
+            font-size: 11.8px;
+            line-height: 1.5;
+            color: var(--muted-foreground, #a1a1aa);
+        }
+        .agy-tour-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 0 1px;
+        }
+        .agy-tour-dot {
+            width: 6px;
+            height: 6px;
+            padding: 0;
+            border: none;
+            border-radius: 9999px;
+            background: var(--muted-foreground, rgba(148, 163, 184, 0.45));
+            opacity: 0.35;
+            cursor: pointer;
+            transition: width 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+        }
+        .agy-tour-dot:hover { opacity: 0.7; }
+        .agy-tour-dot.active {
+            width: 18px;
+            opacity: 1;
+            background: #6366f1;
+        }
+        .agy-tour-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 4px;
+            flex-wrap: wrap;
+        }
+        .agy-tour-foot-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+        }
+        .agy-tour-btn {
+            border-radius: 8px;
+            padding: 5.5px 11px;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            cursor: pointer;
+            font-family: inherit;
+            border: 1px solid transparent;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+        }
+        .agy-tour-btn:active { transform: scale(0.97); }
+        .agy-tour-btn.ghost {
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+        .agy-tour-btn.ghost:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-tour-btn.secondary {
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            border-color: var(--border, rgba(128, 128, 128, 0.24));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-tour-btn.secondary:hover {
+            background: var(--muted, rgba(128, 128, 128, 0.24));
+        }
+        .agy-tour-btn.primary {
+            background: #6366f1;
+            color: #ffffff;
+        }
+        .agy-tour-btn.primary:hover {
+            background: #4f46e5;
+        }
+        .agy-tour-btn.primary.done {
+            background: #10b981;
+            color: #ffffff;
+        }
+        .agy-tour-btn.primary.done:hover {
+            background: #059669;
+        }
+        .agy-tour-btn:focus-visible,
+        .agy-tour-close:focus-visible,
+        .agy-tour-dot:focus-visible {
+            outline: 2px solid #818cf8;
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .agy-tour-backdrop,
+            .agy-tour-ring,
+            .agy-tour-card,
+            .agy-tour-dot {
+                transition: none !important;
+            }
+        }
     `;
     document.head.appendChild(style);
     document.body.appendChild(popupBackdrop);
@@ -33486,6 +34047,8 @@ function initLanguageSwitcher() {
         setTxt('update-lang-lbl', tk('btnInfoLang'));
         setTxt('tk-lbl-chat-receipt', tk('btnChatReceipt'));
         setTxt('update-guide-lbl', tk('btnGuide'));
+        setTxt('update-tour-lbl', tk('btnTour'));
+        setTxt('update-tour-badge', tk('btnTourBadge'));
         setTxt('update-all-releases-btn', tk('btnAllReleases'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
         setTxt('update-wrapped-lbl', tk('btnWrapped'));
@@ -33632,27 +34195,30 @@ function initLanguageSwitcher() {
             openExternalUrl(url);
         });
     }
+    async function openGuidePage() {
+        const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
+        const localUrl = `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
+        let localReady = false;
+        try {
+            const r = await fetch('http://127.0.0.1:39228/api/guide/status', { cache: 'no-store' });
+            if (r && r.ok) localReady = true;
+        } catch {}
+        closePopup();
+        if (localReady) {
+            openExternalUrl(localUrl);
+        } else {
+            const suffixMap = { ru: 'README_RU.md', uk: 'README_UK.md', 'zh-CN': 'README_ZH_CN.md', 'zh-TW': 'README_ZH_TW.md', es: 'README_ES.md', 'pt-BR': 'README_PT_BR.md', ja: 'README_JA.md', ko: 'README_KO.md', de: 'README_DE.md', fr: 'README_FR.md', tr: 'README_TR.md' };
+            const ghDoc = suffixMap[activeLang]
+                ? `https://github.com/${AGY_GITHUB_REPO}/blob/main/docs/${suffixMap[activeLang]}`
+                : `https://github.com/${AGY_GITHUB_REPO}#readme`;
+            openExternalUrl(ghDoc);
+        }
+    }
     const btnInfoGuide = document.getElementById('update-guide-action-btn');
     if (btnInfoGuide) {
-        btnInfoGuide.addEventListener('click', async (e) => {
+        btnInfoGuide.addEventListener('click', (e) => {
             e.stopPropagation();
-            const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
-            const localUrl = `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
-            let localReady = false;
-            try {
-                const r = await fetch('http://127.0.0.1:39228/api/guide/status', { cache: 'no-store' });
-                if (r && r.ok) localReady = true;
-            } catch {}
-            closePopup();
-            if (localReady) {
-                openExternalUrl(localUrl);
-            } else {
-                const suffixMap = { ru: 'README_RU.md', uk: 'README_UK.md', 'zh-CN': 'README_ZH_CN.md', 'zh-TW': 'README_ZH_TW.md', es: 'README_ES.md', 'pt-BR': 'README_PT_BR.md', ja: 'README_JA.md', ko: 'README_KO.md', de: 'README_DE.md', fr: 'README_FR.md', tr: 'README_TR.md' };
-                const ghDoc = suffixMap[activeLang]
-                    ? `https://github.com/${AGY_GITHUB_REPO}/blob/main/docs/${suffixMap[activeLang]}`
-                    : `https://github.com/${AGY_GITHUB_REPO}#readme`;
-                openExternalUrl(ghDoc);
-            }
+            void openGuidePage();
         });
     }
     const btnAllReleases = document.getElementById('update-all-releases-btn');
@@ -34527,8 +35093,493 @@ function initLanguageSwitcher() {
         setPopupPinned(false);
         resetUninstallConfirmUI();
     };
+    // ===== Manual 6-Step Spotlight UI Tour (strictly user-triggered via (i) -> Info) =====
+    let tourActive = false;
+    let tourStepIdx = 0;
+    let tourRaf1 = 0;
+    let tourRaf2 = 0;
+    let tourBackdropEl = null;
+    let tourRingEl = null;
+    let tourCardEl = null;
+    let tourSupportsPopover = false;
+
+    const isElVisibleRect = (el) => {
+        if (!el || !el.isConnected) return null;
+        try {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) return null;
+            const r = el.getBoundingClientRect();
+            if (!r || r.width < 4 || r.height < 4) return null;
+            return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+        } catch (e) {
+            return null;
+        }
+    };
+
+    const unionRects = (list) => {
+        let minL = Infinity, minT = Infinity, maxR = -Infinity, maxB = -Infinity;
+        for (let i = 0; i < list.length; i++) {
+            const r = list[i];
+            if (!r) continue;
+            if (r.left < minL) minL = r.left;
+            if (r.top < minT) minT = r.top;
+            if (r.right > maxR) maxR = r.right;
+            if (r.bottom > maxB) maxB = r.bottom;
+        }
+        if (!isFinite(minL)) return null;
+        return { left: minL, top: minT, right: maxR, bottom: maxB, width: maxR - minL, height: maxB - minT };
+    };
+
+    const clampRectToPopup = (innerRect) => {
+        const pr = isElVisibleRect(popupCard);
+        if (!innerRect || !pr) return innerRect || pr;
+        const left = Math.max(innerRect.left, pr.left + 6);
+        const top = Math.max(innerRect.top, pr.top + 6);
+        const right = Math.min(innerRect.right, pr.right - 6);
+        const bottom = Math.min(innerRect.bottom, pr.bottom - 6);
+        if (right - left < 24 || bottom - top < 24) return pr;
+        return { left, top, right, bottom, width: right - left, height: bottom - top };
+    };
+
+    const TOUR_STEPS = [
+        {
+            id: 'lang',
+            titleKey: 'tourS1Title',
+            descKey: 'tourS1Desc',
+            prepare() {
+                const sw = document.getElementById('antigravity-lang-switcher');
+                if (isElVisibleRect(sw)) {
+                    setPopupPinned(false);
+                } else {
+                    if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                    switchTab('updates');
+                    const infoLang = document.getElementById('update-lang-action-btn');
+                    if (infoLang) {
+                        try { infoLang.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } catch (e) {}
+                    }
+                }
+            },
+            getTarget() {
+                const sw = document.getElementById('antigravity-lang-switcher');
+                const swr = isElVisibleRect(sw);
+                if (swr) return { rect: swr, radius: 9999, pad: 4, prefer: 'bottom' };
+                const infoLang = document.getElementById('update-lang-action-btn');
+                const lr = clampRectToPopup(isElVisibleRect(infoLang));
+                return { rect: lr || isElVisibleRect(versionBtn), radius: 10, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'topbar',
+            titleKey: 'tourS2Title',
+            descKey: 'tourS2Desc',
+            prepare() {
+                setPopupPinned(false);
+            },
+            getTarget() {
+                const rects = [searchTopbarBtn, bmTopbarBtn, ctxMiniBar, versionBtn].map(isElVisibleRect).filter(Boolean);
+                const u = unionRects(rects) || isElVisibleRect(versionBtn);
+                return { rect: u, radius: 10, pad: 4, prefer: 'bottom' };
+            }
+        },
+        {
+            id: 'chat',
+            titleKey: 'tourS3Title',
+            descKey: 'tourS3Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('chat');
+                if (popupCard) popupCard.scrollTop = 0;
+            },
+            getTarget() {
+                const pr = isElVisibleRect(popupCard);
+                const tr = isElVisibleRect(tabChatBtn);
+                const cr = isElVisibleRect(paneChat);
+                if (pr && tr && cr) {
+                    const top = Math.max(tr.top - 2, pr.top + 6);
+                    const bottom = Math.min(cr.bottom + 2, pr.bottom - 6);
+                    return { rect: { left: pr.left + 8, top, right: pr.right - 8, bottom, width: pr.width - 16, height: Math.max(40, bottom - top) }, radius: 11, pad: 3, prefer: 'left' };
+                }
+                return { rect: pr, radius: 14, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'search',
+            titleKey: 'tourS4Title',
+            descKey: 'tourS4Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('search');
+                if (popupCard) popupCard.scrollTop = 0;
+            },
+            getTarget() {
+                const pr = isElVisibleRect(popupCard);
+                const tr = isElVisibleRect(tabSearchBtn);
+                const cr = isElVisibleRect(paneSearch);
+                if (pr && tr && cr) {
+                    const top = Math.max(tr.top - 2, pr.top + 6);
+                    const bottom = Math.min(cr.bottom + 2, pr.bottom - 6);
+                    return { rect: { left: pr.left + 8, top, right: pr.right - 8, bottom, width: pr.width - 16, height: Math.max(40, bottom - top) }, radius: 11, pad: 3, prefer: 'left' };
+                }
+                return { rect: pr, radius: 14, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'ai',
+            titleKey: 'tourS5Title',
+            descKey: 'tourS5Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('ai');
+                if (popupCard) popupCard.scrollTop = 0;
+            },
+            getTarget() {
+                const pr = isElVisibleRect(popupCard);
+                const tr = isElVisibleRect(tabAiBtn);
+                const cr = isElVisibleRect(paneAi);
+                if (pr && tr && cr) {
+                    const top = Math.max(tr.top - 2, pr.top + 6);
+                    const bottom = Math.min(cr.bottom + 2, pr.bottom - 6);
+                    return { rect: { left: pr.left + 8, top, right: pr.right - 8, bottom, width: pr.width - 16, height: Math.max(40, bottom - top) }, radius: 11, pad: 3, prefer: 'left' };
+                }
+                return { rect: pr, radius: 14, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'info',
+            titleKey: 'tourS6Title',
+            descKey: 'tourS6Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('updates');
+                const comm = paneUpdates ? paneUpdates.querySelector('.agy-community-block') : null;
+                if (comm) {
+                    try { comm.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) {}
+                }
+            },
+            getTarget() {
+                const comm = paneUpdates ? paneUpdates.querySelector('.agy-community-block') : null;
+                const r = clampRectToPopup(isElVisibleRect(comm));
+                return { rect: r || isElVisibleRect(popupCard), radius: 11, pad: 5, prefer: 'left' };
+            }
+        }
+    ];
+
+    function ensureTourElements() {
+        if (tourBackdropEl && tourBackdropEl.isConnected && tourCardEl && tourCardEl.isConnected) return;
+        tourBackdropEl = document.createElement('div');
+        tourBackdropEl.id = 'agy-tour-backdrop';
+        tourBackdropEl.className = 'agy-tour-backdrop';
+        tourBackdropEl.setAttribute('aria-hidden', 'true');
+        tourRingEl = document.createElement('div');
+        tourRingEl.id = 'agy-tour-ring';
+        tourRingEl.className = 'agy-tour-ring';
+        tourBackdropEl.appendChild(tourRingEl);
+
+        tourCardEl = document.createElement('dialog');
+        tourCardEl.id = 'agy-tour-card';
+        tourCardEl.className = 'agy-tour-card';
+        tourCardEl.setAttribute('role', 'dialog');
+        tourCardEl.setAttribute('aria-modal', 'true');
+        tourCardEl.setAttribute('aria-labelledby', 'agy-tour-title');
+        tourCardEl.setAttribute('aria-describedby', 'agy-tour-desc');
+        tourCardEl.innerHTML = `
+            <div class="agy-tour-arrow" aria-hidden="true"></div>
+            <div class="agy-tour-head">
+                <span class="agy-tour-step-pill" id="agy-tour-step-pill" aria-live="polite"></span>
+                <span class="agy-tour-head-right">
+                    <kbd class="agy-tour-kbd">Esc</kbd>
+                    <button type="button" class="agy-tour-close" id="agy-tour-close-btn">✕</button>
+                </span>
+            </div>
+            <h3 class="agy-tour-title" id="agy-tour-title"></h3>
+            <p class="agy-tour-desc" id="agy-tour-desc"></p>
+            <div class="agy-tour-dots" id="agy-tour-dots" role="tablist"></div>
+            <div class="agy-tour-foot">
+                <button type="button" class="agy-tour-btn ghost" id="agy-tour-left-btn"></button>
+                <span class="agy-tour-foot-right">
+                    <button type="button" class="agy-tour-btn secondary" id="agy-tour-guide-btn" style="display:none;"></button>
+                    <button type="button" class="agy-tour-btn primary" id="agy-tour-next-btn"></button>
+                </span>
+            </div>
+        `;
+
+        tourSupportsPopover = typeof tourBackdropEl.showPopover === 'function' && typeof tourCardEl.showPopover === 'function';
+        if (tourSupportsPopover) {
+            tourBackdropEl.setAttribute('popover', 'manual');
+            tourCardEl.setAttribute('popover', 'manual');
+        }
+
+        document.body.appendChild(tourBackdropEl);
+        document.body.appendChild(tourCardEl);
+
+        const dotsWrap = tourCardEl.querySelector('#agy-tour-dots');
+        for (let i = 0; i < TOUR_STEPS.length; i++) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'agy-tour-dot';
+            dot.dataset.step = String(i);
+            dot.setAttribute('role', 'tab');
+            dot.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                goToTourStep(i, false);
+            });
+            dotsWrap.appendChild(dot);
+        }
+
+        tourBackdropEl.addEventListener('pointerdown', (ev) => {
+            ev.stopPropagation();
+            endTour({ restoreFocus: true });
+        });
+        tourCardEl.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+        tourCardEl.querySelector('#agy-tour-close-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            endTour({ restoreFocus: true });
+        });
+        tourCardEl.querySelector('#agy-tour-left-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (tourStepIdx <= 0) {
+                endTour({ restoreFocus: true });
+            } else {
+                goToTourStep(tourStepIdx - 1, false);
+            }
+        });
+        tourCardEl.querySelector('#agy-tour-next-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (tourStepIdx >= TOUR_STEPS.length - 1) {
+                endTour({ restoreFocus: true });
+            } else {
+                goToTourStep(tourStepIdx + 1, false);
+            }
+        });
+        tourCardEl.querySelector('#agy-tour-guide-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            endTour({ restoreFocus: false });
+            void openGuidePage();
+        });
+    }
+
+    function positionTourOverlay(instant) {
+        if (!tourActive || !tourRingEl || !tourCardEl) return;
+        const step = TOUR_STEPS[tourStepIdx];
+        if (!step) return;
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const info = step.getTarget() || {};
+        const raw = info.rect;
+        const pad = typeof info.pad === 'number' ? info.pad : 4;
+        const radius = typeof info.radius === 'number' ? info.radius : 10;
+        const prefer = info.prefer || 'left';
+
+        const ring = raw ? {
+            left: Math.max(4, Math.round(raw.left - pad)),
+            top: Math.max(4, Math.round(raw.top - pad)),
+            right: Math.min(vw - 4, Math.round(raw.right + pad)),
+            bottom: Math.min(vh - 4, Math.round(raw.bottom + pad))
+        } : {
+            left: Math.round(vw / 2 - 20),
+            top: Math.round(vh / 2 - 20),
+            right: Math.round(vw / 2 + 20),
+            bottom: Math.round(vh / 2 + 20)
+        };
+        ring.width = Math.max(16, ring.right - ring.left);
+        ring.height = Math.max(16, ring.bottom - ring.top);
+
+        if (instant) {
+            tourRingEl.classList.add('no-anim');
+            tourCardEl.classList.add('no-anim');
+        }
+        tourRingEl.style.left = ring.left + 'px';
+        tourRingEl.style.top = ring.top + 'px';
+        tourRingEl.style.width = ring.width + 'px';
+        tourRingEl.style.height = ring.height + 'px';
+        tourRingEl.style.borderRadius = radius >= 999 ? '9999px' : (radius + 'px');
+
+        const cw = tourCardEl.offsetWidth || Math.min(312, vw - 24);
+        const ch = tourCardEl.offsetHeight || 190;
+        const gap = 14;
+        const margin = 12;
+        const clamp = (val, lo, hi) => (hi < lo ? lo : Math.max(lo, Math.min(val, hi)));
+
+        const ringCx = ring.left + ring.width / 2;
+        const ringCy = ring.top + ring.height / 2;
+
+        const order = prefer === 'bottom'
+            ? ['bottom', 'left', 'right', 'top']
+            : ['left', 'right', 'bottom', 'top'];
+
+        let chosenSide = 'none';
+        let left = clamp(Math.round((vw - cw) / 2), margin, vw - cw - margin);
+        let top = clamp(vh - ch - margin, margin, vh - ch - margin);
+
+        for (let i = 0; i < order.length; i++) {
+            const s = order[i];
+            if (s === 'left' && ring.left - gap - cw >= margin && vh >= ch + margin * 2) {
+                chosenSide = 'left';
+                left = Math.round(ring.left - gap - cw);
+                top = clamp(Math.round(ring.top + Math.min(36, Math.max(8, (ring.height - ch) / 3))), margin, vh - ch - margin);
+                break;
+            }
+            if (s === 'right' && ring.right + gap + cw <= vw - margin && vh >= ch + margin * 2) {
+                chosenSide = 'right';
+                left = Math.round(ring.right + gap);
+                top = clamp(Math.round(ring.top + Math.min(36, Math.max(8, (ring.height - ch) / 3))), margin, vh - ch - margin);
+                break;
+            }
+            if (s === 'bottom' && ring.bottom + gap + ch <= vh - margin) {
+                chosenSide = 'bottom';
+                left = clamp(Math.round(ring.right - cw), margin, vw - cw - margin);
+                top = Math.round(ring.bottom + gap);
+                break;
+            }
+            if (s === 'top' && ring.top - gap - ch >= margin) {
+                chosenSide = 'top';
+                left = clamp(Math.round(ring.right - cw), margin, vw - cw - margin);
+                top = Math.round(ring.top - gap - ch);
+                break;
+            }
+        }
+
+        tourCardEl.dataset.side = chosenSide;
+        tourCardEl.style.left = left + 'px';
+        tourCardEl.style.top = top + 'px';
+        if (chosenSide === 'bottom' || chosenSide === 'top') {
+            tourCardEl.style.setProperty('--agy-arrow-x', clamp(Math.round(ringCx - left), 20, Math.max(20, cw - 20)) + 'px');
+        } else if (chosenSide === 'left' || chosenSide === 'right') {
+            tourCardEl.style.setProperty('--agy-arrow-y', clamp(Math.round(ringCy - top), 22, Math.max(22, ch - 22)) + 'px');
+        }
+
+        if (instant) {
+            void tourRingEl.offsetWidth;
+            tourRingEl.classList.remove('no-anim');
+            tourCardEl.classList.remove('no-anim');
+        }
+    }
+
+    function scheduleTourReposition(instant) {
+        if (tourRaf1) cancelAnimationFrame(tourRaf1);
+        if (tourRaf2) cancelAnimationFrame(tourRaf2);
+        tourRaf1 = requestAnimationFrame(() => {
+            tourRaf1 = 0;
+            positionTourOverlay(instant);
+            tourRaf2 = requestAnimationFrame(() => {
+                tourRaf2 = 0;
+                positionTourOverlay(false);
+            });
+        });
+    }
+
+    function renderTourCardContent() {
+        if (!tourCardEl) return;
+        const step = TOUR_STEPS[tourStepIdx];
+        const total = TOUR_STEPS.length;
+        const isFirst = tourStepIdx === 0;
+        const isLast = tourStepIdx === total - 1;
+        const stepLabel = String(tk('tourStepOf') || 'Step {n} of {total}')
+            .replace('{n}', String(tourStepIdx + 1))
+            .replace('{total}', String(total));
+
+        const pill = tourCardEl.querySelector('#agy-tour-step-pill');
+        const closeBtn = tourCardEl.querySelector('#agy-tour-close-btn');
+        const titleEl = tourCardEl.querySelector('#agy-tour-title');
+        const descEl = tourCardEl.querySelector('#agy-tour-desc');
+        const leftBtn = tourCardEl.querySelector('#agy-tour-left-btn');
+        const nextBtn = tourCardEl.querySelector('#agy-tour-next-btn');
+        const guideBtn = tourCardEl.querySelector('#agy-tour-guide-btn');
+
+        if (pill) pill.textContent = stepLabel;
+        if (closeBtn) closeBtn.setAttribute('aria-label', tk('tourCloseAria'));
+        if (titleEl) titleEl.textContent = tk(step.titleKey);
+        if (descEl) descEl.textContent = tk(step.descKey);
+        if (leftBtn) leftBtn.textContent = isFirst ? tk('tourSkip') : tk('tourBack');
+        if (nextBtn) {
+            nextBtn.textContent = isLast ? tk('tourDone') : tk('tourNext');
+            nextBtn.classList.toggle('done', isLast);
+        }
+        if (guideBtn) {
+            guideBtn.textContent = tk('tourOpenGuide');
+            guideBtn.style.display = isLast ? 'inline-flex' : 'none';
+        }
+        tourCardEl.querySelectorAll('.agy-tour-dot').forEach((d, idx) => {
+            const active = idx === tourStepIdx;
+            d.classList.toggle('active', active);
+            d.setAttribute('aria-selected', active ? 'true' : 'false');
+            d.setAttribute('aria-label', String(tk('tourStepOf') || 'Step {n} of {total}').replace('{n}', String(idx + 1)).replace('{total}', String(total)));
+        });
+    }
+
+    function goToTourStep(idx, instant) {
+        if (!tourActive) return;
+        tourStepIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+        const step = TOUR_STEPS[tourStepIdx];
+        step.prepare();
+        renderTourCardContent();
+        if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
+        if (instant) positionTourOverlay(true);
+        scheduleTourReposition(!!instant);
+        const focusTarget = tourCardEl ? tourCardEl.querySelector('#agy-tour-next-btn') : null;
+        if (focusTarget) {
+            try { focusTarget.focus({ preventScroll: true }); } catch (e) {}
+        }
+    }
+
+    function startTour() {
+        ensureTourElements();
+        closeLangDropdown();
+        if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
+            window.__agy_toolkit_api.closePopovers();
+        }
+        tourActive = true;
+        tourBackdropEl.classList.add('open');
+        tourCardEl.classList.add('open');
+        if (tourSupportsPopover) {
+            try { if (!tourBackdropEl.matches(':popover-open')) tourBackdropEl.showPopover(); } catch (e) {}
+            try { if (!tourCardEl.matches(':popover-open')) tourCardEl.showPopover(); } catch (e) {}
+        }
+        goToTourStep(0, true);
+    }
+
+    function endTour(opts) {
+        const restoreFocus = !opts || opts.restoreFocus !== false;
+        if (!tourActive) return;
+        tourActive = false;
+        if (tourRaf1) { cancelAnimationFrame(tourRaf1); tourRaf1 = 0; }
+        if (tourRaf2) { cancelAnimationFrame(tourRaf2); tourRaf2 = 0; }
+        if (tourCardEl) {
+            tourCardEl.classList.remove('open');
+            if (tourSupportsPopover) {
+                try { if (tourCardEl.matches(':popover-open')) tourCardEl.hidePopover(); } catch (e) {}
+            }
+        }
+        if (tourBackdropEl) {
+            tourBackdropEl.classList.remove('open');
+            if (tourSupportsPopover) {
+                try { if (tourBackdropEl.matches(':popover-open')) tourBackdropEl.hidePopover(); } catch (e) {}
+            }
+        }
+        closePopup();
+        if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
+        if (restoreFocus && versionBtn && versionBtn.isConnected) {
+            try { versionBtn.focus({ preventScroll: true }); } catch (e) {}
+        }
+    }
+
+    const onTourResizeOrScroll = () => {
+        if (tourActive) positionTourOverlay(true);
+    };
+    window.addEventListener('resize', onTourResizeOrScroll);
+    if (popupCard) popupCard.addEventListener('scroll', onTourResizeOrScroll, { passive: true });
+
+    const btnInfoTour = document.getElementById('update-tour-action-btn');
+    if (btnInfoTour) {
+        btnInfoTour.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startTour();
+        });
+    }
+
     const onOutsidePointerDown = (e) => {
         if (!e || !e.target || e.target.isConnected === false) return;
+        if (tourActive) return;
         if (langDropdown.classList.contains('open') && !langDropdown.contains(e.target) && !wrapper.contains(e.target)) {
             closeLangDropdown();
         }
@@ -34537,12 +35588,55 @@ function initLanguageSwitcher() {
         }
     };
     const onPopupKeyDown = (e) => {
-        if (e && e.key === 'Escape') {
+        if (!e) return;
+        if (tourActive) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                endTour({ restoreFocus: true });
+                return;
+            }
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (tourStepIdx < TOUR_STEPS.length - 1) goToTourStep(tourStepIdx + 1, false);
+                return;
+            }
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (tourStepIdx > 0) goToTourStep(tourStepIdx - 1, false);
+                return;
+            }
+            if (e.key === 'Tab' && tourCardEl) {
+                const focusables = Array.from(tourCardEl.querySelectorAll('button:not([disabled])')).filter((el) => {
+                    const cs = getComputedStyle(el);
+                    return cs.display !== 'none' && cs.visibility !== 'hidden';
+                });
+                if (focusables.length > 0) {
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+                    if (e.shiftKey && (document.activeElement === first || !tourCardEl.contains(document.activeElement))) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && (document.activeElement === last || !tourCardEl.contains(document.activeElement))) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            }
+            return;
+        }
+        if (e.key === 'Escape') {
             closePopup();
             closeLangDropdown();
         }
     };
     const onWindowBlurClosePopup = () => {
+        if (tourActive) {
+            endTour({ restoreFocus: false });
+            return;
+        }
         closePopup();
         closeLangDropdown();
     };
@@ -34949,6 +36043,11 @@ function initLanguageSwitcher() {
             try { window.removeEventListener('blur', onWindowBlurClosePopup); } catch (e) {}
             if (localTopbarRo) { try { localTopbarRo.disconnect(); } catch (e) {} }
             if (localCornerMo) { try { localCornerMo.disconnect(); } catch (e) {} }
+            try { endTour({ restoreFocus: false }); } catch (e) {}
+            try { window.removeEventListener('resize', onTourResizeOrScroll); } catch (e) {}
+            try { if (popupCard) popupCard.removeEventListener('scroll', onTourResizeOrScroll); } catch (e) {}
+            try { if (tourBackdropEl) tourBackdropEl.remove(); } catch (e) {}
+            try { if (tourCardEl) tourCardEl.remove(); } catch (e) {}
             try { popupBackdrop.remove(); } catch (e) {}
             try { langDropdown.remove(); } catch (e) {}
         });

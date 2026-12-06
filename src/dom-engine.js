@@ -1141,7 +1141,7 @@ function shouldIgnore(node) {
     const isSpecialUiText = isMatchSpecial(textVal) || isMatchSpecial(ariaVal) || isMatchSpecial(titleVal) || isMatchSpecial(tooltipVal) || isMatchSpecial(placeholderVal);
 
     if (checkEl && typeof checkEl.closest === 'function') {
-        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, #agy-tour-backdrop, #agy-tour-card, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
             return true;
         }
         // Защита терминальных команд внутри карточек run-command / terminal-card (не затрагивая кнопки и тултипы)

@@ -2241,6 +2241,7 @@ function initToolkitFeatures() {
     function isAnyAgyPopupOpen() {
         const topWrap = document.getElementById('antigravity-topbar-controls');
         const langDrop = document.getElementById('agy-lang-dropdown');
+        const tourBack = document.getElementById('agy-tour-backdrop');
         return !!(
             (topWrap && topWrap.classList.contains('show-popup')) ||
             (langDrop && langDrop.classList.contains('open')) ||
@@ -2249,7 +2250,8 @@ function initToolkitFeatures() {
             searchBackdrop.classList.contains('open') ||
             ctxToast.classList.contains('visible') ||
             starToast.classList.contains('visible') ||
-            bmInlinePop.classList.contains('open')
+            bmInlinePop.classList.contains('open') ||
+            (tourBack && tourBack.classList.contains('open'))
         );
     }
 

@@ -50,6 +50,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const ct = document.getElementById('agy-ctx-alert-toast');
             const st = document.getElementById('agy-star-toast');
             const bi = document.getElementById('agy-bm-inline-popover');
+            const tb = document.getElementById('agy-tour-backdrop');
             return !!(
                 (tw && tw.classList.contains('show-popup')) ||
                 (ld && ld.classList.contains('open')) ||
@@ -57,7 +58,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (bp && bp.classList.contains('open')) ||
                 (ct && ct.classList.contains('visible')) ||
                 (st && st.classList.contains('visible')) ||
-                (bi && bi.classList.contains('open'))
+                (bi && bi.classList.contains('open')) ||
+                (tb && tb.classList.contains('open'))
             );
         };
         if (!window.__agy_main_portal_bridge_v2) {

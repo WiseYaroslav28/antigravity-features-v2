@@ -5,6 +5,10 @@ function initLanguageSwitcher() {
     if (existingBackdrop) existingBackdrop.remove();
     const existingLangDrop = document.getElementById('agy-lang-dropdown');
     if (existingLangDrop) existingLangDrop.remove();
+    const existingTourBackdrop = document.getElementById('agy-tour-backdrop');
+    if (existingTourBackdrop) existingTourBackdrop.remove();
+    const existingTourCard = document.getElementById('agy-tour-card');
+    if (existingTourCard) existingTourCard.remove();
     const existingSwitcher = document.getElementById('antigravity-lang-switcher');
     if (existingSwitcher) existingSwitcher.remove();
     const existingStyle = document.getElementById('antigravity-lang-switcher-style');
@@ -75,7 +79,8 @@ function initLanguageSwitcher() {
         sparkle: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>',
         globe: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
         book: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
-        receipt: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>'
+        receipt: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
+        compass: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
     };
 
     const isMacPlatform = (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent || ''));
@@ -449,6 +454,10 @@ function initLanguageSwitcher() {
                     <button type="button" class="agy-feedback-link" id="update-guide-action-btn">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.book}<span id="update-guide-lbl">Full guide &amp; What's new</span></span>
                         <span class="agy-feedback-arrow">↗</span>
+                    </button>
+                    <button type="button" class="agy-feedback-link" id="update-tour-action-btn">
+                        <span class="agy-feedback-left">${AGY_TOP_ICONS.compass}<span id="update-tour-lbl">Quick interface tour</span></span>
+                        <span class="agy-md-pill" id="update-tour-badge">6 steps</span>
                     </button>
                     <button type="button" class="agy-feedback-link" id="update-lang-action-btn" style="display:none;" aria-haspopup="listbox">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.globe}<span id="update-lang-lbl">Interface language</span></span>
@@ -1638,6 +1647,302 @@ function initLanguageSwitcher() {
             padding-left: 10px;
             padding-right: 10px;
         }
+
+        /* Manual 6-step Spotlight UI Tour (never auto-launched) */
+        .agy-tour-backdrop {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            max-height: none;
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+            overflow: hidden;
+            z-index: 9998;
+            display: none;
+            opacity: 0;
+            pointer-events: auto;
+            -webkit-app-region: no-drag;
+            transition: opacity 0.18s ease;
+        }
+        .agy-tour-backdrop::backdrop,
+        .agy-tour-card::backdrop {
+            display: none;
+            background: transparent;
+        }
+        .agy-tour-backdrop.open {
+            display: block;
+            opacity: 1;
+        }
+        .agy-tour-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-radius: 10px;
+            background: transparent;
+            pointer-events: none;
+            box-sizing: border-box;
+            border: 2px solid rgba(129, 140, 248, 0.96);
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+                0 0 0 3px rgba(99, 102, 241, 0.28),
+                0 0 18px 2px rgba(99, 102, 241, 0.34),
+                0 0 0 max(220vw, 220vh) rgba(5, 7, 14, 0.62);
+            transition:
+                left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .agy-tour-ring.no-anim { transition: none !important; }
+
+        .agy-tour-card {
+            position: fixed;
+            inset: auto;
+            top: 0;
+            left: 0;
+            margin: 0;
+            padding: 14px 15px 13px;
+            width: min(312px, calc(100vw - 24px));
+            max-width: calc(100vw - 24px);
+            box-sizing: border-box;
+            background: var(--card, var(--background, #1c1d22));
+            color: var(--foreground, #e8eaed);
+            border: 1px solid var(--card-border, var(--border, #34373e));
+            border-radius: 13px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(129, 140, 248, 0.24);
+            font-family: inherit;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            overflow: visible;
+            opacity: 0;
+            -webkit-app-region: no-drag;
+            transition:
+                left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.16s ease;
+        }
+        .agy-tour-card.open {
+            display: flex;
+            opacity: 1;
+        }
+        .agy-tour-card.no-anim { transition: none !important; }
+        .agy-tour-card[data-side="none"] {
+            max-height: calc(100vh - 24px);
+            overflow-y: auto;
+        }
+        .agy-tour-arrow {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--card, var(--background, #1c1d22));
+            border: 1px solid var(--card-border, var(--border, #34373e));
+            transform: rotate(45deg);
+            pointer-events: none;
+            display: none;
+        }
+        .agy-tour-card[data-side="left"] .agy-tour-arrow {
+            display: block;
+            right: -6px;
+            top: var(--agy-arrow-y, 26px);
+            margin-top: -5px;
+            border-left: none;
+            border-bottom: none;
+        }
+        .agy-tour-card[data-side="right"] .agy-tour-arrow {
+            display: block;
+            left: -6px;
+            top: var(--agy-arrow-y, 26px);
+            margin-top: -5px;
+            border-right: none;
+            border-top: none;
+        }
+        .agy-tour-card[data-side="bottom"] .agy-tour-arrow {
+            display: block;
+            top: -6px;
+            left: var(--agy-arrow-x, 50%);
+            margin-left: -5px;
+            border-right: none;
+            border-bottom: none;
+        }
+        .agy-tour-card[data-side="top"] .agy-tour-arrow {
+            display: block;
+            bottom: -6px;
+            left: var(--agy-arrow-x, 50%);
+            margin-left: -5px;
+            border-left: none;
+            border-top: none;
+        }
+        .agy-tour-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agy-tour-step-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: rgba(99, 102, 241, 0.16);
+            color: #818cf8;
+            color: color-mix(in srgb, #6366f1 70%, var(--foreground, #e8eaed));
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+        }
+        .agy-tour-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .agy-tour-kbd {
+            font-size: 9.5px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 3px 5px;
+            border-radius: 5px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.28));
+            color: var(--muted-foreground, #9aa0a6);
+            background: var(--secondary, rgba(128, 128, 128, 0.08));
+            font-family: inherit;
+        }
+        .agy-tour-close {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            line-height: 1;
+            transition: background-color 0.14s ease, color 0.14s ease;
+        }
+        .agy-tour-close:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.16));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-tour-title {
+            margin: 2px 0 0;
+            font-size: 13.5px;
+            font-weight: 650;
+            line-height: 1.3;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-tour-desc {
+            margin: 0;
+            font-size: 11.8px;
+            line-height: 1.5;
+            color: var(--muted-foreground, #a1a1aa);
+        }
+        .agy-tour-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 0 1px;
+        }
+        .agy-tour-dot {
+            width: 6px;
+            height: 6px;
+            padding: 0;
+            border: none;
+            border-radius: 9999px;
+            background: var(--muted-foreground, rgba(148, 163, 184, 0.45));
+            opacity: 0.35;
+            cursor: pointer;
+            transition: width 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+        }
+        .agy-tour-dot:hover { opacity: 0.7; }
+        .agy-tour-dot.active {
+            width: 18px;
+            opacity: 1;
+            background: #6366f1;
+        }
+        .agy-tour-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 4px;
+            flex-wrap: wrap;
+        }
+        .agy-tour-foot-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+        }
+        .agy-tour-btn {
+            border-radius: 8px;
+            padding: 5.5px 11px;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            cursor: pointer;
+            font-family: inherit;
+            border: 1px solid transparent;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+        }
+        .agy-tour-btn:active { transform: scale(0.97); }
+        .agy-tour-btn.ghost {
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+        .agy-tour-btn.ghost:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-tour-btn.secondary {
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            border-color: var(--border, rgba(128, 128, 128, 0.24));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-tour-btn.secondary:hover {
+            background: var(--muted, rgba(128, 128, 128, 0.24));
+        }
+        .agy-tour-btn.primary {
+            background: #6366f1;
+            color: #ffffff;
+        }
+        .agy-tour-btn.primary:hover {
+            background: #4f46e5;
+        }
+        .agy-tour-btn.primary.done {
+            background: #10b981;
+            color: #ffffff;
+        }
+        .agy-tour-btn.primary.done:hover {
+            background: #059669;
+        }
+        .agy-tour-btn:focus-visible,
+        .agy-tour-close:focus-visible,
+        .agy-tour-dot:focus-visible {
+            outline: 2px solid #818cf8;
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .agy-tour-backdrop,
+            .agy-tour-ring,
+            .agy-tour-card,
+            .agy-tour-dot {
+                transition: none !important;
+            }
+        }
     `;
     document.head.appendChild(style);
     document.body.appendChild(popupBackdrop);
@@ -2224,6 +2529,8 @@ function initLanguageSwitcher() {
         setTxt('update-lang-lbl', tk('btnInfoLang'));
         setTxt('tk-lbl-chat-receipt', tk('btnChatReceipt'));
         setTxt('update-guide-lbl', tk('btnGuide'));
+        setTxt('update-tour-lbl', tk('btnTour'));
+        setTxt('update-tour-badge', tk('btnTourBadge'));
         setTxt('update-all-releases-btn', tk('btnAllReleases'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
         setTxt('update-wrapped-lbl', tk('btnWrapped'));
@@ -2370,27 +2677,30 @@ function initLanguageSwitcher() {
             openExternalUrl(url);
         });
     }
+    async function openGuidePage() {
+        const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
+        const localUrl = `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
+        let localReady = false;
+        try {
+            const r = await fetch('http://127.0.0.1:39228/api/guide/status', { cache: 'no-store' });
+            if (r && r.ok) localReady = true;
+        } catch {}
+        closePopup();
+        if (localReady) {
+            openExternalUrl(localUrl);
+        } else {
+            const suffixMap = { ru: 'README_RU.md', uk: 'README_UK.md', 'zh-CN': 'README_ZH_CN.md', 'zh-TW': 'README_ZH_TW.md', es: 'README_ES.md', 'pt-BR': 'README_PT_BR.md', ja: 'README_JA.md', ko: 'README_KO.md', de: 'README_DE.md', fr: 'README_FR.md', tr: 'README_TR.md' };
+            const ghDoc = suffixMap[activeLang]
+                ? `https://github.com/${AGY_GITHUB_REPO}/blob/main/docs/${suffixMap[activeLang]}`
+                : `https://github.com/${AGY_GITHUB_REPO}#readme`;
+            openExternalUrl(ghDoc);
+        }
+    }
     const btnInfoGuide = document.getElementById('update-guide-action-btn');
     if (btnInfoGuide) {
-        btnInfoGuide.addEventListener('click', async (e) => {
+        btnInfoGuide.addEventListener('click', (e) => {
             e.stopPropagation();
-            const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
-            const localUrl = `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
-            let localReady = false;
-            try {
-                const r = await fetch('http://127.0.0.1:39228/api/guide/status', { cache: 'no-store' });
-                if (r && r.ok) localReady = true;
-            } catch {}
-            closePopup();
-            if (localReady) {
-                openExternalUrl(localUrl);
-            } else {
-                const suffixMap = { ru: 'README_RU.md', uk: 'README_UK.md', 'zh-CN': 'README_ZH_CN.md', 'zh-TW': 'README_ZH_TW.md', es: 'README_ES.md', 'pt-BR': 'README_PT_BR.md', ja: 'README_JA.md', ko: 'README_KO.md', de: 'README_DE.md', fr: 'README_FR.md', tr: 'README_TR.md' };
-                const ghDoc = suffixMap[activeLang]
-                    ? `https://github.com/${AGY_GITHUB_REPO}/blob/main/docs/${suffixMap[activeLang]}`
-                    : `https://github.com/${AGY_GITHUB_REPO}#readme`;
-                openExternalUrl(ghDoc);
-            }
+            void openGuidePage();
         });
     }
     const btnAllReleases = document.getElementById('update-all-releases-btn');
@@ -3265,8 +3575,493 @@ function initLanguageSwitcher() {
         setPopupPinned(false);
         resetUninstallConfirmUI();
     };
+    // ===== Manual 6-Step Spotlight UI Tour (strictly user-triggered via (i) -> Info) =====
+    let tourActive = false;
+    let tourStepIdx = 0;
+    let tourRaf1 = 0;
+    let tourRaf2 = 0;
+    let tourBackdropEl = null;
+    let tourRingEl = null;
+    let tourCardEl = null;
+    let tourSupportsPopover = false;
+
+    const isElVisibleRect = (el) => {
+        if (!el || !el.isConnected) return null;
+        try {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) return null;
+            const r = el.getBoundingClientRect();
+            if (!r || r.width < 4 || r.height < 4) return null;
+            return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+        } catch (e) {
+            return null;
+        }
+    };
+
+    const unionRects = (list) => {
+        let minL = Infinity, minT = Infinity, maxR = -Infinity, maxB = -Infinity;
+        for (let i = 0; i < list.length; i++) {
+            const r = list[i];
+            if (!r) continue;
+            if (r.left < minL) minL = r.left;
+            if (r.top < minT) minT = r.top;
+            if (r.right > maxR) maxR = r.right;
+            if (r.bottom > maxB) maxB = r.bottom;
+        }
+        if (!isFinite(minL)) return null;
+        return { left: minL, top: minT, right: maxR, bottom: maxB, width: maxR - minL, height: maxB - minT };
+    };
+
+    const clampRectToPopup = (innerRect) => {
+        const pr = isElVisibleRect(popupCard);
+        if (!innerRect || !pr) return innerRect || pr;
+        const left = Math.max(innerRect.left, pr.left + 6);
+        const top = Math.max(innerRect.top, pr.top + 6);
+        const right = Math.min(innerRect.right, pr.right - 6);
+        const bottom = Math.min(innerRect.bottom, pr.bottom - 6);
+        if (right - left < 24 || bottom - top < 24) return pr;
+        return { left, top, right, bottom, width: right - left, height: bottom - top };
+    };
+
+    const TOUR_STEPS = [
+        {
+            id: 'lang',
+            titleKey: 'tourS1Title',
+            descKey: 'tourS1Desc',
+            prepare() {
+                const sw = document.getElementById('antigravity-lang-switcher');
+                if (isElVisibleRect(sw)) {
+                    setPopupPinned(false);
+                } else {
+                    if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                    switchTab('updates');
+                    const infoLang = document.getElementById('update-lang-action-btn');
+                    if (infoLang) {
+                        try { infoLang.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } catch (e) {}
+                    }
+                }
+            },
+            getTarget() {
+                const sw = document.getElementById('antigravity-lang-switcher');
+                const swr = isElVisibleRect(sw);
+                if (swr) return { rect: swr, radius: 9999, pad: 4, prefer: 'bottom' };
+                const infoLang = document.getElementById('update-lang-action-btn');
+                const lr = clampRectToPopup(isElVisibleRect(infoLang));
+                return { rect: lr || isElVisibleRect(versionBtn), radius: 10, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'topbar',
+            titleKey: 'tourS2Title',
+            descKey: 'tourS2Desc',
+            prepare() {
+                setPopupPinned(false);
+            },
+            getTarget() {
+                const rects = [searchTopbarBtn, bmTopbarBtn, ctxMiniBar, versionBtn].map(isElVisibleRect).filter(Boolean);
+                const u = unionRects(rects) || isElVisibleRect(versionBtn);
+                return { rect: u, radius: 10, pad: 4, prefer: 'bottom' };
+            }
+        },
+        {
+            id: 'chat',
+            titleKey: 'tourS3Title',
+            descKey: 'tourS3Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('chat');
+                if (popupCard) popupCard.scrollTop = 0;
+            },
+            getTarget() {
+                const pr = isElVisibleRect(popupCard);
+                const tr = isElVisibleRect(tabChatBtn);
+                const cr = isElVisibleRect(paneChat);
+                if (pr && tr && cr) {
+                    const top = Math.max(tr.top - 2, pr.top + 6);
+                    const bottom = Math.min(cr.bottom + 2, pr.bottom - 6);
+                    return { rect: { left: pr.left + 8, top, right: pr.right - 8, bottom, width: pr.width - 16, height: Math.max(40, bottom - top) }, radius: 11, pad: 3, prefer: 'left' };
+                }
+                return { rect: pr, radius: 14, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'search',
+            titleKey: 'tourS4Title',
+            descKey: 'tourS4Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('search');
+                if (popupCard) popupCard.scrollTop = 0;
+            },
+            getTarget() {
+                const pr = isElVisibleRect(popupCard);
+                const tr = isElVisibleRect(tabSearchBtn);
+                const cr = isElVisibleRect(paneSearch);
+                if (pr && tr && cr) {
+                    const top = Math.max(tr.top - 2, pr.top + 6);
+                    const bottom = Math.min(cr.bottom + 2, pr.bottom - 6);
+                    return { rect: { left: pr.left + 8, top, right: pr.right - 8, bottom, width: pr.width - 16, height: Math.max(40, bottom - top) }, radius: 11, pad: 3, prefer: 'left' };
+                }
+                return { rect: pr, radius: 14, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'ai',
+            titleKey: 'tourS5Title',
+            descKey: 'tourS5Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('ai');
+                if (popupCard) popupCard.scrollTop = 0;
+            },
+            getTarget() {
+                const pr = isElVisibleRect(popupCard);
+                const tr = isElVisibleRect(tabAiBtn);
+                const cr = isElVisibleRect(paneAi);
+                if (pr && tr && cr) {
+                    const top = Math.max(tr.top - 2, pr.top + 6);
+                    const bottom = Math.min(cr.bottom + 2, pr.bottom - 6);
+                    return { rect: { left: pr.left + 8, top, right: pr.right - 8, bottom, width: pr.width - 16, height: Math.max(40, bottom - top) }, radius: 11, pad: 3, prefer: 'left' };
+                }
+                return { rect: pr, radius: 14, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'info',
+            titleKey: 'tourS6Title',
+            descKey: 'tourS6Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('updates');
+                const comm = paneUpdates ? paneUpdates.querySelector('.agy-community-block') : null;
+                if (comm) {
+                    try { comm.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) {}
+                }
+            },
+            getTarget() {
+                const comm = paneUpdates ? paneUpdates.querySelector('.agy-community-block') : null;
+                const r = clampRectToPopup(isElVisibleRect(comm));
+                return { rect: r || isElVisibleRect(popupCard), radius: 11, pad: 5, prefer: 'left' };
+            }
+        }
+    ];
+
+    function ensureTourElements() {
+        if (tourBackdropEl && tourBackdropEl.isConnected && tourCardEl && tourCardEl.isConnected) return;
+        tourBackdropEl = document.createElement('div');
+        tourBackdropEl.id = 'agy-tour-backdrop';
+        tourBackdropEl.className = 'agy-tour-backdrop';
+        tourBackdropEl.setAttribute('aria-hidden', 'true');
+        tourRingEl = document.createElement('div');
+        tourRingEl.id = 'agy-tour-ring';
+        tourRingEl.className = 'agy-tour-ring';
+        tourBackdropEl.appendChild(tourRingEl);
+
+        tourCardEl = document.createElement('dialog');
+        tourCardEl.id = 'agy-tour-card';
+        tourCardEl.className = 'agy-tour-card';
+        tourCardEl.setAttribute('role', 'dialog');
+        tourCardEl.setAttribute('aria-modal', 'true');
+        tourCardEl.setAttribute('aria-labelledby', 'agy-tour-title');
+        tourCardEl.setAttribute('aria-describedby', 'agy-tour-desc');
+        tourCardEl.innerHTML = `
+            <div class="agy-tour-arrow" aria-hidden="true"></div>
+            <div class="agy-tour-head">
+                <span class="agy-tour-step-pill" id="agy-tour-step-pill" aria-live="polite"></span>
+                <span class="agy-tour-head-right">
+                    <kbd class="agy-tour-kbd">Esc</kbd>
+                    <button type="button" class="agy-tour-close" id="agy-tour-close-btn">✕</button>
+                </span>
+            </div>
+            <h3 class="agy-tour-title" id="agy-tour-title"></h3>
+            <p class="agy-tour-desc" id="agy-tour-desc"></p>
+            <div class="agy-tour-dots" id="agy-tour-dots" role="tablist"></div>
+            <div class="agy-tour-foot">
+                <button type="button" class="agy-tour-btn ghost" id="agy-tour-left-btn"></button>
+                <span class="agy-tour-foot-right">
+                    <button type="button" class="agy-tour-btn secondary" id="agy-tour-guide-btn" style="display:none;"></button>
+                    <button type="button" class="agy-tour-btn primary" id="agy-tour-next-btn"></button>
+                </span>
+            </div>
+        `;
+
+        tourSupportsPopover = typeof tourBackdropEl.showPopover === 'function' && typeof tourCardEl.showPopover === 'function';
+        if (tourSupportsPopover) {
+            tourBackdropEl.setAttribute('popover', 'manual');
+            tourCardEl.setAttribute('popover', 'manual');
+        }
+
+        document.body.appendChild(tourBackdropEl);
+        document.body.appendChild(tourCardEl);
+
+        const dotsWrap = tourCardEl.querySelector('#agy-tour-dots');
+        for (let i = 0; i < TOUR_STEPS.length; i++) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'agy-tour-dot';
+            dot.dataset.step = String(i);
+            dot.setAttribute('role', 'tab');
+            dot.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                goToTourStep(i, false);
+            });
+            dotsWrap.appendChild(dot);
+        }
+
+        tourBackdropEl.addEventListener('pointerdown', (ev) => {
+            ev.stopPropagation();
+            endTour({ restoreFocus: true });
+        });
+        tourCardEl.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+        tourCardEl.querySelector('#agy-tour-close-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            endTour({ restoreFocus: true });
+        });
+        tourCardEl.querySelector('#agy-tour-left-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (tourStepIdx <= 0) {
+                endTour({ restoreFocus: true });
+            } else {
+                goToTourStep(tourStepIdx - 1, false);
+            }
+        });
+        tourCardEl.querySelector('#agy-tour-next-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (tourStepIdx >= TOUR_STEPS.length - 1) {
+                endTour({ restoreFocus: true });
+            } else {
+                goToTourStep(tourStepIdx + 1, false);
+            }
+        });
+        tourCardEl.querySelector('#agy-tour-guide-btn').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            endTour({ restoreFocus: false });
+            void openGuidePage();
+        });
+    }
+
+    function positionTourOverlay(instant) {
+        if (!tourActive || !tourRingEl || !tourCardEl) return;
+        const step = TOUR_STEPS[tourStepIdx];
+        if (!step) return;
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const info = step.getTarget() || {};
+        const raw = info.rect;
+        const pad = typeof info.pad === 'number' ? info.pad : 4;
+        const radius = typeof info.radius === 'number' ? info.radius : 10;
+        const prefer = info.prefer || 'left';
+
+        const ring = raw ? {
+            left: Math.max(4, Math.round(raw.left - pad)),
+            top: Math.max(4, Math.round(raw.top - pad)),
+            right: Math.min(vw - 4, Math.round(raw.right + pad)),
+            bottom: Math.min(vh - 4, Math.round(raw.bottom + pad))
+        } : {
+            left: Math.round(vw / 2 - 20),
+            top: Math.round(vh / 2 - 20),
+            right: Math.round(vw / 2 + 20),
+            bottom: Math.round(vh / 2 + 20)
+        };
+        ring.width = Math.max(16, ring.right - ring.left);
+        ring.height = Math.max(16, ring.bottom - ring.top);
+
+        if (instant) {
+            tourRingEl.classList.add('no-anim');
+            tourCardEl.classList.add('no-anim');
+        }
+        tourRingEl.style.left = ring.left + 'px';
+        tourRingEl.style.top = ring.top + 'px';
+        tourRingEl.style.width = ring.width + 'px';
+        tourRingEl.style.height = ring.height + 'px';
+        tourRingEl.style.borderRadius = radius >= 999 ? '9999px' : (radius + 'px');
+
+        const cw = tourCardEl.offsetWidth || Math.min(312, vw - 24);
+        const ch = tourCardEl.offsetHeight || 190;
+        const gap = 14;
+        const margin = 12;
+        const clamp = (val, lo, hi) => (hi < lo ? lo : Math.max(lo, Math.min(val, hi)));
+
+        const ringCx = ring.left + ring.width / 2;
+        const ringCy = ring.top + ring.height / 2;
+
+        const order = prefer === 'bottom'
+            ? ['bottom', 'left', 'right', 'top']
+            : ['left', 'right', 'bottom', 'top'];
+
+        let chosenSide = 'none';
+        let left = clamp(Math.round((vw - cw) / 2), margin, vw - cw - margin);
+        let top = clamp(vh - ch - margin, margin, vh - ch - margin);
+
+        for (let i = 0; i < order.length; i++) {
+            const s = order[i];
+            if (s === 'left' && ring.left - gap - cw >= margin && vh >= ch + margin * 2) {
+                chosenSide = 'left';
+                left = Math.round(ring.left - gap - cw);
+                top = clamp(Math.round(ring.top + Math.min(36, Math.max(8, (ring.height - ch) / 3))), margin, vh - ch - margin);
+                break;
+            }
+            if (s === 'right' && ring.right + gap + cw <= vw - margin && vh >= ch + margin * 2) {
+                chosenSide = 'right';
+                left = Math.round(ring.right + gap);
+                top = clamp(Math.round(ring.top + Math.min(36, Math.max(8, (ring.height - ch) / 3))), margin, vh - ch - margin);
+                break;
+            }
+            if (s === 'bottom' && ring.bottom + gap + ch <= vh - margin) {
+                chosenSide = 'bottom';
+                left = clamp(Math.round(ring.right - cw), margin, vw - cw - margin);
+                top = Math.round(ring.bottom + gap);
+                break;
+            }
+            if (s === 'top' && ring.top - gap - ch >= margin) {
+                chosenSide = 'top';
+                left = clamp(Math.round(ring.right - cw), margin, vw - cw - margin);
+                top = Math.round(ring.top - gap - ch);
+                break;
+            }
+        }
+
+        tourCardEl.dataset.side = chosenSide;
+        tourCardEl.style.left = left + 'px';
+        tourCardEl.style.top = top + 'px';
+        if (chosenSide === 'bottom' || chosenSide === 'top') {
+            tourCardEl.style.setProperty('--agy-arrow-x', clamp(Math.round(ringCx - left), 20, Math.max(20, cw - 20)) + 'px');
+        } else if (chosenSide === 'left' || chosenSide === 'right') {
+            tourCardEl.style.setProperty('--agy-arrow-y', clamp(Math.round(ringCy - top), 22, Math.max(22, ch - 22)) + 'px');
+        }
+
+        if (instant) {
+            void tourRingEl.offsetWidth;
+            tourRingEl.classList.remove('no-anim');
+            tourCardEl.classList.remove('no-anim');
+        }
+    }
+
+    function scheduleTourReposition(instant) {
+        if (tourRaf1) cancelAnimationFrame(tourRaf1);
+        if (tourRaf2) cancelAnimationFrame(tourRaf2);
+        tourRaf1 = requestAnimationFrame(() => {
+            tourRaf1 = 0;
+            positionTourOverlay(instant);
+            tourRaf2 = requestAnimationFrame(() => {
+                tourRaf2 = 0;
+                positionTourOverlay(false);
+            });
+        });
+    }
+
+    function renderTourCardContent() {
+        if (!tourCardEl) return;
+        const step = TOUR_STEPS[tourStepIdx];
+        const total = TOUR_STEPS.length;
+        const isFirst = tourStepIdx === 0;
+        const isLast = tourStepIdx === total - 1;
+        const stepLabel = String(tk('tourStepOf') || 'Step {n} of {total}')
+            .replace('{n}', String(tourStepIdx + 1))
+            .replace('{total}', String(total));
+
+        const pill = tourCardEl.querySelector('#agy-tour-step-pill');
+        const closeBtn = tourCardEl.querySelector('#agy-tour-close-btn');
+        const titleEl = tourCardEl.querySelector('#agy-tour-title');
+        const descEl = tourCardEl.querySelector('#agy-tour-desc');
+        const leftBtn = tourCardEl.querySelector('#agy-tour-left-btn');
+        const nextBtn = tourCardEl.querySelector('#agy-tour-next-btn');
+        const guideBtn = tourCardEl.querySelector('#agy-tour-guide-btn');
+
+        if (pill) pill.textContent = stepLabel;
+        if (closeBtn) closeBtn.setAttribute('aria-label', tk('tourCloseAria'));
+        if (titleEl) titleEl.textContent = tk(step.titleKey);
+        if (descEl) descEl.textContent = tk(step.descKey);
+        if (leftBtn) leftBtn.textContent = isFirst ? tk('tourSkip') : tk('tourBack');
+        if (nextBtn) {
+            nextBtn.textContent = isLast ? tk('tourDone') : tk('tourNext');
+            nextBtn.classList.toggle('done', isLast);
+        }
+        if (guideBtn) {
+            guideBtn.textContent = tk('tourOpenGuide');
+            guideBtn.style.display = isLast ? 'inline-flex' : 'none';
+        }
+        tourCardEl.querySelectorAll('.agy-tour-dot').forEach((d, idx) => {
+            const active = idx === tourStepIdx;
+            d.classList.toggle('active', active);
+            d.setAttribute('aria-selected', active ? 'true' : 'false');
+            d.setAttribute('aria-label', String(tk('tourStepOf') || 'Step {n} of {total}').replace('{n}', String(idx + 1)).replace('{total}', String(total)));
+        });
+    }
+
+    function goToTourStep(idx, instant) {
+        if (!tourActive) return;
+        tourStepIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+        const step = TOUR_STEPS[tourStepIdx];
+        step.prepare();
+        renderTourCardContent();
+        if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
+        if (instant) positionTourOverlay(true);
+        scheduleTourReposition(!!instant);
+        const focusTarget = tourCardEl ? tourCardEl.querySelector('#agy-tour-next-btn') : null;
+        if (focusTarget) {
+            try { focusTarget.focus({ preventScroll: true }); } catch (e) {}
+        }
+    }
+
+    function startTour() {
+        ensureTourElements();
+        closeLangDropdown();
+        if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
+            window.__agy_toolkit_api.closePopovers();
+        }
+        tourActive = true;
+        tourBackdropEl.classList.add('open');
+        tourCardEl.classList.add('open');
+        if (tourSupportsPopover) {
+            try { if (!tourBackdropEl.matches(':popover-open')) tourBackdropEl.showPopover(); } catch (e) {}
+            try { if (!tourCardEl.matches(':popover-open')) tourCardEl.showPopover(); } catch (e) {}
+        }
+        goToTourStep(0, true);
+    }
+
+    function endTour(opts) {
+        const restoreFocus = !opts || opts.restoreFocus !== false;
+        if (!tourActive) return;
+        tourActive = false;
+        if (tourRaf1) { cancelAnimationFrame(tourRaf1); tourRaf1 = 0; }
+        if (tourRaf2) { cancelAnimationFrame(tourRaf2); tourRaf2 = 0; }
+        if (tourCardEl) {
+            tourCardEl.classList.remove('open');
+            if (tourSupportsPopover) {
+                try { if (tourCardEl.matches(':popover-open')) tourCardEl.hidePopover(); } catch (e) {}
+            }
+        }
+        if (tourBackdropEl) {
+            tourBackdropEl.classList.remove('open');
+            if (tourSupportsPopover) {
+                try { if (tourBackdropEl.matches(':popover-open')) tourBackdropEl.hidePopover(); } catch (e) {}
+            }
+        }
+        closePopup();
+        if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
+        if (restoreFocus && versionBtn && versionBtn.isConnected) {
+            try { versionBtn.focus({ preventScroll: true }); } catch (e) {}
+        }
+    }
+
+    const onTourResizeOrScroll = () => {
+        if (tourActive) positionTourOverlay(true);
+    };
+    window.addEventListener('resize', onTourResizeOrScroll);
+    if (popupCard) popupCard.addEventListener('scroll', onTourResizeOrScroll, { passive: true });
+
+    const btnInfoTour = document.getElementById('update-tour-action-btn');
+    if (btnInfoTour) {
+        btnInfoTour.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startTour();
+        });
+    }
+
     const onOutsidePointerDown = (e) => {
         if (!e || !e.target || e.target.isConnected === false) return;
+        if (tourActive) return;
         if (langDropdown.classList.contains('open') && !langDropdown.contains(e.target) && !wrapper.contains(e.target)) {
             closeLangDropdown();
         }
@@ -3275,12 +4070,55 @@ function initLanguageSwitcher() {
         }
     };
     const onPopupKeyDown = (e) => {
-        if (e && e.key === 'Escape') {
+        if (!e) return;
+        if (tourActive) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                endTour({ restoreFocus: true });
+                return;
+            }
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (tourStepIdx < TOUR_STEPS.length - 1) goToTourStep(tourStepIdx + 1, false);
+                return;
+            }
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (tourStepIdx > 0) goToTourStep(tourStepIdx - 1, false);
+                return;
+            }
+            if (e.key === 'Tab' && tourCardEl) {
+                const focusables = Array.from(tourCardEl.querySelectorAll('button:not([disabled])')).filter((el) => {
+                    const cs = getComputedStyle(el);
+                    return cs.display !== 'none' && cs.visibility !== 'hidden';
+                });
+                if (focusables.length > 0) {
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+                    if (e.shiftKey && (document.activeElement === first || !tourCardEl.contains(document.activeElement))) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && (document.activeElement === last || !tourCardEl.contains(document.activeElement))) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            }
+            return;
+        }
+        if (e.key === 'Escape') {
             closePopup();
             closeLangDropdown();
         }
     };
     const onWindowBlurClosePopup = () => {
+        if (tourActive) {
+            endTour({ restoreFocus: false });
+            return;
+        }
         closePopup();
         closeLangDropdown();
     };
@@ -3687,6 +4525,11 @@ function initLanguageSwitcher() {
             try { window.removeEventListener('blur', onWindowBlurClosePopup); } catch (e) {}
             if (localTopbarRo) { try { localTopbarRo.disconnect(); } catch (e) {} }
             if (localCornerMo) { try { localCornerMo.disconnect(); } catch (e) {} }
+            try { endTour({ restoreFocus: false }); } catch (e) {}
+            try { window.removeEventListener('resize', onTourResizeOrScroll); } catch (e) {}
+            try { if (popupCard) popupCard.removeEventListener('scroll', onTourResizeOrScroll); } catch (e) {}
+            try { if (tourBackdropEl) tourBackdropEl.remove(); } catch (e) {}
+            try { if (tourCardEl) tourCardEl.remove(); } catch (e) {}
             try { popupBackdrop.remove(); } catch (e) {}
             try { langDropdown.remove(); } catch (e) {}
         });
