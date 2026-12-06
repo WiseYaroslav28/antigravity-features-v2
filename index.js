@@ -2431,10 +2431,20 @@ const controlServer = http.createServer(async (req, res) => {
       } catch {}
       let byokConfigured = false;
       let byokKeyCount = 0;
+      let byokRotation = 'failover';
+      let byokSoftRpdLimit = 9500;
       try {
         const bs = getByokStatus(BYOK_SECRETS_FILE, BYOK_USAGE_FILE);
         byokConfigured = Boolean(bs && bs.configured);
-        byokKeyCount = Array.isArray(bs && bs.keys) ? bs.keys.length : 0;
+        byokKeyCount = Number.isFinite(Number(bs && bs.enabledKeysCount))
+          ? Number(bs.enabledKeysCount)
+          : (Array.isArray(bs && bs.keys) ? bs.keys.length : 0);
+        if (bs && (bs.rotationMode === 'round-robin' || bs.rotationMode === 'failover')) {
+          byokRotation = bs.rotationMode;
+        }
+        if (bs && Number.isFinite(Number(bs.softRpdLimit)) && Number(bs.softRpdLimit) > 0) {
+          byokSoftRpdLimit = Math.round(Number(bs.softRpdLimit));
+        }
       } catch {}
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
@@ -2448,7 +2458,9 @@ const controlServer = http.createServer(async (req, res) => {
         graph: graphStats,
         vectorReady,
         byokConfigured,
-        byokKeyCount
+        byokKeyCount,
+        byokRotation,
+        byokSoftRpdLimit
       }));
     } catch (e) {
       res.writeHead(500, { 'Content-Type': 'application/json' });

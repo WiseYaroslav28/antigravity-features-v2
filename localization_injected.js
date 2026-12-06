@@ -1046,6 +1046,7 @@ const TOOLKIT_I18N = {
         btnGuide: "Full guide & What's new",
         btnTour: "Quick interface tour",
         btnTourBadge: "6 steps",
+        helpSectionTip: "Explain every toggle in this section (/guide)",
         tourStepOf: "Step {n} of {total}",
         tourBack: "Back",
         tourNext: "Next",
@@ -1058,7 +1059,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "Quick search, context & Hub",
         tourS2Desc: "Open instant offline chat search, glance at the live context % bar (when enabled), and open the main Toolkit panel from the (i) button.",
         tourS3Title: "Chat comfort & PNG receipts",
-        tourS3Desc: "Tune context alerts, column width, font size, or hide the language pill. Export any dialog to Markdown or snap a shareable 1:1 PNG receipt of the active chat.",
+        tourS3Desc: "Tune context alerts, column width, message bookmarks, or hide Upgrade & language pill. Export to Markdown or snap a shareable 1:1 PNG receipt of the active chat.",
         tourS4Title: "Local search & AI memory",
         tourS4Desc: "Search all chats offline with BM25+ and the chat relation graph, optionally enable local ONNX semantic search, and share memory with agents via MCP.",
         tourS5Title: "Gemini Decisions (BYOK)",
@@ -1270,6 +1271,7 @@ const TOOLKIT_I18N = {
         btnGuide: "Полный гайд и что нового",
         btnTour: "Тур по интерфейсу",
         btnTourBadge: "6 шагов",
+        helpSectionTip: "Подробно о каждом тумблере в /guide",
         tourStepOf: "Шаг {n} из {total}",
         tourBack: "Назад",
         tourNext: "Далее",
@@ -1282,7 +1284,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "Поиск, контекст и центр (i)",
         tourS2Desc: "Мгновенный оффлайн-поиск по чатам, индикатор заполнения контекста в % (если включён) и главная кнопка (i) для открытия всего тулкита.",
         tourS3Title: "Настройки чата и PNG-чеки",
-        tourS3Desc: "Порог алерта контекста, ширина колонки, шрифт и скрытие языковой капсулы. Внизу — экспорт в Markdown и квадратный 1:1 PNG-чек текущего чата.",
+        tourS3Desc: "Порог алерта контекста, ширина колонки, закладки сообщений, скрытие баннера Upgrade и капсулы языка. Внизу — экспорт в Markdown и 1:1 PNG-чек текущего чата.",
         tourS4Title: "Локальный поиск и память",
         tourS4Desc: "Поиск по всем чатам без интернета: BM25+, граф связей по файлам и опциональный локальный ONNX-поиск по смыслу. Эта же память доступна агентам через MCP.",
         tourS5Title: "Gemini Decisions (свой ключ)",
@@ -1494,6 +1496,7 @@ const TOOLKIT_I18N = {
         btnGuide: "完整指南与更新日志",
         btnTour: "界面快速导览",
         btnTourBadge: "6 步",
+        helpSectionTip: "在 /guide 中查看本区每个开关的详细说明",
         tourStepOf: "第 {n} / {total} 步",
         tourBack: "上一步",
         tourNext: "下一步",
@@ -1506,7 +1509,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "快捷搜索、上下文与中心 (i)",
         tourS2Desc: "打开即时离线对话搜索，查看实时上下文百分比条（启用后），并通过 (i) 按钮打开主工具面板。",
         tourS3Title: "对话体验与 PNG 回执卡",
-        tourS3Desc: "调整上下文提醒阈值、列宽、字号或隐藏语言胶囊。支持导出 Markdown，或一键生成当前对话的 1:1 PNG 回执卡片。",
+        tourS3Desc: "调整上下文提醒阈值、列宽、消息书签，或隐藏 Upgrade 横幅与语言胶囊。支持导出 Markdown，或一键生成当前对话的 1:1 PNG 回执卡。",
         tourS4Title: "本地搜索与 AI 记忆",
         tourS4Desc: "离线检索全部对话：BM25+、对话关系图谱，以及可选的本地 ONNX 语义搜索，并通过 MCP 与智能体共享记忆。",
         tourS5Title: "Gemini Decisions（自有密钥）",
@@ -1718,6 +1721,7 @@ const TOOLKIT_I18N = {
         btnGuide: "完整指南與更新日誌",
         btnTour: "介面快速導覽",
         btnTourBadge: "6 步",
+        helpSectionTip: "在 /guide 中查看本區每個開關的詳細說明",
         tourStepOf: "第 {n} / {total} 步",
         tourBack: "上一步",
         tourNext: "下一步",
@@ -1730,7 +1734,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "快速搜尋、上下文與中心 (i)",
         tourS2Desc: "開啟即時離線對話搜尋、檢視即時上下文百分比條（啟用後），並透過 (i) 按鈕開啟主工具面板。",
         tourS3Title: "對話體驗與 PNG 收據卡",
-        tourS3Desc: "調整上下文提醒閾值、欄寬、字體大小或隱藏語言膠囊。支援匯出 Markdown，或一鍵產生目前對話的 1:1 PNG 卡片。",
+        tourS3Desc: "調整上下文提醒閾值、欄寬、訊息書籤，或隱藏 Upgrade 橫幅與語言膠囊。支援匯出 Markdown，或一鍵產生目前對話的 1:1 PNG 卡片。",
         tourS4Title: "本機搜尋與 AI 記憶",
         tourS4Desc: "離線檢索所有對話：BM25+、對話關聯圖譜與可選的本機 ONNX 語意搜尋，並透過 MCP 與代理共享記憶。",
         tourS5Title: "Gemini Decisions（自備金鑰）",
@@ -1942,6 +1946,7 @@ const TOOLKIT_I18N = {
         btnGuide: "Guía completa y novedades",
         btnTour: "Tour rápido de interfaz",
         btnTourBadge: "6 pasos",
+        helpSectionTip: "Ver explicación de cada ajuste en /guide",
         tourStepOf: "Paso {n} de {total}",
         tourBack: "Atrás",
         tourNext: "Siguiente",
@@ -1954,7 +1959,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "Búsqueda, contexto y centro (i)",
         tourS2Desc: "Abre la búsqueda offline de chats, revisa el % de contexto en vivo (si está activo) y despliega el panel principal desde el botón (i).",
         tourS3Title: "Ajustes de chat y recibos PNG",
-        tourS3Desc: "Configura alertas de contexto, ancho de columna, fuente o la cápsula de idioma. Exporta a Markdown o crea un recibo PNG 1:1 del chat actual.",
+        tourS3Desc: "Configura alertas de contexto, ancho de columna, marcadores de mensajes u oculta Upgrade y la cápsula de idioma. Exporta a Markdown o crea un recibo PNG 1:1.",
         tourS4Title: "Búsqueda local y memoria IA",
         tourS4Desc: "Busca en todos tus chats sin conexión con BM25+ y el grafo de relaciones, activa búsqueda semántica ONNX local opcional y compártela vía MCP.",
         tourS5Title: "Gemini Decisions (BYOK)",
@@ -2166,6 +2171,7 @@ const TOOLKIT_I18N = {
         btnGuide: "Guia completo e novidades",
         btnTour: "Tour rápido da interface",
         btnTourBadge: "6 passos",
+        helpSectionTip: "Ver detalhes de cada opção no /guide",
         tourStepOf: "Passo {n} de {total}",
         tourBack: "Voltar",
         tourNext: "Próximo",
@@ -2178,7 +2184,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "Busca rápida, contexto e hub (i)",
         tourS2Desc: "Abra a busca offline de conversas, acompanhe a barra de % de contexto ao vivo (se ativa) e abra o painel principal pelo botão (i).",
         tourS3Title: "Conforto do chat e recibos PNG",
-        tourS3Desc: "Ajuste alertas de contexto, largura da coluna, fonte ou oculte a cápsula de idioma. Exporte em Markdown ou gere um recibo PNG 1:1 do chat ativo.",
+        tourS3Desc: "Ajuste alertas de contexto, largura da coluna, favoritos de mensagens ou oculte o banner Upgrade e a cápsula de idioma. Exporte em Markdown ou gere um recibo PNG 1:1.",
         tourS4Title: "Busca local e memória IA",
         tourS4Desc: "Pesquise todos os chats offline com BM25+ e grafo de relações, ative a busca semântica ONNX local opcional e compartilhe memória via MCP.",
         tourS5Title: "Gemini Decisions (BYOK)",
@@ -2390,6 +2396,7 @@ const TOOLKIT_I18N = {
         btnGuide: "完全ガイド＆新機能",
         btnTour: "クイックUIツアー",
         btnTourBadge: "6ステップ",
+        helpSectionTip: "このセクションの各スイッチを /guide で見る",
         tourStepOf: "ステップ {n} / {total}",
         tourBack: "戻る",
         tourNext: "次へ",
@@ -2402,7 +2409,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "クイック検索・コンテキスト・(i)",
         tourS2Desc: "高速オフライン検索を開き、有効時はコンテキスト使用率バーを確認できます。(i)ボタンからメインパネルを開けます。",
         tourS3Title: "チャット設定＆PNGレシート",
-        tourS3Desc: "コンテキスト警告、列幅、文字サイズ、言語カプセル表示を調整。Markdown書き出しや現在のチャットの1:1 PNGカード作成も可能です。",
+        tourS3Desc: "コンテキスト警告、列幅、メッセージブックマーク、Upgradeバナーや言語カプセルの表示を調整。Markdown書き出しや現在のチャットの1:1 PNGカード作成も可能です。",
         tourS4Title: "ローカル検索＆AIメモリ",
         tourS4Desc: "BM25+と関連グラフで全チャットをオフライン検索。ローカルONNX意味検索も追加でき、MCP経由でエージェントと記憶を共有します。",
         tourS5Title: "Gemini Decisions（BYOK）",
@@ -2614,6 +2621,7 @@ const TOOLKIT_I18N = {
         btnGuide: "전체 가이드 및 새 기능",
         btnTour: "빠른 인터페이스 투어",
         btnTourBadge: "6단계",
+        helpSectionTip: "/guide에서 이 섹션의 각 스위치 설명 보기",
         tourStepOf: "{n} / {total}단계",
         tourBack: "이전",
         tourNext: "다음",
@@ -2626,7 +2634,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "빠른 검색, 컨텍스트 및 허브 (i)",
         tourS2Desc: "오프라인 대화 검색을 즉시 열고, 실시간 컨텍스트 % 바(활성화 시)를 확인하며, (i) 버튼으로 메인 툴킷 패널을 엽니다.",
         tourS3Title: "채팅 설정 및 PNG 영수증",
-        tourS3Desc: "컨텍스트 알림, 열 너비, 글꼴 크기, 언어 캡슐 숨김을 설정합니다. Markdown 내보내기나 현재 채팅의 1:1 PNG 카드 생성도 가능합니다.",
+        tourS3Desc: "컨텍스트 알림, 열 너비, 메시지 북마크, Upgrade 배너 및 언어 캡슐 숨김을 설정합니다. Markdown 내보내기나 현재 채팅의 1:1 PNG 카드 생성도 가능합니다.",
         tourS4Title: "로컬 검색 및 AI 메모리",
         tourS4Desc: "BM25+와 대화 관계 그래프로 모든 채팅을 오프라인 검색하고, 선택형 로컬 ONNX 의미 검색 및 MCP 에이전트 메모리를 활용하세요.",
         tourS5Title: "Gemini Decisions (BYOK)",
@@ -2838,6 +2846,7 @@ const TOOLKIT_I18N = {
         btnGuide: "Handbuch & Neuigkeiten",
         btnTour: "Kurze Oberflächentour",
         btnTourBadge: "6 Schritte",
+        helpSectionTip: "Alle Schalter dieses Bereichs im /guide erklären",
         tourStepOf: "Schritt {n} von {total}",
         tourBack: "Zurück",
         tourNext: "Weiter",
@@ -2850,7 +2859,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "Schnellsuche, Kontext & Hub (i)",
         tourS2Desc: "Öffne die sofortige Offline-Chatsuche, behalte den Kontext-%-Balken im Blick (falls aktiv) und öffne über (i) das Hauptmenü.",
         tourS3Title: "Chat-Komfort & PNG-Belege",
-        tourS3Desc: "Passe Kontext-Warnungen, Spaltenbreite, Schriftgröße oder Sprachkapsel an. Exportiere Markdown oder erstelle eine 1:1-PNG-Karte des aktiven Chats.",
+        tourS3Desc: "Passe Kontext-Warnungen, Spaltenbreite, Nachrichten-Lesezeichen sowie Upgrade-Banner & Sprachkapsel an. Exportiere Markdown oder erstelle eine 1:1-PNG-Karte.",
         tourS4Title: "Lokale Suche & KI-Gedächtnis",
         tourS4Desc: "Durchsuche alle Chats offline per BM25+ und Beziehungsgraph, optional mit lokaler ONNX-Semantiksuche — per MCP auch für Agenten nutzbar.",
         tourS5Title: "Gemini Decisions (BYOK)",
@@ -3062,6 +3071,7 @@ const TOOLKIT_I18N = {
         btnGuide: "Guide complet et nouveautés",
         btnTour: "Visite rapide de l'interface",
         btnTourBadge: "6 étapes",
+        helpSectionTip: "Détail de chaque option dans /guide",
         tourStepOf: "Étape {n} sur {total}",
         tourBack: "Retour",
         tourNext: "Suivant",
@@ -3074,7 +3084,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "Recherche, contexte et hub (i)",
         tourS2Desc: "Lancez la recherche hors ligne, suivez la jauge de contexte en % (si activée) et ouvrez le panneau principal via le bouton (i).",
         tourS3Title: "Confort du chat et reçus PNG",
-        tourS3Desc: "Réglez les alertes de contexte, la largeur, la police ou la pastille de langue. Exportez en Markdown ou créez un reçu PNG 1:1 du chat actif.",
+        tourS3Desc: "Réglez alertes de contexte, largeur de colonne, favoris de messages ou masquez Upgrade et la pastille de langue. Exportez en Markdown ou créez un reçu PNG 1:1.",
         tourS4Title: "Recherche locale et mémoire IA",
         tourS4Desc: "Explorez tous vos chats hors ligne avec BM25+ et le graphe de relations, la recherche sémantique ONNX locale en option, partagée via MCP.",
         tourS5Title: "Gemini Decisions (BYOK)",
@@ -3286,6 +3296,7 @@ const TOOLKIT_I18N = {
         btnGuide: "Повний гайд і що нового",
         btnTour: "Тур інтерфейсом",
         btnTourBadge: "6 кроків",
+        helpSectionTip: "Докладно про кожен перемикач у /guide",
         tourStepOf: "Крок {n} із {total}",
         tourBack: "Назад",
         tourNext: "Далі",
@@ -3298,7 +3309,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "Пошук, контекст і центр (i)",
         tourS2Desc: "Миттєвий офлайн-пошук по чатах, індикатор заповнення контексту у % (якщо увімкнено) та головна кнопка (i) для відкриття панелі.",
         tourS3Title: "Налаштування чату й PNG-чеки",
-        tourS3Desc: "Поріг сповіщень контексту, ширина колонки, шрифт і приховування капсули мови. Експорт у Markdown та квадратний 1:1 PNG-чек активного чату.",
+        tourS3Desc: "Поріг сповіщень контексту, ширина колонки, закладки повідомлень, приховування банера Upgrade і капсули мови. Експорт у Markdown та 1:1 PNG-чек активного чату.",
         tourS4Title: "Локальний пошук і пам'ять",
         tourS4Desc: "Пошук по всіх чатах без інтернету: BM25+, граф зв'язків і опціональний локальний ONNX-пошук за змістом, доступний агентам через MCP.",
         tourS5Title: "Gemini Decisions (свій ключ)",
@@ -3510,6 +3521,7 @@ const TOOLKIT_I18N = {
         btnGuide: "Tam rehber ve yenilikler",
         btnTour: "Hızlı arayüz turu",
         btnTourBadge: "6 adım",
+        helpSectionTip: "Bu bölümdeki her anahtarın açıklaması (/guide)",
         tourStepOf: "Adım {n} / {total}",
         tourBack: "Geri",
         tourNext: "İleri",
@@ -3522,7 +3534,7 @@ const TOOLKIT_I18N = {
         tourS2Title: "Hızlı arama, bağlam ve merkez (i)",
         tourS2Desc: "Anında çevrimdışı sohbet aramasını açın, canlı bağlam % çubuğunu izleyin (açıksa) ve (i) düğmesiyle ana paneli açın.",
         tourS3Title: "Sohbet ayarları ve PNG fişler",
-        tourS3Desc: "Bağlam uyarıları, sütun genişliği, yazı tipi veya dil kapsülünü ayarlayın. Markdown dışa aktarın veya aktif sohbetin 1:1 PNG fişini alın.",
+        tourS3Desc: "Bağlam uyarıları, sütun genişliği, mesaj yer imleri, Upgrade banner'ı veya dil kapsülünü ayarlayın. Markdown dışa aktarın veya aktif sohbetin 1:1 PNG fişini alın.",
         tourS4Title: "Yerel arama ve AI hafızası",
         tourS4Desc: "BM25+ ve ilişki grafiğiyle tüm sohbetlerde çevrimdışı arayın, isteğe bağlı yerel ONNX anlamsal aramayı açın ve hafızayı MCP ile paylaşın.",
         tourS5Title: "Gemini Decisions (BYOK)",
@@ -31652,7 +31664,7 @@ function initLanguageSwitcher() {
             <div class="agy-tab-pane active" id="agy-pane-chat">
                 <div class="agy-section-card">
                     <div class="update-toggle-row agy-card-head-row" id="tk-row-ctx-enable">
-                        <span class="agy-section-title" id="tk-sec-ctx">Chat Context</span>
+                        <span class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-ctx">Chat Context</span><button type="button" class="agy-sec-help-btn" data-guide-section="chat" aria-label="Help">?</button></span>
                         <div class="update-toggle-switch active" id="tk-sw-ctx-enable" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
                         </div>
@@ -31687,7 +31699,7 @@ function initLanguageSwitcher() {
                 </div>
 
                 <div class="agy-section-card">
-                    <div class="agy-section-title" id="tk-sec-ux">Chat Interface</div>
+                    <div class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-ux">Chat Interface</span><button type="button" class="agy-sec-help-btn" data-guide-section="chat" aria-label="Help">?</button></div>
                     <div class="agy-width-block">
                         <div class="agy-slider-head">
                             <span class="update-toggle-label" id="tk-lbl-chat-width">Column width</span>
@@ -31745,7 +31757,7 @@ function initLanguageSwitcher() {
 
                 <div class="agy-section-card">
                     <div class="agy-slider-head">
-                        <span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span>
+                        <span class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span><button type="button" class="agy-sec-help-btn" data-guide-section="search" aria-label="Help">?</button></span>
                         <span class="agy-md-pill" id="tk-mem-layers-badge">FTS5+ · Graph · MCP</span>
                     </div>
                     <div class="update-toggle-row" id="tk-row-smart-search">
@@ -31818,7 +31830,7 @@ function initLanguageSwitcher() {
 
                 <div class="agy-section-card" id="tk-byok-main-card">
                     <div class="agy-slider-head">
-                        <span class="agy-section-title" id="tk-sec-byok">Gemini Decisions · BYOK</span>
+                        <span class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-byok">Gemini Decisions · BYOK</span><button type="button" class="agy-sec-help-btn" data-guide-section="ai" aria-label="Help">?</button></span>
                         <span class="agy-md-pill" id="tk-byok-pill">10k / day</span>
                     </div>
 
@@ -31945,7 +31957,7 @@ function initLanguageSwitcher() {
                 <div class="agy-section-card agy-autoupd-card">
                     <div class="update-toggle-row" id="update-autoupdate-row">
                         <div class="agy-row-text">
-                            <span class="update-toggle-label" id="update-autoupdate-label">Auto-update from GitHub</span>
+                            <span class="agy-sec-title-wrap"><span class="update-toggle-label" id="update-autoupdate-label">Auto-update from GitHub</span><button type="button" class="agy-sec-help-btn" data-guide-section="info" aria-label="Help">?</button></span>
                             <span class="agy-row-hint" id="update-autoupdate-hint">Silently install new releases</span>
                         </div>
                         <div class="update-toggle-switch ${autoUpdateEnabled ? 'active' : ''}" id="update-autoupdate-switch" role="switch" aria-checked="${autoUpdateEnabled}">
@@ -33166,6 +33178,42 @@ function initLanguageSwitcher() {
             padding-right: 10px;
         }
 
+        /* Quiet inline ? help buttons opening exact /guide section */
+        .agy-sec-title-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+        .agy-sec-help-btn {
+            width: 15px;
+            height: 15px;
+            padding: 0;
+            border-radius: 9999px;
+            border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-family: inherit;
+            font-size: 9.5px;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.62;
+            flex-shrink: 0;
+            transition: opacity 0.14s ease, border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+        }
+        .agy-sec-help-btn:hover,
+        .agy-sec-help-btn:focus-visible {
+            opacity: 1;
+            border-color: rgba(129, 140, 248, 0.72);
+            color: #818cf8;
+            background: rgba(99, 102, 241, 0.12);
+            outline: none;
+        }
+
         /* Manual 6-step Spotlight UI Tour (never auto-launched) */
         .agy-tour-backdrop {
             position: fixed;
@@ -34049,6 +34097,11 @@ function initLanguageSwitcher() {
         setTxt('update-guide-lbl', tk('btnGuide'));
         setTxt('update-tour-lbl', tk('btnTour'));
         setTxt('update-tour-badge', tk('btnTourBadge'));
+        const helpTipTxt = tk('helpSectionTip');
+        wrapper.querySelectorAll('.agy-sec-help-btn').forEach((btn) => {
+            btn.title = helpTipTxt;
+            btn.setAttribute('aria-label', helpTipTxt);
+        });
         setTxt('update-all-releases-btn', tk('btnAllReleases'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
         setTxt('update-wrapped-lbl', tk('btnWrapped'));
@@ -34195,9 +34248,12 @@ function initLanguageSwitcher() {
             openExternalUrl(url);
         });
     }
-    async function openGuidePage() {
+    async function openGuidePage(sectionHash) {
         const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
-        const localUrl = `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
+        const sec = (sectionHash && /^(chat|search|ai|info)$/.test(sectionHash)) ? sectionHash : '';
+        const localUrl = sec
+            ? `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}&tab=toggles#${sec}`
+            : `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
         let localReady = false;
         try {
             const r = await fetch('http://127.0.0.1:39228/api/guide/status', { cache: 'no-store' });
@@ -34221,6 +34277,14 @@ function initLanguageSwitcher() {
             void openGuidePage();
         });
     }
+    wrapper.querySelectorAll('.agy-sec-help-btn').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            void openGuidePage(btn.dataset.guideSection || '');
+        });
+    });
     const btnAllReleases = document.getElementById('update-all-releases-btn');
     if (btnAllReleases) {
         btnAllReleases.addEventListener('click', (e) => {

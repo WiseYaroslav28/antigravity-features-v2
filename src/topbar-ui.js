@@ -134,7 +134,7 @@ function initLanguageSwitcher() {
             <div class="agy-tab-pane active" id="agy-pane-chat">
                 <div class="agy-section-card">
                     <div class="update-toggle-row agy-card-head-row" id="tk-row-ctx-enable">
-                        <span class="agy-section-title" id="tk-sec-ctx">Chat Context</span>
+                        <span class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-ctx">Chat Context</span><button type="button" class="agy-sec-help-btn" data-guide-section="chat" aria-label="Help">?</button></span>
                         <div class="update-toggle-switch active" id="tk-sw-ctx-enable" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
                         </div>
@@ -169,7 +169,7 @@ function initLanguageSwitcher() {
                 </div>
 
                 <div class="agy-section-card">
-                    <div class="agy-section-title" id="tk-sec-ux">Chat Interface</div>
+                    <div class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-ux">Chat Interface</span><button type="button" class="agy-sec-help-btn" data-guide-section="chat" aria-label="Help">?</button></div>
                     <div class="agy-width-block">
                         <div class="agy-slider-head">
                             <span class="update-toggle-label" id="tk-lbl-chat-width">Column width</span>
@@ -227,7 +227,7 @@ function initLanguageSwitcher() {
 
                 <div class="agy-section-card">
                     <div class="agy-slider-head">
-                        <span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span>
+                        <span class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-mem">Search &amp; Memory</span><button type="button" class="agy-sec-help-btn" data-guide-section="search" aria-label="Help">?</button></span>
                         <span class="agy-md-pill" id="tk-mem-layers-badge">FTS5+ · Graph · MCP</span>
                     </div>
                     <div class="update-toggle-row" id="tk-row-smart-search">
@@ -300,7 +300,7 @@ function initLanguageSwitcher() {
 
                 <div class="agy-section-card" id="tk-byok-main-card">
                     <div class="agy-slider-head">
-                        <span class="agy-section-title" id="tk-sec-byok">Gemini Decisions · BYOK</span>
+                        <span class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-byok">Gemini Decisions · BYOK</span><button type="button" class="agy-sec-help-btn" data-guide-section="ai" aria-label="Help">?</button></span>
                         <span class="agy-md-pill" id="tk-byok-pill">10k / day</span>
                     </div>
 
@@ -427,7 +427,7 @@ function initLanguageSwitcher() {
                 <div class="agy-section-card agy-autoupd-card">
                     <div class="update-toggle-row" id="update-autoupdate-row">
                         <div class="agy-row-text">
-                            <span class="update-toggle-label" id="update-autoupdate-label">Auto-update from GitHub</span>
+                            <span class="agy-sec-title-wrap"><span class="update-toggle-label" id="update-autoupdate-label">Auto-update from GitHub</span><button type="button" class="agy-sec-help-btn" data-guide-section="info" aria-label="Help">?</button></span>
                             <span class="agy-row-hint" id="update-autoupdate-hint">Silently install new releases</span>
                         </div>
                         <div class="update-toggle-switch ${autoUpdateEnabled ? 'active' : ''}" id="update-autoupdate-switch" role="switch" aria-checked="${autoUpdateEnabled}">
@@ -1648,6 +1648,42 @@ function initLanguageSwitcher() {
             padding-right: 10px;
         }
 
+        /* Quiet inline ? help buttons opening exact /guide section */
+        .agy-sec-title-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+        .agy-sec-help-btn {
+            width: 15px;
+            height: 15px;
+            padding: 0;
+            border-radius: 9999px;
+            border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-family: inherit;
+            font-size: 9.5px;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.62;
+            flex-shrink: 0;
+            transition: opacity 0.14s ease, border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+        }
+        .agy-sec-help-btn:hover,
+        .agy-sec-help-btn:focus-visible {
+            opacity: 1;
+            border-color: rgba(129, 140, 248, 0.72);
+            color: #818cf8;
+            background: rgba(99, 102, 241, 0.12);
+            outline: none;
+        }
+
         /* Manual 6-step Spotlight UI Tour (never auto-launched) */
         .agy-tour-backdrop {
             position: fixed;
@@ -2531,6 +2567,11 @@ function initLanguageSwitcher() {
         setTxt('update-guide-lbl', tk('btnGuide'));
         setTxt('update-tour-lbl', tk('btnTour'));
         setTxt('update-tour-badge', tk('btnTourBadge'));
+        const helpTipTxt = tk('helpSectionTip');
+        wrapper.querySelectorAll('.agy-sec-help-btn').forEach((btn) => {
+            btn.title = helpTipTxt;
+            btn.setAttribute('aria-label', helpTipTxt);
+        });
         setTxt('update-all-releases-btn', tk('btnAllReleases'));
         setTxt('update-upgrade-lbl', tk('btnUpgradePlan'));
         setTxt('update-wrapped-lbl', tk('btnWrapped'));
@@ -2677,9 +2718,12 @@ function initLanguageSwitcher() {
             openExternalUrl(url);
         });
     }
-    async function openGuidePage() {
+    async function openGuidePage(sectionHash) {
         const activeLang = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
-        const localUrl = `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
+        const sec = (sectionHash && /^(chat|search|ai|info)$/.test(sectionHash)) ? sectionHash : '';
+        const localUrl = sec
+            ? `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}&tab=toggles#${sec}`
+            : `http://127.0.0.1:39228/guide?lang=${encodeURIComponent(activeLang)}`;
         let localReady = false;
         try {
             const r = await fetch('http://127.0.0.1:39228/api/guide/status', { cache: 'no-store' });
@@ -2703,6 +2747,14 @@ function initLanguageSwitcher() {
             void openGuidePage();
         });
     }
+    wrapper.querySelectorAll('.agy-sec-help-btn').forEach((btn) => {
+        btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            void openGuidePage(btn.dataset.guideSection || '');
+        });
+    });
     const btnAllReleases = document.getElementById('update-all-releases-btn');
     if (btnAllReleases) {
         btnAllReleases.addEventListener('click', (e) => {
