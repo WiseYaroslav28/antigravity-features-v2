@@ -64,10 +64,8 @@ function initLanguageSwitcher() {
     const langDropdown = document.createElement('div');
     langDropdown.id = 'agy-lang-dropdown';
     langDropdown.className = 'agy-lang-dropdown';
-    const langSupportsPopover = typeof langDropdown.showPopover === 'function';
-    if (langSupportsPopover) {
-        try { langDropdown.setAttribute('popover', 'manual'); } catch (e) {}
-    }
+    langDropdown.setAttribute('role', 'listbox');
+    let langOpenedAt = 0;
 
     const AGY_TOP_ICONS = {
         layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
@@ -112,9 +110,9 @@ function initLanguageSwitcher() {
             </span>
         </div>
         <div id="antigravity-lang-switcher" class="lang-switcher">
-            <div class="lang-btn" id="lang-btn-en"><span>EN</span></div>
-            <div class="lang-btn" id="lang-btn-alt"><span id="lang-btn-alt-label">RU</span></div>
-            <div class="lang-btn lang-caret-btn" id="lang-btn-menu" aria-haspopup="listbox"><span>▾</span></div>
+            <div class="lang-btn" id="lang-btn-en" role="button" tabindex="0"><span>EN</span></div>
+            <div class="lang-btn" id="lang-btn-alt" role="button" tabindex="0"><span id="lang-btn-alt-label">RU</span></div>
+            <div class="lang-btn lang-caret-btn" id="lang-btn-menu" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false"><span>▾</span></div>
         </div>
         <div class="update-popup" id="update-popup-card">
             <div class="update-popup-header">
@@ -543,7 +541,7 @@ function initLanguageSwitcher() {
             top: 6px;
             right: 210px;
             height: 28px;
-            z-index: 55;
+            z-index: 60;
             display: flex;
             align-items: center;
             gap: 4px;
@@ -593,15 +591,16 @@ function initLanguageSwitcher() {
             transition: background-color 0.15s ease, color 0.15s ease;
         }
         .lang-btn.lang-caret-btn {
-            min-width: 20px;
-            padding: 0 5px;
-            font-size: 10px;
-            opacity: 0.8;
+            min-width: 24px;
+            padding: 0 6px;
+            font-size: 10.5px;
+            opacity: 0.88;
         }
         .lang-btn > span {
             display: inline-block;
             line-height: 1;
             transform: translateY(0.5px);
+            pointer-events: none;
         }
         .lang-btn.active {
             background: var(--secondary, rgba(128, 128, 128, 0.18));
@@ -613,7 +612,7 @@ function initLanguageSwitcher() {
             color: var(--secondary-foreground, var(--foreground));
         }
 
-        /* 12-Language Dropdown (Top-Layer safe via popover="manual" + max z-index) */
+        /* 12-Language Dropdown (same proven fixed top-z stacking as #agy-ctx-popover) */
         .agy-lang-dropdown {
             position: fixed;
             inset: auto;
@@ -621,27 +620,29 @@ function initLanguageSwitcher() {
             top: 40px;
             right: auto;
             left: 16px;
-            width: 224px;
-            max-height: min(380px, calc(100vh - 60px));
+            width: 228px;
+            height: auto;
+            box-sizing: border-box;
+            max-height: min(420px, calc(100vh - 60px));
             overflow-y: auto;
-            background: var(--card, var(--background, #1e1f22));
+            overscroll-behavior: contain;
+            background: var(--popover, var(--card, var(--background, #1c1d22)));
             border: 1px solid var(--card-border, var(--border, #3c4043));
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 6px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.22);
             color: var(--foreground, #e8eaed);
             z-index: 2147483646;
             display: none;
             flex-direction: column;
             gap: 2px;
             font-family: inherit;
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(16px);
             -webkit-app-region: no-drag;
             pointer-events: auto;
             user-select: none;
         }
         .agy-lang-dropdown.open { display: flex !important; visibility: visible !important; opacity: 1 !important; }
-        .agy-lang-dropdown:popover-open { display: flex !important; visibility: visible !important; opacity: 1 !important; }
         .agy-lang-drop-title {
             font-size: 10px;
             font-weight: 700;
@@ -2117,8 +2118,12 @@ function initLanguageSwitcher() {
     if (tabUpdatesBtn) tabUpdatesBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('updates'); });
 
     function isUiRu() {
-        const code = (typeof activeLang === 'string' && activeLang) || (typeof currentLang === 'string' && currentLang) || 'en';
-        return String(code).toLowerCase().startsWith('ru');
+        try {
+            const code = typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en';
+            return String(code || 'en').toLowerCase().startsWith('ru');
+        } catch (e) {
+            return false;
+        }
     }
 
     function setCmMsg(txt, isErr) {
@@ -2713,7 +2718,7 @@ function initLanguageSwitcher() {
             }
         }
         if (btnInfoLang) {
-            btnInfoLang.style.display = hideLang ? '' : 'none';
+            btnInfoLang.style.display = '';
         }
         if (swSmart) {
             swSmart.classList.toggle('active', cfg.smartSearch !== false);
@@ -3506,25 +3511,22 @@ function initLanguageSwitcher() {
 
     function closeLangDropdown() {
         langDropdown.classList.remove('open');
-        if (langSupportsPopover) {
-            try { if (langDropdown.matches(':popover-open')) langDropdown.hidePopover(); } catch (e) {}
-        }
+        langDropdown.style.display = 'none';
+        if (btnLangMenu) btnLangMenu.setAttribute('aria-expanded', 'false');
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
     function toggleLangDropdown() {
-        const isOpen = langDropdown.classList.contains('open') || (langSupportsPopover && (() => { try { return langDropdown.matches(':popover-open'); } catch (e) { return false; } })());
-        if (isOpen) {
+        if (langDropdown.classList.contains('open')) {
             closeLangDropdown();
             return;
         }
-        closePopup();
+        closePopup(true);
         if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
-            window.__agy_toolkit_api.closePopovers();
+            try { window.__agy_toolkit_api.closePopovers(); } catch (e) {}
         }
-        if (!langDropdown.isConnected) {
-            document.body.appendChild(langDropdown);
-        }
+        // Always move to the very end of document.body so it paints above any equal-z sibling
+        try { document.body.appendChild(langDropdown); } catch (e) {}
         renderLangPillAndMenu();
         const swEl = document.getElementById('antigravity-lang-switcher');
         const verEl = document.getElementById('antigravity-version-btn');
@@ -3533,20 +3535,25 @@ function initLanguageSwitcher() {
         const anchorBox = (swBox && swBox.width > 0 && swBox.height > 0)
             ? swBox
             : ((verBox && verBox.width > 0 && verBox.height > 0) ? verBox : { bottom: 38, right: window.innerWidth - 16 });
-        const dropW = 224;
+        const dropW = 228;
         const anchorTop = (anchorBox && anchorBox.bottom > 4) ? Math.round(anchorBox.bottom + 6) : 40;
         const anchorRight = (anchorBox && anchorBox.right > 40) ? anchorBox.right : (window.innerWidth - 16);
         const leftPx = Math.max(10, Math.min(window.innerWidth - dropW - 10, Math.round(anchorRight - dropW)));
-        const topPx = Math.max(8, Math.min(window.innerHeight - 160, anchorTop));
+        const topPx = Math.max(8, Math.min(Math.max(8, window.innerHeight - 160), anchorTop));
+        langDropdown.style.position = 'fixed';
         langDropdown.style.top = topPx + 'px';
         langDropdown.style.left = leftPx + 'px';
         langDropdown.style.right = 'auto';
         langDropdown.style.bottom = 'auto';
         langDropdown.style.margin = '0';
+        langDropdown.style.width = dropW + 'px';
+        langDropdown.style.zIndex = '2147483646';
+        langDropdown.style.display = 'flex';
+        langDropdown.style.visibility = 'visible';
+        langDropdown.style.opacity = '1';
         langDropdown.classList.add('open');
-        if (langSupportsPopover) {
-            try { if (!langDropdown.matches(':popover-open')) langDropdown.showPopover(); } catch (e) {}
-        }
+        langOpenedAt = Date.now();
+        if (btnLangMenu) btnLangMenu.setAttribute('aria-expanded', 'true');
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
@@ -3625,11 +3632,24 @@ function initLanguageSwitcher() {
             selectLanguage('en');
         }
     });
-    btnAlt.addEventListener('click', (e) => {
+    btnAlt.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        closeLangDropdown();
+    });
+    btnAlt.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const pref = getPreferredNonEnLanguage();
-        if (pref) selectLanguage(pref);
+        if (!pref) {
+            toggleLangDropdown();
+            return;
+        }
+        // If user clicks the already-active non-EN pill (e.g. RU while RU is active), open 12-language list instead of no-op
+        if (getSavedLanguage() === pref) {
+            toggleLangDropdown();
+            return;
+        }
+        closeLangDropdown();
+        selectLanguage(pref);
     });
     btnLangMenu.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
@@ -3639,6 +3659,19 @@ function initLanguageSwitcher() {
         e.stopPropagation();
         toggleLangDropdown();
     });
+    btnLangMenu.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleLangDropdown();
+        }
+    });
+    langDropdown.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+    });
+    langDropdown.addEventListener('wheel', (e) => {
+        e.stopPropagation();
+    }, { passive: true });
 
     // Topbar alignment & collision prevention (Windows + macOS)
     let topbarSyncRaf = 0;
@@ -3842,7 +3875,7 @@ function initLanguageSwitcher() {
             const isWinPlatform = typeof navigator !== 'undefined' && /Win/i.test(navigator.platform || navigator.userAgent || '');
             if (targetRight !== null) {
                 const effectiveTop = computedTop !== null ? computedTop : (wrapper.getBoundingClientRect().top || 6);
-                if (isWinPlatform && effectiveTop < 32 && targetRight < 148) targetRight = 148;
+                if (isWinPlatform && effectiveTop < 32 && targetRight < 160) targetRight = 160;
                 wrapper.style.right = targetRight + 'px';
             }
             if (computedTop !== null) {
@@ -3872,7 +3905,7 @@ function initLanguageSwitcher() {
         popupCard.style.right = right + 'px';
     };
 
-    const setPopupPinned = (pinned) => {
+    const setPopupPinned = (pinned, opts) => {
         wrapper.classList.toggle('show-popup', !!pinned);
         if (popupBackdrop) popupBackdrop.classList.toggle('active', !!pinned);
         if (pinned) {
@@ -3888,10 +3921,12 @@ function initLanguageSwitcher() {
         } else {
             stopVectorPoll();
         }
-        if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
+        if (!(opts && opts.skipPortalSync) && typeof window.__agy_sync_portal_overlay === 'function') {
+            window.__agy_sync_portal_overlay();
+        }
     };
-    const closePopup = () => {
-        setPopupPinned(false);
+    const closePopup = (skipPortalSync) => {
+        setPopupPinned(false, skipPortalSync ? { skipPortalSync: true } : undefined);
         resetUninstallConfirmUI();
     };
     // ===== Manual 6-Step Spotlight UI Tour (strictly user-triggered via (i) -> Info) =====
@@ -4381,10 +4416,13 @@ function initLanguageSwitcher() {
     const onOutsidePointerDown = (e) => {
         if (!e || !e.target || e.target.isConnected === false) return;
         if (tourActive) return;
-        if (langDropdown.classList.contains('open') && !langDropdown.contains(e.target) && !wrapper.contains(e.target)) {
+        const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        const inLang = langDropdown.contains(e.target) || path.includes(langDropdown);
+        const inWrap = wrapper.contains(e.target) || path.includes(wrapper);
+        if (langDropdown.classList.contains('open') && (Date.now() - langOpenedAt) > 80 && !inLang && !inWrap) {
             closeLangDropdown();
         }
-        if (wrapper.classList.contains('show-popup') && !wrapper.contains(e.target)) {
+        if (wrapper.classList.contains('show-popup') && !inWrap) {
             closePopup();
         }
     };

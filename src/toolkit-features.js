@@ -667,10 +667,13 @@ function initToolkitFeatures() {
             animation: agy-toast-in 0.14s ease-out;
         }
         .agy-ctx-popover.is-smart-compact {
-            width: min(540px, calc(100vw - 24px));
-            max-height: min(82vh, 660px);
-            gap: 9px;
+            width: min(560px, calc(100vw - 24px));
+            max-height: min(82vh, 680px);
+            padding: 16px 18px 15px;
+            border-radius: 16px;
+            gap: 11px;
             user-select: text;
+            overflow: hidden;
         }
         .agy-ctx-compact-row { display: flex; gap: 6px; align-items: stretch; width: 100%; }
         .agy-ctx-compact-quick {
@@ -682,66 +685,185 @@ function initToolkitFeatures() {
             transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         }
         .agy-ctx-compact-quick:hover { background: rgba(128, 128, 128, 0.22); color: var(--foreground, #e8eaed); }
+
+        /* Redesigned calm, self-explaining Smart Compact UI */
         .agy-sc-back {
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.24)); background: transparent;
-            color: var(--foreground, #e8eaed); border-radius: 6px; padding: 2px 7px; font-size: 11px;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+            background: rgba(128, 128, 128, 0.08);
+            color: var(--muted-foreground, #a1a8b8);
+            border-radius: 8px; height: 26px; min-width: 26px; padding: 0 7px; font-size: 12px;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.14s ease, color 0.14s ease;
         }
-        .agy-sc-back:hover { background: rgba(128, 128, 128, 0.18); }
-        .agy-sc-bar { height: 6px; border-radius: 999px; background: rgba(128,128,128,0.18); overflow: hidden; display: flex; }
-        .agy-sc-seg { height: 100%; transition: width 0.2s ease; }
+        .agy-sc-back:hover { background: rgba(128, 128, 128, 0.2); color: var(--foreground, #fff); }
+        .agy-sc-head-title { font-size: 14px; font-weight: 700; color: var(--foreground, #f1f3f8); letter-spacing: -0.01em; }
+        .agy-sc-save-pill {
+            display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+            background: rgba(52, 211, 153, 0.14); color: #34d399; font-size: 11px; font-weight: 700;
+            font-variant-numeric: tabular-nums; margin-left: 5px;
+        }
+        .agy-sc-intro {
+            font-size: 12px; line-height: 1.45; color: var(--muted-foreground, #9aa3b2);
+            margin: -3px 0 0; flex-shrink: 0;
+        }
+        .agy-sc-banner {
+            flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 9px 12px; border-radius: 10px; font-size: 11.5px; line-height: 1.38;
+            background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.26); color: #fcd34d;
+        }
+        .agy-sc-meter-wrap { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+        .agy-sc-bar { height: 6px; border-radius: 999px; background: rgba(128,128,128,0.16); overflow: hidden; display: flex; }
+        .agy-sc-seg { height: 100%; transition: width 0.22s ease; }
         .agy-sc-seg.keep { background: #34d399; }
         .agy-sc-seg.brief { background: #fbbf24; }
-        .agy-sc-seg.drop { background: #f87171; opacity: 0.42; }
-        .agy-sc-subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted-foreground, #9aa0a6); }
-        .agy-sc-scroll { overflow-y: auto; max-height: min(45vh, 355px); display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
-        .agy-sc-sec-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-foreground, #9aa0a6); margin: 4px 2px 0; display: flex; justify-content: space-between; }
-        .agy-sc-list { border: 1px solid var(--border, rgba(128,128,128,0.2)); border-radius: 10px; overflow: hidden; background: rgba(128,128,128,0.04); }
-        .agy-sc-item { border-bottom: 1px solid var(--border, rgba(128,128,128,0.14)); padding: 7px 9px; }
-        .agy-sc-item:last-child { border-bottom: none; }
-        .agy-sc-item.is-drop .agy-sc-title { text-decoration: line-through; opacity: 0.48; }
-        .agy-sc-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
-        .agy-sc-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; cursor: pointer; }
-        .agy-sc-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-        .agy-sc-dot.active { background: #34d399; }
-        .agy-sc-dot.rule, .agy-sc-dot.decision { background: #c084fc; }
-        .agy-sc-dot.todo { background: #fbbf24; }
-        .agy-sc-dot.done { background: #94a3b8; }
-        .agy-sc-dot.dead_end { background: #f87171; }
-        .agy-sc-dot.media { background: #f472b6; }
-        .agy-sc-title { font-size: 11.5px; font-weight: 600; color: var(--foreground, #e8eaed); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .agy-sc-sub { font-size: 10.5px; color: var(--muted-foreground, #9aa0a6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .agy-sc-right { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
-        .agy-sc-tok { font-size: 10px; font-variant-numeric: tabular-nums; color: var(--muted-foreground, #9aa0a6); min-width: 30px; text-align: right; }
-        .agy-sc-modes { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: rgba(128,128,128,0.12); border: 1px solid rgba(128,128,128,0.18); }
-        .agy-sc-mbtn { border: none; background: transparent; color: var(--muted-foreground, #9aa0a6); width: 22px; height: 20px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; }
-        .agy-sc-mbtn:hover { color: var(--foreground, #fff); }
-        .agy-sc-mbtn.on-keep { background: rgba(52,211,153,0.24); color: #34d399; }
-        .agy-sc-mbtn.on-brief { background: rgba(251,191,36,0.24); color: #fbbf24; }
-        .agy-sc-mbtn.on-drop { background: rgba(248,113,113,0.22); color: #f87171; }
-        .agy-sc-del { border: none; background: transparent; color: var(--muted-foreground, #9aa0a6); cursor: pointer; font-size: 11px; padding: 2px 3px; border-radius: 4px; opacity: 0.7; }
-        .agy-sc-del:hover { opacity: 1; color: #f87171; background: rgba(248,113,113,0.14); }
-        .agy-sc-edit { display: none; margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(128,128,128,0.2); flex-direction: column; gap: 5px; }
-        .agy-sc-item.expanded .agy-sc-edit { display: flex; }
-        .agy-sc-input, .agy-sc-ta, .agy-sc-sel {
-            width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.22); color: var(--foreground, #e8eaed);
-            border: 1px solid var(--border, rgba(128,128,128,0.26)); border-radius: 6px; padding: 5px 7px;
-            font-family: inherit; font-size: 11px; line-height: 1.38;
+        .agy-sc-seg.drop { background: rgba(248, 113, 113, 0.45); }
+        .agy-sc-legend {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+            font-size: 11px; color: var(--muted-foreground, #9aa3b2);
         }
-        .agy-sc-ta { resize: vertical; min-height: 46px; }
-        .agy-sc-add-row { display: flex; gap: 5px; align-items: center; }
-        .agy-sc-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--border, rgba(128,128,128,0.18)); }
+        .agy-sc-legend-items { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .agy-sc-leg-chip { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+        .agy-sc-leg-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .agy-sc-scope-seg {
+            display: inline-flex; padding: 2px; border-radius: 8px;
+            background: rgba(128,128,128,0.12); border: 1px solid rgba(128,128,128,0.16); gap: 2px;
+        }
+        .agy-sc-scope-btn {
+            border: none; background: transparent; color: var(--muted-foreground, #9aa3b2);
+            font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+        }
+        .agy-sc-scope-btn.active { background: var(--card, #262933); color: var(--foreground, #f1f3f8); }
+
+        /* Scrollable container: min-height: 0 + flex-shrink: 0 children guarantees smooth wheel scrolling! */
+        .agy-sc-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: min(46vh, 390px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding: 2px 4px 2px 0;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(160, 174, 192, 0.35) transparent;
+        }
+        .agy-sc-scroll > * { flex-shrink: 0; }
+        .agy-sc-card {
+            flex-shrink: 0;
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.16));
+            border-radius: 12px;
+            padding: 11px 13px;
+            background: rgba(255, 255, 255, 0.025);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            transition: border-color 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+        }
+        .agy-sc-card:hover { border-color: rgba(160, 174, 192, 0.28); }
+        .agy-sc-card.is-drop { opacity: 0.56; background: rgba(128, 128, 128, 0.02); }
+        .agy-sc-card.is-drop .agy-sc-title { text-decoration: line-through; }
+        .agy-sc-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .agy-sc-title {
+            font-size: 12.5px; font-weight: 600; line-height: 1.38;
+            color: var(--foreground, #eef0f6); word-break: break-word;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .agy-sc-tag {
+            flex-shrink: 0; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+            border: 1px solid transparent; white-space: nowrap;
+        }
+        .agy-sc-tag.active { color: #34d399; background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.24); }
+        .agy-sc-tag.rule, .agy-sc-tag.decision { color: #c084fc; background: rgba(192,132,252,0.12); border-color: rgba(192,132,252,0.24); }
+        .agy-sc-tag.todo { color: #fbbf24; background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.24); }
+        .agy-sc-tag.done { color: #94a3b8; background: rgba(148,163,184,0.12); border-color: rgba(148,163,184,0.22); }
+        .agy-sc-tag.dead_end { color: #f87171; background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.24); }
+        .agy-sc-tag.note { color: #60a5fa; background: rgba(96,165,250,0.12); border-color: rgba(96,165,250,0.24); }
+        .agy-sc-preview {
+            font-size: 11.5px; line-height: 1.42; color: var(--muted-foreground, #9aa3b2);
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .agy-sc-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
+        .agy-sc-pills {
+            display: inline-flex; padding: 2px; border-radius: 8px; gap: 2px;
+            background: rgba(128, 128, 128, 0.11); border: 1px solid rgba(128, 128, 128, 0.16);
+        }
+        .agy-sc-pill {
+            border: none; background: transparent; color: var(--muted-foreground, #9aa3b2);
+            font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px;
+            cursor: pointer; line-height: 1.1; transition: background 0.12s ease, color 0.12s ease;
+        }
+        .agy-sc-pill:hover { color: var(--foreground, #fff); }
+        .agy-sc-pill.on-keep { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+        .agy-sc-pill.on-brief { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+        .agy-sc-pill.on-drop { background: rgba(248, 113, 113, 0.18); color: #f87171; }
+        .agy-sc-meta-right { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted-foreground, #8e97a8); }
+        .agy-sc-link {
+            border: none; background: transparent; color: var(--muted-foreground, #9aa3b2);
+            font-size: 11px; font-weight: 500; cursor: pointer; padding: 2px 4px; border-radius: 5px;
+        }
+        .agy-sc-link:hover { color: var(--foreground, #f1f3f8); background: rgba(128, 128, 128, 0.14); }
+        .agy-sc-edit {
+            display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding-top: 9px;
+            border-top: 1px solid rgba(128, 128, 128, 0.16);
+        }
+        .agy-sc-lbl { font-size: 10.5px; color: var(--muted-foreground, #9aa3b2); font-weight: 600; }
+        .agy-sc-input, .agy-sc-ta {
+            width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.22); color: var(--foreground, #eef0f6);
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.24)); border-radius: 8px; padding: 7px 9px;
+            font-family: inherit; font-size: 12px; line-height: 1.4;
+        }
+        .agy-sc-input:focus, .agy-sc-ta:focus { outline: 1.5px solid #818cf8; outline-offset: 0; border-color: #818cf8; }
+        .agy-sc-ta { resize: vertical; min-height: 58px; }
+
+        /* Collapsed calm media accordion */
+        .agy-sc-media-box {
+            flex-shrink: 0; border: 1px solid var(--border, rgba(160, 174, 192, 0.16));
+            border-radius: 12px; background: rgba(255, 255, 255, 0.02);
+        }
+        .agy-sc-media-head {
+            width: 100%; border: none; background: transparent; color: inherit; cursor: pointer;
+            padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            text-align: left; font-family: inherit;
+        }
+        .agy-sc-media-head:hover { background: rgba(128, 128, 128, 0.06); border-radius: 12px; }
+        .agy-sc-media-body {
+            padding: 0 11px 11px; display: flex; flex-direction: column; gap: 7px;
+            border-top: 1px solid rgba(128, 128, 128, 0.14); padding-top: 9px;
+        }
+        .agy-sc-add-trigger {
+            flex-shrink: 0; width: 100%; padding: 9px 12px; border-radius: 11px;
+            border: 1px dashed rgba(160, 174, 192, 0.28); background: transparent;
+            color: var(--muted-foreground, #9aa3b2); font-size: 12px; font-weight: 500;
+            cursor: pointer; text-align: center; transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+        }
+        .agy-sc-add-trigger:hover { border-color: #818cf8; color: var(--foreground, #f1f3f8); background: rgba(129,140,248,0.06); }
+        .agy-sc-foot {
+            flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border, rgba(160, 174, 192, 0.16));
+        }
         .agy-sc-btn {
-            border: 1px solid var(--border, rgba(128,128,128,0.26)); background: rgba(128,128,128,0.12);
-            color: var(--foreground, #e8eaed); border-radius: 7px; padding: 5px 9px; font-size: 11px;
-            font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.24)); background: rgba(128, 128, 128, 0.10);
+            color: var(--foreground, #eef0f6); border-radius: 9px; padding: 7px 12px; font-size: 12px;
+            font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+            transition: background 0.14s ease, border-color 0.14s ease;
         }
-        .agy-sc-btn:hover:not(:disabled) { border-color: #818cf8; background: rgba(129,140,248,0.18); }
+        .agy-sc-btn:hover:not(:disabled) { border-color: rgba(160, 174, 192, 0.45); background: rgba(128, 128, 128, 0.18); }
         .agy-sc-btn:disabled { opacity: 0.5; cursor: wait; }
-        .agy-sc-btn.primary { background: #4f46e5; border-color: transparent; color: #fff; }
+        .agy-sc-btn.primary { background: #4f46e5; border-color: transparent; color: #ffffff; padding: 7px 14px; }
         .agy-sc-btn.primary:hover:not(:disabled) { background: #4338ca; }
-        .agy-sc-raw { max-height: 140px; overflow: auto; font-size: 10.5px; white-space: pre-wrap; word-break: break-word; padding: 7px 9px; border-radius: 7px; background: rgba(0,0,0,0.26); border: 1px solid rgba(128,128,128,0.2); margin: 0; font-family: ui-monospace, Consolas, monospace; }
-        .agy-sc-status { font-size: 10.5px; color: #34d399; text-align: center; }
+        .agy-sc-btn.sm { padding: 4px 9px; font-size: 11px; border-radius: 7px; }
+        .agy-sc-raw {
+            flex-shrink: 0; max-height: 150px; overflow: auto; font-size: 11px; line-height: 1.45;
+            white-space: pre-wrap; word-break: break-word; padding: 10px 12px; border-radius: 10px;
+            background: rgba(0,0,0,0.28); border: 1px solid rgba(160,174,192,0.18); margin: 0;
+            font-family: ui-monospace, Consolas, monospace;
+        }
+        .agy-sc-status {
+            flex-shrink: 0; font-size: 11.5px; color: #34d399; text-align: center;
+            padding: 6px 10px; border-radius: 8px; background: rgba(52, 211, 153, 0.10);
+        }
+        @media (prefers-reduced-motion: reduce) { .agy-sc-seg, .agy-sc-card { transition: none; } }
         .agy-ctx-popover.open { display: flex; }
         .agy-ctx-pop-head {
             display: flex;
@@ -2811,7 +2933,7 @@ function initToolkitFeatures() {
         }
     }
 
-    // Native Smart Compact state right inside "Chat Memory" (#agy-ctx-popover) — ZERO browser tab required!
+    // Native Smart Compact state right inside "Chat Memory" (#agy-ctx-popover) — calm, self-explaining UX, zero browser tab!
     let ctxSmartMode = false;
     let ctxSmartLoading = false;
     let ctxSmartError = '';
@@ -2820,6 +2942,9 @@ function initToolkitFeatures() {
     let ctxSmartCompiled = null;
     let ctxSmartFullSession = false;
     let ctxSmartShowRaw = false;
+    let ctxSmartMediaOpen = false;
+    let ctxSmartAddNoteOpen = false;
+    let ctxSmartNewNoteMode = 'keep';
     let ctxSmartStatusMsg = '';
     let ctxSmartExpandedIds = new Set();
     let ctxSmartOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
@@ -2867,7 +2992,7 @@ function initToolkitFeatures() {
     async function loadSmartCompactPlan(forceReload = false) {
         const convId = getActiveConversationId();
         if (!convId) {
-            ctxSmartError = isRuLocale() ? 'Откройте чат, чтобы разобрать его на тезисы.' : 'Open a conversation first.';
+            ctxSmartError = isRuLocale() ? 'Открой любой чат, чтобы разобрать его перед сжатием.' : 'Open a conversation first.';
             renderContextPopover();
             return;
         }
@@ -2879,16 +3004,20 @@ function initToolkitFeatures() {
         ctxSmartLoading = true;
         ctxSmartError = '';
         ctxSmartStatusMsg = '';
+        ctxSmartMediaOpen = false;
+        ctxSmartAddNoteOpen = false;
         renderContextPopover();
         try {
+            const langCode = isRuLocale() ? 'ru' : 'en';
             const resp = await fetch('http://127.0.0.1:39228/api/compact/plan', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     convId,
+                    lang: langCode,
                     fullSession: ctxSmartFullSession,
                     autoDescribeMedia: true,
-                    mediaEnrichLimit: 4,
+                    mediaEnrichLimit: 3,
                     useDecisionTriage: true
                 })
             });
@@ -2940,6 +3069,65 @@ function initToolkitFeatures() {
         catch (e) { return false; }
     }
 
+    function pluralRuWord(n, one, few, many) {
+        const a = Math.abs(Number(n) || 0);
+        const m10 = a % 10, m100 = a % 100;
+        if (m10 === 1 && m100 !== 11) return one;
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+        return many;
+    }
+
+    function friendlyMediaLabel(m, idx, ru) {
+        const name = String(m.fileName || '');
+        const isGeneric = /^(?:uploaded_)?media_[\d_]+_[a-f0-9]+\./i.test(name) || /^final_step_\d+\./i.test(name);
+        let timeStr = '';
+        if (m.mtimeMs > 0) {
+            try {
+                const d = new Date(m.mtimeMs);
+                const hh = String(d.getHours()).padStart(2, '0');
+                const mm = String(d.getMinutes()).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mo = String(d.getMonth() + 1).padStart(2, '0');
+                timeStr = `${dd}.${mo} ${hh}:${mm}`;
+            } catch (e) {}
+        }
+        if (!isGeneric) return timeStr ? `${name} · ${timeStr}` : name;
+        const base = m.kind === 'audio'
+            ? (ru ? `Голосовое #${idx + 1}` : `Audio #${idx + 1}`)
+            : m.kind === 'pdf'
+                ? (ru ? `PDF-файл #${idx + 1}` : `PDF #${idx + 1}`)
+                : (ru ? `Скриншот #${idx + 1}` : `Screenshot #${idx + 1}`);
+        return timeStr ? `${base} · ${timeStr}` : base;
+    }
+
+    function formatFallbackReason(plan, ru) {
+        const err = String(plan?.providerError || '');
+        const mode = String(plan?.providerMode || 'off');
+        if (mode === 'off' || err === 'provider_off') {
+            return ru
+                ? 'Умный разбор сейчас выключен — подключи бесплатный ключ Gemini во вкладке AI.'
+                : 'AI thesis extraction is off — add a free Gemini key in the AI tab.';
+        }
+        if (err === 'no_available_gemini_key_or_quota_reached') {
+            return ru
+                ? 'Достигнут лимит ключа Gemini или ключ не добавлен — показан базовый срез.'
+                : 'Gemini key quota reached or missing — showing basic fallback.';
+        }
+        if (/timeout/i.test(err)) {
+            return ru
+                ? 'ИИ отвечал слишком долго — показан базовый срез. Нажми «Повторить».'
+                : 'AI timed out — showing basic fallback. Click Retry.';
+        }
+        if (/429|rate_limit/i.test(err)) {
+            return ru
+                ? 'Временное ограничение запросов Gemini — попробуй через минуту.'
+                : 'Temporary Gemini rate limit — try again in a minute.';
+        }
+        return ru
+            ? `ИИ временно не ответил (${err || 'ошибка'}) — показан базовый срез.`
+            : `AI briefly unavailable (${err || 'error'}) — showing basic fallback.`;
+    }
+
     function getScItemMode(it) {
         return ctxSmartOverrides.modes[it.id] || it.recommendedMode || 'brief';
     }
@@ -2947,17 +3135,19 @@ function initToolkitFeatures() {
     function updateSmartCompactHeaderNumbers() {
         if (!ctxSmartPlan) return;
         let keepO = 0, briefO = 0, dropO = 0, afterEst = 0;
-        const all = [...(ctxSmartPlan.theses || []), ...(ctxSmartPlan.mediaItems || [])];
-        for (const it of all) {
+        let keepCnt = 0, briefCnt = 0, dropCnt = 0;
+        const theses = (ctxSmartPlan.theses || []).filter((t) => !ctxSmartOverrides.deletedIds.includes(t.id));
+        const media = (ctxSmartPlan.mediaItems || []).filter((m) => !ctxSmartOverrides.deletedIds.includes(m.id));
+        for (const it of [...theses, ...media]) {
             const o = Number(it.origTokens || 0);
-            if (ctxSmartOverrides.deletedIds.includes(it.id)) { dropO += o; continue; }
             const m = getScItemMode(it);
-            if (m === 'keep') { keepO += o; afterEst += Number(it.keepTokens || o); }
-            else if (m === 'brief') { briefO += o; afterEst += Number(it.briefTokens || 40); }
-            else { dropO += o; }
+            if (m === 'keep') { keepO += o; afterEst += Number(it.keepTokens || o); keepCnt++; }
+            else if (m === 'brief') { briefO += o; afterEst += Number(it.briefTokens || 45); briefCnt++; }
+            else { dropO += o; dropCnt++; }
         }
         for (const cn of ctxSmartOverrides.customNotes) {
             afterEst += Math.max(8, Math.ceil(String(cn.text || '').length / 3.6));
+            if (cn.mode === 'keep') keepCnt++; else briefCnt++;
         }
         const totalO = ctxSmartCompiled?.stats?.totalOrigTokens || Math.max(keepO + briefO + dropO, Number(ctxSmartPlan.window?.totalOrigTokens || 0));
         const finalAfter = ctxSmartCompiled?.stats?.afterTokens ?? Math.min(totalO, afterEst);
@@ -2970,18 +3160,27 @@ function initToolkitFeatures() {
         const bKeep = ctxPopover.querySelector('#agy-sc-bkeep');
         const bBrief = ctxPopover.querySelector('#agy-sc-bbrief');
         const bDrop = ctxPopover.querySelector('#agy-sc-bdrop');
+        const cKeep = ctxPopover.querySelector('#agy-sc-cnt-keep');
+        const cBrief = ctxPopover.querySelector('#agy-sc-cnt-brief');
+        const cDrop = ctxPopover.querySelector('#agy-sc-cnt-drop');
         if (elBefore) elBefore.textContent = formatCompactTokens(totalO);
         if (elAfter) elAfter.textContent = formatCompactTokens(finalAfter);
-        if (elPct) elPct.textContent = `(−${pct}%)`;
+        if (elPct) elPct.textContent = `−${pct}%`;
         if (bKeep) bKeep.style.width = ((keepO / barSum) * 100) + '%';
         if (bBrief) bBrief.style.width = ((briefO / barSum) * 100) + '%';
         if (bDrop) bDrop.style.width = ((dropO / barSum) * 100) + '%';
+        if (cKeep) cKeep.textContent = String(keepCnt);
+        if (cBrief) cBrief.textContent = String(briefCnt);
+        if (cDrop) cDrop.textContent = String(dropCnt);
     }
 
     function renderSmartCompactInsidePopover() {
         const ru = isRuLocale();
+        const prevScrollEl = ctxPopover.querySelector('.agy-sc-scroll');
+        const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+
         ctxPopover.classList.add('is-smart-compact');
-        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(540, window.innerWidth - 24));
+        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(560, window.innerWidth - 24));
         ctxPopover.replaceChildren();
 
         const mk = (tag, cls, txt) => {
@@ -2991,8 +3190,13 @@ function initToolkitFeatures() {
             return n;
         };
 
-        // Header
+        const TAG_LABEL = ru
+            ? { active: 'В работе', rule: 'Правило', decision: 'Решение', todo: 'Задача', done: 'Готово', dead_end: 'Тупик', note: 'Своя заметка' }
+            : { active: 'Active', rule: 'Rule', decision: 'Decision', todo: 'Task', done: 'Done', dead_end: 'Dead end', note: 'Your note' };
+
+        // 1. Clean Header
         const head = mk('div', 'agy-ctx-pop-head');
+        head.style.flexShrink = '0';
         const hLeft = mk('span', 'agy-ctx-head-left');
         const backBtn = mk('button', 'agy-sc-back', '←');
         backBtn.type = 'button';
@@ -3004,101 +3208,125 @@ function initToolkitFeatures() {
             positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, 350);
             renderContextPopover();
         });
-        const hTitle = mk('span', '', ru ? '✂️ Умный /compact' : '✂️ Smart /compact');
-        hTitle.style.fontWeight = '700';
-        hLeft.append(backBtn, hTitle);
+        hLeft.append(backBtn, mk('span', 'agy-sc-head-title', ru ? 'Умное сжатие чата' : 'Smart Chat Compact'));
 
         const hRight = mk('span', 'agy-ctx-head-right');
-        const tokWrap = mk('span', '');
-        tokWrap.style.cssText = 'font-size:11px;font-variant-numeric:tabular-nums;margin-right:4px;';
-        const sBef = mk('span', '', '…'); sBef.id = 'agy-sc-tok-before'; sBef.style.opacity = '0.65';
-        const sArr = mk('span', '', ' → '); sArr.style.opacity = '0.5';
-        const sAft = mk('strong', '', '…'); sAft.id = 'agy-sc-tok-after'; sAft.style.color = '#34d399';
-        const sPct = mk('span', '', ''); sPct.id = 'agy-sc-tok-pct'; sPct.style.cssText = 'color:#34d399;margin-left:3px;';
-        tokWrap.append(sBef, sArr, sAft, sPct);
+        if (ctxSmartPlan && !ctxSmartLoading && !ctxSmartError) {
+            const tokWrap = mk('span', '');
+            tokWrap.style.cssText = 'display:inline-flex;align-items:center;font-size:12px;font-variant-numeric:tabular-nums;margin-right:4px;';
+            const sBef = mk('span', '', '…'); sBef.id = 'agy-sc-tok-before'; sBef.style.opacity = '0.58';
+            const sArr = mk('span', '', ' → '); sArr.style.cssText = 'opacity:0.4;margin:0 3px;';
+            const sAft = mk('strong', '', '…'); sAft.id = 'agy-sc-tok-after'; sAft.style.color = 'var(--foreground,#f1f3f8)';
+            const sPct = mk('span', 'agy-sc-save-pill', ''); sPct.id = 'agy-sc-tok-pct';
+            tokWrap.append(sBef, sArr, sAft, sPct);
+            hRight.append(tokWrap);
+        }
         const closeEl = mk('span', 'agy-ctx-pop-close', '✕');
-        closeEl.addEventListener('click', (e) => { e.stopPropagation(); ctxPopover.classList.remove('open'); });
-        hRight.append(tokWrap, closeEl);
+        closeEl.addEventListener('click', (e) => { e.stopPropagation(); ctxPopover.classList.remove('open'); syncNativePortalOverlay(); });
+        hRight.append(closeEl);
         head.append(hLeft, hRight);
         ctxPopover.append(head);
 
+        // Loading state
         if (ctxSmartLoading) {
+            const intro = mk('p', 'agy-sc-intro', ru
+                ? 'ИИ читает переписку, выделяет главные мысли и сжимает свежие файлы в короткие описания. Обычно 3–6 секунд…'
+                : 'AI is reading the conversation, extracting key points, and summarizing attached media (3–6s)…');
             const bar = mk('div', 'agy-ctx-bar-lg');
             bar.style.position = 'relative';
             const fill = mk('div', 'agy-ctx-bar-lg-fill');
-            fill.style.cssText = 'width:50%;background:linear-gradient(90deg,transparent,rgba(129,140,248,0.85),transparent);animation:agy-ctx-shimmer 0.9s linear infinite;';
+            fill.style.cssText = 'width:48%;background:linear-gradient(90deg,transparent,rgba(129,140,248,0.85),transparent);animation:agy-ctx-shimmer 0.9s linear infinite;';
             bar.append(fill);
-            const msg = mk('div', '', ru
-                ? 'Умная модель читает активное окно, выделяет тезисы и описывает свежие картинки/аудио (обычно 3–7 сек)…'
-                : 'Extracting semantic theses and describing attached media (3–7s)…');
-            msg.style.cssText = 'font-size:11.5px;color:var(--muted-foreground,#9aa0a6);padding:6px 2px;';
-            ctxPopover.append(bar, msg);
+            ctxPopover.append(intro, bar);
             return;
         }
 
+        // Fatal error state
         if (ctxSmartError || !ctxSmartPlan) {
-            const errBox = mk('div', '', (ru ? 'Не удалось разобрать чат: ' : 'Failed: ') + (ctxSmartError || 'no data'));
-            errBox.style.cssText = 'font-size:11.5px;color:#f87171;padding:6px 2px;';
-            const retry = mk('button', 'agy-sc-btn', ru ? '↻ Повторить' : '↻ Retry');
+            const banner = mk('div', 'agy-sc-banner');
+            banner.append(mk('span', '', (ru ? 'Не получилось разобрать чат: ' : 'Could not analyze chat: ') + (ctxSmartError || '—')));
+            const retry = mk('button', 'agy-sc-btn sm', ru ? 'Повторить' : 'Retry');
             retry.type = 'button';
             retry.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
-            ctxPopover.append(errBox, retry);
+            banner.append(retry);
+            ctxPopover.append(banner);
             return;
         }
 
-        // Forecast bar
+        // 2. Calm self-explaining subtitle (OR honest single fallback banner)
+        if (ctxSmartPlan.usedLlm) {
+            const subTxt = ctxSmartPlan.headline
+                ? `${ctxSmartPlan.headline} `
+                : '';
+            const guide = ru
+                ? 'Выбери, что сохранить, а что убрать — полная история останется в памяти.'
+                : 'Choose what to keep or drop — full history always stays saved in memory.';
+            ctxPopover.append(mk('p', 'agy-sc-intro', subTxt + guide));
+        } else {
+            const banner = mk('div', 'agy-sc-banner');
+            banner.append(mk('span', '', formatFallbackReason(ctxSmartPlan, ru)));
+            const retry = mk('button', 'agy-sc-btn sm', ru ? 'Повторить' : 'Retry');
+            retry.type = 'button';
+            retry.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
+            banner.append(retry);
+            ctxPopover.append(banner);
+        }
+
+        // 3. Forecast bar + readable legend + clean "Окно | Весь чат" switch
+        const meterWrap = mk('div', 'agy-sc-meter-wrap');
         const bar = mk('div', 'agy-sc-bar');
         const bKeep = mk('div', 'agy-sc-seg keep'); bKeep.id = 'agy-sc-bkeep';
         const bBrief = mk('div', 'agy-sc-seg brief'); bBrief.id = 'agy-sc-bbrief';
         const bDrop = mk('div', 'agy-sc-seg drop'); bDrop.id = 'agy-sc-bdrop';
         bar.append(bKeep, bBrief, bDrop);
-        ctxPopover.append(bar);
 
-        // Sub-bar: engine + full-chat checkbox + refresh
-        const sub = mk('div', 'agy-sc-subbar');
-        const engText = ctxSmartPlan.usedLlm
-            ? `✨ ${ctxSmartPlan.engine}${ctxSmartPlan.decisionTriaged ? ' + decision-1' : ''} · ${ctxSmartPlan.window?.windowTurnCount || 0} ${ru ? 'репл.' : 'turns'}`
-            : (ru ? '🔒 Офлайн-режим (добавьте ключ Gemini во вкладке AI)' : '🔒 Offline fallback (add Gemini key in AI tab)');
-        const subLeft = mk('span', '', engText);
-        const subRight = mk('span', '');
-        subRight.style.cssText = 'display:inline-flex;align-items:center;gap:8px;';
-        const lblFull = mk('label', '');
-        lblFull.style.cssText = 'display:inline-flex;align-items:center;gap:4px;cursor:pointer;';
-        const cbFull = document.createElement('input');
-        cbFull.type = 'checkbox';
-        cbFull.checked = ctxSmartFullSession;
-        cbFull.addEventListener('change', (e) => {
+        const legend = mk('div', 'agy-sc-legend');
+        const legItems = mk('div', 'agy-sc-legend-items');
+        const addChip = (color, label, id) => {
+            const ch = mk('span', 'agy-sc-leg-chip');
+            const d = mk('span', 'agy-sc-leg-dot'); d.style.background = color;
+            const num = mk('strong', '', '0'); num.id = id; num.style.color = 'var(--foreground,#e8eaed)';
+            ch.append(d, document.createTextNode(label + ': '), num);
+            legItems.append(ch);
+        };
+        addChip('#34d399', ru ? 'Оставить' : 'Keep', 'agy-sc-cnt-keep');
+        addChip('#fbbf24', ru ? 'Кратко' : 'Brief', 'agy-sc-cnt-brief');
+        addChip('#f87171', ru ? 'Убрать' : 'Drop', 'agy-sc-cnt-drop');
+
+        const scopeSeg = mk('div', 'agy-sc-scope-seg');
+        const btnWin = mk('button', 'agy-sc-scope-btn' + (!ctxSmartFullSession ? ' active' : ''), ru ? 'Текущее окно' : 'Active window');
+        btnWin.type = 'button';
+        btnWin.title = ru ? 'Только сообщения после последнего сжатия (быстрее и точнее)' : 'Only turns since last checkpoint';
+        btnWin.addEventListener('click', (e) => {
             e.stopPropagation();
-            ctxSmartFullSession = cbFull.checked;
+            if (!ctxSmartFullSession) return;
+            ctxSmartFullSession = false;
             void loadSmartCompactPlan(true);
         });
-        lblFull.append(cbFull, document.createTextNode(ru ? 'Весь чат' : 'Full chat'));
-        const refBtn = mk('button', 'agy-sc-back', '↻');
-        refBtn.type = 'button';
-        refBtn.title = ru ? 'Пересчитать тезисы' : 'Re-analyze';
-        refBtn.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
-        subRight.append(lblFull, refBtn);
-        sub.append(subLeft, subRight);
-        ctxPopover.append(sub);
+        const btnAll = mk('button', 'agy-sc-scope-btn' + (ctxSmartFullSession ? ' active' : ''), ru ? 'Весь чат' : 'Full chat');
+        btnAll.type = 'button';
+        btnAll.title = ru ? 'Проанализировать всю историю этой беседы' : 'Analyze full conversation history';
+        btnAll.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (ctxSmartFullSession) return;
+            ctxSmartFullSession = true;
+            void loadSmartCompactPlan(true);
+        });
+        scopeSeg.append(btnWin, btnAll);
+        legend.append(legItems, scopeSeg);
+        meterWrap.append(bar, legend);
+        ctxPopover.append(meterWrap);
 
-        if (ctxSmartPlan.headline) {
-            const hl = mk('div', '', ctxSmartPlan.headline);
-            hl.style.cssText = 'font-size:11.5px;color:var(--foreground,#e8eaed);opacity:0.9;line-height:1.35;padding:0 2px;';
-            ctxPopover.append(hl);
-        }
-
-        const makeModes = (item) => {
+        // Clear word-pill mode switcher (NO cryptic icons, NO second × button!)
+        const makeWordPills = (item) => {
             const cur = getScItemMode(item);
-            const box = mk('span', 'agy-sc-modes');
-            const defs = [
-                ['keep', '✓', ru ? 'Оставить полностью' : 'Keep full'],
-                ['brief', '~', ru ? 'Кратко + якорь / описание + ссылка' : 'Brief anchor / L0 + link'],
-                ['drop', '×', ru ? 'Убрать из окна' : 'Drop from window'],
-            ];
-            for (const [m, sym, tip] of defs) {
-                const b = mk('button', 'agy-sc-mbtn' + (cur === m ? ' on-' + m : ''), sym);
+            const box = mk('div', 'agy-sc-pills');
+            const defs = ru
+                ? [['keep', 'Оставить'], ['brief', 'Кратко'], ['drop', 'Убрать']]
+                : [['keep', 'Keep'], ['brief', 'Brief'], ['drop', 'Drop']];
+            for (const [m, label] of defs) {
+                const b = mk('button', 'agy-sc-pill' + (cur === m ? ' on-' + m : ''), label);
                 b.type = 'button';
-                b.title = tip;
                 b.addEventListener('click', (e) => {
                     e.stopPropagation();
                     ctxSmartOverrides.modes[item.id] = m;
@@ -3111,221 +3339,319 @@ function initToolkitFeatures() {
             return box;
         };
 
-        // Scrollable area
+        // 4. Scrollable body (isolated wheel event so it ALWAYS scrolls smoothly!)
         const scroll = mk('div', 'agy-sc-scroll');
+        scroll.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
 
-        // 1. Theses section
-        const tHdr = mk('div', 'agy-sc-sec-lbl');
-        tHdr.append(
-            mk('span', '', ru ? 'Тезисы окна (клик → править ✎)' : 'Window theses (click to edit ✎)'),
-            mk('span', '', '✓ / ~ / ×')
-        );
-        scroll.append(tHdr);
-
-        const tList = mk('div', 'agy-sc-list');
         const visTheses = (ctxSmartPlan.theses || []).filter((t) => !ctxSmartOverrides.deletedIds.includes(t.id));
         if (!visTheses.length) {
-            tList.append(mk('div', 'agy-sc-item agy-sc-sub', ru ? 'Тезисов нет.' : 'No theses.'));
+            const emptyCard = mk('div', 'agy-sc-card');
+            emptyCard.append(mk('div', 'agy-sc-preview', ru ? 'В этом окне пока нет отдельных пунктов.' : 'No points found in this window yet.'));
+            scroll.append(emptyCard);
         }
+
         for (const t of visTheses) {
             const mode = getScItemMode(t);
+            const isOpen = ctxSmartExpandedIds.has(t.id);
             const tVal = ctxSmartOverrides.editedTitles[t.id] ?? t.title;
             const dVal = ctxSmartOverrides.editedDetails[t.id] ?? t.detail;
-            const itemEl = mk('div', 'agy-sc-item' + (mode === 'drop' ? ' is-drop' : '') + (ctxSmartExpandedIds.has(t.id) ? ' expanded' : ''));
 
-            const row = mk('div', 'agy-sc-row');
-            const left = mk('div', 'agy-sc-left');
-            left.title = tVal + (t.reason ? ' — ' + t.reason : '');
-            left.addEventListener('click', (e) => {
+            const card = mk('div', 'agy-sc-card' + (mode === 'drop' ? ' is-drop' : ''));
+
+            const top = mk('div', 'agy-sc-card-top');
+            const titleEl = mk('div', 'agy-sc-title', tVal);
+            const tagKey = TAG_LABEL[t.tag] ? t.tag : 'active';
+            const tagEl = mk('span', 'agy-sc-tag ' + tagKey, TAG_LABEL[tagKey]);
+            top.append(titleEl, tagEl);
+            card.append(top);
+
+            const prevText = (t.briefLine || dVal || '').replace(/\s+/g, ' ').trim();
+            if (!isOpen && prevText && prevText !== tVal) {
+                card.append(mk('div', 'agy-sc-preview', prevText));
+            }
+
+            const footRow = mk('div', 'agy-sc-card-foot');
+            const metaRight = mk('span', 'agy-sc-meta-right');
+            metaRight.append(mk('span', '', `~${formatCompactTokens(t.origTokens || 0)}`));
+            const editBtn = mk('button', 'agy-sc-link', isOpen ? (ru ? 'Готово' : 'Done') : (ru ? 'Изменить ✎' : 'Edit ✎'));
+            editBtn.type = 'button';
+            editBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (ctxSmartExpandedIds.has(t.id)) ctxSmartExpandedIds.delete(t.id);
                 else ctxSmartExpandedIds.add(t.id);
-                itemEl.classList.toggle('expanded');
-            });
-            const dot = mk('span', 'agy-sc-dot ' + (t.tag || 'active'));
-            const tSpan = mk('span', 'agy-sc-title', tVal);
-            left.append(dot, tSpan);
-
-            const right = mk('div', 'agy-sc-right');
-            right.append(mk('span', 'agy-sc-tok', formatCompactTokens(t.origTokens || 0)), makeModes(t));
-            const delBtn = mk('button', 'agy-sc-del', '✕');
-            delBtn.type = 'button';
-            delBtn.title = ru ? 'Удалить тезис' : 'Delete';
-            delBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                ctxSmartOverrides.deletedIds.push(t.id);
-                ctxSmartCompiled = null;
                 renderSmartCompactInsidePopover();
-                scheduleSmartCompactCompile();
             });
-            right.append(delBtn);
-            row.append(left, right);
+            metaRight.append(editBtn);
+            footRow.append(makeWordPills(t), metaRight);
+            card.append(footRow);
 
-            const edit = mk('div', 'agy-sc-edit');
-            const inpT = mk('input', 'agy-sc-input');
-            inpT.type = 'text';
-            inpT.value = tVal;
-            inpT.addEventListener('input', () => {
-                ctxSmartOverrides.editedTitles[t.id] = inpT.value;
-                tSpan.textContent = inpT.value || t.title;
-                ctxSmartCompiled = null;
-                scheduleSmartCompactCompile();
-            });
-            const taD = mk('textarea', 'agy-sc-ta');
-            taD.value = dVal;
-            taD.addEventListener('input', () => {
-                ctxSmartOverrides.editedDetails[t.id] = taD.value;
-                ctxSmartCompiled = null;
-                scheduleSmartCompactCompile();
-            });
-            edit.append(inpT, taD);
-            if (t.reason) {
-                const rNote = mk('div', 'agy-sc-sub', (ru ? 'Причина: ' : 'Why: ') + t.reason);
-                rNote.style.whiteSpace = 'normal';
-                edit.append(rNote);
+            if (isOpen) {
+                const edit = mk('div', 'agy-sc-edit');
+                edit.append(mk('span', 'agy-sc-lbl', ru ? 'Заголовок' : 'Title'));
+                const inpT = mk('input', 'agy-sc-input');
+                inpT.type = 'text';
+                inpT.value = tVal;
+                inpT.addEventListener('input', () => {
+                    ctxSmartOverrides.editedTitles[t.id] = inpT.value;
+                    titleEl.textContent = inpT.value || t.title;
+                    ctxSmartCompiled = null;
+                    scheduleSmartCompactCompile();
+                });
+                edit.append(inpT, mk('span', 'agy-sc-lbl', ru ? 'Что именно сохранить' : 'Details to keep'));
+                const taD = mk('textarea', 'agy-sc-ta');
+                taD.value = dVal;
+                taD.addEventListener('input', () => {
+                    ctxSmartOverrides.editedDetails[t.id] = taD.value;
+                    ctxSmartCompiled = null;
+                    scheduleSmartCompactCompile();
+                });
+                edit.append(taD);
+                if (t.reason) {
+                    const why = mk('div', 'agy-sc-preview', (ru ? 'Почему ИИ так предложил: ' : 'AI note: ') + t.reason);
+                    why.style.webkitLineClamp = 'unset';
+                    edit.append(why);
+                }
+                card.append(edit);
             }
-            itemEl.append(row, edit);
-            tList.append(itemEl);
+            scroll.append(card);
         }
-        scroll.append(tList);
 
-        // 2. Media section (default brief = L0 description + clickable file:// link!)
+        // User's own added notes rendered as clean cards
+        ctxSmartOverrides.customNotes.forEach((cn, idx) => {
+            const card = mk('div', 'agy-sc-card');
+            const top = mk('div', 'agy-sc-card-top');
+            top.append(mk('div', 'agy-sc-title', cn.text), mk('span', 'agy-sc-tag note', TAG_LABEL.note));
+            const footRow = mk('div', 'agy-sc-card-foot');
+            footRow.append(
+                mk('span', 'agy-sc-preview', cn.mode === 'keep' ? (ru ? 'Сохранится полностью' : 'Kept in full') : (ru ? 'Сохранится коротко' : 'Kept brief')),
+                (() => {
+                    const del = mk('button', 'agy-sc-link', ru ? 'Удалить' : 'Remove');
+                    del.type = 'button';
+                    del.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        ctxSmartOverrides.customNotes.splice(idx, 1);
+                        ctxSmartCompiled = null;
+                        renderSmartCompactInsidePopover();
+                        scheduleSmartCompactCompile();
+                    });
+                    return del;
+                })()
+            );
+            card.append(top, footRow);
+            scroll.append(card);
+        });
+
+        // 5. Media accordion (COLLAPSED by default — automatic descriptions + links!)
         const visMedia = (ctxSmartPlan.mediaItems || []).filter((m) => !ctxSmartOverrides.deletedIds.includes(m.id));
         if (visMedia.length) {
-            const pendCnt = visMedia.filter((m) => m.needsDescription).length;
-            const mHdr = mk('div', 'agy-sc-sec-lbl');
-            mHdr.append(
-                mk('span', '', ru ? `📎 Медиа → описание + ссылка (${visMedia.length})` : `📎 Media → summary + link (${visMedia.length})`),
-                mk('span', '', pendCnt ? (ru ? `${pendCnt} без описания` : `${pendCnt} pending`) : '✅ OK')
-            );
-            scroll.append(mHdr);
+            const pendItems = visMedia.filter((m) => m.needsDescription);
+            const origSum = visMedia.reduce((s, m) => s + Number(m.origTokens || 0), 0);
+            const briefSum = visMedia.reduce((s, m) => s + Number(m.briefTokens || 45), 0);
+            const imgCnt = visMedia.filter((m) => m.kind === 'image').length;
+            const audCnt = visMedia.filter((m) => m.kind === 'audio').length;
+            const pdfCnt = visMedia.filter((m) => m.kind === 'pdf').length;
+            const parts = [];
+            if (imgCnt) parts.push(ru ? `${imgCnt} ${pluralRuWord(imgCnt, 'скриншот', 'скриншота', 'скриншотов')}` : `${imgCnt} img`);
+            if (audCnt) parts.push(ru ? `${audCnt} аудио` : `${audCnt} audio`);
+            if (pdfCnt) parts.push(`${pdfCnt} PDF`);
 
-            const mList = mk('div', 'agy-sc-list');
-            for (const m of visMedia.slice(0, 10)) {
-                const mode = getScItemMode(m);
-                const l0Val = ctxSmartOverrides.editedDetails[m.id] ?? m.l0Summary ?? '';
-                const itemEl = mk('div', 'agy-sc-item' + (mode === 'drop' ? ' is-drop' : '') + (ctxSmartExpandedIds.has(m.id) ? ' expanded' : ''));
-                const row = mk('div', 'agy-sc-row');
-                const left = mk('div', 'agy-sc-left');
-                left.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (ctxSmartExpandedIds.has(m.id)) ctxSmartExpandedIds.delete(m.id);
-                    else ctxSmartExpandedIds.add(m.id);
-                    itemEl.classList.toggle('expanded');
-                });
-                const textCol = mk('div', '');
-                textCol.style.cssText = 'min-width:0;flex:1;';
-                const icon = m.kind === 'audio' ? '🎙️ ' : (m.kind === 'pdf' ? '📄 ' : '🖼️ ');
-                textCol.append(
-                    mk('div', 'agy-sc-title', icon + m.fileName),
-                    mk('div', 'agy-sc-sub', l0Val || (ru ? '⏳ Нет описания — нажми ✨ или впиши' : '⏳ Pending — click ✨ or edit'))
-                );
-                left.append(textCol);
+            const mBox = mk('div', 'agy-sc-media-box');
+            const mHead = mk('button', 'agy-sc-media-head');
+            mHead.type = 'button';
+            const mhLeft = mk('div', '');
+            mhLeft.style.cssText = 'min-width:0;display:flex;flex-direction:column;gap:2px;';
+            const mhTitle = mk('div', 'agy-sc-title', ru
+                ? `📎 ${visMedia.length} ${pluralRuWord(visMedia.length, 'файл', 'файла', 'файлов')} → описания + ссылки`
+                : `📎 ${visMedia.length} media files → summaries + links`);
+            const mhSub = mk('div', 'agy-sc-preview', ru
+                ? `${parts.join(', ')} · сожмутся с ${formatCompactTokens(origSum)} до ~${formatCompactTokens(briefSum)}${pendItems.length ? ` · ${pendItems.length} ждут описания` : ' · все описаны'}`
+                : `${parts.join(', ')} · ${formatCompactTokens(origSum)} → ~${formatCompactTokens(briefSum)}${pendItems.length ? ` · ${pendItems.length} pending` : ' · all described'}`);
+            mhLeft.append(mhTitle, mhSub);
+            const mhToggle = mk('span', 'agy-sc-link', ctxSmartMediaOpen ? (ru ? 'Свернуть ⌃' : 'Hide ⌃') : (ru ? 'Показать ⌄' : 'Show ⌄'));
+            mhToggle.style.flexShrink = '0';
+            mHead.append(mhLeft, mhToggle);
+            mHead.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartMediaOpen = !ctxSmartMediaOpen;
+                renderSmartCompactInsidePopover();
+            });
+            mBox.append(mHead);
 
-                const right = mk('div', 'agy-sc-right');
-                if (m.needsDescription) {
-                    const eBtn = mk('button', 'agy-sc-back', '✨');
-                    eBtn.type = 'button';
-                    eBtn.title = ru ? 'Описать файл через AI' : 'Describe with AI';
-                    eBtn.addEventListener('click', async (e) => {
-                        e.stopPropagation();
-                        eBtn.disabled = true;
-                        eBtn.textContent = '…';
-                        try {
-                            const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ sha256: m.sha256 })
-                            });
-                            const d = await r.json();
-                            if (d && d.ok && d.item) {
-                                m.l0Summary = d.item.l0Summary;
-                                m.hasSummary = true;
-                                m.needsDescription = false;
-                                delete ctxSmartOverrides.editedDetails[m.id];
+            if (ctxSmartMediaOpen) {
+                const mBody = mk('div', 'agy-sc-media-body');
+                if (pendItems.length) {
+                    const topBar = mk('div', 'agy-sc-card-foot');
+                    topBar.append(
+                        mk('span', 'agy-sc-preview', ru ? `Без описания: ${pendItems.length}. Описания кэшируются навсегда.` : `${pendItems.length} pending (cached forever once described).`),
+                        (() => {
+                            const bAll = mk('button', 'agy-sc-btn sm', ru ? `✨ Описать до ${Math.min(4, pendItems.length)} шт.` : `✨ Describe ${Math.min(4, pendItems.length)}`);
+                            bAll.type = 'button';
+                            bAll.addEventListener('click', async (e) => {
+                                e.stopPropagation();
+                                bAll.disabled = true;
+                                bAll.textContent = ru ? 'Описываю…' : 'Working…';
+                                for (const pm of pendItems.slice(0, 4)) {
+                                    try {
+                                        const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ sha256: pm.sha256, lang: ru ? 'ru' : 'en' })
+                                        });
+                                        const d = await r.json();
+                                        if (d && d.ok && d.item) {
+                                            pm.l0Summary = d.item.l0Summary;
+                                            pm.hasSummary = true;
+                                            pm.needsDescription = false;
+                                        }
+                                    } catch (err) { break; }
+                                }
                                 ctxSmartCompiled = null;
                                 renderSmartCompactInsidePopover();
                                 scheduleSmartCompactCompile();
-                            } else {
-                                ctxSmartStatusMsg = (d && d.error) || 'Error';
-                                renderSmartCompactInsidePopover();
-                            }
-                        } catch (err) {
-                            eBtn.disabled = false;
-                            eBtn.textContent = '✨';
-                        }
-                    });
-                    right.append(eBtn);
+                            });
+                            return bAll;
+                        })()
+                    );
+                    mBody.append(topBar);
                 }
-                right.append(mk('span', 'agy-sc-tok', `${formatCompactTokens(m.origTokens)}→${formatCompactTokens(m.briefTokens)}`), makeModes(m));
-                row.append(left, right);
 
-                const edit = mk('div', 'agy-sc-edit');
-                const taM = mk('textarea', 'agy-sc-ta');
-                taM.placeholder = ru ? 'Краткое сжатое описание файла...' : 'Concise file summary...';
-                taM.value = l0Val;
-                taM.addEventListener('input', () => {
-                    ctxSmartOverrides.editedDetails[m.id] = taM.value;
-                    ctxSmartCompiled = null;
-                    scheduleSmartCompactCompile();
+                visMedia.forEach((m, idx) => {
+                    const mode = getScItemMode(m);
+                    const isOpen = ctxSmartExpandedIds.has(m.id);
+                    const l0Val = ctxSmartOverrides.editedDetails[m.id] ?? m.l0Summary ?? '';
+                    const mc = mk('div', 'agy-sc-card' + (mode === 'drop' ? ' is-drop' : ''));
+                    mc.style.padding = '9px 11px';
+
+                    const top = mk('div', 'agy-sc-card-top');
+                    const icon = m.kind === 'audio' ? '🎙️ ' : (m.kind === 'pdf' ? '📄 ' : '🖼️ ');
+                    const lbl = mk('div', 'agy-sc-title', icon + friendlyMediaLabel(m, idx, ru));
+                    lbl.title = m.fileName;
+                    top.append(lbl, mk('span', 'agy-sc-meta-right', `${formatCompactTokens(m.origTokens)}→${formatCompactTokens(m.briefTokens)}`));
+                    mc.append(top);
+
+                    if (!isOpen) {
+                        mc.append(mk('div', 'agy-sc-preview', l0Val || (ru ? 'Описание ещё не создано — нажми «Описать» или впиши сам.' : 'No summary yet — click Describe or Edit.')));
+                    }
+
+                    const fRow = mk('div', 'agy-sc-card-foot');
+                    const rActions = mk('span', 'agy-sc-meta-right');
+                    if (m.needsDescription) {
+                        const eb = mk('button', 'agy-sc-btn sm', ru ? '✨ Описать' : '✨ Describe');
+                        eb.type = 'button';
+                        eb.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            eb.disabled = true; eb.textContent = '…';
+                            try {
+                                const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ sha256: m.sha256, lang: ru ? 'ru' : 'en' })
+                                });
+                                const d = await r.json();
+                                if (d && d.ok && d.item) {
+                                    m.l0Summary = d.item.l0Summary; m.hasSummary = true; m.needsDescription = false;
+                                    delete ctxSmartOverrides.editedDetails[m.id];
+                                    ctxSmartCompiled = null;
+                                    renderSmartCompactInsidePopover();
+                                    scheduleSmartCompactCompile();
+                                } else {
+                                    ctxSmartStatusMsg = (d && d.error) || 'Error';
+                                    renderSmartCompactInsidePopover();
+                                }
+                            } catch (err) { eb.disabled = false; eb.textContent = ru ? '✨ Описать' : '✨ Describe'; }
+                        });
+                        rActions.append(eb);
+                    }
+                    const ed = mk('button', 'agy-sc-link', isOpen ? (ru ? 'Готово' : 'Done') : (ru ? 'Изменить' : 'Edit'));
+                    ed.type = 'button';
+                    ed.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (ctxSmartExpandedIds.has(m.id)) ctxSmartExpandedIds.delete(m.id);
+                        else ctxSmartExpandedIds.add(m.id);
+                        renderSmartCompactInsidePopover();
+                    });
+                    rActions.append(ed);
+                    fRow.append(makeWordPills(m), rActions);
+                    mc.append(fRow);
+
+                    if (isOpen) {
+                        const edit = mk('div', 'agy-sc-edit');
+                        const taM = mk('textarea', 'agy-sc-ta');
+                        taM.placeholder = ru ? 'Краткое описание содержимого файла…' : 'Brief summary of this file…';
+                        taM.value = l0Val;
+                        taM.addEventListener('input', () => {
+                            ctxSmartOverrides.editedDetails[m.id] = taM.value;
+                            ctxSmartCompiled = null;
+                            scheduleSmartCompactCompile();
+                        });
+                        const fnNote = mk('div', 'agy-sc-preview', `${m.fileName}`);
+                        fnNote.style.fontFamily = 'ui-monospace, Consolas, monospace';
+                        fnNote.style.fontSize = '10.5px';
+                        edit.append(taM, fnNote);
+                        mc.append(edit);
+                    }
+                    mBody.append(mc);
                 });
-                const linkEl = mk('div', 'agy-sc-sub', m.fileUri || m.filePath || '');
-                linkEl.style.fontFamily = 'ui-monospace, Consolas, monospace';
-                edit.append(taM, linkEl);
-                itemEl.append(row, edit);
-                mList.append(itemEl);
+                mBox.append(mBody);
             }
-            scroll.append(mList);
+            scroll.append(mBox);
         }
 
-        // 3. User custom manual notes
-        const cHdr = mk('div', 'agy-sc-sec-lbl');
-        cHdr.append(mk('span', '', ru ? '➕ Дописать от себя' : '➕ Add your own line'));
-        scroll.append(cHdr);
-
-        const addRow = mk('div', 'agy-sc-add-row');
-        const cInp = mk('input', 'agy-sc-input');
-        cInp.type = 'text';
-        cInp.style.flex = '1';
-        cInp.placeholder = ru ? 'Если модель что-то упустила — впиши сюда…' : 'Add anything the model missed…';
-        const cSel = mk('select', 'agy-sc-sel');
-        cSel.style.width = '52px';
-        cSel.innerHTML = '<option value="keep">✓</option><option value="brief">~</option>';
-        const cBtn = mk('button', 'agy-sc-btn', '+');
-        cBtn.type = 'button';
-        const doAddNote = () => {
-            const v = cInp.value.trim();
-            if (!v) return;
-            ctxSmartOverrides.customNotes.push({ text: v, mode: cSel.value });
-            cInp.value = '';
-            ctxSmartCompiled = null;
-            renderSmartCompactInsidePopover();
-            scheduleSmartCompactCompile();
-        };
-        cBtn.addEventListener('click', (e) => { e.stopPropagation(); doAddNote(); });
-        cInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); doAddNote(); } });
-        addRow.append(cInp, cSel, cBtn);
-        scroll.append(addRow);
-
-        if (ctxSmartOverrides.customNotes.length) {
-            const cnList = mk('div', 'agy-sc-list');
-            ctxSmartOverrides.customNotes.forEach((cn, idx) => {
-                const r = mk('div', 'agy-sc-item agy-sc-row');
-                const t = mk('span', 'agy-sc-title', `${cn.mode === 'keep' ? '✓' : '~'} ${cn.text}`);
-                t.style.whiteSpace = 'normal';
-                const d = mk('button', 'agy-sc-del', '✕');
-                d.type = 'button';
-                d.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    ctxSmartOverrides.customNotes.splice(idx, 1);
-                    ctxSmartCompiled = null;
-                    renderSmartCompactInsidePopover();
-                    scheduleSmartCompactCompile();
-                });
-                r.append(t, d);
-                cnList.append(r);
+        // 6. Add custom note (clean dashed trigger -> expands cozy inline box)
+        if (!ctxSmartAddNoteOpen) {
+            const addTr = mk('button', 'agy-sc-add-trigger', ru
+                ? '+ Добавить свою заметку, если ИИ что-то упустил'
+                : '+ Add your own note if AI missed something');
+            addTr.type = 'button';
+            addTr.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartAddNoteOpen = true;
+                renderSmartCompactInsidePopover();
+                const inp = ctxPopover.querySelector('#agy-sc-new-note-inp');
+                if (inp) inp.focus();
             });
-            scroll.append(cnList);
+            scroll.append(addTr);
+        } else {
+            const nc = mk('div', 'agy-sc-card');
+            nc.append(mk('span', 'agy-sc-lbl', ru ? 'Своя заметка для памяти' : 'Custom note to keep'));
+            const inp = mk('textarea', 'agy-sc-ta');
+            inp.id = 'agy-sc-new-note-inp';
+            inp.style.minHeight = '48px';
+            inp.placeholder = ru ? 'Например: Не публиковать релиз до проверки macOS…' : 'e.g. Do not publish before macOS check…';
+            const fRow = mk('div', 'agy-sc-card-foot');
+            const mPills = mk('div', 'agy-sc-pills');
+            for (const [mv, ml] of (ru ? [['keep', 'Сохранить полностью'], ['brief', 'Коротко']] : [['keep', 'Keep full'], ['brief', 'Brief']])) {
+                const pb = mk('button', 'agy-sc-pill' + (ctxSmartNewNoteMode === mv ? ' on-' + mv : ''), ml);
+                pb.type = 'button';
+                pb.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    ctxSmartNewNoteMode = mv;
+                    mPills.querySelectorAll('button').forEach((x) => x.className = 'agy-sc-pill');
+                    pb.className = 'agy-sc-pill on-' + mv;
+                });
+                mPills.append(pb);
+            }
+            const acts = mk('span', 'agy-sc-meta-right');
+            const bCan = mk('button', 'agy-sc-link', ru ? 'Отмена' : 'Cancel');
+            bCan.type = 'button';
+            bCan.addEventListener('click', (e) => { e.stopPropagation(); ctxSmartAddNoteOpen = false; renderSmartCompactInsidePopover(); });
+            const bAdd = mk('button', 'agy-sc-btn sm primary', ru ? 'Добавить' : 'Add');
+            bAdd.type = 'button';
+            const commitNote = () => {
+                const v = inp.value.trim();
+                if (!v) return;
+                ctxSmartOverrides.customNotes.push({ text: v, mode: ctxSmartNewNoteMode });
+                ctxSmartAddNoteOpen = false;
+                ctxSmartCompiled = null;
+                renderSmartCompactInsidePopover();
+                scheduleSmartCompactCompile();
+            };
+            bAdd.addEventListener('click', (e) => { e.stopPropagation(); commitNote(); });
+            inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); commitNote(); } });
+            acts.append(bCan, bAdd);
+            fRow.append(mPills, acts);
+            nc.append(inp, fRow);
+            scroll.append(nc);
         }
 
         if (ctxSmartShowRaw) {
@@ -3335,32 +3661,9 @@ function initToolkitFeatures() {
         }
 
         ctxPopover.append(scroll);
+        if (prevScrollTop > 0) scroll.scrollTop = prevScrollTop;
 
-        // Footer CTA
-        const foot = mk('div', 'agy-sc-foot');
-        const fLeft = mk('span', '');
-        fLeft.style.cssText = 'display:inline-flex;gap:5px;align-items:center;';
-        const btnAuto = mk('button', 'agy-sc-btn', ru ? '🤖 Авто' : '🤖 Auto');
-        btnAuto.type = 'button';
-        btnAuto.addEventListener('click', (e) => {
-            e.stopPropagation();
-            resetSmartCompactOverrides();
-            ctxSmartCompiled = null;
-            ctxSmartStatusMsg = ru ? 'Возвращена авто-разметка' : 'Reset to auto';
-            renderSmartCompactInsidePopover();
-            scheduleSmartCompactCompile();
-        });
-        const btnRaw = mk('button', 'agy-sc-btn', ctxSmartShowRaw ? (ru ? 'Скрыть текст' : 'Hide') : (ru ? 'Текст' : 'Preview'));
-        btnRaw.type = 'button';
-        btnRaw.addEventListener('click', (e) => {
-            e.stopPropagation();
-            ctxSmartShowRaw = !ctxSmartShowRaw;
-            renderSmartCompactInsidePopover();
-        });
-        fLeft.append(btnAuto, btnRaw);
-
-        const fRight = mk('span', '');
-        fRight.style.cssText = 'display:inline-flex;gap:5px;align-items:center;';
+        // 7. Clean minimal Footer (2 quiet links left, 2 clear buttons right!)
         const ensureCompiled = async () => {
             if (ctxSmartCompiled) return ctxSmartCompiled;
             const r = await fetch('http://127.0.0.1:39228/api/compact/compile', {
@@ -3373,36 +3676,56 @@ function initToolkitFeatures() {
             return ctxSmartCompiled || ctxSmartPlan;
         };
 
-        const btnSave = mk('button', 'agy-sc-btn', '💾');
-        btnSave.type = 'button';
-        btnSave.title = ru ? 'Сохранить Handoff в Хронику' : 'Save Handoff to Chronicle';
-        btnSave.addEventListener('click', async (e) => {
+        const foot = mk('div', 'agy-sc-foot');
+        const fLeft = mk('span', '');
+        fLeft.style.cssText = 'display:inline-flex;gap:8px;align-items:center;';
+        const btnReset = mk('button', 'agy-sc-link', ru ? 'Сбросить' : 'Reset');
+        btnReset.type = 'button';
+        btnReset.addEventListener('click', (e) => {
             e.stopPropagation();
-            btnSave.disabled = true;
+            resetSmartCompactOverrides();
+            ctxSmartCompiled = null;
+            ctxSmartStatusMsg = ru ? 'Возвращена автоматическая разметка' : 'Reset to auto';
+            renderSmartCompactInsidePopover();
+            scheduleSmartCompactCompile();
+        });
+        const btnRaw = mk('button', 'agy-sc-link', ctxSmartShowRaw ? (ru ? 'Скрыть текст' : 'Hide prompt') : (ru ? 'Показать текст' : 'View prompt'));
+        btnRaw.type = 'button';
+        btnRaw.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ctxSmartShowRaw = !ctxSmartShowRaw;
+            renderSmartCompactInsidePopover();
+            if (ctxSmartShowRaw) {
+                const sc = ctxPopover.querySelector('.agy-sc-scroll');
+                if (sc) sc.scrollTop = sc.scrollHeight;
+            }
+        });
+        fLeft.append(btnReset, btnRaw);
+
+        const fRight = mk('span', '');
+        fRight.style.cssText = 'display:inline-flex;gap:8px;align-items:center;';
+        const btnNewChat = mk('button', 'agy-sc-btn', ru ? 'В новый чат' : 'To new chat');
+        btnNewChat.type = 'button';
+        btnNewChat.title = ru ? 'Скопирует конспект для нового чата (или Codex / Claude) и сохранит его в память' : 'Copies handoff summary and saves to memory';
+        btnNewChat.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            btnNewChat.disabled = true;
             try {
                 const c = await ensureCompiled();
-                const r = await fetch('http://127.0.0.1:39228/api/compact/save-handoff', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ handoffDraft: c.handoffDraft })
-                });
-                const d = await r.json();
-                ctxSmartStatusMsg = d.ok ? (ru ? `💾 Сохранено (${d.card?.topicId || 'OK'})` : '💾 Saved') : (d.error || 'Error');
-            } finally { btnSave.disabled = false; renderSmartCompactInsidePopover(); }
+                try { await navigator.clipboard.writeText(c.handoffMarkdown || ''); } catch (err) {}
+                // Silently persist handoff card in Chronicle memory as well
+                try {
+                    await fetch('http://127.0.0.1:39228/api/compact/save-handoff', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ handoffDraft: c.handoffDraft })
+                    });
+                } catch (err) {}
+                ctxSmartStatusMsg = ru ? 'Конспект скопирован и сохранён в память — вставь в новый чат!' : 'Copied & saved to memory — paste into a new chat!';
+            } finally { btnNewChat.disabled = false; renderSmartCompactInsidePopover(); }
         });
 
-        const btnHandoff = mk('button', 'agy-sc-btn', '🚀 Handoff');
-        btnHandoff.type = 'button';
-        btnHandoff.title = ru ? 'Скопировать конспект для нового чата / Codex / Claude' : 'Copy Handoff for a new chat';
-        btnHandoff.addEventListener('click', async (e) => {
-            e.stopPropagation();
-            const c = await ensureCompiled();
-            try { await navigator.clipboard.writeText(c.handoffMarkdown || ''); } catch (err) {}
-            ctxSmartStatusMsg = ru ? '🚀 Handoff скопирован — вставь в новый чат!' : '🚀 Handoff copied!';
-            renderSmartCompactInsidePopover();
-        });
-
-        const btnGo = mk('button', 'agy-sc-btn primary', ru ? '⚡ Вставить /compact' : '⚡ Apply /compact');
+        const btnGo = mk('button', 'agy-sc-btn primary', ru ? 'Сжать этот чат' : 'Compact chat');
         btnGo.type = 'button';
         btnGo.addEventListener('click', async (e) => {
             e.stopPropagation();
@@ -3411,11 +3734,11 @@ function initToolkitFeatures() {
             try { await navigator.clipboard.writeText(txt); } catch (err) {}
             const inserted = insertTextIntoActiveComposer(txt);
             ctxSmartStatusMsg = inserted
-                ? (ru ? '✅ Вставлено в поле ввода (и скопировано) — нажми Enter!' : '✅ Inserted into input (press Enter)!')
-                : (ru ? '✅ Скопировано — вставь (Ctrl+V) в чат и отправь!' : '✅ Copied — paste (Ctrl+V) into chat!');
+                ? (ru ? 'Готово! Вставил в поле ввода (и скопировал) — нажми Enter.' : 'Inserted into chat input — press Enter!')
+                : (ru ? 'Скопировано! Вставь (Ctrl+V) в чат и отправь.' : 'Copied! Paste (Ctrl+V) into chat and send.');
             renderSmartCompactInsidePopover();
         });
-        fRight.append(btnSave, btnHandoff, btnGo);
+        fRight.append(btnNewChat, btnGo);
         foot.append(fLeft, fRight);
         ctxPopover.append(foot);
 
@@ -4964,7 +5287,7 @@ function initToolkitFeatures() {
     const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+тариф|улучшить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
     const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|upgrade\s+to\s+(?:google\s+)?ai\s+(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?ai\s+(?:ultra|pro))/i;
     const UPGRADE_EXPLICIT_BANNER_TEXT_RE = /(?:higher\s+limits\s+(?:on|in)\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro)(?:\s*[↗→›»>])?$)/i;
-    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
+    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, #agy-lang-dropdown, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
     const UPGRADE_STOP_RE = /gemini\s*\d|claude\s+opus|claude\s+sonnet|gpt-\d|new\s+chat|новый\s+чат|settings|настройки/i;
     // Protect quota / limits / View usage blocks from ever being hidden
     const QUOTA_LIMITS_RE = /(?:\b\d{1,3}\s*%|\b\d+\s*\/\s*\d+\b|view\s+usage|просмотр\s+использования|использовани[еяю]|перегляд\s+використання|ver\s+uso|voir\s+l['’]utilisation|nutzung\s+anzeigen|使用状況|사용량|查看使用|kullanımı\s+görüntüle|ai\s+credits|кредит(?:ов|ы|а)?|quota|квот[аыу]|remaining|осталось|использовано|usage|resets?\s+in|refreshes?\s+in|обнов(?:ится|ление)\s+через|сброс\s+через|weekly\s+limit|недельн(?:ый|ого)\s+лимит|daily\s+limit|дневн(?:ой|ого)\s+лимит|rate\s+limit|model\s+limits?|лимиты\s+модел)/i;
@@ -5030,7 +5353,7 @@ function initToolkitFeatures() {
         let target = startEl;
         let cur = startEl.parentElement;
         for (let d = 0; d < 6 && cur && cur !== document.body && cur !== document.documentElement; d++) {
-            if (cur.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, #update-popover')) break;
+            if (cur.closest('#antigravity-topbar-controls, #agy-lang-dropdown, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, #update-popover')) break;
             const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
             // Stop before absorbing model list, quota/limits block, or sidebar navigation
             if (!cTxt || cTxt.length > 280 || UPGRADE_STOP_RE.test(cTxt) || hasQuotaOrLimitsIndicator(cur, cTxt)) break;

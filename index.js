@@ -2474,7 +2474,7 @@ const controlServer = http.createServer(async (req, res) => {
   if (reqPath === '/api/compact/enrich-media' && req.method === 'POST') {
     try {
       const body = await readJsonBody(req, 16 * 1024);
-      const result = await runSmartCompactEnrichMedia(__dirname, body?.sha256 || '');
+      const result = await runSmartCompactEnrichMedia(__dirname, body?.sha256 || '', body?.lang || '');
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {

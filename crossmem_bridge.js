@@ -275,6 +275,7 @@ export async function runSmartCompactPlan(toolkitDir, params = {}) {
     return await cm.extractSmartCompactPlan(db, cfg, {
       sessionUid,
       workspace: params.workspace || undefined,
+      lang: String(params.lang || ''),
       fullSession: Boolean(params.fullSession),
       autoDescribeMedia: params.autoDescribeMedia !== false,
       mediaEnrichLimit: params.mediaEnrichLimit !== undefined ? Number(params.mediaEnrichLimit) : 4,
@@ -295,7 +296,7 @@ export async function runSmartCompactCompile(toolkitDir, params = {}) {
   return { ok: true, ...compiled };
 }
 
-export async function runSmartCompactEnrichMedia(toolkitDir, sha256) {
+export async function runSmartCompactEnrichMedia(toolkitDir, sha256, lang = '') {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
   const cfg = cm.loadConfig();
@@ -307,6 +308,7 @@ export async function runSmartCompactEnrichMedia(toolkitDir, sha256) {
       filePath: item.filePath,
       kind: item.kind,
       mime: item.mime,
+      lang: String(lang || ''),
     });
     if (!desc.ok) return desc;
     const saved = cm.registerMedia(db, {
