@@ -127,6 +127,7 @@ function initLanguageSwitcher() {
                 <button type="button" class="agy-tab-btn active" id="agy-tab-chat">${AGY_TOP_ICONS.sliders}<span id="agy-tab-chat-lbl">Chat</span></button>
                 <button type="button" class="agy-tab-btn" id="agy-tab-search">${AGY_TOP_ICONS.search}<span id="agy-tab-search-lbl">Search</span></button>
                 <button type="button" class="agy-tab-btn" id="agy-tab-ai">${AGY_TOP_ICONS.sparkle}<span id="agy-tab-ai-lbl">AI</span><span class="agy-tab-dot" id="agy-tab-ai-dot"></span></button>
+                <button type="button" class="agy-tab-btn" id="agy-tab-modules">${AGY_TOP_ICONS.layers}<span id="agy-tab-modules-lbl">Modules</span></button>
                 <button type="button" class="agy-tab-btn" id="agy-tab-updates">${AGY_TOP_ICONS.refresh}<span id="agy-tab-updates-lbl">Info</span><span class="agy-tab-dot" id="agy-tab-updates-dot"></span></button>
             </div>
 
@@ -407,7 +408,35 @@ function initLanguageSwitcher() {
                 </div>
             </div>
 
-            <!-- TAB 4: UPDATES & INFO -->
+            <!-- TAB 4: MODULES & CROSSMEM HUB -->
+            <div class="agy-tab-pane" id="agy-pane-modules">
+                <div class="agy-section-card" id="tk-crossmem-card">
+                    <div class="update-toggle-row agy-card-head-row" style="cursor:default;">
+                        <span class="agy-section-title">CrossMem · Hub</span>
+                        <span class="agy-mod-pill" id="tk-cm-mode-pill">…</span>
+                    </div>
+                    <div class="agy-mod-stats" id="tk-cm-stats">Loading…</div>
+                    <div class="agy-mod-actions">
+                        <button type="button" class="agy-export-btn" id="tk-btn-cm-ui" style="flex:1;justify-content:center;">
+                            <span id="tk-lbl-cm-ui">Open CrossMem panel</span>
+                        </button>
+                        <button type="button" class="agy-export-btn" id="tk-btn-cm-compact" style="justify-content:center;">
+                            <span>✂️</span><span id="tk-lbl-cm-compact">Smart /compact</span>
+                        </button>
+                    </div>
+                    <div class="agy-mod-msg" id="tk-cm-msg" style="display:none;"></div>
+                </div>
+                <div class="agy-section-card">
+                    <div class="agy-section-title" id="tk-sec-mod-list" style="margin-bottom:6px;">Installed modules</div>
+                    <div id="tk-modules-list"></div>
+                </div>
+                <div class="agy-section-card" id="tk-cm-apps-card" style="display:none;">
+                    <div class="agy-section-title" id="tk-sec-mod-apps" style="margin-bottom:6px;">Connect other AI apps</div>
+                    <div id="tk-cm-apps-list"></div>
+                </div>
+            </div>
+
+            <!-- TAB 5: UPDATES & INFO -->
             <div class="agy-tab-pane" id="agy-pane-updates">
                 <div class="agy-section-card agy-status-card">
                     <div class="agy-upd-head">
@@ -830,7 +859,7 @@ function initLanguageSwitcher() {
 
         .agy-tabs-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 3px;
             padding: 3px;
             background: var(--secondary, rgba(128, 128, 128, 0.12));
@@ -865,6 +894,17 @@ function initLanguageSwitcher() {
             color: var(--foreground, #ffffff);
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
         }
+        .agy-tab-btn { font-size: 10.5px; padding: 5px 4px; gap: 3px; }
+        .agy-mod-pill { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: rgba(129,140,248,0.16); color: #a5b4fc; border: 1px solid rgba(129,140,248,0.32); }
+        .agy-mod-stats { font-size: 11px; color: var(--muted-foreground, #9aa0a6); margin: 4px 0 8px; line-height: 1.4; }
+        .agy-mod-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .agy-mod-msg { font-size: 11px; margin-top: 6px; color: #34d399; }
+        .agy-mod-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(128,128,128,0.15); }
+        .agy-mod-item:first-child { border-top: none; padding-top: 2px; }
+        .agy-mod-item-title { font-size: 12px; font-weight: 600; color: var(--foreground, #e8eaed); }
+        .agy-mod-item-desc { font-size: 10.5px; color: var(--muted-foreground, #9aa0a6); line-height: 1.3; margin-top: 1px; }
+        .agy-mod-app-btn { border: 1px solid rgba(128,128,128,0.3); background: transparent; color: var(--foreground, #e8eaed); font-size: 10.5px; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
+        .agy-mod-app-btn:hover { border-color: #818cf8; }
         .agy-tab-dot {
             display: none;
             position: absolute;
@@ -2005,11 +2045,13 @@ function initLanguageSwitcher() {
     const tabSearchBtn = document.getElementById('agy-tab-search');
     const tabAiBtn = document.getElementById('agy-tab-ai');
     const tabAiDot = document.getElementById('agy-tab-ai-dot');
+    const tabModulesBtn = document.getElementById('agy-tab-modules');
     const tabUpdatesBtn = document.getElementById('agy-tab-updates');
     const tabUpdatesDot = document.getElementById('agy-tab-updates-dot');
     const paneChat = document.getElementById('agy-pane-chat');
     const paneSearch = document.getElementById('agy-pane-search');
     const paneAi = document.getElementById('agy-pane-ai');
+    const paneModules = document.getElementById('agy-pane-modules');
     const paneUpdates = document.getElementById('agy-pane-updates');
     const popupTitle = document.getElementById('update-popup-title');
     const popupMeta = document.getElementById('update-popup-meta');
@@ -2034,27 +2076,192 @@ function initLanguageSwitcher() {
     function getActiveTabSubtitle() {
         if (activeTab === 'search') return tk('tabSearch');
         if (activeTab === 'ai') return tk('tabAi');
+        if (activeTab === 'modules') return tk('tabModules');
         if (activeTab === 'updates') return tk('tabInfo');
         return tk('tabChat');
     }
 
     function switchTab(nextTab) {
-        const norm = (nextTab === 'search' || nextTab === 'ai' || nextTab === 'updates') ? nextTab : 'chat';
+        const norm = (nextTab === 'search' || nextTab === 'ai' || nextTab === 'modules' || nextTab === 'updates') ? nextTab : 'chat';
         activeTab = norm;
         if (tabChatBtn) tabChatBtn.classList.toggle('active', activeTab === 'chat');
         if (tabSearchBtn) tabSearchBtn.classList.toggle('active', activeTab === 'search');
         if (tabAiBtn) tabAiBtn.classList.toggle('active', activeTab === 'ai');
+        if (tabModulesBtn) tabModulesBtn.classList.toggle('active', activeTab === 'modules');
         if (tabUpdatesBtn) tabUpdatesBtn.classList.toggle('active', activeTab === 'updates');
         if (paneChat) paneChat.classList.toggle('active', activeTab === 'chat');
         if (paneSearch) paneSearch.classList.toggle('active', activeTab === 'search');
         if (paneAi) paneAi.classList.toggle('active', activeTab === 'ai');
+        if (paneModules) paneModules.classList.toggle('active', activeTab === 'modules');
         if (paneUpdates) paneUpdates.classList.toggle('active', activeTab === 'updates');
         if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${getActiveTabSubtitle()}`;
+        if (activeTab === 'modules') void refreshModulesPane();
     }
     if (tabChatBtn) tabChatBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('chat'); });
     if (tabSearchBtn) tabSearchBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('search'); });
     if (tabAiBtn) tabAiBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('ai'); });
+    if (tabModulesBtn) tabModulesBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('modules'); });
     if (tabUpdatesBtn) tabUpdatesBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('updates'); });
+
+    function isUiRu() {
+        const code = (typeof activeLang === 'string' && activeLang) || (typeof currentLang === 'string' && currentLang) || 'en';
+        return String(code).toLowerCase().startsWith('ru');
+    }
+
+    function setCmMsg(txt, isErr) {
+        const m = document.getElementById('tk-cm-msg');
+        if (!m) return;
+        if (!txt) { m.style.display = 'none'; return; }
+        m.style.display = 'block';
+        m.style.color = isErr ? '#f87171' : '#34d399';
+        m.textContent = txt;
+    }
+
+    async function refreshModulesPane() {
+        const listEl = document.getElementById('tk-modules-list');
+        const statsEl = document.getElementById('tk-cm-stats');
+        const pillEl = document.getElementById('tk-cm-mode-pill');
+        const appsCard = document.getElementById('tk-cm-apps-card');
+        const appsList = document.getElementById('tk-cm-apps-list');
+        if (!listEl) return;
+        const isRu = isUiRu();
+        try {
+            const resp = await fetch('http://127.0.0.1:39228/api/modules?cb=' + Date.now(), { cache: 'no-store' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            const cm = data.crossmem || {};
+            if (pillEl) pillEl.textContent = cm.available ? (cm.providerMode === 'off' ? 'offline' : cm.providerMode) : 'missing';
+            if (statsEl) {
+                if (cm.available && cm.stats) {
+                    const bs = cm.stats.bySource || {};
+                    const srcParts = Object.keys(bs).map((k) => `${k}: ${bs[k]}`).join(' · ');
+                    statsEl.textContent = isRu
+                        ? `${cm.stats.sessions || 0} чатов${srcParts ? ` (${srcParts})` : ''} · ${cm.stats.messages || 0} реплик · ${cm.stats.media || 0} файлов · ${cm.stats.cards || 0} карточек`
+                        : `${cm.stats.sessions || 0} chats${srcParts ? ` (${srcParts})` : ''} · ${cm.stats.messages || 0} turns · ${cm.stats.media || 0} files · ${cm.stats.cards || 0} cards`;
+                } else {
+                    statsEl.textContent = tk('modulesUnavailable');
+                }
+            }
+            const mods = Array.isArray(data.modules) ? data.modules : [];
+            listEl.replaceChildren();
+            for (const mod of mods) {
+                const row = document.createElement('div');
+                row.className = 'agy-mod-item';
+                const left = document.createElement('div');
+                left.style.minWidth = '0';
+                const t = document.createElement('div');
+                t.className = 'agy-mod-item-title';
+                t.textContent = (isRu ? mod.name?.ru : mod.name?.en) || mod.id;
+                const d = document.createElement('div');
+                d.className = 'agy-mod-item-desc';
+                d.textContent = (isRu ? mod.summary?.ru : mod.summary?.en) || '';
+                left.append(t, d);
+
+                const sw = document.createElement('div');
+                sw.className = 'update-toggle-switch' + (mod.enabled ? ' active' : '');
+                sw.setAttribute('role', 'switch');
+                sw.setAttribute('aria-checked', mod.enabled ? 'true' : 'false');
+                sw.style.flexShrink = '0';
+                sw.style.cursor = 'pointer';
+                const knob = document.createElement('div');
+                knob.className = 'update-toggle-knob';
+                sw.appendChild(knob);
+                sw.addEventListener('click', async (ev) => {
+                    ev.stopPropagation();
+                    const nextVal = !sw.classList.contains('active');
+                    sw.classList.toggle('active', nextVal);
+                    sw.setAttribute('aria-checked', nextVal ? 'true' : 'false');
+                    try {
+                        await fetch('http://127.0.0.1:39228/api/modules/toggle', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: mod.id, enabled: nextVal })
+                        });
+                        if (mod.settingKey && typeof saveToolkitSetting === 'function') {
+                            saveToolkitSetting(mod.settingKey, nextVal);
+                        }
+                    } catch (e) {}
+                });
+                row.append(left, sw);
+                listEl.appendChild(row);
+            }
+
+            if (appsCard && appsList && cm.desktopApps) {
+                appsCard.style.display = 'block';
+                appsList.replaceChildren();
+                const targets = [
+                    ['codex', 'Codex Desktop / CLI', cm.desktopApps.codex],
+                    ['claude', 'Claude Desktop / Code', cm.desktopApps.claude],
+                ];
+                for (const [key, label, info] of targets) {
+                    const row = document.createElement('div');
+                    row.className = 'agy-mod-item';
+                    const left = document.createElement('div');
+                    const found = Boolean(info?.detected || info?.desktopDetected || info?.historyAvailable);
+                    const cfgd = Boolean(info?.mcpConfigured);
+                    const lt = document.createElement('div');
+                    lt.className = 'agy-mod-item-title';
+                    lt.textContent = label;
+                    const ld = document.createElement('div');
+                    ld.className = 'agy-mod-item-desc';
+                    ld.textContent = found ? (cfgd ? (isRu ? '✅ Подключён' : '✅ Connected') : (isRu ? 'Найден на ПК' : 'Detected')) : (isRu ? 'Не найден' : 'Not found');
+                    left.append(lt, ld);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'agy-mod-app-btn';
+                    btn.textContent = cfgd ? (isRu ? 'Обновить' : 'Re-sync') : (isRu ? 'Подключить' : 'Connect');
+                    btn.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        btn.disabled = true;
+                        try {
+                            const sr = await fetch('http://127.0.0.1:39228/api/crossmem/setup-app', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ target: key })
+                            });
+                            const sj = await sr.json();
+                            setCmMsg(sj.ok ? `${label}: OK ✅` : (sj.error || 'Error'), !sj.ok);
+                            void refreshModulesPane();
+                        } catch (e) { setCmMsg(e.message, true); }
+                        finally { btn.disabled = false; }
+                    });
+                    row.append(left, btn);
+                    appsList.appendChild(row);
+                }
+            }
+        } catch (err) {
+            if (statsEl) statsEl.textContent = tk('modulesUnavailable');
+        }
+    }
+
+    async function openCrossmemDashboard(tab) {
+        setCmMsg('…', false);
+        try {
+            let convId = '';
+            try {
+                const m = String(window.location.href || '').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+                if (m) convId = 'agy:' + m[0];
+            } catch (e) {}
+            const r = await fetch('http://127.0.0.1:39228/api/crossmem/open-ui', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tab: tab || 'search', sessionUid: tab === 'compact' ? convId : '', lang: isUiRu() ? 'ru' : 'en' })
+            });
+            const d = await r.json();
+            if (d.ok && d.url) {
+                setCmMsg('', false);
+                try { window.open(d.url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+            } else {
+                setCmMsg(d.error || tk('modulesUnavailable'), true);
+            }
+        } catch (err) {
+            setCmMsg(tk('modulesUnavailable'), true);
+        }
+    }
+    const btnCmUi = document.getElementById('tk-btn-cm-ui');
+    const btnCmCompact = document.getElementById('tk-btn-cm-compact');
+    if (btnCmUi) btnCmUi.addEventListener('click', (e) => { e.stopPropagation(); void openCrossmemDashboard('search'); });
+    if (btnCmCompact) btnCmCompact.addEventListener('click', (e) => { e.stopPropagation(); void openCrossmemDashboard('compact'); });
 
     let lastVectorStatus = null;
     let vectorStatusUnavailable = false;
@@ -2537,7 +2744,12 @@ function initLanguageSwitcher() {
         setTxt('agy-tab-chat-lbl', tk('tabChat'));
         setTxt('agy-tab-search-lbl', tk('tabSearch'));
         setTxt('agy-tab-ai-lbl', tk('tabAi'));
+        setTxt('agy-tab-modules-lbl', tk('tabModules'));
         setTxt('agy-tab-updates-lbl', tk('tabInfo'));
+        setTxt('tk-lbl-cm-ui', tk('modulesOpenUi'));
+        setTxt('tk-lbl-cm-compact', tk('modulesOpenCompact'));
+        setTxt('tk-sec-mod-list', tk('modulesListTitle'));
+        setTxt('tk-sec-mod-apps', tk('modulesAppsTitle'));
         setTxt('tk-sec-ctx', tk('ctxSection'));
         setTxt('tk-lbl-ctx-minibar', tk('ctxShowMiniBar'));
         setTxt('tk-hint-ctx-minibar', tk('ctxMiniBarHint'));

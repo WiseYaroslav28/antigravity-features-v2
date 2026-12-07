@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "id": "crossmem",
+      "name": {
+        "en": "CrossMem (Cross-IDE Memory)",
+        "ru": "CrossMem (Память между IDE)"
+      },
+      "summary": {
+        "en": "Unified search across AntiGravity, Codex & Claude, 3-plane Chronicle cards, lazy media index & AI Smart /compact.",
+        "ru": "Общий поиск по чатам AntiGravity, Codex и Claude, карточки Хроники, каталог медиа и умный /compact."
+      },
+      "category": "memory",
+      "badge": "core",
+      "defaultEnabled": true,
+      "standalonePackage": "crossmem",
+      "dashboardPort": 39229
+    },
+    {
+      "id": "model-quota",
+      "name": {
+        "en": "Model Quota Indicator",
+        "ru": "Индикатор квот моделей"
+      },
+      "summary": {
+        "en": "Always-visible 5-hour & weekly usage bar via official agy usage --json (0 tokens, by @BasimovIF-AI).",
+        "ru": "Полоса 5-часовой и недельной квоты через официальный agy usage --json (0 токенов, от @BasimovIF-AI)."
+      },
+      "category": "ui",
+      "badge": "builtin",
+      "defaultEnabled": true,
+      "settingKey": "quotaEnabled"
+    },
+    {
+      "id": "gemini-decisions",
+      "name": {
+        "en": "Gemini Decisions (BYOK)",
+        "ru": "Gemini Decisions (BYOK)"
+      },
+      "summary": {
+        "en": "Zero-output-token classifier, reranker & small-talk filter using your free Google AI Studio key.",
+        "ru": "Быстрый оценщик (0 выходных токенов) для сортировки поиска и фильтрации шума по вашему бесплатному ключу."
+      },
+      "category": "ai",
+      "badge": "optional",
+      "defaultEnabled": true,
+      "settingKey": "decisionRerankEnabled"
+    },
+    {
+      "id": "semantic-vectors",
+      "name": {
+        "en": "Offline Vector Embeddings",
+        "ru": "Офлайн-векторы (ONNX)"
+      },
+      "summary": {
+        "en": "Isolated local semantic search engine (e5-small / EmbeddingGemma, 0 MB until downloaded).",
+        "ru": "Изолированный локальный семантический поиск (e5-small / EmbeddingGemma, 0 МБ пока не включён)."
+      },
+      "category": "memory",
+      "badge": "optional",
+      "defaultEnabled": false,
+      "settingKey": "vectorEnabled"
+    }
+  ]
+}

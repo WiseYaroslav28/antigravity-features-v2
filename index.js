@@ -29,6 +29,12 @@ import {
   callGeminiDecisions,
   rerankSearchResultsWithGemini
 } from "./byok_decisions.js";
+import {
+  loadModulesRegistry,
+  getCrossmemDetailedStatus,
+  ensureCrossmemWebUi,
+  runCrossmemDesktopSetup
+} from "./crossmem_bridge.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2363,6 +2369,87 @@ const controlServer = http.createServer(async (req, res) => {
       }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/modules' && req.method === 'GET') {
+    try {
+      const savedTk = (getSettings().toolkitSettings || {});
+      const reg = loadModulesRegistry(__dirname, savedTk);
+      const crossmem = await getCrossmemDetailedStatus(__dirname);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ok: true, schemaVersion: reg.schemaVersion, modules: reg.modules, crossmem }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/modules/toggle' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const id = String(body?.id || '').trim();
+      const enabled = Boolean(body?.enabled);
+      const curSettings = getSettings();
+      const tkCur = { ...(curSettings.toolkitSettings || {}) };
+      const reg = loadModulesRegistry(__dirname, tkCur);
+      const mod = reg.modules.find((m) => m.id === id);
+      if (!mod) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: `Unknown module: ${id}` }));
+        return;
+      }
+      const modMap = { ...(tkCur.modules || {}), [id]: enabled };
+      tkCur.modules = modMap;
+      if (mod.settingKey) tkCur[mod.settingKey] = enabled;
+      saveSettings({ toolkitSettings: tkCur });
+      const updated = loadModulesRegistry(__dirname, tkCur);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ok: true, id, enabled, modules: updated.modules }));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/open-ui' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const started = await ensureCrossmemWebUi(__dirname);
+      if (!started.ok) {
+        res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(started));
+        return;
+      }
+      const qs = new URLSearchParams();
+      if (body?.tab && ['search', 'compact', 'chronicle', 'media', 'settings'].includes(String(body.tab))) {
+        qs.set('tab', String(body.tab));
+      }
+      if (body?.sessionUid) qs.set('session', String(body.sessionUid).slice(0, 120));
+      if (body?.lang === 'ru' || body?.lang === 'en') qs.set('lang', body.lang);
+      const finalUrl = qs.toString() ? `${started.url}/?${qs.toString()}` : started.url;
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ok: true, url: finalUrl, startedNow: started.startedNow }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/setup-app' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const target = String(body?.target || '').trim().toLowerCase();
+      const result = await runCrossmemDesktopSetup(__dirname, target ? [target] : []);
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
     }
     return;

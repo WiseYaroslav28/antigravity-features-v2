@@ -204,6 +204,8 @@ Created by **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28)
 
 Special thanks to **Arseniy ([@MrRay57](https://github.com/MrRay57))** for macOS adaptation, `codesign` re-signing, adaptive topbar styling, [`mac_updater.cjs`](mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)), Upgrade-banner detection improvements ([PR #8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), sparking the **AntiGravity Wrapped 2026** feature idea (`v3.10.0`), and helping catch the CDN cache race (`v3.10.1`).
 
+Special thanks to **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** for proposing and implementing the always-visible 5-hour & weekly **Model Quota Indicator** via official `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
+
 > 💡 **Have an idea for a new feature?** Open a [GitHub Issue](https://github.com/WiseYaroslav28/antigravity-features-v2/issues) or drop a comment on [YouTube](https://www.youtube.com/@Yaroslav_Wise) — the best community suggestions ship in future releases with full credit!
 
 Licensed under the [MIT License](LICENSE).
