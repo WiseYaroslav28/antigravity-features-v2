@@ -27461,7 +27461,7 @@ function initToolkitFeatures() {
             padding: 14px;
             box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.18);
             color: var(--foreground, #e8eaed);
-            z-index: 6600;
+            z-index: 2147483644;
             display: none;
             flex-direction: column;
             gap: 12px;
@@ -27470,8 +27470,85 @@ function initToolkitFeatures() {
             backdrop-filter: blur(16px);
             -webkit-app-region: no-drag;
             user-select: none;
+            transition: width 0.16s ease;
             animation: agy-toast-in 0.14s ease-out;
         }
+        .agy-ctx-popover.is-smart-compact {
+            width: min(540px, calc(100vw - 24px));
+            max-height: min(82vh, 660px);
+            gap: 9px;
+            user-select: text;
+        }
+        .agy-ctx-compact-row { display: flex; gap: 6px; align-items: stretch; width: 100%; }
+        .agy-ctx-compact-quick {
+            flex-shrink: 0; padding: 0 11px; border-radius: 10px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+            background: var(--secondary, rgba(128, 128, 128, 0.10));
+            color: var(--muted-foreground, #9aa0a6); cursor: pointer; font-size: 13px;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .agy-ctx-compact-quick:hover { background: rgba(128, 128, 128, 0.22); color: var(--foreground, #e8eaed); }
+        .agy-sc-back {
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.24)); background: transparent;
+            color: var(--foreground, #e8eaed); border-radius: 6px; padding: 2px 7px; font-size: 11px;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+        }
+        .agy-sc-back:hover { background: rgba(128, 128, 128, 0.18); }
+        .agy-sc-bar { height: 6px; border-radius: 999px; background: rgba(128,128,128,0.18); overflow: hidden; display: flex; }
+        .agy-sc-seg { height: 100%; transition: width 0.2s ease; }
+        .agy-sc-seg.keep { background: #34d399; }
+        .agy-sc-seg.brief { background: #fbbf24; }
+        .agy-sc-seg.drop { background: #f87171; opacity: 0.42; }
+        .agy-sc-subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted-foreground, #9aa0a6); }
+        .agy-sc-scroll { overflow-y: auto; max-height: min(45vh, 355px); display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+        .agy-sc-sec-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-foreground, #9aa0a6); margin: 4px 2px 0; display: flex; justify-content: space-between; }
+        .agy-sc-list { border: 1px solid var(--border, rgba(128,128,128,0.2)); border-radius: 10px; overflow: hidden; background: rgba(128,128,128,0.04); }
+        .agy-sc-item { border-bottom: 1px solid var(--border, rgba(128,128,128,0.14)); padding: 7px 9px; }
+        .agy-sc-item:last-child { border-bottom: none; }
+        .agy-sc-item.is-drop .agy-sc-title { text-decoration: line-through; opacity: 0.48; }
+        .agy-sc-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+        .agy-sc-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; cursor: pointer; }
+        .agy-sc-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+        .agy-sc-dot.active { background: #34d399; }
+        .agy-sc-dot.rule, .agy-sc-dot.decision { background: #c084fc; }
+        .agy-sc-dot.todo { background: #fbbf24; }
+        .agy-sc-dot.done { background: #94a3b8; }
+        .agy-sc-dot.dead_end { background: #f87171; }
+        .agy-sc-dot.media { background: #f472b6; }
+        .agy-sc-title { font-size: 11.5px; font-weight: 600; color: var(--foreground, #e8eaed); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .agy-sc-sub { font-size: 10.5px; color: var(--muted-foreground, #9aa0a6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .agy-sc-right { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        .agy-sc-tok { font-size: 10px; font-variant-numeric: tabular-nums; color: var(--muted-foreground, #9aa0a6); min-width: 30px; text-align: right; }
+        .agy-sc-modes { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: rgba(128,128,128,0.12); border: 1px solid rgba(128,128,128,0.18); }
+        .agy-sc-mbtn { border: none; background: transparent; color: var(--muted-foreground, #9aa0a6); width: 22px; height: 20px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; }
+        .agy-sc-mbtn:hover { color: var(--foreground, #fff); }
+        .agy-sc-mbtn.on-keep { background: rgba(52,211,153,0.24); color: #34d399; }
+        .agy-sc-mbtn.on-brief { background: rgba(251,191,36,0.24); color: #fbbf24; }
+        .agy-sc-mbtn.on-drop { background: rgba(248,113,113,0.22); color: #f87171; }
+        .agy-sc-del { border: none; background: transparent; color: var(--muted-foreground, #9aa0a6); cursor: pointer; font-size: 11px; padding: 2px 3px; border-radius: 4px; opacity: 0.7; }
+        .agy-sc-del:hover { opacity: 1; color: #f87171; background: rgba(248,113,113,0.14); }
+        .agy-sc-edit { display: none; margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(128,128,128,0.2); flex-direction: column; gap: 5px; }
+        .agy-sc-item.expanded .agy-sc-edit { display: flex; }
+        .agy-sc-input, .agy-sc-ta, .agy-sc-sel {
+            width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.22); color: var(--foreground, #e8eaed);
+            border: 1px solid var(--border, rgba(128,128,128,0.26)); border-radius: 6px; padding: 5px 7px;
+            font-family: inherit; font-size: 11px; line-height: 1.38;
+        }
+        .agy-sc-ta { resize: vertical; min-height: 46px; }
+        .agy-sc-add-row { display: flex; gap: 5px; align-items: center; }
+        .agy-sc-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--border, rgba(128,128,128,0.18)); }
+        .agy-sc-btn {
+            border: 1px solid var(--border, rgba(128,128,128,0.26)); background: rgba(128,128,128,0.12);
+            color: var(--foreground, #e8eaed); border-radius: 7px; padding: 5px 9px; font-size: 11px;
+            font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+        }
+        .agy-sc-btn:hover:not(:disabled) { border-color: #818cf8; background: rgba(129,140,248,0.18); }
+        .agy-sc-btn:disabled { opacity: 0.5; cursor: wait; }
+        .agy-sc-btn.primary { background: #4f46e5; border-color: transparent; color: #fff; }
+        .agy-sc-btn.primary:hover:not(:disabled) { background: #4338ca; }
+        .agy-sc-raw { max-height: 140px; overflow: auto; font-size: 10.5px; white-space: pre-wrap; word-break: break-word; padding: 7px 9px; border-radius: 7px; background: rgba(0,0,0,0.26); border: 1px solid rgba(128,128,128,0.2); margin: 0; font-family: ui-monospace, Consolas, monospace; }
+        .agy-sc-status { font-size: 10.5px; color: #34d399; text-align: center; }
         .agy-ctx-popover.open { display: flex; }
         .agy-ctx-pop-head {
             display: flex;
@@ -28808,22 +28885,26 @@ function initToolkitFeatures() {
             text-overflow: ellipsis;
             white-space: nowrap;
         }
-        /* Always-visible Model Quota Indicator next to Model Selector */
+        /* Always-visible Model Quota Indicator inline NEXT TO Model Selector */
         .agy-model-quota-wrap {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            height: 28px;
+            align-self: center;
+            vertical-align: middle;
+            gap: 5px;
+            height: 24px;
+            line-height: 1;
             box-sizing: border-box;
             padding: 0 6px;
-            margin-left: 2px;
+            margin-left: 4px;
             border-radius: 7px;
             border: 1px solid transparent;
             background: transparent;
             color: var(--muted-foreground, #9aa0a6);
             cursor: pointer;
             user-select: none;
-            flex-shrink: 0;
+            white-space: nowrap;
+            flex: 0 0 auto;
             font-family: inherit;
             transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
         }
@@ -29268,8 +29349,39 @@ function initToolkitFeatures() {
                 openQuotaPopover(wrap);
             });
         }
-        if (trigger.nextElementSibling !== wrap) {
-            trigger.insertAdjacentElement('afterend', wrap);
+        // Mount inside the nearest horizontal flex row so the pill ALWAYS sits RIGHT NEXT TO
+        // the model selector on a single line (never stacked below it inside a block wrapper!).
+        let mountRef = trigger;
+        let host = trigger.parentElement;
+        let foundHorizFlex = false;
+        for (let depth = 0; depth < 4 && host && host !== document.body; depth++) {
+            const cs = window.getComputedStyle(host);
+            const disp = cs ? cs.display : '';
+            const dir = cs ? cs.flexDirection : '';
+            if ((disp === 'flex' || disp === 'inline-flex') && (dir === 'row' || dir === 'row-reverse' || !dir)) {
+                foundHorizFlex = true;
+                if (cs.flexWrap === 'wrap') {
+                    host.style.flexWrap = 'nowrap';
+                }
+                break;
+            }
+            if (host.parentElement && host.parentElement !== document.body) {
+                mountRef = host;
+                host = host.parentElement;
+            } else {
+                break;
+            }
+        }
+        if (!foundHorizFlex && trigger.parentElement) {
+            trigger.parentElement.style.display = 'inline-flex';
+            trigger.parentElement.style.flexDirection = 'row';
+            trigger.parentElement.style.alignItems = 'center';
+            trigger.parentElement.style.flexWrap = 'nowrap';
+            trigger.parentElement.style.gap = '4px';
+            mountRef = trigger;
+        }
+        if (mountRef.nextElementSibling !== wrap) {
+            mountRef.insertAdjacentElement('afterend', wrap);
         }
         return wrap;
     }
@@ -29506,8 +29618,628 @@ function initToolkitFeatures() {
         }
     }
 
+    // Native Smart Compact state right inside "Chat Memory" (#agy-ctx-popover) — ZERO browser tab required!
+    let ctxSmartMode = false;
+    let ctxSmartLoading = false;
+    let ctxSmartError = '';
+    let ctxSmartConvId = '';
+    let ctxSmartPlan = null;
+    let ctxSmartCompiled = null;
+    let ctxSmartFullSession = false;
+    let ctxSmartShowRaw = false;
+    let ctxSmartStatusMsg = '';
+    let ctxSmartExpandedIds = new Set();
+    let ctxSmartOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
+    let lastCtxAnchorEl = null;
+
+    function resetSmartCompactOverrides() {
+        ctxSmartOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
+        ctxSmartExpandedIds.clear();
+    }
+
+    function insertTextIntoActiveComposer(text) {
+        try {
+            const candidates = Array.from(document.querySelectorAll('textarea, [contenteditable="true"][role="textbox"], [contenteditable="true"]'))
+                .filter((el) => {
+                    if (!el || el.closest('#agy-ctx-popover, #antigravity-topbar-controls, #agy-search-modal, #agy-bm-popover')) return false;
+                    const r = el.getBoundingClientRect();
+                    return r.width > 120 && r.height >= 18 && r.bottom > window.innerHeight * 0.45;
+                });
+            const box = candidates[candidates.length - 1];
+            if (!box) return false;
+            box.focus();
+            if (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT') {
+                const proto = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
+                if (proto && proto.set) proto.set.call(box, text);
+                else box.value = text;
+                box.dispatchEvent(new Event('input', { bubbles: true }));
+                return true;
+            }
+            const sel = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(box);
+            sel.removeAllRanges();
+            sel.addRange(range);
+            if (document.execCommand && document.execCommand('insertText', false, text)) {
+                return true;
+            }
+            box.textContent = text;
+            box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }));
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function loadSmartCompactPlan(forceReload = false) {
+        const convId = getActiveConversationId();
+        if (!convId) {
+            ctxSmartError = isRuLocale() ? 'Откройте чат, чтобы разобрать его на тезисы.' : 'Open a conversation first.';
+            renderContextPopover();
+            return;
+        }
+        if (!forceReload && ctxSmartPlan && ctxSmartConvId === convId && !ctxSmartError) {
+            renderContextPopover();
+            return;
+        }
+        ctxSmartConvId = convId;
+        ctxSmartLoading = true;
+        ctxSmartError = '';
+        ctxSmartStatusMsg = '';
+        renderContextPopover();
+        try {
+            const resp = await fetch('http://127.0.0.1:39228/api/compact/plan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    convId,
+                    fullSession: ctxSmartFullSession,
+                    autoDescribeMedia: true,
+                    mediaEnrichLimit: 4,
+                    useDecisionTriage: true
+                })
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.ok) {
+                throw new Error(data?.error || ('HTTP ' + resp.status));
+            }
+            ctxSmartPlan = data;
+            ctxSmartCompiled = {
+                stats: data.stats,
+                compactPrompt: data.compactPrompt,
+                handoffMarkdown: data.handoffMarkdown,
+                handoffDraft: data.handoffDraft
+            };
+            resetSmartCompactOverrides();
+        } catch (err) {
+            ctxSmartError = String(err && err.message ? err.message : err);
+        } finally {
+            ctxSmartLoading = false;
+            renderContextPopover();
+        }
+    }
+
+    let scCompileTimer = null;
+    function scheduleSmartCompactCompile() {
+        if (!ctxSmartPlan) return;
+        if (scCompileTimer) clearTimeout(scCompileTimer);
+        scCompileTimer = setTimeout(async () => {
+            scCompileTimer = null;
+            try {
+                const r = await fetch('http://127.0.0.1:39228/api/compact/compile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plan: ctxSmartPlan, overrides: ctxSmartOverrides })
+                });
+                const d = await r.json();
+                if (d && d.ok) {
+                    ctxSmartCompiled = d;
+                    const rawEl = ctxPopover.querySelector('#agy-sc-raw-pre');
+                    if (rawEl) rawEl.textContent = d.compactPrompt || '';
+                    updateSmartCompactHeaderNumbers();
+                }
+            } catch (e) {}
+        }, 140);
+    }
+
+    function isRuLocale() {
+        try { return String(typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en').startsWith('ru'); }
+        catch (e) { return false; }
+    }
+
+    function getScItemMode(it) {
+        return ctxSmartOverrides.modes[it.id] || it.recommendedMode || 'brief';
+    }
+
+    function updateSmartCompactHeaderNumbers() {
+        if (!ctxSmartPlan) return;
+        let keepO = 0, briefO = 0, dropO = 0, afterEst = 0;
+        const all = [...(ctxSmartPlan.theses || []), ...(ctxSmartPlan.mediaItems || [])];
+        for (const it of all) {
+            const o = Number(it.origTokens || 0);
+            if (ctxSmartOverrides.deletedIds.includes(it.id)) { dropO += o; continue; }
+            const m = getScItemMode(it);
+            if (m === 'keep') { keepO += o; afterEst += Number(it.keepTokens || o); }
+            else if (m === 'brief') { briefO += o; afterEst += Number(it.briefTokens || 40); }
+            else { dropO += o; }
+        }
+        for (const cn of ctxSmartOverrides.customNotes) {
+            afterEst += Math.max(8, Math.ceil(String(cn.text || '').length / 3.6));
+        }
+        const totalO = ctxSmartCompiled?.stats?.totalOrigTokens || Math.max(keepO + briefO + dropO, Number(ctxSmartPlan.window?.totalOrigTokens || 0));
+        const finalAfter = ctxSmartCompiled?.stats?.afterTokens ?? Math.min(totalO, afterEst);
+        const pct = totalO > 0 ? Math.min(finalAfter > 0 ? 99 : 100, Math.round((Math.max(0, totalO - finalAfter) / totalO) * 100)) : 0;
+        const barSum = Math.max(1, keepO + briefO + dropO);
+
+        const elBefore = ctxPopover.querySelector('#agy-sc-tok-before');
+        const elAfter = ctxPopover.querySelector('#agy-sc-tok-after');
+        const elPct = ctxPopover.querySelector('#agy-sc-tok-pct');
+        const bKeep = ctxPopover.querySelector('#agy-sc-bkeep');
+        const bBrief = ctxPopover.querySelector('#agy-sc-bbrief');
+        const bDrop = ctxPopover.querySelector('#agy-sc-bdrop');
+        if (elBefore) elBefore.textContent = formatCompactTokens(totalO);
+        if (elAfter) elAfter.textContent = formatCompactTokens(finalAfter);
+        if (elPct) elPct.textContent = `(−${pct}%)`;
+        if (bKeep) bKeep.style.width = ((keepO / barSum) * 100) + '%';
+        if (bBrief) bBrief.style.width = ((briefO / barSum) * 100) + '%';
+        if (bDrop) bDrop.style.width = ((dropO / barSum) * 100) + '%';
+    }
+
+    function renderSmartCompactInsidePopover() {
+        const ru = isRuLocale();
+        ctxPopover.classList.add('is-smart-compact');
+        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(540, window.innerWidth - 24));
+        ctxPopover.replaceChildren();
+
+        const mk = (tag, cls, txt) => {
+            const n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (txt !== undefined) n.textContent = txt;
+            return n;
+        };
+
+        // Header
+        const head = mk('div', 'agy-ctx-pop-head');
+        const hLeft = mk('span', 'agy-ctx-head-left');
+        const backBtn = mk('button', 'agy-sc-back', '←');
+        backBtn.type = 'button';
+        backBtn.title = ru ? 'Назад к обзору памяти' : 'Back to Memory X-Ray';
+        backBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ctxSmartMode = false;
+            ctxPopover.classList.remove('is-smart-compact');
+            positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, 350);
+            renderContextPopover();
+        });
+        const hTitle = mk('span', '', ru ? '✂️ Умный /compact' : '✂️ Smart /compact');
+        hTitle.style.fontWeight = '700';
+        hLeft.append(backBtn, hTitle);
+
+        const hRight = mk('span', 'agy-ctx-head-right');
+        const tokWrap = mk('span', '');
+        tokWrap.style.cssText = 'font-size:11px;font-variant-numeric:tabular-nums;margin-right:4px;';
+        const sBef = mk('span', '', '…'); sBef.id = 'agy-sc-tok-before'; sBef.style.opacity = '0.65';
+        const sArr = mk('span', '', ' → '); sArr.style.opacity = '0.5';
+        const sAft = mk('strong', '', '…'); sAft.id = 'agy-sc-tok-after'; sAft.style.color = '#34d399';
+        const sPct = mk('span', '', ''); sPct.id = 'agy-sc-tok-pct'; sPct.style.cssText = 'color:#34d399;margin-left:3px;';
+        tokWrap.append(sBef, sArr, sAft, sPct);
+        const closeEl = mk('span', 'agy-ctx-pop-close', '✕');
+        closeEl.addEventListener('click', (e) => { e.stopPropagation(); ctxPopover.classList.remove('open'); });
+        hRight.append(tokWrap, closeEl);
+        head.append(hLeft, hRight);
+        ctxPopover.append(head);
+
+        if (ctxSmartLoading) {
+            const bar = mk('div', 'agy-ctx-bar-lg');
+            bar.style.position = 'relative';
+            const fill = mk('div', 'agy-ctx-bar-lg-fill');
+            fill.style.cssText = 'width:50%;background:linear-gradient(90deg,transparent,rgba(129,140,248,0.85),transparent);animation:agy-ctx-shimmer 0.9s linear infinite;';
+            bar.append(fill);
+            const msg = mk('div', '', ru
+                ? 'Умная модель читает активное окно, выделяет тезисы и описывает свежие картинки/аудио (обычно 3–7 сек)…'
+                : 'Extracting semantic theses and describing attached media (3–7s)…');
+            msg.style.cssText = 'font-size:11.5px;color:var(--muted-foreground,#9aa0a6);padding:6px 2px;';
+            ctxPopover.append(bar, msg);
+            return;
+        }
+
+        if (ctxSmartError || !ctxSmartPlan) {
+            const errBox = mk('div', '', (ru ? 'Не удалось разобрать чат: ' : 'Failed: ') + (ctxSmartError || 'no data'));
+            errBox.style.cssText = 'font-size:11.5px;color:#f87171;padding:6px 2px;';
+            const retry = mk('button', 'agy-sc-btn', ru ? '↻ Повторить' : '↻ Retry');
+            retry.type = 'button';
+            retry.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
+            ctxPopover.append(errBox, retry);
+            return;
+        }
+
+        // Forecast bar
+        const bar = mk('div', 'agy-sc-bar');
+        const bKeep = mk('div', 'agy-sc-seg keep'); bKeep.id = 'agy-sc-bkeep';
+        const bBrief = mk('div', 'agy-sc-seg brief'); bBrief.id = 'agy-sc-bbrief';
+        const bDrop = mk('div', 'agy-sc-seg drop'); bDrop.id = 'agy-sc-bdrop';
+        bar.append(bKeep, bBrief, bDrop);
+        ctxPopover.append(bar);
+
+        // Sub-bar: engine + full-chat checkbox + refresh
+        const sub = mk('div', 'agy-sc-subbar');
+        const engText = ctxSmartPlan.usedLlm
+            ? `✨ ${ctxSmartPlan.engine}${ctxSmartPlan.decisionTriaged ? ' + decision-1' : ''} · ${ctxSmartPlan.window?.windowTurnCount || 0} ${ru ? 'репл.' : 'turns'}`
+            : (ru ? '🔒 Офлайн-режим (добавьте ключ Gemini во вкладке AI)' : '🔒 Offline fallback (add Gemini key in AI tab)');
+        const subLeft = mk('span', '', engText);
+        const subRight = mk('span', '');
+        subRight.style.cssText = 'display:inline-flex;align-items:center;gap:8px;';
+        const lblFull = mk('label', '');
+        lblFull.style.cssText = 'display:inline-flex;align-items:center;gap:4px;cursor:pointer;';
+        const cbFull = document.createElement('input');
+        cbFull.type = 'checkbox';
+        cbFull.checked = ctxSmartFullSession;
+        cbFull.addEventListener('change', (e) => {
+            e.stopPropagation();
+            ctxSmartFullSession = cbFull.checked;
+            void loadSmartCompactPlan(true);
+        });
+        lblFull.append(cbFull, document.createTextNode(ru ? 'Весь чат' : 'Full chat'));
+        const refBtn = mk('button', 'agy-sc-back', '↻');
+        refBtn.type = 'button';
+        refBtn.title = ru ? 'Пересчитать тезисы' : 'Re-analyze';
+        refBtn.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
+        subRight.append(lblFull, refBtn);
+        sub.append(subLeft, subRight);
+        ctxPopover.append(sub);
+
+        if (ctxSmartPlan.headline) {
+            const hl = mk('div', '', ctxSmartPlan.headline);
+            hl.style.cssText = 'font-size:11.5px;color:var(--foreground,#e8eaed);opacity:0.9;line-height:1.35;padding:0 2px;';
+            ctxPopover.append(hl);
+        }
+
+        const makeModes = (item) => {
+            const cur = getScItemMode(item);
+            const box = mk('span', 'agy-sc-modes');
+            const defs = [
+                ['keep', '✓', ru ? 'Оставить полностью' : 'Keep full'],
+                ['brief', '~', ru ? 'Кратко + якорь / описание + ссылка' : 'Brief anchor / L0 + link'],
+                ['drop', '×', ru ? 'Убрать из окна' : 'Drop from window'],
+            ];
+            for (const [m, sym, tip] of defs) {
+                const b = mk('button', 'agy-sc-mbtn' + (cur === m ? ' on-' + m : ''), sym);
+                b.type = 'button';
+                b.title = tip;
+                b.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    ctxSmartOverrides.modes[item.id] = m;
+                    ctxSmartCompiled = null;
+                    renderSmartCompactInsidePopover();
+                    scheduleSmartCompactCompile();
+                });
+                box.append(b);
+            }
+            return box;
+        };
+
+        // Scrollable area
+        const scroll = mk('div', 'agy-sc-scroll');
+
+        // 1. Theses section
+        const tHdr = mk('div', 'agy-sc-sec-lbl');
+        tHdr.append(
+            mk('span', '', ru ? 'Тезисы окна (клик → править ✎)' : 'Window theses (click to edit ✎)'),
+            mk('span', '', '✓ / ~ / ×')
+        );
+        scroll.append(tHdr);
+
+        const tList = mk('div', 'agy-sc-list');
+        const visTheses = (ctxSmartPlan.theses || []).filter((t) => !ctxSmartOverrides.deletedIds.includes(t.id));
+        if (!visTheses.length) {
+            tList.append(mk('div', 'agy-sc-item agy-sc-sub', ru ? 'Тезисов нет.' : 'No theses.'));
+        }
+        for (const t of visTheses) {
+            const mode = getScItemMode(t);
+            const tVal = ctxSmartOverrides.editedTitles[t.id] ?? t.title;
+            const dVal = ctxSmartOverrides.editedDetails[t.id] ?? t.detail;
+            const itemEl = mk('div', 'agy-sc-item' + (mode === 'drop' ? ' is-drop' : '') + (ctxSmartExpandedIds.has(t.id) ? ' expanded' : ''));
+
+            const row = mk('div', 'agy-sc-row');
+            const left = mk('div', 'agy-sc-left');
+            left.title = tVal + (t.reason ? ' — ' + t.reason : '');
+            left.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (ctxSmartExpandedIds.has(t.id)) ctxSmartExpandedIds.delete(t.id);
+                else ctxSmartExpandedIds.add(t.id);
+                itemEl.classList.toggle('expanded');
+            });
+            const dot = mk('span', 'agy-sc-dot ' + (t.tag || 'active'));
+            const tSpan = mk('span', 'agy-sc-title', tVal);
+            left.append(dot, tSpan);
+
+            const right = mk('div', 'agy-sc-right');
+            right.append(mk('span', 'agy-sc-tok', formatCompactTokens(t.origTokens || 0)), makeModes(t));
+            const delBtn = mk('button', 'agy-sc-del', '✕');
+            delBtn.type = 'button';
+            delBtn.title = ru ? 'Удалить тезис' : 'Delete';
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartOverrides.deletedIds.push(t.id);
+                ctxSmartCompiled = null;
+                renderSmartCompactInsidePopover();
+                scheduleSmartCompactCompile();
+            });
+            right.append(delBtn);
+            row.append(left, right);
+
+            const edit = mk('div', 'agy-sc-edit');
+            const inpT = mk('input', 'agy-sc-input');
+            inpT.type = 'text';
+            inpT.value = tVal;
+            inpT.addEventListener('input', () => {
+                ctxSmartOverrides.editedTitles[t.id] = inpT.value;
+                tSpan.textContent = inpT.value || t.title;
+                ctxSmartCompiled = null;
+                scheduleSmartCompactCompile();
+            });
+            const taD = mk('textarea', 'agy-sc-ta');
+            taD.value = dVal;
+            taD.addEventListener('input', () => {
+                ctxSmartOverrides.editedDetails[t.id] = taD.value;
+                ctxSmartCompiled = null;
+                scheduleSmartCompactCompile();
+            });
+            edit.append(inpT, taD);
+            if (t.reason) {
+                const rNote = mk('div', 'agy-sc-sub', (ru ? 'Причина: ' : 'Why: ') + t.reason);
+                rNote.style.whiteSpace = 'normal';
+                edit.append(rNote);
+            }
+            itemEl.append(row, edit);
+            tList.append(itemEl);
+        }
+        scroll.append(tList);
+
+        // 2. Media section (default brief = L0 description + clickable file:// link!)
+        const visMedia = (ctxSmartPlan.mediaItems || []).filter((m) => !ctxSmartOverrides.deletedIds.includes(m.id));
+        if (visMedia.length) {
+            const pendCnt = visMedia.filter((m) => m.needsDescription).length;
+            const mHdr = mk('div', 'agy-sc-sec-lbl');
+            mHdr.append(
+                mk('span', '', ru ? `📎 Медиа → описание + ссылка (${visMedia.length})` : `📎 Media → summary + link (${visMedia.length})`),
+                mk('span', '', pendCnt ? (ru ? `${pendCnt} без описания` : `${pendCnt} pending`) : '✅ OK')
+            );
+            scroll.append(mHdr);
+
+            const mList = mk('div', 'agy-sc-list');
+            for (const m of visMedia.slice(0, 10)) {
+                const mode = getScItemMode(m);
+                const l0Val = ctxSmartOverrides.editedDetails[m.id] ?? m.l0Summary ?? '';
+                const itemEl = mk('div', 'agy-sc-item' + (mode === 'drop' ? ' is-drop' : '') + (ctxSmartExpandedIds.has(m.id) ? ' expanded' : ''));
+                const row = mk('div', 'agy-sc-row');
+                const left = mk('div', 'agy-sc-left');
+                left.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (ctxSmartExpandedIds.has(m.id)) ctxSmartExpandedIds.delete(m.id);
+                    else ctxSmartExpandedIds.add(m.id);
+                    itemEl.classList.toggle('expanded');
+                });
+                const textCol = mk('div', '');
+                textCol.style.cssText = 'min-width:0;flex:1;';
+                const icon = m.kind === 'audio' ? '🎙️ ' : (m.kind === 'pdf' ? '📄 ' : '🖼️ ');
+                textCol.append(
+                    mk('div', 'agy-sc-title', icon + m.fileName),
+                    mk('div', 'agy-sc-sub', l0Val || (ru ? '⏳ Нет описания — нажми ✨ или впиши' : '⏳ Pending — click ✨ or edit'))
+                );
+                left.append(textCol);
+
+                const right = mk('div', 'agy-sc-right');
+                if (m.needsDescription) {
+                    const eBtn = mk('button', 'agy-sc-back', '✨');
+                    eBtn.type = 'button';
+                    eBtn.title = ru ? 'Описать файл через AI' : 'Describe with AI';
+                    eBtn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        eBtn.disabled = true;
+                        eBtn.textContent = '…';
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ sha256: m.sha256 })
+                            });
+                            const d = await r.json();
+                            if (d && d.ok && d.item) {
+                                m.l0Summary = d.item.l0Summary;
+                                m.hasSummary = true;
+                                m.needsDescription = false;
+                                delete ctxSmartOverrides.editedDetails[m.id];
+                                ctxSmartCompiled = null;
+                                renderSmartCompactInsidePopover();
+                                scheduleSmartCompactCompile();
+                            } else {
+                                ctxSmartStatusMsg = (d && d.error) || 'Error';
+                                renderSmartCompactInsidePopover();
+                            }
+                        } catch (err) {
+                            eBtn.disabled = false;
+                            eBtn.textContent = '✨';
+                        }
+                    });
+                    right.append(eBtn);
+                }
+                right.append(mk('span', 'agy-sc-tok', `${formatCompactTokens(m.origTokens)}→${formatCompactTokens(m.briefTokens)}`), makeModes(m));
+                row.append(left, right);
+
+                const edit = mk('div', 'agy-sc-edit');
+                const taM = mk('textarea', 'agy-sc-ta');
+                taM.placeholder = ru ? 'Краткое сжатое описание файла...' : 'Concise file summary...';
+                taM.value = l0Val;
+                taM.addEventListener('input', () => {
+                    ctxSmartOverrides.editedDetails[m.id] = taM.value;
+                    ctxSmartCompiled = null;
+                    scheduleSmartCompactCompile();
+                });
+                const linkEl = mk('div', 'agy-sc-sub', m.fileUri || m.filePath || '');
+                linkEl.style.fontFamily = 'ui-monospace, Consolas, monospace';
+                edit.append(taM, linkEl);
+                itemEl.append(row, edit);
+                mList.append(itemEl);
+            }
+            scroll.append(mList);
+        }
+
+        // 3. User custom manual notes
+        const cHdr = mk('div', 'agy-sc-sec-lbl');
+        cHdr.append(mk('span', '', ru ? '➕ Дописать от себя' : '➕ Add your own line'));
+        scroll.append(cHdr);
+
+        const addRow = mk('div', 'agy-sc-add-row');
+        const cInp = mk('input', 'agy-sc-input');
+        cInp.type = 'text';
+        cInp.style.flex = '1';
+        cInp.placeholder = ru ? 'Если модель что-то упустила — впиши сюда…' : 'Add anything the model missed…';
+        const cSel = mk('select', 'agy-sc-sel');
+        cSel.style.width = '52px';
+        cSel.innerHTML = '<option value="keep">✓</option><option value="brief">~</option>';
+        const cBtn = mk('button', 'agy-sc-btn', '+');
+        cBtn.type = 'button';
+        const doAddNote = () => {
+            const v = cInp.value.trim();
+            if (!v) return;
+            ctxSmartOverrides.customNotes.push({ text: v, mode: cSel.value });
+            cInp.value = '';
+            ctxSmartCompiled = null;
+            renderSmartCompactInsidePopover();
+            scheduleSmartCompactCompile();
+        };
+        cBtn.addEventListener('click', (e) => { e.stopPropagation(); doAddNote(); });
+        cInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); doAddNote(); } });
+        addRow.append(cInp, cSel, cBtn);
+        scroll.append(addRow);
+
+        if (ctxSmartOverrides.customNotes.length) {
+            const cnList = mk('div', 'agy-sc-list');
+            ctxSmartOverrides.customNotes.forEach((cn, idx) => {
+                const r = mk('div', 'agy-sc-item agy-sc-row');
+                const t = mk('span', 'agy-sc-title', `${cn.mode === 'keep' ? '✓' : '~'} ${cn.text}`);
+                t.style.whiteSpace = 'normal';
+                const d = mk('button', 'agy-sc-del', '✕');
+                d.type = 'button';
+                d.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    ctxSmartOverrides.customNotes.splice(idx, 1);
+                    ctxSmartCompiled = null;
+                    renderSmartCompactInsidePopover();
+                    scheduleSmartCompactCompile();
+                });
+                r.append(t, d);
+                cnList.append(r);
+            });
+            scroll.append(cnList);
+        }
+
+        if (ctxSmartShowRaw) {
+            const pre = mk('pre', 'agy-sc-raw', ctxSmartCompiled?.compactPrompt || ctxSmartPlan.compactPrompt || '');
+            pre.id = 'agy-sc-raw-pre';
+            scroll.append(pre);
+        }
+
+        ctxPopover.append(scroll);
+
+        // Footer CTA
+        const foot = mk('div', 'agy-sc-foot');
+        const fLeft = mk('span', '');
+        fLeft.style.cssText = 'display:inline-flex;gap:5px;align-items:center;';
+        const btnAuto = mk('button', 'agy-sc-btn', ru ? '🤖 Авто' : '🤖 Auto');
+        btnAuto.type = 'button';
+        btnAuto.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetSmartCompactOverrides();
+            ctxSmartCompiled = null;
+            ctxSmartStatusMsg = ru ? 'Возвращена авто-разметка' : 'Reset to auto';
+            renderSmartCompactInsidePopover();
+            scheduleSmartCompactCompile();
+        });
+        const btnRaw = mk('button', 'agy-sc-btn', ctxSmartShowRaw ? (ru ? 'Скрыть текст' : 'Hide') : (ru ? 'Текст' : 'Preview'));
+        btnRaw.type = 'button';
+        btnRaw.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ctxSmartShowRaw = !ctxSmartShowRaw;
+            renderSmartCompactInsidePopover();
+        });
+        fLeft.append(btnAuto, btnRaw);
+
+        const fRight = mk('span', '');
+        fRight.style.cssText = 'display:inline-flex;gap:5px;align-items:center;';
+        const ensureCompiled = async () => {
+            if (ctxSmartCompiled) return ctxSmartCompiled;
+            const r = await fetch('http://127.0.0.1:39228/api/compact/compile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plan: ctxSmartPlan, overrides: ctxSmartOverrides })
+            });
+            const d = await r.json();
+            if (d && d.ok) ctxSmartCompiled = d;
+            return ctxSmartCompiled || ctxSmartPlan;
+        };
+
+        const btnSave = mk('button', 'agy-sc-btn', '💾');
+        btnSave.type = 'button';
+        btnSave.title = ru ? 'Сохранить Handoff в Хронику' : 'Save Handoff to Chronicle';
+        btnSave.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            btnSave.disabled = true;
+            try {
+                const c = await ensureCompiled();
+                const r = await fetch('http://127.0.0.1:39228/api/compact/save-handoff', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ handoffDraft: c.handoffDraft })
+                });
+                const d = await r.json();
+                ctxSmartStatusMsg = d.ok ? (ru ? `💾 Сохранено (${d.card?.topicId || 'OK'})` : '💾 Saved') : (d.error || 'Error');
+            } finally { btnSave.disabled = false; renderSmartCompactInsidePopover(); }
+        });
+
+        const btnHandoff = mk('button', 'agy-sc-btn', '🚀 Handoff');
+        btnHandoff.type = 'button';
+        btnHandoff.title = ru ? 'Скопировать конспект для нового чата / Codex / Claude' : 'Copy Handoff for a new chat';
+        btnHandoff.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const c = await ensureCompiled();
+            try { await navigator.clipboard.writeText(c.handoffMarkdown || ''); } catch (err) {}
+            ctxSmartStatusMsg = ru ? '🚀 Handoff скопирован — вставь в новый чат!' : '🚀 Handoff copied!';
+            renderSmartCompactInsidePopover();
+        });
+
+        const btnGo = mk('button', 'agy-sc-btn primary', ru ? '⚡ Вставить /compact' : '⚡ Apply /compact');
+        btnGo.type = 'button';
+        btnGo.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const c = await ensureCompiled();
+            const txt = c.compactPrompt || '/compact';
+            try { await navigator.clipboard.writeText(txt); } catch (err) {}
+            const inserted = insertTextIntoActiveComposer(txt);
+            ctxSmartStatusMsg = inserted
+                ? (ru ? '✅ Вставлено в поле ввода (и скопировано) — нажми Enter!' : '✅ Inserted into input (press Enter)!')
+                : (ru ? '✅ Скопировано — вставь (Ctrl+V) в чат и отправь!' : '✅ Copied — paste (Ctrl+V) into chat!');
+            renderSmartCompactInsidePopover();
+        });
+        fRight.append(btnSave, btnHandoff, btnGo);
+        foot.append(fLeft, fRight);
+        ctxPopover.append(foot);
+
+        if (ctxSmartStatusMsg) {
+            ctxPopover.append(mk('div', 'agy-sc-status', ctxSmartStatusMsg));
+        }
+
+        updateSmartCompactHeaderNumbers();
+    }
+
     function renderContextPopover() {
         if (!ctxPopover.classList.contains('open')) return;
+        if (ctxSmartMode) {
+            renderSmartCompactInsidePopover();
+            return;
+        }
+        ctxPopover.classList.remove('is-smart-compact');
         const cfg = getToolkitSettings();
         const convId = getActiveConversationId();
         const d = (lastContextData && lastContextData.convId === convId) ? lastContextData : null;
@@ -29657,13 +30389,16 @@ function initToolkitFeatures() {
                     <span class="agy-ctx-meta-sep">·</span>
                     <span class="agy-ctx-meta-item">${tk('ctxLastOut')}: <strong>${formatCompactTokens(d.outputTokens)}</strong></span>
                 </div>
-                <button type="button" class="agy-ctx-compact-btn" id="agy-ctx-copy-compact">
-                    <span class="agy-ctx-compact-left">
-                        <span style="color:#fbbf24;display:inline-flex;">${AGY_CTX_ICONS.scissors}</span>
-                        <span id="agy-ctx-copy-lbl">${tk('ctxCopyCompact')}</span>
-                    </span>
-                    ${reclaimBadgeHtml}
-                </button>
+                <div class="agy-ctx-compact-row">
+                    <button type="button" class="agy-ctx-compact-btn" id="agy-ctx-smart-compact" style="flex:1;">
+                        <span class="agy-ctx-compact-left">
+                            <span style="color:#fbbf24;display:inline-flex;">${AGY_CTX_ICONS.scissors}</span>
+                            <span>${isRuLocale() ? 'Умный /compact' : 'Smart /compact'}</span>
+                        </span>
+                        ${reclaimBadgeHtml}
+                    </button>
+                    <button type="button" class="agy-ctx-compact-quick" id="agy-ctx-copy-compact" title="${tk('ctxCopyCompact')}">📋</button>
+                </div>
             `;
         }
 
@@ -29686,16 +30421,22 @@ function initToolkitFeatures() {
                 try { await fetch('http://127.0.0.1:39228/restart'); } catch (err) {}
             });
         }
+        const smartBtn = ctxPopover.querySelector('#agy-ctx-smart-compact');
+        if (smartBtn) {
+            smartBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartMode = true;
+                void loadSmartCompactPlan(false);
+            });
+        }
         const copyBtn = ctxPopover.querySelector('#agy-ctx-copy-compact');
         if (copyBtn) {
-            copyBtn.addEventListener('click', async () => {
+            copyBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
                 try {
                     await navigator.clipboard.writeText('/compact');
-                    const lbl = copyBtn.querySelector('#agy-ctx-copy-lbl');
-                    if (lbl) {
-                        lbl.textContent = '✓ ' + tk('ctxCopied');
-                        setTimeout(() => { if (lbl.isConnected) lbl.textContent = tk('ctxCopyCompact'); }, 1500);
-                    }
+                    copyBtn.textContent = '✓';
+                    setTimeout(() => { if (copyBtn.isConnected) copyBtn.textContent = '📋'; }, 1500);
                 } catch (e) {}
             });
         }
@@ -30276,13 +31017,29 @@ function initToolkitFeatures() {
         closePromptDrawer();
         commitInlinePopover(false);
         starToast.classList.remove('visible');
-        if (ctxPopover.classList.contains('open')) {
+        lastCtxAnchorEl = anchorEl || lastCtxAnchorEl;
+        if (ctxPopover.classList.contains('open') && !ctxSmartMode) {
             ctxPopover.classList.remove('open');
             return;
         }
-        positionDropdownUnderAnchor(ctxPopover, anchorEl, 350);
+        ctxSmartMode = false;
+        ctxPopover.classList.remove('is-smart-compact');
+        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, 350);
         ctxPopover.classList.add('open');
         renderContextPopover();
+        syncNativePortalOverlay();
+    }
+
+    function openSmartCompactPopover(anchorEl) {
+        closePromptDrawer();
+        commitInlinePopover(false);
+        starToast.classList.remove('visible');
+        lastCtxAnchorEl = anchorEl || document.getElementById('agy-ctx-mini-bar') || document.getElementById('antigravity-version-btn');
+        ctxSmartMode = true;
+        ctxPopover.classList.add('open', 'is-smart-compact');
+        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(540, window.innerWidth - 24));
+        syncNativePortalOverlay();
+        void loadSmartCompactPlan(false);
     }
 
     const AGY_MSG_SELECTOR = '[data-testid="user-message-content"], [data-testid="voice-user-message"], [data-testid="agent-response"], [data-bubble-side="agent"], [data-testid="voice-agent-message"]';
@@ -30977,9 +31734,11 @@ function initToolkitFeatures() {
 
     const onOutsideClick = (e) => {
         if (ctxPopover.classList.contains('open')) {
+            if (!e || !e.target || e.target.isConnected === false) return;
             const mini = document.getElementById('agy-ctx-mini-bar');
             if (!ctxPopover.contains(e.target) && (!mini || !mini.contains(e.target))) {
                 ctxPopover.classList.remove('open');
+                syncNativePortalOverlay();
             }
         }
         if (quotaPopover.classList.contains('open')) {
@@ -32121,6 +32880,7 @@ function initToolkitFeatures() {
             }
         },
         openContextPopover: openContextPopoverNearMiniBar,
+        openSmartCompact: openSmartCompactPopover,
         toggleBookmarksPopover: toggleBookmarksPopover,
         openChatSearch: openChatSearchModal,
         closePopovers: () => {
@@ -32404,6 +33164,10 @@ function initLanguageSwitcher() {
     const langDropdown = document.createElement('div');
     langDropdown.id = 'agy-lang-dropdown';
     langDropdown.className = 'agy-lang-dropdown';
+    const langSupportsPopover = typeof langDropdown.showPopover === 'function';
+    if (langSupportsPopover) {
+        try { langDropdown.setAttribute('popover', 'manual'); } catch (e) {}
+    }
 
     const AGY_TOP_ICONS = {
         layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
@@ -32757,11 +33521,11 @@ function initLanguageSwitcher() {
                     </div>
                     <div class="agy-mod-stats" id="tk-cm-stats">Loading…</div>
                     <div class="agy-mod-actions">
-                        <button type="button" class="agy-export-btn" id="tk-btn-cm-ui" style="flex:1;justify-content:center;">
-                            <span id="tk-lbl-cm-ui">Open CrossMem panel</span>
-                        </button>
-                        <button type="button" class="agy-export-btn" id="tk-btn-cm-compact" style="justify-content:center;">
+                        <button type="button" class="agy-export-btn" id="tk-btn-cm-compact" style="flex:1;justify-content:center;">
                             <span>✂️</span><span id="tk-lbl-cm-compact">Smart /compact</span>
+                        </button>
+                        <button type="button" class="agy-export-btn" id="tk-btn-cm-search" style="justify-content:center;">
+                            ${AGY_TOP_ICONS.search}<span id="tk-lbl-cm-search">Search</span>
                         </button>
                     </div>
                     <div class="agy-mod-msg" id="tk-cm-msg" style="display:none;"></div>
@@ -32895,6 +33659,8 @@ function initLanguageSwitcher() {
             align-items: center;
             height: 28px;
             box-sizing: border-box;
+            -webkit-app-region: no-drag;
+            pointer-events: auto;
             background: var(--secondary, rgba(128, 128, 128, 0.06));
             border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.28)));
             border-radius: 9999px;
@@ -32916,6 +33682,8 @@ function initLanguageSwitcher() {
             height: 100%;
             min-width: 28px;
             box-sizing: border-box;
+            -webkit-app-region: no-drag;
+            pointer-events: auto;
             padding: 0 7px;
             border-radius: 9999px;
             cursor: pointer;
@@ -32945,30 +33713,35 @@ function initLanguageSwitcher() {
             color: var(--secondary-foreground, var(--foreground));
         }
 
-        /* 12-Language Dropdown */
+        /* 12-Language Dropdown (Top-Layer safe via popover="manual" + max z-index) */
         .agy-lang-dropdown {
             position: fixed;
+            inset: auto;
+            margin: 0;
             top: 40px;
-            right: 180px;
+            right: auto;
+            left: 16px;
             width: 224px;
-            max-height: 360px;
+            max-height: min(380px, calc(100vh - 60px));
             overflow-y: auto;
             background: var(--card, var(--background, #1e1f22));
             border: 1px solid var(--card-border, var(--border, #3c4043));
             border-radius: 10px;
             padding: 6px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
             color: var(--foreground, #e8eaed);
-            z-index: 6650;
+            z-index: 2147483646;
             display: none;
             flex-direction: column;
             gap: 2px;
             font-family: inherit;
             backdrop-filter: blur(12px);
             -webkit-app-region: no-drag;
+            pointer-events: auto;
             user-select: none;
         }
-        .agy-lang-dropdown.open { display: flex; }
+        .agy-lang-dropdown.open { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+        .agy-lang-dropdown:popover-open { display: flex !important; visibility: visible !important; opacity: 1 !important; }
         .agy-lang-drop-title {
             font-size: 10px;
             font-weight: 700;
@@ -34517,8 +35290,9 @@ function initLanguageSwitcher() {
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ id: mod.id, enabled: nextVal })
                         });
-                        if (mod.settingKey && typeof saveToolkitSetting === 'function') {
-                            saveToolkitSetting(mod.settingKey, nextVal);
+                        if (mod.settingKey && window.__agy_toolkit_api && typeof window.__agy_toolkit_api.saveSettings === 'function') {
+                            window.__agy_toolkit_api.saveSettings({ [mod.settingKey]: nextVal });
+                            renderToolkitControls();
                         }
                     } catch (e) {}
                 });
@@ -34574,34 +35348,26 @@ function initLanguageSwitcher() {
         }
     }
 
-    async function openCrossmemDashboard(tab) {
-        setCmMsg('…', false);
-        try {
-            let convId = '';
-            try {
-                const m = String(window.location.href || '').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-                if (m) convId = 'agy:' + m[0];
-            } catch (e) {}
-            const r = await fetch('http://127.0.0.1:39228/api/crossmem/open-ui', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ tab: tab || 'search', sessionUid: tab === 'compact' ? convId : '', lang: isUiRu() ? 'ru' : 'en' })
-            });
-            const d = await r.json();
-            if (d.ok && d.url) {
-                setCmMsg('', false);
-                try { window.open(d.url, '_blank', 'noopener,noreferrer'); } catch (e) {}
-            } else {
-                setCmMsg(d.error || tk('modulesUnavailable'), true);
-            }
-        } catch (err) {
-            setCmMsg(tk('modulesUnavailable'), true);
-        }
-    }
-    const btnCmUi = document.getElementById('tk-btn-cm-ui');
     const btnCmCompact = document.getElementById('tk-btn-cm-compact');
-    if (btnCmUi) btnCmUi.addEventListener('click', (e) => { e.stopPropagation(); void openCrossmemDashboard('search'); });
-    if (btnCmCompact) btnCmCompact.addEventListener('click', (e) => { e.stopPropagation(); void openCrossmemDashboard('compact'); });
+    const btnCmSearch = document.getElementById('tk-btn-cm-search');
+    if (btnCmCompact) {
+        btnCmCompact.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openSmartCompact === 'function') {
+                window.__agy_toolkit_api.openSmartCompact(ctxMiniBar || versionBtn);
+            }
+        });
+    }
+    if (btnCmSearch) {
+        btnCmSearch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openChatSearch === 'function') {
+                window.__agy_toolkit_api.openChatSearch();
+            }
+        });
+    }
 
     let lastVectorStatus = null;
     let vectorStatusUnavailable = false;
@@ -35086,8 +35852,8 @@ function initLanguageSwitcher() {
         setTxt('agy-tab-ai-lbl', tk('tabAi'));
         setTxt('agy-tab-modules-lbl', tk('tabModules'));
         setTxt('agy-tab-updates-lbl', tk('tabInfo'));
-        setTxt('tk-lbl-cm-ui', tk('modulesOpenUi'));
         setTxt('tk-lbl-cm-compact', tk('modulesOpenCompact'));
+        setTxt('tk-lbl-cm-search', tk('tabSearch'));
         setTxt('tk-sec-mod-list', tk('modulesListTitle'));
         setTxt('tk-sec-mod-apps', tk('modulesAppsTitle'));
         setTxt('tk-sec-ctx', tk('ctxSection'));
@@ -35840,11 +36606,15 @@ function initLanguageSwitcher() {
 
     function closeLangDropdown() {
         langDropdown.classList.remove('open');
+        if (langSupportsPopover) {
+            try { if (langDropdown.matches(':popover-open')) langDropdown.hidePopover(); } catch (e) {}
+        }
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
     function toggleLangDropdown() {
-        if (langDropdown.classList.contains('open')) {
+        const isOpen = langDropdown.classList.contains('open') || (langSupportsPopover && (() => { try { return langDropdown.matches(':popover-open'); } catch (e) { return false; } })());
+        if (isOpen) {
             closeLangDropdown();
             return;
         }
@@ -35852,17 +36622,31 @@ function initLanguageSwitcher() {
         if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
             window.__agy_toolkit_api.closePopovers();
         }
+        if (!langDropdown.isConnected) {
+            document.body.appendChild(langDropdown);
+        }
         renderLangPillAndMenu();
         const swEl = document.getElementById('antigravity-lang-switcher');
         const verEl = document.getElementById('antigravity-version-btn');
         const swBox = swEl ? swEl.getBoundingClientRect() : null;
+        const verBox = verEl ? verEl.getBoundingClientRect() : null;
         const anchorBox = (swBox && swBox.width > 0 && swBox.height > 0)
             ? swBox
-            : (verEl ? verEl.getBoundingClientRect() : { bottom: 38, right: window.innerWidth - 16 });
-        langDropdown.style.top = Math.round(anchorBox.bottom + 6) + 'px';
-        langDropdown.style.left = 'auto';
-        langDropdown.style.right = Math.max(10, Math.round(window.innerWidth - anchorBox.right)) + 'px';
+            : ((verBox && verBox.width > 0 && verBox.height > 0) ? verBox : { bottom: 38, right: window.innerWidth - 16 });
+        const dropW = 224;
+        const anchorTop = (anchorBox && anchorBox.bottom > 4) ? Math.round(anchorBox.bottom + 6) : 40;
+        const anchorRight = (anchorBox && anchorBox.right > 40) ? anchorBox.right : (window.innerWidth - 16);
+        const leftPx = Math.max(10, Math.min(window.innerWidth - dropW - 10, Math.round(anchorRight - dropW)));
+        const topPx = Math.max(8, Math.min(window.innerHeight - 160, anchorTop));
+        langDropdown.style.top = topPx + 'px';
+        langDropdown.style.left = leftPx + 'px';
+        langDropdown.style.right = 'auto';
+        langDropdown.style.bottom = 'auto';
+        langDropdown.style.margin = '0';
         langDropdown.classList.add('open');
+        if (langSupportsPopover) {
+            try { if (!langDropdown.matches(':popover-open')) langDropdown.showPopover(); } catch (e) {}
+        }
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
@@ -35947,7 +36731,11 @@ function initLanguageSwitcher() {
         const pref = getPreferredNonEnLanguage();
         if (pref) selectLanguage(pref);
     });
+    btnLangMenu.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+    });
     btnLangMenu.addEventListener('click', (e) => {
+        e.preventDefault();
         e.stopPropagation();
         toggleLangDropdown();
     });

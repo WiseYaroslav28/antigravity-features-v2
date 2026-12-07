@@ -33,7 +33,11 @@ import {
   loadModulesRegistry,
   getCrossmemDetailedStatus,
   ensureCrossmemWebUi,
-  runCrossmemDesktopSetup
+  runCrossmemDesktopSetup,
+  runSmartCompactPlan,
+  runSmartCompactCompile,
+  runSmartCompactEnrichMedia,
+  runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -2436,6 +2440,58 @@ const controlServer = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: true, url: finalUrl, startedNow: started.startedNow }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/compact/plan' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 64 * 1024);
+      const result = await runSmartCompactPlan(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/compact/compile' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 512 * 1024);
+      const result = await runSmartCompactCompile(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/compact/enrich-media' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const result = await runSmartCompactEnrichMedia(__dirname, body?.sha256 || '');
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/compact/save-handoff' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 128 * 1024);
+      const result = await runSmartCompactSaveHandoff(__dirname, body?.handoffDraft || body);
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
     }
     return;

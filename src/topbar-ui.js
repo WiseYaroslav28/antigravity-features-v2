@@ -64,6 +64,10 @@ function initLanguageSwitcher() {
     const langDropdown = document.createElement('div');
     langDropdown.id = 'agy-lang-dropdown';
     langDropdown.className = 'agy-lang-dropdown';
+    const langSupportsPopover = typeof langDropdown.showPopover === 'function';
+    if (langSupportsPopover) {
+        try { langDropdown.setAttribute('popover', 'manual'); } catch (e) {}
+    }
 
     const AGY_TOP_ICONS = {
         layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
@@ -417,11 +421,11 @@ function initLanguageSwitcher() {
                     </div>
                     <div class="agy-mod-stats" id="tk-cm-stats">Loading…</div>
                     <div class="agy-mod-actions">
-                        <button type="button" class="agy-export-btn" id="tk-btn-cm-ui" style="flex:1;justify-content:center;">
-                            <span id="tk-lbl-cm-ui">Open CrossMem panel</span>
-                        </button>
-                        <button type="button" class="agy-export-btn" id="tk-btn-cm-compact" style="justify-content:center;">
+                        <button type="button" class="agy-export-btn" id="tk-btn-cm-compact" style="flex:1;justify-content:center;">
                             <span>✂️</span><span id="tk-lbl-cm-compact">Smart /compact</span>
+                        </button>
+                        <button type="button" class="agy-export-btn" id="tk-btn-cm-search" style="justify-content:center;">
+                            ${AGY_TOP_ICONS.search}<span id="tk-lbl-cm-search">Search</span>
                         </button>
                     </div>
                     <div class="agy-mod-msg" id="tk-cm-msg" style="display:none;"></div>
@@ -555,6 +559,8 @@ function initLanguageSwitcher() {
             align-items: center;
             height: 28px;
             box-sizing: border-box;
+            -webkit-app-region: no-drag;
+            pointer-events: auto;
             background: var(--secondary, rgba(128, 128, 128, 0.06));
             border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.28)));
             border-radius: 9999px;
@@ -576,6 +582,8 @@ function initLanguageSwitcher() {
             height: 100%;
             min-width: 28px;
             box-sizing: border-box;
+            -webkit-app-region: no-drag;
+            pointer-events: auto;
             padding: 0 7px;
             border-radius: 9999px;
             cursor: pointer;
@@ -605,30 +613,35 @@ function initLanguageSwitcher() {
             color: var(--secondary-foreground, var(--foreground));
         }
 
-        /* 12-Language Dropdown */
+        /* 12-Language Dropdown (Top-Layer safe via popover="manual" + max z-index) */
         .agy-lang-dropdown {
             position: fixed;
+            inset: auto;
+            margin: 0;
             top: 40px;
-            right: 180px;
+            right: auto;
+            left: 16px;
             width: 224px;
-            max-height: 360px;
+            max-height: min(380px, calc(100vh - 60px));
             overflow-y: auto;
             background: var(--card, var(--background, #1e1f22));
             border: 1px solid var(--card-border, var(--border, #3c4043));
             border-radius: 10px;
             padding: 6px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
             color: var(--foreground, #e8eaed);
-            z-index: 6650;
+            z-index: 2147483646;
             display: none;
             flex-direction: column;
             gap: 2px;
             font-family: inherit;
             backdrop-filter: blur(12px);
             -webkit-app-region: no-drag;
+            pointer-events: auto;
             user-select: none;
         }
-        .agy-lang-dropdown.open { display: flex; }
+        .agy-lang-dropdown.open { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+        .agy-lang-dropdown:popover-open { display: flex !important; visibility: visible !important; opacity: 1 !important; }
         .agy-lang-drop-title {
             font-size: 10px;
             font-weight: 700;
@@ -2177,8 +2190,9 @@ function initLanguageSwitcher() {
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ id: mod.id, enabled: nextVal })
                         });
-                        if (mod.settingKey && typeof saveToolkitSetting === 'function') {
-                            saveToolkitSetting(mod.settingKey, nextVal);
+                        if (mod.settingKey && window.__agy_toolkit_api && typeof window.__agy_toolkit_api.saveSettings === 'function') {
+                            window.__agy_toolkit_api.saveSettings({ [mod.settingKey]: nextVal });
+                            renderToolkitControls();
                         }
                     } catch (e) {}
                 });
@@ -2234,34 +2248,26 @@ function initLanguageSwitcher() {
         }
     }
 
-    async function openCrossmemDashboard(tab) {
-        setCmMsg('…', false);
-        try {
-            let convId = '';
-            try {
-                const m = String(window.location.href || '').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-                if (m) convId = 'agy:' + m[0];
-            } catch (e) {}
-            const r = await fetch('http://127.0.0.1:39228/api/crossmem/open-ui', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ tab: tab || 'search', sessionUid: tab === 'compact' ? convId : '', lang: isUiRu() ? 'ru' : 'en' })
-            });
-            const d = await r.json();
-            if (d.ok && d.url) {
-                setCmMsg('', false);
-                try { window.open(d.url, '_blank', 'noopener,noreferrer'); } catch (e) {}
-            } else {
-                setCmMsg(d.error || tk('modulesUnavailable'), true);
-            }
-        } catch (err) {
-            setCmMsg(tk('modulesUnavailable'), true);
-        }
-    }
-    const btnCmUi = document.getElementById('tk-btn-cm-ui');
     const btnCmCompact = document.getElementById('tk-btn-cm-compact');
-    if (btnCmUi) btnCmUi.addEventListener('click', (e) => { e.stopPropagation(); void openCrossmemDashboard('search'); });
-    if (btnCmCompact) btnCmCompact.addEventListener('click', (e) => { e.stopPropagation(); void openCrossmemDashboard('compact'); });
+    const btnCmSearch = document.getElementById('tk-btn-cm-search');
+    if (btnCmCompact) {
+        btnCmCompact.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openSmartCompact === 'function') {
+                window.__agy_toolkit_api.openSmartCompact(ctxMiniBar || versionBtn);
+            }
+        });
+    }
+    if (btnCmSearch) {
+        btnCmSearch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openChatSearch === 'function') {
+                window.__agy_toolkit_api.openChatSearch();
+            }
+        });
+    }
 
     let lastVectorStatus = null;
     let vectorStatusUnavailable = false;
@@ -2746,8 +2752,8 @@ function initLanguageSwitcher() {
         setTxt('agy-tab-ai-lbl', tk('tabAi'));
         setTxt('agy-tab-modules-lbl', tk('tabModules'));
         setTxt('agy-tab-updates-lbl', tk('tabInfo'));
-        setTxt('tk-lbl-cm-ui', tk('modulesOpenUi'));
         setTxt('tk-lbl-cm-compact', tk('modulesOpenCompact'));
+        setTxt('tk-lbl-cm-search', tk('tabSearch'));
         setTxt('tk-sec-mod-list', tk('modulesListTitle'));
         setTxt('tk-sec-mod-apps', tk('modulesAppsTitle'));
         setTxt('tk-sec-ctx', tk('ctxSection'));
@@ -3500,11 +3506,15 @@ function initLanguageSwitcher() {
 
     function closeLangDropdown() {
         langDropdown.classList.remove('open');
+        if (langSupportsPopover) {
+            try { if (langDropdown.matches(':popover-open')) langDropdown.hidePopover(); } catch (e) {}
+        }
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
     function toggleLangDropdown() {
-        if (langDropdown.classList.contains('open')) {
+        const isOpen = langDropdown.classList.contains('open') || (langSupportsPopover && (() => { try { return langDropdown.matches(':popover-open'); } catch (e) { return false; } })());
+        if (isOpen) {
             closeLangDropdown();
             return;
         }
@@ -3512,17 +3522,31 @@ function initLanguageSwitcher() {
         if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
             window.__agy_toolkit_api.closePopovers();
         }
+        if (!langDropdown.isConnected) {
+            document.body.appendChild(langDropdown);
+        }
         renderLangPillAndMenu();
         const swEl = document.getElementById('antigravity-lang-switcher');
         const verEl = document.getElementById('antigravity-version-btn');
         const swBox = swEl ? swEl.getBoundingClientRect() : null;
+        const verBox = verEl ? verEl.getBoundingClientRect() : null;
         const anchorBox = (swBox && swBox.width > 0 && swBox.height > 0)
             ? swBox
-            : (verEl ? verEl.getBoundingClientRect() : { bottom: 38, right: window.innerWidth - 16 });
-        langDropdown.style.top = Math.round(anchorBox.bottom + 6) + 'px';
-        langDropdown.style.left = 'auto';
-        langDropdown.style.right = Math.max(10, Math.round(window.innerWidth - anchorBox.right)) + 'px';
+            : ((verBox && verBox.width > 0 && verBox.height > 0) ? verBox : { bottom: 38, right: window.innerWidth - 16 });
+        const dropW = 224;
+        const anchorTop = (anchorBox && anchorBox.bottom > 4) ? Math.round(anchorBox.bottom + 6) : 40;
+        const anchorRight = (anchorBox && anchorBox.right > 40) ? anchorBox.right : (window.innerWidth - 16);
+        const leftPx = Math.max(10, Math.min(window.innerWidth - dropW - 10, Math.round(anchorRight - dropW)));
+        const topPx = Math.max(8, Math.min(window.innerHeight - 160, anchorTop));
+        langDropdown.style.top = topPx + 'px';
+        langDropdown.style.left = leftPx + 'px';
+        langDropdown.style.right = 'auto';
+        langDropdown.style.bottom = 'auto';
+        langDropdown.style.margin = '0';
         langDropdown.classList.add('open');
+        if (langSupportsPopover) {
+            try { if (!langDropdown.matches(':popover-open')) langDropdown.showPopover(); } catch (e) {}
+        }
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
@@ -3607,7 +3631,11 @@ function initLanguageSwitcher() {
         const pref = getPreferredNonEnLanguage();
         if (pref) selectLanguage(pref);
     });
+    btnLangMenu.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+    });
     btnLangMenu.addEventListener('click', (e) => {
+        e.preventDefault();
         e.stopPropagation();
         toggleLangDropdown();
     });

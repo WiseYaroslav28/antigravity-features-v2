@@ -239,3 +239,96 @@ export function stopSpawnedCrossmemUi() {
   } catch {}
   spawnedUiChild = null;
 }
+
+let cachedCrossmemMod = null;
+let cachedCrossmemRoot = '';
+
+async function loadCrossmemModule(toolkitDir) {
+  const loc = resolveCrossmemRoot(toolkitDir);
+  if (!loc) return null;
+  if (cachedCrossmemMod && cachedCrossmemRoot === loc.root) return cachedCrossmemMod;
+  const modUrl = pathToFileURL(path.join(loc.root, 'src', 'index.js')).href;
+  cachedCrossmemMod = await import(modUrl);
+  cachedCrossmemRoot = loc.root;
+  return cachedCrossmemMod;
+}
+
+/**
+ * In-process Smart Compact LLM thesis extraction (ZERO external browser/Web UI needed!).
+ * Syncs the AntiGravity transcript tail first so the latest turns are always analyzed.
+ */
+export async function runSmartCompactPlan(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    try {
+      cm.indexAllSources(db, cfg, { sources: ['agy'], skipGit: true });
+    } catch {}
+    // Also passively discover any newly uploaded images/audio/PDF in this chat (0 API calls)
+    try {
+      cm.scanMediaSources(db, cfg, { sources: ['agy'] });
+    } catch {}
+    const rawId = String(params.sessionUid || params.convId || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    return await cm.extractSmartCompactPlan(db, cfg, {
+      sessionUid,
+      workspace: params.workspace || undefined,
+      fullSession: Boolean(params.fullSession),
+      autoDescribeMedia: params.autoDescribeMedia !== false,
+      mediaEnrichLimit: params.mediaEnrichLimit !== undefined ? Number(params.mediaEnrichLimit) : 4,
+      useDecisionTriage: params.useDecisionTriage !== false,
+    });
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function runSmartCompactCompile(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  if (!params.plan || typeof params.plan !== 'object') {
+    return { ok: false, error: 'plan is required' };
+  }
+  const compiled = cm.compileCompactInstructions(params.plan, params.overrides || {});
+  return { ok: true, ...compiled };
+}
+
+export async function runSmartCompactEnrichMedia(toolkitDir, sha256) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const item = cm.getMediaL1(db, sha256);
+    if (!item.ok) return item;
+    const desc = await cm.describeMediaWithProvider(cfg, {
+      filePath: item.filePath,
+      kind: item.kind,
+      mime: item.mime,
+    });
+    if (!desc.ok) return desc;
+    const saved = cm.registerMedia(db, {
+      filePath: item.filePath,
+      l0Summary: desc.l0Summary,
+      l1Structure: desc.l1Structure,
+      providerUsed: desc.providerUsed,
+    });
+    return { ok: true, item: saved, l1Structure: desc.l1Structure };
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function runSmartCompactSaveHandoff(toolkitDir, handoffDraft) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    return cm.saveChronicleCard(db, cfg, { ...(handoffDraft || {}), actor: 'user:compact-popover' });
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
