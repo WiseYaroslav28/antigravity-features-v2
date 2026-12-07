@@ -32245,7 +32245,9 @@ function initToolkitFeatures() {
     }, 60000);
     const navSyncTimer = setInterval(() => {
         syncPromptNavigator(false, false);
-        ensureQuotaPillMounted();
+        if ((lastQuotaData && lastQuotaData.available && Array.isArray(lastQuotaData.groups) && lastQuotaData.groups.length > 0) || isQuotaLoading) {
+            ensureQuotaPillMounted();
+        }
         if (agyPortalOverlayActive && !isAnyAgyPopupOpen()) {
             syncNativePortalOverlay();
         }

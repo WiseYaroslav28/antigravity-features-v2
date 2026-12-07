@@ -724,6 +724,8 @@ let quotaRefreshInFlight = null;
 let quotaErrorStreak = 0;
 let quotaNextAllowedAt = 0;
 let quotaLastError = null;
+let lastQuotaForceAt = 0;
+const QUOTA_FORCE_COOLDOWN_MS = 8000;
 
 function isRunnableFile(filePath, requireExecutableBit = false) {
   try {
@@ -821,11 +823,13 @@ function saveQuotaCacheToDisk(payload) {
       return;
     }
     fs.mkdirSync(path.dirname(QUOTA_CACHE_FILE), { recursive: true });
-    fs.writeFileSync(QUOTA_CACHE_FILE, JSON.stringify({
+    const tmpFile = `${QUOTA_CACHE_FILE}.tmp-${process.pid}`;
+    fs.writeFileSync(tmpFile, JSON.stringify({
       description: payload.description || '',
       groups: payload.groups,
       fetchedAt: payload.fetchedAt || Date.now()
     }, null, 2), 'utf8');
+    fs.renameSync(tmpFile, QUOTA_CACHE_FILE);
   } catch {}
 }
 
@@ -938,7 +942,12 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
   }
 
   const now = Date.now();
-  if (!force) {
+  if (force) {
+    if (lastQuotaResult && lastQuotaResult.available && (now - lastQuotaForceAt) < QUOTA_FORCE_COOLDOWN_MS) {
+      return { ...lastQuotaResult, agyFound: true, cached: true };
+    }
+    lastQuotaForceAt = now;
+  } else {
     if (now < quotaNextAllowedAt) {
       return buildQuotaFallbackPayload(quotaLastError || 'Retry backoff active', true, lastQuotaResult, quotaNextAllowedAt - now);
     }
@@ -957,6 +966,7 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
         const childEnv = {
           ...process.env,
           VITC_INTERNAL_CLI_CALL: '1',
+          CROSSMEM_INTERNAL_CALL: '1',
           VITC_DISABLE_UI_LOCALIZER: '1',
           AGY_CLI_DISABLE_AUTO_UPDATE: 'true',
           NO_COLOR: '1'
