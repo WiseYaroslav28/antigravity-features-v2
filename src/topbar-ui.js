@@ -188,6 +188,12 @@ function initLanguageSwitcher() {
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-quota">
+                        <span class="update-toggle-label" id="tk-lbl-quota">Model quota indicator</span>
+                        <div class="update-toggle-switch active" id="tk-sw-quota" role="switch" aria-checked="true">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
                     <div class="update-toggle-row agy-row-divider" id="tk-row-hide-upgrade">
                         <div class="agy-row-text">
                             <span class="update-toggle-label" id="tk-lbl-hide-upgrade">Hide Upgrade banner</span>
@@ -2427,6 +2433,8 @@ function initLanguageSwitcher() {
         const valThr = document.getElementById('tk-val-ctx-threshold');
         const valWidth = document.getElementById('tk-val-chat-width');
         const swPnav = document.getElementById('tk-sw-pnav');
+        const rowQuota = document.getElementById('tk-row-quota');
+        const swQuota = document.getElementById('tk-sw-quota');
         const swHideUpd = document.getElementById('tk-sw-hide-upgrade');
         const btnInfoUpgrade = document.getElementById('update-upgrade-action-btn');
         const swHideLang = document.getElementById('tk-sw-hide-lang');
@@ -2460,6 +2468,14 @@ function initLanguageSwitcher() {
         if (swPnav) {
             swPnav.classList.toggle('active', !!cfg.promptNavEnabled);
             swPnav.setAttribute('aria-checked', String(!!cfg.promptNavEnabled));
+        }
+        if (rowQuota) {
+            const agyAvail = window.__agy_quota_available !== false;
+            rowQuota.style.display = agyAvail ? '' : 'none';
+        }
+        if (swQuota) {
+            swQuota.classList.toggle('active', cfg.quotaEnabled !== false);
+            swQuota.setAttribute('aria-checked', String(cfg.quotaEnabled !== false));
         }
         if (swHideUpd) {
             swHideUpd.classList.toggle('active', cfg.hideUpgradeBanner === true);
@@ -2534,6 +2550,7 @@ function initLanguageSwitcher() {
         setTxt('tk-w-wider', tk('wWider'));
         setTxt('tk-w-full', tk('wFull'));
         setTxt('tk-lbl-pnav', tk('promptNav'));
+        setTxt('tk-lbl-quota', tk('quotaToggle'));
         setTxt('tk-sec-mem', tk('memSection'));
         setTxt('tk-lbl-smart-search', tk('memSmartSearch'));
         setTxt('tk-hint-smart-search', tk('memSmartSearchHint'));
@@ -2668,6 +2685,16 @@ function initLanguageSwitcher() {
             if (!window.__agy_toolkit_api) return;
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ promptNavEnabled: !cur.promptNavEnabled });
+            renderToolkitControls();
+        });
+    }
+    const rowQuota = document.getElementById('tk-row-quota');
+    if (rowQuota) {
+        rowQuota.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ quotaEnabled: cur.quotaEnabled === false });
             renderToolkitControls();
         });
     }

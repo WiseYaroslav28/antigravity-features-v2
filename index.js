@@ -8,7 +8,7 @@ import http from "http";
 import https from "https";
 import os from "os";
 import { fileURLToPath } from 'url';
-import { exec, execSync, spawn } from 'child_process';
+import { exec, execFile, execSync, spawn } from 'child_process';
 import crypto from "crypto";
 import { startBackupLoop, runBackupCycle } from "./backup_manager.js";
 import { syncMemoryGraph, getMemoryGraphStats, getRelatedConversations, getGraphBoostMap } from "./memory_graph.js";
@@ -46,6 +46,12 @@ const MEMORY_VECTOR_RUNTIME_DIR = path.join(__dirname, "backups", "vector-runtim
 const MEMORY_VECTORS_DB = path.join(__dirname, "backups", "memory-vectors.db");
 const BYOK_SECRETS_FILE = path.join(__dirname, "backups", "byok-secrets.json");
 const BYOK_USAGE_FILE = path.join(__dirname, "backups", "byok-usage.json");
+const QUOTA_CACHE_FILE = path.join(__dirname, "backups", "quota-usage.json");
+const QUOTA_POLL_INTERVAL_MS = 180000;
+const QUOTA_SERVER_COOLDOWN_MS = 60000;
+const QUOTA_CMD_TIMEOUT_MS = 20000;
+const QUOTA_DISK_CACHE_MAX_AGE_MS = 15 * 60 * 1000;
+const QUOTA_BACKOFF_STEPS_MS = [60000, 120000, 240000, 480000];
 const ANTIGRAVITY_GLOBAL_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-memory");
 const LOCAL_MEMORY_SKILL_FILE = path.join(__dirname, "skills", "antigravity-memory", "SKILL.md");
 const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-decisions");
@@ -176,6 +182,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   contextThreshold: 80,
   chatWidth: "default",
   promptNavEnabled: true,
+  quotaEnabled: true,
   hideUpgradeBanner: false,
   hideLangCapsule: false,
   smartSearch: true,
@@ -199,6 +206,7 @@ function sanitizeToolkitSettings(raw) {
     contextThreshold: Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80,
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
     promptNavEnabled: merged.promptNavEnabled !== false,
+    quotaEnabled: merged.quotaEnabled !== false,
     hideUpgradeBanner: merged.hideUpgradeBanner === true,
     hideLangCapsule: merged.hideLangCapsule === true,
     smartSearch: merged.smartSearch !== false,
@@ -456,7 +464,16 @@ function fetchHttpsText(url, redirectsLeft = 5) {
   });
 }
 
-log(`Starting AntiGravity Features v2 Service (v${getLocalVersionInfo().version})...`);
+const IS_HEADLESS_SUBAGENT_CALL = (
+  process.env.VITC_DISABLE_UI_LOCALIZER === "1" ||
+  process.env.VITC_INTERNAL_CLI_CALL === "1" ||
+  process.env.VITC_SUBAGENT_SESSION === "1"
+);
+let isPrimaryUiInstance = !IS_HEADLESS_SUBAGENT_CALL;
+
+if (!IS_HEADLESS_SUBAGENT_CALL) {
+  log(`Starting AntiGravity Features v2 Service (v${getLocalVersionInfo().version})...`);
+}
 
 function spawnExitPatcher(extraArgs = []) {
   const exitPatcherPath = path.join(__dirname, 'exit_patcher.cjs');
@@ -697,6 +714,302 @@ function readConversationContextUsage(convId) {
   } catch (err) {
     return { available: false, reason: err.message };
   }
+}
+
+// Official agy CLI Model Quota Monitor (zero proxy, zero OAuth, 0 turns / 0 tokens via `agy usage --json`)
+let __cachedAgyBin = undefined;
+let __cachedAgyMissAt = 0;
+let lastQuotaResult = null;
+let quotaRefreshInFlight = null;
+let quotaErrorStreak = 0;
+let quotaNextAllowedAt = 0;
+let quotaLastError = null;
+
+function isRunnableFile(filePath, requireExecutableBit = false) {
+  try {
+    if (!filePath) return false;
+    const st = fs.statSync(filePath);
+    if (!st.isFile()) return false;
+    if (requireExecutableBit && process.platform !== 'win32') {
+      fs.accessSync(filePath, fs.constants.X_OK);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resolveAgyBinary(forceRecheck = false) {
+  const now = Date.now();
+  if (!forceRecheck) {
+    if (typeof __cachedAgyBin === 'string' && isRunnableFile(__cachedAgyBin, true)) {
+      return __cachedAgyBin;
+    }
+    if (__cachedAgyBin === null && (now - __cachedAgyMissAt) < 60000) {
+      return null;
+    }
+  }
+
+  const isWin = process.platform === 'win32';
+  const candidates = [];
+  if (isWin) {
+    const localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+    candidates.push(path.join(localAppData, 'agy', 'bin', 'agy.exe'));
+    candidates.push(path.join(os.homedir(), 'AppData', 'Local', 'agy', 'bin', 'agy.exe'));
+    candidates.push(path.join(os.homedir(), '.agy', 'bin', 'agy.exe'));
+    if (process.env.ProgramFiles) candidates.push(path.join(process.env.ProgramFiles, 'agy', 'bin', 'agy.exe'));
+    if (process.env['ProgramFiles(x86)']) candidates.push(path.join(process.env['ProgramFiles(x86)'], 'agy', 'bin', 'agy.exe'));
+  } else {
+    candidates.push(path.join(os.homedir(), '.local', 'bin', 'agy'));
+    candidates.push(path.join(os.homedir(), '.agy', 'bin', 'agy'));
+    candidates.push('/opt/homebrew/bin/agy');
+    candidates.push('/usr/local/bin/agy');
+    candidates.push('/usr/bin/agy');
+  }
+
+  const envPath = String(process.env.PATH || '');
+  for (const dir of envPath.split(path.delimiter)) {
+    const cleanDir = dir.trim().replace(/^"+|"+$/g, '');
+    if (!cleanDir) continue;
+    candidates.push(path.join(cleanDir, isWin ? 'agy.exe' : 'agy'));
+  }
+
+  for (const candidate of candidates) {
+    if (isRunnableFile(candidate, true)) {
+      __cachedAgyBin = candidate;
+      __cachedAgyMissAt = 0;
+      return candidate;
+    }
+  }
+
+  __cachedAgyBin = null;
+  __cachedAgyMissAt = now;
+  return null;
+}
+
+function loadQuotaCacheFromDisk() {
+  try {
+    if (!fs.existsSync(QUOTA_CACHE_FILE)) return null;
+    const raw = JSON.parse(fs.readFileSync(QUOTA_CACHE_FILE, 'utf8'));
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.groups) || raw.groups.length === 0) {
+      return null;
+    }
+    const fetchedAt = Number(raw.fetchedAt || raw.updatedAt || 0);
+    if (!Number.isFinite(fetchedAt) || fetchedAt <= 0 || (Date.now() - fetchedAt) > QUOTA_DISK_CACHE_MAX_AGE_MS) {
+      return null;
+    }
+    lastQuotaResult = {
+      ok: true,
+      available: true,
+      stale: false,
+      fromCache: true,
+      agyFound: Boolean(resolveAgyBinary(false)),
+      description: String(raw.description || ''),
+      groups: raw.groups,
+      fetchedAt,
+      updatedAt: fetchedAt
+    };
+    return lastQuotaResult;
+  } catch {
+    return null;
+  }
+}
+
+function saveQuotaCacheToDisk(payload) {
+  try {
+    if (IS_HEADLESS_SUBAGENT_CALL || !payload || !payload.available || !Array.isArray(payload.groups) || payload.groups.length === 0) {
+      return;
+    }
+    fs.mkdirSync(path.dirname(QUOTA_CACHE_FILE), { recursive: true });
+    fs.writeFileSync(QUOTA_CACHE_FILE, JSON.stringify({
+      description: payload.description || '',
+      groups: payload.groups,
+      fetchedAt: payload.fetchedAt || Date.now()
+    }, null, 2), 'utf8');
+  } catch {}
+}
+
+function parseAgyUsageOutput(stdout) {
+  const raw = String(stdout || '').trim();
+  if (!raw) throw new Error('Empty agy usage output');
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    const startIdx = raw.indexOf('{');
+    const endIdx = raw.lastIndexOf('}');
+    if (startIdx >= 0 && endIdx > startIdx) {
+      parsed = JSON.parse(raw.slice(startIdx, endIdx + 1));
+    }
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('Invalid JSON from agy usage');
+  }
+
+  const cmdData = (parsed.command && parsed.command.data && typeof parsed.command.data === 'object')
+    ? parsed.command.data
+    : ((parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed);
+  const rawGroups = Array.isArray(cmdData.groups) ? cmdData.groups : [];
+
+  if (parsed.status && String(parsed.status).toUpperCase() !== 'SUCCESS' && rawGroups.length === 0) {
+    throw new Error(String(parsed.error || parsed.message || `agy status ${parsed.status}`));
+  }
+  if (rawGroups.length === 0) {
+    throw new Error('No model quota groups returned by agy usage');
+  }
+
+  const groups = rawGroups.map((g) => {
+    const srcBuckets = Array.isArray(g && g.buckets) ? g.buckets : [];
+    const buckets = srcBuckets.map((b) => {
+      const rawFrac = Number(b && b.remaining_fraction);
+      const frac = Number.isFinite(rawFrac) ? Math.min(1, Math.max(0, rawFrac)) : 0;
+      return {
+        id: String((b && b.id) || ''),
+        name: String((b && b.name) || ''),
+        description: String((b && b.description) || ''),
+        window: String((b && b.window) || ''),
+        remaining_fraction: frac,
+        reset_time: b && b.reset_time ? String(b.reset_time) : null
+      };
+    });
+    return {
+      name: String((g && g.name) || ''),
+      description: String((g && g.description) || ''),
+      buckets
+    };
+  });
+
+  return {
+    description: String(cmdData.description || ''),
+    groups
+  };
+}
+
+function buildQuotaFallbackPayload(errorMsg, agyFound, prevValid, retryAfterMs = 0) {
+  const errStr = String(errorMsg || 'Quota fetch error');
+  if (prevValid && prevValid.available && Array.isArray(prevValid.groups) && prevValid.groups.length > 0) {
+    return {
+      ok: true,
+      available: true,
+      stale: true,
+      agyFound: Boolean(agyFound),
+      description: String(prevValid.description || ''),
+      groups: prevValid.groups,
+      fetchedAt: prevValid.fetchedAt,
+      updatedAt: prevValid.fetchedAt,
+      lastError: errStr,
+      retryAfterMs: Math.max(0, Number(retryAfterMs) || 0)
+    };
+  }
+  return {
+    ok: true,
+    available: false,
+    stale: false,
+    agyFound: Boolean(agyFound),
+    description: '',
+    groups: [],
+    fetchedAt: 0,
+    updatedAt: Date.now(),
+    lastError: errStr,
+    retryAfterMs: Math.max(0, Number(retryAfterMs) || 0)
+  };
+}
+
+async function refreshQuotaUsage({ force = false, background = false } = {}) {
+  if (IS_HEADLESS_SUBAGENT_CALL) {
+    return buildQuotaFallbackPayload('Disabled in headless subagent session', false, null);
+  }
+
+  const agyBin = resolveAgyBinary(force);
+  if (!agyBin) {
+    return {
+      ok: true,
+      available: false,
+      stale: false,
+      agyFound: false,
+      reason: 'agy_not_found',
+      description: '',
+      groups: [],
+      fetchedAt: 0,
+      updatedAt: Date.now(),
+      lastError: 'agy CLI binary not found'
+    };
+  }
+
+  const now = Date.now();
+  if (!force) {
+    if (now < quotaNextAllowedAt) {
+      return buildQuotaFallbackPayload(quotaLastError || 'Retry backoff active', true, lastQuotaResult, quotaNextAllowedAt - now);
+    }
+    if (lastQuotaResult && lastQuotaResult.available && !lastQuotaResult.stale && (now - lastQuotaResult.fetchedAt) < QUOTA_SERVER_COOLDOWN_MS) {
+      return { ...lastQuotaResult, agyFound: true, cached: true };
+    }
+  }
+
+  if (quotaRefreshInFlight) {
+    return quotaRefreshInFlight;
+  }
+
+  quotaRefreshInFlight = (async () => {
+    try {
+      const stdout = await new Promise((resolve, reject) => {
+        const childEnv = {
+          ...process.env,
+          VITC_INTERNAL_CLI_CALL: '1',
+          VITC_DISABLE_UI_LOCALIZER: '1',
+          AGY_CLI_DISABLE_AUTO_UPDATE: 'true',
+          NO_COLOR: '1'
+        };
+        execFile(agyBin, ['usage', '--json'], {
+          windowsHide: true,
+          timeout: QUOTA_CMD_TIMEOUT_MS,
+          maxBuffer: 1024 * 1024,
+          env: childEnv
+        }, (err, out, stderr) => {
+          if (err) {
+            const detail = String(stderr || err.message || 'agy usage failed').trim().split(/\r?\n/)[0];
+            reject(new Error(detail));
+            return;
+          }
+          resolve(out);
+        });
+      });
+
+      const parsed = parseAgyUsageOutput(stdout);
+      const fetchedAt = Date.now();
+      quotaErrorStreak = 0;
+      quotaNextAllowedAt = 0;
+      quotaLastError = null;
+      lastQuotaResult = {
+        ok: true,
+        available: true,
+        stale: false,
+        fromCache: false,
+        agyFound: true,
+        description: parsed.description,
+        groups: parsed.groups,
+        fetchedAt,
+        updatedAt: fetchedAt
+      };
+      saveQuotaCacheToDisk(lastQuotaResult);
+      return lastQuotaResult;
+    } catch (err) {
+      quotaErrorStreak += 1;
+      const stepIdx = Math.min(quotaErrorStreak - 1, QUOTA_BACKOFF_STEPS_MS.length - 1);
+      const backoffMs = QUOTA_BACKOFF_STEPS_MS[stepIdx];
+      quotaNextAllowedAt = Date.now() + backoffMs;
+      quotaLastError = err && err.message ? err.message : 'Unknown error';
+      if (!background || quotaErrorStreak === 1) {
+        log(`[Quota] agy usage failed (#${quotaErrorStreak}, backoff ${Math.round(backoffMs / 60000)}m): ${quotaLastError}`);
+      }
+      return buildQuotaFallbackPayload(quotaLastError, true, lastQuotaResult, backoffMs);
+    }
+  })().finally(() => {
+    quotaRefreshInFlight = null;
+  });
+
+  return quotaRefreshInFlight;
 }
 
 function cleanExportUserText(raw) {
@@ -1896,6 +2209,23 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/quota-usage') {
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const isForce = parsedUrl.searchParams.get('force') === '1' || parsedUrl.searchParams.get('force') === 'true';
+      const data = await refreshQuotaUsage({ force: isForce });
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify(data));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, available: false, agyFound: Boolean(resolveAgyBinary(false)), error: err.message }));
+    }
+    return;
+  }
+
   if (reqPath === '/export-chat') {
     try {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
@@ -2167,6 +2497,7 @@ const controlServer = http.createServer(async (req, res) => {
           body.contextAutoPopup !== undefined ||
           body.contextThreshold !== undefined ||
           body.promptNavEnabled !== undefined ||
+          body.quotaEnabled !== undefined ||
           body.hideUpgradeBanner !== undefined ||
           body.hideLangCapsule !== undefined ||
           body.smartSearch !== undefined ||
@@ -2214,6 +2545,7 @@ const controlServer = http.createServer(async (req, res) => {
             body.contextAutoPopup !== undefined ||
             body.contextThreshold !== undefined ||
             body.promptNavEnabled !== undefined ||
+            body.quotaEnabled !== undefined ||
             body.hideUpgradeBanner !== undefined ||
             body.hideLangCapsule !== undefined ||
             body.smartSearch !== undefined ||
@@ -2315,6 +2647,7 @@ const controlServer = http.createServer(async (req, res) => {
       versionTransition,
       hotUpdateNotice,
       autoUpdate: settings.autoUpdate !== false,
+      quotaAvailable: Boolean(resolveAgyBinary(false)),
       toolkitSettings: settings.toolkitSettings || null,
       uiLang: settings.uiLang || null,
       preferredLocale: settings.preferredLocale || null,
@@ -2553,18 +2886,13 @@ const controlServer = http.createServer(async (req, res) => {
   res.end();
 });
 
-const IS_HEADLESS_SUBAGENT_CALL = (
-  process.env.VITC_DISABLE_UI_LOCALIZER === "1" ||
-  process.env.VITC_INTERNAL_CLI_CALL === "1" ||
-  process.env.VITC_SUBAGENT_SESSION === "1"
-);
-let isPrimaryUiInstance = !IS_HEADLESS_SUBAGENT_CALL;
-
 controlServer.on('error', (err) => {
   if (err && err.code === 'EADDRINUSE') {
     isPrimaryUiInstance = false;
   }
-  log(`Control HTTP server port 39228 notice: ${err.message}`);
+  if (!IS_HEADLESS_SUBAGENT_CALL) {
+    log(`Control HTTP server port 39228 notice: ${err.message}`);
+  }
 });
 
 if (!IS_HEADLESS_SUBAGENT_CALL) {
@@ -3329,26 +3657,48 @@ server.tool(
 // Graceful termination handlers for MCP on Windows (clean exit with zero child processes spawned on refresh)
 if (process.env.VITC_STANDALONE_DAEMON !== "1") {
   process.stdin.on("close", () => {
-    log("MCP Stdio connection closed. Exiting process cleanly.");
+    if (!IS_HEADLESS_SUBAGENT_CALL) {
+      log("MCP Stdio connection closed. Exiting process cleanly.");
+    }
     process.exit(0);
   });
 
   process.stdin.on("end", () => {
-    log("MCP Stdio connection ended. Exiting process cleanly.");
+    if (!IS_HEADLESS_SUBAGENT_CALL) {
+      log("MCP Stdio connection ended. Exiting process cleanly.");
+    }
     process.exit(0);
   });
 
   // Connect MCP Transport FIRST to establish JSON-RPC handshake immediately
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  log("MCP Server connected and listening on stdio.");
+  if (!IS_HEADLESS_SUBAGENT_CALL) {
+    log("MCP Server connected and listening on stdio.");
+  }
 } else {
-  log("Standalone Control HTTP Daemon started on port 39228.");
+  if (!IS_HEADLESS_SUBAGENT_CALL) {
+    log("Standalone Control HTTP Daemon started on port 39228.");
+  }
 }
 
 if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
   // Start background config backup loop
   startBackupLoop(30000);
+
+  // Hydrate recent agy quota snapshot from disk, then refresh gently (every 3m while UI heartbeat is active)
+  loadQuotaCacheFromDisk();
+  setTimeout(() => {
+    if (!isPrimaryUiInstance) return;
+    if ((getSettings().toolkitSettings || {}).quotaEnabled === false) return;
+    refreshQuotaUsage({ background: true }).catch(() => {});
+  }, 7000);
+  setInterval(() => {
+    if (!isPrimaryUiInstance) return;
+    if ((getSettings().toolkitSettings || {}).quotaEnabled === false) return;
+    if (!lastUiHeartbeatAt || (Date.now() - lastUiHeartbeatAt) > 5 * 60 * 1000) return;
+    refreshQuotaUsage({ background: true }).catch(() => {});
+  }, QUOTA_POLL_INTERVAL_MS);
 
   // Schedule automatic GitHub update checks (10s after boot, then every 30 minutes)
   setTimeout(() => {
