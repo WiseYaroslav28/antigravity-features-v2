@@ -19,6 +19,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const ct = document.getElementById('agy-ctx-alert-toast');
             const st = document.getElementById('agy-star-toast');
             const bi = document.getElementById('agy-bm-inline-popover');
+            const qp = document.getElementById('agy-quota-popover');
             const tb = document.getElementById('agy-tour-backdrop');
             return !!(
                 (tw && tw.classList.contains('show-popup')) ||
@@ -28,6 +29,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (ct && ct.classList.contains('visible')) ||
                 (st && st.classList.contains('visible')) ||
                 (bi && bi.classList.contains('open')) ||
+                (qp && qp.classList.contains('open')) ||
                 (tb && tb.classList.contains('open'))
             );
         };
@@ -1125,6 +1127,26 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Full',
         promptNav: 'Chat message bookmarks',
+        quotaToggle: 'Model quota indicator',
+        quotaTitle: 'Model Quotas',
+        quotaShort5h: '5h',
+        quotaShort7d: '7d',
+        quota5h: '5-hour limit',
+        quota7d: 'Weekly limit',
+        quotaLoading: 'Loading quotas…',
+        quotaUnavailable: 'Unavailable (check agy CLI sign-in)',
+        quotaReset: 'Resets in {time}',
+        quotaFull: 'Full · countdown not started',
+        quotaUpdated: 'Updated {time}',
+        quotaJustNow: 'just now',
+        quotaRefresh: 'Refresh quotas',
+        quotaSecAgo: '{n}s ago',
+        quotaMinAgo: '{n}m ago',
+        quotaHrAgo: '{n}h ago',
+        quotaDayHours: '{d}d {h}h',
+        quotaHourMin: '{h}h {m}m',
+        quotaMin: '{m}m',
+        quotaLtMin: '<1m',
         exportChat: "Export chat to Markdown",
         exporting: 'Exporting…',
         exported: 'Exported!',
@@ -1350,6 +1372,26 @@ const TOOLKIT_I18N = {
         wWider: '1200px',
         wFull: 'Макс',
         promptNav: 'Закладки сообщений в чате',
+        quotaToggle: 'Индикатор квот у модели',
+        quotaTitle: 'Квоты моделей',
+        quotaShort5h: '5ч',
+        quotaShort7d: '7д',
+        quota5h: '5-часовой лимит',
+        quota7d: 'Недельный лимит',
+        quotaLoading: 'Загрузка квот…',
+        quotaUnavailable: 'Недоступно (проверьте вход в agy CLI)',
+        quotaReset: 'Сброс через {time}',
+        quotaFull: 'Полный · отсчёт ещё не начат',
+        quotaUpdated: 'Обновлено {time}',
+        quotaJustNow: 'только что',
+        quotaRefresh: 'Обновить квоты',
+        quotaSecAgo: '{n} сек назад',
+        quotaMinAgo: '{n} мин назад',
+        quotaHrAgo: '{n} ч назад',
+        quotaDayHours: '{d}д {h}ч',
+        quotaHourMin: '{h}ч {m}м',
+        quotaMin: '{m}м',
+        quotaLtMin: '<1м',
         exportChat: "Экспорт диалога в Markdown",
         exporting: 'Экспорт…',
         exported: 'Сохранено!',
@@ -24455,7 +24497,7 @@ function shouldIgnore(node) {
     const isSpecialUiText = isMatchSpecial(textVal) || isMatchSpecial(ariaVal) || isMatchSpecial(titleVal) || isMatchSpecial(tooltipVal) || isMatchSpecial(placeholderVal);
 
     if (checkEl && typeof checkEl.closest === 'function') {
-        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, #agy-tour-backdrop, #agy-tour-card, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-quota-popover, #agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, #agy-tour-backdrop, #agy-tour-card, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
             return true;
         }
         // Защита терминальных команд внутри карточек run-command / terminal-card (не затрагивая кнопки и тултипы)
@@ -25792,7 +25834,7 @@ function translateTextNode(node) {
         if (node.nodeType !== Node.TEXT_NODE) return;
         const pElFast = node.parentElement;
         if (pElFast && typeof pElFast.closest === 'function') {
-            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
                 return;
             }
             if (
@@ -26906,6 +26948,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
     promptNavEnabled: true,
+    quotaEnabled: true,
     hideUpgradeBanner: false,
     hideLangCapsule: false,
     smartSearch: true,
@@ -26936,6 +26979,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
+    merged.quotaEnabled = merged.quotaEnabled !== false;
     merged.hideUpgradeBanner = merged.hideUpgradeBanner === true;
     merged.hideLangCapsule = merged.hideLangCapsule === true;
     merged.smartSearch = merged.smartSearch !== false;
@@ -27060,6 +27104,151 @@ function formatCompactTokens(num) {
     return String(n);
 }
 
+const AGY_QUOTA_FIVE_HOURS_MS = 5 * 3600 * 1000;
+
+function escapeQuotaHtml(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function getQuotaRemainColor(pct) {
+    const val = Number(pct);
+    if (!Number.isFinite(val) || val <= 20) return '#f87171';
+    if (val <= 50) return '#fbbf24';
+    return '#34d399';
+}
+
+function isQuotaResetUnstarted(bucket) {
+    if (!bucket || !bucket.reset_time) return true;
+    const rt = Date.parse(bucket.reset_time);
+    return !Number.isFinite(rt) || rt <= 86400000;
+}
+
+function normalizeQuotaMatchText(str) {
+    return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function getActiveModelLabelFromDom() {
+    try {
+        if (typeof document === 'undefined') return '';
+        const btn = document.querySelector('button[data-testid="model-selector-trigger"]');
+        if (!btn) return '';
+        return String(btn.innerText || btn.textContent || '').replace(/\s+/g, ' ').trim();
+    } catch (e) {
+        return '';
+    }
+}
+
+function selectActiveQuotaGroup(groups, activeModelText) {
+    if (!Array.isArray(groups) || groups.length === 0) return null;
+    if (groups.length === 1) return groups[0];
+
+    const rawModel = String(activeModelText || '');
+    const baseModel = rawModel.replace(/\([^)]*\)/g, ' ').replace(/\b(?:extra\s+high|minimal|medium|high|low|max)\b/gi, ' ');
+    const normFull = normalizeQuotaMatchText(rawModel);
+    const normBase = normalizeQuotaMatchText(baseModel);
+
+    if (normFull || normBase) {
+        let bestGroup = null;
+        let bestScore = 0;
+
+        for (let i = 0; i < groups.length; i++) {
+            const g = groups[i];
+            const hay = normalizeQuotaMatchText((g && g.description ? g.description : '') + ' ' + (g && g.name ? g.name : ''));
+            if (!hay) continue;
+            if (normFull && hay.includes(normFull)) return g;
+            if (normBase && normBase.length >= 3 && hay.includes(normBase)) return g;
+
+            const tokens = (normBase || normFull).split(' ').filter((t) => t.length >= 2);
+            let score = 0;
+            for (let j = 0; j < tokens.length; j++) {
+                if (hay.includes(tokens[j])) score += tokens[j].length;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestGroup = g;
+            }
+        }
+        if (bestGroup && bestScore > 0) return bestGroup;
+
+        // Model family heuristic fallback
+        let familyRe = null;
+        if (/claude/i.test(rawModel)) familyRe = /claude/i;
+        else if (/\bgpt\b|openai|\bo[134]-/i.test(rawModel)) familyRe = /gpt|openai/i;
+        else if (/gemini/i.test(rawModel)) familyRe = /gemini/i;
+        if (familyRe) {
+            const famHit = groups.find((g) => familyRe.test((g && g.description ? g.description : '') + ' ' + (g && g.name ? g.name : '')));
+            if (famHit) return famHit;
+        }
+    }
+
+    return groups[0];
+}
+
+function compute5hTimerInfo(bucket, nowMs = Date.now()) {
+    if (isQuotaResetUnstarted(bucket)) {
+        return { unstarted: true, remainingMs: AGY_QUOTA_FIVE_HOURS_MS, ratio: 1, label: '5:00', resetMs: 0 };
+    }
+    const resetMs = Date.parse(bucket.reset_time);
+    const remMs = Math.max(0, Math.min(AGY_QUOTA_FIVE_HOURS_MS, resetMs - nowMs));
+    const ratio = Math.max(0, Math.min(1, remMs / AGY_QUOTA_FIVE_HOURS_MS));
+    const totalMins = Math.ceil(remMs / 60000);
+    const h = Math.floor(totalMins / 60);
+    const m = totalMins % 60;
+    return {
+        unstarted: false,
+        remainingMs: remMs,
+        ratio,
+        label: `${h}:${String(m).padStart(2, '0')}`,
+        resetMs
+    };
+}
+
+function formatResetCountdown(resetIso, nowMs = Date.now(), tr = tk) {
+    if (!resetIso) return '';
+    const ms = Date.parse(resetIso);
+    if (!Number.isFinite(ms) || ms <= 86400000) return '';
+    const diffMs = ms - nowMs;
+    if (diffMs <= 60000) return tr('quotaLtMin');
+    const totalMin = Math.ceil(diffMs / 60000);
+    const d = Math.floor(totalMin / (24 * 60));
+    const h = Math.floor((totalMin % (24 * 60)) / 60);
+    const m = totalMin % 60;
+    if (d > 0) return tr('quotaDayHours', { d, h });
+    if (h > 0) return tr('quotaHourMin', { h, m });
+    return tr('quotaMin', { m });
+}
+
+function formatQuotaUpdatedAgo(updatedAt, nowMs = Date.now(), tr = tk) {
+    const ts = Number(updatedAt || 0);
+    if (!Number.isFinite(ts) || ts <= 0) return '';
+    const diffSec = Math.max(0, Math.floor((nowMs - ts) / 1000));
+    if (diffSec < 10) return tr('quotaJustNow');
+    if (diffSec < 60) return tr('quotaSecAgo', { n: diffSec });
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return tr('quotaMinAgo', { n: diffMin });
+    const diffHr = Math.floor(diffMin / 60);
+    return tr('quotaHrAgo', { n: diffHr });
+}
+
+function formatLocalResetTime(resetIso) {
+    try {
+        if (!resetIso) return '';
+        const d = new Date(resetIso);
+        if (!Number.isFinite(d.getTime()) || d.getTime() <= 86400000) return '';
+        const now = new Date();
+        const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        return sameDay
+            ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+            : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+        return '';
+    }
+}
+
 function getActiveConversationId() {
     try {
         const href = String(window.location.pathname || '') + ' ' + String(window.location.href || '');
@@ -27164,7 +27353,7 @@ async function exportActiveChatMarkdown() {
 
 function initToolkitFeatures() {
     // Cleanup prior hot-reload instances
-    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-star-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover', 'agy-search-backdrop', 'agy-search-modal'].forEach(id => {
+    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-star-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover', 'agy-search-backdrop', 'agy-search-modal', 'agy-quota-popover', 'agy-model-quota-wrap'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
@@ -28605,6 +28794,220 @@ function initToolkitFeatures() {
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        /* Always-visible Model Quota Indicator next to Model Selector */
+        .agy-model-quota-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 28px;
+            box-sizing: border-box;
+            padding: 0 6px;
+            margin-left: 2px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            user-select: none;
+            flex-shrink: 0;
+            font-family: inherit;
+            transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+        }
+        .agy-model-quota-wrap:hover,
+        .agy-model-quota-wrap[aria-expanded="true"] {
+            background: var(--secondary, rgba(128, 128, 128, 0.12));
+            border-color: var(--border, rgba(128, 128, 128, 0.22));
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-model-quota-wrap.is-loading {
+            opacity: 0.72;
+        }
+        .agy-quota-5h {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 3px;
+            width: 30px;
+        }
+        .agy-quota-5h-track {
+            width: 100%;
+            height: 4px;
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.24);
+            overflow: hidden;
+        }
+        .agy-quota-5h-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.28s ease, background-color 0.28s ease;
+        }
+        .agy-quota-5h-time-track {
+            width: 100%;
+            height: 2px;
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.16);
+            overflow: hidden;
+        }
+        .agy-quota-5h-time-fill {
+            height: 100%;
+            border-radius: 9999px;
+            background: rgba(96, 165, 250, 0.78);
+            transition: width 0.28s ease;
+        }
+        .agy-quota-7d {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .agy-quota-ring {
+            width: 16px;
+            height: 16px;
+            transform: rotate(-90deg);
+            flex-shrink: 0;
+        }
+        .agy-quota-7d-pct {
+            font-size: 10.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-quota-popover {
+            position: fixed;
+            z-index: 2147483645;
+            width: 316px;
+            display: none;
+            flex-direction: column;
+            gap: 9px;
+            padding: 11px 12px;
+            border-radius: 11px;
+            background: var(--popover, var(--card, #1e1f22));
+            border: 1px solid var(--card-border, var(--border, rgba(160, 174, 192, 0.22)));
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+            color: var(--foreground, #e8eaed);
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+        .agy-quota-popover.open {
+            display: flex;
+        }
+        .agy-quota-pop-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .agy-quota-pop-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-quota-pop-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .agy-quota-pop-refresh {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            cursor: pointer;
+            padding: 0;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+        }
+        .agy-quota-pop-refresh:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            border-color: var(--border, rgba(128, 128, 128, 0.22));
+            color: var(--foreground, #e8eaed);
+        }
+        @keyframes agy-quota-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .agy-quota-pop-refresh.spinning svg {
+            animation: agy-quota-spin 0.8s linear infinite;
+        }
+        .agy-quota-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 8px 9px;
+            border-radius: 8px;
+            background: var(--secondary, rgba(128, 128, 128, 0.08));
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.14));
+        }
+        .agy-quota-group.is-active {
+            border-color: rgba(96, 165, 250, 0.42);
+        }
+        .agy-quota-group-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-quota-group-models {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--muted-foreground, #9aa0a6);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .agy-quota-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .agy-quota-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+        }
+        .agy-quota-row-lbl {
+            color: var(--foreground, #e8eaed);
+            font-weight: 500;
+        }
+        .agy-quota-row-val {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+        }
+        .agy-quota-bar-track {
+            width: 100%;
+            height: 5px;
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.22);
+            overflow: hidden;
+        }
+        .agy-quota-bar-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.28s ease;
+        }
+        .agy-quota-row-sub {
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+            font-variant-numeric: tabular-nums;
+        }
+        .agy-quota-pop-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 2px;
+            font-size: 10px;
+            color: var(--muted-foreground, #9aa0a6);
+        }
     `;
     document.head.appendChild(featStyle);
 
@@ -28651,6 +29054,12 @@ function initToolkitFeatures() {
     ctxPopover.id = 'agy-ctx-popover';
     ctxPopover.className = 'agy-ctx-popover';
     document.body.appendChild(ctxPopover);
+
+    // Model Quota Popover
+    const quotaPopover = document.createElement('div');
+    quotaPopover.id = 'agy-quota-popover';
+    quotaPopover.className = 'agy-quota-popover';
+    document.body.appendChild(quotaPopover);
 
     // Threshold Auto-Popup Toast
     const ctxToast = document.createElement('div');
@@ -28776,6 +29185,311 @@ function initToolkitFeatures() {
         if (pct >= threshold) return tk('ctxStatusCrit');
         if (pct >= Math.max(40, threshold - 15)) return tk('ctxStatusWarn');
         return tk('ctxStatusOk');
+    }
+
+    const QUOTA_UI_POLL_MS = 180000;
+    const QUOTA_DEBOUNCE_MS = 8000;
+    const QUOTA_RING_RADIUS = 6;
+    const QUOTA_RING_CIRC = 2 * Math.PI * QUOTA_RING_RADIUS;
+    let lastQuotaData = null;
+    let isQuotaLoading = false;
+    let quotaPollPromise = null;
+    let quotaDebounceTimer = null;
+    let quotaModelSwitchTimer = null;
+    const lastQuotaCtxUsedByConv = new Map();
+
+    function findQuotaBuckets(group) {
+        const buckets = (group && Array.isArray(group.buckets)) ? group.buckets : [];
+        const b5h = buckets.find((b) => b && (b.window === '5h' || /5\s*-?h|five/i.test(String(b.id || b.name || '')))) || null;
+        const b7d = buckets.find((b) => b && (b.window === 'weekly' || /week|7d/i.test(String(b.id || b.name || '')))) || null;
+        return { b5h, b7d };
+    }
+
+    function removeQuotaPillEl() {
+        const el = document.getElementById('agy-model-quota-wrap');
+        if (el) el.remove();
+    }
+
+    function closeQuotaPopover() {
+        quotaPopover.classList.remove('open');
+        const wrap = document.getElementById('agy-model-quota-wrap');
+        if (wrap) wrap.setAttribute('aria-expanded', 'false');
+    }
+
+    function positionQuotaPopover(anchorEl) {
+        const anchor = anchorEl || document.getElementById('agy-model-quota-wrap');
+        if (!anchor) return;
+        const rect = anchor.getBoundingClientRect();
+        if (!rect || (rect.width === 0 && rect.height === 0)) return;
+        const popW = 316;
+        const estH = Math.max(180, quotaPopover.offsetHeight || 220);
+        let left = Math.round(rect.left + rect.width / 2 - popW / 2);
+        left = Math.max(10, Math.min(window.innerWidth - popW - 10, left));
+        const spaceAbove = rect.top - 10;
+        let top = spaceAbove >= estH ? Math.round(rect.top - estH - 8) : Math.round(rect.bottom + 8);
+        top = Math.max(10, Math.min(window.innerHeight - estH - 10, top));
+        quotaPopover.style.left = left + 'px';
+        quotaPopover.style.top = top + 'px';
+    }
+
+    function ensureQuotaPillMounted() {
+        const cfg = getToolkitSettings();
+        if (cfg.quotaEnabled === false || window.__agy_quota_available === false) {
+            removeQuotaPillEl();
+            return null;
+        }
+        const trigger = document.querySelector('button[data-testid="model-selector-trigger"]');
+        if (!trigger || !trigger.parentElement) return null;
+
+        let wrap = document.getElementById('agy-model-quota-wrap');
+        if (!wrap) {
+            wrap = document.createElement('button');
+            wrap.type = 'button';
+            wrap.id = 'agy-model-quota-wrap';
+            wrap.className = 'agy-model-quota-wrap';
+            wrap.setAttribute('aria-expanded', quotaPopover.classList.contains('open') ? 'true' : 'false');
+            wrap.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openQuotaPopover(wrap);
+            });
+        }
+        if (trigger.nextElementSibling !== wrap) {
+            trigger.insertAdjacentElement('afterend', wrap);
+        }
+        return wrap;
+    }
+
+    function renderQuotaPill() {
+        const cfg = getToolkitSettings();
+        if (cfg.quotaEnabled === false || window.__agy_quota_available === false) {
+            removeQuotaPillEl();
+            return;
+        }
+        if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
+            if (!isQuotaLoading) {
+                removeQuotaPillEl();
+                return;
+            }
+        }
+        const wrap = ensureQuotaPillMounted();
+        if (!wrap) return;
+
+        wrap.classList.toggle('is-loading', isQuotaLoading);
+        wrap.setAttribute('aria-expanded', quotaPopover.classList.contains('open') ? 'true' : 'false');
+
+        if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
+            wrap.title = tk('quotaLoading');
+            wrap.innerHTML = `<div class="agy-quota-5h"><div class="agy-quota-5h-track"><div class="agy-quota-5h-fill" style="width:45%;background:rgba(156,163,175,0.45);"></div></div><div class="agy-quota-5h-time-track"><div class="agy-quota-5h-time-fill" style="width:60%;opacity:0.4;"></div></div></div><div class="agy-quota-7d"><span class="agy-quota-7d-pct" style="opacity:0.6;">…</span></div>`;
+            return;
+        }
+
+        const nowMs = Date.now();
+        const activeModel = getActiveModelLabelFromDom();
+        const activeGroup = selectActiveQuotaGroup(lastQuotaData.groups, activeModel);
+        if (!activeGroup) {
+            removeQuotaPillEl();
+            return;
+        }
+
+        const { b5h, b7d } = findQuotaBuckets(activeGroup);
+        const pct5h = b5h ? Math.round(b5h.remaining_fraction * 100) : null;
+        const pct7d = b7d ? Math.round(b7d.remaining_fraction * 100) : null;
+        const color5h = getQuotaRemainColor(pct5h !== null ? pct5h : 100);
+        const color7d = getQuotaRemainColor(pct7d !== null ? pct7d : 100);
+        const t5h = b5h ? compute5hTimerInfo(b5h, nowMs) : { unstarted: true, ratio: 1, label: '5:00' };
+        const dashOffset = pct7d !== null ? (QUOTA_RING_CIRC * (1 - Math.max(0, Math.min(1, pct7d / 100)))) : QUOTA_RING_CIRC;
+
+        const parts = [activeGroup.name || tk('quotaTitle')];
+        if (pct5h !== null) {
+            const sub5h = t5h.unstarted ? tk('quotaFull') : formatResetCountdown(b5h.reset_time, nowMs);
+            parts.push(`${tk('quotaShort5h')}: ${pct5h}% (${sub5h})`);
+        }
+        if (pct7d !== null) {
+            const sub7d = isQuotaResetUnstarted(b7d) ? tk('quotaFull') : formatResetCountdown(b7d.reset_time, nowMs);
+            parts.push(`${tk('quotaShort7d')}: ${pct7d}% (${sub7d})`);
+        }
+        wrap.title = parts.join(' · ');
+        wrap.setAttribute('aria-label', wrap.title);
+
+        const html5h = pct5h !== null
+            ? `<div class="agy-quota-5h"><div class="agy-quota-5h-track"><div class="agy-quota-5h-fill" style="width:${Math.max(pct5h > 0 ? 3 : 0, pct5h)}%;background:${color5h};"></div></div><div class="agy-quota-5h-time-track"><div class="agy-quota-5h-time-fill" style="width:${Math.round(t5h.ratio * 100)}%;"></div></div></div>`
+            : '';
+        const html7d = pct7d !== null
+            ? `<div class="agy-quota-7d"><svg class="agy-quota-ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="${QUOTA_RING_RADIUS}" fill="none" stroke="rgba(128,128,128,0.25)" stroke-width="2.2"/><circle cx="8" cy="8" r="${QUOTA_RING_RADIUS}" fill="none" stroke="${color7d}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${QUOTA_RING_CIRC.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"/></svg><span class="agy-quota-7d-pct">${pct7d}%</span></div>`
+            : '';
+        wrap.innerHTML = html5h + html7d;
+    }
+
+    function renderQuotaBucketRowHtml(bucket, label, nowMs) {
+        const pct = Math.round(bucket.remaining_fraction * 100);
+        const color = getQuotaRemainColor(pct);
+        const unstarted = isQuotaResetUnstarted(bucket);
+        let subLine = '';
+        if (unstarted) {
+            subLine = tk('quotaFull');
+        } else {
+            const cd = formatResetCountdown(bucket.reset_time, nowMs);
+            const localDt = formatLocalResetTime(bucket.reset_time);
+            const resetPart = cd ? tk('quotaReset', { time: cd }) : '';
+            subLine = resetPart && localDt ? `${resetPart} · ${localDt}` : (resetPart || localDt);
+        }
+        return `<div class="agy-quota-row">
+            <div class="agy-quota-row-top">
+                <span class="agy-quota-row-lbl">${escapeQuotaHtml(label)}</span>
+                <span class="agy-quota-row-val" style="color:${color};">${pct}%</span>
+            </div>
+            <div class="agy-quota-bar-track"><div class="agy-quota-bar-fill" style="width:${Math.max(pct > 0 ? 2 : 0, pct)}%;background:${color};"></div></div>
+            <div class="agy-quota-row-sub">${escapeQuotaHtml(subLine)}</div>
+        </div>`;
+    }
+
+    function renderQuotaPopover() {
+        if (!quotaPopover.classList.contains('open')) return;
+        const refreshIconSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+        const headHtml = `<div class="agy-quota-pop-head">
+            <span class="agy-quota-pop-title">${escapeQuotaHtml(tk('quotaTitle'))}</span>
+            <span class="agy-quota-pop-actions">
+                <button type="button" class="agy-quota-pop-refresh${isQuotaLoading ? ' spinning' : ''}" id="agy-quota-refresh-btn" title="${escapeQuotaHtml(tk('quotaRefresh'))}" aria-label="${escapeQuotaHtml(tk('quotaRefresh'))}">${refreshIconSvg}</button>
+                <span class="agy-ctx-pop-close" id="agy-quota-pop-close">✕</span>
+            </span>
+        </div>`;
+
+        if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
+            const msg = isQuotaLoading ? tk('quotaLoading') : tk('quotaUnavailable');
+            quotaPopover.innerHTML = `${headHtml}<div class="agy-quota-row-sub">${escapeQuotaHtml(msg)}</div>`;
+            requestAnimationFrame(() => positionQuotaPopover());
+            return;
+        }
+
+        const nowMs = Date.now();
+        const activeGroup = selectActiveQuotaGroup(lastQuotaData.groups, getActiveModelLabelFromDom());
+        const showMultiHighlight = lastQuotaData.groups.length > 1;
+
+        const groupsHtml = lastQuotaData.groups.map((g) => {
+            const isAct = showMultiHighlight && activeGroup && g.name === activeGroup.name;
+            const { b5h, b7d } = findQuotaBuckets(g);
+            const rawDesc = String(g.description || '').replace(/^Models within this group:\s*/i, '').trim();
+            const descHtml = rawDesc ? `<span class="agy-quota-group-models" title="${escapeQuotaHtml(rawDesc)}">${escapeQuotaHtml(rawDesc)}</span>` : '';
+            const rowsHtml = [
+                b5h ? renderQuotaBucketRowHtml(b5h, tk('quota5h'), nowMs) : '',
+                b7d ? renderQuotaBucketRowHtml(b7d, tk('quota7d'), nowMs) : ''
+            ].join('');
+            return `<div class="agy-quota-group${isAct ? ' is-active' : ''}">
+                <div class="agy-quota-group-head"><span>${escapeQuotaHtml(g.name || '')}</span>${descHtml}</div>
+                ${rowsHtml}
+            </div>`;
+        }).join('');
+
+        const updatedAgo = formatQuotaUpdatedAgo(lastQuotaData.updatedAt, nowMs);
+        const footLeft = updatedAgo ? tk('quotaUpdated', { time: updatedAgo }) : '';
+        const footRight = lastQuotaData.stale && lastQuotaData.lastError ? `⚠ ${String(lastQuotaData.lastError).slice(0, 32)}` : '';
+        const footHtml = (footLeft || footRight)
+            ? `<div class="agy-quota-pop-foot"><span>${escapeQuotaHtml(footLeft)}</span><span>${escapeQuotaHtml(footRight)}</span></div>`
+            : '';
+
+        quotaPopover.innerHTML = `${headHtml}${groupsHtml}${footHtml}`;
+        requestAnimationFrame(() => positionQuotaPopover());
+    }
+
+    function openQuotaPopover(anchorEl) {
+        ctxPopover.classList.remove('open');
+        closePromptDrawer();
+        commitInlinePopover(false);
+        if (quotaPopover.classList.contains('open')) {
+            closeQuotaPopover();
+            return;
+        }
+        quotaPopover.classList.add('open');
+        const wrap = anchorEl || document.getElementById('agy-model-quota-wrap');
+        if (wrap) wrap.setAttribute('aria-expanded', 'true');
+        renderQuotaPopover();
+        positionQuotaPopover(wrap);
+        ensureNativePortalBridge().catch(() => {});
+        syncNativePortalOverlay();
+        if (!lastQuotaData || (Date.now() - Number(lastQuotaData.updatedAt || 0)) > 60000) {
+            void pollQuotaUsage(false);
+        }
+    }
+
+    quotaPopover.addEventListener('click', (e) => {
+        const refBtn = e.target && e.target.closest ? e.target.closest('#agy-quota-refresh-btn') : null;
+        if (refBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            void pollQuotaUsage(true);
+            return;
+        }
+        const closeBtn = e.target && e.target.closest ? e.target.closest('#agy-quota-pop-close') : null;
+        if (closeBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeQuotaPopover();
+        }
+    });
+
+    async function pollQuotaUsage(force = false) {
+        const cfg = getToolkitSettings();
+        if (!force && cfg.quotaEnabled === false) {
+            removeQuotaPillEl();
+            return null;
+        }
+        if (quotaPollPromise && !force) return quotaPollPromise;
+        isQuotaLoading = true;
+        renderQuotaPill();
+        renderQuotaPopover();
+
+        const reqPromise = (async () => {
+            try {
+                const url = force
+                    ? 'http://127.0.0.1:39228/quota-usage?force=1&cb=' + Date.now()
+                    : 'http://127.0.0.1:39228/quota-usage?cb=' + Date.now();
+                const resp = await fetch(url, { cache: 'no-store' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                if (typeof data.agyFound === 'boolean') {
+                    window.__agy_quota_available = data.agyFound;
+                    if (typeof window.__agy_render_toolkit_controls === 'function') {
+                        try { window.__agy_render_toolkit_controls(); } catch (e) {}
+                    }
+                }
+                lastQuotaData = data;
+                return data;
+            } catch (e) {
+                return null;
+            } finally {
+                isQuotaLoading = false;
+                renderQuotaPill();
+                renderQuotaPopover();
+            }
+        })();
+
+        quotaPollPromise = reqPromise;
+        try {
+            return await reqPromise;
+        } finally {
+            if (quotaPollPromise === reqPromise) quotaPollPromise = null;
+        }
+    }
+
+    function scheduleQuotaDebounceRefresh(delayMs = QUOTA_DEBOUNCE_MS) {
+        if (quotaDebounceTimer) clearTimeout(quotaDebounceTimer);
+        quotaDebounceTimer = setTimeout(() => {
+            quotaDebounceTimer = null;
+            if (!document.hidden && getToolkitSettings().quotaEnabled !== false) {
+                void pollQuotaUsage(false);
+            }
+        }, delayMs);
+    }
+
+    function maybeScheduleQuotaOnContextGrowth(data) {
+        if (!data || !data.available || !data.convId) return;
+        const used = Number(data.contextUsed || 0);
+        const prev = lastQuotaCtxUsedByConv.get(data.convId);
+        lastQuotaCtxUsedByConv.set(data.convId, used);
+        if (typeof prev === 'number' && used > prev) {
+            scheduleQuotaDebounceRefresh(QUOTA_DEBOUNCE_MS);
+        }
     }
 
     function renderContextPopover() {
@@ -28997,6 +29711,7 @@ function initToolkitFeatures() {
             (topWrap && topWrap.classList.contains('show-popup')) ||
             (langDrop && langDrop.classList.contains('open')) ||
             ctxPopover.classList.contains('open') ||
+            quotaPopover.classList.contains('open') ||
             bmPopover.classList.contains('open') ||
             searchBackdrop.classList.contains('open') ||
             ctxToast.classList.contains('visible') ||
@@ -29367,6 +30082,7 @@ function initToolkitFeatures() {
             renderContextMiniBar();
             renderContextPopover();
             maybeTriggerThresholdToast(data);
+            maybeScheduleQuotaOnContextGrowth(data);
         } catch (e) {
             if (mySeq !== ctxReqSeq) return;
             isLoadingContext = false;
@@ -30252,6 +30968,12 @@ function initToolkitFeatures() {
                 ctxPopover.classList.remove('open');
             }
         }
+        if (quotaPopover.classList.contains('open')) {
+            const qWrap = document.getElementById('agy-model-quota-wrap');
+            if (!quotaPopover.contains(e.target) && (!qWrap || !qWrap.contains(e.target))) {
+                closeQuotaPopover();
+            }
+        }
         if (bmPopover.classList.contains('open')) {
             const bmTop = document.getElementById('agy-bm-topbar-btn');
             if (!bmPopover.contains(e.target) && (!bmTop || !bmTop.contains(e.target))) {
@@ -30276,7 +30998,7 @@ function initToolkitFeatures() {
     const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+тариф|улучшить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
     const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|upgrade\s+to\s+(?:google\s+)?ai\s+(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?ai\s+(?:ultra|pro))/i;
     const UPGRADE_EXPLICIT_BANNER_TEXT_RE = /(?:higher\s+limits\s+(?:on|in)\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro)(?:\s*[↗→›»>])?$)/i;
-    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
+    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
     const UPGRADE_STOP_RE = /gemini\s*\d|claude\s+opus|claude\s+sonnet|gpt-\d|new\s+chat|новый\s+чат|settings|настройки/i;
     // Protect quota / limits / View usage blocks from ever being hidden
     const QUOTA_LIMITS_RE = /(?:\b\d{1,3}\s*%|\b\d+\s*\/\s*\d+\b|view\s+usage|просмотр\s+использования|использовани[еяю]|перегляд\s+використання|ver\s+uso|voir\s+l['’]utilisation|nutzung\s+anzeigen|使用状況|사용량|查看使用|kullanımı\s+görüntüle|ai\s+credits|кредит(?:ов|ы|а)?|quota|квот[аыу]|remaining|осталось|использовано|usage|resets?\s+in|refreshes?\s+in|обнов(?:ится|ление)\s+через|сброс\s+через|weekly\s+limit|недельн(?:ый|ого)\s+лимит|daily\s+limit|дневн(?:ой|ого)\s+лимит|rate\s+limit|model\s+limits?|лимиты\s+модел)/i;
@@ -30342,7 +31064,7 @@ function initToolkitFeatures() {
         let target = startEl;
         let cur = startEl.parentElement;
         for (let d = 0; d < 6 && cur && cur !== document.body && cur !== document.documentElement; d++) {
-            if (cur.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #update-popover')) break;
+            if (cur.closest('#antigravity-topbar-controls, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, #update-popover')) break;
             const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
             // Stop before absorbing model list, quota/limits block, or sidebar navigation
             if (!cTxt || cTxt.length > 280 || UPGRADE_STOP_RE.test(cTxt) || hasQuotaOrLimitsIndicator(cur, cTxt)) break;
@@ -30491,6 +31213,9 @@ function initToolkitFeatures() {
             commitInlinePopover(false);
             hoveredMsgItem = null;
         }
+        if (next.quotaEnabled === false) {
+            closeQuotaPopover();
+        }
         if (next.starPromptDone) {
             cancelStarPromptTimers();
             if (!starToastShowingThanks) {
@@ -30499,6 +31224,8 @@ function initToolkitFeatures() {
         }
         renderContextMiniBar();
         renderContextPopover();
+        renderQuotaPill();
+        renderQuotaPopover();
         if (next.contextEnabled && lastContextData) maybeTriggerThresholdToast(lastContextData);
         syncPromptNavigator(true, false);
         if (typeof window.__agy_render_toolkit_controls === 'function') {
@@ -30534,6 +31261,7 @@ function initToolkitFeatures() {
             if (changed) {
                 applyToolkitSettingsUiSideEffects(cleanServer);
                 if (cleanServer.contextEnabled) pollContextUsage(0);
+                if (cleanServer.quotaEnabled !== false && !lastQuotaData) void pollQuotaUsage(false);
             } else {
                 applyToolkitLayoutCss();
             }
@@ -30637,6 +31365,7 @@ function initToolkitFeatures() {
                     if (changed) {
                         applyToolkitSettingsUiSideEffects(clean);
                         if (clean.contextEnabled) pollContextUsage(0);
+                        if (clean.quotaEnabled !== false && !lastQuotaData) void pollQuotaUsage(false);
                     } else {
                         applyToolkitLayoutCss();
                     }
@@ -31326,11 +32055,23 @@ function initToolkitFeatures() {
             const next = saveToolkitSettings(patch);
             applyToolkitSettingsUiSideEffects(next);
             if (next.contextEnabled) pollContextUsage(0);
+            if (next.quotaEnabled !== false && patch && patch.quotaEnabled === true) void pollQuotaUsage(false);
             return next;
         },
         syncFromServerStatus: (statusData) => {
             if (!statusData || typeof statusData !== 'object') return;
             const supportsToolkitEndpoints = Object.prototype.hasOwnProperty.call(statusData, 'toolkitSettings');
+            if (typeof statusData.quotaAvailable === 'boolean') {
+                const changedAvail = window.__agy_quota_available !== statusData.quotaAvailable;
+                window.__agy_quota_available = statusData.quotaAvailable;
+                if (changedAvail) {
+                    renderQuotaPill();
+                    renderQuotaPopover();
+                    if (typeof window.__agy_render_toolkit_controls === 'function') {
+                        try { window.__agy_render_toolkit_controls(); } catch (e) {}
+                    }
+                }
+            }
             if (!supportsToolkitEndpoints) return;
             if (!settingsHydratedFromServer) {
                 reconcileToolkitSettingsFromServer(statusData.toolkitSettings, !!statusData.toolkitSettings);
@@ -31354,6 +32095,8 @@ function initToolkitFeatures() {
         refreshI18n: () => {
             renderContextMiniBar();
             renderContextPopover();
+            renderQuotaPill();
+            renderQuotaPopover();
             syncPromptNavigator(true, false);
             applyChatSearchI18n();
             if (ctxToast.classList.contains('visible') && lastContextData) {
@@ -31368,6 +32111,7 @@ function initToolkitFeatures() {
         openChatSearch: openChatSearchModal,
         closePopovers: () => {
             ctxPopover.classList.remove('open');
+            closeQuotaPopover();
             closePromptDrawer();
             closeChatSearchModal();
             commitInlinePopover(false);
@@ -31385,6 +32129,35 @@ function initToolkitFeatures() {
     syncUpgradeBannerVisibility();
     renderContextMiniBar();
     pollContextUsage(180);
+    renderQuotaPill();
+    const quotaBootTimer = setTimeout(() => {
+        if (getToolkitSettings().quotaEnabled !== false) {
+            void pollQuotaUsage(false);
+        }
+    }, 900);
+    const onQuotaDocClick = (e) => {
+        if (e && e.target && e.target.closest && e.target.closest('button[data-testid="model-selector-trigger"], [role="option"], [role="menuitem"], [role="listbox"]')) {
+            if (quotaModelSwitchTimer) clearTimeout(quotaModelSwitchTimer);
+            quotaModelSwitchTimer = setTimeout(() => {
+                quotaModelSwitchTimer = null;
+                renderQuotaPill();
+                renderQuotaPopover();
+            }, 150);
+        }
+    };
+    const onQuotaComposerKeydown = (e) => {
+        if (e && e.key === 'Escape' && quotaPopover.classList.contains('open')) {
+            closeQuotaPopover();
+            return;
+        }
+        if (e && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target && e.target.closest && e.target.closest('[contenteditable="true"], textarea')) {
+            if (getToolkitSettings().quotaEnabled !== false) {
+                scheduleQuotaDebounceRefresh(QUOTA_DEBOUNCE_MS);
+            }
+        }
+    };
+    document.addEventListener('click', onQuotaDocClick, true);
+    document.addEventListener('keydown', onQuotaComposerKeydown, true);
     syncPromptNavigator(false, false);
     scheduleStarPrompt(45000);
 
@@ -31424,7 +32197,7 @@ function initToolkitFeatures() {
     let portalClassMo = null;
     try {
         portalClassMo = new MutationObserver(syncNativePortalOverlay);
-        [ctxPopover, bmPopover, searchBackdrop, ctxToast, starToast, bmInlinePop].forEach((el) => {
+        [ctxPopover, quotaPopover, bmPopover, searchBackdrop, ctxToast, starToast, bmInlinePop].forEach((el) => {
             if (el) portalClassMo.observe(el, { attributes: true, attributeFilter: ['class'] });
         });
     } catch (e) {}
@@ -31459,8 +32232,20 @@ function initToolkitFeatures() {
 
     const routeWatchTimer = setInterval(handleConversationRouteChange, 150);
     const ctxPollTimer = setInterval(() => pollContextUsage(0), 4000);
+    const quotaPollTimer = setInterval(() => {
+        if (!document.hidden && getToolkitSettings().quotaEnabled !== false) {
+            void pollQuotaUsage(false);
+        }
+    }, QUOTA_POLL_INTERVAL_MS);
+    const quotaTickTimer = setInterval(() => {
+        if (!document.hidden && getToolkitSettings().quotaEnabled !== false) {
+            renderQuotaPill();
+            if (quotaPopover.classList.contains('open')) renderQuotaPopover();
+        }
+    }, 60000);
     const navSyncTimer = setInterval(() => {
         syncPromptNavigator(false, false);
+        ensureQuotaPillMounted();
         if (agyPortalOverlayActive && !isAnyAgyPopupOpen()) {
             syncNativePortalOverlay();
         }
@@ -31471,6 +32256,11 @@ function initToolkitFeatures() {
             clearInterval(routeWatchTimer);
             clearInterval(ctxPollTimer);
             clearInterval(navSyncTimer);
+            clearInterval(quotaPollTimer);
+            clearInterval(quotaTickTimer);
+            clearTimeout(quotaBootTimer);
+            if (quotaModelSwitchTimer) clearTimeout(quotaModelSwitchTimer);
+            if (quotaDebounceTimer) clearTimeout(quotaDebounceTimer);
             hydrationRetryTimers.forEach((tid) => clearTimeout(tid));
             hydrationRetryTimers.length = 0;
             cancelStarPromptTimers();
@@ -31510,6 +32300,8 @@ function initToolkitFeatures() {
             try { document.removeEventListener('pointerdown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onChatSearchGlobalKeydown, true); } catch (e) {}
+            try { document.removeEventListener('click', onQuotaDocClick, true); } catch (e) {}
+            try { document.removeEventListener('keydown', onQuotaComposerKeydown, true); } catch (e) {}
             if (chatSearchDebounceTimer) clearTimeout(chatSearchDebounceTimer);
             if (upgradeScanTimer) clearTimeout(upgradeScanTimer);
             if (upgradeBannerMo) { try { upgradeBannerMo.disconnect(); } catch (e) {} }
@@ -31517,6 +32309,8 @@ function initToolkitFeatures() {
             const lay = document.getElementById('agy-toolkit-layout-style');
             if (lay) try { lay.remove(); } catch (e) {}
             try { ctxPopover.remove(); } catch (e) {}
+            try { quotaPopover.remove(); } catch (e) {}
+            removeQuotaPillEl();
             try { ctxToast.remove(); } catch (e) {}
             try { starToast.remove(); } catch (e) {}
             try { bmPopover.remove(); } catch (e) {}
@@ -31715,6 +32509,12 @@ function initLanguageSwitcher() {
                     <div class="update-toggle-row agy-row-divider" id="tk-row-pnav">
                         <span class="update-toggle-label" id="tk-lbl-pnav">Chat message bookmarks</span>
                         <div class="update-toggle-switch active" id="tk-sw-pnav" role="switch" aria-checked="true">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row agy-row-divider" id="tk-row-quota">
+                        <span class="update-toggle-label" id="tk-lbl-quota">Model quota indicator</span>
+                        <div class="update-toggle-switch active" id="tk-sw-quota" role="switch" aria-checked="true">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
@@ -33957,6 +34757,8 @@ function initLanguageSwitcher() {
         const valThr = document.getElementById('tk-val-ctx-threshold');
         const valWidth = document.getElementById('tk-val-chat-width');
         const swPnav = document.getElementById('tk-sw-pnav');
+        const rowQuota = document.getElementById('tk-row-quota');
+        const swQuota = document.getElementById('tk-sw-quota');
         const swHideUpd = document.getElementById('tk-sw-hide-upgrade');
         const btnInfoUpgrade = document.getElementById('update-upgrade-action-btn');
         const swHideLang = document.getElementById('tk-sw-hide-lang');
@@ -33990,6 +34792,14 @@ function initLanguageSwitcher() {
         if (swPnav) {
             swPnav.classList.toggle('active', !!cfg.promptNavEnabled);
             swPnav.setAttribute('aria-checked', String(!!cfg.promptNavEnabled));
+        }
+        if (rowQuota) {
+            const agyAvail = window.__agy_quota_available !== false;
+            rowQuota.style.display = agyAvail ? '' : 'none';
+        }
+        if (swQuota) {
+            swQuota.classList.toggle('active', cfg.quotaEnabled !== false);
+            swQuota.setAttribute('aria-checked', String(cfg.quotaEnabled !== false));
         }
         if (swHideUpd) {
             swHideUpd.classList.toggle('active', cfg.hideUpgradeBanner === true);
@@ -34064,6 +34874,7 @@ function initLanguageSwitcher() {
         setTxt('tk-w-wider', tk('wWider'));
         setTxt('tk-w-full', tk('wFull'));
         setTxt('tk-lbl-pnav', tk('promptNav'));
+        setTxt('tk-lbl-quota', tk('quotaToggle'));
         setTxt('tk-sec-mem', tk('memSection'));
         setTxt('tk-lbl-smart-search', tk('memSmartSearch'));
         setTxt('tk-hint-smart-search', tk('memSmartSearchHint'));
@@ -34198,6 +35009,16 @@ function initLanguageSwitcher() {
             if (!window.__agy_toolkit_api) return;
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ promptNavEnabled: !cur.promptNavEnabled });
+            renderToolkitControls();
+        });
+    }
+    const rowQuota = document.getElementById('tk-row-quota');
+    if (rowQuota) {
+        rowQuota.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const cur = window.__agy_toolkit_api.getSettings();
+            window.__agy_toolkit_api.saveSettings({ quotaEnabled: cur.quotaEnabled === false });
             renderToolkitControls();
         });
     }

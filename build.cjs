@@ -50,6 +50,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const ct = document.getElementById('agy-ctx-alert-toast');
             const st = document.getElementById('agy-star-toast');
             const bi = document.getElementById('agy-bm-inline-popover');
+            const qp = document.getElementById('agy-quota-popover');
             const tb = document.getElementById('agy-tour-backdrop');
             return !!(
                 (tw && tw.classList.contains('show-popup')) ||
@@ -59,6 +60,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (ct && ct.classList.contains('visible')) ||
                 (st && st.classList.contains('visible')) ||
                 (bi && bi.classList.contains('open')) ||
+                (qp && qp.classList.contains('open')) ||
                 (tb && tb.classList.contains('open'))
             );
         };
