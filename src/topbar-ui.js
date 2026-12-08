@@ -95,6 +95,10 @@ function initLanguageSwitcher() {
         <div id="agy-search-topbar-btn" class="agy-bm-topbar-btn visible agy-search-topbar-btn" role="button" tabindex="0">
             ${AGY_TOP_ICONS.search}
         </div>
+        <div id="agy-chronicle-topbar-btn" class="agy-bm-topbar-btn visible" role="button" tabindex="0" title="Летописец памяти (CrossMem)">
+            ${AGY_TOP_ICONS.layers}
+            <span class="agy-bm-topbar-count" id="agy-chronicle-topbar-count" style="display:none;">0</span>
+        </div>
         <div id="agy-bm-topbar-btn" class="agy-bm-topbar-btn" role="button" tabindex="0">
             <span class="agy-bm-topbar-icon"></span>
             <span class="agy-bm-topbar-count" style="display:none;">0</span>
@@ -421,6 +425,9 @@ function initLanguageSwitcher() {
                     <div class="agy-mod-actions">
                         <button type="button" class="agy-export-btn" id="tk-btn-cm-compact" style="flex:1;justify-content:center;">
                             <span>✂️</span><span id="tk-lbl-cm-compact">Smart /compact</span>
+                        </button>
+                        <button type="button" class="agy-export-btn" id="tk-btn-cm-chronicle" style="justify-content:center;">
+                            <span>📜</span><span id="tk-lbl-cm-chronicle">Летописец</span>
                         </button>
                         <button type="button" class="agy-export-btn" id="tk-btn-cm-search" style="justify-content:center;">
                             ${AGY_TOP_ICONS.search}<span id="tk-lbl-cm-search">Search</span>
@@ -2070,7 +2077,20 @@ function initLanguageSwitcher() {
     document.body.appendChild(wrapper);
 
     const searchTopbarBtn = document.getElementById('agy-search-topbar-btn');
+    const chronicleTopbarBtn = document.getElementById('agy-chronicle-topbar-btn');
     const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
+    if (chronicleTopbarBtn) {
+        chronicleTopbarBtn.title = getSavedLanguage().startsWith('ru') ? 'Летописец памяти (1-й / 2-й план / Архив)' : 'Memory Chronicle (Plane 1 / 2 / Archive)';
+        const openChr = (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openChronicle === 'function') {
+                window.__agy_toolkit_api.openChronicle(chronicleTopbarBtn);
+            }
+        };
+        chronicleTopbarBtn.addEventListener('click', openChr);
+        chronicleTopbarBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChr(e); } });
+    }
     const ctxMiniBar = document.getElementById('agy-ctx-mini-bar');
     const btnEn = document.getElementById('lang-btn-en');
     const btnAlt = document.getElementById('lang-btn-alt');
@@ -2344,7 +2364,19 @@ function initLanguageSwitcher() {
     }
 
     const btnCmCompact = document.getElementById('tk-btn-cm-compact');
+    const btnCmChronicle = document.getElementById('tk-btn-cm-chronicle');
     const btnCmSearch = document.getElementById('tk-btn-cm-search');
+    if (btnCmChronicle) {
+        const lblChr = document.getElementById('tk-lbl-cm-chronicle');
+        if (lblChr) lblChr.textContent = getSavedLanguage().startsWith('ru') ? 'Летописец' : 'Chronicle';
+        btnCmChronicle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openChronicle === 'function') {
+                window.__agy_toolkit_api.openChronicle(chronicleTopbarBtn || ctxMiniBar || versionBtn);
+            }
+        });
+    }
     if (btnCmCompact) {
         btnCmCompact.addEventListener('click', (e) => {
             e.stopPropagation();

@@ -42,6 +42,10 @@ import {
   setCrossmemModel,
   getCrossmemHudStatus,
   toggleCrossmemHud,
+  getCrossmemChronicle,
+  runCrossmemChronicleAction,
+  runCrossmemChronicleExtract,
+  startCrossmemChronicleWatcher,
   runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
 
@@ -2552,6 +2556,48 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/api/crossmem/chronicle' && req.method === 'GET') {
+    try {
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const result = await getCrossmemChronicle(__dirname, {
+        convId: pu.searchParams.get('convId') || '',
+        projectKey: pu.searchParams.get('projectKey') || 'all',
+      });
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/action' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 64 * 1024);
+      const result = await runCrossmemChronicleAction(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/extract' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 32 * 1024);
+      const result = await runCrossmemChronicleExtract(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
   if (reqPath === '/api/compact/save-handoff' && req.method === 'POST') {
     try {
       const body = await readJsonBody(req, 128 * 1024);
@@ -3119,6 +3165,7 @@ controlServer.on('error', (err) => {
 if (!IS_HEADLESS_SUBAGENT_CALL) {
   controlServer.listen(39228, '127.0.0.1', () => {
     log("Control HTTP server listening on 127.0.0.1:39228");
+    try { startCrossmemChronicleWatcher(__dirname, log); } catch (e) {}
   });
 }
 

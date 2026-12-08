@@ -471,14 +471,22 @@ export async function toggleCrossmemHud(toolkitDir, enabled, opts = {}) {
     if (cur.companionAlive || process.platform !== 'win32') {
       return { ok: true, running: true, alreadyRunning: true, ...cur };
     }
-    // Server was running without a live floating window — respawn companion cleanly!
-    if (typeof cm.spawnWindowsHudCompanion === 'function') {
-      cm.spawnWindowsHudCompanion({ port: cur.port, pin: Boolean(opts.pin), includeTerminals: Boolean(opts.includeTerminals) });
-      for (let i = 0; i < 14; i++) {
-        await new Promise((r) => setTimeout(r, 300));
-        const st = await cm.getHudStatus();
-        if (st.companionAlive) return { ok: true, running: true, respawned: true, ...st };
+    // Server was running without a live floating window — ask HUD daemon to respawn its direct child companion!
+    try {
+      await fetch(`http://127.0.0.1:${cur.port}/api/hud/respawn-companion`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: Boolean(opts.pin), includeTerminals: Boolean(opts.includeTerminals) }),
+      });
+    } catch {
+      if (typeof cm.spawnWindowsHudCompanion === 'function') {
+        cm.spawnWindowsHudCompanion({ port: cur.port, pin: Boolean(opts.pin), includeTerminals: Boolean(opts.includeTerminals) });
       }
+    }
+    for (let i = 0; i < 14; i++) {
+      await new Promise((r) => setTimeout(r, 300));
+      const st = await cm.getHudStatus();
+      if (st.companionAlive) return { ok: true, running: true, respawned: true, ...st };
     }
     const latest = await cm.getHudStatus();
     return { ok: true, running: true, respawned: true, ...latest };
@@ -507,4 +515,237 @@ export async function toggleCrossmemHud(toolkitDir, enabled, opts = {}) {
     }
   }
   return lastSt && lastSt.running ? { ok: true, starting: true, ...lastSt } : { ok: true, running: true, starting: true };
+}
+
+// ============================================================
+// Native Chronicle (Летописец) API + Lightweight Background Watcher
+// ============================================================
+const chronicleWatcherState = {
+  started: false,
+  running: false,
+  intervalMs: 120_000,
+  lastTickAt: 0,
+  lastCrystallizedAt: 0,
+  lastSessionUid: '',
+  lastOutcome: 'idle',
+  lastCardsApplied: 0,
+  lastMediaEnriched: 0,
+};
+let chronicleWatchTimer = null;
+let chronicleWarmTimer = null;
+
+export function getCrossmemChronicleWatcherState() {
+  return { ...chronicleWatcherState };
+}
+
+export async function getCrossmemChronicle(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.listChronicleCardsByPlanes !== 'function') {
+    return { ok: false, error: 'CrossMem Chronicle module unavailable.' };
+  }
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const rawId = String(params.convId || params.sessionUid || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    let activeProjectKey = '';
+    if (sessionUid) {
+      const sr = db.prepare('SELECT project_key FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
+      if (sr?.project_key) activeProjectKey = sr.project_key;
+    }
+    const wantScope = String(params.projectKey || 'all').trim();
+    const filterKey = (wantScope === 'current' && activeProjectKey) ? activeProjectKey : wantScope;
+    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey === 'current' ? 'all' : filterKey });
+    return {
+      ...data,
+      activeProjectKey,
+      activeSessionUid: sessionUid,
+      providerMode: String(cfg?.chronicle?.provider || 'off'),
+      watcher: getCrossmemChronicleWatcherState(),
+    };
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function runCrossmemChronicleAction(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.saveChronicleCard !== 'function') {
+    return { ok: false, error: 'CrossMem Chronicle module unavailable.' };
+  }
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const rawId = String(params.convId || params.sessionUid || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    let projectKey = String(params.projectKey || '').trim();
+    if (!projectKey && sessionUid) {
+      const sr = db.prepare('SELECT project_key FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
+      if (sr?.project_key) projectKey = sr.project_key;
+    }
+    return cm.saveChronicleCard(db, cfg, {
+      ...(params || {}),
+      ...(projectKey ? { projectKey } : {}),
+      ...(sessionUid ? { sessionUid } : {}),
+      source: params.source || 'agy',
+      actor: 'user:antigravity-ui',
+    });
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function runCrossmemChronicleExtract(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.seedChronicleFromSession !== 'function') {
+    return { ok: false, error: 'CrossMem Chronicle extractor unavailable.' };
+  }
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    try { cm.indexAllSources(db, cfg, { sources: ['agy'], skipGit: true }); } catch {}
+    try { cm.scanMediaSources(db, cfg, { sources: ['agy'] }); } catch {}
+    const rawId = String(params.convId || params.sessionUid || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    const out = await cm.seedChronicleFromSession(db, cfg, {
+      sessionUid,
+      lang: String(params.lang || 'ru'),
+      interactive: params.interactive !== false,
+    });
+    if (out.ok && out.appliedCount > 0) {
+      chronicleWatcherState.lastCrystallizedAt = Date.now();
+      chronicleWatcherState.lastSessionUid = out.sessionUid || sessionUid;
+      chronicleWatcherState.lastCardsApplied = out.appliedCount;
+      chronicleWatcherState.lastOutcome = 'manual_sync_ok';
+    }
+    return out;
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+async function runChronicleWatcherTick(toolkitDir, logFn) {
+  if (chronicleWatcherState.running) return;
+  chronicleWatcherState.running = true;
+  chronicleWatcherState.lastTickAt = Date.now();
+  try {
+    const cm = await loadCrossmemModule(toolkitDir);
+    if (!cm) { chronicleWatcherState.lastOutcome = 'module_missing'; return; }
+    syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+    const cfg = cm.loadConfig();
+    if (String(cfg?.chronicle?.provider || 'off') === 'off') {
+      chronicleWatcherState.lastOutcome = 'provider_off';
+      return;
+    }
+    const paths = cm.getPaths();
+    const statePath = path.join(paths.locksDir, 'chronicle-watcher.json');
+    let seen = {};
+    try {
+      if (fs.existsSync(statePath)) seen = JSON.parse(fs.readFileSync(statePath, 'utf8')) || {};
+    } catch { seen = {}; }
+
+    const db = cm.openDatabase(paths.dbPath);
+    try {
+      try { cm.indexAllSources(db, cfg, { sources: ['agy', 'codex', 'claude'], skipGit: true }); } catch {}
+      try { cm.scanMediaSources(db, cfg, { sources: ['agy', 'codex'] }); } catch {}
+
+      const cutoffIso = new Date(Date.now() - 6 * 3600_000).toISOString();
+      const recent = db.prepare(`
+        SELECT session_uid, source, project_key, turn_count, last_activity_at
+        FROM sessions
+        WHERE coalesce(is_subagent, 0) = 0
+          AND turn_count >= 2
+          AND last_activity_at >= ?
+        ORDER BY last_activity_at DESC
+        LIMIT 8
+      `).all(cutoffIso);
+
+      let picked = null;
+      for (const s of recent) {
+        const prev = Number(seen[s.session_uid] || 0);
+        if (s.turn_count > prev) {
+          picked = s;
+          break;
+        }
+      }
+      if (!picked) {
+        chronicleWatcherState.lastOutcome = 'idle_no_new_turns';
+        return;
+      }
+
+      const tail = db.prepare(`
+        SELECT turn_index, role, text
+        FROM messages
+        WHERE session_uid = ? AND role IN ('user', 'assistant')
+        ORDER BY turn_index DESC
+        LIMIT 6
+      `).all(picked.session_uid).reverse();
+      const lastUser = [...tail].reverse().find((m) => m.role === 'user');
+      const lastAsst = [...tail].reverse().find((m) => m.role === 'assistant');
+      if (!lastUser && !lastAsst) {
+        seen[picked.session_uid] = picked.turn_count;
+        try { fs.writeFileSync(statePath, JSON.stringify(seen, null, 2), 'utf8'); } catch {}
+        chronicleWatcherState.lastOutcome = 'skipped_empty_delta';
+        return;
+      }
+
+      const userChunk = tail.filter((m) => m.role === 'user').slice(-2).map((m) => m.text).join('\n\n');
+      const asstChunk = tail.filter((m) => m.role === 'assistant').slice(-2).map((m) => m.text).join('\n\n');
+      const res = await cm.runAsyncCrystallizer(db, cfg, {
+        projectKey: picked.project_key || 'global-unassigned',
+        sessionUid: picked.session_uid,
+        source: picked.source || 'agy',
+        userText: userChunk,
+        assistantText: asstChunk,
+        turnIndex: Number(tail[tail.length - 1]?.turn_index || picked.turn_count),
+      });
+
+      // Record cursor on success OR gate-skip so unchanged turns NEVER trigger repeat calls!
+      if (res?.ok) {
+        seen[picked.session_uid] = picked.turn_count;
+        // Trim map to latest 120 sessions
+        const keys = Object.keys(seen);
+        if (keys.length > 120) {
+          for (const k of keys.slice(0, keys.length - 120)) delete seen[k];
+        }
+        try { fs.writeFileSync(statePath, JSON.stringify(seen, null, 2), 'utf8'); } catch {}
+        chronicleWatcherState.lastSessionUid = picked.session_uid;
+        chronicleWatcherState.lastMediaEnriched = Number(res.mediaAutoEnriched || 0);
+        if (res.skippedByGate) {
+          chronicleWatcherState.lastOutcome = 'gated_trivial';
+        } else {
+          const n = Array.isArray(res.applied) ? res.applied.length : 0;
+          chronicleWatcherState.lastCardsApplied = n;
+          if (n > 0) chronicleWatcherState.lastCrystallizedAt = Date.now();
+          chronicleWatcherState.lastOutcome = n > 0 ? `updated_${n}` : 'no_new_facts';
+        }
+        if (typeof logFn === 'function' && (chronicleWatcherState.lastCardsApplied > 0 || chronicleWatcherState.lastMediaEnriched > 0)) {
+          logFn(`[CrossMem Chronicle] ${picked.session_uid}: ${chronicleWatcherState.lastOutcome}, media=${chronicleWatcherState.lastMediaEnriched}`);
+        }
+      } else {
+        chronicleWatcherState.lastOutcome = String(res?.skipped || res?.reason || 'error');
+      }
+    } finally {
+      try { db.close(); } catch {}
+    }
+  } catch (err) {
+    chronicleWatcherState.lastOutcome = `err:${String(err?.message || err).slice(0, 60)}`;
+  } finally {
+    chronicleWatcherState.running = false;
+  }
+}
+
+export function startCrossmemChronicleWatcher(toolkitDir, logFn = null) {
+  if (chronicleWatcherState.started) return;
+  chronicleWatcherState.started = true;
+  chronicleWarmTimer = setTimeout(() => {
+    void runChronicleWatcherTick(toolkitDir, logFn);
+  }, 25_000);
+  if (typeof chronicleWarmTimer.unref === 'function') chronicleWarmTimer.unref();
+  chronicleWatchTimer = setInterval(() => {
+    void runChronicleWatcherTick(toolkitDir, logFn);
+  }, chronicleWatcherState.intervalMs);
+  if (typeof chronicleWatchTimer.unref === 'function') chronicleWatchTimer.unref();
 }
