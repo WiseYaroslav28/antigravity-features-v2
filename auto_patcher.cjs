@@ -598,10 +598,16 @@ async function runPatch() {
         }
         console.log('[AutoPatcher-v2] Inspecting app.asar via native JS...');
         // Preserve factory-clean backup whenever current app.asar is unpatched (including after IDE upgrades)
+        let sourceCleanSha256 = '';
+        let sourceCleanSize = 0;
+        let bundledLocSha256 = '';
+        const patcherSha256 = crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
         if (fs.existsSync(asarPath)) {
             try {
                 const curAsarBuf = fs.readFileSync(asarPath);
                 if (!isAsarBufferPatched(curAsarBuf)) {
+                    sourceCleanSha256 = crypto.createHash('sha256').update(curAsarBuf).digest('hex');
+                    sourceCleanSize = curAsarBuf.length;
                     const curIdeVer = readAsarPkgVersion(asarPath);
                     let needRefreshBak = !fs.existsSync(bakPath);
                     if (!needRefreshBak) {
@@ -672,7 +678,9 @@ async function runPatch() {
                     showContextMenuPatchedBlock
                 );
             }
-            const localizationCode = fs.readFileSync(localizationFile, 'utf8');
+            const localizationBuf = fs.readFileSync(localizationFile);
+            bundledLocSha256 = crypto.createHash('sha256').update(localizationBuf).digest('hex');
+            const localizationCode = localizationBuf.toString('utf8');
             const injectionCode = `
 // BEGIN ANTIGRAVITY TRANSLATION INJECTION
 if (!window.__antigravity_translation_initialized) {
@@ -1553,15 +1561,24 @@ function buildContextMenuTemplate(items, onSelect) {`;
         if (fs.existsSync(patchedUnpacked)) {
             try { fs.rmSync(patchedUnpacked, { recursive: true, force: true }); } catch (e) {}
         }
+        // Pack atomically via .tmp file + renameSync so exit_patcher never sees a truncated app.asar.patched
+        const tmpPatchedAsar = `${patchedAsar}.tmp-${process.pid}`;
+        const tmpPatchedUnpacked = `${tmpPatchedAsar}.unpacked`;
+        try { if (fs.existsSync(tmpPatchedAsar)) fs.unlinkSync(tmpPatchedAsar); } catch (e) {}
+        try { if (fs.existsSync(tmpPatchedUnpacked)) fs.rmSync(tmpPatchedUnpacked, { recursive: true, force: true }); } catch (e) {}
         if (unpackedDirs.length > 0 && typeof asar.createPackageWithOptions === 'function') {
             const unpackPattern = unpackedDirs.length === 1 ? unpackedDirs[0] : `{${unpackedDirs.join(',')}}`;
             console.log(`[AutoPatcher-v2] Preserving unpacked directories: ${unpackPattern}`);
-            await asar.createPackageWithOptions(tempDir, patchedAsar, { unpackDir: unpackPattern });
-            if (fs.existsSync(patchedUnpacked)) {
-                try { fs.rmSync(patchedUnpacked, { recursive: true, force: true }); } catch (e) {}
+            await asar.createPackageWithOptions(tempDir, tmpPatchedAsar, { unpackDir: unpackPattern });
+            if (fs.existsSync(tmpPatchedUnpacked)) {
+                try { fs.rmSync(tmpPatchedUnpacked, { recursive: true, force: true }); } catch (e) {}
             }
         } else {
-            await asar.createPackage(tempDir, patchedAsar);
+            await asar.createPackage(tempDir, tmpPatchedAsar);
+        }
+        fs.renameSync(tmpPatchedAsar, patchedAsar);
+        if (fs.existsSync(patchedUnpacked)) {
+            try { fs.rmSync(patchedUnpacked, { recursive: true, force: true }); } catch (e) {}
         }
 
         fs.rmSync(tempDir, { recursive: true, force: true });
@@ -1618,16 +1635,22 @@ function buildContextMenuTemplate(items, onSelect) {`;
             }
         }
         
-        // 7. RECORD SHA-256 HASH OF PATCHED ASAR
+        // 7. RECORD SHA-256 HASH OF PATCHED ASAR (plus clean source, localization & patcher hashes for verified instant apply)
         const patchedBuffer = fs.readFileSync(patchedAsar);
         const patchHash = crypto.createHash('sha256').update(patchedBuffer).digest('hex');
         const backupDir = path.join(__dirname, 'backups');
         if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true });
-        fs.writeFileSync(path.join(backupDir, 'patch-hash.json'), JSON.stringify({
+        const hashPath = path.join(backupDir, 'patch-hash.json');
+        const tmpHashPath = `${hashPath}.tmp-${process.pid}`;
+        fs.writeFileSync(tmpHashPath, JSON.stringify({
             sha256: patchHash,
             size: patchedBuffer.length,
+            ...(sourceCleanSha256 ? { origSha256: sourceCleanSha256, origSize: sourceCleanSize } : {}),
+            ...(bundledLocSha256 ? { locSha256: bundledLocSha256 } : {}),
+            patcherSha256,
             timestamp: new Date().toISOString()
         }, null, 2), 'utf8');
+        fs.renameSync(tmpHashPath, hashPath);
         console.log('[AutoPatcher-v2] Saved patch SHA-256 hash:', patchHash);
         console.log('[AutoPatcher-v2] Patch completed successfully! Output:', patchedAsar);
 

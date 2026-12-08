@@ -248,7 +248,8 @@ setTimeout(() => {
       } else if (cfg.isLinux) {
         execSync('pkill -f "' + cfg.exePath + '" || true', { stdio: 'ignore' });
       } else {
-        execSync('taskkill /F /IM Antigravity.exe /T', { stdio: 'ignore', windowsHide: true });
+        // Do NOT pass /T: uninstaller can be launched from index.js under Antigravity.exe
+        execSync('taskkill /F /IM Antigravity.exe', { stdio: 'ignore', windowsHide: true });
       }
     } catch (e) {}
 

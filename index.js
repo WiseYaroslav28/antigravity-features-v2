@@ -3250,6 +3250,11 @@ const controlServer = http.createServer(async (req, res) => {
       execSync(`"${process.execPath}" "${uninstallerPath}" --from-ui`, { windowsHide: true, stdio: 'ignore' });
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, message: "Uninstalling localization and restarting clean AntiGravity..." }));
+      // Release port 39228 & SQLite locks promptly so uninstaller can clean installDir without taskkill /T
+      setTimeout(() => {
+        try { controlServer.close(); } catch (e) {}
+        process.exit(0);
+      }, 150);
     } catch (err) {
       log(`Uninstall error: ${err.message}`);
       res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -3455,6 +3460,11 @@ const controlServer = http.createServer(async (req, res) => {
     res.end(JSON.stringify({ success: true, message: "Restarting AntiGravity..." }));
 
     spawnExitPatcher(['--restart']);
+    // Release port 39228 promptly so the relaunched IDE's new index.js owns primary instance without EADDRINUSE
+    setTimeout(() => {
+      try { controlServer.close(); } catch (e) {}
+      process.exit(0);
+    }, 150);
     return;
   }
 
@@ -3462,9 +3472,15 @@ const controlServer = http.createServer(async (req, res) => {
   res.end();
 });
 
+let __patchRebuildInFlight = false;
+let __patchRebuildQueued = null;
+
 controlServer.on('error', (err) => {
   if (err && err.code === 'EADDRINUSE') {
     isPrimaryUiInstance = false;
+  } else if (!IS_HEADLESS_SUBAGENT_CALL) {
+    // Non-EADDRINUSE (e.g. Hyper-V/WinNAT EACCES): still allow primary hash check to run
+    try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
   }
   if (!IS_HEADLESS_SUBAGENT_CALL) {
     log(`Control HTTP server port 39228 notice: ${err.message}`);
@@ -3475,6 +3491,9 @@ if (!IS_HEADLESS_SUBAGENT_CALL) {
   controlServer.listen(39228, '127.0.0.1', () => {
     log("Control HTTP server listening on 127.0.0.1:39228");
     try { startCrossmemChronicleWatcher(__dirname, log); } catch (e) {}
+    // Only the single primary UI instance (port 39228 owner) checks/rebuilds app.asar.patched,
+    // preventing secondary short-lived MCP stdio connections from racing on app.asar.patched!
+    try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
   });
 }
 
@@ -3542,61 +3561,93 @@ function checkCdpPortOpen() {
 }
 
 function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartIfCdpClosed = false) {
+  if (__patchRebuildInFlight) {
+    // Coalesce concurrent requests (e.g. GitHub update arriving during startup build) with OR-merged flags
+    __patchRebuildQueued = {
+      markPendingRestart: Boolean((__patchRebuildQueued && __patchRebuildQueued.markPendingRestart) || markPendingRestart),
+      autoRestartIfCdpClosed: Boolean((__patchRebuildQueued && __patchRebuildQueued.autoRestartIfCdpClosed) || autoRestartIfCdpClosed),
+    };
+    log('Auto-patcher rebuild already in flight; coalescing rerun request.');
+    return;
+  }
+  __patchRebuildInFlight = true;
+  const finishAndDrain = () => {
+    __patchRebuildInFlight = false;
+    if (__patchRebuildQueued) {
+      const next = __patchRebuildQueued;
+      __patchRebuildQueued = null;
+      rebuildPatchedAsarInBackground(next.markPendingRestart, next.autoRestartIfCdpClosed);
+    }
+  };
   // Always use --build-only while AntiGravity is running: Electron caches ASAR byte offsets
   // in RAM at startup, so overwriting resources/app.asar live corrupts preload.js & titlebar
   // if the user closes a window to tray and reopens it. exit_patcher.cjs applies on full exit.
-  exec(`"${process.execPath}" "${path.join(__dirname, 'auto_patcher.cjs')}" --build-only`, { windowsHide: true }, async (err) => {
-    if (err) {
-      log(`Auto-patcher error: ${err.message}`);
-    } else {
-      // Check whether the currently active resources/app.asar already carries the base preload patch
-      let directlyPatched = false;
+  try {
+    execFile(process.execPath, [path.join(__dirname, 'auto_patcher.cjs'), '--build-only'], { windowsHide: true, timeout: 120_000 }, async (err) => {
       try {
-        if (fs.existsSync(ASAR_PATH)) {
-          const buf = fs.readFileSync(ASAR_PATH);
-          directlyPatched = buf.includes('// BEGIN ANTIGRAVITY TRANSLATION INJECTION');
-        }
-      } catch (e) {}
+        if (err) {
+          log(`Auto-patcher error: ${err.message}`);
+        } else {
+          // Check whether the currently active resources/app.asar already carries the base preload patch
+          let directlyPatched = false;
+          try {
+            if (fs.existsSync(ASAR_PATH)) {
+              const buf = fs.readFileSync(ASAR_PATH);
+              directlyPatched = buf.includes('// BEGIN ANTIGRAVITY TRANSLATION INJECTION');
+            }
+          } catch (e) {}
 
-      const uiHeartbeatConnected = (Date.now() - lastUiHeartbeatAt) < 15000;
-      const cdpOpen = uiHeartbeatConnected ? false : await checkCdpPortOpen();
-      const uiConnected = uiHeartbeatConnected || cdpOpen;
-      if (directlyPatched && uiConnected) {
-        pendingPatchToApply = false;
-      } else if (markPendingRestart) {
-        pendingPatchToApply = true;
-      }
+          const uiHeartbeatConnected = (Date.now() - lastUiHeartbeatAt) < 15000;
+          const cdpOpen = uiHeartbeatConnected ? false : await checkCdpPortOpen();
+          const uiConnected = uiHeartbeatConnected || cdpOpen;
+          if (directlyPatched && uiConnected) {
+            pendingPatchToApply = false;
+          } else if (markPendingRestart) {
+            pendingPatchToApply = true;
+          }
 
-      log(`Auto-patcher built app.asar.patched safely (--build-only, activeAsarPatched=${directlyPatched}, uiConnected=${uiConnected})! Arming silent exit-patcher...`);
+          log(`Auto-patcher built app.asar.patched safely (--build-only, activeAsarPatched=${directlyPatched}, uiConnected=${uiConnected})! Arming silent exit-patcher...`);
 
-      if (autoRestartIfCdpClosed && !uiConnected) {
-        // Fresh official AntiGravity update launched without preload localization patch:
-        // auto-restart once (with 5-minute cooldown guard) so localization loads immediately
-        const cooldownFile = path.join(__dirname, 'backups', 'last-auto-restart.json');
-        let canAutoRestart = true;
-        try {
-          if (fs.existsSync(cooldownFile)) {
-            const lastData = JSON.parse(fs.readFileSync(cooldownFile, 'utf8'));
-            if (lastData && lastData.timestamp && (Date.now() - lastData.timestamp) < 300000) {
-              canAutoRestart = false;
+          if (autoRestartIfCdpClosed && !uiConnected) {
+            // Fresh official AntiGravity update launched without preload localization patch:
+            // auto-restart once (with 5-minute cooldown guard) so localization loads immediately
+            const cooldownFile = path.join(__dirname, 'backups', 'last-auto-restart.json');
+            let canAutoRestart = true;
+            try {
+              if (fs.existsSync(cooldownFile)) {
+                const lastData = JSON.parse(fs.readFileSync(cooldownFile, 'utf8'));
+                if (lastData && lastData.timestamp && (Date.now() - lastData.timestamp) < 300000) {
+                  canAutoRestart = false;
+                }
+              }
+            } catch (e) {}
+
+            if (canAutoRestart) {
+              try {
+                fs.mkdirSync(path.dirname(cooldownFile), { recursive: true });
+                fs.writeFileSync(cooldownFile, JSON.stringify({ timestamp: Date.now() }), 'utf8');
+              } catch (e) {}
+              log("Fresh IDE update detected with CDP port 9222 closed. Triggering 1-time automatic restart to activate patched app.asar...");
+              __patchRebuildQueued = null;
+              spawnExitPatcher(['--restart']);
+              setTimeout(() => {
+                try { controlServer.close(); } catch (e) {}
+                process.exit(0);
+              }, 150);
+              return;
             }
           }
-        } catch (e) {}
 
-        if (canAutoRestart) {
-          try {
-            fs.mkdirSync(path.dirname(cooldownFile), { recursive: true });
-            fs.writeFileSync(cooldownFile, JSON.stringify({ timestamp: Date.now() }), 'utf8');
-          } catch (e) {}
-          log("Fresh IDE update detected with CDP port 9222 closed. Triggering 1-time automatic restart to activate patched app.asar...");
-          spawnExitPatcher(['--restart']);
-          return;
+          spawnExitPatcher();
         }
+      } finally {
+        finishAndDrain();
       }
-
-      spawnExitPatcher();
-    }
-  });
+    });
+  } catch (spawnErr) {
+    log(`Auto-patcher spawn error: ${spawnErr.message}`);
+    finishAndDrain();
+  }
 }
 
 // GitHub Auto-Update Engine (HTTPS Raw + V8 Syntax Validation + Live CDP Hot-Reload)
@@ -3868,10 +3919,9 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
   }
 }
 
-// Check ASAR hash on startup silently in background (primary UI instance only)
+// Sync skill on startup (ASAR hash check runs inside primary controlServer.listen callback above)
 if (!IS_HEADLESS_SUBAGENT_CALL) {
   syncAntigravityMemorySkill();
-  checkAsarHashAndAutoBuildPatch();
 }
 
 // Initialize MCP Server

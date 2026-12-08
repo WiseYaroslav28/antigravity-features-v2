@@ -1,7 +1,8 @@
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execSync, spawn } = require('child_process');
+const { execSync, execFileSync, spawn } = require('child_process');
 
 // Защита от SIGTERM/SIGHUP со стороны macOS loginwindow и Linux-сессии после закрытия AntiGravity
 if (process.platform === 'darwin' || process.platform === 'linux') {
@@ -112,6 +113,9 @@ const BAK_PATH = isMac
   ? path.join(APP_DIR, 'Contents', 'Resources', 'app.asar.bak')
   : path.join(APP_DIR, 'resources', 'app.asar.bak');
 const PATCHED_PATH = path.join(__dirname, 'app.asar.patched');
+const HASH_FILE = path.join(__dirname, 'backups', 'patch-hash.json');
+const LOCALIZATION_FILE = path.join(__dirname, 'localization_injected.js');
+const AUTO_PATCHER_FILE = path.join(__dirname, 'auto_patcher.cjs');
 const LOG_FILE = path.join(__dirname, 'features_v2.log');
 const PID_FILE = path.join(__dirname, 'backups', 'exit-patcher.pid');
 const MAC_UPDATER_PID_FILE = path.join(__dirname, 'backups', 'mac-updater.pid');
@@ -134,7 +138,16 @@ if (fs.existsSync(UNINSTALL_LOCK_FILE) || isMacUpdaterActive()) {
   process.exit(0);
 }
 
-if (!isRestartMode && fs.existsSync(PID_FILE)) {
+if (isRestartMode && fs.existsSync(PID_FILE)) {
+  // Disarm any running silent exit-patcher so --restart does not race with it on exit
+  try {
+    const oldPid = parseInt(fs.readFileSync(PID_FILE, 'utf8').trim(), 10);
+    if (oldPid > 0 && oldPid !== process.pid) {
+      try { process.kill(oldPid, 'SIGTERM'); } catch (e) {}
+    }
+    fs.unlinkSync(PID_FILE);
+  } catch (e) {}
+} else if (!isRestartMode && fs.existsSync(PID_FILE)) {
   try {
     const existingPid = parseInt(fs.readFileSync(PID_FILE, 'utf8').trim(), 10);
     if (existingPid > 0 && existingPid !== process.pid) {
@@ -148,6 +161,7 @@ if (!isRestartMode) {
     fs.mkdirSync(path.dirname(PID_FILE), { recursive: true });
     fs.writeFileSync(PID_FILE, String(process.pid), 'utf8');
   } catch (e) {}
+  process.on('exit', cleanupPidFile);
 }
 
 function log(msg) {
@@ -163,11 +177,14 @@ function isAntigravityRunning() {
       const out = execSync(`pgrep -f "${EXE_PATH}"`, { encoding: 'utf8' }).trim();
       return out.length > 0;
     } else {
-      const output = execSync('tasklist /FI "IMAGENAME eq Antigravity.exe" /NH', { encoding: 'utf8', windowsHide: true });
+      const output = execFileSync('tasklist', ['/FI', 'IMAGENAME eq Antigravity.exe', '/NH'], { encoding: 'utf8', windowsHide: true, timeout: 4000 });
       return output.includes('Antigravity.exe');
     }
   } catch (e) {
-    return false;
+    // On POSIX, pgrep exits with code 1 when no process matches; on Windows, transient tasklist errors
+    // must fail safe (assume still running) so silent mode never triggers a false exit!
+    if ((isMac || isLinux) && e && e.status === 1) return false;
+    return true;
   }
 }
 
@@ -199,24 +216,89 @@ function applyAsarWithRetry() {
     return false;
   }
   let currentIsAlreadyPatched = false;
+  let readAsarOk = false;
+  let savedHash = null;
+  const loadSavedHash = () => {
+    try {
+      if (fs.existsSync(HASH_FILE)) return JSON.parse(fs.readFileSync(HASH_FILE, 'utf8'));
+    } catch (e) {}
+    return null;
+  };
+  let preloadedPatchedBuf = null;
   try {
     if (fs.existsSync(ASAR_PATH)) {
       const currentBuf = fs.readFileSync(ASAR_PATH);
+      readAsarOk = true;
       currentIsAlreadyPatched = currentBuf.includes('// BEGIN ANTIGRAVITY TRANSLATION INJECTION');
       if (!currentIsAlreadyPatched) {
-        log("Detected fresh unpatched app.asar on exit; rebuilding app.asar.patched from new version first...");
-        execSync(`"${process.execPath}" "${path.join(__dirname, 'auto_patcher.cjs')}" --build-only`, { stdio: 'ignore', windowsHide: true });
+        let canReusePrebuilt = false;
+        savedHash = loadSavedHash();
+        try {
+          if (savedHash && savedHash.origSha256 && savedHash.sha256 && fs.existsSync(PATCHED_PATH)) {
+            const curSha = crypto.createHash('sha256').update(currentBuf).digest('hex');
+            const locSha = fs.existsSync(LOCALIZATION_FILE)
+              ? crypto.createHash('sha256').update(fs.readFileSync(LOCALIZATION_FILE)).digest('hex')
+              : '';
+            const patcherSha = fs.existsSync(AUTO_PATCHER_FILE)
+              ? crypto.createHash('sha256').update(fs.readFileSync(AUTO_PATCHER_FILE)).digest('hex')
+              : '';
+            const locMatches = Boolean(savedHash.locSha256 && locSha && savedHash.locSha256 === locSha);
+            const patcherMatches = Boolean(savedHash.patcherSha256 && patcherSha && savedHash.patcherSha256 === patcherSha);
+            if (savedHash.origSha256 === curSha && locMatches && patcherMatches) {
+              const pBuf = fs.readFileSync(PATCHED_PATH);
+              const pSha = crypto.createHash('sha256').update(pBuf).digest('hex');
+              if (pBuf.length === savedHash.size && pSha === savedHash.sha256) {
+                preloadedPatchedBuf = pBuf;
+                canReusePrebuilt = true;
+                log("Reusing SHA-256 verified prebuilt app.asar.patched matching current app.asar (instant apply).");
+              }
+            }
+          }
+        } catch (e) {}
+        if (!canReusePrebuilt) {
+          log("Detected fresh unpatched app.asar on exit; rebuilding app.asar.patched from new version first...");
+          try {
+            execFileSync(process.execPath, [AUTO_PATCHER_FILE, '--build-only'], { stdio: 'ignore', windowsHide: true, timeout: 120_000 });
+            savedHash = loadSavedHash();
+            preloadedPatchedBuf = null;
+          } catch (rebuildErr) {
+            log(`Rebuild failed for fresh app.asar (${rebuildErr.message}); aborting copy to avoid overwriting new IDE version with stale app.asar.patched.`);
+            return false;
+          }
+        }
       }
     }
-  } catch (e) {}
+  } catch (e) {
+    log(`Failed to read current app.asar (${e.message}); aborting copy for safety.`);
+    return false;
+  }
 
   if (!fs.existsSync(PATCHED_PATH)) {
     log("No app.asar.patched found; skipping copy.");
     return false;
   }
-  if (!currentIsAlreadyPatched && fs.existsSync(ASAR_PATH)) {
+  try {
+    if (!savedHash) savedHash = loadSavedHash();
+    const pBuf = preloadedPatchedBuf || fs.readFileSync(PATCHED_PATH);
+    if (!pBuf.includes('// BEGIN ANTIGRAVITY TRANSLATION INJECTION')) {
+      log("app.asar.patched missing injection marker; aborting copy to protect app.asar.");
+      return false;
+    }
+    if (savedHash && savedHash.sha256) {
+      const actualSha = crypto.createHash('sha256').update(pBuf).digest('hex');
+      if (actualSha !== savedHash.sha256 || (savedHash.size && pBuf.length !== savedHash.size)) {
+        log("app.asar.patched SHA-256 mismatch against patch-hash.json (incomplete/corrupt build); aborting copy.");
+        return false;
+      }
+    }
+  } catch (e) {
+    log(`Failed to verify app.asar.patched: ${e.message}`);
+    return false;
+  }
+  if (readAsarOk && !currentIsAlreadyPatched && fs.existsSync(ASAR_PATH)) {
     try { fs.copyFileSync(ASAR_PATH, BAK_PATH); } catch (e) {}
   }
+  let lastCopyErr = null;
   for (let i = 0; i < 12; i++) {
     try {
       fs.copyFileSync(PATCHED_PATH, ASAR_PATH);
@@ -238,11 +320,21 @@ function applyAsarWithRetry() {
       }
       return true;
     } catch (err) {
+      lastCopyErr = err;
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
     }
   }
-  log("Failed to copy app.asar.patched after 12 attempts.");
+  log(`Failed to copy app.asar.patched after 12 attempts: ${lastCopyErr ? (lastCopyErr.code || lastCopyErr.message) : 'unknown error'}`);
   return false;
+}
+
+function cleanupPidFile() {
+  if (isRestartMode) return;
+  try {
+    if (fs.existsSync(PID_FILE) && String(fs.readFileSync(PID_FILE, 'utf8')).trim() === String(process.pid)) {
+      fs.unlinkSync(PID_FILE);
+    }
+  } catch (e) {}
 }
 
 if (isRestartMode) {
@@ -254,7 +346,9 @@ if (isRestartMode) {
       } else if (isLinux) {
         execSync(`pkill -f "${EXE_PATH}" || true`, { stdio: 'ignore' });
       } else {
-        execSync('taskkill /F /IM Antigravity.exe /T', { stdio: 'ignore', windowsHide: true });
+        // NEVER pass /T here: exit_patcher.cjs lives inside Antigravity.exe -> language_server -> node(index.js),
+        // so /T kills exit_patcher.cjs itself before applyAsarWithRetry() or relaunchAntigravity() can run!
+        execFileSync('taskkill', ['/F', '/IM', 'Antigravity.exe'], { stdio: 'ignore', windowsHide: true, timeout: 8000 });
       }
     } catch (e) {}
 
@@ -271,13 +365,20 @@ if (isRestartMode) {
   }, 300);
 } else {
   log("Silent exit-patcher armed. Waiting for AntiGravity to close normally...");
+  let consecutiveStopped = 0;
   const checkInterval = setInterval(() => {
     try {
       if (!isAntigravityRunning()) {
-        clearInterval(checkInterval);
-        log("AntiGravity closed by user. Applying app.asar.patched now...");
-        applyAsarWithRetry();
-        process.exit(0);
+        consecutiveStopped++;
+        if (consecutiveStopped >= 2) {
+          clearInterval(checkInterval);
+          log("AntiGravity closed by user. Applying app.asar.patched now...");
+          applyAsarWithRetry();
+          cleanupPidFile();
+          process.exit(0);
+        }
+      } else {
+        consecutiveStopped = 0;
       }
     } catch (e) {}
   }, 1000);
