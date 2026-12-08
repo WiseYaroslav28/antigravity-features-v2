@@ -3465,6 +3465,7 @@ function initToolkitFeatures() {
     let ctxChrHsEditId = '';
     let ctxChrLastSeenHookTs = 0;
     let ctxChrPulseTimer = null;
+    let ctxChrWatcherPollTimer = null;
     const AGY_CHR_PEN_SVG = '<svg class="cm-dossier-svg" width="15.5" height="15.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.5"/><line x1="8" y1="9" x2="11" y2="9"/><line x1="8" y1="13" x2="10" y2="13"/><path class="cm-nib" d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12.5 14.5l-4 1 1-4Z"/></svg>';
     const AGY_CHR_FOLDER_SVG = '<svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
     let ctxChrAddKind = 'topic';
@@ -3793,6 +3794,11 @@ function initToolkitFeatures() {
             return ru
                 ? 'API-ключ не добавлен — подключите модель во вкладке «Модели».'
                 : 'No API key configured — connect a model in the Models tab.';
+        }
+        if (/\b503\b|high demand|overloaded/i.test(detail + ' ' + err)) {
+            return ru
+                ? 'Серверы провайдера временно перегружены (HTTP 503). Повторите через минуту или выберите другое подключение во вкладке «Модели» — сейчас показан базовый срез.'
+                : 'Provider servers are temporarily overloaded (HTTP 503). Retry in a minute or switch connection in Models — showing basic fallback.';
         }
         if (detail) {
             return ru
@@ -5083,8 +5089,24 @@ function initToolkitFeatures() {
                 d.lastHookInjection || null
             );
             if (hsBusy) startHistorySyncPoll();
+            // Auto-poll while background crystallizer watcher is busy so the amber hourglass ALWAYS clears on its own!
+            if (d.watcher?.running) {
+                if (!ctxChrWatcherPollTimer) {
+                    ctxChrWatcherPollTimer = setTimeout(() => {
+                        ctxChrWatcherPollTimer = null;
+                        void loadChronicleData(true);
+                    }, 2500);
+                }
+            } else if (ctxChrWatcherPollTimer) {
+                clearTimeout(ctxChrWatcherPollTimer);
+                ctxChrWatcherPollTimer = null;
+            }
         } catch (err) {
             if (!silent) ctxChrError = String(err && err.message ? err.message : err);
+            const btnErr = document.getElementById('agy-chronicle-topbar-btn');
+            if (btnErr && !ctxChrSyncing && !isHsBusyStatus(ctxChrHsState?.status)) {
+                btnErr.classList.remove('rec-sync');
+            }
         } finally {
             ctxChrLoading = false;
             if (!silent && ctxChronicleMode && ctxPopover.classList.contains('open')) {
@@ -9512,6 +9534,12 @@ function initToolkitFeatures() {
     renderQuotaPill();
     syncProjectMemoryTopbarVisibility();
     setTimeout(() => { syncProjectMemoryTopbarVisibility(); void loadChronicleData(true); }, 1800);
+    // Quiet 15s background telemetry check (disposed cleanly on hot-reload!)
+    const chrBgPollTimer = setInterval(() => {
+        if (!document.hidden && getToolkitSettings().projectMemoryEnabled === true && !ctxChronicleMode && !ctxChrWatcherPollTimer) {
+            void loadChronicleData(true);
+        }
+    }, 15000);
     const quotaBootTimer = setTimeout(() => {
         if (getToolkitSettings().quotaEnabled !== false) {
             void pollQuotaUsage(false);
@@ -9687,6 +9715,11 @@ function initToolkitFeatures() {
             try { document.removeEventListener('click', onQuotaDocClick, true); } catch (e) {}
             try { document.removeEventListener('keydown', onQuotaComposerKeydown, true); } catch (e) {}
             if (chatSearchDebounceTimer) clearTimeout(chatSearchDebounceTimer);
+            if (chrBgPollTimer) clearInterval(chrBgPollTimer);
+            if (ctxChrWatcherPollTimer) { clearTimeout(ctxChrWatcherPollTimer); ctxChrWatcherPollTimer = null; }
+            if (ctxChrPulseTimer) { clearTimeout(ctxChrPulseTimer); ctxChrPulseTimer = null; }
+            stopHistorySyncPoll();
+            stopSmartLoadTicker();
             if (upgradeScanTimer) clearTimeout(upgradeScanTimer);
             if (upgradeBannerMo) { try { upgradeBannerMo.disconnect(); } catch (e) {} }
             try { featStyle.remove(); } catch (e) {}

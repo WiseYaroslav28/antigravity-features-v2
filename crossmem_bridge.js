@@ -1046,31 +1046,42 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
       `).all(cutoffIso);
 
       let picked = null;
-      for (const s of recent) {
-        const prev = Number(seen[s.session_uid] || 0);
-        if (s.turn_count > prev) {
-          picked = s;
-          break;
-        }
-      }
-      if (!picked) {
-        chronicleWatcherState.lastOutcome = 'idle_no_new_turns';
-        return;
-      }
-
-      const tail = db.prepare(`
+      let tail = [];
+      let lastUser = null;
+      let lastAsst = null;
+      let skippedWaiting = false;
+      const tailStmt = db.prepare(`
         SELECT turn_index, role, text
         FROM messages
         WHERE session_uid = ? AND role IN ('user', 'assistant')
         ORDER BY turn_index DESC
         LIMIT 6
-      `).all(picked.session_uid).reverse();
-      const lastUser = [...tail].reverse().find((m) => m.role === 'user');
-      const lastAsst = [...tail].reverse().find((m) => m.role === 'assistant');
-      if (!lastUser && !lastAsst) {
-        seen[picked.session_uid] = picked.turn_count;
-        try { fs.writeFileSync(statePath, JSON.stringify(seen, null, 2), 'utf8'); } catch {}
-        chronicleWatcherState.lastOutcome = 'skipped_empty_delta';
+      `);
+      for (const s of recent) {
+        const prev = Number(seen[s.session_uid] || 0);
+        if (s.turn_count <= prev) continue;
+        const candTail = tailStmt.all(s.session_uid).reverse();
+        const candUser = [...candTail].reverse().find((m) => m.role === 'user');
+        const candAsst = [...candTail].reverse().find((m) => m.role === 'assistant');
+        if (!candUser && !candAsst) {
+          seen[s.session_uid] = s.turn_count;
+          try { fs.writeFileSync(statePath, JSON.stringify(seen, null, 2), 'utf8'); } catch {}
+          continue;
+        }
+        // ONLY crystallize AFTER a complete (user -> non-empty assistant) exchange!
+        // Skip pending mid-turn sessions WITHOUT starving other finished sessions in the queue.
+        if (!candAsst || !String(candAsst.text || '').trim() || (candUser && Number(candUser.turn_index) > Number(candAsst.turn_index))) {
+          skippedWaiting = true;
+          continue;
+        }
+        picked = s;
+        tail = candTail;
+        lastUser = candUser;
+        lastAsst = candAsst;
+        break;
+      }
+      if (!picked) {
+        chronicleWatcherState.lastOutcome = skippedWaiting ? 'waiting_assistant_reply' : 'idle_no_new_turns';
         return;
       }
 
