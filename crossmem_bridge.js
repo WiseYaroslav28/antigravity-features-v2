@@ -1039,7 +1039,7 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
 
       const cutoffIso = new Date(Date.now() - 6 * 3600_000).toISOString();
       const recent = db.prepare(`
-        SELECT session_uid, source, project_key, turn_count, last_activity_at
+        SELECT session_uid, source, project_key, turn_count, last_activity_at, file_path
         FROM sessions
         WHERE coalesce(is_subagent, 0) = 0
           AND turn_count >= 2
@@ -1052,7 +1052,21 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
       let tail = [];
       let lastUser = null;
       let lastAsst = null;
-      let skippedWaiting = false;
+      let skippedWaitingReply = false;
+      let skippedQuiescence = false;
+      const parseActivityMs = (raw) => {
+        if (typeof raw === 'number' && Number.isFinite(raw)) return raw < 1e12 ? raw * 1000 : raw;
+        const s = String(raw || '').trim();
+        if (!s) return NaN;
+        if (/^\d{10,13}$/.test(s)) {
+          const n = Number(s);
+          return n < 1e12 ? n * 1000 : n;
+        }
+        const normalized = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)
+          ? `${s.replace(' ', 'T')}Z`
+          : s.replace(' ', 'T');
+        return Date.parse(normalized);
+      };
       const tailStmt = db.prepare(`
         SELECT turn_index, role, text
         FROM messages
@@ -1071,10 +1085,57 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
           try { fs.writeFileSync(statePath, JSON.stringify(seen, null, 2), 'utf8'); } catch {}
           continue;
         }
-        // ONLY crystallize AFTER a complete (user -> non-empty assistant) exchange!
-        // Skip pending mid-turn sessions WITHOUT starving other finished sessions in the queue.
-        if (!candAsst || !String(candAsst.text || '').trim() || (candUser && Number(candUser.turn_index) > Number(candAsst.turn_index))) {
-          skippedWaiting = true;
+        // ONLY crystallize AFTER a complete (user -> non-empty assistant) exchange AND a quiescence cooldown!
+        // Prevents firing on mid-turn progress notes while the agent is still thinking or waiting on subagents!
+        const asstTextTrim = String(candAsst?.text || '').trim();
+        if (!candAsst || !asstTextTrim || (candUser && Number(candUser.turn_index) > Number(candAsst.turn_index))) {
+          skippedWaitingReply = true;
+          continue;
+        }
+        const nowMs = Date.now();
+        const QUIESCENCE_MS = 60_000;
+        const SKEW_TOLERANCE_MS = 5_000;
+        const lastActMs = parseActivityMs(s.last_activity_at);
+        const actAge = nowMs - lastActMs;
+        if (Number.isFinite(lastActMs) && actAge >= -SKEW_TOLERANCE_MS && actAge < QUIESCENCE_MS) {
+          skippedQuiescence = true;
+          continue;
+        }
+        // Check live session log file mtime (AGY transcript.jsonl, Codex rollout, Claude jsonl)
+        // to catch active thinking / subagent / tool-call writes across all IDEs & custom brainDirs!
+        let fileMtimeMs = NaN;
+        let liveLogPath = typeof s.file_path === 'string' && s.file_path.trim() ? s.file_path.trim() : '';
+        if (!liveLogPath && String(s.session_uid || '').startsWith('agy:')) {
+          const cid = String(s.session_uid).slice(4);
+          if (/^[0-9a-f-]{32,40}$/i.test(cid)) {
+            liveLogPath = path.join(os.homedir(), '.gemini', 'antigravity', 'brain', cid, '.system_generated', 'logs', 'transcript.jsonl');
+          }
+        }
+        if (liveLogPath) {
+          try {
+            const st = fs.statSync(liveLogPath);
+            fileMtimeMs = st.mtimeMs;
+            const fileAge = nowMs - fileMtimeMs;
+            if (Number.isFinite(fileMtimeMs) && fileAge >= -SKEW_TOLERANCE_MS && fileAge < QUIESCENCE_MS) {
+              skippedQuiescence = true;
+              continue;
+            }
+          } catch {}
+        }
+        // Skip brief intermediate progress chatter while subagents/checks run (< 5 min old),
+        // without delaying real user-directed questions ("жду ответ от вас / пользователя").
+        const freshestMs = Math.max(
+          Number.isFinite(lastActMs) ? lastActMs : -Infinity,
+          Number.isFinite(fileMtimeMs) ? fileMtimeMs : -Infinity,
+        );
+        const freshAge = nowMs - freshestMs;
+        const asksUser = /(от\s+вас|ваш\s+ответ|пользовател[яю]|подтверждени[яе]|одобрени[яе])/i.test(asstTextTrim);
+        const isMidTurnStatus = asstTextTrim.length < 360
+          && !asksUser
+          && /(жду\s+(вывод|отч[её]т|результат|второго|обоих|завершени|ревизор|субагент|ответ\s+(от\s+)?(субагент|ревизор|проверк|агент))|ожидаю\s+(завершени|отч[её]т|результат|субагент)|запустил\s+.*(субагент|проверк|ревизор)|идут\s+(две|проверк|независим)|идёт\s+.*прогон|проверяю\s+.*и\s+провожу|waiting\s+for\s+(subagent|reviewer|second\s+agent|tests|checks|diff\s+review)|running\s+(independent\s+)?(checks|review|audit))/i.test(asstTextTrim)
+          && Number.isFinite(freshestMs) && freshAge >= -SKEW_TOLERANCE_MS && freshAge < 5 * 60_000;
+        if (isMidTurnStatus) {
+          skippedQuiescence = true;
           continue;
         }
         picked = s;
@@ -1084,7 +1145,9 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
         break;
       }
       if (!picked) {
-        chronicleWatcherState.lastOutcome = skippedWaiting ? 'waiting_assistant_reply' : 'idle_no_new_turns';
+        chronicleWatcherState.lastOutcome = skippedQuiescence
+          ? 'waiting_quiescence'
+          : (skippedWaitingReply ? 'waiting_assistant_reply' : 'idle_no_new_turns');
         return;
       }
 
