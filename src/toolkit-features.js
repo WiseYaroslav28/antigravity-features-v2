@@ -668,23 +668,68 @@ function initToolkitFeatures() {
         }
         .agy-ctx-popover.is-smart-compact {
             width: min(560px, calc(100vw - 24px));
-            max-height: min(82vh, 680px);
-            padding: 16px 18px 15px;
+            max-height: min(84vh, 700px);
+            padding: 15px 17px 14px;
             border-radius: 16px;
-            gap: 11px;
+            gap: 9px;
             user-select: text;
             overflow: hidden;
         }
-        .agy-ctx-compact-row { display: flex; gap: 6px; align-items: stretch; width: 100%; }
-        .agy-ctx-compact-quick {
-            flex-shrink: 0; padding: 0 11px; border-radius: 10px;
-            border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
-            background: var(--secondary, rgba(128, 128, 128, 0.10));
-            color: var(--muted-foreground, #9aa0a6); cursor: pointer; font-size: 13px;
-            display: inline-flex; align-items: center; justify-content: center;
-            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        .agy-ctx-popover.is-lang-menu {
+            width: 244px;
+            max-height: min(440px, calc(100vh - 56px));
+            padding: 7px;
+            border-radius: 13px;
+            gap: 2px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            user-select: none;
         }
-        .agy-ctx-compact-quick:hover { background: rgba(128, 128, 128, 0.22); color: var(--foreground, #e8eaed); }
+        .agy-ctx-compact-row { display: flex; gap: 6px; align-items: stretch; width: 100%; }
+        .agy-sc-scope-hint {
+            font-size: 11px; color: var(--muted-foreground, #8e97a8); line-height: 1.35;
+            margin-top: 2px;
+        }
+        .agy-sc-telemetry-bar {
+            flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 5px 10px; border-radius: 9px;
+            background: rgba(128, 128, 128, 0.07); border: 1px solid rgba(160, 174, 192, 0.14);
+            font-size: 11px; color: var(--muted-foreground, #9aa3b2);
+            cursor: pointer; width: 100%; box-sizing: border-box; text-align: left; font-family: inherit;
+            transition: background 0.12s ease, border-color 0.12s ease;
+        }
+        .agy-sc-telemetry-bar:hover { background: rgba(128, 128, 128, 0.13); border-color: rgba(129, 140, 248, 0.35); color: var(--foreground, #eef0f6); }
+        .agy-sc-usage-drawer {
+            flex-shrink: 0; display: flex; flex-direction: column; gap: 8px;
+            padding: 10px 12px; border-radius: 11px;
+            background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(160, 174, 192, 0.18);
+            max-height: 210px; overflow-y: auto; overscroll-behavior: contain; font-size: 11px;
+        }
+        .agy-sc-model-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .agy-sc-model-sel {
+            flex: 1; min-width: 180px; background: var(--card, #18191e); color: var(--foreground, #eef0f6);
+            border: 1px solid rgba(160, 174, 192, 0.26); border-radius: 7px; padding: 5px 8px;
+            font-size: 11.5px; font-family: inherit; cursor: pointer;
+        }
+        .agy-sc-qgrid { display: flex; flex-direction: column; gap: 4px; }
+        .agy-sc-qrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted-foreground, #9aa3b2); }
+        .agy-sc-qbar { flex: 0 0 64px; height: 4px; border-radius: 99px; background: rgba(128,128,128,0.2); overflow: hidden; }
+        .agy-sc-qfill { height: 100%; border-radius: 99px; background: #34d399; }
+        .agy-sc-qfill.warn { background: #fbbf24; }
+        .agy-sc-qfill.full { background: #f87171; }
+        .agy-sc-log-list { display: flex; flex-direction: column; gap: 3px; border-top: 1px solid rgba(128,128,128,0.16); padding-top: 6px; }
+        .agy-sc-log-item { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; font-family: ui-monospace, Consolas, monospace; color: var(--muted-foreground, #9aa3b2); }
+        .agy-sc-quickbar {
+            flex-shrink: 0; display: flex; align-items: center; gap: 7px;
+        }
+        .agy-sc-edit-actions {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding-top: 4px;
+        }
+        .agy-sc-link.pill-close {
+            background: rgba(129, 140, 248, 0.16); color: #a5b4fc; padding: 3px 8px; font-weight: 600;
+        }
+        .agy-sc-link.pill-close:hover { background: rgba(129, 140, 248, 0.28); color: #fff; }
 
         /* Redesigned calm, self-explaining Smart Compact UI */
         .agy-sc-back {
@@ -2935,11 +2980,15 @@ function initToolkitFeatures() {
 
     // Native Smart Compact state right inside "Chat Memory" (#agy-ctx-popover) — calm, self-explaining UX, zero browser tab!
     let ctxSmartMode = false;
+    let ctxLangMode = false;
+    let ctxLangPayload = null;
     let ctxSmartLoading = false;
     let ctxSmartError = '';
     let ctxSmartConvId = '';
     let ctxSmartPlan = null;
     let ctxSmartCompiled = null;
+    let ctxSmartUsage = null;
+    let ctxSmartUsageOpen = false;
     let ctxSmartFullSession = false;
     let ctxSmartShowRaw = false;
     let ctxSmartMediaOpen = false;
@@ -2947,12 +2996,14 @@ function initToolkitFeatures() {
     let ctxSmartNewNoteMode = 'keep';
     let ctxSmartStatusMsg = '';
     let ctxSmartExpandedIds = new Set();
+    let ctxSmartEditSnapshots = new Map();
     let ctxSmartOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
     let lastCtxAnchorEl = null;
 
     function resetSmartCompactOverrides() {
         ctxSmartOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
         ctxSmartExpandedIds.clear();
+        ctxSmartEditSnapshots.clear();
     }
 
     function insertTextIntoActiveComposer(text) {
@@ -3016,9 +3067,9 @@ function initToolkitFeatures() {
                     convId,
                     lang: langCode,
                     fullSession: ctxSmartFullSession,
-                    autoDescribeMedia: true,
-                    mediaEnrichLimit: 3,
-                    useDecisionTriage: true
+                    // Strictly 1 single API call on open! Screenshots are enriched on demand in 1 batched call.
+                    autoDescribeMedia: false,
+                    useDecisionTriage: false
                 })
             });
             const data = await resp.json();
@@ -3026,6 +3077,7 @@ function initToolkitFeatures() {
                 throw new Error(data?.error || ('HTTP ' + resp.status));
             }
             ctxSmartPlan = data;
+            if (data.usageReport) ctxSmartUsage = data.usageReport;
             ctxSmartCompiled = {
                 stats: data.stats,
                 compactPrompt: data.compactPrompt,
@@ -3102,30 +3154,95 @@ function initToolkitFeatures() {
 
     function formatFallbackReason(plan, ru) {
         const err = String(plan?.providerError || '');
+        const detail = String(plan?.providerErrorDetail || '').trim();
         const mode = String(plan?.providerMode || 'off');
         if (mode === 'off' || err === 'provider_off') {
             return ru
-                ? 'Умный разбор сейчас выключен — подключи бесплатный ключ Gemini во вкладке AI.'
+                ? 'Умный разбор выключен — подключи бесплатный ключ Gemini во вкладке AI.'
                 : 'AI thesis extraction is off — add a free Gemini key in the AI tab.';
         }
-        if (err === 'no_available_gemini_key_or_quota_reached') {
+        if (err === 'no_api_key') {
             return ru
-                ? 'Достигнут лимит ключа Gemini или ключ не добавлен — показан базовый срез.'
-                : 'Gemini key quota reached or missing — showing basic fallback.';
+                ? 'Ключ Gemini API не добавлен — вставь бесплатный ключ во вкладке AI.'
+                : 'No Gemini API key configured — add one in the AI tab.';
+        }
+        if (detail) {
+            return ru
+                ? `ИИ не ответил (${detail}) — показан базовый срез.`
+                : `AI unavailable (${detail}) — showing basic fallback.`;
+        }
+        if (/429|rate_limit|quota/i.test(err)) {
+            return ru
+                ? 'Исчерпана квота выбранной модели Gemini — открой «Модели и лимиты» ниже, чтобы увидеть детали.'
+                : 'Selected Gemini model quota reached — open Models & Limits below.';
         }
         if (/timeout/i.test(err)) {
             return ru
-                ? 'ИИ отвечал слишком долго — показан базовый срез. Нажми «Повторить».'
-                : 'AI timed out — showing basic fallback. Click Retry.';
-        }
-        if (/429|rate_limit/i.test(err)) {
-            return ru
-                ? 'Временное ограничение запросов Gemini — попробуй через минуту.'
-                : 'Temporary Gemini rate limit — try again in a minute.';
+                ? 'Модель отвечала слишком долго — показан базовый срез. Нажми «Повторить» или смени модель.'
+                : 'Model timed out — showing basic fallback. Click Retry or switch model.';
         }
         return ru
             ? `ИИ временно не ответил (${err || 'ошибка'}) — показан базовый срез.`
             : `AI briefly unavailable (${err || 'error'}) — showing basic fallback.`;
+    }
+
+    async function refreshCrossmemUsage() {
+        try {
+            const r = await fetch('http://127.0.0.1:39228/api/crossmem/usage?cb=' + Date.now(), { cache: 'no-store' });
+            const d = await r.json();
+            if (d && d.ok) {
+                ctxSmartUsage = d;
+                if (ctxPopover.classList.contains('open') && ctxSmartMode) {
+                    renderSmartCompactInsidePopover();
+                }
+            }
+        } catch (e) {}
+    }
+
+    function renderLangMenuInsidePopover() {
+        const payload = ctxLangPayload;
+        if (!payload) return;
+        ctxPopover.classList.remove('is-smart-compact');
+        ctxPopover.classList.add('is-lang-menu');
+        positionDropdownUnderAnchor(ctxPopover, payload.anchorEl || lastCtxAnchorEl, 244);
+        ctxPopover.replaceChildren();
+        const titleEl = document.createElement('div');
+        titleEl.className = 'agy-lang-drop-title';
+        titleEl.textContent = payload.title || 'Interface Language';
+        ctxPopover.appendChild(titleEl);
+        (payload.locales || []).forEach((loc) => {
+            const isSel = loc.code === payload.active;
+            const isOs = (loc.code === payload.detectedOs && loc.code !== 'en');
+            const opt = document.createElement('button');
+            opt.type = 'button';
+            opt.className = 'agy-lang-option' + (isSel ? ' selected' : '');
+            const left = document.createElement('span');
+            left.className = 'agy-lang-opt-left';
+            const tag = document.createElement('span');
+            tag.className = 'agy-lang-code-tag';
+            tag.textContent = loc.short;
+            const name = document.createElement('span');
+            name.textContent = loc.native;
+            left.append(tag, name);
+            if (isOs) {
+                const badge = document.createElement('span');
+                badge.className = 'agy-lang-os-badge';
+                badge.textContent = payload.autoOsLabel || 'OS';
+                left.append(badge);
+            }
+            const chk = document.createElement('span');
+            chk.className = 'agy-lang-check';
+            chk.textContent = isSel ? '✓' : '';
+            opt.append(left, chk);
+            opt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxLangMode = false;
+                ctxPopover.classList.remove('open', 'is-lang-menu');
+                syncNativePortalOverlay();
+                if (typeof payload.onSelect === 'function') payload.onSelect(loc.code);
+            });
+            ctxPopover.appendChild(opt);
+        });
     }
 
     function getScItemMode(it) {
@@ -3255,11 +3372,9 @@ function initToolkitFeatures() {
 
         // 2. Calm self-explaining subtitle (OR honest single fallback banner)
         if (ctxSmartPlan.usedLlm) {
-            const subTxt = ctxSmartPlan.headline
-                ? `${ctxSmartPlan.headline} `
-                : '';
+            const subTxt = ctxSmartPlan.headline ? `${ctxSmartPlan.headline} ` : '';
             const guide = ru
-                ? 'Выбери, что сохранить, а что убрать — полная история останется в памяти.'
+                ? 'Отметь, что оставить, а что убрать — полная история всегда сохранена в памяти.'
                 : 'Choose what to keep or drop — full history always stays saved in memory.';
             ctxPopover.append(mk('p', 'agy-sc-intro', subTxt + guide));
         } else {
@@ -3270,6 +3385,126 @@ function initToolkitFeatures() {
             retry.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
             banner.append(retry);
             ctxPopover.append(banner);
+        }
+
+        // 2b. Transparent Model & API Request Telemetry bar (clickable -> inline quotas & recent log!)
+        const mLabel = ctxSmartPlan.usedLlm
+            ? (ctxSmartPlan.modelLabel || ctxSmartPlan.modelUsed || 'Gemini')
+            : (ru ? 'Базовый срез (офлайн)' : 'Offline fallback');
+        const qInfo = ctxSmartPlan.modelQuota;
+        const reqCnt = Number(ctxSmartPlan.requestsMade || (ctxSmartPlan.usedLlm ? 1 : 0));
+        const qTxt = qInfo ? ` · ${qInfo.used}/${qInfo.limit}` : '';
+        const kTxt = ctxSmartPlan.keyLabel ? ` (${ctxSmartPlan.keyLabel})` : '';
+        const reqTxt = reqCnt > 0
+            ? (ru ? ` · ${reqCnt} ${pluralRuWord(reqCnt, 'запрос', 'запроса', 'запросов')}` : ` · ${reqCnt} req`)
+            : '';
+        const telBar = mk('button', 'agy-sc-telemetry-bar');
+        telBar.type = 'button';
+        telBar.append(
+            mk('span', '', `⚡ ${mLabel}${kTxt}${reqTxt}${qTxt}`),
+            mk('span', '', ctxSmartUsageOpen ? (ru ? 'Модели и лимиты ⌃' : 'Models & limits ⌃') : (ru ? 'Модели и лимиты ⌄' : 'Models & limits ⌄'))
+        );
+        telBar.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ctxSmartUsageOpen = !ctxSmartUsageOpen;
+            renderSmartCompactInsidePopover();
+            if (ctxSmartUsageOpen) void refreshCrossmemUsage();
+        });
+        ctxPopover.append(telBar);
+
+        if (ctxSmartUsageOpen) {
+            const dr = mk('div', 'agy-sc-usage-drawer');
+            dr.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
+            const curModel = String(ctxSmartUsage?.configuredModel || ctxSmartPlan.configuredModel || 'auto');
+            const mRow = mk('div', 'agy-sc-model-row');
+            mRow.append(mk('span', 'agy-sc-lbl', ru ? 'Модель:' : 'Model:'));
+            const sel = mk('select', 'agy-sc-model-sel');
+            const modelOpts = ru
+                ? [
+                    ['auto', 'Авто-каскад (3.5 Lite → 3.1 Lite → Gemma 4 · 29.8k/д)'],
+                    ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite (500/д · 250K TPM · быстрая)'],
+                    ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite (500/д · 250K TPM)'],
+                    ['gemma-4-31b-it', 'Gemma 4 31B (14 400/д · 16K TPM · медленнее)'],
+                    ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B (14 400/д · 16K TPM · MoE)'],
+                ]
+                : [
+                    ['auto', 'Auto cascade (3.5 Lite → 3.1 Lite → Gemma 4 · 29.8k/d)'],
+                    ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite (500/d · 250K TPM)'],
+                    ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite (500/d · 250K TPM)'],
+                    ['gemma-4-31b-it', 'Gemma 4 31B (14.4k/d · 16K TPM)'],
+                    ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B (14.4k/d · 16K TPM)'],
+                ];
+            for (const [val, lbl] of modelOpts) {
+                const o = document.createElement('option');
+                o.value = val; o.textContent = lbl;
+                if (val === curModel) o.selected = true;
+                sel.append(o);
+            }
+            sel.addEventListener('click', (e) => e.stopPropagation());
+            sel.addEventListener('change', async (e) => {
+                e.stopPropagation();
+                try {
+                    const r = await fetch('http://127.0.0.1:39228/api/crossmem/set-model', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ model: sel.value })
+                    });
+                    const d = await r.json();
+                    if (d && d.ok && d.usageReport) ctxSmartUsage = d.usageReport;
+                    ctxSmartStatusMsg = ru ? `Модель сохранена: ${sel.options[sel.selectedIndex].text.split(' (')[0]}` : `Saved model: ${sel.value}`;
+                } catch (err) {}
+                renderSmartCompactInsidePopover();
+            });
+            const reRunBtn = mk('button', 'agy-sc-btn sm', ru ? 'Пересобрать' : 'Re-run');
+            reRunBtn.type = 'button';
+            reRunBtn.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
+            mRow.append(sel, reRunBtn);
+            dr.append(mRow);
+
+            const ur = ctxSmartUsage;
+            if (ur && Array.isArray(ur.models)) {
+                const cap = mk('div', 'agy-sc-lbl', ru
+                    ? `Лимиты за сутки (ключей: ${ur.keyCount || 0} · сброс через ${ur.resetInLabel || '—'} PT · всего запросов: ${ur.totalRequestsToday || 0}):`
+                    : `Daily limits (${ur.keyCount || 0} keys · resets in ${ur.resetInLabel || '—'} PT · total today: ${ur.totalRequestsToday || 0}):`);
+                dr.append(cap);
+                const qg = mk('div', 'agy-sc-qgrid');
+                for (const m of ur.models) {
+                    const ratio = m.rpdLimit > 0 ? Math.min(100, Math.round((m.usedToday / m.rpdLimit) * 100)) : 0;
+                    const row = mk('div', 'agy-sc-qrow');
+                    const nameS = mk('span', '', `${m.label}${m.exhausted ? (ru ? ' (исчерпан)' : ' (full)') : ''}`);
+                    nameS.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                    const barW = mk('div', 'agy-sc-qbar');
+                    const fill = mk('div', 'agy-sc-qfill' + (ratio >= 95 ? ' full' : (ratio >= 70 ? ' warn' : '')));
+                    fill.style.width = ratio + '%';
+                    barW.append(fill);
+                    const cnt = mk('span', '', `${m.usedToday}/${m.rpdLimit >= 1000 ? (m.rpdLimit / 1000).toFixed(m.rpdLimit % 1000 === 0 ? 0 : 1) + 'k' : m.rpdLimit}`);
+                    cnt.style.cssText = 'min-width:58px;text-align:right;font-variant-numeric:tabular-nums;';
+                    row.append(nameS, barW, cnt);
+                    qg.append(row);
+                }
+                dr.append(qg);
+
+                if (Array.isArray(ur.recentCalls) && ur.recentCalls.length) {
+                    const logBox = mk('div', 'agy-sc-log-list');
+                    logBox.append(mk('span', 'agy-sc-lbl', ru ? 'Последние запросы:' : 'Recent calls:'));
+                    for (const c of ur.recentCalls.slice(0, 6)) {
+                        const dt = new Date(c.ts || Date.now());
+                        const tm = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}:${String(dt.getSeconds()).padStart(2, '0')}`;
+                        const li = mk('div', 'agy-sc-log-item');
+                        const left = mk('span', '', `${tm} ${c.model} · ${c.task}`);
+                        left.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                        const right = mk('span', '', c.ok ? `✓ ${formatCompactTokens(c.tokens)} tok · ${(c.ms / 1000).toFixed(1)}s` : `✕ ${c.status || c.error || 'err'}`);
+                        right.style.color = c.ok ? '#34d399' : '#f87171';
+                        right.style.flexShrink = '0';
+                        li.append(left, right);
+                        logBox.append(li);
+                    }
+                    dr.append(logBox);
+                }
+            } else {
+                dr.append(mk('div', 'agy-sc-preview', ru ? 'Загружаю статистику запросов…' : 'Loading usage…'));
+            }
+            ctxPopover.append(dr);
         }
 
         // 3. Forecast bar + readable legend + clean "Окно | Весь чат" switch
@@ -3314,7 +3549,17 @@ function initToolkitFeatures() {
         });
         scopeSeg.append(btnWin, btnAll);
         legend.append(legItems, scopeSeg);
-        meterWrap.append(bar, legend);
+        const wInfo = ctxSmartPlan.window || {};
+        const winN = Number(wInfo.windowTurnCount || 0);
+        const totN = Number(wInfo.totalSessionTurns || winN);
+        const scopeHintText = ctxSmartFullSession
+            ? (ru
+                ? `Весь чат: все ${totN} реплик с самого начала — удобно, чтобы перенести проект в новый чат.`
+                : `Full chat: all ${totN} turns from the start — ideal for moving to a new chat.`)
+            : (ru
+                ? `Текущее окно: только свежие ${winN} из ${totN} реплик после последнего сжатия — для обычного /compact.`
+                : `Active window: latest ${winN} of ${totN} turns since last compaction — ideal for /compact.`);
+        meterWrap.append(bar, legend, mk('div', 'agy-sc-scope-hint', scopeHintText));
         ctxPopover.append(meterWrap);
 
         // Clear word-pill mode switcher (NO cryptic icons, NO second × button!)
@@ -3373,12 +3618,22 @@ function initToolkitFeatures() {
             const footRow = mk('div', 'agy-sc-card-foot');
             const metaRight = mk('span', 'agy-sc-meta-right');
             metaRight.append(mk('span', '', `~${formatCompactTokens(t.origTokens || 0)}`));
-            const editBtn = mk('button', 'agy-sc-link', isOpen ? (ru ? 'Готово' : 'Done') : (ru ? 'Изменить ✎' : 'Edit ✎'));
+            const editBtn = mk('button', 'agy-sc-link' + (isOpen ? ' pill-close' : ''), isOpen ? (ru ? 'Свернуть ⌃' : 'Close ⌃') : (ru ? 'Изменить ✎' : 'Edit ✎'));
             editBtn.type = 'button';
             editBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (ctxSmartExpandedIds.has(t.id)) ctxSmartExpandedIds.delete(t.id);
-                else ctxSmartExpandedIds.add(t.id);
+                if (ctxSmartExpandedIds.has(t.id)) {
+                    ctxSmartExpandedIds.delete(t.id);
+                    ctxSmartEditSnapshots.delete(t.id);
+                } else {
+                    ctxSmartEditSnapshots.set(t.id, {
+                        hadTitle: Object.prototype.hasOwnProperty.call(ctxSmartOverrides.editedTitles, t.id),
+                        title: ctxSmartOverrides.editedTitles[t.id],
+                        hadDetail: Object.prototype.hasOwnProperty.call(ctxSmartOverrides.editedDetails, t.id),
+                        detail: ctxSmartOverrides.editedDetails[t.id],
+                    });
+                    ctxSmartExpandedIds.add(t.id);
+                }
                 renderSmartCompactInsidePopover();
             });
             metaRight.append(editBtn);
@@ -3405,12 +3660,53 @@ function initToolkitFeatures() {
                     ctxSmartCompiled = null;
                     scheduleSmartCompactCompile();
                 });
+                const saveAndCollapse = () => {
+                    ctxSmartOverrides.editedTitles[t.id] = inpT.value.trim() || t.title;
+                    ctxSmartOverrides.editedDetails[t.id] = taD.value;
+                    ctxSmartExpandedIds.delete(t.id);
+                    ctxSmartEditSnapshots.delete(t.id);
+                    ctxSmartCompiled = null;
+                    renderSmartCompactInsidePopover();
+                    scheduleSmartCompactCompile();
+                };
+                const cancelAndCollapse = () => {
+                    const snap = ctxSmartEditSnapshots.get(t.id);
+                    if (snap) {
+                        if (snap.hadTitle) ctxSmartOverrides.editedTitles[t.id] = snap.title;
+                        else delete ctxSmartOverrides.editedTitles[t.id];
+                        if (snap.hadDetail) ctxSmartOverrides.editedDetails[t.id] = snap.detail;
+                        else delete ctxSmartOverrides.editedDetails[t.id];
+                    }
+                    ctxSmartExpandedIds.delete(t.id);
+                    ctxSmartEditSnapshots.delete(t.id);
+                    ctxSmartCompiled = null;
+                    renderSmartCompactInsidePopover();
+                    scheduleSmartCompactCompile();
+                };
+                const onKey = (ev) => {
+                    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); saveAndCollapse(); }
+                    else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); cancelAndCollapse(); }
+                };
+                inpT.addEventListener('keydown', onKey);
+                taD.addEventListener('keydown', onKey);
                 edit.append(taD);
                 if (t.reason) {
                     const why = mk('div', 'agy-sc-preview', (ru ? 'Почему ИИ так предложил: ' : 'AI note: ') + t.reason);
                     why.style.webkitLineClamp = 'unset';
                     edit.append(why);
                 }
+                const eAct = mk('div', 'agy-sc-edit-actions');
+                const kHint = mk('span', 'agy-sc-scope-hint', ru ? 'Ctrl+Enter — сохранить' : 'Ctrl+Enter to save');
+                const eBtns = mk('span', 'agy-sc-meta-right');
+                const bCancel = mk('button', 'agy-sc-btn sm', ru ? 'Отмена' : 'Cancel');
+                bCancel.type = 'button';
+                bCancel.addEventListener('click', (e) => { e.stopPropagation(); cancelAndCollapse(); });
+                const bSave = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Сохранить и свернуть' : '✓ Save & collapse');
+                bSave.type = 'button';
+                bSave.addEventListener('click', (e) => { e.stopPropagation(); saveAndCollapse(); });
+                eBtns.append(bCancel, bSave);
+                eAct.append(kHint, eBtns);
+                edit.append(eAct);
                 card.append(edit);
             }
             scroll.append(card);
@@ -3484,26 +3780,39 @@ function initToolkitFeatures() {
                     topBar.append(
                         mk('span', 'agy-sc-preview', ru ? `Без описания: ${pendItems.length}. Описания кэшируются навсегда.` : `${pendItems.length} pending (cached forever once described).`),
                         (() => {
-                            const bAll = mk('button', 'agy-sc-btn sm', ru ? `✨ Описать до ${Math.min(4, pendItems.length)} шт.` : `✨ Describe ${Math.min(4, pendItems.length)}`);
+                            const batchN = Math.min(4, pendItems.length);
+                            const bAll = mk('button', 'agy-sc-btn sm', ru ? `✨ Описать ${batchN} шт. (1 запрос)` : `✨ Describe ${batchN} (1 req)`);
                             bAll.type = 'button';
                             bAll.addEventListener('click', async (e) => {
                                 e.stopPropagation();
                                 bAll.disabled = true;
-                                bAll.textContent = ru ? 'Описываю…' : 'Working…';
-                                for (const pm of pendItems.slice(0, 4)) {
-                                    try {
-                                        const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ sha256: pm.sha256, lang: ru ? 'ru' : 'en' })
-                                        });
-                                        const d = await r.json();
-                                        if (d && d.ok && d.item) {
-                                            pm.l0Summary = d.item.l0Summary;
-                                            pm.hasSummary = true;
-                                            pm.needsDescription = false;
+                                bAll.textContent = ru ? 'Описываю за 1 запрос…' : 'Describing in 1 req…';
+                                try {
+                                    const targets = pendItems.slice(0, 4);
+                                    const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media-batch', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ shaList: targets.map((x) => x.sha256), lang: ru ? 'ru' : 'en' })
+                                    });
+                                    const d = await r.json();
+                                    if (d && d.ok && Array.isArray(d.updated)) {
+                                        for (const u of d.updated) {
+                                            const pm = targets.find((x) => x.sha256 === u.sha256);
+                                            if (pm) {
+                                                pm.l0Summary = u.l0Summary;
+                                                pm.hasSummary = true;
+                                                pm.needsDescription = false;
+                                            }
                                         }
-                                    } catch (err) { break; }
+                                        if (d.usageReport) ctxSmartUsage = d.usageReport;
+                                        ctxSmartStatusMsg = ru
+                                            ? `Описано файлов: ${d.updated.length} за 1 запрос (${d.modelLabel || 'Gemini'}).`
+                                            : `Described ${d.updated.length} files in 1 request (${d.modelLabel || 'Gemini'}).`;
+                                    } else {
+                                        ctxSmartStatusMsg = (d && d.error) || 'Error';
+                                    }
+                                } catch (err) {
+                                    ctxSmartStatusMsg = String(err && err.message ? err.message : err);
                                 }
                                 ctxSmartCompiled = null;
                                 renderSmartCompactInsidePopover();
@@ -3562,12 +3871,20 @@ function initToolkitFeatures() {
                         });
                         rActions.append(eb);
                     }
-                    const ed = mk('button', 'agy-sc-link', isOpen ? (ru ? 'Готово' : 'Done') : (ru ? 'Изменить' : 'Edit'));
+                    const ed = mk('button', 'agy-sc-link' + (isOpen ? ' pill-close' : ''), isOpen ? (ru ? 'Свернуть ⌃' : 'Close ⌃') : (ru ? 'Изменить ✎' : 'Edit ✎'));
                     ed.type = 'button';
                     ed.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        if (ctxSmartExpandedIds.has(m.id)) ctxSmartExpandedIds.delete(m.id);
-                        else ctxSmartExpandedIds.add(m.id);
+                        if (ctxSmartExpandedIds.has(m.id)) {
+                            ctxSmartExpandedIds.delete(m.id);
+                            ctxSmartEditSnapshots.delete(m.id);
+                        } else {
+                            ctxSmartEditSnapshots.set(m.id, {
+                                hadDetail: Object.prototype.hasOwnProperty.call(ctxSmartOverrides.editedDetails, m.id),
+                                detail: ctxSmartOverrides.editedDetails[m.id],
+                            });
+                            ctxSmartExpandedIds.add(m.id);
+                        }
                         renderSmartCompactInsidePopover();
                     });
                     rActions.append(ed);
@@ -3587,7 +3904,37 @@ function initToolkitFeatures() {
                         const fnNote = mk('div', 'agy-sc-preview', `${m.fileName}`);
                         fnNote.style.fontFamily = 'ui-monospace, Consolas, monospace';
                         fnNote.style.fontSize = '10.5px';
-                        edit.append(taM, fnNote);
+                        const mAct = mk('div', 'agy-sc-edit-actions');
+                        const mBtns = mk('span', 'agy-sc-meta-right');
+                        const mCan = mk('button', 'agy-sc-btn sm', ru ? 'Отмена' : 'Cancel');
+                        mCan.type = 'button';
+                        mCan.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const snap = ctxSmartEditSnapshots.get(m.id);
+                            if (snap) {
+                                if (snap.hadDetail) ctxSmartOverrides.editedDetails[m.id] = snap.detail;
+                                else delete ctxSmartOverrides.editedDetails[m.id];
+                            }
+                            ctxSmartExpandedIds.delete(m.id);
+                            ctxSmartEditSnapshots.delete(m.id);
+                            ctxSmartCompiled = null;
+                            renderSmartCompactInsidePopover();
+                            scheduleSmartCompactCompile();
+                        });
+                        const mSave = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Сохранить и свернуть' : '✓ Save & collapse');
+                        mSave.type = 'button';
+                        mSave.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            ctxSmartOverrides.editedDetails[m.id] = taM.value;
+                            ctxSmartExpandedIds.delete(m.id);
+                            ctxSmartEditSnapshots.delete(m.id);
+                            ctxSmartCompiled = null;
+                            renderSmartCompactInsidePopover();
+                            scheduleSmartCompactCompile();
+                        });
+                        mBtns.append(mCan, mSave);
+                        mAct.append(fnNote, mBtns);
+                        edit.append(taM, mAct);
                         mc.append(edit);
                     }
                     mBody.append(mc);
@@ -3597,12 +3944,24 @@ function initToolkitFeatures() {
             scroll.append(mBox);
         }
 
-        // 6. Add custom note (clean dashed trigger -> expands cozy inline box)
+        if (ctxSmartShowRaw) {
+            const pre = mk('pre', 'agy-sc-raw', ctxSmartCompiled?.compactPrompt || ctxSmartPlan.compactPrompt || '');
+            pre.id = 'agy-sc-raw-pre';
+            scroll.append(pre);
+        }
+
+        ctxPopover.append(scroll);
+        if (prevScrollTop > 0) scroll.scrollTop = prevScrollTop;
+
+        // 6. ALWAYS-VISIBLE pinned quick bar right above footer (+ Add note & quick Media jump — zero scrolling needed!)
         if (!ctxSmartAddNoteOpen) {
+            const qBar = mk('div', 'agy-sc-quickbar');
             const addTr = mk('button', 'agy-sc-add-trigger', ru
-                ? '+ Добавить свою заметку, если ИИ что-то упустил'
-                : '+ Add your own note if AI missed something');
+                ? '+ Добавить свою заметку'
+                : '+ Add your own note');
             addTr.type = 'button';
+            addTr.style.flex = '1';
+            addTr.style.padding = '7px 11px';
             addTr.addEventListener('click', (e) => {
                 e.stopPropagation();
                 ctxSmartAddNoteOpen = true;
@@ -3610,13 +3969,34 @@ function initToolkitFeatures() {
                 const inp = ctxPopover.querySelector('#agy-sc-new-note-inp');
                 if (inp) inp.focus();
             });
-            scroll.append(addTr);
+            qBar.append(addTr);
+            if (visMedia.length) {
+                const pendCnt = visMedia.filter((m) => m.needsDescription).length;
+                const mJump = mk('button', 'agy-sc-btn sm', `📎 ${visMedia.length}${pendCnt ? ` (${pendCnt})` : ''}`);
+                mJump.type = 'button';
+                mJump.title = ru
+                    ? `Файлы и скриншоты: ${visMedia.length}${pendCnt ? `, без описания: ${pendCnt}` : ''}`
+                    : `Media files: ${visMedia.length}${pendCnt ? `, pending: ${pendCnt}` : ''}`;
+                mJump.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    ctxSmartMediaOpen = !ctxSmartMediaOpen;
+                    renderSmartCompactInsidePopover();
+                    if (ctxSmartMediaOpen) {
+                        const sc = ctxPopover.querySelector('.agy-sc-scroll');
+                        const mb = sc && sc.querySelector('.agy-sc-media-box');
+                        if (mb) mb.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                    }
+                });
+                qBar.append(mJump);
+            }
+            ctxPopover.append(qBar);
         } else {
             const nc = mk('div', 'agy-sc-card');
+            nc.style.flexShrink = '0';
             nc.append(mk('span', 'agy-sc-lbl', ru ? 'Своя заметка для памяти' : 'Custom note to keep'));
             const inp = mk('textarea', 'agy-sc-ta');
             inp.id = 'agy-sc-new-note-inp';
-            inp.style.minHeight = '48px';
+            inp.style.minHeight = '46px';
             inp.placeholder = ru ? 'Например: Не публиковать релиз до проверки macOS…' : 'e.g. Do not publish before macOS check…';
             const fRow = mk('div', 'agy-sc-card-foot');
             const mPills = mk('div', 'agy-sc-pills');
@@ -3632,10 +4012,10 @@ function initToolkitFeatures() {
                 mPills.append(pb);
             }
             const acts = mk('span', 'agy-sc-meta-right');
-            const bCan = mk('button', 'agy-sc-link', ru ? 'Отмена' : 'Cancel');
+            const bCan = mk('button', 'agy-sc-btn sm', ru ? 'Отмена' : 'Cancel');
             bCan.type = 'button';
             bCan.addEventListener('click', (e) => { e.stopPropagation(); ctxSmartAddNoteOpen = false; renderSmartCompactInsidePopover(); });
-            const bAdd = mk('button', 'agy-sc-btn sm primary', ru ? 'Добавить' : 'Add');
+            const bAdd = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Добавить' : '✓ Add');
             bAdd.type = 'button';
             const commitNote = () => {
                 const v = inp.value.trim();
@@ -3647,21 +4027,15 @@ function initToolkitFeatures() {
                 scheduleSmartCompactCompile();
             };
             bAdd.addEventListener('click', (e) => { e.stopPropagation(); commitNote(); });
-            inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); commitNote(); } });
+            inp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); commitNote(); }
+                else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ctxSmartAddNoteOpen = false; renderSmartCompactInsidePopover(); }
+            });
             acts.append(bCan, bAdd);
             fRow.append(mPills, acts);
             nc.append(inp, fRow);
-            scroll.append(nc);
+            ctxPopover.append(nc);
         }
-
-        if (ctxSmartShowRaw) {
-            const pre = mk('pre', 'agy-sc-raw', ctxSmartCompiled?.compactPrompt || ctxSmartPlan.compactPrompt || '');
-            pre.id = 'agy-sc-raw-pre';
-            scroll.append(pre);
-        }
-
-        ctxPopover.append(scroll);
-        if (prevScrollTop > 0) scroll.scrollTop = prevScrollTop;
 
         // 7. Clean minimal Footer (2 quiet links left, 2 clear buttons right!)
         const ensureCompiled = async () => {
@@ -3751,11 +4125,16 @@ function initToolkitFeatures() {
 
     function renderContextPopover() {
         if (!ctxPopover.classList.contains('open')) return;
+        if (ctxLangMode) {
+            renderLangMenuInsidePopover();
+            return;
+        }
         if (ctxSmartMode) {
+            ctxPopover.classList.remove('is-lang-menu');
             renderSmartCompactInsidePopover();
             return;
         }
-        ctxPopover.classList.remove('is-smart-compact');
+        ctxPopover.classList.remove('is-smart-compact', 'is-lang-menu');
         const cfg = getToolkitSettings();
         const convId = getActiveConversationId();
         const d = (lastContextData && lastContextData.convId === convId) ? lastContextData : null;
@@ -3909,11 +4288,10 @@ function initToolkitFeatures() {
                     <button type="button" class="agy-ctx-compact-btn" id="agy-ctx-smart-compact" style="flex:1;">
                         <span class="agy-ctx-compact-left">
                             <span style="color:#fbbf24;display:inline-flex;">${AGY_CTX_ICONS.scissors}</span>
-                            <span>${isRuLocale() ? 'Умный /compact' : 'Smart /compact'}</span>
+                            <span>${isRuLocale() ? 'Умное сжатие чата' : 'Smart Chat Compact'}</span>
                         </span>
                         ${reclaimBadgeHtml}
                     </button>
-                    <button type="button" class="agy-ctx-compact-quick" id="agy-ctx-copy-compact" title="${tk('ctxCopyCompact')}">📋</button>
                 </div>
             `;
         }
@@ -3941,19 +4319,9 @@ function initToolkitFeatures() {
         if (smartBtn) {
             smartBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                ctxLangMode = false;
                 ctxSmartMode = true;
                 void loadSmartCompactPlan(false);
-            });
-        }
-        const copyBtn = ctxPopover.querySelector('#agy-ctx-copy-compact');
-        if (copyBtn) {
-            copyBtn.addEventListener('click', async (e) => {
-                e.stopPropagation();
-                try {
-                    await navigator.clipboard.writeText('/compact');
-                    copyBtn.textContent = '✓';
-                    setTimeout(() => { if (copyBtn.isConnected) copyBtn.textContent = '📋'; }, 1500);
-                } catch (e) {}
             });
         }
     }
@@ -4534,12 +4902,14 @@ function initToolkitFeatures() {
         commitInlinePopover(false);
         starToast.classList.remove('visible');
         lastCtxAnchorEl = anchorEl || lastCtxAnchorEl;
-        if (ctxPopover.classList.contains('open') && !ctxSmartMode) {
+        if (ctxPopover.classList.contains('open') && !ctxSmartMode && !ctxLangMode) {
             ctxPopover.classList.remove('open');
+            syncNativePortalOverlay();
             return;
         }
+        ctxLangMode = false;
         ctxSmartMode = false;
-        ctxPopover.classList.remove('is-smart-compact');
+        ctxPopover.classList.remove('is-smart-compact', 'is-lang-menu');
         positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, 350);
         ctxPopover.classList.add('open');
         renderContextPopover();
@@ -4551,11 +4921,34 @@ function initToolkitFeatures() {
         commitInlinePopover(false);
         starToast.classList.remove('visible');
         lastCtxAnchorEl = anchorEl || document.getElementById('agy-ctx-mini-bar') || document.getElementById('antigravity-version-btn');
+        ctxLangMode = false;
         ctxSmartMode = true;
+        ctxPopover.classList.remove('is-lang-menu');
         ctxPopover.classList.add('open', 'is-smart-compact');
-        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(540, window.innerWidth - 24));
+        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(560, window.innerWidth - 24));
         syncNativePortalOverlay();
         void loadSmartCompactPlan(false);
+    }
+
+    function openLangPopover(anchorEl, payload) {
+        closePromptDrawer();
+        commitInlinePopover(false);
+        closeQuotaPopover();
+        starToast.classList.remove('visible');
+        if (ctxPopover.classList.contains('open') && ctxLangMode) {
+            ctxLangMode = false;
+            ctxPopover.classList.remove('open', 'is-lang-menu');
+            syncNativePortalOverlay();
+            return false;
+        }
+        ctxSmartMode = false;
+        ctxLangMode = true;
+        ctxLangPayload = Object.assign({}, payload || {}, { anchorEl: anchorEl || document.getElementById('antigravity-lang-switcher') });
+        ctxPopover.classList.remove('is-smart-compact');
+        ctxPopover.classList.add('open', 'is-lang-menu');
+        renderLangMenuInsidePopover();
+        syncNativePortalOverlay();
+        return true;
     }
 
     const AGY_MSG_SELECTOR = '[data-testid="user-message-content"], [data-testid="voice-user-message"], [data-testid="agent-response"], [data-bubble-side="agent"], [data-testid="voice-agent-message"]';
@@ -5252,8 +5645,12 @@ function initToolkitFeatures() {
         if (ctxPopover.classList.contains('open')) {
             if (!e || !e.target || e.target.isConnected === false) return;
             const mini = document.getElementById('agy-ctx-mini-bar');
-            if (!ctxPopover.contains(e.target) && (!mini || !mini.contains(e.target))) {
-                ctxPopover.classList.remove('open');
+            const langSw = document.getElementById('antigravity-lang-switcher');
+            const inMini = mini && mini.contains(e.target);
+            const inLangSw = ctxLangMode && langSw && langSw.contains(e.target);
+            if (!ctxPopover.contains(e.target) && !inMini && !inLangSw) {
+                ctxLangMode = false;
+                ctxPopover.classList.remove('open', 'is-lang-menu');
                 syncNativePortalOverlay();
             }
         }
@@ -6397,10 +6794,19 @@ function initToolkitFeatures() {
         },
         openContextPopover: openContextPopoverNearMiniBar,
         openSmartCompact: openSmartCompactPopover,
+        openLangPopover: openLangPopover,
+        closeLangPopover: () => {
+            if (ctxLangMode) {
+                ctxLangMode = false;
+                ctxPopover.classList.remove('open', 'is-lang-menu');
+                syncNativePortalOverlay();
+            }
+        },
         toggleBookmarksPopover: toggleBookmarksPopover,
         openChatSearch: openChatSearchModal,
         closePopovers: () => {
-            ctxPopover.classList.remove('open');
+            ctxLangMode = false;
+            ctxPopover.classList.remove('open', 'is-lang-menu');
             closeQuotaPopover();
             closePromptDrawer();
             closeChatSearchModal();

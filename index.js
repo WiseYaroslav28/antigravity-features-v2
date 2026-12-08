@@ -37,6 +37,9 @@ import {
   runSmartCompactPlan,
   runSmartCompactCompile,
   runSmartCompactEnrichMedia,
+  runSmartCompactEnrichBatch,
+  getCrossmemUsageReport,
+  setCrossmemModel,
   runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
 
@@ -2475,6 +2478,44 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 16 * 1024);
       const result = await runSmartCompactEnrichMedia(__dirname, body?.sha256 || '', body?.lang || '');
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/compact/enrich-media-batch' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 32 * 1024);
+      const result = await runSmartCompactEnrichBatch(__dirname, body?.shaList || [], body?.lang || '');
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/usage' && req.method === 'GET') {
+    try {
+      const result = await getCrossmemUsageReport(__dirname);
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/set-model' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await setCrossmemModel(__dirname, body?.model || 'auto');
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {

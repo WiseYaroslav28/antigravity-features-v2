@@ -496,10 +496,11 @@ function initLanguageSwitcher() {
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.compass}<span id="update-tour-lbl">Quick interface tour</span></span>
                         <span class="agy-md-pill" id="update-tour-badge">6 steps</span>
                     </button>
-                    <button type="button" class="agy-feedback-link" id="update-lang-action-btn" style="display:none;" aria-haspopup="listbox">
+                    <button type="button" class="agy-feedback-link" id="update-lang-action-btn" aria-haspopup="listbox" aria-expanded="false">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.globe}<span id="update-lang-lbl">Interface language</span></span>
                         <span class="agy-feedback-arrow" id="update-lang-cur-badge">EN ▾</span>
                     </button>
+                    <div class="agy-inline-lang-grid" id="agy-inline-lang-grid" style="display:none;"></div>
                     <button type="button" class="agy-feedback-link" id="update-upgrade-action-btn" style="display:none;">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.sparkle}<span id="update-upgrade-lbl">Google AI Plan / Upgrade</span></span>
                         <span class="agy-feedback-arrow">↗</span>
@@ -541,7 +542,7 @@ function initLanguageSwitcher() {
             top: 6px;
             right: 210px;
             height: 28px;
-            z-index: 60;
+            z-index: 6490;
             display: flex;
             align-items: center;
             gap: 4px;
@@ -707,6 +708,29 @@ function initLanguageSwitcher() {
             color: #34d399;
             font-size: 11px;
             font-weight: 700;
+        }
+        .agy-inline-lang-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px;
+            padding: 6px;
+            border-radius: 9px;
+            background: rgba(128, 128, 128, 0.08);
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.22)));
+            margin: 2px 0 4px;
+        }
+        .agy-inline-lang-pill {
+            display: flex; align-items: center; justify-content: space-between; gap: 5px;
+            border: 1px solid transparent; border-radius: 7px; padding: 5px 7px;
+            background: transparent; color: var(--foreground, #e8eaed);
+            font-size: 11px; cursor: pointer; text-align: left; font-family: inherit;
+        }
+        .agy-inline-lang-pill:hover { background: var(--secondary, rgba(128, 128, 128, 0.16)); }
+        .agy-inline-lang-pill.selected {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(52, 211, 153, 0.35);
+            color: #34d399;
+            font-weight: 600;
         }
 
         /* Minimalist "i" Status Icon */
@@ -2949,9 +2973,40 @@ function initLanguageSwitcher() {
         });
     }
     const btnInfoLangAct = document.getElementById('update-lang-action-btn');
+    const inlineLangGrid = document.getElementById('agy-inline-lang-grid');
+    function renderInlineLangGrid() {
+        if (!inlineLangGrid) return;
+        const active = getSavedLanguage();
+        inlineLangGrid.replaceChildren();
+        SUPPORTED_LOCALES.forEach((loc) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'agy-inline-lang-pill' + (loc.code === active ? ' selected' : '');
+            const left = document.createElement('span');
+            left.textContent = `${loc.short} · ${loc.native}`;
+            left.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+            const chk = document.createElement('span');
+            chk.textContent = loc.code === active ? '✓' : '';
+            b.append(left, chk);
+            b.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                inlineLangGrid.style.display = 'none';
+                if (btnInfoLangAct) btnInfoLangAct.setAttribute('aria-expanded', 'false');
+                selectLanguage(loc.code);
+            });
+            inlineLangGrid.appendChild(b);
+        });
+    }
     if (btnInfoLangAct) {
         btnInfoLangAct.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (inlineLangGrid) {
+                const opening = inlineLangGrid.style.display === 'none' || !inlineLangGrid.style.display;
+                if (opening) renderInlineLangGrid();
+                inlineLangGrid.style.display = opening ? 'grid' : 'none';
+                btnInfoLangAct.setAttribute('aria-expanded', String(opening));
+                return;
+            }
             toggleLangDropdown();
         });
     }
@@ -3512,24 +3567,46 @@ function initLanguageSwitcher() {
     function closeLangDropdown() {
         langDropdown.classList.remove('open');
         langDropdown.style.display = 'none';
+        if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closeLangPopover === 'function') {
+            try { window.__agy_toolkit_api.closeLangPopover(); } catch (e) {}
+        }
         if (btnLangMenu) btnLangMenu.setAttribute('aria-expanded', 'false');
         if (typeof window.__agy_sync_portal_overlay === 'function') window.__agy_sync_portal_overlay();
     }
 
     function toggleLangDropdown() {
+        // Primary path: render inside #agy-ctx-popover (proven 100% visible across Windows/macOS WebContentsView setups!)
+        const swEl = document.getElementById('antigravity-lang-switcher');
+        const verEl = document.getElementById('antigravity-version-btn');
+        const anchorEl = (swEl && swEl.getBoundingClientRect().width > 0) ? swEl : verEl;
+        if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openLangPopover === 'function') {
+            closePopup(true);
+            langDropdown.classList.remove('open');
+            langDropdown.style.display = 'none';
+            const opened = window.__agy_toolkit_api.openLangPopover(anchorEl, {
+                locales: SUPPORTED_LOCALES,
+                active: getSavedLanguage(),
+                detectedOs: DETECTED_OS_LOCALE,
+                title: tk('langMenuTitle'),
+                autoOsLabel: tk('langAutoOs'),
+                onSelect: (code) => {
+                    if (btnLangMenu) btnLangMenu.setAttribute('aria-expanded', 'false');
+                    selectLanguage(code);
+                }
+            });
+            langOpenedAt = Date.now();
+            if (btnLangMenu) btnLangMenu.setAttribute('aria-expanded', opened ? 'true' : 'false');
+            return;
+        }
+
+        // Secondary fallback if toolkit popover API isn't initialized yet
         if (langDropdown.classList.contains('open')) {
             closeLangDropdown();
             return;
         }
         closePopup(true);
-        if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.closePopovers === 'function') {
-            try { window.__agy_toolkit_api.closePopovers(); } catch (e) {}
-        }
-        // Always move to the very end of document.body so it paints above any equal-z sibling
         try { document.body.appendChild(langDropdown); } catch (e) {}
         renderLangPillAndMenu();
-        const swEl = document.getElementById('antigravity-lang-switcher');
-        const verEl = document.getElementById('antigravity-version-btn');
         const swBox = swEl ? swEl.getBoundingClientRect() : null;
         const verBox = verEl ? verEl.getBoundingClientRect() : null;
         const anchorBox = (swBox && swBox.width > 0 && swBox.height > 0)
@@ -4484,6 +4561,20 @@ function initLanguageSwitcher() {
         closePopup();
         closeLangDropdown();
     });
+    const onLangCaptureClick = (e) => {
+        if (!e || typeof e.clientX !== 'number' || e.clientY > 48) return;
+        const swEl = document.getElementById('antigravity-lang-switcher');
+        if (!swEl || swEl.style.display === 'none') return;
+        if (swEl.contains(e.target)) return; // normal direct listener handles it
+        if (document.querySelector('[role="dialog"], [data-base-ui-backdrop]')) return;
+        const cb = btnLangMenu ? btnLangMenu.getBoundingClientRect() : null;
+        if (cb && cb.width > 0 && e.clientX >= cb.left - 2 && e.clientX <= cb.right + 2 && e.clientY >= cb.top - 2 && e.clientY <= cb.bottom + 2) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleLangDropdown();
+        }
+    };
+    document.addEventListener('click', onLangCaptureClick, true);
     document.addEventListener('pointerdown', onOutsidePointerDown, true);
     document.addEventListener('keydown', onPopupKeyDown, true);
     window.addEventListener('blur', onWindowBlurClosePopup);
@@ -4877,6 +4968,7 @@ function initLanguageSwitcher() {
             stopVectorPoll();
             try { window.removeEventListener('resize', localResizeHandler); } catch (e) {}
             try { window.removeEventListener('pointerdown', localPointerHandler, true); } catch (e) {}
+            try { document.removeEventListener('click', onLangCaptureClick, true); } catch (e) {}
             try { document.removeEventListener('pointerdown', onOutsidePointerDown, true); } catch (e) {}
             try { document.removeEventListener('keydown', onPopupKeyDown, true); } catch (e) {}
             try { window.removeEventListener('blur', onWindowBlurClosePopup); } catch (e) {}

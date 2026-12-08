@@ -254,33 +254,54 @@ async function loadCrossmemModule(toolkitDir) {
 }
 
 /**
+ * Sync any newly enabled Gemini API keys from toolkit `backups/byok-secrets.json`
+ * into `~/.crossmem/providers.json` (0 secrets returned, preserves existing per-model buckets).
+ */
+function syncToolkitKeysIntoCrossmem(cm, toolkitDir) {
+  try {
+    const src = path.join(toolkitDir, 'backups', 'byok-secrets.json');
+    if (fs.existsSync(src) && typeof cm.importKeysFromToolkit === 'function') {
+      cm.importKeysFromToolkit({ sourcePath: src });
+    }
+  } catch {}
+}
+
+/**
  * In-process Smart Compact LLM thesis extraction (ZERO external browser/Web UI needed!).
+ * Default = strictly 1 API request (`autoDescribeMedia: false`, `useDecisionTriage: false`).
  * Syncs the AntiGravity transcript tail first so the latest turns are always analyzed.
  */
 export async function runSmartCompactPlan(toolkitDir, params = {}) {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
   const cfg = cm.loadConfig();
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     try {
       cm.indexAllSources(db, cfg, { sources: ['agy'], skipGit: true });
     } catch {}
-    // Also passively discover any newly uploaded images/audio/PDF in this chat (0 API calls)
+    // Passively discover any newly uploaded images/audio/PDF in this chat (0 API calls)
     try {
       cm.scanMediaSources(db, cfg, { sources: ['agy'] });
     } catch {}
     const rawId = String(params.sessionUid || params.convId || '').trim();
     const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
-    return await cm.extractSmartCompactPlan(db, cfg, {
+    const plan = await cm.extractSmartCompactPlan(db, cfg, {
       sessionUid,
       workspace: params.workspace || undefined,
       lang: String(params.lang || ''),
+      model: params.model ? String(params.model).trim() : undefined,
+      allowFallback: params.allowFallback !== false,
       fullSession: Boolean(params.fullSession),
-      autoDescribeMedia: params.autoDescribeMedia !== false,
+      autoDescribeMedia: params.autoDescribeMedia === true,
       mediaEnrichLimit: params.mediaEnrichLimit !== undefined ? Number(params.mediaEnrichLimit) : 4,
-      useDecisionTriage: params.useDecisionTriage !== false,
+      useDecisionTriage: params.useDecisionTriage === true,
     });
+    if (plan && plan.ok && typeof cm.getGeminiUsageReport === 'function') {
+      plan.usageReport = cm.getGeminiUsageReport(cfg);
+    }
+    return plan;
   } finally {
     try { db.close(); } catch {}
   }
@@ -299,6 +320,7 @@ export async function runSmartCompactCompile(toolkitDir, params = {}) {
 export async function runSmartCompactEnrichMedia(toolkitDir, sha256, lang = '') {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
   const cfg = cm.loadConfig();
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
@@ -317,10 +339,82 @@ export async function runSmartCompactEnrichMedia(toolkitDir, sha256, lang = '') 
       l1Structure: desc.l1Structure,
       providerUsed: desc.providerUsed,
     });
-    return { ok: true, item: saved, l1Structure: desc.l1Structure };
+    return { ok: true, item: saved, l1Structure: desc.l1Structure, modelUsed: desc.modelUsed, modelLabel: desc.modelLabel, quota: desc.quota, requestsMade: 1 };
   } finally {
     try { db.close(); } catch {}
   }
+}
+
+/**
+ * Describe up to 4 media files in ONE single multimodal API call (1 RPD instead of 4 RPD!).
+ */
+export async function runSmartCompactEnrichBatch(toolkitDir, shaList = [], lang = '') {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const shas = (Array.isArray(shaList) ? shaList : []).map((s) => String(s || '').trim()).filter(Boolean).slice(0, 4);
+    const items = [];
+    for (const s of shas) {
+      const it = cm.getMediaL1(db, s);
+      if (it && it.ok) items.push({ sha256: s, filePath: it.filePath, kind: it.kind, mime: it.mime });
+    }
+    if (!items.length) return { ok: false, error: 'No pending media files found.' };
+    const batch = typeof cm.describeMediaBatchWithProvider === 'function'
+      ? await cm.describeMediaBatchWithProvider(cfg, items, { lang: String(lang || '') })
+      : { ok: false, error: 'Batch enrichment unavailable.' };
+    if (!batch.ok) return batch;
+    const updated = [];
+    for (const r of (batch.results || [])) {
+      const saved = cm.registerMedia(db, {
+        filePath: r.filePath,
+        l0Summary: r.l0Summary,
+        l1Structure: r.l1Structure,
+        providerUsed: r.providerUsed,
+      });
+      updated.push({ sha256: r.sha256, l0Summary: saved.l0Summary || r.l0Summary, providerUsed: r.providerUsed });
+    }
+    return {
+      ok: true,
+      requestsMade: batch.requestsMade || 1,
+      modelUsed: batch.modelUsed,
+      modelLabel: batch.modelLabel,
+      keyLabel: batch.keyLabel,
+      quota: batch.quota,
+      updated,
+      usageReport: typeof cm.getGeminiUsageReport === 'function' ? cm.getGeminiUsageReport(cfg) : null,
+    };
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function getCrossmemUsageReport(toolkitDir) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+  const cfg = cm.loadConfig();
+  if (typeof cm.getGeminiUsageReport !== 'function') return { ok: false, error: 'Usage report unsupported.' };
+  return cm.getGeminiUsageReport(cfg);
+}
+
+export async function setCrossmemModel(toolkitDir, modelId) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  const clean = String(modelId || 'auto').trim() || 'auto';
+  const allowed = new Set(['auto', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it']);
+  if (!allowed.has(clean)) return { ok: false, error: `Unsupported model: ${clean}` };
+  const cfg = cm.loadConfig();
+  cfg.chronicle = cfg.chronicle || {};
+  cfg.chronicle.model = clean;
+  cm.saveConfig(cfg);
+  return {
+    ok: true,
+    model: clean,
+    usageReport: typeof cm.getGeminiUsageReport === 'function' ? cm.getGeminiUsageReport(cfg) : null,
+  };
 }
 
 export async function runSmartCompactSaveHandoff(toolkitDir, handoffDraft) {
