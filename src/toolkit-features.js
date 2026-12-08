@@ -1484,43 +1484,140 @@ function initToolkitFeatures() {
         }
         .agy-bm-topbar-btn.visible { display: inline-flex; }
         .agy-chr-topbar-btn { position: relative; }
-        .agy-chr-topbar-btn svg { stroke-width: 1.95; }
-        .agy-chr-rec-dot {
-            position: absolute;
-            top: 3px;
-            right: 3px;
-            width: 5.5px;
-            height: 5.5px;
-            border-radius: 999px;
-            background: #34d399;
-            box-shadow: 0 0 0 1.5px var(--background, #18181b);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease;
-        }
-        .agy-chr-rec-dot.on { opacity: 0.92; animation: agyChrPulse 2.8s ease-in-out infinite; }
-        .agy-chr-rec-dot.syncing { opacity: 1; background: #fbbf24; animation: agyChrPulse 0.9s ease-in-out infinite; }
+        .agy-chr-topbar-btn svg.cm-dossier-svg { width: 15px; height: 15px; stroke-width: 1.75; }
+        .agy-chr-topbar-btn .cm-nib, .agy-chr-topbar-btn .cm-nib-dot { transition: stroke 0.2s ease, fill 0.2s ease, opacity 0.2s ease; }
+        .agy-chr-topbar-btn.rec-on .cm-nib { stroke: #34d399; }
+        .agy-chr-topbar-btn.rec-on .cm-nib-dot { fill: #34d399; }
+        .agy-chr-topbar-btn.rec-sync .cm-nib { stroke: #fbbf24; animation: agyChrPulse 1s ease-in-out infinite; }
+        .agy-chr-topbar-btn.rec-sync .cm-nib-dot { fill: #fbbf24; }
         @keyframes agyChrPulse {
-            0%, 100% { opacity: 0.5; transform: scale(0.9); }
-            50% { opacity: 1; transform: scale(1.15); }
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
         }
         .agy-chr-proj-chip {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 3px 9px;
+            gap: 4px;
+            padding: 3px 8px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 600;
             background: var(--secondary, rgba(255,255,255,0.06));
             border: 1px solid var(--border, rgba(160,174,192,0.22));
             color: var(--foreground, #eef0f6);
-            max-width: 240px;
+            max-width: 195px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
         }
-        .agy-chr-proj-chip svg { width: 11.5px; height: 11.5px; flex-shrink: 0; opacity: 0.78; }
+        .agy-chr-proj-chip:hover { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.08); }
+        .agy-chr-proj-chip svg { width: 11px; height: 11px; flex-shrink: 0; opacity: 0.8; }
+        .agy-chr-ctrl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 5px 10px 6px;
+            border-bottom: 1px solid var(--border, rgba(160,174,192,0.14));
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+        .agy-chr-rec-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 600;
+            border: 1px solid var(--border, rgba(160,174,192,0.26));
+            background: var(--secondary, rgba(255,255,255,0.05));
+            color: var(--muted-foreground, #a1a1aa);
+            cursor: pointer;
+        }
+        .agy-chr-rec-btn.on { color: #34d399; border-color: rgba(52,211,153,0.42); background: rgba(52,211,153,0.10); }
+        .agy-chr-select {
+            font-size: 10.5px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border, rgba(160,174,192,0.28));
+            background: var(--secondary, rgba(24,24,27,0.9));
+            color: var(--foreground, #eef0f6);
+            outline: none;
+            cursor: pointer;
+        }
+        .agy-chr-panel-box {
+            margin: 6px 10px 2px;
+            padding: 9px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border, rgba(160,174,192,0.24));
+            background: var(--secondary, rgba(255,255,255,0.035));
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+        .agy-chr-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .agy-chr-field-lbl { font-size: 10px; opacity: 0.72; margin-bottom: 2px; display: block; }
+        .agy-l3-box {
+            margin-top: 7px;
+            padding: 7px 9px;
+            border-radius: 7px;
+            border: 1px solid var(--border, rgba(160,174,192,0.16));
+            background: rgba(0, 0, 0, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        .agy-l3-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.65; }
+        .agy-l3-fact { font-size: 10.8px; color: var(--foreground, #e4e4e7); padding-left: 2px; }
+        .agy-l3-fact-id { font-family: ui-monospace, Consolas, monospace; font-size: 10px; color: #34d399; margin-right: 4px; }
+        .agy-l3-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+        .agy-l3-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 1.5px 6px;
+            border-radius: 999px;
+            font-size: 9.8px;
+            font-family: ui-monospace, Consolas, monospace;
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            background: rgba(96, 165, 250, 0.10);
+            color: #93c5fd;
+            cursor: pointer;
+        }
+        .agy-l3-chip:hover { background: rgba(96, 165, 250, 0.22); }
+        .agy-def-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 3px 6px;
+            border-radius: 5px;
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.22);
+            font-size: 10.5px;
+        }
+        .agy-def-row.resolved { background: rgba(52, 211, 153, 0.07); border-color: rgba(52, 211, 153, 0.2); opacity: 0.72; }
+        .agy-sc-draft-warn {
+            margin: 6px 10px 2px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            background: rgba(251, 191, 36, 0.10);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--foreground, #fef3c7);
+            flex-shrink: 0;
+        }
         .agy-bm-topbar-btn:hover {
             border-color: var(--glass-border, rgba(128, 128, 128, 0.48));
             background: var(--muted, var(--secondary, rgba(128, 128, 128, 0.16)));
@@ -3069,10 +3166,16 @@ function initToolkitFeatures() {
     let ctxChrError = '';
     let ctxChrMsg = '';
     let ctxChrData = null;
-    let ctxChrPlane = 'plane1'; // 'plane1' | 'plane2' | 'archive'
+    let ctxChrPlane = 'plane1'; // 'plane1' | 'plane2' | 'plane3' | 'archive'
     let ctxChrLastConvId = '';
     let ctxChrAddOpen = false;
-    const AGY_CHR_PEN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M4 7V4a1 1 0 0 1 1-1h7"/><path d="M4 11h4"/></svg>';
+    let ctxChrExpandedIds = new Set();
+    let ctxChrProvOpen = false;
+    let ctxChrAssignOpen = false;
+    let ctxChrProvBusy = false;
+    let ctxChrOllamaModels = [];
+    let ctxChrHighlightId = '';
+    const AGY_CHR_PEN_SVG = '<svg class="cm-dossier-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4.5 7V4.6a.6.6 0 0 1 .6-.6h4.6l1.7 1.7h7.5a.6.6 0 0 1 .6.6V8.6"/><path d="M2.6 9.2h6.1M15.3 9.2h6.1"/><path d="M2.6 9.2l1.6 8.3a.8.8 0 0 0 .8.6h2.8M21.4 9.2l-1.6 8.3a.8.8 0 0 1-.8.6h-2.8"/><path class="cm-nib" d="M9.4 9.2h5.2"/><path class="cm-nib" d="M9.9 11.4l-2 4.8L12 21.4l4.1-5.2-2-4.8Z"/><circle class="cm-nib-dot" cx="12" cy="15.8" r="1.15" stroke="none" fill="currentColor"/><line class="cm-nib" x1="12" y1="16.9" x2="12" y2="21.1"/></svg>';
     const AGY_CHR_FOLDER_SVG = '<svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
     let ctxChrAddKind = 'topic';
     let ctxChrEditId = '';
@@ -3090,6 +3193,10 @@ function initToolkitFeatures() {
     let ctxSmartAddNoteOpen = false;
     let ctxSmartNewNoteMode = 'keep';
     let ctxSmartStatusMsg = '';
+    let ctxSmartSavedDraft = (() => { try { return sessionStorage.getItem('agy_sc_saved_draft') || ''; } catch (e) { return ''; } })();
+    let ctxSmartPendingCompactTxt = '';
+    let ctxSmartPendingDraftPreview = '';
+    let ctxSmartPendingDraftLen = 0;
     let ctxSmartExpandedIds = new Set();
     let ctxSmartEditSnapshots = new Map();
     let ctxSmartOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
@@ -3102,7 +3209,7 @@ function initToolkitFeatures() {
         ctxSmartEditSnapshots.clear();
     }
 
-    function insertTextIntoActiveComposer(text) {
+    function findActiveComposerEl() {
         try {
             const candidates = Array.from(document.querySelectorAll('textarea, [contenteditable="true"][role="textbox"], [contenteditable="true"]'))
                 .filter((el) => {
@@ -3110,7 +3217,28 @@ function initToolkitFeatures() {
                     const r = el.getBoundingClientRect();
                     return r.width > 120 && r.height >= 18 && r.bottom > window.innerHeight * 0.45;
                 });
-            const box = candidates[candidates.length - 1];
+            return candidates[candidates.length - 1] || null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function getActiveComposerText() {
+        try {
+            const box = findActiveComposerEl();
+            if (!box) return '';
+            const raw = (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
+                ? String(box.value || '')
+                : String(box.innerText || box.textContent || '');
+            return raw.replace(/\u200B/g, '').trim();
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function insertTextIntoActiveComposer(text) {
+        try {
+            const box = findActiveComposerEl();
             if (!box) return false;
             box.focus();
             if (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT') {
@@ -3197,6 +3325,7 @@ function initToolkitFeatures() {
                 stats: data.stats,
                 compactPrompt: data.compactPrompt,
                 handoffMarkdown: data.handoffMarkdown,
+                mcpRelayPrompt: data.mcpRelayPrompt,
                 handoffDraft: data.handoffDraft
             };
             if (data.usedLlm) {
@@ -4247,31 +4376,76 @@ function initToolkitFeatures() {
         };
 
         const fRight = mk('span', '');
-        fRight.style.cssText = 'display:inline-flex;gap:8px;align-items:center;';
+        fRight.style.cssText = 'display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;';
+
+        const saveHandoffSilently = async (c) => {
+            if (!c || !c.handoffDraft) return;
+            try {
+                await fetch('http://127.0.0.1:39228/api/compact/save-handoff', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ handoffDraft: c.handoffDraft })
+                });
+            } catch (err) {}
+        };
+
+        const btnMcpAnchor = mk('button', 'agy-sc-btn sm', ru ? 'MCP-якорь' : 'MCP relay');
+        btnMcpAnchor.type = 'button';
+        btnMcpAnchor.title = ru
+            ? 'Короткий 6-строчный якорь для нового чата с подключённым CrossMem MCP (агент сам подтянет свежую летопись)'
+            : 'Compact 6-line relay prompt for a new chat with CrossMem MCP connected';
+        btnMcpAnchor.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            btnMcpAnchor.disabled = true;
+            try {
+                const c = await ensureCompiled();
+                await saveHandoffSilently(c);
+                const relay = c.mcpRelayPrompt || c.handoffMarkdown || '';
+                try { await navigator.clipboard.writeText(relay); } catch (err) {}
+                ctxSmartStatusMsg = ru
+                    ? `MCP-якорь скопирован (${relay.length} симв.) — вставь в новый чат с CrossMem.`
+                    : `MCP relay copied (${relay.length} chars) — paste into a new chat.`;
+            } finally { btnMcpAnchor.disabled = false; renderSmartCompactInsidePopover(); }
+        });
+
         const btnNewChat = mk('button', 'agy-sc-btn' + (ctxSmartFullSession ? ' primary' : ''), ru ? 'В новый чат' : 'To new chat');
         btnNewChat.type = 'button';
-        btnNewChat.title = ru ? 'Скопирует конспект для нового чата (или Codex / Claude) и сохранит его в память' : 'Copies handoff summary and saves to memory';
+        btnNewChat.title = ru ? 'Скопирует чистый конспект текущей задачи (без старых скриншотов) и обновит карточку итога в Летописце' : 'Copies concise task handoff and updates Chronicle handoff card';
         btnNewChat.addEventListener('click', async (e) => {
             e.stopPropagation();
             btnNewChat.disabled = true;
             try {
                 await autoEnrichKeptPendingMedia();
                 const c = await ensureCompiled();
-                try { await navigator.clipboard.writeText(c.handoffMarkdown || ''); } catch (err) {}
-                // Silently persist handoff card in Chronicle memory as well
-                try {
-                    await fetch('http://127.0.0.1:39228/api/compact/save-handoff', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ handoffDraft: c.handoffDraft })
-                    });
-                } catch (err) {}
-                ctxSmartStatusMsg = ru ? 'Конспект скопирован и сохранён в память — вставь в новый чат!' : 'Copied & saved to memory — paste into a new chat!';
+                const md = c.handoffMarkdown || '';
+                try { await navigator.clipboard.writeText(md); } catch (err) {}
+                await saveHandoffSilently(c);
+                const kb = (md.length / 1024).toFixed(1);
+                ctxSmartStatusMsg = ru
+                    ? `Конспект скопирован (~${kb} КБ) и обновлён в памяти — вставь в новый чат!`
+                    : `Copied (~${kb} KB) & updated in memory — paste into a new chat!`;
             } finally { btnNewChat.disabled = false; renderSmartCompactInsidePopover(); }
         });
 
+        const commitCompactInsert = (txt, prevDraft) => {
+            if (prevDraft) {
+                ctxSmartSavedDraft = prevDraft;
+                try { sessionStorage.setItem('agy_sc_saved_draft', prevDraft); } catch (err) {}
+            }
+            const inserted = insertTextIntoActiveComposer(txt);
+            ctxSmartPendingCompactTxt = '';
+            ctxSmartPendingDraftPreview = '';
+            ctxSmartPendingDraftLen = 0;
+            ctxSmartStatusMsg = inserted
+                ? (prevDraft
+                    ? (ru ? 'Вставил /compact (ваш черновик сохранён) — нажмите Enter.' : 'Inserted /compact (draft saved) — press Enter.')
+                    : (ru ? 'Готово! Вставил в поле ввода (и скопировал) — нажми Enter.' : 'Inserted into chat input — press Enter!'))
+                : (ru ? 'Скопировано! Вставь (Ctrl+V) в чат и отправь.' : 'Copied! Paste (Ctrl+V) into chat and send.');
+        };
+
         const btnGo = mk('button', 'agy-sc-btn' + (ctxSmartFullSession ? '' : ' primary'), ru ? 'Сжать этот чат' : 'Compact chat');
         btnGo.type = 'button';
+        btnGo.title = ru ? 'Безопасно вставит /compact в поле ввода (если там есть ваш черновик — сначала спросит)' : 'Safely inserts /compact (asks before replacing an existing draft)';
         btnGo.addEventListener('click', async (e) => {
             e.stopPropagation();
             btnGo.disabled = true;
@@ -4280,27 +4454,89 @@ function initToolkitFeatures() {
                 const c = await ensureCompiled();
                 const txt = c.compactPrompt || '/compact';
                 try { await navigator.clipboard.writeText(txt); } catch (err) {}
-                const inserted = insertTextIntoActiveComposer(txt);
-                ctxSmartStatusMsg = inserted
-                    ? (ru ? 'Готово! Вставил в поле ввода (и скопировал) — нажми Enter.' : 'Inserted into chat input — press Enter!')
-                    : (ru ? 'Скопировано! Вставь (Ctrl+V) в чат и отправь.' : 'Copied! Paste (Ctrl+V) into chat and send.');
+                const existing = getActiveComposerText();
+                if (existing && !/^\/compact\b/i.test(existing)) {
+                    ctxSmartPendingCompactTxt = txt;
+                    ctxSmartPendingDraftLen = existing.length;
+                    ctxSmartPendingDraftPreview = existing.length > 90 ? existing.slice(0, 90) + '…' : existing;
+                    ctxSmartStatusMsg = '';
+                } else {
+                    commitCompactInsert(txt, '');
+                }
             } finally { btnGo.disabled = false; renderSmartCompactInsidePopover(); }
         });
-        fRight.append(btnNewChat, btnGo);
+        fRight.append(btnMcpAnchor, btnNewChat, btnGo);
         foot.append(fLeft, fRight);
         ctxPopover.append(foot);
 
-        if (ctxSmartStatusMsg) {
-            ctxPopover.append(mk('div', 'agy-sc-status', ctxSmartStatusMsg));
+        // Draft protection confirmation banner (never silently wipes user's typed text!)
+        if (ctxSmartPendingCompactTxt) {
+            const warn = mk('div', 'agy-sc-draft-warn');
+            warn.append(mk('div', '', ru
+                ? `⚠ В поле ввода уже есть ваш черновик (${ctxSmartPendingDraftLen} симв.): «${ctxSmartPendingDraftPreview}»`
+                : `⚠ Chat input already has a draft (${ctxSmartPendingDraftLen} chars): "${ctxSmartPendingDraftPreview}"`));
+            const wBtns = mk('div', '');
+            wBtns.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+            const bRep = mk('button', 'agy-sc-btn sm primary', ru ? 'Заменить (черновик сохранится)' : 'Replace (keep backup)');
+            bRep.type = 'button';
+            bRep.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const cur = getActiveComposerText();
+                commitCompactInsert(ctxSmartPendingCompactTxt, cur);
+                renderSmartCompactInsidePopover();
+            });
+            const bCopy = mk('button', 'agy-sc-btn sm', ru ? 'Только скопировать' : 'Copy only');
+            bCopy.type = 'button';
+            bCopy.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                try { await navigator.clipboard.writeText(ctxSmartPendingCompactTxt); } catch (err) {}
+                ctxSmartPendingCompactTxt = '';
+                ctxSmartStatusMsg = ru ? 'Скопировано в буфер — ваш черновик не тронут.' : 'Copied to clipboard — draft untouched.';
+                renderSmartCompactInsidePopover();
+            });
+            const bCan = mk('button', 'agy-sc-link', ru ? 'Отмена' : 'Cancel');
+            bCan.type = 'button';
+            bCan.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartPendingCompactTxt = '';
+                renderSmartCompactInsidePopover();
+            });
+            wBtns.append(bRep, bCopy, bCan);
+            warn.append(wBtns);
+            ctxPopover.append(warn);
+        }
+
+        if (ctxSmartStatusMsg || ctxSmartSavedDraft) {
+            const st = mk('div', 'agy-sc-status');
+            st.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;';
+            st.append(mk('span', '', ctxSmartStatusMsg || (ru ? `Сохранён черновик (${ctxSmartSavedDraft.length} симв.)` : `Saved draft (${ctxSmartSavedDraft.length} chars)`)));
+            if (ctxSmartSavedDraft) {
+                const bRest = mk('button', 'agy-sc-link', ru ? '↩ Вернуть черновик' : '↩ Restore draft');
+                bRest.type = 'button';
+                bRest.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const ok = insertTextIntoActiveComposer(ctxSmartSavedDraft);
+                    if (ok) {
+                        ctxSmartSavedDraft = '';
+                        try { sessionStorage.removeItem('agy_sc_saved_draft'); } catch (err) {}
+                        ctxSmartStatusMsg = ru ? '✓ Черновик возвращён в поле ввода.' : '✓ Draft restored into chat input.';
+                    } else {
+                        try { navigator.clipboard.writeText(ctxSmartSavedDraft); } catch (err) {}
+                        ctxSmartStatusMsg = ru ? 'Черновик скопирован в буфер (Ctrl+V).' : 'Draft copied to clipboard (Ctrl+V).';
+                    }
+                    renderSmartCompactInsidePopover();
+                });
+                st.append(bRest);
+            }
+            ctxPopover.append(st);
         }
 
         updateSmartCompactHeaderNumbers();
     }
 
-    function syncChronicleTopbarBadge(count, isAutoOn = false, isSyncing = false, projLabel = '') {
+    function syncChronicleTopbarBadge(count, isAutoOn = false, isSyncing = false, projLabel = '', injectMode = 'on_demand') {
         const badge = document.getElementById('agy-chronicle-topbar-count');
         const btn = document.getElementById('agy-chronicle-topbar-btn');
-        const dot = document.getElementById('agy-chronicle-rec-dot');
         const n = Math.max(0, Number(count || 0));
         if (badge) {
             if (n > 0) {
@@ -4310,16 +4546,20 @@ function initToolkitFeatures() {
                 badge.style.display = 'none';
             }
         }
-        if (dot) {
-            dot.classList.toggle('syncing', Boolean(isSyncing));
-            dot.classList.toggle('on', Boolean(isAutoOn && !isSyncing));
-        }
-        if (btn && projLabel) {
+        if (btn) {
+            btn.classList.toggle('rec-sync', Boolean(isSyncing));
+            btn.classList.toggle('rec-on', Boolean(isAutoOn && !isSyncing));
             const ru = isRuLocale();
-            const cleanLbl = projLabel === 'Global / No Workspace' ? (ru ? 'без папки проекта' : 'no workspace') : projLabel;
+            const cleanLbl = !projLabel || projLabel === 'Global / No Workspace'
+                ? (ru ? 'без папки проекта' : 'no workspace')
+                : projLabel;
+            const injRu = injectMode === 'every_turn' ? 'каждый ход (Радар)' : (injectMode === 'session_start' ? 'на старте чата' : 'по запросу (MCP)');
+            const injEn = injectMode === 'every_turn' ? 'every turn (Radar)' : (injectMode === 'session_start' ? 'session start' : 'on demand (MCP)');
+            const stateRu = isSyncing ? 'идёт разбор' : (isAutoOn ? 'авто-запись вкл' : 'авто-запись выкл');
+            const stateEn = isSyncing ? 'syncing' : (isAutoOn ? 'recording on' : 'recording off');
             btn.title = ru
-                ? `Летописец проекта «${cleanLbl}»${isAutoOn ? ' · запись активна' : ''}${n > 0 ? ` (${n} в 1-м плане)` : ''}`
-                : `Project Chronicle: ${cleanLbl}${isAutoOn ? ' · recording' : ''}${n > 0 ? ` (${n} on Plane 1)` : ''}`;
+                ? `Летописец: «${cleanLbl}» (${stateRu})\nЦифра: ${n} карточ. на 1-м плане · Контекст: ${injRu}\nПеро: зелёное = запись вкл · жёлтое = разбор · серое = выкл`
+                : `Chronicle: "${cleanLbl}" (${stateEn})\nNumber: ${n} cards on Plane 1 · Context: ${injEn}\nNib: green = recording · amber = syncing · muted = off`;
         }
     }
 
@@ -4337,9 +4577,9 @@ function initToolkitFeatures() {
             const d = await r.json();
             if (!r.ok || !d.ok) throw new Error(d?.error || ('HTTP ' + r.status));
             ctxChrData = d;
-            const autoOn = Boolean(d.providerMode && d.providerMode !== 'off');
+            const autoOn = Boolean(d.providerMode && d.providerMode !== 'off' && d.recordEnabled !== false);
             const running = Boolean(ctxChrSyncing || d.watcher?.running);
-            syncChronicleTopbarBadge(d.counts?.plane1 || 0, autoOn, running, d.activeProjectLabel || '');
+            syncChronicleTopbarBadge(d.counts?.plane1 || 0, autoOn, running, d.activeProjectLabel || '', d.injectMode || 'on_demand');
         } catch (err) {
             if (!silent) ctxChrError = String(err && err.message ? err.message : err);
         } finally {
@@ -4357,7 +4597,7 @@ function initToolkitFeatures() {
 
         ctxPopover.classList.remove('is-lang-menu');
         ctxPopover.classList.add('is-smart-compact');
-        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(560, window.innerWidth - 24));
+        positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(585, window.innerWidth - 24));
         ctxPopover.replaceChildren();
 
         const mk = (tag, cls, txt) => {
@@ -4367,26 +4607,37 @@ function initToolkitFeatures() {
             return n;
         };
 
+        const provMode = String(ctxChrData?.providerMode || 'off');
+        const recEnabled = ctxChrData?.recordEnabled !== false;
+        const injMode = String(ctxChrData?.injectMode || 'on_demand');
+        const isAutoOn = provMode !== 'off' && recEnabled;
+        const ps = ctxChrData?.providerSettings || {};
+        const provLabelMap = {
+            'byok-gemini': 'Gemini / Gemma 4',
+            'openrouter': 'OpenRouter',
+            'openai-compat': 'OpenAI API',
+            'ollama': 'Ollama',
+            'native-light': 'CLI',
+            'off': ru ? 'Выкл' : 'Off',
+        };
+
         // Header
         const head = mk('div', 'agy-ctx-pop-head');
         head.style.flexShrink = '0';
         const hLeft = mk('span', 'agy-ctx-head-left');
-        const wState = ctxChrData?.watcher;
-        const isAutoOn = ctxChrData && ctxChrData.providerMode && ctxChrData.providerMode !== 'off';
-        const titleWrap = mk('span', 'agy-sc-head-title');
-        titleWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;';
-        titleWrap.innerHTML = AGY_CHR_PEN_SVG + '<span>' + (ru ? 'Летописец проекта' : 'Project Chronicle') + '</span>';
+        const titleWrap = mk('span', 'agy-sc-head-title' + (isAutoOn ? ' agy-chr-topbar-btn rec-on' : ''));
+        titleWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;border:none;background:none;padding:0;';
+        titleWrap.innerHTML = AGY_CHR_PEN_SVG;
+        titleWrap.append(mk('span', '', ru ? 'Летописец проекта' : 'Project Chronicle'));
         hLeft.append(titleWrap);
-        if (isAutoOn) {
-            const badge = mk('span', 'agy-sc-cache-tag', ru ? '● Запись · Gemma 4' : '● Recording · Gemma 4');
-            badge.title = ru
-                ? `Фоновый наблюдатель активен (проверка каждые 2 мин, 0 запросов при простое)${wState?.lastOutcome ? ' · статус: ' + wState.lastOutcome : ''}`
-                : 'Background watcher active (every 2m, 0 req when idle)';
-            hLeft.append(badge);
-        }
+        const provTag = mk('span', 'agy-sc-cache-tag', provLabelMap[provMode] || provMode);
+        provTag.title = ctxChrData?.watcher?.lastOutcome
+            ? `Watcher: ${ctxChrData.watcher.lastOutcome}`
+            : (ru ? 'Текущий LLM-провайдер Летописца' : 'Active Chronicle LLM provider');
+        hLeft.append(provTag);
 
         const hRight = mk('span', 'agy-ctx-head-right');
-        const syncBtn = mk('button', 'agy-sc-btn sm', ctxChrSyncing ? (ru ? 'Собираю…' : 'Syncing…') : (ru ? '↻ Собрать из чата' : '↻ Sync chat'));
+        const syncBtn = mk('button', 'agy-sc-btn sm', ctxChrSyncing ? (ru ? 'Собираю…' : 'Syncing…') : (ru ? '↻ Собрать' : '↻ Sync'));
         syncBtn.type = 'button';
         syncBtn.disabled = ctxChrSyncing;
         syncBtn.title = ru ? 'Обновить карточки Летописца из текущего чата (без дублей)' : 'Extract or update Chronicle cards from active chat';
@@ -4404,7 +4655,7 @@ function initToolkitFeatures() {
                 const d = await r.json();
                 if (d && d.ok) {
                     ctxChrMsg = ru
-                        ? `✓ Обновлено карточек: ${d.appliedCount || 0} (${d.modelLabel || 'ИИ'}).`
+                        ? `✓ Обновлено карточек: ${d.appliedCount || 0} (${d.modelLabel || provLabelMap[provMode] || 'ИИ'}).`
                         : `✓ Updated ${d.appliedCount || 0} cards (${d.modelLabel || 'AI'}).`;
                 } else {
                     ctxChrMsg = (d && d.error) || 'Error';
@@ -4442,14 +4693,289 @@ function initToolkitFeatures() {
             return;
         }
 
-        // 3-plane switcher + scope toggle
-        const counts = ctxChrData?.counts || { plane1: 0, plane2: 0, archive: 0, total: 0 };
+        const saveProvPatch = async (patch, okText) => {
+            ctxChrProvBusy = true;
+            try {
+                const r = await fetch('http://127.0.0.1:39228/api/crossmem/providers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(patch)
+                });
+                const d = await r.json();
+                if (!r.ok || !d.ok) {
+                    ctxChrMsg = d?.error || ('HTTP ' + r.status);
+                    return false;
+                }
+                if (okText) ctxChrMsg = okText;
+                return true;
+            } catch (err) {
+                ctxChrMsg = String(err && err.message ? err.message : err);
+                return false;
+            } finally {
+                ctxChrProvBusy = false;
+                await loadChronicleData(false);
+            }
+        };
+
+        // Independent Record / Context Injection / Provider Settings controls row
+        const ctrlRow = mk('div', 'agy-chr-ctrl-row');
+        const cLeft = mk('span', '');
+        cLeft.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;';
+
+        const recBtn = mk('button', 'agy-chr-rec-btn' + (isAutoOn ? ' on' : ''),
+            isAutoOn ? (ru ? '● Запись: вкл' : '● Record: on') : (ru ? '○ Запись: выкл' : '○ Record: off'));
+        recBtn.type = 'button';
+        recBtn.disabled = ctxChrProvBusy;
+        recBtn.title = ru
+            ? 'Фоновая запись новых решений и дефектов (проверка каждые 2 мин). Работает независимо от подмешивания контекста.'
+            : 'Background recording of new decisions & defects (every 2m). Independent from context injection.';
+        recBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (provMode === 'off') {
+                ctxChrProvOpen = true;
+                ctxChrMsg = ru ? 'Выберите провайдер, чтобы включить запись.' : 'Choose a provider first to enable recording.';
+                renderChronicleInsidePopover();
+                return;
+            }
+            const next = !recEnabled;
+            void saveProvPatch({ recordEnabled: next }, next
+                ? (ru ? '✓ Авто-запись в Летописец включена.' : '✓ Auto-recording enabled.')
+                : (ru ? 'Авто-запись на паузе (можно собирать вручную кнопкой ↻).' : 'Auto-recording paused.'));
+        });
+        cLeft.append(recBtn);
+
+        const injWrap = mk('label', '');
+        injWrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:10.5px;opacity:0.9;';
+        injWrap.append(mk('span', '', ru ? 'Контекст:' : 'Context:'));
+        const injSel = mk('select', 'agy-chr-select');
+        injSel.disabled = ctxChrProvBusy;
+        injSel.title = ru
+            ? 'Управляет официальным хуком ~/.gemini/config/hooks.json (crossmem-radar) — без траты API на каждом ходе!'
+            : 'Controls official ~/.gemini/config/hooks.json (crossmem-radar) — zero API calls per turn!';
+        const injOpts = ru
+            ? [['on_demand', 'По запросу (MCP)'], ['session_start', 'На старте чата'], ['every_turn', 'Каждый ход (Радар)']]
+            : [['on_demand', 'On demand (MCP)'], ['session_start', 'Session start'], ['every_turn', 'Every turn (Radar)']];
+        for (const [val, lbl] of injOpts) {
+            const o = document.createElement('option');
+            o.value = val; o.textContent = lbl;
+            if (injMode === val) o.selected = true;
+            injSel.append(o);
+        }
+        injSel.addEventListener('click', (e) => e.stopPropagation());
+        injSel.addEventListener('change', (e) => {
+            e.stopPropagation();
+            const val = injSel.value;
+            const msg = val === 'on_demand'
+                ? (ru ? '✓ Контекст: только по запросу (MCP), хук отключён.' : '✓ Context: MCP on-demand only, hook removed.')
+                : (val === 'session_start'
+                    ? (ru ? '✓ Хук SessionStart записан в hooks.json (применится в новых чатах).' : '✓ SessionStart hook configured in hooks.json.')
+                    : (ru ? '✓ Быстрый Радар включён на каждый ход (локальный FTS5 + граф, <25 мс, 0 API).' : '✓ Pre-Turn Radar enabled in hooks.json (<25ms, 0 API).'));
+            void saveProvPatch({ injectMode: val }, msg);
+        });
+        injWrap.append(injSel);
+        cLeft.append(injWrap);
+
+        const provBtn = mk('button', 'agy-sc-link' + (ctxChrProvOpen ? ' pill-close' : ''), ctxChrProvOpen ? (ru ? '⚙ Свернуть' : '⚙ Close') : (ru ? '⚙ Провайдер' : '⚙ Provider'));
+        provBtn.type = 'button';
+        provBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ctxChrProvOpen = !ctxChrProvOpen;
+            if (ctxChrProvOpen) ctxChrAssignOpen = false;
+            renderChronicleInsidePopover();
+        });
+        ctrlRow.append(cLeft, provBtn);
+        ctxPopover.append(ctrlRow);
+
+        // Universal Custom LLM Provider inline drawer
+        if (ctxChrProvOpen) {
+            const pb = mk('div', 'agy-chr-panel-box');
+            pb.addEventListener('click', (e) => e.stopPropagation());
+            const pTop = mk('div', '');
+            pTop.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
+            pTop.append(mk('strong', '', ru ? 'Провайдер и модели Летописца' : 'Chronicle LLM Provider'));
+            const twoLbl = mk('label', '');
+            twoLbl.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:10px;cursor:pointer;';
+            const twoChk = document.createElement('input');
+            twoChk.type = 'checkbox';
+            twoChk.checked = ps.twoPhase !== false;
+            twoLbl.append(twoChk, mk('span', '', ru ? '2-фазный M05' : '2-phase M05'));
+            twoLbl.title = ru ? 'Фаза 1 (Decomposer) дробит и классифицирует ход → Фаза 2 (Packer) упаковывает факты [F1..FN]' : 'Phase 1 Decomposer → Phase 2 isolated L3 Packer';
+            pTop.append(twoLbl);
+            pb.append(pTop);
+
+            const pSel = mk('select', 'agy-chr-select');
+            pSel.style.width = '100%';
+            const pChoices = [
+                ['byok-gemini', ru ? 'Google Gemini / Gemma 4 (BYOK ключи)' : 'Google Gemini / Gemma 4 (BYOK)'],
+                ['openrouter', 'OpenRouter (openrouter.ai/api/v1)'],
+                ['openai-compat', ru ? 'OpenAI-совместимый (LM Studio / Groq / DeepSeek / vLLM)' : 'OpenAI-compatible (LM Studio / Groq / DeepSeek)'],
+                ['ollama', ru ? 'Локальная Ollama (127.0.0.1:11434)' : 'Local Ollama (127.0.0.1:11434)'],
+                ['off', ru ? 'Выключен (только ручные карточки)' : 'Off (manual cards only)'],
+            ];
+            for (const [v, l] of pChoices) {
+                const o = document.createElement('option');
+                o.value = v; o.textContent = l;
+                if ((ps.provider || provMode) === v) o.selected = true;
+                pSel.append(o);
+            }
+            pb.append(pSel);
+
+            const dynBox = mk('div', '');
+            dynBox.style.cssText = 'display:flex;flex-direction:column;gap:6px;';
+            pb.append(dynBox);
+
+            const urlInp = mk('input', 'agy-sc-input'); urlInp.type = 'text';
+            const keyInp = mk('input', 'agy-sc-input'); keyInp.type = 'password'; keyInp.autocomplete = 'off';
+            const liveInp = mk('input', 'agy-sc-input'); liveInp.type = 'text';
+            const bgInp = mk('input', 'agy-sc-input'); bgInp.type = 'text';
+            liveInp.value = ps.liveModel || (ps.model && ps.model !== 'auto' ? ps.model : '');
+            bgInp.value = ps.backgroundModel || '';
+
+            const renderDynFields = () => {
+                dynBox.replaceChildren();
+                const sel = pSel.value;
+                if (sel === 'byok-gemini') {
+                    dynBox.append(mk('div', 'agy-sc-scope-hint', ru
+                        ? `Подключено ключей Gemini BYOK: ${ps.geminiKeyCount || 0}. Управление ключами — в меню (i) → AI. По умолчанию: auto (Gemma 4 / Flash Lite).`
+                        : `Active Gemini BYOK keys: ${ps.geminiKeyCount || 0}. Manage keys in (i) → AI.`));
+                } else if (sel === 'openrouter') {
+                    const uW = mk('div', ''); uW.append(mk('span', 'agy-chr-field-lbl', 'Base URL'));
+                    urlInp.value = urlInp.dataset.for === 'openrouter' ? urlInp.value : (ps.openrouterBaseUrl || 'https://openrouter.ai/api/v1');
+                    urlInp.dataset.for = 'openrouter';
+                    uW.append(urlInp);
+                    const kW = mk('div', ''); kW.append(mk('span', 'agy-chr-field-lbl', ps.openrouterHasKey ? `API Key (${ps.openrouterKeyMasked})` : 'OpenRouter API Key (sk-or-...)'));
+                    keyInp.placeholder = ps.openrouterHasKey ? (ru ? 'Оставь пустым, чтобы не менять' : 'Leave blank to keep saved') : 'sk-or-v1-...';
+                    kW.append(keyInp);
+                    dynBox.append(uW, kW);
+                    liveInp.placeholder = 'google/gemini-2.5-flash-lite';
+                    bgInp.placeholder = 'google/gemma-3-27b-it:free';
+                } else if (sel === 'openai-compat') {
+                    const uW = mk('div', ''); uW.append(mk('span', 'agy-chr-field-lbl', 'Base URL (…/v1)'));
+                    urlInp.value = urlInp.dataset.for === 'openai-compat' ? urlInp.value : (ps.openaiBaseUrl || 'http://127.0.0.1:1234/v1');
+                    urlInp.dataset.for = 'openai-compat';
+                    uW.append(urlInp);
+                    const kW = mk('div', ''); kW.append(mk('span', 'agy-chr-field-lbl', ps.openaiHasKey ? `API Key (${ps.openaiKeyMasked})` : (ru ? 'API Key (для LM Studio можно пустой)' : 'API Key (optional for local)')));
+                    keyInp.placeholder = ps.openaiHasKey ? (ru ? 'Оставь пустым, чтобы не менять' : 'Leave blank to keep saved') : 'sk-...';
+                    kW.append(keyInp);
+                    dynBox.append(uW, kW);
+                    liveInp.placeholder = 'deepseek-chat / qwen2.5-14b';
+                    bgInp.placeholder = ru ? 'та же или легче' : 'same or lighter';
+                } else if (sel === 'ollama') {
+                    const oRow = mk('div', '');
+                    oRow.style.cssText = 'display:flex;gap:5px;align-items:flex-end;';
+                    const uW = mk('div', ''); uW.style.flex = '1';
+                    uW.append(mk('span', 'agy-chr-field-lbl', 'Ollama URL'));
+                    urlInp.value = urlInp.dataset.for === 'ollama' ? urlInp.value : (ps.ollamaUrl || 'http://127.0.0.1:11434');
+                    urlInp.dataset.for = 'ollama';
+                    uW.append(urlInp);
+                    const bScan = mk('button', 'agy-sc-btn sm', ru ? 'Найти модели' : 'Discover');
+                    bScan.type = 'button';
+                    bScan.addEventListener('click', async () => {
+                        bScan.disabled = true; bScan.textContent = '…';
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/api/crossmem/ollama/models?url=' + encodeURIComponent(urlInp.value.trim()));
+                            const d = await r.json();
+                            if (d && d.ok && Array.isArray(d.models)) {
+                                ctxChrOllamaModels = d.models;
+                                ctxChrMsg = ru ? `✓ Ollama: найдено моделей: ${d.models.length}` : `✓ Ollama: found ${d.models.length} models`;
+                                renderDynFields();
+                            } else {
+                                ctxChrMsg = (d && d.error) || 'Ollama unavailable';
+                            }
+                        } catch (err) { ctxChrMsg = String(err.message || err); }
+                        finally { bScan.disabled = false; bScan.textContent = ru ? 'Найти модели' : 'Discover'; }
+                    });
+                    oRow.append(uW, bScan);
+                    dynBox.append(oRow);
+                    if (ctxChrOllamaModels.length) {
+                        const oChips = mk('div', 'agy-l3-chips');
+                        for (const m of ctxChrOllamaModels.slice(0, 10)) {
+                            const name = typeof m === 'string' ? m : (m.name || m.model || '');
+                            if (!name) continue;
+                            const ch = mk('button', 'agy-l3-chip', name);
+                            ch.type = 'button';
+                            ch.addEventListener('click', () => { liveInp.value = name; if (!bgInp.value) bgInp.value = name; });
+                            oChips.append(ch);
+                        }
+                        dynBox.append(oChips);
+                    }
+                    liveInp.placeholder = 'gemma4:e4b / qwen2.5:14b';
+                    bgInp.placeholder = 'gemma4:e4b';
+                }
+                if (sel !== 'off') {
+                    const g2 = mk('div', 'agy-chr-grid2');
+                    const f1 = mk('div', ''); f1.append(mk('span', 'agy-chr-field-lbl', ru ? 'Live-модель (сжатие / ручной сбор)' : 'Live model (compact / sync)'), liveInp);
+                    const f2 = mk('div', ''); f2.append(mk('span', 'agy-chr-field-lbl', ru ? 'Фон-модель (Летописец)' : 'Background model (Chronicle)'), bgInp);
+                    if (sel === 'byok-gemini') { liveInp.placeholder = 'auto (Flash Lite / Gemma 4)'; bgInp.placeholder = 'auto (Gemma 4 31B)'; }
+                    g2.append(f1, f2);
+                    dynBox.append(g2);
+                }
+            };
+            pSel.addEventListener('change', renderDynFields);
+            renderDynFields();
+
+            const buildPatch = () => {
+                const sel = pSel.value;
+                const patch = {
+                    provider: sel,
+                    liveModel: liveInp.value.trim(),
+                    backgroundModel: bgInp.value.trim(),
+                    twoPhase: Boolean(twoChk.checked),
+                };
+                if (sel === 'openrouter') {
+                    patch.openrouterBaseUrl = urlInp.value.trim() || 'https://openrouter.ai/api/v1';
+                    if (keyInp.value.trim()) patch.openrouterApiKey = keyInp.value.trim();
+                } else if (sel === 'openai-compat') {
+                    patch.openaiBaseUrl = urlInp.value.trim();
+                    if (keyInp.value.trim()) patch.openaiApiKey = keyInp.value.trim();
+                } else if (sel === 'ollama') {
+                    patch.ollamaUrl = urlInp.value.trim() || 'http://127.0.0.1:11434';
+                }
+                return patch;
+            };
+
+            const pFoot = mk('div', 'agy-sc-edit-actions');
+            const bTest = mk('button', 'agy-sc-btn sm', ru ? 'Проверить связь' : 'Test connection');
+            bTest.type = 'button';
+            bTest.addEventListener('click', async () => {
+                bTest.disabled = true; bTest.textContent = ru ? 'Проверяю…' : 'Testing…';
+                try {
+                    const patch = buildPatch();
+                    await fetch('http://127.0.0.1:39228/api/crossmem/providers', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch)
+                    });
+                    const r = await fetch('http://127.0.0.1:39228/api/crossmem/providers/test', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ provider: patch.provider, model: patch.liveModel || undefined, ollamaUrl: patch.ollamaUrl || undefined })
+                    });
+                    const d = await r.json();
+                    ctxChrMsg = d && d.ok
+                        ? (ru ? `✓ Связь с ${d.provider || patch.provider} OK (${d.elapsedMs || 0} мс${d.modelCount !== undefined ? `, моделей: ${d.modelCount}` : ''}).`
+                              : `✓ Connected to ${d.provider || patch.provider} (${d.elapsedMs || 0}ms).`)
+                        : (`✕ ${d?.error || 'Connection failed'}`);
+                } catch (err) { ctxChrMsg = '✕ ' + String(err.message || err); }
+                finally { await loadChronicleData(false); }
+            });
+            const bSaveP = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Сохранить' : '✓ Save');
+            bSaveP.type = 'button';
+            bSaveP.addEventListener('click', async () => {
+                const ok = await saveProvPatch(buildPatch(), ru ? '✓ Настройки провайдера сохранены (ключи в 0600 providers.json).' : '✓ Provider settings saved.');
+                if (ok) { ctxChrProvOpen = false; renderChronicleInsidePopover(); }
+            });
+            pFoot.append(bTest, bSaveP);
+            pb.append(pFoot);
+            ctxPopover.append(pb);
+        }
+
+        // 4-plane switcher + clickable project chip
+        const counts = ctxChrData?.counts || { plane1: 0, plane2: 0, plane3: 0, archive: 0, total: 0 };
         const navRow = mk('div', 'agy-sc-legend');
         navRow.style.flexShrink = '0';
         const seg = mk('div', 'agy-sc-pills');
         const tabs = ru
-            ? [['plane1', `1-й план (${counts.plane1})`], ['plane2', `2-й план (${counts.plane2})`], ['archive', `Архив (${counts.archive})`]]
-            : [['plane1', `Plane 1 (${counts.plane1})`], ['plane2', `Plane 2 (${counts.plane2})`], ['archive', `Archive (${counts.archive})`]];
+            ? [['plane1', `1-й (${counts.plane1 || 0})`], ['plane2', `2-й (${counts.plane2 || 0})`], ['plane3', `Радар (${counts.plane3 || 0})`], ['archive', `Архив (${counts.archive || 0})`]]
+            : [['plane1', `P1 (${counts.plane1 || 0})`], ['plane2', `P2 (${counts.plane2 || 0})`], ['plane3', `Radar (${counts.plane3 || 0})`], ['archive', `Arch (${counts.archive || 0})`]];
         for (const [pk, lbl] of tabs) {
             const tb = mk('button', 'agy-sc-pill' + (ctxChrPlane === pk ? ' on-keep' : ''), lbl);
             tb.type = 'button';
@@ -4463,31 +4989,121 @@ function initToolkitFeatures() {
         }
         const rawProjLbl = String(ctxChrData?.activeProjectLabel || '').trim();
         const isNoWs = !rawProjLbl || rawProjLbl === 'Global / No Workspace' || ctxChrData?.activeProjectKey === 'global-unassigned';
-        const projText = isNoWs ? (ru ? 'Без папки проекта' : 'No workspace') : rawProjLbl;
+        const projText = isNoWs ? (ru ? 'Без папки' : 'No workspace') : rawProjLbl;
         const sibCnt = Number(ctxChrData?.siblingChatsCount || 0);
-        const projChip = mk('span', 'agy-chr-proj-chip');
+        const projChip = mk('button', 'agy-chr-proj-chip');
+        projChip.type = 'button';
         projChip.innerHTML = AGY_CHR_FOLDER_SVG;
-        const pTxt = mk('span', '', (!isNoWs && sibCnt > 1) ? `${projText} · ${sibCnt}` : projText);
+        const pTxt = mk('span', '', (!isNoWs && sibCnt > 1) ? `${projText} · ${sibCnt} ▾` : `${projText} ▾`);
         pTxt.style.cssText = 'overflow:hidden;text-overflow:ellipsis;';
         projChip.append(pTxt);
         projChip.title = ru
-            ? `Память строго этого проекта (${projText}). Включает соседние чаты только внутри него${sibCnt > 0 ? `: ${sibCnt} шт.` : ''}.`
-            : `Scoped strictly to this project (${projText}), across its sibling chats only${sibCnt > 0 ? ` (${sibCnt})` : ''}.`;
+            ? `Память строго этого проекта (${projText}). Нажми, чтобы привязать этот чат к другому или новому проекту.`
+            : `Scoped strictly to "${projText}". Click to assign this chat to another project.`;
+        projChip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            ctxChrAssignOpen = !ctxChrAssignOpen;
+            if (ctxChrAssignOpen) ctxChrProvOpen = false;
+            renderChronicleInsidePopover();
+        });
         navRow.append(seg, projChip);
         ctxPopover.append(navRow);
 
+        // Inline Project Reassignment panel
+        if (ctxChrAssignOpen) {
+            const ab = mk('div', 'agy-chr-panel-box');
+            ab.addEventListener('click', (e) => e.stopPropagation());
+            ab.append(mk('strong', '', ru ? 'Привязать текущий чат к проекту' : 'Assign current chat to project'));
+            const prSel = mk('select', 'agy-chr-select');
+            const projects = Array.isArray(ctxChrData?.projects) ? ctxChrData.projects : [];
+            const emptyOpt = document.createElement('option');
+            emptyOpt.value = '';
+            emptyOpt.textContent = ru ? '— Выбрать существующий проект —' : '— Select existing project —';
+            prSel.append(emptyOpt);
+            for (const pr of projects) {
+                const o = document.createElement('option');
+                o.value = pr.projectKey;
+                o.textContent = `${pr.label} (${pr.cardCount || 0} карточ. · ${pr.sessionCount || 0} чат.)`;
+                if (pr.projectKey === ctxChrData?.activeProjectKey) o.selected = true;
+                prSel.append(o);
+            }
+            const newInp = mk('input', 'agy-sc-input');
+            newInp.type = 'text';
+            newInp.placeholder = ru ? '…или ввести название / путь нового проекта' : '…or enter a new project name / path';
+            const mvLbl = mk('label', '');
+            mvLbl.style.cssText = 'display:inline-flex;align-items:center;gap:5px;font-size:10.5px;cursor:pointer;';
+            const mvChk = document.createElement('input'); mvChk.type = 'checkbox'; mvChk.checked = true;
+            mvLbl.append(mvChk, mk('span', '', ru ? 'Перенести карточки этого чата' : 'Move cards created in this chat'));
+            const aFoot = mk('div', 'agy-sc-edit-actions');
+            const aCan = mk('button', 'agy-sc-btn sm', ru ? 'Отмена' : 'Cancel'); aCan.type = 'button';
+            aCan.addEventListener('click', () => { ctxChrAssignOpen = false; renderChronicleInsidePopover(); });
+            const aGo = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Привязать' : '✓ Assign'); aGo.type = 'button';
+            aGo.addEventListener('click', async () => {
+                const target = newInp.value.trim() || prSel.value;
+                const convId = getActiveConversationId() || '';
+                if (!target || !convId) {
+                    ctxChrMsg = ru ? 'Укажите проект и откройте чат.' : 'Choose a project and open a chat.';
+                    renderChronicleInsidePopover();
+                    return;
+                }
+                aGo.disabled = true;
+                try {
+                    const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/assign-project', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ convId, targetProjectKey: target, moveSessionCards: mvChk.checked })
+                    });
+                    const d = await r.json();
+                    if (d && d.ok) {
+                        ctxChrAssignOpen = false;
+                        ctxChrMsg = ru
+                            ? `✓ Чат привязан к «${d.projectLabel}» (перенесено карточек: ${d.movedCards || 0}).`
+                            : `✓ Assigned to "${d.projectLabel}" (moved ${d.movedCards || 0} cards).`;
+                    } else {
+                        ctxChrMsg = (d && d.error) || 'Error';
+                    }
+                } catch (err) { ctxChrMsg = String(err.message || err); }
+                finally { await loadChronicleData(false); }
+            });
+            aFoot.append(aCan, aGo);
+            ab.append(prSel, newInp, mvLbl, aFoot);
+            ctxPopover.append(ab);
+        }
+
+        const curTurn = Number(ctxChrData?.currentTurn || 0);
         const planeDesc = ru
             ? {
-                plane1: 'Активные задачи, открытые баги и закреплённые правила этого проекта (общие для всех его чатов в AGY, Codex и Claude).',
-                plane2: 'Отложенные идеи, чек-листы и справочные факты этого проекта — не забивают контекст, пока не вернёшься к ним.',
-                archive: 'Завершённые этапы и отклонённые гипотезы этого проекта — остаются в базе для быстрого поиска.',
+                plane1: `Активный фокус (0–3 прямых шага), закреплённые правила и текущие баги${curTurn ? ` · ход проекта #${curTurn}` : ''}.`,
+                plane2: 'Остывшие (4–8 шагов), припаркованные задачи и родительские темы для карточек с 1-го плана.',
+                plane3: 'Радар открытых тем (9+ шагов и бэклог) — никогда не теряются, пока не закрыты явно.',
+                archive: 'Карантин (≤10 шагов после закрытия) + глубокий архив и заменённые решения (возвращаются Радаром без потери истории).',
             }
             : {
-                plane1: 'Active tasks, open bugs, and pinned rules for this project across its sibling chats (AGY, Codex & Claude).',
-                plane2: 'Deferred items and reference facts for this project — out of the way until needed.',
-                archive: 'Completed milestones and retired approaches for this project — preserved for search.',
+                plane1: `Active focus (0–3 direct steps), pinned rules & open bugs${curTurn ? ` · project step #${curTurn}` : ''}.`,
+                plane2: 'Cooled (4–8 steps), parked tasks & parent topics of Plane 1 subtopics.',
+                plane3: 'Open-topic radar (9+ steps & backlog) — never lost until explicitly closed.',
+                archive: 'Recently closed quarantine (≤10 steps) + deep archive & superseded decisions.',
             };
-        ctxPopover.append(mk('div', 'agy-sc-scope-hint', planeDesc[ctxChrPlane]));
+        ctxPopover.append(mk('div', 'agy-sc-scope-hint', planeDesc[ctxChrPlane] || ''));
+
+        // Jump-to-linked-card across planes
+        const jumpToTopic = (targetId) => {
+            if (!ctxChrData || !targetId) return;
+            for (const pk of ['plane1', 'plane2', 'plane3', 'archive']) {
+                const arr = Array.isArray(ctxChrData[pk]) ? ctxChrData[pk] : [];
+                if (arr.some((x) => x.topicId === targetId)) {
+                    ctxChrPlane = pk;
+                    ctxChrExpandedIds.add(targetId);
+                    ctxChrHighlightId = targetId;
+                    renderChronicleInsidePopover();
+                    const el = ctxPopover.querySelector(`[data-topic-id="${CSS.escape(targetId)}"]`);
+                    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    return;
+                }
+            }
+            ctxChrMsg = ru ? `Карточка ${targetId} не найдена в этом проекте.` : `Card ${targetId} not found in this project.`;
+            renderChronicleInsidePopover();
+        };
 
         // Scrollable cards
         const scroll = mk('div', 'agy-sc-scroll');
@@ -4511,8 +5127,8 @@ function initToolkitFeatures() {
         if (!list.length) {
             const emp = mk('div', 'agy-sc-card');
             emp.append(mk('div', 'agy-sc-preview', ru
-                ? 'На этом плане пока пусто. Нажми «↻ Собрать из чата» сверху или добавь карточку вручную ниже.'
-                : 'No cards on this plane yet. Click Sync chat above or add a card manually below.'));
+                ? 'На этом плане пока пусто. Карточки автоматически переходят с 1-го на 2-й (через 4 шага) и на Радар (через 9 шагов), либо нажми «↻ Собрать» сверху.'
+                : 'No cards on this plane yet. Cards cool automatically from P1 → P2 (4 steps) → Radar (9 steps).'));
             scroll.append(emp);
         }
 
@@ -4522,38 +5138,183 @@ function initToolkitFeatures() {
 
         for (const c of list) {
             const isEd = ctxChrEditId === c.topicId;
+            const isL3 = ctxChrExpandedIds.has(c.topicId);
+            const l3 = c.layer3 || {};
+            const facts = Array.isArray(l3.canonFacts) ? l3.canonFacts : [];
+            const adopted = l3.adoptedBranch || null;
+            const rejected = Array.isArray(l3.rejectedAlternatives) ? l3.rejectedAlternatives : [];
+            const defects = Array.isArray(l3.knownDefects) ? l3.knownDefects : [];
+            const openDefs = defects.filter((d) => d && d.status !== 'resolved');
+            const links = Array.isArray(c.links) ? c.links : [];
+            const lineage = Array.isArray(l3.transformationLineage) ? l3.transformationLineage : [];
+            const hasL3Depth = Boolean(l3.goal || facts.length || adopted || rejected.length || defects.length || links.length || lineage.length || (l3.nextSteps && l3.nextSteps.length));
+
             const card = mk('div', 'agy-sc-card');
-            if (c.pinned) card.style.borderColor = 'rgba(251, 191, 36, 0.42)';
+            card.setAttribute('data-topic-id', c.topicId);
+            if (ctxChrHighlightId === c.topicId) {
+                card.style.borderColor = 'rgba(96, 165, 250, 0.72)';
+                ctxChrHighlightId = '';
+            } else if (c.pinned) {
+                card.style.borderColor = 'rgba(251, 191, 36, 0.42)';
+            }
 
             const top = mk('div', 'agy-sc-card-top');
             top.append(mk('div', 'agy-sc-title', (c.pinned ? '📌 ' : '') + c.title));
+            const tagGroup = mk('span', '');
+            tagGroup.style.cssText = 'display:inline-flex;gap:4px;align-items:center;flex-shrink:0;';
+            if (c.inQuarantine) {
+                tagGroup.append(mk('span', 'agy-sc-tag decision', ru ? `Карантин (${c.quarantineRemaining ?? 0}ш)` : `Quar. (${c.quarantineRemaining ?? 0})`));
+            } else if (c.radarNote) {
+                const rn = c.radarNote === 'PARENT_OF_ACTIVE' ? (ru ? 'Родитель' : 'Parent') : (ru ? 'Радар' : 'Radar');
+                tagGroup.append(mk('span', 'agy-sc-tag active', rn));
+            }
             const tagCls = c.pinned || c.epistemicStatus === 'user_canon'
                 ? 'rule'
-                : (c.state === 'active_defect_subtask' ? 'dead_end' : (c.kind === 'decision' ? 'decision' : (ctxChrPlane === 'archive' ? 'done' : 'active')));
+                : (c.state === 'active_defect_subtask' || openDefs.length > 0 ? 'dead_end' : (c.kind === 'decision' ? 'decision' : (ctxChrPlane === 'archive' ? 'done' : 'active')));
             const tagTxt = c.epistemicStatus === 'user_canon' && c.kind === 'decision'
                 ? (ru ? 'Правило' : 'Rule')
                 : (c.state === 'active_defect_subtask' ? (ru ? 'Баг' : 'Bug') : (KIND_LBL[c.kind] || c.kind));
-            top.append(mk('span', 'agy-sc-tag ' + tagCls, tagTxt));
+            tagGroup.append(mk('span', 'agy-sc-tag ' + tagCls, tagTxt));
+            top.append(tagGroup);
             card.append(top);
 
             if (!isEd && c.layer2Summary) {
                 const pv = mk('div', 'agy-sc-preview', c.layer2Summary);
-                pv.style.webkitLineClamp = '3';
+                pv.style.webkitLineClamp = isL3 ? 'unset' : '3';
                 card.append(pv);
             }
-            if (!isEd && Array.isArray(c.linkedFiles) && c.linkedFiles.length) {
+            if (!isEd && !isL3 && Array.isArray(c.linkedFiles) && c.linkedFiles.length) {
                 const fl = mk('div', 'agy-sc-scope-hint', '📄 ' + c.linkedFiles.slice(0, 4).join(' · '));
                 fl.style.fontFamily = 'ui-monospace, Consolas, monospace';
                 fl.style.fontSize = '10px';
                 card.append(fl);
             }
 
+            // Expandable Layer 3 depth box (M05 v1.30)
+            if (isL3 && !isEd) {
+                const box = mk('div', 'agy-l3-box');
+                if (l3.goal) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? 'Цель' : 'Goal'));
+                    box.append(mk('div', 'agy-l3-fact', l3.goal));
+                }
+                if (facts.length) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? `Атомарные факты (${facts.length})` : `Canon facts (${facts.length})`));
+                    for (const f of facts) {
+                        const row = mk('div', 'agy-l3-fact');
+                        row.append(mk('span', 'agy-l3-fact-id', `[${f.id || 'F'}]`));
+                        const stepSuf = Array.isArray(f.steps) && f.steps.length ? ` [#${f.steps.join(', #')}]` : '';
+                        row.append(mk('span', '', `${f.text || ''}${stepSuf}`));
+                        box.append(row);
+                    }
+                }
+                if (adopted && adopted.title) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? 'Принятая ветка' : 'Adopted branch'));
+                    box.append(mk('div', 'agy-l3-fact', `${adopted.title}${adopted.summary ? ' — ' + adopted.summary : ''}`));
+                    if (Array.isArray(adopted.pros) && adopted.pros.length) {
+                        const pr = mk('div', 'agy-l3-fact', `✓ ЗА: ${adopted.pros.join('; ')}`);
+                        pr.style.color = '#6ee7b7';
+                        box.append(pr);
+                    }
+                    if (Array.isArray(adopted.cons) && adopted.cons.length) {
+                        const cn = mk('div', 'agy-l3-fact', `△ ПРОТИВ: ${adopted.cons.join('; ')}`);
+                        cn.style.color = '#fcd34d';
+                        box.append(cn);
+                    }
+                }
+                if (rejected.length) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? `Отвергнутые варианты (${rejected.length})` : `Rejected (${rejected.length})`));
+                    for (const r of rejected) {
+                        const txt = `✕ «${r.title}»${r.reason ? ' — ' + r.reason : ''}${r.cons?.length ? ' (' + r.cons.join(', ') + ')' : ''}`;
+                        const rr = mk('div', 'agy-l3-fact', txt);
+                        rr.style.opacity = '0.82';
+                        box.append(rr);
+                    }
+                }
+                if (l3.sycophancyFlip) {
+                    const sw = mk('div', 'agy-def-row');
+                    sw.textContent = ru
+                        ? `⚠ Спорный разворот на 180°: было «${l3.sycophancyFlip.originalClaim || ''}» → стало «${l3.sycophancyFlip.flippedClaim || ''}»`
+                        : `⚠ Disputed 180° flip: "${l3.sycophancyFlip.originalClaim || ''}" → "${l3.sycophancyFlip.flippedClaim || ''}"`;
+                    box.append(sw);
+                }
+                if (defects.length) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? `Дефекты (${openDefs.length} откр. / ${defects.length})` : `Defects (${openDefs.length} open / ${defects.length})`));
+                    for (const d of defects) {
+                        const st = d.status || 'open';
+                        const dr = mk('div', 'agy-def-row' + (st === 'resolved' ? ' resolved' : ''));
+                        dr.append(mk('span', '', `[${st}] ${d.title}${d.resolutionNote ? ' · ' + d.resolutionNote : ''}`));
+                        if (st !== 'resolved') {
+                            const bRes = mk('button', 'agy-sc-link', ru ? '✓ Закрыть' : '✓ Resolve');
+                            bRes.type = 'button';
+                            bRes.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                void runAct({ action: 'resolve_defect', topicId: c.topicId, defectId: d.id, defectTitle: d.title }, ru ? '✓ Дефект закрыт.' : '✓ Defect resolved.');
+                            });
+                            dr.append(bRes);
+                        }
+                        box.append(dr);
+                    }
+                }
+                if (Array.isArray(l3.nextSteps) && l3.nextSteps.length) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? 'Следующие шаги' : 'Next steps'));
+                    box.append(mk('div', 'agy-l3-fact', l3.nextSteps.join(' → ')));
+                }
+                if (links.length) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? 'Связи графа' : 'Graph links'));
+                    const chWrap = mk('div', 'agy-l3-chips');
+                    for (const ln of links.slice(0, 8)) {
+                        const chip = mk('button', 'agy-l3-chip', `${ln.relation}: ${ln.topicId}`);
+                        chip.type = 'button';
+                        chip.title = ln.title || ln.topicId;
+                        chip.addEventListener('click', (e) => { e.stopPropagation(); jumpToTopic(ln.topicId); });
+                        chWrap.append(chip);
+                    }
+                    box.append(chWrap);
+                }
+                if (Array.isArray(c.linkedFiles) && c.linkedFiles.length) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? 'Файлы' : 'Files'));
+                    const fl = mk('div', 'agy-l3-fact', c.linkedFiles.join(' · '));
+                    fl.style.fontFamily = 'ui-monospace, Consolas, monospace';
+                    fl.style.fontSize = '10px';
+                    box.append(fl);
+                }
+                if (lineage.length) {
+                    box.append(mk('div', 'agy-l3-lbl', ru ? `История изменений (v${c.version || 1})` : `Lineage (v${c.version || 1})`));
+                    for (const ln of lineage.slice(-3)) {
+                        const lr = mk('div', 'agy-l3-fact', String(ln));
+                        lr.style.fontSize = '10px';
+                        lr.style.opacity = '0.72';
+                        box.append(lr);
+                    }
+                }
+                if (!hasL3Depth && !(c.linkedFiles && c.linkedFiles.length)) {
+                    box.append(mk('div', 'agy-sc-scope-hint', ru ? 'Слой 3 пока пуст — пополнится при следующем разборе хода.' : 'Layer 3 empty — fills on next crystallizer run.'));
+                }
+                card.append(box);
+            }
+
             const fRow = mk('div', 'agy-sc-card-foot');
-            const srcBadge = mk('span', 'agy-sc-scope-hint', String(c.lastSource || 'ide').toUpperCase());
+            const metaParts = [String(c.lastSource || 'ide').toUpperCase(), `v${c.version || 1}`];
+            if (facts.length) metaParts.push(`F:${facts.length}`);
+            if (openDefs.length) metaParts.push(`!${openDefs.length}`);
+            if (links.length) metaParts.push(`🔗${links.length}`);
+            if (typeof c.directStepsAgo === 'number' && curTurn > 0) metaParts.push(ru ? `Δ${c.directStepsAgo}ш` : `Δ${c.directStepsAgo}`);
+            const srcBadge = mk('span', 'agy-sc-scope-hint', metaParts.join(' · '));
             srcBadge.style.marginTop = '0';
             const acts = mk('span', 'agy-sc-meta-right');
 
-            const bPin = mk('button', 'agy-sc-link', c.pinned ? (ru ? 'Открепить' : 'Unpin') : '📌');
+            const bL3 = mk('button', 'agy-sc-link' + (isL3 ? ' pill-close' : ''), isL3 ? 'L3 ⌃' : 'L3 ⌄');
+            bL3.type = 'button';
+            bL3.title = ru ? 'Развернуть полную глубину карточки (факты, ЗА/ПРОТИВ, дефекты, связи, история)' : 'Expand full Layer 3 depth';
+            bL3.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isL3) ctxChrExpandedIds.delete(c.topicId);
+                else ctxChrExpandedIds.add(c.topicId);
+                renderChronicleInsidePopover();
+            });
+            acts.append(bL3);
+
+            const bPin = mk('button', 'agy-sc-link', c.pinned ? (ru ? 'Откр.' : 'Unpin') : '📌');
             bPin.type = 'button';
             bPin.title = c.pinned ? (ru ? 'Снять защиту от перезаписи' : 'Unpin card') : (ru ? 'Закрепить (защищено от авто-перезаписи ИИ)' : 'Pin & protect from auto-edits');
             bPin.addEventListener('click', (e) => {
@@ -4569,18 +5330,28 @@ function initToolkitFeatures() {
                 acts.append(b1);
             }
             if (ctxChrPlane !== 'plane2') {
-                const b2 = mk('button', 'agy-sc-link', ru ? 'Отложить' : 'Park');
+                const b2 = mk('button', 'agy-sc-link', ru ? 'На 2-й' : 'Park');
                 b2.type = 'button';
                 b2.addEventListener('click', (e) => { e.stopPropagation(); void runAct({ action: 'set_state', topicId: c.topicId, state: 'parked_needs_return' }); });
                 acts.append(b2);
             }
             if (ctxChrPlane !== 'archive') {
-                const ba = mk('button', 'agy-sc-link', ru ? 'В архив' : 'Archive');
+                const ba = mk('button', 'agy-sc-link', ru ? 'Архив' : 'Arch');
                 ba.type = 'button';
                 ba.addEventListener('click', (e) => { e.stopPropagation(); void runAct({ action: 'set_state', topicId: c.topicId, state: 'completed_archived' }); });
                 acts.append(ba);
             }
-            const bEd = mk('button', 'agy-sc-link' + (isEd ? ' pill-close' : ''), isEd ? (ru ? 'Свернуть ⌃' : 'Close ⌃') : '✎');
+            if ((c.version || 1) > 1) {
+                const bUndo = mk('button', 'agy-sc-link', '↩');
+                bUndo.type = 'button';
+                bUndo.title = ru ? `Откатить на предыдущую ревизию (сейчас v${c.version})` : `Undo to previous revision (v${c.version})`;
+                bUndo.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    void runAct({ action: 'undo', topicId: c.topicId }, ru ? '↩ Карточка откачена на прошлую версию.' : '↩ Reverted to previous revision.');
+                });
+                acts.append(bUndo);
+            }
+            const bEd = mk('button', 'agy-sc-link' + (isEd ? ' pill-close' : ''), isEd ? '⌃' : '✎');
             bEd.type = 'button';
             bEd.addEventListener('click', (e) => {
                 e.stopPropagation();

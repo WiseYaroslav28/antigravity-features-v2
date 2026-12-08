@@ -45,6 +45,11 @@ import {
   getCrossmemChronicle,
   runCrossmemChronicleAction,
   runCrossmemChronicleExtract,
+  getCrossmemProviderSettings,
+  saveCrossmemProviderSettings,
+  testCrossmemProviderConnection,
+  listCrossmemOllamaModels,
+  assignCrossmemSessionProject,
   startCrossmemChronicleWatcher,
   runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
@@ -2589,6 +2594,70 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 32 * 1024);
       const result = await runCrossmemChronicleExtract(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/providers' && req.method === 'GET') {
+    try {
+      const result = await getCrossmemProviderSettings(__dirname);
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/providers' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 32 * 1024);
+      const result = await saveCrossmemProviderSettings(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/providers/test' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 32 * 1024);
+      const result = await testCrossmemProviderConnection(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/ollama/models' && req.method === 'GET') {
+    try {
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const result = await listCrossmemOllamaModels(__dirname, pu.searchParams.get('url') || '');
+      res.writeHead(result.ok ? 200 : 502, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/assign-project' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const result = await assignCrossmemSessionProject(__dirname, body || {});
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {

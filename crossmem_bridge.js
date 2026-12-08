@@ -557,12 +557,18 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     const wantScope = String(params.projectKey || 'current').trim();
     // Chronicle is strictly per-project by default (sibling chats inside the same project across IDEs).
     const filterKey = (!wantScope || wantScope === 'current') ? activeProjectKey : wantScope;
-    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey });
+    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey, sessionUid, cfg });
     const rawLbl = data.filterProjectLabel || activeProjectKey;
     let activeProjectLabel = rawLbl;
     if (typeof activeProjectLabel === 'string' && activeProjectLabel.includes('%')) {
       try { activeProjectLabel = decodeURIComponent(activeProjectLabel); } catch {}
     }
+    const providerSettings = typeof cm.getCustomProviderSettings === 'function'
+      ? cm.getCustomProviderSettings(cfg)
+      : null;
+    const hookStatus = typeof cm.getAntigravityRadarHookStatus === 'function'
+      ? cm.getAntigravityRadarHookStatus()
+      : null;
     return {
       ...data,
       activeProjectKey: filterKey === 'all' ? activeProjectKey : (data.filterProjectKey || activeProjectKey),
@@ -570,6 +576,11 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
       siblingChatsCount: Number(data.siblingChatsCount || 0),
       activeSessionUid: sessionUid,
       providerMode: String(cfg?.chronicle?.provider || 'off'),
+      recordEnabled: cfg?.chronicle?.recordEnabled !== false,
+      injectMode: String(cfg?.chronicle?.injectMode || 'on_demand'),
+      twoPhase: cfg?.chronicle?.twoPhase !== false,
+      hookStatus,
+      providerSettings,
       watcher: getCrossmemChronicleWatcherState(),
     };
   } finally {
@@ -634,6 +645,68 @@ export async function runCrossmemChronicleExtract(toolkitDir, params = {}) {
   }
 }
 
+export async function getCrossmemProviderSettings(toolkitDir) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.getCustomProviderSettings !== 'function') {
+    return { ok: false, error: 'CrossMem provider settings unavailable.' };
+  }
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+  const cfg = cm.loadConfig();
+  return {
+    ...cm.getCustomProviderSettings(cfg),
+    hookStatus: typeof cm.getAntigravityRadarHookStatus === 'function' ? cm.getAntigravityRadarHookStatus() : null,
+  };
+}
+
+export async function saveCrossmemProviderSettings(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.saveCustomProviderSettings !== 'function') {
+    return { ok: false, error: 'CrossMem provider settings unavailable.' };
+  }
+  const saved = cm.saveCustomProviderSettings(payload || {});
+  if (!saved || !saved.ok) return saved || { ok: false, error: 'Failed to save provider settings.' };
+  let hookResult = null;
+  if (payload && typeof payload.injectMode === 'string' && typeof cm.configureAntigravityRadarHook === 'function') {
+    hookResult = cm.configureAntigravityRadarHook(saved.injectMode || payload.injectMode);
+  }
+  return {
+    ...saved,
+    hookStatus: hookResult || (typeof cm.getAntigravityRadarHookStatus === 'function' ? cm.getAntigravityRadarHookStatus() : null),
+  };
+}
+
+export async function testCrossmemProviderConnection(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.testProviderConnection !== 'function') {
+    return { ok: false, error: 'CrossMem provider test unavailable.' };
+  }
+  return cm.testProviderConnection(cm.loadConfig(), payload || {});
+}
+
+export async function listCrossmemOllamaModels(toolkitDir, customUrl = '') {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.listOllamaModels !== 'function') {
+    return { ok: false, error: 'Ollama model discovery unavailable.' };
+  }
+  return cm.listOllamaModels(String(customUrl || '').trim());
+}
+
+export async function assignCrossmemSessionProject(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.reassignSessionProject !== 'function') {
+    return { ok: false, error: 'Project reassignment unavailable.' };
+  }
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const rawId = String(payload.sessionUid || payload.convId || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    return cm.reassignSessionProject(db, cfg, { ...(payload || {}), sessionUid });
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
 async function runChronicleWatcherTick(toolkitDir, logFn) {
   if (chronicleWatcherState.running) return;
   chronicleWatcherState.running = true;
@@ -643,6 +716,10 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
     if (!cm) { chronicleWatcherState.lastOutcome = 'module_missing'; return; }
     syncToolkitKeysIntoCrossmem(cm, toolkitDir);
     const cfg = cm.loadConfig();
+    if (cfg?.chronicle?.recordEnabled === false) {
+      chronicleWatcherState.lastOutcome = 'record_disabled';
+      return;
+    }
     if (String(cfg?.chronicle?.provider || 'off') === 'off') {
       chronicleWatcherState.lastOutcome = 'provider_off';
       return;
@@ -701,12 +778,23 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
 
       const userChunk = tail.filter((m) => m.role === 'user').slice(-2).map((m) => m.text).join('\n\n');
       const asstChunk = tail.filter((m) => m.role === 'assistant').slice(-2).map((m) => m.text).join('\n\n');
+      let prevAssistantText = '';
+      if (lastUser) {
+        const lastUserPos = tail.lastIndexOf(lastUser);
+        for (let i = lastUserPos - 1; i >= 0; i--) {
+          if (tail[i].role === 'assistant' && tail[i].text) {
+            prevAssistantText = String(tail[i].text);
+            break;
+          }
+        }
+      }
       const res = await cm.runAsyncCrystallizer(db, cfg, {
         projectKey: picked.project_key || 'global-unassigned',
         sessionUid: picked.session_uid,
         source: picked.source || 'agy',
         userText: userChunk,
         assistantText: asstChunk,
+        prevAssistantText,
         turnIndex: Number(tail[tail.length - 1]?.turn_index || picked.turn_count),
       });
 
