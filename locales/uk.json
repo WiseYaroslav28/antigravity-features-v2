@@ -3,8 +3,8 @@
     "code": "uk",
     "name": "Ukrainian",
     "nativeName": "Українська",
-    "rev": 5,
-    "count": 9383,
+    "rev": 6,
+    "count": 9394,
     "version": "3.11.0"
   },
   "dict": {
@@ -9390,6 +9390,17 @@
     "turn this morning's briefing into a short client email.": "Перетворіть сьогоднішній ранковий брифінг на короткий лист для клієнта.",
     ". the policymate name and logo are trademarks of policymate sas and are not covered by this license. using the policymate service requires a policymate account.": ". Назва та логотип PolicyMate є торговими марками PolicyMate SAS і не підпадають під цю ліцензію. Для використання служби PolicyMate потрібен обліковий запис PolicyMate.",
     "databricks skills for the cli, apps, lakebase, model serving, lakeflow jobs, spark declarative pipelines, declarative automation bundles (dabs), and classic-to-serverless migration. on cli v1.27.0+, the skills tag cli requests with loaded skill names in the user-agent, sent to your databricks workspace or account and, for some auth types, the token provider. opt out with databricks_cli_disable_telemetry=1.": "Навички Databricks для CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, DABs та міграції з класичної архітектури на серверну. У CLI v1.27.0+ навички позначають запити CLI іменами завантажених навичок у User-Agent, які надсилаються до вашого робочого простору або облікового запису Databricks, а для деяких типів автентифікації — постачальнику токенів. Відмовтеся від цього за допомогою DATABRICKS_CLI_DISABLE_TELEMETRY=1.",
-    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Знайдіть навичку на Lawve, щоб переглянути цей юридичний аргумент з погляду протилежної сторони, а потім визначте слабкі місця, на які мені слід звернути увагу."
+    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Знайдіть навичку на Lawve, щоб переглянути цей юридичний аргумент з погляду протилежної сторони, а потім визначте слабкі місця, на які мені слід звернути увагу.",
+    "waiting for subagent": "Очікування субагента",
+    "waiting for subagents": "Очікування субагентів",
+    "waiting for background task": "Очікування фонового завдання",
+    "waiting for background tasks": "Очікування фонових завдань",
+    "waiting for agent": "Очікування агента",
+    "waiting for tool": "Очікування інструмента",
+    "waiting for command": "Очікування команди",
+    "waiting for response": "Очікування відповіді",
+    "hook json preinvocation": "Хук PreInvocation",
+    "hook json postinvocation": "Хук PostInvocation",
+    "hook json sessionstart": "Хук SessionStart"
   }
 }

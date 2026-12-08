@@ -3,8 +3,8 @@
     "code": "pt-BR",
     "name": "Brazilian Portuguese",
     "nativeName": "Português (BR)",
-    "rev": 5,
-    "count": 9383,
+    "rev": 6,
+    "count": 9394,
     "version": "3.11.0"
   },
   "dict": {
@@ -9390,6 +9390,17 @@
     "turn this morning's briefing into a short client email.": "Transforme o briefing desta manhã em um e-mail curto para o cliente.",
     ". the policymate name and logo are trademarks of policymate sas and are not covered by this license. using the policymate service requires a policymate account.": ". o nome e o logotipo do PolicyMate são marcas comerciais da PolicyMate SAS e não são cobertos por esta licença. o uso do serviço PolicyMate requer uma conta do PolicyMate.",
     "databricks skills for the cli, apps, lakebase, model serving, lakeflow jobs, spark declarative pipelines, declarative automation bundles (dabs), and classic-to-serverless migration. on cli v1.27.0+, the skills tag cli requests with loaded skill names in the user-agent, sent to your databricks workspace or account and, for some auth types, the token provider. opt out with databricks_cli_disable_telemetry=1.": "Habilidades do Databricks para CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, Declarative Automation Bundles (DABs) e migração de clássico para sem servidor. na CLI v1.27.0+, as habilidades marcam as solicitações da CLI com os nomes das habilidades carregadas no User-Agent, enviado para o seu workspace ou conta do Databricks e, para alguns tipos de autenticação, para o provedor de tokens. desative com DATABRICKS_CLI_DISABLE_TELEMETRY=1.",
-    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Encontre uma habilidade no Lawve para revisar este argumento jurídico sob a perspectiva do advogado da parte contrária e, em seguida, identifique as fragilidades que devo abordar."
+    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Encontre uma habilidade no Lawve para revisar este argumento jurídico sob a perspectiva do advogado da parte contrária e, em seguida, identifique as fragilidades que devo abordar.",
+    "waiting for subagent": "Aguardando subagente",
+    "waiting for subagents": "Aguardando subagentes",
+    "waiting for background task": "Aguardando tarefa em segundo plano",
+    "waiting for background tasks": "Aguardando tarefas em segundo plano",
+    "waiting for agent": "Aguardando agente",
+    "waiting for tool": "Aguardando ferramenta",
+    "waiting for command": "Aguardando comando",
+    "waiting for response": "Aguardando resposta",
+    "hook json preinvocation": "Hook PreInvocation",
+    "hook json postinvocation": "Hook PostInvocation",
+    "hook json sessionstart": "Hook SessionStart"
   }
 }

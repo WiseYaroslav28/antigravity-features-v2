@@ -118,6 +118,37 @@ const regexTranslations = [
         replace: (match) => `Настройки для ${match[1]}.`
     },
     {
+        // "4/6 steps" -> "4/6 шагов"
+        pattern: /^(\d+)\/(\d+)\s+steps?$/i,
+        replace: (match) => {
+            const total = parseInt(match[2], 10);
+            const n = Math.abs(total) % 100;
+            const n1 = n % 10;
+            let noun = 'шагов';
+            if (n <= 10 || n >= 20) {
+                if (n1 === 1) noun = 'шаг';
+                else if (n1 > 1 && n1 < 5) noun = 'шага';
+            }
+            return `${match[1]}/${match[2]} ${noun}`;
+        }
+    },
+    {
+        // "Waiting for 2 subagents" / "Waiting for 1 subagent"
+        pattern: /^Waiting\s+for\s+(\d+)\s+subagents?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const n = Math.abs(c) % 100;
+            const n1 = n % 10;
+            const noun = (n <= 10 || n >= 20) && n1 === 1 ? 'субагента' : 'субагентов';
+            return `Ожидание ${c} ${noun}`;
+        }
+    },
+    {
+        // "Hook Json PreInvocation" / "Hook Json PostInvocation"
+        pattern: /^Hook\s+Json\s+([A-Za-z0-9_.-]+)(\s*[>›»])?$/i,
+        replace: (match) => `Хук ${match[1]}${match[2] || ''}`
+    },
+    {
         // "3 subagents/tasks running" / "2 tasks running" / "1 subagent running, 1 blocked"
         pattern: /^(?:\d+\s+(?:subagents?\/tasks?|subagents?|tasks?)\s+running|\d+\s+(?:subagents?\s+)?blocked)(?:,\s*(?:\d+\s+(?:subagents?\/tasks?|subagents?|tasks?)\s+running|\d+\s+(?:subagents?\s+)?blocked))*$/i,
         replace: (match) => {

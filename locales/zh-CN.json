@@ -3,8 +3,8 @@
     "code": "zh-CN",
     "name": "Simplified Chinese",
     "nativeName": "简体中文",
-    "rev": 5,
-    "count": 9383,
+    "rev": 6,
+    "count": 9394,
     "version": "3.11.0"
   },
   "dict": {
@@ -9390,6 +9390,17 @@
     "turn this morning's briefing into a short client email.": "将今天早上的简报转化为一封简短的客户邮件。",
     ". the policymate name and logo are trademarks of policymate sas and are not covered by this license. using the policymate service requires a policymate account.": "。PolicyMate 名称和标志是 PolicyMate SAS 的商标，不在本许可证的涵盖范围内。使用 PolicyMate 服务需要一个 PolicyMate 账号。",
     "databricks skills for the cli, apps, lakebase, model serving, lakeflow jobs, spark declarative pipelines, declarative automation bundles (dabs), and classic-to-serverless migration. on cli v1.27.0+, the skills tag cli requests with loaded skill names in the user-agent, sent to your databricks workspace or account and, for some auth types, the token provider. opt out with databricks_cli_disable_telemetry=1.": "Databricks 技能，适用于 CLI、Apps、Lakebase、Model Serving、Lakeflow Jobs、Spark Declarative Pipelines、Declarative Automation Bundles (DABs) 以及 classic-to-serverless 迁移。在 CLI v1.27.0+ 上，技能会在 User-Agent 中标记带有已加载技能名称的 CLI 请求，发送到您的 Databricks 工作空间或账号，对于某些身份验证类型，还会发送给令牌提供程序。可通过 DATABRICKS_CLI_DISABLE_TELEMETRY=1 选择退出。",
-    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "在 Lawve 上查找一个技能，从对方律师的角度审查这一法律论点，然后找出我需要解决的弱点。"
+    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "在 Lawve 上查找一个技能，从对方律师的角度审查这一法律论点，然后找出我需要解决的弱点。",
+    "waiting for subagent": "正在等待子代理",
+    "waiting for subagents": "正在等待子代理",
+    "waiting for background task": "正在等待后台任务",
+    "waiting for background tasks": "正在等待后台任务",
+    "waiting for agent": "正在等待代理",
+    "waiting for tool": "正在等待工具",
+    "waiting for command": "正在等待命令",
+    "waiting for response": "正在等待响应",
+    "hook json preinvocation": "钩子 PreInvocation",
+    "hook json postinvocation": "钩子 PostInvocation",
+    "hook json sessionstart": "钩子 SessionStart"
   }
 }

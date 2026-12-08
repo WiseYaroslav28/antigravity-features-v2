@@ -523,6 +523,9 @@ export async function toggleCrossmemHud(toolkitDir, enabled, opts = {}) {
 const chronicleWatcherState = {
   started: false,
   running: false,
+  crystallizing: false,
+  activeProjectKey: '',
+  activeSessionUid: '',
   intervalMs: 120_000,
   lastTickAt: 0,
   lastCrystallizedAt: 0,
@@ -1097,8 +1100,12 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
           }
         }
       }
+      const targetProjKey = picked.project_key || 'global-unassigned';
+      chronicleWatcherState.crystallizing = true;
+      chronicleWatcherState.activeProjectKey = targetProjKey;
+      chronicleWatcherState.activeSessionUid = picked.session_uid || '';
       const res = await cm.runAsyncCrystallizer(db, cfg, {
-        projectKey: picked.project_key || 'global-unassigned',
+        projectKey: targetProjKey,
         sessionUid: picked.session_uid,
         source: picked.source || 'agy',
         userText: userChunk,
@@ -1138,6 +1145,9 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
   } catch (err) {
     chronicleWatcherState.lastOutcome = `err:${String(err?.message || err).slice(0, 60)}`;
   } finally {
+    chronicleWatcherState.crystallizing = false;
+    chronicleWatcherState.activeProjectKey = '';
+    chronicleWatcherState.activeSessionUid = '';
     chronicleWatcherState.running = false;
   }
 }

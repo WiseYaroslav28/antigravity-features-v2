@@ -3,8 +3,8 @@
     "code": "ko",
     "name": "Korean",
     "nativeName": "한국어",
-    "rev": 5,
-    "count": 9383,
+    "rev": 6,
+    "count": 9394,
     "version": "3.11.0"
   },
   "dict": {
@@ -9390,6 +9390,17 @@
     "turn this morning's briefing into a short client email.": "오늘 아침 브리핑을 짧은 고객용 이메일로 변환하세요.",
     ". the policymate name and logo are trademarks of policymate sas and are not covered by this license. using the policymate service requires a policymate account.": ". PolicyMate 이름과 로고는 PolicyMate SAS의 상표이며 이 라이선스에 포함되지 않습니다. PolicyMate 서비스를 사용하려면 PolicyMate 계정이 필요합니다.",
     "databricks skills for the cli, apps, lakebase, model serving, lakeflow jobs, spark declarative pipelines, declarative automation bundles (dabs), and classic-to-serverless migration. on cli v1.27.0+, the skills tag cli requests with loaded skill names in the user-agent, sent to your databricks workspace or account and, for some auth types, the token provider. opt out with databricks_cli_disable_telemetry=1.": "CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, DABs, 클래식-서버리스 마이그레이션을 위한 Databricks 스킬입니다. CLI v1.27.0+ 버전에서는 스킬이 User-Agent에 로드된 스킬 이름을 포함하여 CLI 요청을 태그하며, 이는 Databricks 워크스페이스 또는 계정, 그리고 일부 인증 유형의 경우 토큰 프로바이더로 전송됩니다. databricks_cli_disable_telemetry=1을 설정하여 거부할 수 있습니다.",
-    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Lawve에서 스킬을 찾아 상대측 변호인의 관점에서 이 법적 주장을 검토하고, 내가 해결해야 할 취약점을 파악하세요."
+    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Lawve에서 스킬을 찾아 상대측 변호인의 관점에서 이 법적 주장을 검토하고, 내가 해결해야 할 취약점을 파악하세요.",
+    "waiting for subagent": "서브에이전트 대기 중",
+    "waiting for subagents": "서브에이전트 대기 중",
+    "waiting for background task": "백그라운드 작업 대기 중",
+    "waiting for background tasks": "백그라운드 작업 대기 중",
+    "waiting for agent": "에이전트 대기 중",
+    "waiting for tool": "도구 대기 중",
+    "waiting for command": "명령 대기 중",
+    "waiting for response": "응답 대기 중",
+    "hook json preinvocation": "훅 PreInvocation",
+    "hook json postinvocation": "훅 PostInvocation",
+    "hook json sessionstart": "훅 SessionStart"
   }
 }

@@ -120,7 +120,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_VERSION = '3.11.0';
-const AGY_LOCALE_CACHE_REV = 5;
+const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
@@ -5349,6 +5349,17 @@ const dictUi = {
     "1 subagent running": "1 субагент запущен",
     "subagent running": "Субагент запущен",
     "subagents running": "Субагенты запущены",
+    "waiting for subagent": "Ожидание субагента",
+    "waiting for subagents": "Ожидание субагентов",
+    "waiting for background task": "Ожидание фоновой задачи",
+    "waiting for background tasks": "Ожидание фоновых задач",
+    "waiting for agent": "Ожидание агента",
+    "waiting for tool": "Ожидание инструмента",
+    "waiting for command": "Ожидание команды",
+    "waiting for response": "Ожидание ответа",
+    "hook json preinvocation": "Хук PreInvocation",
+    "hook json postinvocation": "Хук PostInvocation",
+    "hook json sessionstart": "Хук SessionStart",
     "subagents": "Субагенты",
     "subagent": "Субагент",
     // Git / Changes / Review
@@ -14398,6 +14409,37 @@ const regexTranslations = [
     {
         pattern: /^Settings for (.+)\.$/i,
         replace: (match) => `Настройки для ${match[1]}.`
+    },
+    {
+        // "4/6 steps" -> "4/6 шагов"
+        pattern: /^(\d+)\/(\d+)\s+steps?$/i,
+        replace: (match) => {
+            const total = parseInt(match[2], 10);
+            const n = Math.abs(total) % 100;
+            const n1 = n % 10;
+            let noun = 'шагов';
+            if (n <= 10 || n >= 20) {
+                if (n1 === 1) noun = 'шаг';
+                else if (n1 > 1 && n1 < 5) noun = 'шага';
+            }
+            return `${match[1]}/${match[2]} ${noun}`;
+        }
+    },
+    {
+        // "Waiting for 2 subagents" / "Waiting for 1 subagent"
+        pattern: /^Waiting\s+for\s+(\d+)\s+subagents?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const n = Math.abs(c) % 100;
+            const n1 = n % 10;
+            const noun = (n <= 10 || n >= 20) && n1 === 1 ? 'субагента' : 'субагентов';
+            return `Ожидание ${c} ${noun}`;
+        }
+    },
+    {
+        // "Hook Json PreInvocation" / "Hook Json PostInvocation"
+        pattern: /^Hook\s+Json\s+([A-Za-z0-9_.-]+)(\s*[>›»])?$/i,
+        replace: (match) => `Хук ${match[1]}${match[2] || ''}`
     },
     {
         // "3 subagents/tasks running" / "2 tasks running" / "1 subagent running, 1 blocked"
@@ -29559,45 +29601,48 @@ function initToolkitFeatures() {
         }
         .agy-quota-tag {
             width: 15px;
-            font-size: 8.8px;
+            font-size: 8.6px;
             font-weight: 700;
             font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
             letter-spacing: -0.02em;
             color: var(--muted-foreground, #9aa0a6);
-            text-align: right;
+            text-align: end;
             flex-shrink: 0;
         }
         .agy-quota-capsule {
             display: flex;
             flex-direction: column;
-            width: 36px;
-            height: 6px;
-            border-radius: 3px;
-            background: rgba(128, 128, 128, 0.24);
-            overflow: clip;
+            justify-content: center;
+            gap: 1px;
+            width: 38px;
+            height: 7px;
+            background: transparent;
             flex-shrink: 0;
-            box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
         }
         .agy-quota-cap-rem {
             width: 100%;
             height: 4px;
-            background: transparent;
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.24);
             overflow: clip;
         }
         .agy-quota-cap-rem-fill {
             height: 100%;
-            transition: width 0.28s ease, background-color 0.28s ease;
+            border-radius: 9999px;
+            transition: width 0.22s ease, background-color 0.22s ease;
         }
         .agy-quota-cap-time {
             width: 100%;
             height: 2px;
-            background: rgba(128, 128, 128, 0.28);
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.16);
             overflow: clip;
         }
         .agy-quota-cap-time-fill {
             height: 100%;
-            background: #3b82f6;
-            transition: width 0.28s ease;
+            border-radius: 9999px;
+            background: #818cf8;
+            transition: width 0.22s ease;
         }
         .agy-quota-pct {
             min-width: 24px;
@@ -29605,34 +29650,36 @@ function initToolkitFeatures() {
             font-weight: 600;
             font-variant-numeric: tabular-nums;
             line-height: 1;
-            text-align: right;
+            text-align: end;
             color: var(--foreground, #e8eaed);
             flex-shrink: 0;
         }
         .agy-quota-bar-capsule {
             display: flex;
             flex-direction: column;
+            gap: 2px;
             width: 100%;
-            height: 7px;
-            border-radius: 9999px;
-            background: rgba(128, 128, 128, 0.22);
-            overflow: clip;
+            background: transparent;
         }
         .agy-quota-bar-rem {
             width: 100%;
             height: 5px;
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.22);
             overflow: clip;
         }
         .agy-quota-bar-time {
             width: 100%;
             height: 2px;
-            background: rgba(128, 128, 128, 0.28);
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.15);
             overflow: clip;
         }
         .agy-quota-bar-time-fill {
             height: 100%;
-            background: #3b82f6;
-            transition: width 0.28s ease;
+            border-radius: 9999px;
+            background: #818cf8;
+            transition: width 0.22s ease;
         }
         .agy-quota-popover {
             position: fixed;
@@ -29958,7 +30005,64 @@ function initToolkitFeatures() {
     let quotaPollPromise = null;
     let quotaDebounceTimer = null;
     let quotaModelSwitchTimer = null;
+    let quotaModelLabelMo = null;
+    let quotaObservedTriggerEl = null;
+    let lastRenderedQuotaModelLabel = '';
     const lastQuotaCtxUsedByConv = new Map();
+
+    function disconnectQuotaModelLabelObserver() {
+        if (quotaModelLabelMo) {
+            try { quotaModelLabelMo.disconnect(); } catch (e) {}
+            quotaModelLabelMo = null;
+        }
+        quotaObservedTriggerEl = null;
+    }
+
+    function bindQuotaModelLabelObserver(trigger) {
+        if (!trigger || typeof MutationObserver === 'undefined') return;
+        if (quotaObservedTriggerEl === trigger && quotaModelLabelMo) return;
+        disconnectQuotaModelLabelObserver();
+        quotaObservedTriggerEl = trigger;
+        try {
+            quotaModelLabelMo = new MutationObserver(() => {
+                const cur = getActiveModelLabelFromDom();
+                if (cur !== lastRenderedQuotaModelLabel) {
+                    renderQuotaPill();
+                    if (quotaPopover.classList.contains('open')) renderQuotaPopover();
+                }
+            });
+            quotaModelLabelMo.observe(trigger, { characterData: true, childList: true, subtree: true });
+        } catch (e) {}
+    }
+
+    function syncQuotaOnModelLabelChange() {
+        if (getToolkitSettings().quotaEnabled === false || window.__agy_quota_available === false) {
+            disconnectQuotaModelLabelObserver();
+            return;
+        }
+        const trigger = document.querySelector('button[data-testid="model-selector-trigger"]');
+        if (!trigger) {
+            disconnectQuotaModelLabelObserver();
+            return;
+        }
+        const replaced = trigger !== quotaObservedTriggerEl;
+        if (replaced || !quotaModelLabelMo) {
+            bindQuotaModelLabelObserver(trigger);
+            if (lastQuotaData && lastQuotaData.available) {
+                renderQuotaPill();
+                if (quotaPopover.classList.contains('open')) renderQuotaPopover();
+            }
+            return;
+        }
+        // Only check for missing/empty pill without triggering innerText layout reflow every 350ms
+        // (live label changes on the observed trigger are already pushed immediately by quotaModelLabelMo).
+        if (lastQuotaData && lastQuotaData.available) {
+            const existingWrap = document.getElementById('agy-model-quota-wrap');
+            if (!existingWrap || !existingWrap.hasChildNodes()) {
+                renderQuotaPill();
+            }
+        }
+    }
 
     function findQuotaBuckets(group) {
         const buckets = (group && Array.isArray(group.buckets)) ? group.buckets : [];
@@ -30002,6 +30106,7 @@ function initToolkitFeatures() {
         }
         const trigger = document.querySelector('button[data-testid="model-selector-trigger"]');
         if (!trigger || !trigger.parentElement) return null;
+        bindQuotaModelLabelObserver(trigger);
 
         let wrap = document.getElementById('agy-model-quota-wrap');
         if (!wrap) {
@@ -30079,6 +30184,7 @@ function initToolkitFeatures() {
 
         const nowMs = Date.now();
         const activeModel = getActiveModelLabelFromDom();
+        lastRenderedQuotaModelLabel = activeModel;
         const activeGroup = selectActiveQuotaGroup(lastQuotaData.groups, activeModel);
         if (!activeGroup) {
             removeQuotaPillEl();
@@ -30113,7 +30219,7 @@ function initToolkitFeatures() {
             const sub7d = t7d.unstarted ? tk('quotaFull') : formatResetCountdown(b7d.reset_time, nowMs);
             parts.push(`1w: ${pct7d}% (${sub7d})`);
         }
-        parts.push(isRuQuota ? 'синяя полоска = время до сброса' : 'blue bar = time until reset');
+        parts.push(isRuQuota ? 'верхняя полоска = остаток · нижняя индиго = время до сброса' : 'top bar = remaining · bottom indigo = time until reset');
         wrap.title = parts.join(' · ');
         wrap.setAttribute('aria-label', wrap.title);
 
@@ -30155,8 +30261,8 @@ function initToolkitFeatures() {
                 <span class="agy-quota-row-lbl">${escapeQuotaHtml(label)}</span>
                 <span class="agy-quota-row-val" style="color:${color};">${pctLabel}</span>
             </div>
-            <div class="agy-quota-bar-capsule" title="${escapeQuotaHtml(isRuPop ? 'Сверху: остаток лимита · Синяя снизу: время до сброса' : 'Top: remaining quota · Bottom blue: time until reset')}">
-                <div class="agy-quota-bar-rem"><div class="agy-quota-bar-fill" style="width:${Number.isFinite(rawFrac) ? Math.max(pct > 0 ? 2 : 0, Math.min(100, pct)) : 0}%;background:${color};border-radius:0;"></div></div>
+            <div class="agy-quota-bar-capsule" title="${escapeQuotaHtml(isRuPop ? 'Сверху: остаток лимита · Снизу индиго: время до сброса' : 'Top: remaining quota · Bottom indigo: time until reset')}">
+                <div class="agy-quota-bar-rem"><div class="agy-quota-bar-fill" style="width:${Number.isFinite(rawFrac) ? Math.max(pct > 0 ? 2 : 0, Math.min(100, pct)) : 0}%;background:${color};"></div></div>
                 <div class="agy-quota-bar-time"><div class="agy-quota-bar-time-fill" style="width:${timePct}%;opacity:${timeOp};"></div></div>
             </div>
             <div class="agy-quota-row-sub">${escapeQuotaHtml(subLine)}</div>
@@ -31791,7 +31897,7 @@ function initToolkitFeatures() {
                 syncChronicleTopbarBadge(
                     ctxChrData?.counts?.plane1 || 0,
                     autoOn,
-                    Boolean(ctxChrSyncing || ctxChrData?.watcher?.running || busy),
+                    Boolean(ctxChrSyncing || isWatcherBusyForProject(ctxChrData?.watcher, ctxChrData?.activeProjectKey) || busy),
                     ctxChrData?.activeProjectLabel || '',
                     ctxChrData?.injectMode || 'on_demand',
                     ctxChrData?.lastHookInjection || null
@@ -31883,6 +31989,14 @@ function initToolkitFeatures() {
     }
     window.__agy_sync_pm_visibility = syncProjectMemoryTopbarVisibility;
 
+    function isWatcherBusyForProject(watcher, activeProjectKey) {
+        const w = watcher || {};
+        return Boolean(
+            (w.crystallizing === true || (w.crystallizing === undefined && w.running))
+            && (!w.activeProjectKey || !activeProjectKey || w.activeProjectKey === activeProjectKey)
+        );
+    }
+
     function syncChronicleTopbarBadge(count, isAutoOn = false, isSyncing = false, projLabel = '', injectMode = 'on_demand', lastHook = null) {
         const badge = document.getElementById('agy-chronicle-topbar-count');
         const btn = document.getElementById('agy-chronicle-topbar-btn');
@@ -31959,7 +32073,8 @@ function initToolkitFeatures() {
             ctxChrHsState = d.historySyncState || null;
             const hsBusy = isHsBusyStatus(ctxChrHsState?.status);
             const autoOn = Boolean(d.providerMode && d.providerMode !== 'off' && d.recordEnabled !== false);
-            const running = Boolean(ctxChrSyncing || d.watcher?.running || hsBusy);
+            const watcherBusyHere = isWatcherBusyForProject(d.watcher, d.activeProjectKey);
+            const running = Boolean(ctxChrSyncing || watcherBusyHere || hsBusy);
             syncChronicleTopbarBadge(
                 d.counts?.plane1 || 0,
                 autoOn,
@@ -31969,8 +32084,8 @@ function initToolkitFeatures() {
                 d.lastHookInjection || null
             );
             if (hsBusy) startHistorySyncPoll();
-            // Auto-poll while background crystallizer watcher is busy so the amber hourglass ALWAYS clears on its own!
-            if (d.watcher?.running) {
+            // Auto-poll ONLY while background crystallizer is working on THIS active project!
+            if (watcherBusyHere) {
                 if (!ctxChrWatcherPollTimer) {
                     ctxChrWatcherPollTimer = setTimeout(() => {
                         ctxChrWatcherPollTimer = null;
@@ -36521,7 +36636,9 @@ function initToolkitFeatures() {
     }
 
     const routeWatchTimer = setInterval(() => {
-        if (!document.hidden) handleConversationRouteChange();
+        if (document.hidden) return;
+        handleConversationRouteChange();
+        syncQuotaOnModelLabelChange();
     }, 350);
     const ctxPollTimer = setInterval(() => pollContextUsage(0), 4000);
     const quotaPollTimer = setInterval(() => {
@@ -36555,6 +36672,7 @@ function initToolkitFeatures() {
             clearInterval(quotaTickTimer);
             clearTimeout(quotaBootTimer);
             if (quotaModelSwitchTimer) clearTimeout(quotaModelSwitchTimer);
+            disconnectQuotaModelLabelObserver();
             if (quotaDebounceTimer) clearTimeout(quotaDebounceTimer);
             hydrationRetryTimers.forEach((tid) => clearTimeout(tid));
             hydrationRetryTimers.length = 0;
