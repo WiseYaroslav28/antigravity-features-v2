@@ -894,6 +894,98 @@ export async function cancelCrossmemHistorySync(toolkitDir, params = {}) {
   }
 }
 
+export async function getCrossmemChroniclePreview(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.buildChronicleShowcase !== 'function') {
+    return { ok: false, error: 'CrossMem preview unavailable.' };
+  }
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const rawId = String(params.convId || params.sessionUid || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    const projectKey = resolveProjectKeyForSync(db, params);
+    const queryText = String(params.query || '').trim();
+    let prevAsst = '';
+    if (queryText && sessionUid) {
+      try {
+        const lastA = db.prepare(
+          `SELECT text FROM messages WHERE session_uid = ? AND role = 'assistant' ORDER BY turn_index DESC LIMIT 1`
+        ).get(sessionUid);
+        if (lastA?.text) prevAsst = String(lastA.text).slice(-1000);
+      } catch {}
+    }
+
+    const titleMap = new Map();
+    try {
+      const tRows = db.prepare('SELECT topic_id, title, state, kind, pinned FROM chronicle_topics WHERE project_key = ? LIMIT 300').all(projectKey);
+      for (const tr of tRows) titleMap.set(tr.topic_id, { topicId: tr.topic_id, title: tr.title, state: tr.state, kind: tr.kind, pinned: Boolean(tr.pinned) });
+    } catch {}
+
+    let radarSim = null;
+    if (queryText && typeof cm.buildLocalPreTurnRadar === 'function') {
+      radarSim = cm.buildLocalPreTurnRadar(db, cfg, {
+        projectKey,
+        sessionUid: sessionUid || `preview:${projectKey}`,
+        queryText,
+        prevAssistantText: prevAsst,
+        persist: false,
+      });
+    }
+
+    const sc = cm.buildChronicleShowcase(db, cfg, {
+      workspace: projectKey,
+      sessionUid: queryText ? '' : (sessionUid || `agy:hook-${projectKey}`),
+      preset: ['compact', 'balanced', 'deep'].includes(params.preset) ? params.preset : 'compact',
+      ...(radarSim ? { radarOverride: radarSim } : {}),
+    });
+
+    const resolveIds = (ids) => (Array.isArray(ids) ? ids : []).map((id) => titleMap.get(id) || { topicId: id, title: id });
+    const locksDir = cm.getPaths().locksDir;
+    const lastInjected = typeof cm.getLastHookContextSnapshot === 'function'
+      ? cm.getLastHookContextSnapshot(locksDir, sessionUid, projectKey)
+      : null;
+    const hookStatus = typeof cm.getAntigravityRadarHookStatus === 'function'
+      ? cm.getAntigravityRadarHookStatus()
+      : null;
+    const pRow = db.prepare('SELECT label FROM projects WHERE project_key = ? LIMIT 1').get(projectKey);
+    let projectLabel = pRow?.label || projectKey;
+    if (projectLabel === 'global-unassigned') projectLabel = 'Без папки';
+
+    return {
+      ok: true,
+      projectKey,
+      projectLabel,
+      sessionUid,
+      injectMode: String(cfg?.chronicle?.injectMode || 'on_demand'),
+      recordEnabled: cfg?.chronicle?.recordEnabled !== false,
+      hookStatus,
+      query: queryText,
+      current: {
+        rendered: String(sc?.rendered || ''),
+        approxTokens: Number(sc?.approxTokens || 0),
+        counts: sc?.counts || { plane1: 0, plane2: 0, plane3: 0, handoffs: 0 },
+        radar: radarSim ? {
+          rationale: radarSim.rationale || '',
+          revivedCount: Number(radarSim.revivedCount || 0),
+          activated: resolveIds(radarSim.activated),
+          revived: resolveIds(radarSim.revivedIds),
+          indirectP2: resolveIds(radarSim.indirectP2),
+          excluded: resolveIds(radarSim.excluded),
+        } : null,
+      },
+      lastInjected: lastInjected ? {
+        ...lastInjected,
+        activatedTopics: resolveIds(lastInjected.activated),
+        revivedTopics: resolveIds(lastInjected.revivedIds),
+        excludedTopics: resolveIds(lastInjected.excluded),
+      } : null,
+    };
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
 export async function applyCrossmemHistorySync(toolkitDir, params = {}) {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm || typeof cm.applyProjectHistorySyncDraft !== 'function') {

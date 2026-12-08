@@ -3470,6 +3470,18 @@ function initToolkitFeatures() {
     let ctxChrAddKind = 'topic';
     let ctxChrEditId = '';
     let ctxSmartShortRelay = false;
+    let ctxSmartLoadStartedAt = 0;
+    let ctxSmartLoadTimer = null;
+    let ctxSmartBgReopen = false;
+    let ctxSmartUserCancelled = false;
+    let ctxChrPreviewOpen = false;
+    let ctxChrPreviewTab = 'current'; // 'current' | 'last'
+    let ctxChrPreviewRaw = false;
+    let ctxChrPreviewQuery = '';
+    let ctxChrPreviewData = null;
+    let ctxChrPreviewLoading = false;
+    let ctxChrArchiveQuery = '';
+    let ctxChrArchiveShowAll = false;
     let ctxSmartLoading = false;
     let ctxSmartError = '';
     let ctxSmartConvId = '';
@@ -3555,10 +3567,67 @@ function initToolkitFeatures() {
         }
     }
 
+    function setSmartMiniBarBusy(isBusy) {
+        try {
+            const mini = document.getElementById('agy-ctx-mini-bar');
+            if (!mini) return;
+            mini.style.boxShadow = isBusy ? '0 0 0 1.5px rgba(251, 191, 36, 0.72)' : '';
+            const lbl = mini.querySelector('.agy-ctx-mini-pct');
+            if (lbl) {
+                if (isBusy) {
+                    if (!lbl.dataset.prevTxt) lbl.dataset.prevTxt = lbl.textContent || '';
+                    if (!lbl.textContent.includes('⏳')) lbl.textContent = '⏳ ' + (lbl.dataset.prevTxt || lbl.textContent);
+                } else if (lbl.dataset.prevTxt) {
+                    lbl.textContent = lbl.dataset.prevTxt;
+                    delete lbl.dataset.prevTxt;
+                }
+            }
+        } catch (e) {}
+    }
+
+    function computeSmartLoadStage(elapsedSec, ru) {
+        if (elapsedSec < 3) return { pct: Math.min(24, 10 + elapsedSec * 5), text: ru ? 'Читаю активное окно и чекпоинты…' : 'Reading active window & checkpoints…' };
+        if (elapsedSec < 8) return { pct: Math.min(48, 24 + (elapsedSec - 3) * 5), text: ru ? 'Проверяю и описываю свежие файлы…' : 'Checking & summarizing recent media…' };
+        if (elapsedSec < 18) return { pct: Math.min(78, 48 + (elapsedSec - 8) * 3), text: ru ? 'ИИ выделяет главные тезисы и решения…' : 'AI is extracting key points & decisions…' };
+        if (elapsedSec < 35) return { pct: Math.min(92, 78 + Math.floor((elapsedSec - 18) * 0.8)), text: ru ? 'Чат большой — завершаю разбор…' : 'Large chat — finalizing breakdown…' };
+        return { pct: 95, text: ru ? 'Жду ответ модели (сложный контекст)…' : 'Waiting for model response (heavy context)…' };
+    }
+
+    function stopSmartLoadTicker() {
+        if (ctxSmartLoadTimer) {
+            clearInterval(ctxSmartLoadTimer);
+            ctxSmartLoadTimer = null;
+        }
+        setSmartMiniBarBusy(false);
+    }
+
+    function startSmartLoadTicker() {
+        stopSmartLoadTicker();
+        ctxSmartLoadStartedAt = Date.now();
+        setSmartMiniBarBusy(true);
+        ctxSmartLoadTimer = setInterval(() => {
+            if (!ctxSmartLoading) { stopSmartLoadTicker(); return; }
+            const elSec = Math.max(0, Math.floor((Date.now() - ctxSmartLoadStartedAt) / 1000));
+            const st = computeSmartLoadStage(elSec, isRuLocale());
+            const fillEl = ctxPopover.querySelector('#agy-sc-prog-fill');
+            const pctEl = ctxPopover.querySelector('#agy-sc-prog-pct');
+            const stgEl = ctxPopover.querySelector('#agy-sc-prog-stage');
+            const timEl = ctxPopover.querySelector('#agy-sc-prog-time');
+            if (fillEl) fillEl.style.width = st.pct + '%';
+            if (pctEl) pctEl.textContent = st.pct + '%';
+            if (stgEl) stgEl.textContent = st.text;
+            if (timEl) timEl.textContent = isRuLocale() ? `Прошло: ${elSec} сек` : `Elapsed: ${elSec}s`;
+        }, 450);
+    }
+
     async function loadSmartCompactPlan(forceRefresh = false) {
+        if (ctxSmartLoading && !forceRefresh) {
+            renderContextPopover();
+            return;
+        }
         const convId = getActiveConversationId();
         if (!convId) {
-            ctxSmartError = isRuLocale() ? 'Открой любой чат, чтобы разобрать его перед сжатием.' : 'Open a conversation first.';
+            ctxSmartError = isRuLocale() ? 'Откройте любой чат, чтобы разобрать его перед сжатием.' : 'Open a conversation first.';
             renderContextPopover();
             return;
         }
@@ -3577,6 +3646,8 @@ function initToolkitFeatures() {
                 ctxSmartCompiled = mem.compiled;
                 ctxSmartError = '';
                 ctxSmartLoading = false;
+                ctxSmartBgReopen = false;
+                stopSmartLoadTicker();
                 resetSmartCompactOverrides();
                 renderContextPopover();
                 return;
@@ -3585,11 +3656,14 @@ function initToolkitFeatures() {
 
         ctxSmartConvId = convId;
         ctxSmartLoading = true;
+        ctxSmartUserCancelled = false;
+        ctxSmartBgReopen = false;
         ctxSmartError = '';
         ctxSmartStatusMsg = '';
         ctxSmartMediaOpen = false;
         ctxSmartAddNoteOpen = false;
         ctxSmartModelMenuOpen = false;
+        startSmartLoadTicker();
         renderContextPopover();
         try {
             const resp = await fetch('http://127.0.0.1:39228/api/compact/plan', {
@@ -3632,6 +3706,17 @@ function initToolkitFeatures() {
             ctxSmartError = String(err && err.message ? err.message : err);
         } finally {
             ctxSmartLoading = false;
+            stopSmartLoadTicker();
+            if (ctxSmartBgReopen && !ctxSmartUserCancelled) {
+                ctxSmartBgReopen = false;
+                ctxLangMode = false;
+                ctxChronicleMode = false;
+                ctxSmartMode = true;
+                ctxPopover.classList.remove('is-lang-menu');
+                ctxPopover.classList.add('open', 'is-smart-compact');
+                positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(560, window.innerWidth - 24));
+                syncNativePortalOverlay();
+            }
             renderContextPopover();
         }
     }
@@ -3886,22 +3971,47 @@ function initToolkitFeatures() {
             hRight.append(tokWrap);
         }
         const closeEl = mk('span', 'agy-ctx-pop-close', '✕');
-        closeEl.addEventListener('click', (e) => { e.stopPropagation(); ctxPopover.classList.remove('open'); syncNativePortalOverlay(); });
+        closeEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (ctxSmartLoading) { ctxSmartUserCancelled = true; ctxSmartBgReopen = false; }
+            ctxPopover.classList.remove('open');
+            syncNativePortalOverlay();
+        });
         hRight.append(closeEl);
         head.append(hLeft, hRight);
         ctxPopover.append(head);
 
-        // Loading state
+        // Loading state: honest timing + live staged progress bar + background minimize with auto-open!
         if (ctxSmartLoading) {
-            const intro = mk('p', 'agy-sc-intro', ru
-                ? 'ИИ читает переписку, выделяет главные мысли и сжимает свежие файлы в короткие описания. Обычно 3–6 секунд…'
-                : 'AI is reading the conversation, extracting key points, and summarizing attached media (3–6s)…');
-            const bar = mk('div', 'agy-ctx-bar-lg');
-            bar.style.position = 'relative';
-            const fill = mk('div', 'agy-ctx-bar-lg-fill');
-            fill.style.cssText = 'width:48%;background:linear-gradient(90deg,transparent,rgba(52,211,153,0.85),transparent);animation:agy-ctx-shimmer 0.9s linear infinite;';
-            bar.append(fill);
-            ctxPopover.append(intro, bar);
+            const elSec = ctxSmartLoadStartedAt ? Math.max(0, Math.floor((Date.now() - ctxSmartLoadStartedAt) / 1000)) : 0;
+            const st = computeSmartLoadStage(elSec, ru);
+            const box = mk('div', 'agy-sc-card');
+            const top = mk('div', 'agy-sc-card-top');
+            const stgEl = mk('div', 'agy-sc-title', st.text); stgEl.id = 'agy-sc-prog-stage';
+            const pctEl = mk('strong', '', `${st.pct}%`); pctEl.id = 'agy-sc-prog-pct'; pctEl.style.color = '#34d399';
+            top.append(stgEl, pctEl);
+            const trk = mk('div', 'agy-hs-track');
+            const fl = mk('div', 'agy-hs-fill'); fl.id = 'agy-sc-prog-fill'; fl.style.width = `${st.pct}%`;
+            trk.append(fl);
+            const sub = mk('div', 'agy-sc-preview', ru
+                ? 'Обычно занимает 10–25 секунд (в зависимости от длины чата и количества файлов). Повторный запуск на том же месте — мгновенно из кэша.'
+                : 'Usually takes 10–25 seconds depending on chat length and attached files. Re-opening the same state is instant from cache.');
+            sub.style.webkitLineClamp = 'unset';
+            const foot = mk('div', 'agy-sc-card-foot');
+            const timEl = mk('span', 'agy-pm-meta', ru ? `Прошло: ${elSec} сек · окно не закроется при клике мимо` : `Elapsed: ${elSec}s · stays open on outside click`);
+            timEl.id = 'agy-sc-prog-time';
+            const bBg = mk('button', 'agy-sc-btn sm', ru ? 'Свернуть в фон (открою сам)' : 'Run in background');
+            bBg.type = 'button';
+            bBg.title = ru ? 'Можете продолжать работу в редакторе — как только разбор завершится, окно откроется автоматически' : 'Continue working — this window will reopen automatically when ready';
+            bBg.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartBgReopen = true;
+                ctxPopover.classList.remove('open');
+                syncNativePortalOverlay();
+            });
+            foot.append(timEl, bBg);
+            box.append(top, trk, sub, foot);
+            ctxPopover.append(box);
             return;
         }
 
@@ -4011,8 +4121,8 @@ function initToolkitFeatures() {
         chrLink.innerHTML = AGY_CHR_PEN_SVG + '<span>' + (ru ? 'Память проекта →' : 'Project Memory →') + '</span>';
         chrLink.type = 'button';
         chrLink.title = ru
-            ? 'Открыть долгосрочную память проекта (в фокусе / в фоне / открытые / архив)'
-            : 'Open persistent Project Memory (focus / background / open / archive)';
+            ? 'Открыть долгосрочную память проекта (в фокусе / в фоне / отложенные / архив)'
+            : 'Open persistent Project Memory (focus / background / later / archive)';
         chrLink.addEventListener('click', (e) => {
             e.stopPropagation();
             openChroniclePopover(lastCtxAnchorEl);
@@ -4573,19 +4683,29 @@ function initToolkitFeatures() {
             } catch (err) {}
         };
 
+        const pmActiveForRelay = getToolkitSettings().projectMemoryEnabled === true;
         const shortLbl = mk('label', '');
-        shortLbl.style.cssText = 'display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted-foreground,#9aa3b2);cursor:pointer;user-select:none;width:100%;padding-top:2px;';
-        shortLbl.title = ru
-            ? 'Скопирует короткую 6-строчную передачу — агент в новом чате сам подтянет свежую память проекта'
-            : 'Copies a short 6-line handoff — the agent in the new chat pulls fresh project memory automatically';
+        shortLbl.style.cssText = 'display:flex;align-items:flex-start;gap:6px;font-size:10.5px;line-height:1.35;color:var(--muted-foreground,#9aa3b2);cursor:pointer;user-select:none;width:100%;padding-top:3px;';
         const shortChk = document.createElement('input');
         shortChk.type = 'checkbox';
+        shortChk.style.marginTop = '2px';
         shortChk.checked = Boolean(ctxSmartShortRelay);
         shortChk.addEventListener('change', (e) => {
             e.stopPropagation();
             ctxSmartShortRelay = Boolean(shortChk.checked);
         });
-        shortLbl.append(shortChk, mk('span', '', ru ? 'Короткий перенос (если подключена память)' : 'Short handoff (when memory is active)'));
+        const shortTxt = mk('span', '');
+        shortTxt.append(
+            mk('strong', '', ru ? 'Короткая записка (6 строк) вместо полного конспекта' : 'Short 6-line relay instead of full summary'),
+            mk('span', '', ru
+                ? (pmActiveForRelay
+                    ? ' — экономит контекст: агент в новом чате сам загрузит нужные карточки из «Памяти проекта».'
+                    : ' — экономит контекст, когда включена «Память проекта» (сейчас выключена, лучше оставить снятой).')
+                : (pmActiveForRelay
+                    ? ' — saves context: the agent pulls cards from Project Memory automatically.'
+                    : ' — best when Project Memory is enabled (currently off).'))
+        );
+        shortLbl.append(shortChk, shortTxt);
 
         const btnNewChat = mk('button', 'agy-sc-btn' + (ctxSmartFullSession ? ' primary' : ''), ru ? 'Перенести в новый чат' : 'Move to new chat');
         btnNewChat.type = 'button';
@@ -4800,6 +4920,26 @@ function initToolkitFeatures() {
                 }
             } catch (e) {}
         }, 850);
+    }
+
+    async function loadChroniclePreview(queryOverride) {
+        if (queryOverride !== undefined) ctxChrPreviewQuery = String(queryOverride || '');
+        ctxChrPreviewLoading = true;
+        if (ctxChronicleMode && ctxPopover.classList.contains('open')) renderChronicleInsidePopover();
+        try {
+            const convId = getActiveConversationId() || '';
+            const pk = ctxChrData?.activeProjectKey || 'current';
+            const qs = new URLSearchParams({ convId, projectKey: pk, cb: String(Date.now()) });
+            if (ctxChrPreviewQuery.trim()) qs.set('query', ctxChrPreviewQuery.trim());
+            const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/preview?' + qs.toString(), { cache: 'no-store' });
+            const d = await r.json();
+            ctxChrPreviewData = (r.ok && d && d.ok) ? d : { ok: false, error: d?.error || ('HTTP ' + r.status) };
+        } catch (err) {
+            ctxChrPreviewData = { ok: false, error: String(err && err.message ? err.message : err) };
+        } finally {
+            ctxChrPreviewLoading = false;
+            if (ctxChronicleMode && ctxPopover.classList.contains('open')) renderChronicleInsidePopover();
+        }
     }
 
     async function scanHistorySyncNow() {
@@ -5120,6 +5260,7 @@ function initToolkitFeatures() {
             ctxChrSettingsOpen = false;
             ctxChrAssignOpen = false;
             ctxChrSelectedId = '';
+            ctxChrPreviewOpen = false;
             ctxChrAddOpen = false;
             ctxChrWizardOpen = true;
             ctxChrMsg = '';
@@ -5129,6 +5270,18 @@ function initToolkitFeatures() {
             } else if (!ctxChrHsScan && !ctxChrHsScanning && hsState?.status !== 'review_ready') {
                 void scanHistorySyncNow();
             }
+        };
+
+        const openContextInspector = (tab = 'current') => {
+            ctxChrSettingsOpen = false;
+            ctxChrAssignOpen = false;
+            ctxChrSelectedId = '';
+            ctxChrWizardOpen = false;
+            ctxChrAddOpen = false;
+            ctxChrPreviewOpen = true;
+            ctxChrPreviewTab = tab;
+            ctxChrMsg = '';
+            void loadChroniclePreview();
         };
 
         // Compact ⚙ Settings drawer (zero duplicate provider form!)
@@ -5774,7 +5927,7 @@ function initToolkitFeatures() {
                 for (const [pk, stVal, pl] of [
                     ['plane1', 'foreground_active', ru ? 'В фокусе' : 'Focus'],
                     ['plane2', 'parked_needs_return', ru ? 'В фоне' : 'Background'],
-                    ['plane3', 'deferred_backlog', ru ? 'Открытые' : 'Open'],
+                    ['plane3', 'deferred_backlog', ru ? 'Отложенные' : 'Later'],
                     ['archive', 'completed_archived', ru ? 'В архив' : 'Archive'],
                 ]) {
                     const pb = mk('button', 'agy-sc-pill' + (cPlane === pk ? ' on-keep' : ''), pl);
@@ -5955,8 +6108,238 @@ function initToolkitFeatures() {
         }
 
         // ============================================================
+        // SCREEN D: Live Context Inspector ("What the agent sees")
+        // ============================================================
+        if (ctxChrPreviewOpen) {
+            const dHead = mk('div', 'agy-pm-detail-head');
+            const bBack = mk('button', 'agy-sc-link', ru ? '← Назад' : '← Back');
+            bBack.type = 'button';
+            bBack.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxChrPreviewOpen = false;
+                renderChronicleInsidePopover();
+            });
+            const dRight = mk('span', 'agy-sc-meta-right');
+            const pd = ctxChrPreviewData && ctxChrPreviewData.ok ? ctxChrPreviewData : null;
+            const activeSnap = ctxChrPreviewTab === 'last' ? pd?.lastInjected : pd?.current;
+            const bCopy = mk('button', 'agy-sc-link', ru ? 'Копировать .md' : 'Copy .md');
+            bCopy.type = 'button';
+            bCopy.disabled = !activeSnap?.rendered;
+            bCopy.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                if (!activeSnap?.rendered) return;
+                try { await navigator.clipboard.writeText(activeSnap.rendered); } catch (err) {}
+                ctxChrMsg = ru ? `✓ Скопирован контекст (${activeSnap.rendered.length} симв., ~${activeSnap.approxTokens || 0} токенов).` : '✓ Context Markdown copied.';
+                renderChronicleInsidePopover();
+            });
+            const bOpenWin = mk('button', 'agy-sc-link', ru ? 'В окне ↗' : 'Open ↗');
+            bOpenWin.type = 'button';
+            bOpenWin.style.color = '#34d399';
+            bOpenWin.title = ru ? 'Открыть красивый полноэкранный просмотр Markdown-контекста' : 'Open full-page formatted Markdown view';
+            bOpenWin.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const convId = getActiveConversationId() || '';
+                const qs = new URLSearchParams({
+                    convId,
+                    projectKey: activePk,
+                    mode: ctxChrPreviewTab === 'last' ? 'last' : 'current',
+                });
+                if (ctxChrPreviewTab === 'current' && ctxChrPreviewQuery.trim()) qs.set('query', ctxChrPreviewQuery.trim());
+                try { window.open('http://127.0.0.1:39228/api/crossmem/chronicle/preview.html?' + qs.toString(), '_blank', 'noopener'); } catch (err) {}
+            });
+            dRight.append(bCopy, bOpenWin);
+            dHead.append(bBack, mk('strong', '', ru ? 'Контекст агента (хук)' : 'Agent context (hook)'), dRight);
+            ctxPopover.append(dHead);
+
+            const pTopRow = mk('div', 'agy-sc-legend');
+            pTopRow.style.flexShrink = '0';
+            const pTabs = mk('div', 'agy-sc-pills');
+            for (const [tkKey, tkLbl] of [
+                ['current', ru ? 'Готово сейчас' : 'Ready now'],
+                ['last', ru ? 'Прошлый ход (хук)' : 'Last turn (hook)'],
+            ]) {
+                const tb = mk('button', 'agy-sc-pill' + (ctxChrPreviewTab === tkKey ? ' on-keep' : ''), tkLbl);
+                tb.type = 'button';
+                tb.addEventListener('click', (e) => { e.stopPropagation(); ctxChrPreviewTab = tkKey; renderChronicleInsidePopover(); });
+                pTabs.append(tb);
+            }
+            const fmtBtn = mk('button', 'agy-sc-link', ctxChrPreviewRaw ? (ru ? 'Структура' : 'Structured') : 'Markdown');
+            fmtBtn.type = 'button';
+            fmtBtn.addEventListener('click', (e) => { e.stopPropagation(); ctxChrPreviewRaw = !ctxChrPreviewRaw; renderChronicleInsidePopover(); });
+            pTopRow.append(pTabs, fmtBtn);
+            ctxPopover.append(pTopRow);
+
+            if (ctxChrPreviewTab === 'current') {
+                const simRow = mk('div', '');
+                simRow.style.cssText = 'display:flex;gap:5px;align-items:center;flex-shrink:0;';
+                const simInp = mk('input', 'agy-sc-input');
+                simInp.type = 'text';
+                simInp.value = ctxChrPreviewQuery;
+                simInp.placeholder = ru ? 'Тест хука: введите фразу (напр. «вернёмся к HUD» или «не трогай сжатие»)' : 'Test pre-turn radar with a sample message…';
+                simInp.addEventListener('click', (e) => e.stopPropagation());
+                simInp.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); void loadChroniclePreview(simInp.value); }
+                });
+                const simBtn = mk('button', 'agy-sc-btn sm', ru ? 'Проверить' : 'Test');
+                simBtn.type = 'button';
+                simBtn.addEventListener('click', (e) => { e.stopPropagation(); void loadChroniclePreview(simInp.value); });
+                simRow.append(simInp, simBtn);
+                if (ctxChrPreviewQuery.trim()) {
+                    const simClr = mk('button', 'agy-sc-link', '✕');
+                    simClr.type = 'button';
+                    simClr.title = ru ? 'Сбросить симуляцию' : 'Clear test';
+                    simClr.addEventListener('click', (e) => { e.stopPropagation(); void loadChroniclePreview(''); });
+                    simRow.append(simClr);
+                }
+                ctxPopover.append(simRow);
+            }
+
+            const renderStructuredMd = (mdStr, target) => {
+                const chunks = String(mdStr || '').split(/\n(?=##\s+)/).map((s) => s.trim()).filter(Boolean);
+                if (!chunks.length) {
+                    const ec = mk('div', 'agy-sc-card');
+                    ec.append(mk('div', 'agy-sc-preview', ru ? 'Пока пусто — нечего передавать.' : 'Empty context.'));
+                    target.append(ec);
+                    return;
+                }
+                const secTitlesRu = [
+                    ['Active Cross-IDE Handoffs', 'Итоги прошлых чатов (Handoff)', 'active'],
+                    ['Plane 1', 'В фокусе — передаётся ПОЛНОСТЬЮ', 'active'],
+                    ['Plane 2', 'В фоне — передаётся КРАТКО (1–2 строки)', 'decision'],
+                    ['Plane 3', 'Отложенные — ТОЛЬКО заголовки', 'todo'],
+                    ['Recently Completed', 'Недавно закрыто (карантин)', 'done'],
+                ];
+                for (const ch of chunks) {
+                    const nl = ch.indexOf('\n');
+                    const hRaw = (nl === -1 ? ch : ch.slice(0, nl)).replace(/^#+\s*/, '').trim();
+                    const body = nl === -1 ? '' : ch.slice(nl + 1).trim();
+                    const mapped = ru ? secTitlesRu.find(([k]) => hRaw.includes(k)) : null;
+                    const secCard = mk('div', 'agy-sc-card');
+                    const sh = mk('div', 'agy-sc-card-top');
+                    sh.append(mk('div', 'agy-sc-title', mapped ? mapped[1] : hRaw));
+                    if (mapped) sh.append(mk('span', 'agy-sc-tag ' + mapped[2], `~${Math.max(1, Math.ceil(ch.length / 3.6))} tok`));
+                    secCard.append(sh);
+                    if (body) {
+                        const pre = mk('pre', 'agy-sc-raw', body);
+                        pre.style.maxHeight = '210px';
+                        secCard.append(pre);
+                    }
+                    target.append(secCard);
+                }
+            };
+
+            const scroll = mk('div', 'agy-sc-scroll');
+            scroll.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
+
+            if (ctxChrPreviewLoading && !pd) {
+                scroll.append(mk('div', 'agy-sc-preview', ru ? 'Собираю точный контекст агента…' : 'Building exact agent context…'));
+            } else if (ctxChrPreviewData && !ctxChrPreviewData.ok) {
+                scroll.append(mk('div', 'agy-sc-banner', ctxChrPreviewData.error || 'Error'));
+            } else if (ctxChrPreviewTab === 'current' && pd) {
+                const cur = pd.current;
+                const info = mk('div', 'agy-sc-scope-hint', ru
+                    ? `Объём: ~${cur.approxTokens || 0} токенов · В фокусе: ${cur.counts?.plane1 || 0} · В фоне: ${cur.counts?.plane2 || 0} · Отложенные: ${cur.counts?.plane3 || 0}${cur.counts?.handoffs ? ` · Итогов: ${cur.counts.handoffs}` : ''} (без изменения БД).`
+                    : `Size: ~${cur.approxTokens || 0} tokens · Focus: ${cur.counts?.plane1 || 0} · Background: ${cur.counts?.plane2 || 0} · Later: ${cur.counts?.plane3 || 0}.`);
+                scroll.append(info);
+                if (cur.radar) {
+                    const rb = mk('div', 'agy-chr-panel-box');
+                    const bits = [];
+                    if (cur.radar.activated?.length) bits.push(`↑ В фокус: ${cur.radar.activated.map((x) => x.title).join(' · ')}`);
+                    if (cur.radar.revived?.length) bits.push(`♻ Поднято из архива на 1 ход: ${cur.radar.revived.map((x) => x.title).join(' · ')}`);
+                    if (cur.radar.indirectP2?.length) bits.push(`↳ Родители/связи в фон: ${cur.radar.indirectP2.map((x) => x.title).join(' · ')}`);
+                    if (cur.radar.excluded?.length) bits.push(`× Исключено (отрицание): ${cur.radar.excluded.map((x) => x.title).join(' · ')}`);
+                    rb.append(mk('strong', '', ru ? `Результат Pre-Turn радара (<25 мс, 0 API):` : 'Pre-Turn Radar result (<25ms, 0 API):'));
+                    rb.append(mk('div', 'agy-sc-preview', bits.length ? bits.join('\n') : (ru ? 'Совпадений по словам/файлам нет — остаётся обычный набор планов.' : 'No keyword/file match — default planes used.')));
+                    rb.lastChild.style.whiteSpace = 'pre-line';
+                    rb.lastChild.style.webkitLineClamp = 'unset';
+                    scroll.append(rb);
+                }
+                if (ctxChrPreviewRaw) {
+                    const pre = mk('pre', 'agy-sc-raw', cur.rendered || '');
+                    pre.style.maxHeight = '320px';
+                    scroll.append(pre);
+                } else {
+                    renderStructuredMd(cur.rendered, scroll);
+                }
+            } else if (ctxChrPreviewTab === 'last' && pd) {
+                const li = pd.lastInjected;
+                if (!li) {
+                    const ec = mk('div', 'agy-sc-card');
+                    const modeNote = pd.injectMode === 'on_demand'
+                        ? (ru ? 'Сейчас включён режим «Только запись» — переключите в ⚙ на «Запись + подача агенту».' : 'Currently in Record-only mode — switch in ⚙ to enable auto-injection.')
+                        : (ru ? 'Хук PreInvocation активен в ~/.gemini/config/hooks.json. Отправьте любое сообщение в чат — и здесь появится точный Markdown, который ушёл агенту.' : 'PreInvocation hook is configured. Send a message in chat to see the exact payload injected.');
+                    ec.append(mk('strong', '', ru ? 'Хук ещё не записывал передачу' : 'No hook injection recorded yet'), mk('div', 'agy-sc-preview', modeNote));
+                    ec.lastChild.style.webkitLineClamp = 'unset';
+                    scroll.append(ec);
+                } else {
+                    const metaCard = mk('div', 'agy-chr-panel-box');
+                    const mTop = mk('div', '');
+                    mTop.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;';
+                    mTop.append(
+                        mk('strong', '', `${li.event || 'PreInvocation'} · ${formatShortTime(li.ts)} · ~${li.approxTokens || 0} tok`),
+                        mk('span', 'agy-sc-tag ' + (li.skippedUnchanged ? 'done' : 'active'),
+                            li.skippedUnchanged
+                                ? (ru ? `Проверено в ${formatShortTime(li.lastCheckedTs)} (без изменений)` : `Checked ${formatShortTime(li.lastCheckedTs)} (unchanged)`)
+                                : (ru ? 'Передано агенту' : 'Injected'))
+                    );
+                    metaCard.append(mTop);
+                    if (li.queryPreview) {
+                        metaCard.append(mk('div', 'agy-sc-preview', (ru ? 'На сообщение: ' : 'For prompt: ') + `«${li.queryPreview}»`));
+                    }
+                    const rBits = [];
+                    if (li.activatedTopics?.length) rBits.push(`↑ В фокус: ${li.activatedTopics.map((x) => x.title).join(' · ')}`);
+                    if (li.revivedTopics?.length) rBits.push(`♻ Из архива: ${li.revivedTopics.map((x) => x.title).join(' · ')}`);
+                    if (li.excludedTopics?.length) rBits.push(`× Исключено: ${li.excludedTopics.map((x) => x.title).join(' · ')}`);
+                    if (rBits.length) metaCard.append(mk('div', 'agy-sc-scope-hint', rBits.join(' | ')));
+                    scroll.append(metaCard);
+                    if (ctxChrPreviewRaw) {
+                        const pre = mk('pre', 'agy-sc-raw', li.rendered || '');
+                        pre.style.maxHeight = '300px';
+                        scroll.append(pre);
+                    } else {
+                        renderStructuredMd(li.rendered, scroll);
+                    }
+                }
+            }
+            ctxPopover.append(scroll);
+            if (ctxChrMsg) ctxPopover.append(mk('div', 'agy-sc-status', ctxChrMsg));
+            return;
+        }
+
+        // ============================================================
         // SCREEN C: Default Calm 2-Line List View
         // ============================================================
+        if (getToolkitSettings().projectMemoryEnabled !== true && provMode !== 'off') {
+            const enBar = mk('div', 'agy-hs-banner');
+            enBar.style.cursor = 'default';
+            enBar.append(mk('span', '', ru ? '«Память проекта» сейчас выключена (иконка в шапке скрыта).' : 'Project Memory is currently off (topbar icon hidden).'));
+            const bEn = mk('button', 'agy-sc-btn sm primary', ru ? 'Включить' : 'Enable');
+            bEn.type = 'button';
+            bEn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                bEn.disabled = true;
+                try {
+                    const r = await fetch('http://127.0.0.1:39228/api/crossmem/project-memory/toggle', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ enabled: true })
+                    });
+                    const d = await r.json().catch(() => ({}));
+                    if (r.ok && d.ok) {
+                        await fetch('http://127.0.0.1:39228/api/modules/toggle', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: 'project-memory', enabled: true })
+                        });
+                        saveToolkitSettings({ projectMemoryEnabled: true });
+                        syncProjectMemoryTopbarVisibility(true);
+                        ctxChrMsg = ru ? '✓ Память проекта включена (запись + подача агенту).' : '✓ Project Memory enabled.';
+                        await loadChronicleData(false);
+                    }
+                } finally { bEn.disabled = false; }
+            });
+            enBar.append(bEn);
+            ctxPopover.append(enBar);
+        }
+
         const lastHook = ctxChrData?.lastHookInjection || null;
         const statusStrip = mk('div', 'agy-pm-status-strip');
         if (provMode === 'off') {
@@ -5967,14 +6350,25 @@ function initToolkitFeatures() {
             goM.addEventListener('click', (e) => { e.stopPropagation(); openModelsTab(); });
             statusStrip.append(goM);
         } else if (isInjectOn) {
-            const tm = lastHook?.ts ? ` · ${ru ? 'передано в' : 'sent'} ${formatShortTime(lastHook.ts)}` : '';
+            const tmVal = lastHook?.lastCheckedTs || lastHook?.ts || 0;
+            const tm = tmVal
+                ? ` · ${ru ? (lastHook.skippedUnchanged ? 'хук' : 'передано') : 'hook'} ${formatShortTime(tmVal)}`
+                : '';
             statusStrip.append(mk('span', '', ru
-                ? `Агент видит: ${counts.plane1 || 0} в фокусе · ${counts.plane2 || 0} в фоне · ${counts.plane3 || 0} открытых${tm}`
-                : `Agent sees: ${counts.plane1 || 0} focus · ${counts.plane2 || 0} background · ${counts.plane3 || 0} open${tm}`));
+                ? `Агент видит: ${counts.plane1 || 0} в фокусе · ${counts.plane2 || 0} в фоне · ${counts.plane3 || 0} отлож.${tm}`
+                : `Agent sees: ${counts.plane1 || 0} focus · ${counts.plane2 || 0} bg · ${counts.plane3 || 0} later${tm}`));
         } else {
             statusStrip.append(mk('span', '', ru
                 ? 'Только запись — в промпт агента не подмешивается (переключить в ⚙)'
                 : 'Record only — not auto-injected into chat (change in ⚙)'));
+        }
+        if (Number(counts.total || 0) > 0) {
+            const bPrev = mk('button', 'agy-sc-link', ru ? '👁 Контекст агента' : '👁 Inspect context');
+            bPrev.type = 'button';
+            bPrev.style.cssText = 'color:#34d399;white-space:nowrap;font-weight:600;';
+            bPrev.title = ru ? 'Посмотреть точный Markdown, который ушёл на прошлом ходе или уйдёт на следующем + тест запроса' : 'Inspect exact Markdown sent to agent + simulate a message';
+            bPrev.addEventListener('click', (e) => { e.stopPropagation(); openContextInspector('current'); });
+            statusStrip.append(bPrev);
         }
         ctxPopover.append(statusStrip);
 
@@ -6044,8 +6438,8 @@ function initToolkitFeatures() {
         navRow.style.flexShrink = '0';
         const seg = mk('div', 'agy-sc-pills');
         const tabs = ru
-            ? [['plane1', `В фокусе (${counts.plane1 || 0})`], ['plane2', `В фоне (${counts.plane2 || 0})`], ['plane3', `Открытые (${counts.plane3 || 0})`], ['archive', `Архив (${counts.archive || 0})`]]
-            : [['plane1', `Focus (${counts.plane1 || 0})`], ['plane2', `Background (${counts.plane2 || 0})`], ['plane3', `Open (${counts.plane3 || 0})`], ['archive', `Archive (${counts.archive || 0})`]];
+            ? [['plane1', `В фокусе (${counts.plane1 || 0})`], ['plane2', `В фоне (${counts.plane2 || 0})`], ['plane3', `Отложенные (${counts.plane3 || 0})`], ['archive', `Архив (${counts.archive || 0})`]]
+            : [['plane1', `Focus (${counts.plane1 || 0})`], ['plane2', `Background (${counts.plane2 || 0})`], ['plane3', `Later (${counts.plane3 || 0})`], ['archive', `Archive (${counts.archive || 0})`]];
         for (const [pk, lbl] of tabs) {
             const tb = mk('button', 'agy-sc-pill' + (ctxChrPlane === pk ? ' on-keep' : ''), lbl);
             tb.type = 'button';
@@ -6141,11 +6535,51 @@ function initToolkitFeatures() {
             ctxPopover.append(ab);
         }
 
+        // Plain-Russian 1-line explanation of what is in this tab & how much reaches the agent
+        const planeHints = ru
+            ? {
+                plane1: 'Текущие задачи, правила и баги → передаются агенту полностью (цель, факты, ЗА/ПРОТИВ, файлы).',
+                plane2: 'Недавние остывшие (4–8 ходов) и родительские темы → передаются агенту кратко (1–2 строки).',
+                plane3: 'Незакрытые темы старше 8 ходов (бэклог) → передаётся только заголовок; при упоминании хук вернёт в фокус.',
+                archive: 'Завершённые и заменённые → НЕ передаются агенту (0 токенов). При упоминании хук временно подтянет на 1 ход.',
+            }
+            : {
+                plane1: 'Active tasks, pinned rules & open bugs → sent to agent in full detail.',
+                plane2: 'Recently cooled (4–8 steps) & parent topics → sent as brief 1–2 line summaries.',
+                plane3: 'Older unclosed backlog topics → title only (~0 tokens); auto-lifted when mentioned.',
+                archive: 'Completed & superseded history → NOT sent to agent (0 tokens); revived for 1 turn if referenced.',
+            };
+        const pHintEl = mk('div', 'agy-sc-scope-hint', planeHints[ctxChrPlane] || '');
+        pHintEl.style.marginTop = '0';
+        ctxPopover.append(pHintEl);
+
+        if (ctxChrPlane === 'archive' && (counts.archive || 0) > 6) {
+            const aInp = mk('input', 'agy-sc-input');
+            aInp.type = 'search';
+            aInp.value = ctxChrArchiveQuery;
+            aInp.placeholder = ru ? `Поиск по архиву (${counts.archive || 0})…` : `Filter archive (${counts.archive || 0})…`;
+            aInp.style.cssText = 'flex-shrink:0;padding:5px 9px;font-size:11px;';
+            aInp.addEventListener('click', (e) => e.stopPropagation());
+            aInp.addEventListener('input', () => {
+                ctxChrArchiveQuery = aInp.value;
+                renderChronicleInsidePopover();
+                const ni = ctxPopover.querySelector('input[type="search"]');
+                if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+            });
+            ctxPopover.append(aInp);
+        }
+
         // Scrollable compact 2-line list rows (6-8 visible at once!)
         const scroll = mk('div', 'agy-sc-scroll');
         scroll.style.gap = '5px';
         scroll.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
-        const list = (ctxChrData && Array.isArray(ctxChrData[ctxChrPlane])) ? ctxChrData[ctxChrPlane] : [];
+        const rawList = (ctxChrData && Array.isArray(ctxChrData[ctxChrPlane])) ? ctxChrData[ctxChrPlane] : [];
+        const aNeedle = ctxChrPlane === 'archive' ? ctxChrArchiveQuery.trim().toLowerCase() : '';
+        const filteredList = aNeedle
+            ? rawList.filter((c) => `${c.title || ''} ${c.layer2Summary || ''}`.toLowerCase().includes(aNeedle))
+            : rawList;
+        const archiveCap = (ctxChrPlane === 'archive' && !aNeedle && !ctxChrArchiveShowAll) ? 10 : filteredList.length;
+        const list = filteredList.slice(0, archiveCap);
 
         if (!list.length) {
             const emp = mk('div', 'agy-sc-card');
@@ -6215,6 +6649,19 @@ function initToolkitFeatures() {
                 renderChronicleInsidePopover();
             });
             scroll.append(row);
+        }
+        if (filteredList.length > list.length) {
+            const bMore = mk('button', 'agy-sc-add-trigger', ru
+                ? `Показать весь архив (${filteredList.length})`
+                : `Show all archived (${filteredList.length})`);
+            bMore.type = 'button';
+            bMore.style.padding = '6px 10px';
+            bMore.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxChrArchiveShowAll = true;
+                renderChronicleInsidePopover();
+            });
+            scroll.append(bMore);
         }
         ctxPopover.append(scroll);
         if (prevTop > 0) scroll.scrollTop = prevTop;
@@ -7143,6 +7590,7 @@ function initToolkitFeatures() {
         ctxChrAddOpen = false;
         ctxChrEditId = '';
         ctxChrSelectedId = '';
+        ctxChrPreviewOpen = false;
         ctxChrSettingsOpen = false;
         ctxChrAssignOpen = false;
         ctxChrWizardOpen = false;
@@ -7876,6 +8324,11 @@ function initToolkitFeatures() {
             const inChr = chrBtn && chrBtn.contains(e.target);
             const inLangSw = ctxLangMode && langSw && langSw.contains(e.target);
             if (!ctxPopover.contains(e.target) && !inMini && !inChr && !inLangSw) {
+                // NEVER unexpectedly dismiss Smart Compact while AI analysis is in progress!
+                // (User can explicitly click ✕ or "Свернуть в фон".)
+                if (ctxSmartMode && ctxSmartLoading) {
+                    return;
+                }
                 ctxLangMode = false;
                 ctxChronicleMode = false;
                 stopHistorySyncPoll();

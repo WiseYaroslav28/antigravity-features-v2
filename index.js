@@ -60,6 +60,7 @@ import {
   pauseCrossmemHistorySync,
   cancelCrossmemHistorySync,
   applyCrossmemHistorySync,
+  getCrossmemChroniclePreview,
   startCrossmemChronicleWatcher,
   runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
@@ -2732,6 +2733,72 @@ const controlServer = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/preview' && req.method === 'GET') {
+    try {
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const result = await getCrossmemChroniclePreview(__dirname, {
+        convId: pu.searchParams.get('convId') || '',
+        projectKey: pu.searchParams.get('projectKey') || 'current',
+        query: pu.searchParams.get('query') || '',
+        preset: pu.searchParams.get('preset') || 'compact',
+      });
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/preview.html' && req.method === 'GET') {
+    try {
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const which = pu.searchParams.get('mode') === 'last' ? 'last' : 'current';
+      const result = await getCrossmemChroniclePreview(__dirname, {
+        convId: pu.searchParams.get('convId') || '',
+        projectKey: pu.searchParams.get('projectKey') || 'current',
+        query: pu.searchParams.get('query') || '',
+        preset: pu.searchParams.get('preset') || 'compact',
+      });
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const snap = which === 'last' ? result.lastInjected : result.current;
+      const mdText = snap?.rendered || '(Пока нет данных для отображения)';
+      const tok = Number(snap?.approxTokens || 0);
+      const sub = which === 'last'
+        ? (result.lastInjected ? `Передано хуком ${result.lastInjected.event} · ${new Date(result.lastInjected.ts).toLocaleString('ru-RU')} · ~${tok} токенов` : 'Хук ещё ни разу не передавал контекст — отправьте сообщение в чат.')
+        : `Готово к передаче · проект «${result.projectLabel || '—'}» · ~${tok} токенов${result.query ? ` · симуляция: «${result.query}»` : ''}`;
+      const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Контекст агента — Память проекта</title>
+<style>
+  :root{color-scheme:dark;}
+  body{margin:0;padding:28px 20px;background:#111318;color:#e8ecf4;font:14px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;}
+  .wrap{max-width:860px;margin:0 auto;}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #262a35;margin-bottom:18px;}
+  h1{margin:0;font-size:19px;display:flex;align-items:center;gap:8px;}
+  .pill{font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(16,185,129,.14);color:#34d399;border:1px solid rgba(16,185,129,.35);}
+  .sub{font-size:12.5px;color:#9aa3b2;margin-top:4px;}
+  .btns{display:flex;gap:8px;}
+  button,a.btn{border:1px solid #2f3545;background:#1b1f29;color:#eef2fa;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;}
+  button.pri{background:#10b981;border-color:transparent;color:#fff;}
+  pre{white-space:pre-wrap;word-break:break-word;background:#161922;border:1px solid #262a35;border-radius:12px;padding:18px 20px;font:12.5px/1.6 ui-monospace,Consolas,monospace;color:#dce3f0;}
+</style></head><body><div class="wrap">
+  <div class="head"><div>
+    <h1>Память проекта · Контекст агента <span class="pill">${which === 'last' ? 'Прошлый ход' : 'Готово сейчас'}</span></h1>
+    <div class="sub">${esc(sub)}</div>
+  </div><div class="btns">
+    <button class="pri" onclick="navigator.clipboard.writeText(document.getElementById('md').textContent);this.textContent='✓ Скопировано'">Копировать Markdown</button>
+  </div></div>
+  <pre id="md">${esc(mdText)}</pre>
+</div></body></html>`;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(html);
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Error: ' + err.message);
     }
     return;
   }
