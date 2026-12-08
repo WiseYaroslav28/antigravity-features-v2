@@ -316,6 +316,7 @@ function formatCompactTokens(num) {
 }
 
 const AGY_QUOTA_FIVE_HOURS_MS = 5 * 3600 * 1000;
+const AGY_QUOTA_WEEK_MS = 7 * 24 * 3600 * 1000;
 
 function escapeQuotaHtml(s) {
     return String(s == null ? '' : s)
@@ -399,22 +400,28 @@ function selectActiveQuotaGroup(groups, activeModelText) {
     return groups[0];
 }
 
-function compute5hTimerInfo(bucket, nowMs = Date.now()) {
+function computeWindowTimerInfo(bucket, windowMs, nowMs = Date.now()) {
+    const safeWin = Math.max(60000, Number(windowMs) || AGY_QUOTA_FIVE_HOURS_MS);
     if (isQuotaResetUnstarted(bucket)) {
-        return { unstarted: true, remainingMs: AGY_QUOTA_FIVE_HOURS_MS, ratio: 1, label: '5:00', resetMs: 0 };
+        return { unstarted: true, remainingMs: safeWin, ratio: 1, resetMs: 0 };
     }
     const resetMs = Date.parse(bucket.reset_time);
-    const remMs = Math.max(0, Math.min(AGY_QUOTA_FIVE_HOURS_MS, resetMs - nowMs));
-    const ratio = Math.max(0, Math.min(1, remMs / AGY_QUOTA_FIVE_HOURS_MS));
-    const totalMins = Math.ceil(remMs / 60000);
+    const remMs = Math.max(0, Math.min(safeWin, resetMs - nowMs));
+    const ratio = Math.max(0, Math.min(1, remMs / safeWin));
+    return { unstarted: false, remainingMs: remMs, ratio, resetMs };
+}
+
+function compute5hTimerInfo(bucket, nowMs = Date.now()) {
+    const base = computeWindowTimerInfo(bucket, AGY_QUOTA_FIVE_HOURS_MS, nowMs);
+    if (base.unstarted) {
+        return { ...base, label: '5:00' };
+    }
+    const totalMins = Math.ceil(base.remainingMs / 60000);
     const h = Math.floor(totalMins / 60);
     const m = totalMins % 60;
     return {
-        unstarted: false,
-        remainingMs: remMs,
-        ratio,
-        label: `${h}:${String(m).padStart(2, '0')}`,
-        resetMs
+        ...base,
+        label: `${h}:${String(m).padStart(2, '0')}`
     };
 }
 
@@ -2705,10 +2712,10 @@ function initToolkitFeatures() {
             align-self: center;
             vertical-align: middle;
             gap: 5px;
-            height: 24px;
+            height: 28px;
             line-height: 1;
             box-sizing: border-box;
-            padding: 0 6px;
+            padding: 2px 6px;
             margin-left: 4px;
             border-radius: 7px;
             border: 1px solid transparent;
@@ -2730,55 +2737,95 @@ function initToolkitFeatures() {
         .agy-model-quota-wrap.is-loading {
             opacity: 0.72;
         }
-        .agy-quota-5h {
+        .agy-quota-dual {
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 3px;
-            width: 30px;
+            gap: 2px;
         }
-        .agy-quota-5h-track {
-            width: 100%;
-            height: 4px;
-            border-radius: 9999px;
-            background: rgba(128, 128, 128, 0.24);
-            overflow: hidden;
-        }
-        .agy-quota-5h-fill {
-            height: 100%;
-            border-radius: 9999px;
-            transition: width 0.28s ease, background-color 0.28s ease;
-        }
-        .agy-quota-5h-time-track {
-            width: 100%;
-            height: 2px;
-            border-radius: 9999px;
-            background: rgba(128, 128, 128, 0.16);
-            overflow: hidden;
-        }
-        .agy-quota-5h-time-fill {
-            height: 100%;
-            border-radius: 9999px;
-            background: rgba(96, 165, 250, 0.78);
-            transition: width 0.28s ease;
-        }
-        .agy-quota-7d {
+        .agy-quota-line {
             display: inline-flex;
             align-items: center;
             gap: 4px;
+            height: 10px;
+            line-height: 1;
         }
-        .agy-quota-ring {
-            width: 16px;
-            height: 16px;
-            transform: rotate(-90deg);
+        .agy-quota-tag {
+            width: 15px;
+            font-size: 8.8px;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            letter-spacing: -0.02em;
+            color: var(--muted-foreground, #9aa0a6);
+            text-align: right;
             flex-shrink: 0;
         }
-        .agy-quota-7d-pct {
-            font-size: 10.5px;
+        .agy-quota-capsule {
+            display: flex;
+            flex-direction: column;
+            width: 36px;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(128, 128, 128, 0.24);
+            overflow: clip;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+        }
+        .agy-quota-cap-rem {
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            overflow: clip;
+        }
+        .agy-quota-cap-rem-fill {
+            height: 100%;
+            transition: width 0.28s ease, background-color 0.28s ease;
+        }
+        .agy-quota-cap-time {
+            width: 100%;
+            height: 2px;
+            background: rgba(128, 128, 128, 0.28);
+            overflow: clip;
+        }
+        .agy-quota-cap-time-fill {
+            height: 100%;
+            background: #3b82f6;
+            transition: width 0.28s ease;
+        }
+        .agy-quota-pct {
+            min-width: 24px;
+            font-size: 9px;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
             line-height: 1;
+            text-align: right;
             color: var(--foreground, #e8eaed);
+            flex-shrink: 0;
+        }
+        .agy-quota-bar-capsule {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 7px;
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.22);
+            overflow: clip;
+        }
+        .agy-quota-bar-rem {
+            width: 100%;
+            height: 5px;
+            overflow: clip;
+        }
+        .agy-quota-bar-time {
+            width: 100%;
+            height: 2px;
+            background: rgba(128, 128, 128, 0.28);
+            overflow: clip;
+        }
+        .agy-quota-bar-time-fill {
+            height: 100%;
+            background: #3b82f6;
+            transition: width 0.28s ease;
         }
         .agy-quota-popover {
             position: fixed;
@@ -3219,7 +3266,7 @@ function initToolkitFeatures() {
 
         if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
             wrap.title = tk('quotaLoading');
-            wrap.innerHTML = `<div class="agy-quota-5h"><div class="agy-quota-5h-track"><div class="agy-quota-5h-fill" style="width:45%;background:rgba(156,163,175,0.45);"></div></div><div class="agy-quota-5h-time-track"><div class="agy-quota-5h-time-fill" style="width:60%;opacity:0.4;"></div></div></div><div class="agy-quota-7d"><span class="agy-quota-7d-pct" style="opacity:0.6;">…</span></div>`;
+            wrap.innerHTML = `<div class="agy-quota-dual" aria-hidden="true"><div class="agy-quota-line"><span class="agy-quota-tag">5h</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:45%;background:rgba(156,163,175,0.45);"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:60%;opacity:0.4;"></span></span></span><span class="agy-quota-pct" style="opacity:0.6;">…</span></div><div class="agy-quota-line"><span class="agy-quota-tag">1w</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:45%;background:rgba(156,163,175,0.45);"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:60%;opacity:0.4;"></span></span></span><span class="agy-quota-pct" style="opacity:0.6;">…</span></div></div>`;
             return;
         }
 
@@ -3231,39 +3278,62 @@ function initToolkitFeatures() {
             return;
         }
 
+        const toSafeQuotaPct = (bucket) => {
+            if (!bucket || bucket.remaining_fraction === null || bucket.remaining_fraction === undefined || bucket.remaining_fraction === '') return null;
+            const n = Number(bucket.remaining_fraction);
+            if (!Number.isFinite(n)) return null;
+            return Math.max(0, Math.min(100, Math.round(n * 100)));
+        };
         const { b5h, b7d } = findQuotaBuckets(activeGroup);
-        const pct5h = b5h ? Math.round(b5h.remaining_fraction * 100) : null;
-        const pct7d = b7d ? Math.round(b7d.remaining_fraction * 100) : null;
+        const pct5h = toSafeQuotaPct(b5h);
+        const pct7d = toSafeQuotaPct(b7d);
+        if (pct5h === null && pct7d === null) {
+            removeQuotaPillEl();
+            return;
+        }
         const color5h = getQuotaRemainColor(pct5h !== null ? pct5h : 100);
         const color7d = getQuotaRemainColor(pct7d !== null ? pct7d : 100);
         const t5h = b5h ? compute5hTimerInfo(b5h, nowMs) : { unstarted: true, ratio: 1, label: '5:00' };
-        const dashOffset = pct7d !== null ? (QUOTA_RING_CIRC * (1 - Math.max(0, Math.min(1, pct7d / 100)))) : QUOTA_RING_CIRC;
+        const t7d = b7d ? computeWindowTimerInfo(b7d, AGY_QUOTA_WEEK_MS, nowMs) : { unstarted: true, ratio: 1 };
 
+        const isRuQuota = String(typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en').startsWith('ru');
         const parts = [activeGroup.name || tk('quotaTitle')];
         if (pct5h !== null) {
             const sub5h = t5h.unstarted ? tk('quotaFull') : formatResetCountdown(b5h.reset_time, nowMs);
-            parts.push(`${tk('quotaShort5h')}: ${pct5h}% (${sub5h})`);
+            parts.push(`5h: ${pct5h}% (${sub5h})`);
         }
         if (pct7d !== null) {
-            const sub7d = isQuotaResetUnstarted(b7d) ? tk('quotaFull') : formatResetCountdown(b7d.reset_time, nowMs);
-            parts.push(`${tk('quotaShort7d')}: ${pct7d}% (${sub7d})`);
+            const sub7d = t7d.unstarted ? tk('quotaFull') : formatResetCountdown(b7d.reset_time, nowMs);
+            parts.push(`1w: ${pct7d}% (${sub7d})`);
         }
+        parts.push(isRuQuota ? 'синяя полоска = время до сброса' : 'blue bar = time until reset');
         wrap.title = parts.join(' · ');
         wrap.setAttribute('aria-label', wrap.title);
 
-        const html5h = pct5h !== null
-            ? `<div class="agy-quota-5h"><div class="agy-quota-5h-track"><div class="agy-quota-5h-fill" style="width:${Math.max(pct5h > 0 ? 3 : 0, pct5h)}%;background:${color5h};"></div></div><div class="agy-quota-5h-time-track"><div class="agy-quota-5h-time-fill" style="width:${Math.round(t5h.ratio * 100)}%;"></div></div></div>`
-            : '';
-        const html7d = pct7d !== null
-            ? `<div class="agy-quota-7d"><svg class="agy-quota-ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="${QUOTA_RING_RADIUS}" fill="none" stroke="rgba(128,128,128,0.25)" stroke-width="2.2"/><circle cx="8" cy="8" r="${QUOTA_RING_RADIUS}" fill="none" stroke="${color7d}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${QUOTA_RING_CIRC.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"/></svg><span class="agy-quota-7d-pct">${pct7d}%</span></div>`
-            : '';
-        wrap.innerHTML = html5h + html7d;
+        const buildDualLine = (tag, pct, color, timerInfo) => {
+            if (pct === null) return '';
+            const safeW = Math.max(pct > 0 ? 3 : 0, Math.min(100, pct));
+            const timePct = timerInfo.unstarted ? 100 : Math.max(2, Math.min(100, Math.round(timerInfo.ratio * 100)));
+            const timeOpacity = timerInfo.unstarted ? '0.32' : '0.92';
+            return `<div class="agy-quota-line" data-quota-win="${tag}"><span class="agy-quota-tag">${tag}</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:${safeW}%;background:${color};"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:${timePct}%;opacity:${timeOpacity};"></span></span></span><span class="agy-quota-pct">${pct}%</span></div>`;
+        };
+        wrap.innerHTML = `<div class="agy-quota-dual" aria-hidden="true">${buildDualLine('5h', pct5h, color5h, t5h)}${buildDualLine('1w', pct7d, color7d, t7d)}</div>`;
     }
 
     function renderQuotaBucketRowHtml(bucket, label, nowMs) {
-        const pct = Math.round(bucket.remaining_fraction * 100);
-        const color = getQuotaRemainColor(pct);
+        if (!bucket || typeof bucket !== 'object') return '';
+        const rawFrac = (bucket.remaining_fraction === null || bucket.remaining_fraction === undefined || bucket.remaining_fraction === '')
+            ? NaN
+            : Number(bucket.remaining_fraction);
+        const pct = Number.isFinite(rawFrac) ? Math.max(0, Math.min(100, Math.round(rawFrac * 100))) : 0;
+        const pctLabel = Number.isFinite(rawFrac) ? `${pct}%` : '—';
+        const color = Number.isFinite(rawFrac) ? getQuotaRemainColor(pct) : 'rgba(156,163,175,0.6)';
         const unstarted = isQuotaResetUnstarted(bucket);
+        const isWeekly = bucket.window === 'weekly' || /week|7d/i.test(String(bucket.id || bucket.name || ''));
+        const tInfo = computeWindowTimerInfo(bucket, isWeekly ? AGY_QUOTA_WEEK_MS : AGY_QUOTA_FIVE_HOURS_MS, nowMs);
+        const timePct = unstarted ? 100 : Math.max(2, Math.min(100, Math.round(tInfo.ratio * 100)));
+        const timeOp = unstarted ? '0.38' : '0.92';
+        const isRuPop = String(typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en').startsWith('ru');
         let subLine = '';
         if (unstarted) {
             subLine = tk('quotaFull');
@@ -3276,9 +3346,12 @@ function initToolkitFeatures() {
         return `<div class="agy-quota-row">
             <div class="agy-quota-row-top">
                 <span class="agy-quota-row-lbl">${escapeQuotaHtml(label)}</span>
-                <span class="agy-quota-row-val" style="color:${color};">${pct}%</span>
+                <span class="agy-quota-row-val" style="color:${color};">${pctLabel}</span>
             </div>
-            <div class="agy-quota-bar-track"><div class="agy-quota-bar-fill" style="width:${Math.max(pct > 0 ? 2 : 0, pct)}%;background:${color};"></div></div>
+            <div class="agy-quota-bar-capsule" title="${escapeQuotaHtml(isRuPop ? 'Сверху: остаток лимита · Синяя снизу: время до сброса' : 'Top: remaining quota · Bottom blue: time until reset')}">
+                <div class="agy-quota-bar-rem"><div class="agy-quota-bar-fill" style="width:${Number.isFinite(rawFrac) ? Math.max(pct > 0 ? 2 : 0, Math.min(100, pct)) : 0}%;background:${color};border-radius:0;"></div></div>
+                <div class="agy-quota-bar-time"><div class="agy-quota-bar-time-fill" style="width:${timePct}%;opacity:${timeOp};"></div></div>
+            </div>
             <div class="agy-quota-row-sub">${escapeQuotaHtml(subLine)}</div>
         </div>`;
     }
@@ -9640,7 +9713,9 @@ function initToolkitFeatures() {
         } catch (e) {}
     }
 
-    const routeWatchTimer = setInterval(handleConversationRouteChange, 150);
+    const routeWatchTimer = setInterval(() => {
+        if (!document.hidden) handleConversationRouteChange();
+    }, 350);
     const ctxPollTimer = setInterval(() => pollContextUsage(0), 4000);
     const quotaPollTimer = setInterval(() => {
         if (!document.hidden && getToolkitSettings().quotaEnabled !== false) {
@@ -9654,6 +9729,7 @@ function initToolkitFeatures() {
         }
     }, 60000);
     const navSyncTimer = setInterval(() => {
+        if (document.hidden) return;
         syncPromptNavigator(false, false);
         if ((lastQuotaData && lastQuotaData.available && Array.isArray(lastQuotaData.groups) && lastQuotaData.groups.length > 0) || isQuotaLoading) {
             ensureQuotaPillMounted();

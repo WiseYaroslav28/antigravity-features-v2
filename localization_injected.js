@@ -27123,6 +27123,7 @@ function formatCompactTokens(num) {
 }
 
 const AGY_QUOTA_FIVE_HOURS_MS = 5 * 3600 * 1000;
+const AGY_QUOTA_WEEK_MS = 7 * 24 * 3600 * 1000;
 
 function escapeQuotaHtml(s) {
     return String(s == null ? '' : s)
@@ -27206,22 +27207,28 @@ function selectActiveQuotaGroup(groups, activeModelText) {
     return groups[0];
 }
 
-function compute5hTimerInfo(bucket, nowMs = Date.now()) {
+function computeWindowTimerInfo(bucket, windowMs, nowMs = Date.now()) {
+    const safeWin = Math.max(60000, Number(windowMs) || AGY_QUOTA_FIVE_HOURS_MS);
     if (isQuotaResetUnstarted(bucket)) {
-        return { unstarted: true, remainingMs: AGY_QUOTA_FIVE_HOURS_MS, ratio: 1, label: '5:00', resetMs: 0 };
+        return { unstarted: true, remainingMs: safeWin, ratio: 1, resetMs: 0 };
     }
     const resetMs = Date.parse(bucket.reset_time);
-    const remMs = Math.max(0, Math.min(AGY_QUOTA_FIVE_HOURS_MS, resetMs - nowMs));
-    const ratio = Math.max(0, Math.min(1, remMs / AGY_QUOTA_FIVE_HOURS_MS));
-    const totalMins = Math.ceil(remMs / 60000);
+    const remMs = Math.max(0, Math.min(safeWin, resetMs - nowMs));
+    const ratio = Math.max(0, Math.min(1, remMs / safeWin));
+    return { unstarted: false, remainingMs: remMs, ratio, resetMs };
+}
+
+function compute5hTimerInfo(bucket, nowMs = Date.now()) {
+    const base = computeWindowTimerInfo(bucket, AGY_QUOTA_FIVE_HOURS_MS, nowMs);
+    if (base.unstarted) {
+        return { ...base, label: '5:00' };
+    }
+    const totalMins = Math.ceil(base.remainingMs / 60000);
     const h = Math.floor(totalMins / 60);
     const m = totalMins % 60;
     return {
-        unstarted: false,
-        remainingMs: remMs,
-        ratio,
-        label: `${h}:${String(m).padStart(2, '0')}`,
-        resetMs
+        ...base,
+        label: `${h}:${String(m).padStart(2, '0')}`
     };
 }
 
@@ -29512,10 +29519,10 @@ function initToolkitFeatures() {
             align-self: center;
             vertical-align: middle;
             gap: 5px;
-            height: 24px;
+            height: 28px;
             line-height: 1;
             box-sizing: border-box;
-            padding: 0 6px;
+            padding: 2px 6px;
             margin-left: 4px;
             border-radius: 7px;
             border: 1px solid transparent;
@@ -29537,55 +29544,95 @@ function initToolkitFeatures() {
         .agy-model-quota-wrap.is-loading {
             opacity: 0.72;
         }
-        .agy-quota-5h {
+        .agy-quota-dual {
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 3px;
-            width: 30px;
+            gap: 2px;
         }
-        .agy-quota-5h-track {
-            width: 100%;
-            height: 4px;
-            border-radius: 9999px;
-            background: rgba(128, 128, 128, 0.24);
-            overflow: hidden;
-        }
-        .agy-quota-5h-fill {
-            height: 100%;
-            border-radius: 9999px;
-            transition: width 0.28s ease, background-color 0.28s ease;
-        }
-        .agy-quota-5h-time-track {
-            width: 100%;
-            height: 2px;
-            border-radius: 9999px;
-            background: rgba(128, 128, 128, 0.16);
-            overflow: hidden;
-        }
-        .agy-quota-5h-time-fill {
-            height: 100%;
-            border-radius: 9999px;
-            background: rgba(96, 165, 250, 0.78);
-            transition: width 0.28s ease;
-        }
-        .agy-quota-7d {
+        .agy-quota-line {
             display: inline-flex;
             align-items: center;
             gap: 4px;
+            height: 10px;
+            line-height: 1;
         }
-        .agy-quota-ring {
-            width: 16px;
-            height: 16px;
-            transform: rotate(-90deg);
+        .agy-quota-tag {
+            width: 15px;
+            font-size: 8.8px;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            letter-spacing: -0.02em;
+            color: var(--muted-foreground, #9aa0a6);
+            text-align: right;
             flex-shrink: 0;
         }
-        .agy-quota-7d-pct {
-            font-size: 10.5px;
+        .agy-quota-capsule {
+            display: flex;
+            flex-direction: column;
+            width: 36px;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(128, 128, 128, 0.24);
+            overflow: clip;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+        }
+        .agy-quota-cap-rem {
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            overflow: clip;
+        }
+        .agy-quota-cap-rem-fill {
+            height: 100%;
+            transition: width 0.28s ease, background-color 0.28s ease;
+        }
+        .agy-quota-cap-time {
+            width: 100%;
+            height: 2px;
+            background: rgba(128, 128, 128, 0.28);
+            overflow: clip;
+        }
+        .agy-quota-cap-time-fill {
+            height: 100%;
+            background: #3b82f6;
+            transition: width 0.28s ease;
+        }
+        .agy-quota-pct {
+            min-width: 24px;
+            font-size: 9px;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
             line-height: 1;
+            text-align: right;
             color: var(--foreground, #e8eaed);
+            flex-shrink: 0;
+        }
+        .agy-quota-bar-capsule {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 7px;
+            border-radius: 9999px;
+            background: rgba(128, 128, 128, 0.22);
+            overflow: clip;
+        }
+        .agy-quota-bar-rem {
+            width: 100%;
+            height: 5px;
+            overflow: clip;
+        }
+        .agy-quota-bar-time {
+            width: 100%;
+            height: 2px;
+            background: rgba(128, 128, 128, 0.28);
+            overflow: clip;
+        }
+        .agy-quota-bar-time-fill {
+            height: 100%;
+            background: #3b82f6;
+            transition: width 0.28s ease;
         }
         .agy-quota-popover {
             position: fixed;
@@ -30026,7 +30073,7 @@ function initToolkitFeatures() {
 
         if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
             wrap.title = tk('quotaLoading');
-            wrap.innerHTML = `<div class="agy-quota-5h"><div class="agy-quota-5h-track"><div class="agy-quota-5h-fill" style="width:45%;background:rgba(156,163,175,0.45);"></div></div><div class="agy-quota-5h-time-track"><div class="agy-quota-5h-time-fill" style="width:60%;opacity:0.4;"></div></div></div><div class="agy-quota-7d"><span class="agy-quota-7d-pct" style="opacity:0.6;">…</span></div>`;
+            wrap.innerHTML = `<div class="agy-quota-dual" aria-hidden="true"><div class="agy-quota-line"><span class="agy-quota-tag">5h</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:45%;background:rgba(156,163,175,0.45);"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:60%;opacity:0.4;"></span></span></span><span class="agy-quota-pct" style="opacity:0.6;">…</span></div><div class="agy-quota-line"><span class="agy-quota-tag">1w</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:45%;background:rgba(156,163,175,0.45);"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:60%;opacity:0.4;"></span></span></span><span class="agy-quota-pct" style="opacity:0.6;">…</span></div></div>`;
             return;
         }
 
@@ -30038,39 +30085,62 @@ function initToolkitFeatures() {
             return;
         }
 
+        const toSafeQuotaPct = (bucket) => {
+            if (!bucket || bucket.remaining_fraction === null || bucket.remaining_fraction === undefined || bucket.remaining_fraction === '') return null;
+            const n = Number(bucket.remaining_fraction);
+            if (!Number.isFinite(n)) return null;
+            return Math.max(0, Math.min(100, Math.round(n * 100)));
+        };
         const { b5h, b7d } = findQuotaBuckets(activeGroup);
-        const pct5h = b5h ? Math.round(b5h.remaining_fraction * 100) : null;
-        const pct7d = b7d ? Math.round(b7d.remaining_fraction * 100) : null;
+        const pct5h = toSafeQuotaPct(b5h);
+        const pct7d = toSafeQuotaPct(b7d);
+        if (pct5h === null && pct7d === null) {
+            removeQuotaPillEl();
+            return;
+        }
         const color5h = getQuotaRemainColor(pct5h !== null ? pct5h : 100);
         const color7d = getQuotaRemainColor(pct7d !== null ? pct7d : 100);
         const t5h = b5h ? compute5hTimerInfo(b5h, nowMs) : { unstarted: true, ratio: 1, label: '5:00' };
-        const dashOffset = pct7d !== null ? (QUOTA_RING_CIRC * (1 - Math.max(0, Math.min(1, pct7d / 100)))) : QUOTA_RING_CIRC;
+        const t7d = b7d ? computeWindowTimerInfo(b7d, AGY_QUOTA_WEEK_MS, nowMs) : { unstarted: true, ratio: 1 };
 
+        const isRuQuota = String(typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en').startsWith('ru');
         const parts = [activeGroup.name || tk('quotaTitle')];
         if (pct5h !== null) {
             const sub5h = t5h.unstarted ? tk('quotaFull') : formatResetCountdown(b5h.reset_time, nowMs);
-            parts.push(`${tk('quotaShort5h')}: ${pct5h}% (${sub5h})`);
+            parts.push(`5h: ${pct5h}% (${sub5h})`);
         }
         if (pct7d !== null) {
-            const sub7d = isQuotaResetUnstarted(b7d) ? tk('quotaFull') : formatResetCountdown(b7d.reset_time, nowMs);
-            parts.push(`${tk('quotaShort7d')}: ${pct7d}% (${sub7d})`);
+            const sub7d = t7d.unstarted ? tk('quotaFull') : formatResetCountdown(b7d.reset_time, nowMs);
+            parts.push(`1w: ${pct7d}% (${sub7d})`);
         }
+        parts.push(isRuQuota ? 'синяя полоска = время до сброса' : 'blue bar = time until reset');
         wrap.title = parts.join(' · ');
         wrap.setAttribute('aria-label', wrap.title);
 
-        const html5h = pct5h !== null
-            ? `<div class="agy-quota-5h"><div class="agy-quota-5h-track"><div class="agy-quota-5h-fill" style="width:${Math.max(pct5h > 0 ? 3 : 0, pct5h)}%;background:${color5h};"></div></div><div class="agy-quota-5h-time-track"><div class="agy-quota-5h-time-fill" style="width:${Math.round(t5h.ratio * 100)}%;"></div></div></div>`
-            : '';
-        const html7d = pct7d !== null
-            ? `<div class="agy-quota-7d"><svg class="agy-quota-ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="${QUOTA_RING_RADIUS}" fill="none" stroke="rgba(128,128,128,0.25)" stroke-width="2.2"/><circle cx="8" cy="8" r="${QUOTA_RING_RADIUS}" fill="none" stroke="${color7d}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${QUOTA_RING_CIRC.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"/></svg><span class="agy-quota-7d-pct">${pct7d}%</span></div>`
-            : '';
-        wrap.innerHTML = html5h + html7d;
+        const buildDualLine = (tag, pct, color, timerInfo) => {
+            if (pct === null) return '';
+            const safeW = Math.max(pct > 0 ? 3 : 0, Math.min(100, pct));
+            const timePct = timerInfo.unstarted ? 100 : Math.max(2, Math.min(100, Math.round(timerInfo.ratio * 100)));
+            const timeOpacity = timerInfo.unstarted ? '0.32' : '0.92';
+            return `<div class="agy-quota-line" data-quota-win="${tag}"><span class="agy-quota-tag">${tag}</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:${safeW}%;background:${color};"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:${timePct}%;opacity:${timeOpacity};"></span></span></span><span class="agy-quota-pct">${pct}%</span></div>`;
+        };
+        wrap.innerHTML = `<div class="agy-quota-dual" aria-hidden="true">${buildDualLine('5h', pct5h, color5h, t5h)}${buildDualLine('1w', pct7d, color7d, t7d)}</div>`;
     }
 
     function renderQuotaBucketRowHtml(bucket, label, nowMs) {
-        const pct = Math.round(bucket.remaining_fraction * 100);
-        const color = getQuotaRemainColor(pct);
+        if (!bucket || typeof bucket !== 'object') return '';
+        const rawFrac = (bucket.remaining_fraction === null || bucket.remaining_fraction === undefined || bucket.remaining_fraction === '')
+            ? NaN
+            : Number(bucket.remaining_fraction);
+        const pct = Number.isFinite(rawFrac) ? Math.max(0, Math.min(100, Math.round(rawFrac * 100))) : 0;
+        const pctLabel = Number.isFinite(rawFrac) ? `${pct}%` : '—';
+        const color = Number.isFinite(rawFrac) ? getQuotaRemainColor(pct) : 'rgba(156,163,175,0.6)';
         const unstarted = isQuotaResetUnstarted(bucket);
+        const isWeekly = bucket.window === 'weekly' || /week|7d/i.test(String(bucket.id || bucket.name || ''));
+        const tInfo = computeWindowTimerInfo(bucket, isWeekly ? AGY_QUOTA_WEEK_MS : AGY_QUOTA_FIVE_HOURS_MS, nowMs);
+        const timePct = unstarted ? 100 : Math.max(2, Math.min(100, Math.round(tInfo.ratio * 100)));
+        const timeOp = unstarted ? '0.38' : '0.92';
+        const isRuPop = String(typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en').startsWith('ru');
         let subLine = '';
         if (unstarted) {
             subLine = tk('quotaFull');
@@ -30083,9 +30153,12 @@ function initToolkitFeatures() {
         return `<div class="agy-quota-row">
             <div class="agy-quota-row-top">
                 <span class="agy-quota-row-lbl">${escapeQuotaHtml(label)}</span>
-                <span class="agy-quota-row-val" style="color:${color};">${pct}%</span>
+                <span class="agy-quota-row-val" style="color:${color};">${pctLabel}</span>
             </div>
-            <div class="agy-quota-bar-track"><div class="agy-quota-bar-fill" style="width:${Math.max(pct > 0 ? 2 : 0, pct)}%;background:${color};"></div></div>
+            <div class="agy-quota-bar-capsule" title="${escapeQuotaHtml(isRuPop ? 'Сверху: остаток лимита · Синяя снизу: время до сброса' : 'Top: remaining quota · Bottom blue: time until reset')}">
+                <div class="agy-quota-bar-rem"><div class="agy-quota-bar-fill" style="width:${Number.isFinite(rawFrac) ? Math.max(pct > 0 ? 2 : 0, Math.min(100, pct)) : 0}%;background:${color};border-radius:0;"></div></div>
+                <div class="agy-quota-bar-time"><div class="agy-quota-bar-time-fill" style="width:${timePct}%;opacity:${timeOp};"></div></div>
+            </div>
             <div class="agy-quota-row-sub">${escapeQuotaHtml(subLine)}</div>
         </div>`;
     }
@@ -36447,7 +36520,9 @@ function initToolkitFeatures() {
         } catch (e) {}
     }
 
-    const routeWatchTimer = setInterval(handleConversationRouteChange, 150);
+    const routeWatchTimer = setInterval(() => {
+        if (!document.hidden) handleConversationRouteChange();
+    }, 350);
     const ctxPollTimer = setInterval(() => pollContextUsage(0), 4000);
     const quotaPollTimer = setInterval(() => {
         if (!document.hidden && getToolkitSettings().quotaEnabled !== false) {
@@ -36461,6 +36536,7 @@ function initToolkitFeatures() {
         }
     }, 60000);
     const navSyncTimer = setInterval(() => {
+        if (document.hidden) return;
         syncPromptNavigator(false, false);
         if ((lastQuotaData && lastQuotaData.available && Array.isArray(lastQuotaData.groups) && lastQuotaData.groups.length > 0) || isQuotaLoading) {
             ensureQuotaPillMounted();
@@ -36871,6 +36947,7 @@ function initLanguageSwitcher() {
 
                     <div class="agy-byok-intro" id="tk-byok-intro" style="display:none;margin-top:6px;padding-top:6px;border-top:1px solid rgba(160,174,192,0.16);">
                         <div class="agy-row-hint agy-byok-desc" id="tk-byok-intro-desc">Free Google AI Studio key powers Gemma 4 (14.4k/day), Flash Lite (500/day), Smart Compact, Project Memory, and Decision 1 (10k/day). Stored locally on your PC only.</div>
+                        <div class="agy-byok-tip-box" id="tk-byok-intro-tip"></div>
                         <button type="button" class="agy-byok-link-btn" id="tk-byok-get-key-link">Get free key in Google AI Studio ↗</button>
                     </div>
 
@@ -36916,6 +36993,8 @@ function initLanguageSwitcher() {
                     <div class="agy-byok-keys-list" id="tk-byok-keys-list"></div>
 
                     <div class="agy-byok-models-wrap" id="tk-byok-models-wrap" style="display:none;"></div>
+
+                    <div class="agy-byok-tip-box" id="tk-byok-multiproj-tip" style="display:none;"></div>
 
                     <details id="tk-byok-logs-details" style="display:none;margin-top:4px;">
                         <summary class="agy-adv-summary" id="tk-byok-logs-summary" style="font-size:10.5px;">Последние запросы ▾</summary>
@@ -37864,9 +37943,8 @@ function initLanguageSwitcher() {
             font-size: 10.6px;
         }
         .agy-byok-m-name {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
+            display: block;
+            flex: 1 1 auto;
             min-width: 0;
             color: var(--foreground, #e8eaed);
             font-weight: 500;
@@ -37875,6 +37953,7 @@ function initLanguageSwitcher() {
             text-overflow: ellipsis;
         }
         .agy-byok-m-role {
+            margin-inline-start: 4px;
             font-size: 9.4px;
             color: var(--muted-foreground, #8e94a0);
             font-weight: 400;
@@ -37903,6 +37982,65 @@ function initLanguageSwitcher() {
         }
         .agy-byok-m-fill.warn { background: #fbbf24; }
         .agy-byok-m-fill.full { background: #f87171; }
+        .agy-byok-m-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 72px;
+            gap: 8px;
+            align-items: center;
+        }
+        .agy-byok-m-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .agy-byok-m-col-rpm {
+            border-inline-start: 1px solid rgba(148, 163, 184, 0.14);
+            padding-inline-start: 7px;
+        }
+        .agy-byok-m-val.rpm-active { color: #60a5fa; font-weight: 600; }
+        .agy-byok-m-prog {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            width: 100%;
+            height: 3px;
+            border: 0 solid;
+            border-radius: 1e5px;
+            background: rgba(148, 163, 184, 0.16);
+            overflow: clip;
+            --byok-prog-fill: #34d399;
+        }
+        .agy-byok-m-prog.has-val::-webkit-progress-value {
+            min-width: 3px;
+        }
+        .agy-byok-m-prog.warn { --byok-prog-fill: #fbbf24; }
+        .agy-byok-m-prog.full { --byok-prog-fill: #f87171; }
+        .agy-byok-m-prog.rpm { --byok-prog-fill: #60a5fa; }
+        .agy-byok-m-prog.rpm.warn { --byok-prog-fill: #fbbf24; }
+        .agy-byok-m-prog.rpm.full { --byok-prog-fill: #f87171; }
+        .agy-byok-m-prog::-webkit-progress-bar {
+            background: transparent;
+        }
+        .agy-byok-m-prog::-webkit-progress-value {
+            background: var(--byok-prog-fill, #34d399);
+            border-radius: 1e5px;
+            transition: inline-size 0.2s ease;
+        }
+        .agy-byok-m-prog::-moz-progress-bar {
+            background: var(--byok-prog-fill, #34d399);
+            border-radius: 1e5px;
+            transition: inline-size 0.2s ease;
+        }
+        .agy-byok-tip-box {
+            font-size: 10.1px;
+            line-height: 1.38;
+            padding: 6px 8px;
+            border-radius: 7px;
+            background: rgba(16, 185, 129, 0.07);
+            border: 1px solid rgba(52, 211, 153, 0.20);
+            color: var(--muted-foreground, #b2bcc9);
+        }
         .agy-ext-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
         .agy-ext-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .agy-ext-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -39214,6 +39352,20 @@ function initLanguageSwitcher() {
         const cmUsage = (st && st.crossmemUsage && st.crossmemUsage.ok) ? st.crossmemUsage : null;
         const decUsedLocal = Number(st?.totalRpdUsed || 0);
         const decCapLocal = Math.max(1, Number(st?.totalRpdCapacity || 9500));
+        const toFiniteNonNeg = (v, fb = 0) => {
+            const n = Number(v);
+            return Number.isFinite(n) && n >= 0 ? n : fb;
+        };
+        const enabledKeyCnt = Math.max(
+            1,
+            toFiniteNonNeg(st?.enabledKeysCount, 0)
+            || keys.filter((k) => k && k.state !== 'disabled' && !k.disabled).length
+            || 1
+        );
+        const decRpmLocal = toFiniteNonNeg(st?.totalRpmUsed, toFiniteNonNeg(st?.rpmUsed, 0));
+        const decTpmLocal = toFiniteNonNeg(st?.totalTpmUsed, 0);
+        const decRpmPerKey = toFiniteNonNeg(st?.rpmLimit, 200) || 200;
+        const decTpmPerKey = toFiniteNonNeg(st?.tpmLimit, 50000) || 50000;
         const mergedModels = [];
         if (cmUsage && Array.isArray(cmUsage.models)) {
             const roleMap = isRuUi
@@ -39234,27 +39386,44 @@ function initLanguageSwitcher() {
                     'gemini-2.5-flash-lite': 'fallback',
                 };
             for (const m of cmUsage.models) {
+                if (!m || typeof m !== 'object') continue;
                 const isDec = m.id === 'gemini-decision-1';
-                const used = isDec ? (Number(m.usedToday || 0) + decUsedLocal) : Number(m.usedToday || 0);
-                const lim = isDec ? decCapLocal : Number(m.rpdLimit || 0);
+                const used = isDec ? (toFiniteNonNeg(m.usedToday, 0) + toFiniteNonNeg(decUsedLocal, 0)) : toFiniteNonNeg(m.usedToday, 0);
+                const lim = isDec ? toFiniteNonNeg(decCapLocal, 9500) : toFiniteNonNeg(m.rpdLimit, 0);
+                const rpmLim = toFiniteNonNeg(m.rpmLimit, toFiniteNonNeg(m.rpm, 0) * enabledKeyCnt);
+                const rpmUsed = toFiniteNonNeg(m.rpmUsed, 0) + (isDec ? decRpmLocal : 0);
+                const tpmLim = toFiniteNonNeg(m.tpmLimit, toFiniteNonNeg(m.tpm, 0) * enabledKeyCnt);
+                const tpmUsed = toFiniteNonNeg(m.tpmUsed, 0) + (isDec ? decTpmLocal : 0);
                 mergedModels.push({
                     id: m.id,
                     label: m.label || m.id,
                     role: roleMap[m.id] || (m.category === 'custom' ? (isRuUi ? 'своя модель' : 'custom') : ''),
                     used,
                     limit: lim,
+                    rpmUsed,
+                    rpmLimit: rpmLim,
+                    tpmUsed,
+                    tpmLimit: tpmLim,
+                    cooldownSec: Math.round(toFiniteNonNeg(m.cooldownSec, 0)),
                     exhausted: Boolean(m.exhausted) || (lim > 0 && used >= lim),
-                    note: isDec ? (isRuUi ? `мягкий лимит (из ${formatCompactRpd(Number(m.rpdLimit || 10000))} free RPD)` : `soft cap of ${formatCompactRpd(Number(m.rpdLimit || 10000))} free RPD`) : '',
+                    note: isDec ? (isRuUi ? `мягкий лимит (из ${formatCompactRpd(toFiniteNonNeg(m.rpdLimit, 10000))} free RPD)` : `soft cap of ${formatCompactRpd(toFiniteNonNeg(m.rpdLimit, 10000))} free RPD`) : '',
                 });
             }
         } else if (configured) {
+            const safeDecUsed = toFiniteNonNeg(decUsedLocal, 0);
+            const safeDecCap = Math.max(1, toFiniteNonNeg(decCapLocal, 9500));
             mergedModels.push({
                 id: 'gemini-decision-1',
                 label: 'Gemini Decision 1',
                 role: 'rerank · MCP',
-                used: decUsedLocal,
-                limit: decCapLocal,
-                exhausted: decUsedLocal >= decCapLocal,
+                used: safeDecUsed,
+                limit: safeDecCap,
+                rpmUsed: decRpmLocal,
+                rpmLimit: decRpmPerKey * enabledKeyCnt,
+                tpmUsed: decTpmLocal,
+                tpmLimit: decTpmPerKey * enabledKeyCnt,
+                cooldownSec: 0,
+                exhausted: safeDecUsed >= safeDecCap,
                 note: isRuUi ? 'мягкий лимит (из 10k free RPD)' : 'soft cap of 10k free RPD',
             });
         }
@@ -39356,19 +39525,30 @@ function initLanguageSwitcher() {
                 listEl.appendChild(row);
             });
         }
-        // Per-model Gemini API daily usage breakdown (so every model sharing this key is visible!)
+        // Per-model Gemini API daily (RPD) + per-minute (RPM) usage breakdown
         const modelsWrap = document.getElementById('tk-byok-models-wrap');
         if (modelsWrap) {
             modelsWrap.replaceChildren();
             if (configured && mergedModels.length) {
                 modelsWrap.style.display = 'flex';
                 const hdr = document.createElement('div');
-                hdr.className = 'agy-byok-models-hdr';
+                hdr.className = 'agy-byok-models-hdr agy-byok-m-grid';
+                const hlWrap = document.createElement('div');
+                hlWrap.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0;';
                 const hl = document.createElement('span');
-                hl.textContent = isRuUi ? 'Модели ключа (RPD / сутки)' : 'Models on key (daily RPD)';
-                const hr = document.createElement('span');
-                hr.textContent = isRuUi ? 'PT полночь' : 'PT midnight';
-                hdr.append(hl, hr);
+                hl.textContent = isRuUi ? 'Модели ключа' : 'Models on key';
+                const hDay = document.createElement('span');
+                hDay.textContent = isRuUi ? 'Сутки (RPD)' : 'Day (RPD)';
+                hDay.title = isRuUi ? 'Сброс в полночь по тихоокеанскому времени (PT)' : 'Resets at Pacific Time midnight';
+                hlWrap.append(hl, hDay);
+                const hMin = document.createElement('span');
+                hMin.className = 'agy-byok-m-col-rpm';
+                hMin.style.cssText = 'text-align:end;white-space:nowrap;';
+                hMin.textContent = isRuUi ? 'Мин (RPM)' : 'Min (RPM)';
+                hMin.title = isRuUi
+                    ? 'Скользящее окно 60 сек. При достижении RPM/TPM запрос автоматически уходит на следующую модель до ошибки 429.'
+                    : 'Sliding 60s window. Automatically routes to the next model before hitting HTTP 429.';
+                hdr.append(hlWrap, hMin);
                 modelsWrap.append(hdr);
 
                 // Used models float smoothly to top, preserving catalog order otherwise
@@ -39378,8 +39558,18 @@ function initLanguageSwitcher() {
                 });
                 for (const m of ordered) {
                     const mr = document.createElement('div');
-                    mr.className = 'agy-byok-m-row';
-                    if (m.note) mr.title = m.note;
+                    mr.className = 'agy-byok-m-row agy-byok-m-grid';
+                    const tipParts = [m.label];
+                    if (m.limit > 0) tipParts.push(isRuUi ? `Сутки: ${m.used}/${m.limit} RPD` : `Daily: ${m.used}/${m.limit} RPD`);
+                    if (m.rpmLimit > 0) tipParts.push(isRuUi ? `60 сек: ${m.rpmUsed}/${m.rpmLimit} RPM` : `60s: ${m.rpmUsed}/${m.rpmLimit} RPM`);
+                    if (m.tpmLimit > 0) tipParts.push(`TPM: ${formatCompactRpd(m.tpmUsed)}/${formatCompactRpd(m.tpmLimit)}`);
+                    if (m.cooldownSec > 0) tipParts.push(isRuUi ? `Охлаждение: ${m.cooldownSec}с` : `Cooldown: ${m.cooldownSec}s`);
+                    if (m.note) tipParts.push(m.note);
+                    mr.title = tipParts.join(' · ');
+
+                    // Column 1: Model name + Daily RPD bar
+                    const colDay = document.createElement('div');
+                    colDay.className = 'agy-byok-m-col';
                     const mt = document.createElement('div');
                     mt.className = 'agy-byok-m-top';
                     const mn = document.createElement('span');
@@ -39396,24 +39586,72 @@ function initLanguageSwitcher() {
                     const mv = document.createElement('span');
                     mv.className = 'agy-byok-m-val' + (cls ? ' ' + cls : '');
                     mv.textContent = m.limit > 0
-                        ? `${formatCompactRpd(m.used)} / ${formatCompactRpd(m.limit)}`
-                        : `${formatCompactRpd(m.used)} req`;
+                        ? `${formatCompactRpd(m.used)}/${formatCompactRpd(m.limit)}`
+                        : `${formatCompactRpd(m.used)}`;
                     mt.append(mn, mv);
-                    mr.append(mt);
-                    if (m.limit > 0) {
-                        const tr = document.createElement('div');
-                        tr.className = 'agy-byok-m-track';
-                        const fl = document.createElement('div');
-                        fl.className = 'agy-byok-m-fill' + (cls === 'warn' || cls === 'full' ? ' ' + cls : '');
-                        fl.style.width = (m.used > 0 ? Math.max(4, Math.min(100, Math.round(ratio * 100))) : 0) + '%';
-                        tr.append(fl);
-                        mr.append(tr);
+                    colDay.append(mt);
+                    if (Number.isFinite(m.limit) && m.limit > 0) {
+                        const safeDayVal = Number.isFinite(m.used) ? Math.min(m.limit, Math.max(0, m.used)) : 0;
+                        const prog = document.createElement('progress');
+                        prog.className = 'agy-byok-m-prog' + (cls === 'warn' || cls === 'full' ? ' ' + cls : '') + (safeDayVal > 0 ? ' has-val' : '');
+                        prog.max = m.limit;
+                        prog.value = safeDayVal;
+                        prog.setAttribute('aria-label', `${m.label} RPD ${safeDayVal}/${m.limit}`);
+                        colDay.append(prog);
                     }
+
+                    // Column 2: Compact per-minute RPM mini-bar (60s sliding window)
+                    const colMin = document.createElement('div');
+                    colMin.className = 'agy-byok-m-col agy-byok-m-col-rpm';
+                    const rpmTop = document.createElement('div');
+                    rpmTop.className = 'agy-byok-m-top';
+                    rpmTop.style.justifyContent = 'flex-end';
+                    const rpmRatio = m.rpmLimit > 0 ? (m.rpmUsed / m.rpmLimit) : 0;
+                    const rpmCls = m.cooldownSec > 0
+                        ? 'warn'
+                        : (m.rpmLimit > 0 && m.rpmUsed >= m.rpmLimit
+                            ? 'full'
+                            : (rpmRatio >= 0.75 ? 'warn' : (m.rpmUsed > 0 ? 'rpm-active' : '')));
+                    const rv = document.createElement('span');
+                    rv.className = 'agy-byok-m-val' + (rpmCls ? ' ' + rpmCls : '');
+                    rv.textContent = m.cooldownSec > 0
+                        ? `⏳${m.cooldownSec}s`
+                        : (m.rpmLimit > 0 ? `${m.rpmUsed}/${m.rpmLimit}` : '—');
+                    rpmTop.append(rv);
+                    colMin.append(rpmTop);
+                    if (Number.isFinite(m.rpmLimit) && m.rpmLimit > 0) {
+                        const safeRpmVal = m.cooldownSec > 0
+                            ? m.rpmLimit
+                            : (Number.isFinite(m.rpmUsed) ? Math.min(m.rpmLimit, Math.max(0, m.rpmUsed)) : 0);
+                        const rProg = document.createElement('progress');
+                        rProg.className = 'agy-byok-m-prog rpm' + (rpmCls === 'warn' || rpmCls === 'full' ? ' ' + rpmCls : '') + (safeRpmVal > 0 ? ' has-val' : '');
+                        rProg.max = m.rpmLimit;
+                        rProg.value = safeRpmVal;
+                        rProg.setAttribute('aria-label', m.cooldownSec > 0
+                            ? `${m.label} RPM cooldown ${m.cooldownSec}s`
+                            : `${m.label} RPM ${safeRpmVal}/${m.rpmLimit}`);
+                        colMin.append(rProg);
+                    }
+
+                    mr.append(colDay, colMin);
                     modelsWrap.append(mr);
                 }
             } else {
                 modelsWrap.style.display = 'none';
             }
+        }
+
+        const multiProjTipTxt = isRuUi
+            ? '💡 Чтобы суммировать бесплатные лимиты, создавайте отдельные проекты в Google AI Studio (1 ключ = 1 проект). Несколько ключей внутри одного проекта делят общий лимит. При подходе к RPM/TPM каскад сам переходит на следующую модель до ошибки 429.'
+            : '💡 To stack free-tier quotas, create separate projects in Google AI Studio (1 key per project). Multiple keys in the same project share one quota pool. Approaching RPM/TPM automatically routes to the next model before HTTP 429.';
+        const mainTipEl = document.getElementById('tk-byok-multiproj-tip');
+        if (mainTipEl) {
+            mainTipEl.textContent = multiProjTipTxt;
+            mainTipEl.style.display = configured ? 'block' : 'none';
+        }
+        const introTipEl = document.getElementById('tk-byok-intro-tip');
+        if (introTipEl) {
+            introTipEl.textContent = multiProjTipTxt;
         }
 
         // Recent LLM request log (transparent 200 / 503 / 408 latency diagnostics right inside Models!)
@@ -42117,7 +42355,9 @@ function initLanguageSwitcher() {
     };
     window.addEventListener('resize', localResizeHandler);
     window.addEventListener('pointerdown', localPointerHandler, true);
-    const localTopbarInterval = setInterval(syncTopbarPosition, 1500);
+    const localTopbarInterval = setInterval(() => {
+        if (!document.hidden) syncTopbarPosition();
+    }, 2500);
 
     function renderVersionState(extraStatusText) {
         if (isBusyUpdating) return;
@@ -42483,8 +42723,12 @@ function initLanguageSwitcher() {
     if (supportBtn) supportBtn.addEventListener('click', (e) => { e.stopPropagation(); openExternalUrl(AGY_TRIBUTE_URL); });
     if (feedbackBtn) feedbackBtn.addEventListener('click', (e) => { e.stopPropagation(); openExternalUrl(`https://github.com/${AGY_GITHUB_REPO}/issues/new/choose`); });
 
-    const localStatusInterval = setInterval(checkUpdateStatus, 4000);
-    const localRemoteCheckInterval = setInterval(checkGithubRemoteVersion, 45000);
+    const localStatusInterval = setInterval(() => {
+        if (!document.hidden) checkUpdateStatus();
+    }, 8000);
+    const localRemoteCheckInterval = setInterval(() => {
+        if (!document.hidden) checkGithubRemoteVersion();
+    }, 45000);
 
     if (typeof window.__ag_register_disposer === 'function') {
         window.__ag_register_disposer(() => {
