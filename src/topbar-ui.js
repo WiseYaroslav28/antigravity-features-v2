@@ -2284,28 +2284,52 @@ function initLanguageSwitcher() {
                     hT.textContent = isRu ? 'Плавающая панель (HUD)' : 'Floating Overlay HUD';
                     const hD = document.createElement('div');
                     hD.className = 'agy-mod-item-desc';
-                    hD.textContent = hst.running
-                        ? (isRu ? '✅ Работает (прячется внутри AntiGravity)' : '✅ Running (auto-hides in AntiGravity)')
-                        : (isRu ? 'Прилипает к Codex и Claude без патча файлов' : 'Docks to Codex & Claude without patching files');
+                    const isStuck = hst.running && hst.companionAlive === false;
+                    if (hst.running && hst.companionAlive) {
+                        const dk = String(hst.dockedApp || '');
+                        hD.textContent = dk === 'codex'
+                            ? (isRu ? '✅ Прикреплена к окну Codex' : '✅ Docked to Codex window')
+                            : dk === 'claude'
+                                ? (isRu ? '✅ Прикреплена к окну Claude' : '✅ Docked to Claude window')
+                                : dk === 'pinned'
+                                    ? (isRu ? '✅ Закреплена поверх всех окон' : '✅ Pinned above windows')
+                                    : (isRu ? '✅ В трее — ждёт окно Codex или Claude' : '✅ Active in tray — waiting for Codex/Claude');
+                    } else if (isStuck) {
+                        hD.textContent = isRu ? '⚠️ Окно панели не отвечает — нажмите «Показать»' : '⚠️ Overlay window inactive — click Retry';
+                    } else {
+                        hD.textContent = isRu ? 'Прилипает к Codex и Claude (в т.ч. на 2-м мониторе)' : 'Docks to Codex & Claude (multi-monitor aware)';
+                    }
                     hLeft.append(hT, hD);
                     const hBtn = document.createElement('button');
                     hBtn.type = 'button';
                     hBtn.className = 'agy-mod-app-btn';
-                    hBtn.textContent = hst.running ? (isRu ? 'Выкл' : 'Stop') : (isRu ? 'Запустить' : 'Launch');
+                    hBtn.textContent = isStuck
+                        ? (isRu ? 'Показать' : 'Show')
+                        : (hst.running ? (isRu ? 'Выкл' : 'Stop') : (isRu ? 'Запустить' : 'Launch'));
                     hBtn.addEventListener('click', async (ev) => {
                         ev.stopPropagation();
                         hBtn.disabled = true;
                         try {
-                            const wantOn = !hst.running;
+                            const wantOn = !hst.running || isStuck;
                             const tr = await fetch('http://127.0.0.1:39228/api/crossmem/hud', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ enabled: wantOn })
                             });
                             const tj = await tr.json();
-                            setCmMsg(tj.ok
-                                ? (wantOn ? (isRu ? 'HUD запущен — появится при открытии Codex или Claude (иконка в трее).' : 'HUD started — docks to Codex/Claude (tray icon active).') : (isRu ? 'HUD остановлен.' : 'HUD stopped.'))
-                                : (tj.error || 'Error'), !tj.ok);
+                            if (tj.ok) {
+                                if (!wantOn) {
+                                    setCmMsg(isRu ? 'HUD остановлен.' : 'HUD stopped.', false);
+                                } else if (tj.companionAlive) {
+                                    setCmMsg(isRu
+                                        ? (tj.dockedApp === 'codex' ? 'HUD прикреплён к окну Codex!' : tj.dockedApp === 'claude' ? 'HUD прикреплён к окну Claude!' : 'HUD запущен в трее — откройте Codex или Claude.')
+                                        : 'HUD running (tray icon active).', false);
+                                } else {
+                                    setCmMsg(isRu ? 'Сервер HUD запущен, но окно ещё открывается (см. ~/.crossmem/locks/hud-companion.log).' : 'HUD server started; overlay initializing.', false);
+                                }
+                            } else {
+                                setCmMsg(tj.error || 'Error', true);
+                            }
                             void refreshModulesPane();
                         } catch (e) { setCmMsg(e.message, true); }
                         finally { hBtn.disabled = false; }

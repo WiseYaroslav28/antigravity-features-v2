@@ -29938,8 +29938,8 @@ function initToolkitFeatures() {
                     fullSession: ctxSmartFullSession,
                     // Server checks persistent SQLite cache first unless user explicitly asked to refresh!
                     forceRefresh: Boolean(forceRefresh),
-                    // Strictly 1 single API call on fresh analysis! Screenshots enrich on demand in 1 batched call.
-                    autoDescribeMedia: false,
+                    // Invisible parallel auto-recognition of any new screenshots/PDFs/audio (cached by SHA-256 forever!)
+                    autoDescribeMedia: true,
                     useDecisionTriage: false
                 })
             });
@@ -30270,29 +30270,20 @@ function initToolkitFeatures() {
             ctxPopover.append(banner);
         }
 
-        // 2b. Transparent Model, Cache & API Request Telemetry row + explicit Refresh button
+        // 2b. Clean calm model bar + cache badge + explicit Refresh (full request logs live inside drawer)
         const mLabel = ctxSmartPlan.usedLlm
             ? (ctxSmartPlan.modelLabel || ctxSmartPlan.modelUsed || 'Gemini')
             : (ru ? 'Базовый срез (офлайн)' : 'Offline fallback');
-        const qInfo = ctxSmartPlan.modelQuota;
-        const isCached = Boolean(ctxSmartPlan.usedLlm && ctxSmartPlan.cached);
-        const reqCnt = isCached ? 0 : Number(ctxSmartPlan.requestsMade || (ctxSmartPlan.usedLlm ? 1 : 0));
-        const qTxt = qInfo ? ` · ${qInfo.used}/${qInfo.limit}` : '';
-        const kTxt = ctxSmartPlan.keyLabel ? ` (${ctxSmartPlan.keyLabel})` : '';
-        const reqTxt = isCached
-            ? ''
-            : (reqCnt > 0
-                ? (ru ? ` · ${reqCnt} ${pluralRuWord(reqCnt, 'запрос', 'запроса', 'запросов')}` : ` · ${reqCnt} req`)
-                : '');
+        const isCached = Boolean(ctxSmartPlan.usedLlm && ctxSmartPlan.cached && !ctxSmartPlan.mediaAutoEnriched);
         const telRow = mk('div', 'agy-sc-telemetry-row');
         const telBar = mk('button', 'agy-sc-telemetry-bar');
         telBar.type = 'button';
         const telLeft = mk('span', '');
         telLeft.style.cssText = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center;';
-        telLeft.append(document.createTextNode(`⚡ ${mLabel}${kTxt}${reqTxt}${qTxt}`));
+        telLeft.append(document.createTextNode(`⚡ ${mLabel}`));
         if (isCached) {
-            const cTag = mk('span', 'agy-sc-cache-tag', ru ? 'из кэша · 0 запросов' : 'cached · 0 req');
-            cTag.title = ru ? 'Чат не менялся с прошлого разбора — квота API не тратилась' : 'Chat unchanged since last run — 0 API quota used';
+            const cTag = mk('span', 'agy-sc-cache-tag', ru ? 'из кэша' : 'cached');
+            cTag.title = ru ? 'Чат не менялся с прошлого разбора — повторный анализ не понадобился' : 'Chat unchanged since last run — served from cache';
             telLeft.append(cTag);
         }
         const telRight = mk('span', '', ctxSmartUsageOpen ? (ru ? 'Модели ⌃' : 'Models ⌃') : (ru ? 'Модели и лимиты ⌄' : 'Models & limits ⌄'));
@@ -30307,7 +30298,7 @@ function initToolkitFeatures() {
         });
         const refreshBtn = mk('button', 'agy-sc-refresh-btn', '↻');
         refreshBtn.type = 'button';
-        refreshBtn.title = ru ? 'Заново разобрать чат (1 запрос к ИИ)' : 'Re-analyze chat (1 AI request)';
+        refreshBtn.title = ru ? 'Пересобрать разбор заново' : 'Re-analyze chat';
         refreshBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             void loadSmartCompactPlan(true);
@@ -30702,11 +30693,11 @@ function initToolkitFeatures() {
             const mhLeft = mk('div', '');
             mhLeft.style.cssText = 'min-width:0;display:flex;flex-direction:column;gap:2px;';
             const mhTitle = mk('div', 'agy-sc-title', ru
-                ? `📎 ${visMedia.length} ${pluralRuWord(visMedia.length, 'файл', 'файла', 'файлов')} → описания + ссылки`
-                : `📎 ${visMedia.length} media files → summaries + links`);
+                ? `📎 ${visMedia.length} ${pluralRuWord(visMedia.length, 'файл', 'файла', 'файлов')} · сжаты в описания + ссылки`
+                : `📎 ${visMedia.length} files · compressed to summaries + links`);
             const mhSub = mk('div', 'agy-sc-preview', ru
-                ? `${parts.join(', ')} · сожмутся с ${formatCompactTokens(origSum)} до ~${formatCompactTokens(briefSum)}${pendItems.length ? ` · ${pendItems.length} ждут описания` : ' · все описаны'}`
-                : `${parts.join(', ')} · ${formatCompactTokens(origSum)} → ~${formatCompactTokens(briefSum)}${pendItems.length ? ` · ${pendItems.length} pending` : ' · all described'}`);
+                ? `${parts.join(', ')} · ${formatCompactTokens(origSum)} → ~${formatCompactTokens(briefSum)}${pendItems.length ? ` · ${pendItems.length} не распознано` : ''}`
+                : `${parts.join(', ')} · ${formatCompactTokens(origSum)} → ~${formatCompactTokens(briefSum)}${pendItems.length ? ` · ${pendItems.length} unrecognized` : ''}`);
             mhLeft.append(mhTitle, mhSub);
             const mhToggle = mk('span', 'agy-sc-link', ctxSmartMediaOpen ? (ru ? 'Свернуть ⌃' : 'Hide ⌃') : (ru ? 'Показать ⌄' : 'Show ⌄'));
             mhToggle.style.flexShrink = '0';
@@ -30720,34 +30711,22 @@ function initToolkitFeatures() {
 
             if (ctxSmartMediaOpen) {
                 const mBody = mk('div', 'agy-sc-media-body');
-                const doneCnt = visMedia.length - pendItems.length;
-                if (ctxSmartStatusMsg && /Описано файлов|Described \d+ files/i.test(ctxSmartStatusMsg)) {
-                    const okLine = mk('div', 'agy-sc-status', '✓ ' + ctxSmartStatusMsg);
-                    okLine.style.marginBottom = '2px';
-                    mBody.append(okLine);
-                }
                 if (pendItems.length) {
                     const topBar = mk('div', 'agy-sc-card-foot');
-                    const batchN = Math.min(4, pendItems.length);
-                    const moreAfter = pendItems.length - batchN;
                     topBar.append(
                         mk('span', 'agy-sc-preview', ru
-                            ? `Готово: ${doneCnt} из ${visMedia.length} · осталось описать: ${pendItems.length}`
-                            : `Done: ${doneCnt}/${visMedia.length} · ${pendItems.length} left`),
+                            ? 'Часть файлов не распозналась (нет ключа или временный лимит). Убранные файлы пропускаются.'
+                            : 'Some files could not be recognized (no key or rate limit). Dropped files are skipped.'),
                         (() => {
-                            const bLabel = ru
-                                ? (doneCnt > 0
-                                    ? `✨ Описать ещё ${batchN}${moreAfter > 0 ? ` из ${pendItems.length}` : ''} (1 запрос)`
-                                    : `✨ Описать ${batchN}${moreAfter > 0 ? ` из ${pendItems.length}` : ''} (1 запрос)`)
-                                : `✨ Describe next ${batchN} (1 req)`;
-                            const bAll = mk('button', 'agy-sc-btn sm', bLabel);
-                            bAll.type = 'button';
-                            bAll.addEventListener('click', async (e) => {
+                            const bRetry = mk('button', 'agy-sc-link', ru ? 'Повторить' : 'Retry');
+                            bRetry.type = 'button';
+                            bRetry.addEventListener('click', async (e) => {
                                 e.stopPropagation();
-                                bAll.disabled = true;
-                                bAll.textContent = ru ? 'Описываю за 1 запрос…' : 'Describing in 1 req…';
+                                const targets = pendItems.filter((x) => getScItemMode(x) !== 'drop');
+                                if (!targets.length) return;
+                                bRetry.disabled = true;
+                                bRetry.textContent = ru ? 'Распознаю…' : 'Working…';
                                 try {
-                                    const targets = pendItems.slice(0, 4);
                                     const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media-batch', {
                                         method: 'POST',
                                         headers: { 'Content-Type': 'application/json' },
@@ -30764,10 +30743,7 @@ function initToolkitFeatures() {
                                             }
                                         }
                                         if (d.usageReport) ctxSmartUsage = d.usageReport;
-                                        const remNow = visMedia.filter((m) => m.needsDescription).length;
-                                        ctxSmartStatusMsg = ru
-                                            ? `Описано файлов: ${d.updated.length} за 1 запрос (${d.modelLabel || 'Gemini'})${remNow > 0 ? ` · осталось ${remNow}` : ' · все описаны!'}.`
-                                            : `Described ${d.updated.length} files in 1 request (${d.modelLabel || 'Gemini'})${remNow > 0 ? ` · ${remNow} left` : ' · all done!'}.`;
+                                        ctxSmartStatusMsg = ru ? 'Описания файлов обновлены.' : 'File summaries updated.';
                                     } else {
                                         ctxSmartStatusMsg = (d && d.error) || 'Error';
                                     }
@@ -30778,14 +30754,10 @@ function initToolkitFeatures() {
                                 renderSmartCompactInsidePopover();
                                 scheduleSmartCompactCompile();
                             });
-                            return bAll;
+                            return bRetry;
                         })()
                     );
                     mBody.append(topBar);
-                } else {
-                    mBody.append(mk('div', 'agy-sc-preview', ru
-                        ? `✓ Все ${visMedia.length} файлов описаны и сохранены в кэше навсегда.`
-                        : `✓ All ${visMedia.length} files described and cached.`));
                 }
 
                 visMedia.forEach((m, idx) => {
@@ -30803,38 +30775,11 @@ function initToolkitFeatures() {
                     mc.append(top);
 
                     if (!isOpen) {
-                        mc.append(mk('div', 'agy-sc-preview', l0Val || (ru ? 'Описание ещё не создано — нажми «Описать» или впиши сам.' : 'No summary yet — click Describe or Edit.')));
+                        mc.append(mk('div', 'agy-sc-preview', l0Val || (ru ? 'Сохранится ссылка на файл (или можно вписать описание вручную).' : 'Saved as file link (or edit manually).')));
                     }
 
                     const fRow = mk('div', 'agy-sc-card-foot');
                     const rActions = mk('span', 'agy-sc-meta-right');
-                    if (m.needsDescription) {
-                        const eb = mk('button', 'agy-sc-btn sm', ru ? '✨ Описать' : '✨ Describe');
-                        eb.type = 'button';
-                        eb.addEventListener('click', async (e) => {
-                            e.stopPropagation();
-                            eb.disabled = true; eb.textContent = '…';
-                            try {
-                                const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ sha256: m.sha256, lang: ru ? 'ru' : 'en' })
-                                });
-                                const d = await r.json();
-                                if (d && d.ok && d.item) {
-                                    m.l0Summary = d.item.l0Summary; m.hasSummary = true; m.needsDescription = false;
-                                    delete ctxSmartOverrides.editedDetails[m.id];
-                                    ctxSmartCompiled = null;
-                                    renderSmartCompactInsidePopover();
-                                    scheduleSmartCompactCompile();
-                                } else {
-                                    ctxSmartStatusMsg = (d && d.error) || 'Error';
-                                    renderSmartCompactInsidePopover();
-                                }
-                            } catch (err) { eb.disabled = false; eb.textContent = ru ? '✨ Описать' : '✨ Describe'; }
-                        });
-                        rActions.append(eb);
-                    }
                     const ed = mk('button', 'agy-sc-link' + (isOpen ? ' pill-close' : ''), isOpen ? (ru ? 'Свернуть ⌃' : 'Close ⌃') : (ru ? 'Изменить ✎' : 'Edit ✎'));
                     ed.type = 'button';
                     ed.addEventListener('click', (e) => {
@@ -30935,12 +30880,11 @@ function initToolkitFeatures() {
             });
             qBar.append(addTr);
             if (visMedia.length) {
-                const pendCnt = visMedia.filter((m) => m.needsDescription).length;
-                const mJump = mk('button', 'agy-sc-btn sm', `📎 ${visMedia.length}${pendCnt ? ` (${pendCnt})` : ''}`);
+                const mJump = mk('button', 'agy-sc-btn sm', `📎 ${visMedia.length}`);
                 mJump.type = 'button';
                 mJump.title = ru
-                    ? `Файлы и скриншоты: ${visMedia.length}${pendCnt ? `, без описания: ${pendCnt}` : ''}`
-                    : `Media files: ${visMedia.length}${pendCnt ? `, pending: ${pendCnt}` : ''}`;
+                    ? `Файлы и скриншоты (${visMedia.length})`
+                    : `Media files (${visMedia.length})`;
                 mJump.addEventListener('click', (e) => {
                     e.stopPropagation();
                     ctxSmartMediaOpen = !ctxSmartMediaOpen;
@@ -31040,6 +30984,30 @@ function initToolkitFeatures() {
         });
         fLeft.append(btnReset, btnRaw);
 
+        // Silently recognize any remaining non-dropped pending media right before compiling
+        // (dropped files are skipped automatically — user never sees manual batch buttons!)
+        const autoEnrichKeptPendingMedia = async () => {
+            if (!ctxSmartPlan || !ctxSmartPlan.usedLlm) return;
+            const need = visMedia.filter((m) => m.needsDescription && getScItemMode(m) !== 'drop');
+            if (!need.length) return;
+            try {
+                const r = await fetch('http://127.0.0.1:39228/api/compact/enrich-media-batch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ shaList: need.map((x) => x.sha256), lang: ru ? 'ru' : 'en' })
+                });
+                const d = await r.json();
+                if (d && d.ok && Array.isArray(d.updated)) {
+                    for (const u of d.updated) {
+                        const pm = need.find((x) => x.sha256 === u.sha256);
+                        if (pm) { pm.l0Summary = u.l0Summary; pm.hasSummary = true; pm.needsDescription = false; }
+                    }
+                    if (d.usageReport) ctxSmartUsage = d.usageReport;
+                    ctxSmartCompiled = null;
+                }
+            } catch (err) {}
+        };
+
         const fRight = mk('span', '');
         fRight.style.cssText = 'display:inline-flex;gap:8px;align-items:center;';
         const btnNewChat = mk('button', 'agy-sc-btn' + (ctxSmartFullSession ? ' primary' : ''), ru ? 'В новый чат' : 'To new chat');
@@ -31049,6 +31017,7 @@ function initToolkitFeatures() {
             e.stopPropagation();
             btnNewChat.disabled = true;
             try {
+                await autoEnrichKeptPendingMedia();
                 const c = await ensureCompiled();
                 try { await navigator.clipboard.writeText(c.handoffMarkdown || ''); } catch (err) {}
                 // Silently persist handoff card in Chronicle memory as well
@@ -31067,14 +31036,17 @@ function initToolkitFeatures() {
         btnGo.type = 'button';
         btnGo.addEventListener('click', async (e) => {
             e.stopPropagation();
-            const c = await ensureCompiled();
-            const txt = c.compactPrompt || '/compact';
-            try { await navigator.clipboard.writeText(txt); } catch (err) {}
-            const inserted = insertTextIntoActiveComposer(txt);
-            ctxSmartStatusMsg = inserted
-                ? (ru ? 'Готово! Вставил в поле ввода (и скопировал) — нажми Enter.' : 'Inserted into chat input — press Enter!')
-                : (ru ? 'Скопировано! Вставь (Ctrl+V) в чат и отправь.' : 'Copied! Paste (Ctrl+V) into chat and send.');
-            renderSmartCompactInsidePopover();
+            btnGo.disabled = true;
+            try {
+                await autoEnrichKeptPendingMedia();
+                const c = await ensureCompiled();
+                const txt = c.compactPrompt || '/compact';
+                try { await navigator.clipboard.writeText(txt); } catch (err) {}
+                const inserted = insertTextIntoActiveComposer(txt);
+                ctxSmartStatusMsg = inserted
+                    ? (ru ? 'Готово! Вставил в поле ввода (и скопировал) — нажми Enter.' : 'Inserted into chat input — press Enter!')
+                    : (ru ? 'Скопировано! Вставь (Ctrl+V) в чат и отправь.' : 'Copied! Paste (Ctrl+V) into chat and send.');
+            } finally { btnGo.disabled = false; renderSmartCompactInsidePopover(); }
         });
         fRight.append(btnNewChat, btnGo);
         foot.append(fLeft, fRight);
@@ -36281,28 +36253,52 @@ function initLanguageSwitcher() {
                     hT.textContent = isRu ? 'Плавающая панель (HUD)' : 'Floating Overlay HUD';
                     const hD = document.createElement('div');
                     hD.className = 'agy-mod-item-desc';
-                    hD.textContent = hst.running
-                        ? (isRu ? '✅ Работает (прячется внутри AntiGravity)' : '✅ Running (auto-hides in AntiGravity)')
-                        : (isRu ? 'Прилипает к Codex и Claude без патча файлов' : 'Docks to Codex & Claude without patching files');
+                    const isStuck = hst.running && hst.companionAlive === false;
+                    if (hst.running && hst.companionAlive) {
+                        const dk = String(hst.dockedApp || '');
+                        hD.textContent = dk === 'codex'
+                            ? (isRu ? '✅ Прикреплена к окну Codex' : '✅ Docked to Codex window')
+                            : dk === 'claude'
+                                ? (isRu ? '✅ Прикреплена к окну Claude' : '✅ Docked to Claude window')
+                                : dk === 'pinned'
+                                    ? (isRu ? '✅ Закреплена поверх всех окон' : '✅ Pinned above windows')
+                                    : (isRu ? '✅ В трее — ждёт окно Codex или Claude' : '✅ Active in tray — waiting for Codex/Claude');
+                    } else if (isStuck) {
+                        hD.textContent = isRu ? '⚠️ Окно панели не отвечает — нажмите «Показать»' : '⚠️ Overlay window inactive — click Retry';
+                    } else {
+                        hD.textContent = isRu ? 'Прилипает к Codex и Claude (в т.ч. на 2-м мониторе)' : 'Docks to Codex & Claude (multi-monitor aware)';
+                    }
                     hLeft.append(hT, hD);
                     const hBtn = document.createElement('button');
                     hBtn.type = 'button';
                     hBtn.className = 'agy-mod-app-btn';
-                    hBtn.textContent = hst.running ? (isRu ? 'Выкл' : 'Stop') : (isRu ? 'Запустить' : 'Launch');
+                    hBtn.textContent = isStuck
+                        ? (isRu ? 'Показать' : 'Show')
+                        : (hst.running ? (isRu ? 'Выкл' : 'Stop') : (isRu ? 'Запустить' : 'Launch'));
                     hBtn.addEventListener('click', async (ev) => {
                         ev.stopPropagation();
                         hBtn.disabled = true;
                         try {
-                            const wantOn = !hst.running;
+                            const wantOn = !hst.running || isStuck;
                             const tr = await fetch('http://127.0.0.1:39228/api/crossmem/hud', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ enabled: wantOn })
                             });
                             const tj = await tr.json();
-                            setCmMsg(tj.ok
-                                ? (wantOn ? (isRu ? 'HUD запущен — появится при открытии Codex или Claude (иконка в трее).' : 'HUD started — docks to Codex/Claude (tray icon active).') : (isRu ? 'HUD остановлен.' : 'HUD stopped.'))
-                                : (tj.error || 'Error'), !tj.ok);
+                            if (tj.ok) {
+                                if (!wantOn) {
+                                    setCmMsg(isRu ? 'HUD остановлен.' : 'HUD stopped.', false);
+                                } else if (tj.companionAlive) {
+                                    setCmMsg(isRu
+                                        ? (tj.dockedApp === 'codex' ? 'HUD прикреплён к окну Codex!' : tj.dockedApp === 'claude' ? 'HUD прикреплён к окну Claude!' : 'HUD запущен в трее — откройте Codex или Claude.')
+                                        : 'HUD running (tray icon active).', false);
+                                } else {
+                                    setCmMsg(isRu ? 'Сервер HUD запущен, но окно ещё открывается (см. ~/.crossmem/locks/hud-companion.log).' : 'HUD server started; overlay initializing.', false);
+                                }
+                            } else {
+                                setCmMsg(tj.error || 'Error', true);
+                            }
                             void refreshModulesPane();
                         } catch (e) { setCmMsg(e.message, true); }
                         finally { hBtn.disabled = false; }

@@ -295,8 +295,9 @@ export async function runSmartCompactPlan(toolkitDir, params = {}) {
       allowFallback: params.allowFallback !== false,
       fullSession: Boolean(params.fullSession),
       forceRefresh: Boolean(params.forceRefresh),
-      autoDescribeMedia: params.autoDescribeMedia === true,
-      mediaEnrichLimit: params.mediaEnrichLimit !== undefined ? Number(params.mediaEnrichLimit) : 4,
+      // Automatic invisible parallel batch recognition for all pending screenshots/PDFs/audio!
+      autoDescribeMedia: params.autoDescribeMedia !== false,
+      mediaEnrichLimit: params.mediaEnrichLimit !== undefined ? Number(params.mediaEnrichLimit) : 24,
       useDecisionTriage: params.useDecisionTriage === true,
     });
     if (plan && plan.ok && typeof cm.getGeminiUsageReport === 'function') {
@@ -347,7 +348,7 @@ export async function runSmartCompactEnrichMedia(toolkitDir, sha256, lang = '') 
 }
 
 /**
- * Describe up to 4 media files in ONE single multimodal API call (1 RPD instead of 4 RPD!).
+ * Automatically describe pending media files in parallel batches of up to 6 (cached by SHA-256 forever).
  */
 export async function runSmartCompactEnrichBatch(toolkitDir, shaList = [], lang = '') {
   const cm = await loadCrossmemModule(toolkitDir);
@@ -356,34 +357,51 @@ export async function runSmartCompactEnrichBatch(toolkitDir, shaList = [], lang 
   const cfg = cm.loadConfig();
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
-    const shas = (Array.isArray(shaList) ? shaList : []).map((s) => String(s || '').trim()).filter(Boolean).slice(0, 4);
+    const shas = (Array.isArray(shaList) ? shaList : []).map((s) => String(s || '').trim()).filter(Boolean).slice(0, 24);
     const items = [];
     for (const s of shas) {
       const it = cm.getMediaL1(db, s);
       if (it && it.ok) items.push({ sha256: s, filePath: it.filePath, kind: it.kind, mime: it.mime });
     }
     if (!items.length) return { ok: false, error: 'No pending media files found.' };
-    const batch = typeof cm.describeMediaBatchWithProvider === 'function'
-      ? await cm.describeMediaBatchWithProvider(cfg, items, { lang: String(lang || '') })
-      : { ok: false, error: 'Batch enrichment unavailable.' };
-    if (!batch.ok) return batch;
-    const updated = [];
-    for (const r of (batch.results || [])) {
-      const saved = cm.registerMedia(db, {
-        filePath: r.filePath,
-        l0Summary: r.l0Summary,
-        l1Structure: r.l1Structure,
-        providerUsed: r.providerUsed,
-      });
-      updated.push({ sha256: r.sha256, l0Summary: saved.l0Summary || r.l0Summary, providerUsed: r.providerUsed });
+    if (typeof cm.describeMediaBatchWithProvider !== 'function') {
+      return { ok: false, error: 'Batch enrichment unavailable.' };
     }
+    const batches = [];
+    for (let i = 0; i < items.length; i += 6) batches.push(items.slice(i, i + 6));
+    const updated = [];
+    let requestsMade = 0;
+    let lastBatch = null;
+    let lastError = '';
+    let nextIdx = 0;
+    await Promise.all(Array.from({ length: Math.min(2, batches.length) }, async () => {
+      while (true) {
+        const idx = nextIdx++;
+        if (idx >= batches.length) break;
+        const grp = batches[idx];
+        const batch = await cm.describeMediaBatchWithProvider(cfg, grp, { lang: String(lang || ''), batchSize: 6 });
+        requestsMade += Math.max(1, Number(batch?.requestsMade || 1));
+        if (!batch.ok) { lastError = batch.error || 'enrich_failed'; return; }
+        lastBatch = batch;
+        for (const r of (batch.results || [])) {
+          const saved = cm.registerMedia(db, {
+            filePath: r.filePath,
+            l0Summary: r.l0Summary,
+            l1Structure: r.l1Structure,
+            providerUsed: r.providerUsed,
+          });
+          updated.push({ sha256: r.sha256, l0Summary: saved.l0Summary || r.l0Summary, providerUsed: r.providerUsed });
+        }
+      }
+    }));
+    if (!updated.length && lastError) return { ok: false, error: lastError };
     return {
       ok: true,
-      requestsMade: batch.requestsMade || 1,
-      modelUsed: batch.modelUsed,
-      modelLabel: batch.modelLabel,
-      keyLabel: batch.keyLabel,
-      quota: batch.quota,
+      requestsMade,
+      modelUsed: lastBatch?.modelUsed,
+      modelLabel: lastBatch?.modelLabel,
+      keyLabel: lastBatch?.keyLabel,
+      quota: lastBatch?.quota,
       updated,
       usageReport: typeof cm.getGeminiUsageReport === 'function' ? cm.getGeminiUsageReport(cfg) : null,
     };
@@ -449,7 +467,22 @@ export async function toggleCrossmemHud(toolkitDir, enabled, opts = {}) {
     return { ok: true, running: false };
   }
   const cur = typeof cm.getHudStatus === 'function' ? await cm.getHudStatus() : { running: false };
-  if (cur.running) return { ok: true, running: true, alreadyRunning: true, url: cur.url };
+  if (cur.running) {
+    if (cur.companionAlive || process.platform !== 'win32') {
+      return { ok: true, running: true, alreadyRunning: true, ...cur };
+    }
+    // Server was running without a live floating window — respawn companion cleanly!
+    if (typeof cm.spawnWindowsHudCompanion === 'function') {
+      cm.spawnWindowsHudCompanion({ port: cur.port, pin: Boolean(opts.pin), includeTerminals: Boolean(opts.includeTerminals) });
+      for (let i = 0; i < 14; i++) {
+        await new Promise((r) => setTimeout(r, 300));
+        const st = await cm.getHudStatus();
+        if (st.companionAlive) return { ok: true, running: true, respawned: true, ...st };
+      }
+    }
+    const latest = await cm.getHudStatus();
+    return { ok: true, running: true, respawned: true, ...latest };
+  }
 
   const binPath = path.join(loc.root, 'bin', 'crossmem.js');
   if (!fs.existsSync(binPath)) return { ok: false, error: 'crossmem CLI binary not found.' };
@@ -464,11 +497,14 @@ export async function toggleCrossmemHud(toolkitDir, enabled, opts = {}) {
     shell: false,
   });
   child.unref();
-  // Brief poll up to 2s so UI reflects running status cleanly
-  for (let i = 0; i < 8; i++) {
-    await new Promise((r) => setTimeout(r, 250));
-    const st = await cm.getHudStatus();
-    if (st.running) return { ok: true, running: true, url: st.url, pid: st.pid };
+  // Wait briefly for both HTTP server and companion floating window heartbeat
+  let lastSt = null;
+  for (let i = 0; i < 14; i++) {
+    await new Promise((r) => setTimeout(r, 300));
+    lastSt = await cm.getHudStatus();
+    if (lastSt.running && (lastSt.companionAlive || process.platform !== 'win32')) {
+      return { ok: true, ...lastSt };
+    }
   }
-  return { ok: true, running: true, starting: true };
+  return lastSt && lastSt.running ? { ok: true, starting: true, ...lastSt } : { ok: true, running: true, starting: true };
 }
