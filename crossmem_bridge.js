@@ -560,7 +560,7 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     const wantScope = String(params.projectKey || 'current').trim();
     // Chronicle is strictly per-project by default (sibling chats inside the same project across IDEs).
     const filterKey = (!wantScope || wantScope === 'current') ? activeProjectKey : wantScope;
-    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey, sessionUid, cfg });
+    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey, sessionUid, hostSource: 'agy', cfg });
     const rawLbl = data.filterProjectLabel || activeProjectKey;
     let activeProjectLabel = rawLbl;
     if (typeof activeProjectLabel === 'string' && activeProjectLabel.includes('%')) {
@@ -575,9 +575,13 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     const lastHookInjection = typeof cm.getLastHookInjectionState === 'function'
       ? cm.getLastHookInjectionState(cm.getPaths().locksDir, sessionUid, data.filterProjectKey || activeProjectKey)
       : null;
-    const historySyncState = typeof cm.getProjectHistorySyncStatus === 'function'
+    const rawHsState = typeof cm.getProjectHistorySyncStatus === 'function'
       ? cm.getProjectHistorySyncStatus(data.filterProjectKey || activeProjectKey)?.state || null
       : null;
+    // Never expose an isolated chat's private History Sync draft to a sibling chat!
+    const historySyncState = (rawHsState && rawHsState.isChatIsolated && rawHsState.sessionUid && rawHsState.sessionUid !== sessionUid)
+      ? null
+      : rawHsState;
     return {
       ...data,
       activeProjectKey: filterKey === 'all' ? activeProjectKey : (data.filterProjectKey || activeProjectKey),
@@ -615,16 +619,53 @@ export async function runCrossmemChronicleAction(toolkitDir, params = {}) {
       const sr = db.prepare('SELECT project_key FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
       if (sr?.project_key) projectKey = sr.project_key;
     }
+    const curPolicy = typeof cm.resolveChronicleMemoryPolicy === 'function'
+      ? cm.resolveChronicleMemoryPolicy(cfg, { projectKey, sessionUid, hostSource: 'agy' })
+      : null;
+    // Strip caller-supplied scope override flags to prevent de-isolation or cross-scope hijack
+    const { scopeSessionUid: _dropScope, allowScopeChange: _dropAllow, enforceScopeSessionUid: _dropEnf, ...safeParams } = (params || {});
+    const isNewCard = !safeParams.topicId;
     return cm.saveChronicleCard(db, cfg, {
-      ...(params || {}),
+      ...safeParams,
       ...(projectKey ? { projectKey } : {}),
       ...(sessionUid ? { sessionUid } : {}),
-      source: params.source || 'agy',
+      enforceScopeSessionUid: curPolicy?.isChatIsolated ? curPolicy.sessionUid : '',
+      ...(isNewCard && curPolicy?.isChatIsolated ? { scopeSessionUid: curPolicy.sessionUid } : {}),
+      source: safeParams.source || 'agy',
       actor: 'user:antigravity-ui',
     });
   } finally {
     try { db.close(); } catch {}
   }
+}
+
+export async function saveCrossmemChroniclePolicy(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.setChronicleMemoryPolicy !== 'function') {
+    return { ok: false, error: 'CrossMem memory policy API unavailable.' };
+  }
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  let projectKey = String(payload.projectKey || '').trim();
+  const rawId = String(payload.convId || payload.sessionUid || '').trim();
+  const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+  try {
+    if ((!projectKey || projectKey === 'current' || projectKey === 'global-unassigned') && sessionUid) {
+      const sr = db.prepare('SELECT project_key FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
+      if (sr?.project_key) projectKey = sr.project_key;
+    }
+    if (!projectKey || projectKey === 'current') projectKey = 'global-unassigned';
+  } finally {
+    try { db.close(); } catch {}
+  }
+  const out = cm.setChronicleMemoryPolicy({
+    projectKey,
+    sessionUid,
+    hostSource: 'agy',
+    ...(payload.scope === 'chat' || payload.scope === 'project' ? { scope: payload.scope } : {}),
+    ...(typeof payload.includeExternal === 'boolean' ? { includeExternal: payload.includeExternal } : {}),
+    ...(Array.isArray(payload.externalSources) ? { externalSources: payload.externalSources } : {}),
+  });
+  return { ok: Boolean(out?.ok), ...(out?.error ? { error: out.error } : {}), policy: out?.policy || null, projectKey, sessionUid };
 }
 
 export async function runCrossmemChronicleExtract(toolkitDir, params = {}) {
@@ -813,9 +854,13 @@ export async function scanCrossmemHistorySync(toolkitDir, params = {}) {
   try {
     try { cm.indexAllSources(db, cfg, { sources: ['agy', 'codex', 'claude'], skipGit: true }); } catch {}
     try { cm.scanMediaSources(db, cfg, { sources: ['agy', 'codex'] }); } catch {}
+    const rawId = String(params.convId || params.sessionUid || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
     const projectKey = resolveProjectKeyForSync(db, params);
     return cm.scanProjectHistoryForSync(db, cfg, {
       projectKey,
+      sessionUid,
+      hostSource: 'agy',
       period: params.period || 'all',
       model: params.model || undefined,
       connectionId: params.connectionId || undefined,
@@ -854,9 +899,13 @@ export async function startCrossmemHistorySync(toolkitDir, params = {}) {
   } finally {
     try { db.close(); } catch {}
   }
+  const rawId = String(params.convId || params.sessionUid || '').trim();
+  const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
   return cm.startProjectHistorySyncJob({
     cfg,
     projectKey,
+    sessionUid,
+    hostSource: 'agy',
     period: params.period || 'all',
     mode: params.mode === 'rebuild' ? 'rebuild' : 'merge',
     model: params.model || undefined,
@@ -919,9 +968,18 @@ export async function getCrossmemChroniclePreview(toolkitDir, params = {}) {
       } catch {}
     }
 
+    const previewPolicy = typeof cm.resolveChronicleMemoryPolicy === 'function'
+      ? cm.resolveChronicleMemoryPolicy(cfg, { projectKey, sessionUid, hostSource: 'agy' })
+      : null;
+
     const titleMap = new Map();
     try {
-      const tRows = db.prepare('SELECT topic_id, title, state, kind, pinned FROM chronicle_topics WHERE project_key = ? LIMIT 300').all(projectKey);
+      const rawTRows = db.prepare(
+        'SELECT topic_id, title, state, kind, pinned, last_source, last_session_uid, scope_session_uid, source_anchors_json FROM chronicle_topics WHERE project_key = ? LIMIT 600'
+      ).all(projectKey);
+      const tRows = (previewPolicy && typeof cm.filterRowsByChroniclePolicy === 'function')
+        ? cm.filterRowsByChroniclePolicy(rawTRows, previewPolicy)
+        : rawTRows;
       for (const tr of tRows) titleMap.set(tr.topic_id, { topicId: tr.topic_id, title: tr.title, state: tr.state, kind: tr.kind, pinned: Boolean(tr.pinned) });
     } catch {}
 
@@ -930,6 +988,8 @@ export async function getCrossmemChroniclePreview(toolkitDir, params = {}) {
       radarSim = cm.buildLocalPreTurnRadar(db, cfg, {
         projectKey,
         sessionUid: sessionUid || `preview:${projectKey}`,
+        hostSource: 'agy',
+        ...(previewPolicy ? { policy: previewPolicy } : {}),
         queryText,
         prevAssistantText: prevAsst,
         persist: false,
@@ -938,7 +998,9 @@ export async function getCrossmemChroniclePreview(toolkitDir, params = {}) {
 
     const sc = cm.buildChronicleShowcase(db, cfg, {
       workspace: projectKey,
-      sessionUid: queryText ? '' : (sessionUid || `agy:hook-${projectKey}`),
+      sessionUid: sessionUid || `agy:hook-${projectKey}`,
+      hostSource: 'agy',
+      ...(previewPolicy ? { policy: previewPolicy } : {}),
       preset: ['compact', 'balanced', 'deep'].includes(params.preset) ? params.preset : 'compact',
       ...(radarSim ? { radarOverride: radarSim } : {}),
     });
@@ -996,10 +1058,14 @@ export async function applyCrossmemHistorySync(toolkitDir, params = {}) {
   }
   const cfg = cm.loadConfig();
   const db = cm.openDatabase(cm.getPaths().dbPath);
+  const rawId = String(params.convId || params.sessionUid || '').trim();
+  const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
   try {
     const projectKey = resolveProjectKeyForSync(db, params);
     return cm.applyProjectHistorySyncDraft(db, cfg, {
       projectKey,
+      sessionUid,
+      hostSource: 'agy',
       mode: params.mode,
       decisions: params.decisions || {},
     });
@@ -1045,7 +1111,7 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
           AND turn_count >= 2
           AND last_activity_at >= ?
         ORDER BY last_activity_at DESC
-        LIMIT 8
+        LIMIT 24
       `).all(cutoffIso);
 
       let picked = null;
@@ -1077,6 +1143,15 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
       for (const s of recent) {
         const prev = Number(seen[s.session_uid] || 0);
         if (s.turn_count <= prev) continue;
+        // Honor project's external-IDE sources policy inside AntiGravity's background watcher
+        const sSrc = String(s.source || '').toLowerCase();
+        if (sSrc && sSrc !== 'agy' && typeof cm.resolveChronicleMemoryPolicy === 'function') {
+          const projPol = cm.resolveChronicleMemoryPolicy(cfg, {
+            projectKey: s.project_key || 'global-unassigned',
+            hostSource: 'agy',
+          });
+          if (!projPol.allowedSources.includes(sSrc)) continue;
+        }
         const candTail = tailStmt.all(s.session_uid).reverse();
         const candUser = [...candTail].reverse().find((m) => m.role === 'user');
         const candAsst = [...candTail].reverse().find((m) => m.role === 'assistant');
@@ -1171,6 +1246,7 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
         projectKey: targetProjKey,
         sessionUid: picked.session_uid,
         source: picked.source || 'agy',
+        policyHostSource: 'agy',
         userText: userChunk,
         assistantText: asstChunk,
         prevAssistantText,

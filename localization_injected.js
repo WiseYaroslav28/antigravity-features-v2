@@ -28399,6 +28399,84 @@ function initToolkitFeatures() {
             padding: 3px 2px 1px; flex-shrink: 0;
         }
         .agy-pm-status-strip strong { color: var(--foreground, #eef0f6); font-weight: 600; }
+        /* Quick Scope & External Sources toolbar inside Chronicle (Modern Web Guidance toolbar pattern) */
+        .agy-pm-scope-bar {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            padding: 5px 7px; border-radius: 9px; flex-shrink: 0;
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.14));
+            background: rgba(255, 255, 255, 0.025);
+        }
+        .agy-pm-scope-group {
+            display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap;
+        }
+        .agy-pm-scope-sep {
+            display: inline-block; align-self: stretch; min-block-size: 18px;
+            border-inline-start: 1px solid var(--border, rgba(160, 174, 192, 0.22));
+            margin: 2px 2px;
+        }
+        .agy-pm-scope-btn {
+            display: inline-flex; align-items: center; gap: 4px;
+            min-inline-size: 24px; min-block-size: 24px;
+            padding: 2px 8px; border-radius: 6px;
+            font-size: 10.5px; font-weight: 500; line-height: 1.2; white-space: nowrap;
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.18));
+            background: transparent; color: var(--muted-foreground, #9aa3b2);
+            cursor: pointer; font-variant-numeric: tabular-nums;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .agy-pm-scope-btn { transition: background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease; }
+        }
+        @media (hover: hover) {
+            .agy-pm-scope-btn[aria-pressed="false"]:not([aria-disabled="true"]):hover {
+                color: var(--foreground, #eef0f6);
+                border-color: rgba(148, 163, 184, 0.42);
+                background: rgba(255, 255, 255, 0.05);
+            }
+            .agy-pm-scope-btn[aria-pressed="true"]:not([aria-disabled="true"]):hover {
+                background: rgba(52, 211, 153, 0.23);
+                border-color: rgba(52, 211, 153, 0.72);
+            }
+            .agy-pm-scope-btn.is-chat[aria-pressed="true"]:not([aria-disabled="true"]):hover {
+                background: rgba(129, 140, 248, 0.25);
+                border-color: rgba(129, 140, 248, 0.76);
+            }
+        }
+        .agy-pm-scope-btn[aria-pressed="true"] {
+            background: rgba(52, 211, 153, 0.16);
+            border-color: rgba(52, 211, 153, 0.58);
+            color: #6ee7b7; font-weight: 600;
+            box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.2);
+        }
+        .agy-pm-scope-btn.is-chat[aria-pressed="true"] {
+            background: rgba(129, 140, 248, 0.18);
+            border-color: rgba(129, 140, 248, 0.62);
+            color: #c7d2fe;
+            box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.22);
+        }
+        .agy-pm-scope-btn[aria-disabled="true"] {
+            opacity: 0.42; cursor: not-allowed;
+        }
+        .agy-pm-scope-btn:focus-visible {
+            outline: 2px solid #34d399; outline-offset: 2px;
+        }
+        .agy-pm-scope-badge {
+            font-size: 9.5px; opacity: 0.8; font-weight: 500;
+        }
+        .agy-pm-iso-pill {
+            background: rgba(129, 140, 248, 0.18) !important;
+            border: 1px solid rgba(129, 140, 248, 0.45) !important;
+            color: #c7d2fe !important;
+        }
+        @media (forced-colors: active) {
+            .agy-pm-scope-btn[aria-pressed="true"] {
+                background: Highlight; color: HighlightText; border-color: Highlight;
+            }
+            .agy-pm-scope-btn:focus-visible { outline: 2px solid Highlight; }
+            .agy-pm-scope-sep { border-inline-start-color: ButtonText; }
+        }
+        @media (pointer: coarse) {
+            .agy-pm-scope-btn { min-block-size: 32px; padding: 4px 10px; }
+        }
         .agy-pm-row {
             width: 100%; box-sizing: border-box; text-align: left;
             display: flex; align-items: center; gap: 10px;
@@ -30435,6 +30513,7 @@ function initToolkitFeatures() {
     let ctxChrSettingsOpen = false;
     let ctxChrAssignOpen = false;
     let ctxChrProvBusy = false;
+    let ctxChrPolicyBusy = false;
     let ctxChrHighlightId = '';
     let ctxChrWizardOpen = false;
     let ctxChrHsPeriod = 'all';
@@ -32184,6 +32263,26 @@ function initToolkitFeatures() {
             : (isInjectOn ? 'Recording & auto-injecting context to agent' : 'Background recording only');
         hLeft.append(modePill);
 
+        const memPol = ctxChrData?.memoryPolicy || {
+            scope: 'project',
+            isChatIsolated: false,
+            hasSession: Boolean(getActiveConversationId()),
+            hostSource: 'agy',
+            availableExternalSources: ['codex', 'claude'],
+            configuredIncludeExternal: true,
+            configuredExternalSources: ['codex', 'claude'],
+            includeExternal: true,
+            externalSources: ['codex', 'claude'],
+            allowedSources: ['agy', 'codex', 'claude'],
+        };
+        if (memPol.isChatIsolated) {
+            const isoPill = mk('span', 'agy-sc-cache-tag agy-pm-iso-pill', ru ? 'Только чат' : 'This chat');
+            isoPill.title = ru
+                ? 'Изолированная память: только этот диалог, без соседних чатов и внешних сред'
+                : 'Isolated memory: this chat only, no sibling chats or external IDEs';
+            hLeft.append(isoPill);
+        }
+
         const hRight = mk('span', 'agy-ctx-head-right');
         const syncBtn = mk('button', 'agy-pm-icon-btn', ctxChrSyncing ? '…' : '↻');
         syncBtn.type = 'button';
@@ -32502,7 +32601,13 @@ function initToolkitFeatures() {
                         btnRes.disabled = true;
                         const r = await fetch('http://127.0.0.1:39228/api/crossmem/history-sync/start', {
                             method: 'POST', headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ projectKey: activePk, resume: true, lang: ru ? 'ru' : 'en' })
+                            body: JSON.stringify({
+                                convId: getActiveConversationId() || '',
+                                sessionUid: ctxChrData?.activeSessionUid || '',
+                                projectKey: activePk,
+                                resume: true,
+                                lang: ru ? 'ru' : 'en'
+                            })
                         });
                         const d = await r.json().catch(() => ({}));
                         if (d?.state) ctxChrHsState = d.state;
@@ -32672,7 +32777,13 @@ function initToolkitFeatures() {
                     try {
                         const r = await fetch('http://127.0.0.1:39228/api/crossmem/history-sync/apply', {
                             method: 'POST', headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ projectKey: activePk, mode: hsState.mode || ctxChrHsMode, decisions: ctxChrHsDecisions })
+                            body: JSON.stringify({
+                                convId: getActiveConversationId() || '',
+                                sessionUid: ctxChrData?.activeSessionUid || '',
+                                projectKey: activePk,
+                                mode: hsState.mode || ctxChrHsMode,
+                                decisions: ctxChrHsDecisions
+                            })
                         });
                         const d = await r.json();
                         if (d && d.ok) {
@@ -32835,6 +32946,8 @@ function initToolkitFeatures() {
                         const r = await fetch('http://127.0.0.1:39228/api/crossmem/history-sync/start', {
                             method: 'POST', headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
+                                convId: getActiveConversationId() || '',
+                                sessionUid: ctxChrData?.activeSessionUid || '',
                                 projectKey: activePk,
                                 period: ctxChrHsPeriod,
                                 mode: ctxChrHsMode,
@@ -32859,7 +32972,7 @@ function initToolkitFeatures() {
                 ctxPopover.append(foot);
             }
 
-            if (ctxChrMsg) ctxPopover.append(mk('div', 'agy-sc-status', ctxChrMsg));
+            if (ctxChrMsg) { const stLive = mk('div', 'agy-sc-status', ctxChrMsg); stLive.setAttribute('role', 'status'); ctxPopover.append(stLive); }
             return;
         }
 
@@ -33119,7 +33232,7 @@ function initToolkitFeatures() {
                 if (box.childNodes.length) detailCard.append(box);
                 scroll.append(detailCard);
                 ctxPopover.append(scroll);
-                if (ctxChrMsg) ctxPopover.append(mk('div', 'agy-sc-status', ctxChrMsg));
+                if (ctxChrMsg) { const stLive = mk('div', 'agy-sc-status', ctxChrMsg); stLive.setAttribute('role', 'status'); ctxPopover.append(stLive); }
                 return;
             }
         }
@@ -33319,7 +33432,7 @@ function initToolkitFeatures() {
                 }
             }
             ctxPopover.append(scroll);
-            if (ctxChrMsg) ctxPopover.append(mk('div', 'agy-sc-status', ctxChrMsg));
+            if (ctxChrMsg) { const stLive = mk('div', 'agy-sc-status', ctxChrMsg); stLive.setAttribute('role', 'status'); ctxPopover.append(stLive); }
             return;
         }
 
@@ -33371,9 +33484,14 @@ function initToolkitFeatures() {
             const tm = tmVal
                 ? ` · ${ru ? (lastHook.skippedUnchanged ? 'хук' : 'передано') : 'hook'} ${formatShortTime(tmVal)}`
                 : '';
+            const scopePrefix = memPol.isChatIsolated
+                ? (ru ? 'Только этот чат: ' : 'This chat only: ')
+                : (!memPol.includeExternal
+                    ? (ru ? 'Только AntiGravity: ' : 'AntiGravity only: ')
+                    : (ru ? 'Агент видит: ' : 'Agent sees: '));
             statusStrip.append(mk('span', '', ru
-                ? `Агент видит: ${counts.plane1 || 0} в фокусе · ${counts.plane2 || 0} в фоне · ${counts.plane3 || 0} отлож.${tm}`
-                : `Agent sees: ${counts.plane1 || 0} focus · ${counts.plane2 || 0} bg · ${counts.plane3 || 0} later${tm}`));
+                ? `${scopePrefix}${counts.plane1 || 0} в фокусе · ${counts.plane2 || 0} в фоне · ${counts.plane3 || 0} отлож.${tm}`
+                : `${scopePrefix}${counts.plane1 || 0} focus · ${counts.plane2 || 0} bg · ${counts.plane3 || 0} later${tm}`));
         } else {
             statusStrip.append(mk('span', '', ru
                 ? 'Только запись — в промпт агента не подмешивается (переключить в ⚙)'
@@ -33388,6 +33506,178 @@ function initToolkitFeatures() {
             statusStrip.append(bPrev);
         }
         ctxPopover.append(statusStrip);
+
+        // Quick Scope & External Sources toolbar right inside Chronicle (1-click toggle)
+        const savePolicyPatch = async (patch, okText) => {
+            if (ctxChrPolicyBusy) return;
+            ctxChrPolicyBusy = true;
+            renderChronicleInsidePopover();
+            try {
+                const liveConvId = getActiveConversationId() || '';
+                const fallbackSess = String(ctxChrData?.activeSessionUid || '');
+                const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/policy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        convId: liveConvId,
+                        ...(!liveConvId && fallbackSess ? { sessionUid: fallbackSess } : {}),
+                        projectKey: activePk,
+                        ...patch
+                    })
+                });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok || !d.ok) {
+                    ctxChrMsg = d?.error || ('HTTP ' + r.status);
+                    return;
+                }
+                if (d.policy && ctxChrData) ctxChrData.memoryPolicy = d.policy;
+                ctxChrHsScan = null; // refresh history sync scan on next open to match new scope/sources
+                if (okText) ctxChrMsg = okText;
+            } catch (err) {
+                ctxChrMsg = String(err && err.message ? err.message : err);
+            } finally {
+                // Keep buttons locked until loadChronicleData resolves so rapid double-clicks never read stale policy!
+                await loadChronicleData(false);
+                ctxChrPolicyBusy = false;
+                renderChronicleInsidePopover();
+            }
+        };
+
+        const scopeBar = mk('div', 'agy-pm-scope-bar');
+        scopeBar.setAttribute('role', 'toolbar');
+        scopeBar.setAttribute('focusgroup', 'toolbar wrap');
+        scopeBar.setAttribute('aria-label', ru ? 'Источники формирования памяти' : 'Memory scope and sources');
+        scopeBar.addEventListener('click', (e) => e.stopPropagation());
+
+        const grpScope = mk('div', 'agy-pm-scope-group');
+        grpScope.setAttribute('role', 'group');
+        grpScope.setAttribute('aria-label', ru ? 'Область памяти' : 'Memory scope');
+
+        const activeConvId = getActiveConversationId() || '';
+        const canIsolateChat = Boolean(memPol.hasSession || activeConvId);
+        const btnScopeProj = mk('button', 'agy-pm-scope-btn', ru ? 'Весь проект' : 'Full project');
+        btnScopeProj.type = 'button';
+        btnScopeProj.dataset.scopeMode = 'project';
+        btnScopeProj.setAttribute('aria-pressed', String(!memPol.isChatIsolated));
+        if (ctxChrPolicyBusy) btnScopeProj.setAttribute('aria-disabled', 'true');
+        btnScopeProj.title = ru
+            ? 'Память всего проекта: участвуют соседние чаты (и выбранные внешние среды)'
+            : 'Full project memory: includes sibling chats (and selected external IDEs)';
+        btnScopeProj.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (btnScopeProj.getAttribute('aria-disabled') === 'true' || !memPol.isChatIsolated) return;
+            void savePolicyPatch({ scope: 'project' }, ru ? '✓ Режим: весь проект (соседние чаты включены).' : '✓ Scope: full project.');
+        });
+
+        const btnScopeChat = mk('button', 'agy-pm-scope-btn is-chat', ru ? 'Только чат' : 'This chat');
+        btnScopeChat.type = 'button';
+        btnScopeChat.dataset.scopeMode = 'chat';
+        btnScopeChat.setAttribute('aria-pressed', String(Boolean(memPol.isChatIsolated)));
+        if (ctxChrPolicyBusy || !canIsolateChat) btnScopeChat.setAttribute('aria-disabled', 'true');
+        btnScopeChat.title = !canIsolateChat
+            ? (ru ? 'Откройте конкретный чат, чтобы изолировать его память' : 'Open a chat first to isolate its memory')
+            : (ru ? 'Изолированная память: только этот диалог, без соседних чатов и внешних сред' : 'Isolated memory: this dialogue only, no sibling chats or external IDEs');
+        btnScopeChat.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (btnScopeChat.getAttribute('aria-disabled') === 'true' || memPol.isChatIsolated) return;
+            void savePolicyPatch({ scope: 'chat' }, ru ? '✓ Чат изолирован: только этот диалог (без внешних систем).' : '✓ Isolated to this chat only.');
+        });
+        grpScope.append(btnScopeProj, btnScopeChat);
+
+        const sepEl = mk('span', 'agy-pm-scope-sep');
+        sepEl.setAttribute('role', 'separator');
+        sepEl.setAttribute('aria-orientation', 'vertical');
+
+        const grpExt = mk('div', 'agy-pm-scope-group');
+        grpExt.setAttribute('role', 'group');
+        grpExt.setAttribute('aria-label', ru ? 'Внешние среды' : 'External IDEs');
+
+        const extDisabled = Boolean(ctxChrPolicyBusy || memPol.isChatIsolated);
+        const extLabels = { codex: 'Codex', claude: 'Claude', agy: 'AntiGravity' };
+        const availExt = Array.isArray(memPol.availableExternalSources) && memPol.availableExternalSources.length
+            ? memPol.availableExternalSources
+            : ['codex', 'claude'];
+        const activeExtList = Array.isArray(memPol.externalSources) ? memPol.externalSources : [];
+        const srcCounts = ctxChrData?.sourceCounts || {};
+
+        const btnExtMaster = mk('button', 'agy-pm-scope-btn', ru ? 'Внешние' : 'External');
+        btnExtMaster.type = 'button';
+        btnExtMaster.dataset.extToggle = 'all';
+        btnExtMaster.setAttribute('aria-pressed', String(Boolean(!memPol.isChatIsolated && memPol.includeExternal)));
+        if (extDisabled) btnExtMaster.setAttribute('aria-disabled', 'true');
+        btnExtMaster.title = memPol.isChatIsolated
+            ? (ru ? 'Внешние системы отключены в режиме «Только чат»' : 'External IDEs are disabled in single-chat mode')
+            : (memPol.includeExternal
+                ? (ru ? 'Нажмите, чтобы работать только внутри AntiGravity (без Codex и Claude)' : 'Click to keep memory inside AntiGravity only')
+                : (ru ? 'Нажмите, чтобы подключить внешние среды проекта (Codex, Claude)' : 'Click to include external IDEs (Codex, Claude)'));
+        btnExtMaster.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (btnExtMaster.getAttribute('aria-disabled') === 'true') return;
+            const nextOn = !memPol.includeExternal;
+            void savePolicyPatch(
+                { includeExternal: nextOn },
+                nextOn
+                    ? (ru ? '✓ Внешние источники проекта подключены.' : '✓ External project sources enabled.')
+                    : (ru ? '✓ Только AntiGravity (внешние среды отключены).' : '✓ AntiGravity only (external IDEs off).')
+            );
+        });
+        grpExt.append(btnExtMaster);
+
+        for (const srcKey of availExt) {
+            const isOn = Boolean(!memPol.isChatIsolated && memPol.includeExternal && activeExtList.includes(srcKey));
+            const sLabel = extLabels[srcKey] || srcKey;
+            const bSrc = mk('button', 'agy-pm-scope-btn');
+            bSrc.type = 'button';
+            bSrc.dataset.extSource = srcKey;
+            bSrc.setAttribute('aria-pressed', String(isOn));
+            if (extDisabled) bSrc.setAttribute('aria-disabled', 'true');
+            bSrc.append(document.createTextNode(sLabel));
+            const sCnt = Number(srcCounts?.[srcKey]?.sessions || 0);
+            if (sCnt > 0) bSrc.append(mk('span', 'agy-pm-scope-badge', `·${sCnt}`));
+            bSrc.title = memPol.isChatIsolated
+                ? (ru ? `Отключено в режиме «Только чат»` : `Disabled in single-chat mode`)
+                : (ru
+                    ? `${isOn ? 'Исключить' : 'Включить'} историю и карточки ${sLabel} для этого проекта`
+                    : `${isOn ? 'Exclude' : 'Include'} ${sLabel} chats & cards for this project`);
+            bSrc.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (bSrc.getAttribute('aria-disabled') === 'true') return;
+                const base = memPol.includeExternal ? [...activeExtList] : [];
+                const nextList = isOn ? base.filter((x) => x !== srcKey) : [...new Set([...base, srcKey])];
+                void savePolicyPatch(
+                    { includeExternal: nextList.length > 0, externalSources: nextList },
+                    isOn
+                        ? (ru ? `✓ ${sLabel} отключён для этого проекта.` : `✓ ${sLabel} excluded for this project.`)
+                        : (ru ? `✓ ${sLabel} подключён к памяти проекта.` : `✓ ${sLabel} included in project memory.`)
+                );
+            });
+            grpExt.append(bSrc);
+        }
+
+        scopeBar.append(grpScope, sepEl, grpExt);
+        // Feature-detected roving-tabindex fallback when native HTML `focusgroup` is unsupported
+        if (!('focusGroup' in HTMLElement.prototype)) {
+            const tbBtns = Array.from(scopeBar.querySelectorAll('button'));
+            tbBtns.forEach((b, i) => { b.tabIndex = i === 0 ? 0 : -1; });
+            scopeBar.addEventListener('focusin', (ev) => {
+                if (tbBtns.includes(ev.target)) tbBtns.forEach((b) => { b.tabIndex = b === ev.target ? 0 : -1; });
+            });
+            scopeBar.addEventListener('keydown', (ev) => {
+                const idx = tbBtns.indexOf(document.activeElement);
+                if (idx < 0) return;
+                const rtl = getComputedStyle(scopeBar).direction === 'rtl';
+                let nextIdx = -1;
+                if (ev.key === 'ArrowRight') nextIdx = (idx + (rtl ? -1 : 1) + tbBtns.length) % tbBtns.length;
+                else if (ev.key === 'ArrowLeft') nextIdx = (idx + (rtl ? 1 : -1) + tbBtns.length) % tbBtns.length;
+                else if (ev.key === 'Home') nextIdx = 0;
+                else if (ev.key === 'End') nextIdx = tbBtns.length - 1;
+                if (nextIdx >= 0) {
+                    ev.preventDefault();
+                    tbBtns[nextIdx].focus();
+                }
+            });
+        }
+        ctxPopover.append(scopeBar);
 
         // Background History Sync active/paused/review banner
         if (hsBusy) {
@@ -33475,12 +33765,16 @@ function initToolkitFeatures() {
         const projChip = mk('button', 'agy-chr-proj-chip');
         projChip.type = 'button';
         projChip.innerHTML = AGY_CHR_FOLDER_SVG;
-        const pTxt = mk('span', '', (!isNoWs && sibCnt > 1) ? `${projText} · ${sibCnt} ▾` : `${projText} ▾`);
+        const pTxt = mk('span', '', memPol.isChatIsolated
+            ? `${projText} · 1 ▾`
+            : ((!isNoWs && sibCnt > 1) ? `${projText} · ${sibCnt} ▾` : `${projText} ▾`));
         pTxt.style.cssText = 'overflow:hidden;text-overflow:ellipsis;';
         projChip.append(pTxt);
-        projChip.title = ru
-            ? `Память строго этого проекта (${projText}). Нажмите, чтобы привязать этот чат к другому проекту.`
-            : `Scoped strictly to "${projText}". Click to assign this chat to another project.`;
+        projChip.title = memPol.isChatIsolated
+            ? (ru ? `Режим «Только чат» (проект: ${projText}). Нажмите, чтобы сменить привязку чата к проекту.` : `Single-chat isolation (project: "${projText}"). Click to reassign project.`)
+            : (ru
+                ? `Память строго этого проекта (${projText}). Нажмите, чтобы привязать этот чат к другому проекту.`
+                : `Scoped strictly to "${projText}". Click to assign this chat to another project.`);
         projChip.addEventListener('click', (e) => {
             e.stopPropagation();
             ctxChrAssignOpen = !ctxChrAssignOpen;
@@ -33755,7 +34049,9 @@ function initToolkitFeatures() {
         }
 
         if (ctxChrMsg) {
-            ctxPopover.append(mk('div', 'agy-sc-status', ctxChrMsg));
+            const stLive = mk('div', 'agy-sc-status', ctxChrMsg);
+            stLive.setAttribute('role', 'status');
+            ctxPopover.append(stLive);
         }
     }
 
