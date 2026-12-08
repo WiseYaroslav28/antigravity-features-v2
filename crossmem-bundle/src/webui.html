@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>CrossMem — Единая локальная память AI-редакторов</title>
+  <style>
+    :root {
+      --bg-light: #f6f7fb;
+      --bg-dark: #0d1017;
+      --card-light: #ffffff;
+      --card-dark: #151923;
+      --sub-light: #eef1f7;
+      --sub-dark: #1c2230;
+      --border-light: #dce1ec;
+      --border-dark: #272f42;
+      --fg-light: #131826;
+      --fg-dark: #e8ecf5;
+      --muted-light: #5a647a;
+      --muted-dark: #93a0b8;
+      --accent-light: #4f46e5;
+      --accent-dark: #818cf8;
+      --accent-fg-light: #ffffff;
+      --accent-fg-dark: #0b0e18;
+      --ok-light: #15803d;
+      --ok-dark: #34d399;
+      --warn-light: #b45309;
+      --warn-dark: #fbbf24;
+      --err-light: #b91c1c;
+      --err-dark: #f87171;
+      --violet-light: #7c3aed;
+      --violet-dark: #c084fc;
+
+      --bg: var(--bg-light);
+      --card: var(--card-light);
+      --sub: var(--sub-light);
+      --border: var(--border-light);
+      --fg: var(--fg-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-fg: var(--accent-fg-light);
+      --ok: var(--ok-light);
+      --warn: var(--warn-light);
+      --err: var(--err-light);
+      --violet: var(--violet-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      scrollbar-color: var(--border) transparent;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --card: var(--card-dark);
+        --sub: var(--sub-dark);
+        --border: var(--border-dark);
+        --fg: var(--fg-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --ok: var(--ok-dark);
+        --warn: var(--warn-dark);
+        --err: var(--err-dark);
+        --violet: var(--violet-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --card: light-dark(var(--card-light), var(--card-dark));
+        --sub: light-dark(var(--sub-light), var(--sub-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --fg: light-dark(var(--fg-light), var(--fg-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --err: light-dark(var(--err-light), var(--err-dark));
+        --violet: light-dark(var(--violet-light), var(--violet-dark));
+      }
+    }
+
+    :root[data-theme="dark"] { color-scheme: dark; --bg: var(--bg-dark); --card: var(--card-dark); --sub: var(--sub-dark); --border: var(--border-dark); --fg: var(--fg-dark); --muted: var(--muted-dark); --accent: var(--accent-dark); --accent-fg: var(--accent-fg-dark); --ok: var(--ok-dark); --warn: var(--warn-dark); --err: var(--err-dark); --violet: var(--violet-dark); }
+    :root[data-theme="light"] { color-scheme: light; --bg: var(--bg-light); --card: var(--card-light); --sub: var(--sub-light); --border: var(--border-light); --fg: var(--fg-light); --muted: var(--muted-light); --accent: var(--accent-light); --accent-fg: var(--accent-fg-light); --ok: var(--ok-light); --warn: var(--warn-light); --err: var(--err-light); --violet: var(--violet-light); }
+
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 20px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--violet));
+      color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill-stat {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .pill-stat strong { color: var(--fg); }
+
+    nav.tabs {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px;
+      background: var(--card); padding: 5px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    nav.tabs button {
+      border: 0; background: transparent; color: var(--muted); cursor: pointer;
+      padding: 8px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    nav.tabs button:hover { color: var(--fg); background: var(--sub); }
+    nav.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .grow { flex: 1 1 240px; min-width: 0; }
+
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      background: var(--sub); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 11px; font-size: 13.5px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    textarea { width: 100%; resize: vertical; }
+
+    button.btn {
+      border: 1px solid var(--border); background: var(--sub); color: var(--fg);
+      border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    button.btn:hover:not(:disabled) { border-color: var(--accent); }
+    button.btn:disabled { opacity: 0.5; cursor: wait; }
+    button.btn-primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 600; }
+    button.btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+    button.btn-ok { border-color: var(--ok); color: var(--ok); background: transparent; }
+    button.btn-err { border-color: var(--err); color: var(--err); background: transparent; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: var(--sub); color: var(--muted);
+    }
+    .badge-agy { color: #38bdf8; border-color: color-mix(in srgb, #38bdf8 40%, transparent); }
+    .badge-codex { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+    .badge-claude { color: #fb923c; border-color: color-mix(in srgb, #fb923c 40%, transparent); }
+    .badge-active { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+    .badge-rule, .badge-decision { color: var(--violet); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+    .badge-todo { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+    .badge-dead_end { color: var(--err); border-color: color-mix(in srgb, var(--err) 45%, transparent); }
+    .badge-done { color: var(--muted); }
+    .badge-media { color: #f472b6; border-color: color-mix(in srgb, #f472b6 45%, transparent); }
+
+    .hit {
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--card); margin-bottom: 8px; cursor: pointer;
+    }
+    .hit:hover { border-color: var(--accent); }
+    .hit-title { font-weight: 600; font-size: 14px; }
+    .hit-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .hit-snip { font-size: 13px; color: var(--fg); opacity: 0.9; margin-top: 6px; white-space: pre-wrap; }
+
+    /* Smart Compact */
+    .tok-bar { height: 7px; border-radius: 999px; background: var(--sub); overflow: hidden; display: flex; margin-top: 8px; }
+    .tok-seg { height: 100%; transition: width 0.2s ease; }
+    @media (prefers-reduced-motion: reduce) { .tok-seg { transition: none; } }
+    .seg-keep { background: var(--ok); }
+    .seg-brief { background: var(--warn); }
+    .seg-drop { background: var(--err); opacity: 0.4; }
+
+    .sc-list { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+    .sc-row { border-bottom: 1px solid var(--border); padding: 10px 14px; }
+    .sc-row:last-child { border-bottom: 0; }
+    .sc-row.is-drop .sc-title { text-decoration: line-through; opacity: 0.55; }
+    .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .sc-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 280px; cursor: pointer; }
+    .sc-title { font-weight: 600; font-size: 13.5px; }
+    .sc-detail { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--sub); display: none; }
+    .sc-row.expanded .sc-detail { display: block; }
+    .sc-modes { display: inline-flex; gap: 3px; background: var(--sub); padding: 2px; border-radius: 8px; border: 1px solid var(--border); }
+    .sc-mode {
+      border: 0; background: transparent; color: var(--muted); cursor: pointer;
+      width: 30px; height: 26px; border-radius: 6px; font-size: 13px; font-weight: 700;
+    }
+    .sc-mode:hover { color: var(--fg); }
+    .sc-mode.on-keep { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); }
+    .sc-mode.on-brief { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
+    .sc-mode.on-drop { background: color-mix(in srgb, var(--err) 22%, transparent); color: var(--err); }
+    .sc-thumb { width: 42px; height: 42px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: var(--sub); }
+
+    /* Media grid */
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .m-card {
+      border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+      overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+    }
+    .m-card:hover { border-color: var(--accent); }
+    .m-preview {
+      height: 138px; background: var(--sub); display: grid; place-items: center;
+      overflow: hidden; position: relative; font-size: 32px; color: var(--muted);
+    }
+    .m-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .m-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .m-name { font-size: 12.5px; font-weight: 600; word-break: break-word; }
+    .m-l0 { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* Settings gauges */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+    .gauge { height: 8px; border-radius: 999px; background: var(--sub); overflow: hidden; margin-top: 6px; }
+    .gauge > div { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    pre.codebox {
+      background: var(--sub); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; overflow: auto; max-height: 280px; font-size: 12px; white-space: pre-wrap; margin: 8px 0 0;
+      color-scheme: dark; accent-color: var(--accent);
+    }
+
+    dialog {
+      max-width: 780px; width: calc(100vw - 28px); max-height: calc(100vh - 36px);
+      border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--fg);
+      padding: 0; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(3px); }
+    .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--border); gap: 8px; }
+    .dlg-body { padding: 16px; overflow: auto; max-height: calc(100vh - 110px); }
+    .turn-box { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px; background: var(--sub); }
+    .turn-user { border-left: 3px solid var(--accent); }
+    .turn-assistant { border-left: 3px solid var(--ok); }
+    .turn-text { font-size: 13px; white-space: pre-wrap; word-break: break-word; margin-top: 4px; }
+
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 9999;
+      background: var(--card); color: var(--fg); border: 1px solid var(--accent);
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+      display: none; max-width: 380px;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">CM</div>
+      <div>
+        <h1>CrossMem <span id="hdrVer" class="muted mono"></span></h1>
+        <small data-i18n="subtitle">Единая локальная память: AntiGravity · Codex · Claude (только 127.0.0.1)</small>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <span class="pill-stat"><strong id="stSessions">—</strong> <span data-i18n="sessions">чатов</span></span>
+      <span class="pill-stat"><strong id="stMsgs">—</strong> <span data-i18n="turns">реплик</span></span>
+      <span class="pill-stat"><strong id="stMedia">—</strong> <span data-i18n="files">файлов</span></span>
+      <span class="pill-stat" id="stProviderPill">off</span>
+      <button type="button" class="btn btn-sm" id="btnReindex" data-i18n="reindex">🔄 Обновить базу</button>
+      <button type="button" class="btn btn-sm" id="btnLang">EN</button>
+      <button type="button" class="btn btn-sm" id="btnTheme" title="Theme">🌓</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="search" aria-selected="true">🔍 <span data-i18n="tabSearch">Поиск</span></button>
+    <button type="button" role="tab" data-tab="compact" aria-selected="false">✂️ <span data-i18n="tabCompact">Умный /compact</span></button>
+    <button type="button" role="tab" data-tab="chronicle" aria-selected="false">🧠 <span data-i18n="tabChronicle">Хроника</span></button>
+    <button type="button" role="tab" data-tab="media" aria-selected="false">🖼️ <span data-i18n="tabMedia">Медиа и файлы</span></button>
+    <button type="button" role="tab" data-tab="settings" aria-selected="false">⚙️ <span data-i18n="tabSettings">Настройки и лимиты</span></button>
+  </nav>
+
+  <!-- 1. SEARCH -->
+  <section id="tab-search" class="panel active">
+    <div class="card">
+      <div class="row">
+        <input id="qInput" type="text" class="grow" placeholder="Найди прошлую задачу, решение, ошибку или скриншот..." />
+        <select id="qSource">
+          <option value="all">Все редакторы</option>
+          <option value="agy">AntiGravity</option>
+          <option value="codex">Codex</option>
+          <option value="claude">Claude</option>
+        </select>
+        <select id="qSince">
+          <option value="">За всё время</option>
+          <option value="24h">24 часа</option>
+          <option value="7d">7 дней</option>
+          <option value="30d">30 дней</option>
+        </select>
+        <label class="row muted" style="gap:5px;cursor:pointer;">
+          <input type="checkbox" id="qRerank" /> <span data-i18n="rerank">AI-сортировка</span>
+        </label>
+        <button type="button" class="btn btn-primary" id="btnSearch" data-i18n="find">Найти</button>
+      </div>
+      <div id="searchMeta" class="muted" style="margin-top:8px;"></div>
+    </div>
+    <div id="searchResults"></div>
+  </section>
+
+  <!-- 2. SMART COMPACT -->
+  <section id="tab-compact" class="panel">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <select id="scSourceFilter" style="width:140px;">
+          <option value="all">Все IDE</option>
+          <option value="agy">AntiGravity</option>
+          <option value="codex">Codex</option>
+          <option value="claude">Claude</option>
+        </select>
+        <select id="scSessionSelect" class="grow"></select>
+        <button type="button" class="btn btn-primary" id="btnRunCompact">✨ <span data-i18n="analyzeCompact">Разобрать на тезисы</span></button>
+      </div>
+      <div class="row muted" style="gap:16px;">
+        <label class="row" style="gap:5px;cursor:pointer;"><input type="checkbox" id="scAutoMedia" checked /> Автоматически описывать новые картинки/PDF/аудио (до 6 шт. за раз)</label>
+        <label class="row" style="gap:5px;cursor:pointer;"><input type="checkbox" id="scFullSession" /> Весь чат целиком (иначе только текущее окно после последнего сжатия)</label>
+      </div>
+    </div>
+
+    <div id="scEmpty" class="card muted">
+      Выбери чат выше и нажми <strong>«Разобрать на тезисы»</strong> — умная модель выделит главные мысли текущего окна,
+      автоматически превратит картинки/аудио/PDF в сжатое описание + ссылку на оригинал и даст отредактировать каждую строку перед сжатием.
+    </div>
+
+    <div id="scWorkspace" style="display:none;">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <strong id="scHeadline" style="font-size:14.5px;"></strong>
+            <div id="scSubMeta" class="muted" style="margin-top:3px;"></div>
+          </div>
+          <div class="mono" style="text-align:right;font-size:13.5px;">
+            <span class="muted" id="scTokBefore">0</span> →
+            <strong id="scTokAfter" style="color:var(--ok);">0</strong>
+            <span id="scTokPct" style="color:var(--ok);margin-left:4px;">(−0%)</span>
+          </div>
+        </div>
+        <div class="tok-bar" aria-label="Token forecast">
+          <div id="scBarKeep" class="tok-seg seg-keep"></div>
+          <div id="scBarBrief" class="tok-seg seg-brief"></div>
+          <div id="scBarDrop" class="tok-seg seg-drop"></div>
+        </div>
+        <div class="row muted" style="margin-top:8px;gap:14px;font-size:12px;">
+          <span><strong>✓</strong> оставить полностью</span>
+          <span><strong>~</strong> кратко + якорь / описание + ссылка</span>
+          <span><strong>×</strong> убрать из окна (оригинал остаётся в базе)</span>
+          <span style="margin-left:auto;">Клик по строке → раскрыть и отредактировать ✎</span>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 8px;font-size:14px;">📝 Тезисы контекстного окна</h3>
+      <div id="scThesesList" class="sc-list"></div>
+
+      <div class="row-between" style="margin:16px 0 8px;">
+        <h3 style="margin:0;font-size:14px;">📎 Картинки, аудио и PDF (по умолчанию: описание + ссылка)</h3>
+        <span id="scMediaHint" class="muted"></span>
+      </div>
+      <div id="scMediaList" class="sc-list"></div>
+
+      <div class="card" style="margin-top:14px;">
+        <strong style="font-size:13.5px;">➕ Добавить свою строку (если модель что-то упустила)</strong>
+        <div class="row" style="margin-top:8px;">
+          <input id="scCustomInput" type="text" class="grow" placeholder="Например: Не трогать mac_updater.cjs и не публиковать релиз до тестов..." />
+          <select id="scCustomMode">
+            <option value="keep">✓ Оставить целиком</option>
+            <option value="brief">~ Кратко</option>
+          </select>
+          <button type="button" class="btn" id="btnAddCustomNote">Добавить</button>
+        </div>
+        <div id="scCustomList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div class="row">
+            <button type="button" class="btn" id="btnScReset">🤖 Сбросить на авто</button>
+            <button type="button" class="btn btn-sm" id="btnScToggleRaw">Показать итоговый текст</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-primary" id="btnCopyCompact">⚡ Копировать /compact</button>
+            <button type="button" class="btn" id="btnCopyHandoff">🚀 Копировать Handoff</button>
+            <button type="button" class="btn btn-ok" id="btnSaveHandoff">💾 Сохранить в Хронику</button>
+          </div>
+        </div>
+        <pre id="scRawBox" class="codebox" style="display:none;"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CHRONICLE -->
+  <section id="tab-chronicle" class="panel">
+    <div class="card row-between">
+      <div class="row">
+        <select id="chProjectSelect"><option value="all">Все проекты</option></select>
+        <label class="row muted" style="gap:5px;cursor:pointer;"><input type="checkbox" id="chArchived" /> Показать архивные</label>
+        <button type="button" class="btn btn-sm" id="btnChReload">Обновить</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnNewCard">+ Новая карточка</button>
+    </div>
+    <div id="chList"></div>
+  </section>
+
+  <!-- 4. MEDIA -->
+  <section id="tab-media" class="panel">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <input id="mQuery" type="text" class="grow" placeholder="Поиск по названию файла или тексту на скриншоте / в аудио..." />
+        <select id="mKind">
+          <option value="all">Все типы</option>
+          <option value="image">Картинки</option>
+          <option value="audio">Аудио</option>
+          <option value="pdf">PDF</option>
+          <option value="doc">Документы</option>
+        </select>
+        <select id="mStatus">
+          <option value="all">Любой статус</option>
+          <option value="indexed_vision">С AI-описанием</option>
+          <option value="indexed_text">Текстовые</option>
+          <option value="pending">Ждут описания</option>
+        </select>
+        <button type="button" class="btn" id="btnMediaSearch">Найти</button>
+      </div>
+      <div class="row-between muted">
+        <div id="mStatsLine"></div>
+        <div class="row">
+          <button type="button" class="btn btn-sm" id="btnMediaScan">🔄 Сканировать (0 API)</button>
+          <select id="mBatchLimit" style="padding:4px 8px;font-size:12px;">
+            <option value="3">3 шт.</option>
+            <option value="5" selected>5 шт.</option>
+            <option value="10">10 шт.</option>
+            <option value="20">20 шт.</option>
+          </select>
+          <select id="mBatchSince" style="padding:4px 8px;font-size:12px;">
+            <option value="7d">свежие (7 дн.)</option>
+            <option value="30d">за 30 дн.</option>
+            <option value="">из всего архива</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="btnMediaEnrich">✨ Описать порцию</button>
+        </div>
+      </div>
+    </div>
+    <div id="mediaGrid" class="media-grid"></div>
+  </section>
+
+  <!-- 5. SETTINGS -->
+  <section id="tab-settings" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15px;">🤖 Умный провайдер памяти</h3>
+        <div style="display:grid;gap:10px;">
+          <label class="muted">Режим
+            <select id="cfgProvider" style="width:100%;margin-top:4px;">
+              <option value="off">off — 100% офлайн (0 запросов в сеть)</option>
+              <option value="byok-gemini">byok-gemini — Google AI Studio (бесплатный ключ)</option>
+              <option value="ollama">ollama — локальная модель на ПК</option>
+              <option value="openai-compat">openai-compat — OpenRouter / DeepSeek / OpenAI</option>
+              <option value="native-light">native-light — лёгкая модель подписки CLI</option>
+            </select>
+          </label>
+          <label class="muted">Модель (пусто = по умолчанию)
+            <input id="cfgModel" type="text" style="width:100%;margin-top:4px;" placeholder="gemini-2.5-flash-lite" />
+          </label>
+          <label class="row" style="gap:6px;cursor:pointer;font-size:13px;">
+            <input type="checkbox" id="cfgGate" /> Быстрый фильтр «ок / спасибо» (gemini-decision-1, 0 выходных токенов)
+          </label>
+          <label class="row" style="gap:6px;cursor:pointer;font-size:13px;">
+            <input type="checkbox" id="cfgStrictWs" /> Строгая изоляция проектов по умолчанию
+          </label>
+          <div class="muted">Источники истории:
+            <div class="row" style="margin-top:4px;gap:14px;">
+              <label><input type="checkbox" id="srcAgy" /> AntiGravity</label>
+              <label><input type="checkbox" id="srcCodex" /> Codex</label>
+              <label><input type="checkbox" id="srcClaude" /> Claude</label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSaveConfig">💾 Сохранить настройки</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15px;">📊 Бесплатные лимиты (Google AI Studio)</h3>
+        <div id="quotaBox" style="display:grid;gap:12px;"></div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;" />
+        <h4 style="margin:0 0 8px;font-size:13.5px;">🔑 Ключи Gemini (хранятся локально, права 0600)</h4>
+        <div id="keysList" style="display:grid;gap:6px;margin-bottom:10px;"></div>
+        <div class="row">
+          <input id="keyLabel" type="text" placeholder="Название" style="width:110px;" />
+          <input id="keyValue" type="password" class="grow" placeholder="AIzaSy..." autocomplete="off" />
+          <button type="button" class="btn btn-sm" id="btnAddKey">Добавить</button>
+        </div>
+        <div id="importToolkitWrap" style="margin-top:8px;display:none;">
+          <button type="button" class="btn btn-sm btn-ok" id="btnImportToolkit">📥 Импортировать ключи из AntiGravity Features</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:15px;">🖥️ Подключённые приложения на этом ПК</h3>
+      <div id="appsList" class="grid-2"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Native accessible light-dismiss dialogs (Modern Web Guidance) -->
+<dialog id="dlgTurns" closedby="any" aria-labelledby="dlgTurnsTitle">
+  <div class="dlg-head">
+    <strong id="dlgTurnsTitle" style="font-size:14.5px;"></strong>
+    <form method="dialog"><button type="submit" class="btn btn-sm" aria-label="Close">✕</button></form>
+  </div>
+  <div id="dlgTurnsBody" class="dlg-body"></div>
+</dialog>
+
+<dialog id="dlgMedia" closedby="any" aria-labelledby="dlgMediaTitle">
+  <div class="dlg-head">
+    <strong id="dlgMediaTitle" style="font-size:14.5px;"></strong>
+    <form method="dialog"><button type="submit" class="btn btn-sm" aria-label="Close">✕</button></form>
+  </div>
+  <div id="dlgMediaBody" class="dlg-body"></div>
+</dialog>
+
+<dialog id="dlgCard" closedby="any" aria-labelledby="dlgCardTitle">
+  <div class="dlg-head">
+    <strong id="dlgCardTitle" style="font-size:14.5px;">Карточка Хроники</strong>
+    <form method="dialog"><button type="submit" class="btn btn-sm" aria-label="Close">✕</button></form>
+  </div>
+  <div class="dlg-body" style="display:grid;gap:10px;">
+    <input id="cTopicId" type="hidden" />
+    <label class="muted">Проект <select id="cWorkspace" style="width:100%;margin-top:3px;"></select></label>
+    <div class="row">
+      <label class="muted grow">Тип
+        <select id="cKind" style="width:100%;margin-top:3px;">
+          <option value="topic">Тема (topic)</option>
+          <option value="decision">Решение (decision)</option>
+          <option value="fact">Факт / правило (fact)</option>
+          <option value="handoff">Передача (handoff)</option>
+          <option value="exploration">Исследование</option>
+        </select>
+      </label>
+      <label class="muted grow">Статус
+        <select id="cState" style="width:100%;margin-top:3px;">
+          <option value="foreground_active">Активно</option>
+          <option value="active_defect_subtask">Открытый баг</option>
+          <option value="parked_needs_return">Отложено (вернуться)</option>
+          <option value="deferred_backlog">Бэклог</option>
+          <option value="completed_archived">Завершено (архив)</option>
+        </select>
+      </label>
+    </div>
+    <label class="muted">Заголовок <input id="cTitle" type="text" style="width:100%;margin-top:3px;" /></label>
+    <label class="muted">Суть (2–3 предложения) <textarea id="cSummary" rows="4" style="margin-top:3px;"></textarea></label>
+    <label class="row" style="gap:6px;"><input type="checkbox" id="cPinned" /> Закрепить (защитить от автоизменений ИИ)</label>
+    <div class="row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" id="btnSubmitCard">💾 Сохранить карточку</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+// Mandatory Safari/legacy fallback for <dialog closedby="any"> (Modern Web Guidance)
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      const inside = r.top <= event.clientY && event.clientY <= r.top + r.height
+        && r.left <= event.clientX && event.clientX <= r.left + r.width;
+      if (!inside) dialog.close();
+    });
+  });
+}
+
+const I18N = {
+  ru: {
+    subtitle: 'Единая локальная память: AntiGravity · Codex · Claude (только 127.0.0.1)',
+    sessions: 'чатов', turns: 'реплик', files: 'файлов', reindex: '🔄 Обновить базу',
+    tabSearch: 'Поиск', tabCompact: 'Умный /compact', tabChronicle: 'Хроника', tabMedia: 'Медиа и файлы', tabSettings: 'Настройки и лимиты',
+    rerank: 'AI-сортировка', find: 'Найти', analyzeCompact: 'Разобрать на тезисы',
+  },
+  en: {
+    subtitle: 'Unified local memory: AntiGravity · Codex · Claude (127.0.0.1 only)',
+    sessions: 'chats', turns: 'turns', files: 'files', reindex: '🔄 Refresh index',
+    tabSearch: 'Search', tabCompact: 'Smart /compact', tabChronicle: 'Chronicle', tabMedia: 'Media & Files', tabSettings: 'Settings & Limits',
+    rerank: 'AI rerank', find: 'Search', analyzeCompact: 'Extract theses',
+  },
+};
+
+const TAG_RU = { active: 'активно', rule: 'правило', decision: 'решение', todo: 'в работе', done: 'готово', dead_end: 'тупик', media: 'медиа', note: 'заметка' };
+
+let lang = localStorage.getItem('cm_lang') || 'ru';
+let themeMode = localStorage.getItem('cm_theme') || 'auto';
+let appStatus = null;
+let allProjects = [];
+let currentPlan = null;
+let scOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
+let scCompiledCache = null;
+
+function applyTheme() {
+  if (themeMode === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.dataset.theme = themeMode;
+  document.getElementById('btnTheme').textContent = themeMode === 'dark' ? '🌙' : (themeMode === 'light' ? '☀️' : '🌓');
+}
+function applyLang() {
+  const dict = I18N[lang] || I18N.ru;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const k = el.dataset.i18n;
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('btnLang').textContent = lang === 'ru' ? 'EN' : 'RU';
+}
+applyTheme(); applyLang();
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 3200);
+}
+function fmtNum(n) { return Number(n || 0).toLocaleString('ru-RU'); }
+function fmtTok(n) {
+  const v = Number(n || 0);
+  return v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}K` : `${v}`;
+}
+function fmtSize(b) {
+  const v = Number(b || 0);
+  if (v >= 1048576) return `${(v / 1048576).toFixed(1)} MB`;
+  if (v >= 1024) return `${Math.round(v / 1024)} KB`;
+  return `${v} B`;
+}
+async function api(url, opts = {}) {
+  const r = await fetch(url, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+  });
+  const data = await r.json();
+  if (!r.ok && data?.ok !== false) throw new Error(data?.error || `HTTP ${r.status}`);
+  return data;
+}
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else if (k === 'style' && typeof v === 'string') node.setAttribute('style', v);
+    else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v !== undefined && v !== null && v !== false) node.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of Array.isArray(children) ? children : [children]) {
+    if (c === null || c === undefined) continue;
+    node.append(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return node;
+}
+
+// Tabs
+document.querySelectorAll('nav.tabs button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.tab;
+    document.querySelectorAll('nav.tabs button').forEach((b) => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${id}`));
+    if (id === 'chronicle') loadChronicle();
+    if (id === 'media') loadMedia();
+    if (id === 'compact' && !document.getElementById('scSessionSelect').options.length) loadSessionsForCompact();
+    if (id === 'settings') renderSettings();
+  });
+});
+
+document.getElementById('btnLang').addEventListener('click', () => {
+  lang = lang === 'ru' ? 'en' : 'ru';
+  localStorage.setItem('cm_lang', lang);
+  applyLang();
+});
+document.getElementById('btnTheme').addEventListener('click', () => {
+  themeMode = themeMode === 'auto' ? 'dark' : (themeMode === 'dark' ? 'light' : 'auto');
+  localStorage.setItem('cm_theme', themeMode);
+  applyTheme();
+});
+
+async function refreshStatus() {
+  appStatus = await api('/api/status');
+  document.getElementById('hdrVer').textContent = `v${appStatus.version}`;
+  const db = appStatus.database || {};
+  document.getElementById('stSessions').textContent = fmtNum(db.sessionsTotal ?? db.sessions);
+  document.getElementById('stMsgs').textContent = fmtNum(db.messagesTotal ?? db.messages);
+  document.getElementById('stMedia').textContent = fmtNum(appStatus.media?.total);
+  const p = appStatus.provider || {};
+  const pill = document.getElementById('stProviderPill');
+  pill.textContent = p.mode === 'off' ? '🔒 offline' : `✨ ${p.mode} (${p.rpdUsedToday}/${p.softRpdLimit})`;
+  pill.style.color = p.mode === 'off' ? 'var(--muted)' : 'var(--ok)';
+}
+
+async function loadProjects() {
+  const res = await api('/api/projects');
+  allProjects = res.projects || [];
+  const sel = document.getElementById('chProjectSelect');
+  const prev = sel.value;
+  sel.replaceChildren(el('option', { value: 'all', text: `Все проекты (${allProjects.length})` }));
+  const cSel = document.getElementById('cWorkspace');
+  cSel.replaceChildren();
+  for (const p of allProjects) {
+    sel.append(el('option', { value: p.project_key, text: `${p.label} · ${p.card_count} карт. / ${p.session_count} чат.` }));
+    cSel.append(el('option', { value: p.project_key, text: p.label }));
+  }
+  if (prev) sel.value = prev;
+}
+
+document.getElementById('btnReindex').addEventListener('click', async (e) => {
+  const b = e.currentTarget; b.disabled = true;
+  try {
+    const r = await api('/api/index', { method: 'POST', body: '{}' });
+    await refreshStatus();
+    toast(`База обновлена за ${r.elapsedMs} мс (+${r.totals?.newTurns || 0} реплик)`);
+  } catch (err) { toast(`Ошибка: ${err.message}`); }
+  finally { b.disabled = false; }
+});
+
+// 1. SEARCH
+async function doSearch() {
+  const q = document.getElementById('qInput').value.trim();
+  const box = document.getElementById('searchResults');
+  if (!q) { box.replaceChildren(); document.getElementById('searchMeta').textContent = ''; return; }
+  const params = new URLSearchParams({
+    q,
+    sources: document.getElementById('qSource').value,
+    since: document.getElementById('qSince').value,
+    rerank: document.getElementById('qRerank').checked ? '1' : '0',
+    limit: '15',
+  });
+  const btn = document.getElementById('btnSearch'); btn.disabled = true;
+  try {
+    const res = await api(`/api/search?${params}`);
+    const rrNote = res.rerank?.applied ? ` · ✨ AI-сортировка за ${res.rerank.elapsedMs} мс` : '';
+    document.getElementById('searchMeta').textContent = `Найдено: ${res.hits?.length || 0} реплик, ${res.chronicleHits?.length || 0} карточек, ${res.mediaHits?.length || 0} файлов · ${res.elapsedMs} мс${rrNote}`;
+    const frag = document.createDocumentFragment();
+    for (const c of res.chronicleHits || []) {
+      frag.append(el('div', { class: 'hit' }, [
+        el('div', { class: 'row' }, [
+          el('span', { class: 'badge badge-decision', text: `🧠 ${c.topicId}` }),
+          el('span', { class: 'hit-title', text: c.title }),
+          el('span', { class: 'badge', text: c.state }),
+        ]),
+        el('div', { class: 'hit-snip', text: c.summary || '' }),
+      ]));
+    }
+    for (const h of res.hits || []) {
+      const node = el('div', { class: 'hit', onClick: () => openTurnsModal(h.sessionUid, h.turnIndex, h.title) }, [
+        el('div', { class: 'row-between' }, [
+          el('div', { class: 'row' }, [
+            el('span', { class: `badge badge-${h.source}`, text: h.source }),
+            el('span', { class: 'hit-title', text: h.title || h.sessionUid }),
+          ]),
+          el('span', { class: 'muted mono', text: h.rerankScore !== undefined ? `AI ${h.rerankScore}` : `score ${h.score}` }),
+        ]),
+        el('div', { class: 'hit-meta', text: `${h.projectLabel || '—'} · реплика #${h.turnIndex} (${h.role}) · ${(h.createdAt || '').slice(0, 16).replace('T', ' ')}` }),
+        el('div', { class: 'hit-snip', text: h.snippet || '' }),
+      ]);
+      frag.append(node);
+    }
+    for (const m of res.mediaHits || []) {
+      frag.append(el('div', { class: 'hit', onClick: () => openMediaModal(m.sha256) }, [
+        el('div', { class: 'row' }, [
+          el('span', { class: 'badge badge-media', text: `📎 ${m.kind}` }),
+          el('span', { class: 'hit-title', text: m.file_name }),
+          el('span', { class: 'badge', text: m.status }),
+        ]),
+        el('div', { class: 'hit-snip', text: m.l0_summary || m.file_path }),
+      ]));
+    }
+    if (!frag.childNodes.length) frag.append(el('div', { class: 'card muted', text: 'Ничего не найдено. Попробуй упростить запрос.' }));
+    box.replaceChildren(frag);
+  } catch (err) { toast(`Ошибка поиска: ${err.message}`); }
+  finally { btn.disabled = false; }
+}
+document.getElementById('btnSearch').addEventListener('click', doSearch);
+document.getElementById('qInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+
+async function openTurnsModal(sessionUid, focusTurn, title) {
+  const from = Math.max(0, Number(focusTurn || 0) - 3);
+  const res = await api(`/api/turns?sessionUid=${encodeURIComponent(sessionUid)}&turnFrom=${from}&turnTo=${from + 12}`);
+  if (!res.ok) return toast(res.error || 'Не удалось загрузить чат');
+  document.getElementById('dlgTurnsTitle').textContent = `[${res.session.source}] ${title || res.session.title}`;
+  const body = document.getElementById('dlgTurnsBody');
+  const frag = document.createDocumentFragment();
+  frag.append(el('div', { class: 'row-between muted', style: 'margin-bottom:10px;' }, [
+    el('span', { class: 'mono', text: `${sessionUid} · реплики ${res.range.from}..${res.range.to} из ${res.session.totalTurns}` }),
+    el('button', {
+      type: 'button', class: 'btn btn-sm', text: '✂️ Открыть в Умном /compact',
+      onClick: () => {
+        document.getElementById('dlgTurns').close();
+        document.querySelector('nav.tabs button[data-tab="compact"]').click();
+        loadSessionsForCompact(sessionUid);
+      },
+    }),
+  ]));
+  for (const t of res.turns || []) {
+    const cls = t.role === 'user' ? 'turn-user' : (t.role === 'assistant' ? 'turn-assistant' : '');
+    frag.append(el('div', { class: `turn-box ${cls}` }, [
+      el('div', { class: 'muted mono', text: `#${t.turnIndex} · ${t.role} · ${(t.createdAt || '').slice(0, 16).replace('T', ' ')}` }),
+      el('div', { class: 'turn-text', text: t.text || '' }),
+    ]));
+  }
+  body.replaceChildren(frag);
+  document.getElementById('dlgTurns').showModal();
+}
+
+// 2. SMART COMPACT
+async function loadSessionsForCompact(selectUid = '') {
+  const src = document.getElementById('scSourceFilter').value;
+  const res = await api(`/api/sessions?source=${encodeURIComponent(src)}&limit=60`);
+  const sel = document.getElementById('scSessionSelect');
+  sel.replaceChildren();
+  for (const s of res.sessions || []) {
+    const dt = (s.last_activity_at || '').slice(5, 16).replace('T', ' ');
+    sel.append(el('option', {
+      value: s.session_uid,
+      text: `[${s.source}] ${(s.title || s.session_uid).slice(0, 68)} · ${s.turn_count} репл. (${dt})`,
+    }));
+  }
+  if (selectUid) {
+    if (![...sel.options].some((o) => o.value === selectUid)) {
+      sel.prepend(el('option', { value: selectUid, text: selectUid }));
+    }
+    sel.value = selectUid;
+  }
+}
+document.getElementById('scSourceFilter').addEventListener('change', () => loadSessionsForCompact());
+
+document.getElementById('btnRunCompact').addEventListener('click', async (e) => {
+  const sessionUid = document.getElementById('scSessionSelect').value;
+  if (!sessionUid) return toast('Выбери чат');
+  const b = e.currentTarget; b.disabled = true;
+  toast('Анализирую активное окно и тезисы...');
+  try {
+    const plan = await api('/api/compact/plan', {
+      method: 'POST',
+      body: JSON.stringify({
+        sessionUid,
+        autoDescribeMedia: document.getElementById('scAutoMedia').checked,
+        fullSession: document.getElementById('scFullSession').checked,
+        mediaEnrichLimit: 6,
+      }),
+    });
+    if (!plan.ok) return toast(`Ошибка: ${plan.error}`);
+    currentPlan = plan;
+    scOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
+    document.getElementById('scEmpty').style.display = 'none';
+    document.getElementById('scWorkspace').style.display = 'block';
+    renderCompactPlan();
+    await recomputeCompact();
+    await refreshStatus();
+    toast(plan.usedLlm ? `Готово за ${(plan.elapsedMs / 1000).toFixed(1)} с (${plan.engine})` : 'Офлайн-разбор готов (включи Gemini в Настройках для AI-тезисов)');
+  } catch (err) { toast(`Ошибка: ${err.message}`); }
+  finally { b.disabled = false; }
+});
+
+function getModeFor(item) {
+  return scOverrides.modes[item.id] || item.recommendedMode || 'brief';
+}
+
+function makeModeButtons(item, onChange) {
+  const cur = getModeFor(item);
+  const defs = [
+    ['keep', '✓', 'Оставить полностью'],
+    ['brief', '~', 'Кратко + якорь / описание + ссылка'],
+    ['drop', '×', 'Убрать из окна'],
+  ];
+  return el('div', { class: 'sc-modes' }, defs.map(([m, sym, tip]) => el('button', {
+    type: 'button',
+    class: `sc-mode ${cur === m ? `on-${m}` : ''}`,
+    title: tip,
+    'aria-label': `${tip}: ${item.title || item.fileName}`,
+    text: sym,
+    onClick: (ev) => {
+      ev.stopPropagation();
+      scOverrides.modes[item.id] = m;
+      onChange();
+    },
+  })));
+}
+
+function renderCompactPlan() {
+  if (!currentPlan) return;
+  document.getElementById('scHeadline').textContent = currentPlan.headline || currentPlan.sessionTitle;
+  const eng = currentPlan.usedLlm ? `✨ AI: ${currentPlan.engine}${currentPlan.decisionTriaged ? ' + decision-1' : ''}` : '🔒 Офлайн-разбор';
+  const enr = currentPlan.mediaAutoEnriched ? ` · описано новых медиа: ${currentPlan.mediaAutoEnriched}` : '';
+  document.getElementById('scSubMeta').textContent = `${eng} · окно: ${currentPlan.window?.windowTurnCount || 0} реплик из ${currentPlan.window?.totalSessionTurns || 0}${enr}`;
+
+  // Theses
+  const tBox = document.getElementById('scThesesList');
+  const tFrag = document.createDocumentFragment();
+  const visibleTheses = (currentPlan.theses || []).filter((t) => !scOverrides.deletedIds.includes(t.id));
+  if (!visibleTheses.length) {
+    tFrag.append(el('div', { class: 'sc-row muted', text: 'Тезисов нет.' }));
+  }
+  for (const t of visibleTheses) {
+    const mode = getModeFor(t);
+    const titleVal = scOverrides.editedTitles[t.id] ?? t.title;
+    const detailVal = scOverrides.editedDetails[t.id] ?? t.detail;
+    const row = el('div', { class: `sc-row ${mode === 'drop' ? 'is-drop' : ''}` });
+    const titleInput = el('input', { type: 'text', value: titleVal, style: 'width:100%;margin-bottom:6px;font-weight:600;' });
+    titleInput.addEventListener('input', () => { scOverrides.editedTitles[t.id] = titleInput.value; recomputeCompact(); });
+    const detailInput = el('textarea', { rows: 3 });
+    detailInput.value = detailVal;
+    detailInput.addEventListener('input', () => { scOverrides.editedDetails[t.id] = detailInput.value; recomputeCompact(); });
+
+    row.append(
+      el('div', { class: 'sc-head' }, [
+        el('div', { class: 'sc-title-wrap', onClick: () => row.classList.toggle('expanded') }, [
+          el('span', { class: `badge badge-${t.tag}`, text: TAG_RU[t.tag] || t.tag }),
+          el('span', { class: 'sc-title', text: titleVal }),
+          t.decisionScore !== undefined ? el('span', { class: 'muted mono', style: 'font-size:11px;', text: `(${t.decisionScore}/3)` }) : null,
+        ]),
+        el('div', { class: 'row', style: 'gap:8px;' }, [
+          el('span', { class: 'muted mono', style: 'font-size:12px;', text: fmtTok(t.origTokens) }),
+          makeModeButtons(t, () => { renderCompactPlan(); recomputeCompact(); }),
+          el('button', {
+            type: 'button', class: 'btn btn-sm', title: 'Удалить строку', text: '🗑',
+            onClick: () => { scOverrides.deletedIds.push(t.id); renderCompactPlan(); recomputeCompact(); },
+          }),
+        ]),
+      ]),
+      el('div', { class: 'sc-detail' }, [
+        el('div', { class: 'muted', style: 'margin-bottom:6px;', text: `Заголовок и подробный текст (редактируется):${t.reason ? ` — ${t.reason}` : ''}` }),
+        titleInput,
+        detailInput,
+        t.linkedFiles?.length ? el('div', { class: 'muted mono', style: 'margin-top:6px;font-size:11.5px;', text: `Файлы: ${t.linkedFiles.join(', ')}` }) : null,
+      ])
+    );
+    tFrag.append(row);
+  }
+  tBox.replaceChildren(tFrag);
+
+  // Media items (ALWAYS description + clickable file link!)
+  const mBox = document.getElementById('scMediaList');
+  const mFrag = document.createDocumentFragment();
+  const visibleMedia = (currentPlan.mediaItems || []).filter((m) => !scOverrides.deletedIds.includes(m.id));
+  const pendingCnt = visibleMedia.filter((m) => m.needsDescription).length;
+  document.getElementById('scMediaHint').textContent = visibleMedia.length
+    ? `${visibleMedia.length} файл(ов)${pendingCnt ? ` · ${pendingCnt} ждут описания` : ' · все с описаниями ✅'}`
+    : '';
+  if (!visibleMedia.length) {
+    mFrag.append(el('div', { class: 'sc-row muted', text: 'В этом чате нет привязанных картинок/аудио/PDF.' }));
+  }
+  for (const m of visibleMedia) {
+    const mode = getModeFor(m);
+    const l0Val = scOverrides.editedDetails[m.id] ?? m.l0Summary ?? '';
+    const row = el('div', { class: `sc-row ${mode === 'drop' ? 'is-drop' : ''}` });
+    const thumb = m.kind === 'image' && m.previewUrl && m.existsOnDisk
+      ? el('img', { class: 'sc-thumb', src: m.previewUrl, alt: m.fileName, loading: 'lazy' })
+      : el('div', { class: 'sc-thumb', style: 'display:grid;place-items:center;font-size:18px;', text: m.kind === 'audio' ? '🎙️' : (m.kind === 'pdf' ? '📄' : '📎') });
+
+    const ta = el('textarea', { rows: 2, placeholder: 'Краткое описание содержимого файла...' });
+    ta.value = l0Val;
+    ta.addEventListener('input', () => { scOverrides.editedDetails[m.id] = ta.value; recomputeCompact(); });
+
+    const enrichBtn = m.needsDescription ? el('button', {
+      type: 'button', class: 'btn btn-sm btn-primary', text: '✨ Описать',
+      onClick: async (ev) => {
+        ev.stopPropagation();
+        const b = ev.currentTarget; b.disabled = true;
+        try {
+          const r = await api('/api/media/enrich', { method: 'POST', body: JSON.stringify({ sha256: m.sha256 }) });
+          if (r.ok) {
+            m.l0Summary = r.item.l0Summary; m.hasSummary = true; m.needsDescription = false; m.status = 'indexed_vision';
+            delete scOverrides.editedDetails[m.id];
+            renderCompactPlan(); recomputeCompact(); toast(`Описано: ${m.fileName}`);
+          } else toast(r.error || 'Не удалось описать');
+        } catch (err) { toast(err.message); }
+        finally { b.disabled = false; }
+      },
+    }) : null;
+
+    row.append(
+      el('div', { class: 'sc-head' }, [
+        el('div', { class: 'sc-title-wrap', onClick: () => row.classList.toggle('expanded') }, [
+          thumb,
+          el('div', { style: 'min-width:0;' }, [
+            el('div', { class: 'sc-title', text: m.fileName }),
+            el('div', { class: 'muted', style: 'font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:520px;', text: l0Val || '⏳ Описание ещё не создано — нажми «Описать» или впиши вручную' }),
+          ]),
+        ]),
+        el('div', { class: 'row', style: 'gap:8px;' }, [
+          enrichBtn,
+          el('span', { class: 'muted mono', style: 'font-size:12px;', text: `${fmtTok(m.origTokens)}→${fmtTok(m.briefTokens)}` }),
+          makeModeButtons(m, () => { renderCompactPlan(); recomputeCompact(); }),
+        ]),
+      ]),
+      el('div', { class: 'sc-detail' }, [
+        el('div', { class: 'muted mono', style: 'margin-bottom:6px;font-size:11.5px;word-break:break-all;', text: `Ссылка: ${m.fileUri || m.filePath}` }),
+        ta,
+      ])
+    );
+    mFrag.append(row);
+  }
+  mBox.replaceChildren(mFrag);
+
+  // Custom user notes
+  const cBox = document.getElementById('scCustomList');
+  const cFrag = document.createDocumentFragment();
+  scOverrides.customNotes.forEach((n, idx) => {
+    cFrag.append(el('div', { class: 'row-between', style: 'padding:6px 10px;border-radius:8px;background:var(--sub);margin-top:6px;font-size:13px;' }, [
+      el('span', { text: `${n.mode === 'keep' ? '✓' : '~'} ${n.text}` }),
+      el('button', { type: 'button', class: 'btn btn-sm', text: '✕', onClick: () => { scOverrides.customNotes.splice(idx, 1); renderCompactPlan(); recomputeCompact(); } }),
+    ]));
+  });
+  cBox.replaceChildren(cFrag);
+}
+
+async function recomputeCompact() {
+  if (!currentPlan) return;
+  // Local fast bar update + server compile for exact prompt
+  let keepO = 0, briefO = 0, dropO = 0;
+  for (const it of [...(currentPlan.theses || []), ...(currentPlan.mediaItems || [])]) {
+    const o = Number(it.origTokens || 0);
+    if (scOverrides.deletedIds.includes(it.id)) { dropO += o; continue; }
+    const m = getModeFor(it);
+    if (m === 'keep') keepO += o;
+    else if (m === 'brief') briefO += o;
+    else dropO += o;
+  }
+  const sum = Math.max(1, keepO + briefO + dropO);
+  document.getElementById('scBarKeep').style.width = `${(keepO / sum) * 100}%`;
+  document.getElementById('scBarBrief').style.width = `${(briefO / sum) * 100}%`;
+  document.getElementById('scBarDrop').style.width = `${(dropO / sum) * 100}%`;
+
+  const res = await api('/api/compact/compile', {
+    method: 'POST',
+    body: JSON.stringify({ plan: currentPlan, overrides: scOverrides }),
+  });
+  scCompiledCache = res;
+  document.getElementById('scTokBefore').textContent = fmtTok(res.stats.totalOrigTokens);
+  document.getElementById('scTokAfter').textContent = fmtTok(res.stats.afterTokens);
+  document.getElementById('scTokPct').textContent = `(−${res.stats.savedPct}%)`;
+  document.getElementById('scRawBox').textContent = res.compactPrompt;
+}
+
+document.getElementById('btnAddCustomNote').addEventListener('click', () => {
+  const inp = document.getElementById('scCustomInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  scOverrides.customNotes.push({ text: txt, mode: document.getElementById('scCustomMode').value });
+  inp.value = '';
+  renderCompactPlan(); recomputeCompact();
+});
+document.getElementById('scCustomInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('btnAddCustomNote').click(); });
+document.getElementById('btnScReset').addEventListener('click', () => {
+  scOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
+  renderCompactPlan(); recomputeCompact(); toast('Возвращена авто-разметка');
+});
+document.getElementById('btnScToggleRaw').addEventListener('click', () => {
+  const b = document.getElementById('scRawBox');
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+});
+document.getElementById('btnCopyCompact').addEventListener('click', async () => {
+  if (!scCompiledCache) return;
+  await navigator.clipboard.writeText(scCompiledCache.compactPrompt);
+  toast('⚡ Инструкция /compact скопирована — вставь прямо в чат!');
+});
+document.getElementById('btnCopyHandoff').addEventListener('click', async () => {
+  if (!scCompiledCache) return;
+  await navigator.clipboard.writeText(scCompiledCache.handoffMarkdown);
+  toast('🚀 Handoff скопирован — вставь в новый чат в любом редакторе!');
+});
+document.getElementById('btnSaveHandoff').addEventListener('click', async () => {
+  if (!scCompiledCache?.handoffDraft) return;
+  const r = await api('/api/chronicle/save', { method: 'POST', body: JSON.stringify(scCompiledCache.handoffDraft) });
+  toast(r.ok ? `💾 Сохранено в Хронику (${r.card?.topicId})` : `Ошибка: ${r.error}`);
+});
+
+// 3. CHRONICLE
+async function loadChronicle() {
+  const pk = document.getElementById('chProjectSelect').value || 'all';
+  const arch = document.getElementById('chArchived').checked ? '1' : '0';
+  const res = await api(`/api/chronicle?projectKey=${encodeURIComponent(pk)}&archived=${arch}`);
+  const box = document.getElementById('chList');
+  const frag = document.createDocumentFragment();
+  for (const c of res.cards || []) {
+    frag.append(el('div', { class: 'card' }, [
+      el('div', { class: 'row-between' }, [
+        el('div', { class: 'row' }, [
+          el('span', { class: 'badge badge-decision mono', text: c.topic_id }),
+          el('strong', { text: c.title }),
+          c.pinned ? el('span', { class: 'badge badge-active', text: '📌 pinned' }) : null,
+          el('span', { class: 'badge', text: c.state }),
+        ]),
+        el('div', { class: 'row' }, [
+          el('button', { type: 'button', class: 'btn btn-sm', text: '✎', title: 'Редактировать', onClick: () => openCardDialog(c) }),
+          el('button', {
+            type: 'button', class: 'btn btn-sm', text: c.pinned ? 'Открепить' : '📌',
+            onClick: async () => {
+              await api('/api/chronicle/save', { method: 'POST', body: JSON.stringify({ action: c.pinned ? 'unpin' : 'pin', topicId: c.topic_id }) });
+              loadChronicle();
+            },
+          }),
+          el('button', {
+            type: 'button', class: 'btn btn-sm', text: '↩️ Undo',
+            onClick: async () => {
+              const r = await api('/api/chronicle/save', { method: 'POST', body: JSON.stringify({ action: 'undo', topicId: c.topic_id }) });
+              toast(r.ok ? 'Версия откатана' : r.error);
+              loadChronicle();
+            },
+          }),
+        ]),
+      ]),
+      el('div', { class: 'muted', style: 'margin:4px 0;', text: `${c.project_label || c.project_key} · ${c.kind} · v${c.version} · ${c.epistemic_status} · ${(c.updated_at || '').slice(0, 16).replace('T', ' ')}` }),
+      el('div', { style: 'font-size:13.5px;white-space:pre-wrap;', text: c.layer2_summary || '' }),
+    ]));
+  }
+  if (!frag.childNodes.length) frag.append(el('div', { class: 'card muted', text: 'Карточек пока нет. Создай вручную или сохрани Handoff из «Умного /compact».' }));
+  box.replaceChildren(frag);
+}
+function openCardDialog(c = null) {
+  document.getElementById('dlgCardTitle').textContent = c ? `Редактировать ${c.topic_id}` : 'Новая карточка Хроники';
+  document.getElementById('cTopicId').value = c?.topic_id || '';
+  if (c?.project_key) document.getElementById('cWorkspace').value = c.project_key;
+  document.getElementById('cKind').value = c?.kind || 'topic';
+  document.getElementById('cState').value = c?.state || 'foreground_active';
+  document.getElementById('cTitle').value = c?.title || '';
+  document.getElementById('cSummary').value = c?.layer2_summary || '';
+  document.getElementById('cPinned').checked = Boolean(c?.pinned);
+  document.getElementById('dlgCard').showModal();
+}
+document.getElementById('btnNewCard').addEventListener('click', () => openCardDialog());
+document.getElementById('btnChReload').addEventListener('click', loadChronicle);
+document.getElementById('chProjectSelect').addEventListener('change', loadChronicle);
+document.getElementById('chArchived').addEventListener('change', loadChronicle);
+document.getElementById('btnSubmitCard').addEventListener('click', async () => {
+  const payload = {
+    action: 'upsert',
+    topicId: document.getElementById('cTopicId').value || undefined,
+    workspace: document.getElementById('cWorkspace').value,
+    kind: document.getElementById('cKind').value,
+    state: document.getElementById('cState').value,
+    title: document.getElementById('cTitle').value.trim(),
+    layer2Summary: document.getElementById('cSummary').value.trim(),
+    pinned: document.getElementById('cPinned').checked,
+  };
+  if (!payload.title) return toast('Укажи заголовок');
+  const r = await api('/api/chronicle/save', { method: 'POST', body: JSON.stringify(payload) });
+  if (r.ok) { document.getElementById('dlgCard').close(); loadChronicle(); toast('Сохранено ✅'); }
+  else toast(r.error || 'Ошибка');
+});
+
+// 4. MEDIA
+async function loadMedia() {
+  const params = new URLSearchParams({
+    q: document.getElementById('mQuery').value.trim(),
+    kind: document.getElementById('mKind').value,
+    status: document.getElementById('mStatus').value,
+    limit: '36',
+  });
+  const res = await api(`/api/media?${params}`);
+  const st = res.stats || {};
+  document.getElementById('mStatsLine').textContent = `Всего уникальных: ${fmtNum(st.total)} · AI-описано: ${fmtNum(st.indexedVision)} · текстовых: ${fmtNum(st.indexedText)} · ждут описания: ${fmtNum(st.pending)}`;
+  const grid = document.getElementById('mediaGrid');
+  const frag = document.createDocumentFragment();
+  for (const m of res.items || []) {
+    const prev = m.kind === 'image' && m.previewUrl && m.existsOnDisk
+      ? el('img', { src: m.previewUrl, alt: m.fileName, loading: 'lazy' })
+      : (m.kind === 'audio' ? '🎙️' : (m.kind === 'pdf' ? '📄' : '📝'));
+    frag.append(el('div', { class: 'm-card', onClick: () => openMediaModal(m.sha256) }, [
+      el('div', { class: 'm-preview' }, [prev]),
+      el('div', { class: 'm-body' }, [
+        el('div', { class: 'row-between' }, [
+          el('span', { class: `badge ${m.status === 'indexed_vision' ? 'badge-active' : ''}`, text: m.status === 'indexed_vision' ? '✨ описан' : (m.status === 'indexed_text' ? '📝 текст' : '⏳ ждёт') }),
+          el('span', { class: 'muted mono', style: 'font-size:11px;', text: fmtSize(m.fileSize) }),
+        ]),
+        el('div', { class: 'm-name', text: m.fileName }),
+        el('div', { class: 'm-l0', text: m.l0Summary || 'Нажми, чтобы описать через AI или вручную' }),
+      ]),
+    ]));
+  }
+  if (!frag.childNodes.length) frag.append(el('div', { class: 'card muted', text: 'Файлов по фильтру не найдено.' }));
+  grid.replaceChildren(frag);
+}
+document.getElementById('btnMediaSearch').addEventListener('click', loadMedia);
+document.getElementById('mQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadMedia(); });
+document.getElementById('mKind').addEventListener('change', loadMedia);
+document.getElementById('mStatus').addEventListener('change', loadMedia);
+document.getElementById('btnMediaScan').addEventListener('click', async (e) => {
+  const b = e.currentTarget; b.disabled = true;
+  try {
+    const r = await api('/api/media/scan', { method: 'POST', body: '{}' });
+    toast(`Сканирование за ${(r.elapsedMs / 1000).toFixed(1)} с: новых ${r.registered}, уже в базе ${r.alreadyIndexed} (0 API)`);
+    await refreshStatus(); loadMedia();
+  } finally { b.disabled = false; }
+});
+document.getElementById('btnMediaEnrich').addEventListener('click', async (e) => {
+  const b = e.currentTarget; b.disabled = true;
+  toast('Описываю выбранную порцию файлов...');
+  try {
+    const r = await api('/api/media/enrich', {
+      method: 'POST',
+      body: JSON.stringify({
+        limit: Number(document.getElementById('mBatchLimit').value),
+        onlySince: document.getElementById('mBatchSince').value,
+      }),
+    });
+    if (r.ok) toast(`Описано: ${r.enriched} из ${r.processed} за ${(r.elapsedMs / 1000).toFixed(1)} с`);
+    else toast(r.error || 'Включи провайдер Gemini в Настройках');
+    await refreshStatus(); loadMedia();
+  } finally { b.disabled = false; }
+});
+
+async function openMediaModal(sha) {
+  const m = await api(`/api/media/l1/${encodeURIComponent(sha)}`);
+  if (!m.ok) return toast(m.error || 'Не найдено');
+  document.getElementById('dlgMediaTitle').textContent = m.fileName;
+  const body = document.getElementById('dlgMediaBody');
+  const ta = el('textarea', { rows: 4 });
+  ta.value = m.l0Summary || '';
+  const nodes = [];
+  if (m.kind === 'image' && m.existsOnDisk) {
+    nodes.push(el('img', { src: `/api/media/file/${m.sha256}`, alt: m.fileName, style: 'max-width:100%;max-height:320px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;display:block;' }));
+  } else if (m.kind === 'audio' && m.existsOnDisk) {
+    nodes.push(el('audio', { controls: true, src: `/api/media/file/${m.sha256}`, style: 'width:100%;margin-bottom:12px;' }));
+  }
+  nodes.push(
+    el('div', { class: 'muted mono', style: 'margin-bottom:8px;font-size:12px;word-break:break-all;', text: `SHA-256: ${m.sha256.slice(0, 16)} · ${m.kind} · ${fmtSize(m.fileSize)} · ${m.filePath}` }),
+    el('label', { class: 'muted', text: 'Сжатое описание (L0 — подставляется в поиск и /compact):' }),
+    ta,
+    el('div', { class: 'row', style: 'margin-top:8px;' }, [
+      el('button', {
+        type: 'button', class: 'btn btn-primary btn-sm', text: '✨ Описать через AI',
+        onClick: async (ev) => {
+          ev.currentTarget.disabled = true;
+          const r = await api('/api/media/enrich', { method: 'POST', body: JSON.stringify({ sha256: m.sha256 }) });
+          ev.currentTarget.disabled = false;
+          if (r.ok) { ta.value = r.item.l0Summary; toast('AI-описание готово ✅'); loadMedia(); refreshStatus(); }
+          else toast(r.error || 'Ошибка');
+        },
+      }),
+      el('button', {
+        type: 'button', class: 'btn btn-sm', text: '💾 Сохранить правку',
+        onClick: async () => {
+          await api('/api/media/update-l0', { method: 'POST', body: JSON.stringify({ sha256: m.sha256, l0Summary: ta.value }) });
+          toast('Описание сохранено ✅'); loadMedia();
+        },
+      }),
+      el('button', {
+        type: 'button', class: 'btn btn-sm', text: '📋 Копировать ссылку',
+        onClick: async () => { await navigator.clipboard.writeText(m.fileUri || m.filePath); toast('Ссылка скопирована'); },
+      }),
+    ])
+  );
+  if (m.l1Structure && Object.keys(m.l1Structure).length) {
+    nodes.push(el('pre', { class: 'codebox', text: JSON.stringify(m.l1Structure, null, 2) }));
+  }
+  body.replaceChildren(...nodes);
+  document.getElementById('dlgMedia').showModal();
+}
+
+// 5. SETTINGS
+function renderSettings() {
+  if (!appStatus) return;
+  const c = appStatus.config || {};
+  document.getElementById('cfgProvider').value = c.chronicle?.provider || 'off';
+  document.getElementById('cfgModel').value = c.chronicle?.model || '';
+  document.getElementById('cfgGate').checked = c.chronicle?.decisionGate !== false;
+  document.getElementById('cfgStrictWs').checked = Boolean(c.strictWorkspace);
+  const srcs = new Set(c.enabledSources || ['agy', 'codex', 'claude']);
+  document.getElementById('srcAgy').checked = srcs.has('agy');
+  document.getElementById('srcCodex').checked = srcs.has('codex');
+  document.getElementById('srcClaude').checked = srcs.has('claude');
+
+  const p = appStatus.provider || {};
+  const qBox = document.getElementById('quotaBox');
+  const makeGauge = (label, used, limit, note = '') => {
+    const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+    return el('div', {}, [
+      el('div', { class: 'row-between', style: 'font-size:12.5px;' }, [
+        el('span', { text: label }),
+        el('span', { class: 'mono', text: `${fmtNum(used)} / ${fmtNum(limit)} (${pct}%)${note ? ` · ${note}` : ''}` }),
+      ]),
+      el('div', { class: 'gauge' }, [el('div', { style: `width:${pct}%` })]),
+    ]);
+  };
+  qBox.replaceChildren(
+    makeGauge('Запросов сегодня (RPD)', p.rpdUsedToday, p.softRpdLimit, `сброс через ${p.resetInLabel || '—'}`),
+    makeGauge('Запросов за минуту (RPM)', p.rpmUsed, p.rpmLimit),
+    makeGauge('Токенов за минуту (TPM)', p.tpmUsed, p.tpmLimit)
+  );
+
+  const kBox = document.getElementById('keysList');
+  const kFrag = document.createDocumentFragment();
+  for (const k of appStatus.keys || []) {
+    kFrag.append(el('div', { class: 'row-between', style: 'padding:6px 10px;border-radius:8px;background:var(--sub);font-size:12.5px;' }, [
+      el('span', { class: 'mono', text: `${k.disabled ? '⏸' : '🟢'} ${k.label}: ${k.masked} (${k.rpdUsed} req)` }),
+      el('div', { class: 'row', style: 'gap:4px;' }, [
+        el('button', { type: 'button', class: 'btn btn-sm', text: k.disabled ? 'Вкл' : 'Пауза', onClick: () => keyAction({ action: 'toggle', id: k.id }) }),
+        el('button', { type: 'button', class: 'btn btn-sm btn-err', text: '✕', onClick: () => keyAction({ action: 'remove', id: k.id }) }),
+      ]),
+    ]));
+  }
+  if (!kFrag.childNodes.length) kFrag.append(el('div', { class: 'muted', text: 'Ключей пока нет.' }));
+  kBox.replaceChildren(kFrag);
+
+  const impWrap = document.getElementById('importToolkitWrap');
+  impWrap.style.display = (appStatus.toolkitSecretsFound || []).length ? 'block' : 'none';
+
+  const aBox = document.getElementById('appsList');
+  const apps = appStatus.desktopApps || {};
+  const entries = [
+    ['antigravity', 'AntiGravity Desktop', apps.antigravity],
+    ['codex', 'Codex Desktop / CLI', apps.codex],
+    ['claude', 'Claude Desktop / Code', apps.claude],
+  ];
+  aBox.replaceChildren(...entries.map(([key, label, info]) => {
+    const isFound = Boolean(info?.detected || info?.desktopDetected || info?.historyAvailable || info?.codeHistoryAvailable);
+    const isConfigured = Boolean(info?.mcpConfigured);
+    return el('div', { class: 'row-between', style: 'padding:10px 12px;border:1px solid var(--border);border-radius:10px;' }, [
+      el('div', {}, [
+        el('strong', { style: 'font-size:13.5px;', text: label }),
+        el('div', { class: 'muted', style: 'font-size:12px;', text: isFound ? (isConfigured ? '✅ Подключён' : 'Найден на ПК') : 'Не обнаружен' }),
+      ]),
+      el('button', {
+        type: 'button', class: 'btn btn-sm', text: isConfigured ? 'Переподключить' : 'Подключить',
+        onClick: async () => {
+          const r = await api('/api/setup', { method: 'POST', body: JSON.stringify({ targets: [key] }) });
+          toast(r.ok ? `${label}: настроено ✅ (перезапусти приложение)` : `Ошибка: ${r.error}`);
+          await refreshStatus(); renderSettings();
+        },
+      }),
+    ]);
+  }));
+}
+
+async function keyAction(payload) {
+  const r = await api('/api/keys', { method: 'POST', body: JSON.stringify(payload) });
+  if (r.ok) { await refreshStatus(); renderSettings(); toast('Ключи обновлены ✅'); }
+  else toast(r.error || 'Ошибка');
+}
+document.getElementById('btnAddKey').addEventListener('click', () => {
+  const apiKey = document.getElementById('keyValue').value.trim();
+  const label = document.getElementById('keyLabel').value.trim();
+  if (!apiKey) return toast('Вставь ключ API');
+  document.getElementById('keyValue').value = '';
+  keyAction({ action: 'add', apiKey, label });
+});
+document.getElementById('btnImportToolkit').addEventListener('click', () => keyAction({ action: 'import-toolkit' }));
+document.getElementById('btnSaveConfig').addEventListener('click', async () => {
+  const enabledSources = [];
+  if (document.getElementById('srcAgy').checked) enabledSources.push('agy');
+  if (document.getElementById('srcCodex').checked) enabledSources.push('codex');
+  if (document.getElementById('srcClaude').checked) enabledSources.push('claude');
+  const r = await api('/api/config', {
+    method: 'POST',
+    body: JSON.stringify({
+      enabledSources,
+      strictWorkspace: document.getElementById('cfgStrictWs').checked,
+      chronicle: {
+        provider: document.getElementById('cfgProvider').value,
+        model: document.getElementById('cfgModel').value.trim(),
+        decisionGate: document.getElementById('cfgGate').checked,
+      },
+    }),
+  });
+  if (r.ok) { await refreshStatus(); renderSettings(); toast('Настройки сохранены ✅'); }
+});
+
+// Boot (+ deep-link support: ?tab=compact&session=agy:<uuid>&lang=ru|en)
+(async () => {
+  const qs = new URLSearchParams(location.search);
+  const qLang = qs.get('lang');
+  if (qLang === 'ru' || qLang === 'en') { lang = qLang; applyLang(); }
+  await refreshStatus();
+  await loadProjects();
+  const qTab = qs.get('tab');
+  const qSession = qs.get('session') || '';
+  if (qTab && ['search', 'compact', 'chronicle', 'media', 'settings'].includes(qTab)) {
+    const btn = document.querySelector(`nav.tabs button[data-tab="${qTab}"]`);
+    if (btn) btn.click();
+    if (qTab === 'compact' && qSession) {
+      await loadSessionsForCompact(qSession);
+    }
+  }
+})();
+</script>
+</body>
+</html>

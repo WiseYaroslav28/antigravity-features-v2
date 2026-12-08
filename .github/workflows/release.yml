@@ -31,6 +31,11 @@ jobs:
           node --check localization_injected.js
           node --check auto_patcher.cjs
           node --check index.js
+          node --check crossmem_bridge.js
+          for f in crossmem-bundle/bin/*.js crossmem-bundle/src/*.js crossmem-bundle/src/parsers/*.js; do
+            node --check "$f"
+          done
+          node -e 'JSON.parse(require("fs").readFileSync("modules.json", "utf8")); JSON.parse(require("fs").readFileSync("version.json", "utf8"));'
           node --check memory_graph.js
           node --check memory_vectors.js
           node --check byok_decisions.js

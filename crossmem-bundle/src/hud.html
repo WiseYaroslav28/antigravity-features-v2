@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CrossMem HUD</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: light-dark(#f8fafc, #17181c);
+      --pill-bg: light-dark(#f1f5f9, #1d1e24);
+      --card: light-dark(#ffffff, #1e2027);
+      --surface: light-dark(rgba(15,23,42,0.06), rgba(255,255,255,0.06));
+      --surface-h: light-dark(rgba(15,23,42,0.10), rgba(255,255,255,0.11));
+      --border: light-dark(rgba(15,23,42,0.14), rgba(255,255,255,0.11));
+      --border-strong: light-dark(rgba(15,23,42,0.20), rgba(160,174,192,0.22));
+      --fg: light-dark(#0f172a, #eceff5);
+      --muted: light-dark(#475569, #9aa3b2);
+      --accent: #4f46e5;
+      --accent-h: #4338ca;
+      --accent-soft: rgba(99,102,241,0.20);
+      --accent-bd: rgba(129,140,248,0.45);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--pill-bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-size: 12.5px; line-height: 1.4; overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== COLLAPSED PILL (clipped to exact .pill-bar bounds via Win32 SetWindowRgn) ===== */
+    .pill-stage {
+      width: 100%;
+      padding-top: 1px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    body.is-panel .pill-stage { display: none; }
+
+    .pill-bar {
+      height: 28px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .p-btn {
+      height: 22px;
+      padding: 0 7px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      transition: background 0.12s, color 0.12s;
+      position: relative;
+    }
+    .p-btn:hover { background: var(--surface-h); color: var(--fg); }
+    .p-btn svg { flex-shrink: 0; display: block; }
+    .p-sep {
+      width: 1px;
+      height: 13px;
+      background: var(--border);
+      margin: 0 1px;
+      flex-shrink: 0;
+    }
+    .p-meter {
+      padding: 0 8px;
+      gap: 6px;
+      color: var(--fg);
+    }
+    .p-track {
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.26);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .p-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+    .p-fill.warn { background: var(--amber); }
+    .p-fill.full { background: var(--red); }
+    .p-pct {
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 24px;
+      text-align: right;
+      color: var(--fg);
+    }
+    .p-cnt {
+      font-variant-numeric: tabular-nums;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--fg);
+      background: rgba(255,255,255,0.09);
+      padding: 0 4.5px;
+      height: 15px;
+      line-height: 15px;
+      border-radius: 999px;
+      display: none;
+    }
+    .p-cnt.show { display: inline-block; }
+    .cm-dossier-svg .cm-nib { transition: stroke 0.2s, fill 0.2s, opacity 0.2s; }
+    .p-btn.rec-on .cm-nib { stroke: var(--green); }
+    .p-btn.rec-on .cm-nib-dot { fill: var(--green); }
+    .p-btn.rec-sync .cm-nib { stroke: var(--amber); animation: cmPulse 1s ease-in-out infinite; }
+    .p-btn.rec-sync .cm-nib-dot { fill: var(--amber); }
+    @keyframes cmPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .l3-box {
+      margin-top: 4px; padding: 7px 9px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px; font-size: 11px;
+    }
+    .l3-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .l3-fact { color: var(--fg); line-height: 1.35; }
+    .l3-fact .fid { color: #818cf8; font-weight: 700; font-family: ui-monospace, Consolas, monospace; margin-right: 4px; }
+    .l3-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
+    .l3-chip:hover { color: var(--fg); border-color: var(--accent-bd); }
+    .def-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 0; }
+    .def-open { color: var(--red); } .def-resolved { color: var(--green); text-decoration: line-through; opacity: 0.72; }
+    .def-workaround, .def-deferred { color: var(--amber); }
+    .field-lbl { font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    input[type="password"], input[type="url"] {
+      background: var(--bg); color: var(--fg); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 6px 8px; font-family: inherit; font-size: 12px; outline: none; width: 100%;
+    }
+    input[type="password"]:focus, input[type="url"]:focus { border-color: #818cf8; }
+
+    /* ===== EXPANDED UNIFIED PANEL (same single window!) ===== */
+    .hud-shell {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    body.is-panel { background: var(--bg); }
+    body.is-panel .hud-shell { display: flex; }
+
+    .top-bar {
+      flex: 0 0 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+    }
+    .tabs { display: flex; align-items: center; gap: 3px; min-width: 0; }
+    .tab-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .tab-btn svg { flex-shrink: 0; }
+    .tab-btn:hover { background: var(--surface); color: var(--fg); }
+    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent-bd); color: var(--fg); }
+    .tab-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 5px;
+      height: 15px;
+      line-height: 15px;
+      border-radius: 999px;
+      background: rgba(52,211,153,0.18);
+      color: var(--green);
+      display: none;
+    }
+    .tab-badge.show { display: inline-block; }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .icon-btn:hover, .icon-btn.active { background: var(--accent-soft); border-color: var(--accent-bd); color: var(--fg); }
+
+    .panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 10px 12px; gap: 8px; }
+    .chat-pick-row {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    select, input[type="text"], textarea {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: #818cf8; }
+    select { color-scheme: dark light; }
+    select option { background: light-dark(#ffffff, #1e2027); color: light-dark(#111827, #eceff5); }
+    @supports (appearance: base-select) {
+      select, select::picker(select) { appearance: base-select; }
+      select { align-items: center; gap: 6px; }
+      select::picker(select) {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        padding: 4px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      }
+      select option {
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--fg);
+        cursor: pointer;
+      }
+      select option:hover, select option:focus { background: var(--surface-h); }
+      select option:checked { background: rgba(52, 211, 153, 0.16); color: var(--fg); }
+    }
+    .chat-sel { flex: 1; min-width: 0; border: none; background: transparent; padding: 2px 4px; font-weight: 600; cursor: pointer; }
+
+    .proj-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .proj-chip svg { color: var(--muted); flex-shrink: 0; }
+
+    .scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+    .scroll::-webkit-scrollbar { width: 5px; }
+    .scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 999px; }
+
+    .card {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card.is-drop { opacity: 0.52; }
+    .card.is-pinned { border-color: rgba(251,191,36,0.42); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .title { font-weight: 600; font-size: 12.5px; color: var(--fg); }
+    .sub { font-size: 11.5px; color: var(--muted); line-height: 1.38; }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+    .tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: rgba(52,211,153,0.16); color: var(--green); }
+    .tag.rule { background: rgba(129,140,248,0.22); color: #a5b4fc; }
+    .tag.done { background: rgba(148,163,184,0.18); color: var(--muted); }
+    .tag.dead_end { background: rgba(248,113,113,0.16); color: var(--red); }
+    .tag.todo, .tag.decision { background: rgba(251,191,36,0.16); color: var(--amber); }
+
+    .pills { display: inline-flex; padding: 2px; border-radius: 8px; gap: 2px; background: var(--surface); border: 1px solid var(--border); }
+    .pill { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+    .pill.on-keep { background: rgba(52,211,153,0.20); color: var(--green); }
+    .pill.on-brief { background: rgba(251,191,36,0.20); color: var(--amber); }
+    .pill.on-drop { background: rgba(248,113,113,0.18); color: var(--red); }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { border-color: rgba(129,140,248,0.5); }
+    .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-h); }
+    .btn.sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .link { border: none; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; padding: 2px 5px; border-radius: 6px; font-family: inherit; }
+    .link:hover { color: var(--fg); background: var(--surface); }
+
+    .bar-lg { height: 6px; border-radius: 99px; background: var(--surface); overflow: hidden; display: flex; flex-shrink: 0; }
+    .seg-k { background: var(--green); } .seg-b { background: var(--amber); } .seg-d { background: var(--red); opacity: 0.45; }
+    .add-dashed {
+      flex: 1; padding: 7px 10px; border-radius: 10px;
+      border: 1px dashed var(--border-strong); background: transparent;
+      color: var(--muted); font-size: 12px; cursor: pointer; text-align: center; font-family: inherit;
+    }
+    .add-dashed:hover { border-color: #818cf8; color: var(--fg); }
+    .foot { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .banner { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3); font-size: 11.5px; color: var(--fg); }
+    .status-ok { flex-shrink: 0; font-size: 11px; color: var(--green); padding: 2px 2px 0; }
+    .cache-pill { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 99px; background: rgba(52,211,153,0.14); color: var(--green); margin-left: 5px; }
+    .qbar { width: 64px; height: 4px; border-radius: 99px; background: rgba(128,128,128,0.25); overflow: hidden; }
+    .qfill { height: 100%; border-radius: 99px; background: var(--green); }
+    .qfill.warn { background: var(--amber); } .qfill.full { background: var(--red); }
+  </style>
+</head>
+<body class="is-pill">
+  <!-- SINGLE WINDOW STATE 1: SLEEK TITLEBAR CAPSULE -->
+  <div class="pill-stage">
+    <div class="pill-bar" id="pill-bar">
+      <button class="p-btn" id="p-search" type="button" title="Поиск по памяти (AGY / Codex / Claude)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+      </button>
+      <span class="p-sep"></span>
+      <button class="p-btn p-meter" id="p-compact" type="button" title="Память активного чата и умное сжатие (/compact)">
+        <span class="p-track"><span class="p-fill" id="p-fill"></span></span>
+        <span class="p-pct" id="p-pct">0%</span>
+      </button>
+      <span class="p-sep"></span>
+      <button class="p-btn" id="p-chronicle" type="button" title="Летописец проекта">
+        <svg class="cm-dossier-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.5"/><line x1="8" y1="9" x2="11" y2="9"/><line x1="8" y1="13" x2="10" y2="13"/><path class="cm-nib" d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12.5 14.5l-4 1 1-4Z"/></svg>
+        <span class="p-cnt" id="p-chr-cnt">0</span>
+      </button>
+      <button class="p-btn" id="p-usage" type="button" title="Модели Gemini и лимиты">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- SINGLE WINDOW STATE 2: EXPANDED UNIFIED PANEL -->
+  <div class="hud-shell" id="hud-shell">
+    <div class="top-bar">
+      <div class="tabs">
+        <button class="tab-btn" id="t-search" type="button">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+          <span>Поиск</span>
+        </button>
+        <button class="tab-btn" id="t-compact" type="button">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 5 12 9 16 5"/><polyline points="8 19 12 15 16 19"/></svg>
+          <span>Сжатие</span>
+        </button>
+        <button class="tab-btn" id="t-chronicle" type="button">
+          <svg class="cm-dossier-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.5"/><line x1="8" y1="9" x2="11" y2="9"/><line x1="8" y1="13" x2="10" y2="13"/><path class="cm-nib" d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12.5 14.5l-4 1 1-4Z"/></svg>
+          <span>Летописец</span>
+          <span class="tab-badge" id="t-chr-cnt">0</span>
+        </button>
+        <button class="tab-btn" id="t-usage" type="button">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>Модели</span>
+        </button>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:4px;">
+        <button class="icon-btn" id="btn-pin" type="button" title="Закрепить поверх всех окон">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-close" type="button" title="Свернуть в капсулу (Esc)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="chat-pick-row" id="chat-row">
+        <span class="sub">Чат:</span>
+        <select class="chat-sel" id="chat-sel"></select>
+        <span class="sub mono" id="chat-tok-badge"></span>
+      </div>
+      <div id="view-root" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const qsParams = new URLSearchParams(location.search);
+    let viewMode = qsParams.get('mode') === 'panel' ? 'panel' : 'pill';
+    let activeTab = qsParams.get('tab') || 'compact';
+    let isPinned = false;
+    let hudState = null;
+    let selectedUid = '';
+    let lastCodexRoute = '';
+    let activeProjectKey = 'global-unassigned';
+    let activeProjectLabel = 'Без проекта';
+    let searchQ = '', searchSrc = '', searchHits = [];
+    let scPlan = null, scCompiled = null, scLoading = false, scError = '', scMsg = '';
+    let scMediaOpen = false, scAddNote = false;
+    let scExpanded = new Set(), scSnaps = new Map();
+    let scOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
+    let chrData = null, chrPlane = 'plane1', chrLoading = false, chrMsg = '', chrAddOpen = false, chrEditId = '', chrLoadedProj = '';
+    let chrExpandedIds = new Set();
+    let provTestMsg = '', provOllamaModels = [];
+
+    const FOLDER_SVG = '<svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+
+    const fmtTok = (n) => {
+      n = Math.max(0, Math.round(Number(n) || 0));
+      if (n >= 100000) return Math.round(n / 1000) + 'k';
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+      return String(n);
+    };
+    const mk = (tag, cls, txt) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (txt !== undefined) e.textContent = txt;
+      return e;
+    };
+
+    function measurePillPhysicalRect() {
+      const el = document.getElementById('pill-bar');
+      if (!el || document.body.classList.contains('is-panel')) return null;
+      const r = el.getBoundingClientRect();
+      if (!r || r.width < 60 || r.height < 14) return null;
+      const dpr = window.devicePixelRatio || 1;
+      return {
+        left: Math.floor(r.left * dpr),
+        top: Math.floor(r.top * dpr),
+        width: Math.ceil(r.width * dpr),
+        height: Math.ceil(r.height * dpr),
+      };
+    }
+
+    function reportMetrics(ready = false) {
+      try {
+        const dpr = window.devicePixelRatio || 1;
+        const borderX = Math.max(0, ((window.outerWidth || 0) - (window.innerWidth || 0)) / 2);
+        const diffY = Math.max(0, (window.outerHeight || 0) - (window.innerHeight || 0));
+        const chromeLeft = Math.round(borderX * dpr);
+        const chromeTop = diffY > 12 ? Math.max(0, Math.round((diffY - Math.min(borderX, 12)) * dpr)) : 0;
+        const payload = { chromeTop, chromeLeft };
+        const pr = measurePillPhysicalRect();
+        if (pr) payload.pillRect = pr;
+        if (ready) payload.ready = true;
+        fetch('/api/hud/resize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch {}
+    }
+
+    function applyBodyMode() {
+      document.body.classList.toggle('is-panel', viewMode === 'panel');
+      document.body.classList.toggle('is-pill', viewMode !== 'panel');
+      if (viewMode === 'pill') {
+        requestAnimationFrame(() => reportMetrics(false));
+      }
+    }
+
+    function expandToTab(tab, fromHost = false) {
+      if (!tab) return collapseToPill(fromHost);
+      const changedMode = viewMode !== 'panel';
+      viewMode = 'panel';
+      activeTab = tab;
+      applyBodyMode();
+      syncTabButtons();
+      if (!fromHost) {
+        fetch('/api/hud/open-tab', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tab, toggle: false })
+        }).catch(() => {});
+      }
+      if (tab === 'compact') {
+        if (selectedUid === 'codex:new') renderView();
+        else if (!scPlan || scPlan.sessionUid !== selectedUid) void loadCompact(false);
+        else renderView();
+      } else if (tab === 'chronicle') {
+        if (!chrData || chrLoadedProj !== activeProjectKey) void loadChronicle();
+        else renderView();
+      } else {
+        renderView();
+      }
+      if (changedMode && tab === 'search') {
+        setTimeout(() => {
+          const inp = document.getElementById('hud-search-inp');
+          if (inp) inp.focus();
+        }, 60);
+      }
+    }
+
+    function collapseToPill(fromHost = false) {
+      if (viewMode === 'pill' && fromHost) return;
+      viewMode = 'pill';
+      applyBodyMode();
+      if (!fromHost) {
+        fetch('/api/hud/open-tab', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tab: '' })
+        }).catch(() => {});
+      }
+    }
+
+    function updatePillWidgets(d) {
+      const act = d?.active || null;
+      const pct = act ? Math.max(0, Math.min(99, Number(act.percent || 0))) : 0;
+      const exact = act ? Boolean(act.hasExactTokens) : true;
+      const fill = document.getElementById('p-fill');
+      const pctEl = document.getElementById('p-pct');
+      const meterBtn = document.getElementById('p-compact');
+      if (fill) {
+        fill.style.width = (pct === 0 ? 0 : Math.max(6, pct)) + '%';
+        fill.className = 'p-fill' + (pct >= 80 ? ' full' : (pct >= 55 ? ' warn' : ''));
+      }
+      if (pctEl) pctEl.textContent = (exact ? '' : '~') + pct + '%';
+      if (meterBtn && act) {
+        meterBtn.title = act.isNewEmptyChat
+          ? `Новый пустой чат · 0% (${activeProjectLabel})`
+          : `${act.title} · ${exact ? '' : '~'}${fmtTok(act.tokensUsed)} / ${fmtTok(act.contextLimit)} (${pct}%) · проект: ${activeProjectLabel}`;
+      }
+      const p1 = Math.max(0, Number(d?.plane1Count || 0));
+      const pCnt = document.getElementById('p-chr-cnt');
+      const tCnt = document.getElementById('t-chr-cnt');
+      if (pCnt) {
+        pCnt.textContent = p1 > 99 ? '99+' : String(p1);
+        pCnt.classList.toggle('show', p1 > 0);
+      }
+      if (tCnt) {
+        tCnt.textContent = p1 > 99 ? '99+' : String(p1);
+        tCnt.classList.toggle('show', p1 > 0);
+      }
+      const pChr = document.getElementById('p-chronicle');
+      const recOn = Boolean(chrData ? (chrData.providerMode !== 'off' && chrData.recordEnabled !== false) : (Number(d?.usage?.keyCount || 0) > 0));
+      if (pChr) {
+        pChr.classList.toggle('rec-on', recOn);
+        pChr.title = `Летописец проекта «${activeProjectLabel}»\n• Цифра (${p1}): активных карточек на 1-м плане\n• Зелёное перо: авто-запись включена (серое = выкл)`;
+      }
+      if (viewMode === 'pill') {
+        requestAnimationFrame(() => reportMetrics(false));
+      }
+    }
+
+    function syncTabButtons() {
+      ['search', 'compact', 'chronicle', 'usage'].forEach((t) => {
+        const b = document.getElementById('t-' + t);
+        if (b) b.classList.toggle('active', activeTab === t);
+      });
+      document.getElementById('btn-pin').classList.toggle('active', isPinned);
+      document.getElementById('chat-row').style.display = activeTab === 'compact' ? 'flex' : 'none';
+    }
+
+    async function pollState() {
+      try {
+        const qs = selectedUid ? '?session=' + encodeURIComponent(selectedUid) : '';
+        const r = await fetch('/api/hud/state' + qs, { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok) return;
+
+        // If user switched chat inside Codex Desktop (route changed!), auto-follow the real open chat!
+        const incomingRoute = String(d.codexRoute || '');
+        const routeChanged = Boolean(incomingRoute && lastCodexRoute && incomingRoute !== lastCodexRoute);
+        if (incomingRoute) lastCodexRoute = incomingRoute;
+
+        if (routeChanged && d.autoActiveSessionUid && d.autoActiveSessionUid !== selectedUid) {
+          selectedUid = d.autoActiveSessionUid;
+          scPlan = null; scCompiled = null; scError = '';
+          const r2 = await fetch('/api/hud/state?session=' + encodeURIComponent(selectedUid), { cache: 'no-store' });
+          const d2 = await r2.json();
+          if (d2.ok) Object.assign(d, d2);
+        }
+
+        hudState = d;
+        isPinned = Boolean(d.shell?.pinned);
+        const act = d.active;
+        if (act && !selectedUid) selectedUid = act.sessionUid;
+
+        const prevProj = activeProjectKey;
+        activeProjectKey = d.activeProjectKey || act?.projectKey || 'global-unassigned';
+        activeProjectLabel = d.activeProjectLabel || act?.projectLabel || (activeProjectKey === 'global-unassigned' ? 'Без проекта' : activeProjectKey);
+
+        updatePillWidgets(d);
+
+        const sel = document.getElementById('chat-sel');
+        if (sel && document.activeElement !== sel) {
+          const sig = (d.recent || []).map((s) => `${s.sessionUid}:${s.percent}`).join('|') + '::' + selectedUid;
+          if (sel.dataset.sig !== sig) {
+            sel.dataset.sig = sig;
+            sel.replaceChildren();
+            for (const s of (d.recent || [])) {
+              const o = document.createElement('option');
+              o.value = s.sessionUid;
+              const pctTxt = s.hasExactTokens ? `${s.percent}%` : `~${s.percent}%`;
+              o.textContent = s.isNewEmptyChat
+                ? `[CODEX] Новый чат (0%)`
+                : `[${s.source.toUpperCase()}] ${s.title.slice(0, 44)} (${pctTxt})`;
+              if (s.sessionUid === selectedUid) o.selected = true;
+              sel.append(o);
+            }
+          }
+        }
+        const badgeEl = document.getElementById('chat-tok-badge');
+        if (badgeEl) {
+          badgeEl.textContent = act
+            ? (act.isNewEmptyChat ? '0%' : `${act.hasExactTokens ? '' : '~'}${fmtTok(act.tokensUsed)}/${fmtTok(act.contextLimit)}`)
+            : '';
+        }
+        document.getElementById('btn-pin').classList.toggle('active', isPinned);
+
+        if (viewMode === 'panel' && activeTab === 'chronicle' && prevProj !== activeProjectKey) {
+          void loadChronicle();
+        } else if (viewMode === 'panel' && activeTab === 'compact' && routeChanged) {
+          if (selectedUid === 'codex:new') renderView();
+          else void loadCompact(false);
+        }
+      } catch {}
+    }
+
+    async function pollHostSync() {
+      try {
+        const r = await fetch('/api/hud/shell-state', { cache: 'no-store' });
+        const s = await r.json();
+        if (!s.ok) return;
+        if (s.mode === 'pill' && viewMode === 'panel') {
+          collapseToPill(true);
+        } else if (s.mode === 'panel' && s.activeTab && (viewMode !== 'panel' || s.activeTab !== activeTab)) {
+          expandToTab(s.activeTab, true);
+        }
+      } catch {}
+    }
+
+    async function loadCompact(forceRefresh) {
+      if (!selectedUid || selectedUid === 'codex:new') { scPlan = null; scError = ''; renderView(); return; }
+      if (!forceRefresh && scPlan && scPlan.sessionUid === selectedUid && !scError) { renderView(); return; }
+      scLoading = true; scError = ''; scMsg = ''; scMediaOpen = false; scAddNote = false;
+      renderView();
+      try {
+        const act = (hudState?.recent || []).find((x) => x.sessionUid === selectedUid);
+        const r = await fetch('/api/hud/compact/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionUid: selectedUid, source: act?.source || '', lang: 'ru', autoDescribeMedia: true, forceRefresh: Boolean(forceRefresh) })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.error || 'HTTP ' + r.status);
+        scPlan = d;
+        scCompiled = { stats: d.stats, compactPrompt: d.compactPrompt, handoffMarkdown: d.handoffMarkdown, mcpRelayPrompt: d.mcpRelayPrompt, handoffDraft: d.handoffDraft };
+        scOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
+        scExpanded.clear(); scSnaps.clear();
+      } catch (e) {
+        scError = String(e.message || e);
+      } finally {
+        scLoading = false;
+        renderView();
+      }
+    }
+
+    async function loadChronicle() {
+      chrLoading = true;
+      if (viewMode === 'panel' && activeTab === 'chronicle') renderView();
+      try {
+        const qs = `?projectKey=${encodeURIComponent(activeProjectKey)}&sessionUid=${encodeURIComponent(selectedUid || '')}`;
+        const r = await fetch('/api/hud/chronicle' + qs, { cache: 'no-store' });
+        chrData = await r.json();
+        chrLoadedProj = activeProjectKey;
+        const p1 = Number(chrData?.counts?.plane1 || 0);
+        const pCnt = document.getElementById('p-chr-cnt');
+        const tCnt = document.getElementById('t-chr-cnt');
+        if (pCnt) { pCnt.textContent = String(p1); pCnt.classList.toggle('show', p1 > 0); }
+        if (tCnt) { tCnt.textContent = String(p1); tCnt.classList.toggle('show', p1 > 0); }
+      } catch (e) {
+        chrMsg = String(e.message || e);
+      } finally {
+        chrLoading = false;
+        if (viewMode === 'panel' && activeTab === 'chronicle') renderView();
+      }
+    }
+
+    async function ensureCompiled() {
+      if (scCompiled) return scCompiled;
+      const r = await fetch('/api/hud/compact/compile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: scPlan, overrides: scOverrides })
+      });
+      const d = await r.json();
+      if (d.ok) scCompiled = d;
+      return scCompiled || scPlan;
+    }
+
+    function renderView() {
+      syncTabButtons();
+      const root = document.getElementById('view-root');
+      root.replaceChildren();
+      if (activeTab === 'search') return renderSearch(root);
+      if (activeTab === 'compact') return renderCompact(root);
+      if (activeTab === 'chronicle') return renderChronicle(root);
+      if (activeTab === 'usage') return void renderUsage(root);
+    }
+
+    function renderSearch(root) {
+      const bar = mk('div', 'row-between'); bar.style.flexShrink = '0';
+      const inp = document.createElement('input');
+      inp.id = 'hud-search-inp';
+      inp.type = 'text'; inp.style.flex = '1'; inp.placeholder = 'Поиск по прошлым чатам (AGY, Codex, Claude)…';
+      inp.value = searchQ;
+      const list = mk('div', 'scroll');
+      const renderHits = () => {
+        list.replaceChildren();
+        if (!searchQ) {
+          const st = hudState?.stats;
+          list.append(mk('div', 'sub', st ? `В локальной базе: ${st.sessions || 0} чатов · ${st.messages || 0} сообщений · ${st.media || 0} файлов.` : 'Введите запрос для поиска…'));
+          return;
+        }
+        if (!searchHits.length) { list.append(mk('div', 'sub', 'Ничего не найдено.')); return; }
+        for (const h of searchHits) {
+          const c = mk('div', 'card');
+          const r = mk('div', 'row-between');
+          r.append(mk('span', 'title', (h.sessionTitle || h.sessionUid || 'Чат').slice(0, 62)), mk('span', 'tag done', String(h.source || '').toUpperCase()));
+          c.append(r, mk('div', 'sub', String(h.snippet || h.text || '').replace(/<\/?mark>/g, '').slice(0, 220)));
+          const cp = mk('button', 'link', 'Скопировать фрагмент');
+          cp.style.alignSelf = 'flex-start';
+          cp.onclick = async () => {
+            try { await navigator.clipboard.writeText(String(h.snippet || h.text || '').replace(/<\/?mark>/g, '')); cp.textContent = '✓ Скопировано'; } catch {}
+          };
+          c.append(cp);
+          list.append(c);
+        }
+      };
+      let tm = null;
+      const run = async () => {
+        searchQ = inp.value.trim();
+        if (!searchQ) { searchHits = []; renderHits(); return; }
+        try {
+          const qs = '?q=' + encodeURIComponent(searchQ) + (searchSrc ? '&sources=' + encodeURIComponent(searchSrc) : '');
+          const r = await fetch('/api/hud/search' + qs, { cache: 'no-store' });
+          const d = await r.json();
+          searchHits = d.hits || [];
+        } catch { searchHits = []; }
+        renderHits();
+      };
+      inp.oninput = () => { clearTimeout(tm); tm = setTimeout(run, 220); };
+      const srcSel = document.createElement('select');
+      [['','Все IDE'],['agy','AGY'],['codex','Codex'],['claude','Claude']].forEach(([v, l]) => {
+        const o = document.createElement('option'); o.value = v; o.textContent = l;
+        if (v === searchSrc) o.selected = true;
+        srcSel.append(o);
+      });
+      srcSel.onchange = () => { searchSrc = srcSel.value; void run(); };
+      bar.append(inp, srcSel);
+      root.append(bar, list);
+      renderHits();
+    }
+
+    function renderChronicle(root) {
+      const cnt = chrData?.counts || { plane1: 0, plane2: 0, plane3: 0, archive: 0 };
+      const sib = Number(chrData?.siblingChatsCount || 0);
+      const projLbl = chrData?.activeProjectLabel || activeProjectLabel || 'Без проекта';
+      const recOn = chrData ? (chrData.providerMode !== 'off' && chrData.recordEnabled !== false) : false;
+      const injMode = chrData?.injectMode || 'on_demand';
+
+      // Project header strip — strictly scoped to THIS project!
+      const pRow = mk('div', 'row-between'); pRow.style.flexShrink = '0';
+      const chip = mk('span', 'proj-chip');
+      chip.innerHTML = FOLDER_SVG;
+      const isNoWs = activeProjectKey === 'global-unassigned' || projLbl === 'Global / No Workspace';
+      const lblNode = mk('span', '', isNoWs ? 'Без папки проекта' : projLbl);
+      lblNode.style.overflow = 'hidden'; lblNode.style.textOverflow = 'ellipsis';
+      chip.append(lblNode);
+      chip.title = `Летописец строго этого проекта (соседние чаты внутри проекта: ${sib})`;
+      const pMeta = mk('span', 'sub', (!isNoWs && sib > 0) ? `чатов: ${sib}` : 'общие чаты');
+      const syncBtn = mk('button', 'btn sm', '↻ Из чата');
+      syncBtn.title = 'Обновить карточки этого проекта из открытого чата';
+      syncBtn.disabled = !selectedUid || selectedUid === 'codex:new';
+      syncBtn.onclick = async () => {
+        syncBtn.disabled = true; syncBtn.textContent = 'Собираю…';
+        try {
+          const r = await fetch('/api/hud/chronicle/extract', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionUid: selectedUid, lang: 'ru' })
+          });
+          const d = await r.json();
+          chrMsg = d.ok ? `✓ Обновлено карточек: ${d.appliedCount || 0} (${d.modelLabel || 'ИИ'}).` : (d.error || 'Ошибка');
+        } catch (e) { chrMsg = e.message; }
+        await loadChronicle();
+      };
+      const leftGrp = mk('span');
+      leftGrp.style.cssText = 'display:inline-flex;align-items:center;gap:6px;min-width:0;';
+      leftGrp.append(chip, pMeta);
+      pRow.append(leftGrp, syncBtn);
+
+      // Clear independent toggles: Record ON/OFF + Context Injection mode
+      const ctrlRow = mk('div', 'row-between'); ctrlRow.style.flexShrink = '0';
+      const recBtn = mk('button', 'btn sm', recOn ? '● Запись: вкл' : '○ Запись: выкл');
+      recBtn.style.color = recOn ? 'var(--green)' : 'var(--muted)';
+      recBtn.title = 'Включить/выключить фоновую запись карточек Летописца (независимо от выдачи контекста)';
+      recBtn.onclick = async () => {
+        await fetch('/api/hud/providers', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ recordEnabled: !recOn })
+        });
+        chrMsg = !recOn ? '✓ Авто-запись включена.' : '○ Авто-запись приостановлена (только вручную).';
+        await loadChronicle();
+      };
+      const injWrap = mk('span'); injWrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
+      injWrap.append(mk('span', 'sub', 'Контекст:'));
+      const injSel = document.createElement('select');
+      injSel.style.cssText = 'padding:3px 6px;font-size:11px;border-radius:7px;';
+      injSel.title = 'Как передавать карточки агенту (хуки AntiGravity + MCP)';
+      [['on_demand','По запросу (MCP)'],['session_start','На старте чата'],['every_turn','Каждый ход (Радар)']].forEach(([v, l]) => {
+        const o = document.createElement('option'); o.value = v; o.textContent = l;
+        if (v === injMode) o.selected = true;
+        injSel.append(o);
+      });
+      injSel.onchange = async () => {
+        await fetch('/api/hud/providers', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ injectMode: injSel.value })
+        });
+        chrMsg = injSel.value === 'on_demand'
+          ? '✓ Выдача только по запросу (MCP, 0 лишних токенов).'
+          : (injSel.value === 'session_start' ? '✓ Включено подмешивание на старте чата.' : '✓ Включён Pre-Turn Радар (граф + FTS5) на каждый ход.');
+        await loadChronicle();
+      };
+      injWrap.append(injSel);
+      ctrlRow.append(recBtn, injWrap);
+
+      const top = mk('div', 'row-between'); top.style.flexShrink = '0';
+      const seg = mk('div', 'pills');
+      [
+        ['plane1', `1-й (${cnt.plane1})`],
+        ['plane2', `2-й (${cnt.plane2})`],
+        ['plane3', `Радар (${cnt.plane3 || 0})`],
+        ['archive', `Архив (${cnt.archive})`],
+      ].forEach(([k, l]) => {
+        const b = mk('button', 'pill' + (chrPlane === k ? ' on-keep' : ''), l);
+        b.onclick = () => { chrPlane = k; renderView(); };
+        seg.append(b);
+      });
+      top.append(seg);
+
+      const hintMap = {
+        plane1: 'Активный фокус (0–3 шага), закреплённые правила и handoff — полная глубина Слоя 3.',
+        plane2: 'Недавние (4–8 шагов), припаркованные и родительские карточки активных подтем.',
+        plane3: 'Фоновый радар (9–15+ шагов и бэклог) — незавершённое не теряется, пока не закроешь.',
+        archive: 'Карантин (≤10 шагов после закрытия) и глубокий архив — доступны поиску и Радару.',
+      };
+      root.append(pRow, ctrlRow, top, mk('div', 'sub', hintMap[chrPlane]));
+
+      const scroll = mk('div', 'scroll');
+      if (chrLoading && !chrData) {
+        scroll.append(mk('div', 'sub', 'Загружаю карточки проекта…'));
+      } else {
+        const items = (chrData && Array.isArray(chrData[chrPlane])) ? chrData[chrPlane] : [];
+        if (!items.length) {
+          scroll.append(mk('div', 'card', 'На этом плане пока пусто. Карточки сами остывают между 1-м → 2-м → Радаром по мере шагов (3 / 8 / 15).'));
+        }
+        const KIND = { topic: 'Задача', decision: 'Решение', fact: 'Факт', handoff: 'Итог', exploration: 'Идея' };
+        const doAct = async (payload, okTxt) => {
+          await fetch('/api/hud/chronicle/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...payload, projectKey: activeProjectKey, sessionUid: selectedUid })
+          });
+          if (okTxt) chrMsg = okTxt;
+          await loadChronicle();
+        };
+        for (const c of items) {
+          const isOpen = chrExpandedIds.has(c.topicId);
+          const l3 = c.layer3 || {};
+          const facts = Array.isArray(l3.canonFacts) ? l3.canonFacts : [];
+          const defs = Array.isArray(l3.knownDefects) ? l3.knownDefects : [];
+          const openDef = defs.filter((d) => d && d.status !== 'resolved').length;
+          const rej = Array.isArray(l3.rejectedAlternatives) ? l3.rejectedAlternatives : [];
+          const lin = Array.isArray(l3.transformationLineage) ? l3.transformationLineage : [];
+          const links = Array.isArray(c.links) ? c.links : [];
+          const hasL3 = Boolean(l3.goal || l3.rationale || facts.length || l3.adoptedBranch || rej.length || defs.length || links.length || lin.length);
+
+          const card = mk('div', 'card' + (c.pinned ? ' is-pinned' : ''));
+          const h = mk('div', 'row-between');
+          h.append(
+            mk('span', 'title', (c.pinned ? '📌 ' : '') + c.title),
+            mk('span', 'tag ' + (c.state === 'disputed_awaiting_proof' || openDef ? 'dead_end' : (c.kind === 'decision' ? 'decision' : (chrPlane === 'archive' ? 'done' : 'active'))),
+              c.inQuarantine ? `Карантин (${c.quarantineRemaining}ш)` : (openDef ? `⚠ ${openDef}` : (KIND[c.kind] || c.kind)))
+          );
+          card.append(h);
+          if (c.layer2Summary) card.append(mk('div', 'sub', c.layer2Summary));
+
+          // Compact Layer-3 depth badge line
+          const metaBits = [String(c.lastSource || 'ide').toUpperCase(), `v${c.version || 1}`];
+          if (facts.length) metaBits.push(`${facts.length} ф.`);
+          if (rej.length) metaBits.push(`${rej.length} откл.`);
+          if (links.length) metaBits.push(`↗${links.length}`);
+          if (c.radarNote) metaBits.push(c.radarNote === 'PARENT_OF_ACTIVE' ? 'родитель' : 'радар');
+
+          if (isOpen && hasL3) {
+            const box = mk('div', 'l3-box');
+            if (l3.goal) box.append(mk('div', 'l3-fact', `🎯 Цель: ${l3.goal}`));
+            if (facts.length) {
+              box.append(mk('div', 'l3-lbl', `Атомарные факты (${facts.length})`));
+              for (const fl of facts) {
+                const rowF = mk('div', 'l3-fact');
+                rowF.append(mk('span', 'fid', `[${fl.id}]`), document.createTextNode(fl.text + (fl.steps?.length ? ` [#${fl.steps.slice(-4).join(',#')}]` : '')));
+                box.append(rowF);
+              }
+            }
+            if (l3.adoptedBranch) {
+              const ab = l3.adoptedBranch;
+              box.append(mk('div', 'l3-lbl', 'Принятая ветвь решения'));
+              box.append(mk('div', 'l3-fact', `✓ ${ab.title}${ab.summary ? ` — ${ab.summary}` : ''}`));
+              if (ab.pros?.length) box.append(mk('div', 'sub', `ЗА: ${ab.pros.join('; ')}`));
+              if (ab.cons?.length) box.append(mk('div', 'sub', `ПРОТИВ: ${ab.cons.join('; ')}`));
+            }
+            if (rej.length) {
+              box.append(mk('div', 'l3-lbl', 'Директивы отказа'));
+              for (const rj of rej) {
+                box.append(mk('div', 'sub', `✕ «${rj.title}»${rj.reason ? ` — ${rj.reason}` : ''}`));
+              }
+            }
+            if (defs.length) {
+              box.append(mk('div', 'l3-lbl', 'Дефекты'));
+              for (const df of defs) {
+                const dr = mk('div', 'def-row');
+                dr.append(mk('span', 'def-' + (df.status || 'open'), `[${df.status}] ${df.title}`));
+                if (df.status !== 'resolved') {
+                  const rb = mk('button', 'link', '✓ Закрыть');
+                  rb.onclick = () => void doAct({ action: 'resolve_defect', topicId: c.topicId, defectId: df.id, defectTitle: df.title }, '✓ Дефект закрыт.');
+                  dr.append(rb);
+                }
+                box.append(dr);
+              }
+            }
+            if (links.length) {
+              const lw = mk('div', ''); lw.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;';
+              for (const lk of links.slice(0, 6)) {
+                const ch = mk('span', 'l3-chip', `${lk.relation === 'subtopic_of' ? (lk.direction === 'out' ? '↑ род:' : '↓ под:') : '↔'} ${lk.title.slice(0, 26)}`);
+                ch.title = `${lk.topicId} (${lk.relation})`;
+                lw.append(ch);
+              }
+              box.append(mk('div', 'l3-lbl', 'Связи (граф)'), lw);
+            }
+            if (c.linkedFiles?.length) {
+              box.append(mk('div', 'sub mono', '📄 ' + c.linkedFiles.slice(0, 6).join(' · ')));
+            }
+            if (lin.length) {
+              box.append(mk('div', 'l3-lbl', 'История поворотов'), mk('div', 'sub', lin.slice(-3).join('\n')));
+            }
+            card.append(box);
+          }
+
+          const f = mk('div', 'row-between');
+          f.append(mk('span', 'sub mono', metaBits.join(' · ')));
+          const acts = mk('span'); acts.style.cssText = 'display:inline-flex;gap:3px;flex-wrap:wrap;';
+          if (hasL3) {
+            const bDet = mk('button', 'link', isOpen ? 'Скрыть ⌃' : 'L3 ⌄');
+            bDet.onclick = () => { if (isOpen) chrExpandedIds.delete(c.topicId); else chrExpandedIds.add(c.topicId); renderView(); };
+            acts.append(bDet);
+          }
+          const bp = mk('button', 'link', c.pinned ? 'Открепить' : '📌');
+          bp.title = c.pinned ? 'Снять закрепление' : 'Закрепить правило/задачу';
+          bp.onclick = () => void doAct({ action: c.pinned ? 'unpin' : 'pin', topicId: c.topicId });
+          acts.append(bp);
+          if (chrPlane !== 'plane1') {
+            const b1 = mk('button', 'link', 'В 1-й');
+            b1.onclick = () => void doAct({ action: 'set_state', topicId: c.topicId, state: 'foreground_active' });
+            acts.append(b1);
+          }
+          if (chrPlane !== 'plane2') {
+            const b2 = mk('button', 'link', 'Отложить');
+            b2.onclick = () => void doAct({ action: 'set_state', topicId: c.topicId, state: 'parked_needs_return' });
+            acts.append(b2);
+          }
+          if (chrPlane !== 'archive') {
+            const ba = mk('button', 'link', 'Архив');
+            ba.onclick = () => void doAct({ action: 'set_state', topicId: c.topicId, state: 'completed_archived' });
+            acts.append(ba);
+          }
+          if ((c.version || 1) > 1) {
+            const bu = mk('button', 'link', '↩');
+            bu.title = 'Откатить к прошлой версии (Undo)';
+            bu.onclick = () => void doAct({ action: 'undo', topicId: c.topicId }, '↩ Откатили версию карточки.');
+            acts.append(bu);
+          }
+          f.append(acts);
+          card.append(f);
+          scroll.append(card);
+        }
+      }
+      root.append(scroll);
+
+      if (!chrAddOpen) {
+        const ab = mk('button', 'add-dashed', '+ Добавить карточку в этот проект');
+        ab.style.flex = '0 0 auto';
+        ab.onclick = () => { chrAddOpen = true; renderView(); };
+        root.append(ab);
+      } else {
+        const box = mk('div', 'card');
+        const it = document.createElement('input'); it.type = 'text'; it.placeholder = 'Заголовок правила, решения или задачи…';
+        const ta = document.createElement('textarea'); ta.rows = 2; ta.placeholder = 'Кратко суть, пути к файлам или ограничения…';
+        const r = mk('div', 'row-between');
+        const ks = document.createElement('select');
+        [['topic','Задача (1-й план)'],['decision','Правило / решение 📌'],['fact','Факт (2-й план)']].forEach(([v, l]) => {
+          const o = document.createElement('option'); o.value = v; o.textContent = l; ks.append(o);
+        });
+        const g = mk('span'); g.style.cssText = 'display:inline-flex;gap:6px;';
+        const bc = mk('button', 'btn sm', 'Отмена'); bc.onclick = () => { chrAddOpen = false; renderView(); };
+        const bs = mk('button', 'btn sm primary', '✓ Сохранить');
+        bs.onclick = async () => {
+          if (!it.value.trim()) return;
+          const isRule = ks.value === 'decision';
+          await fetch('/api/hud/chronicle/action', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'upsert', projectKey: activeProjectKey, sessionUid: selectedUid,
+              kind: ks.value, title: it.value.trim(), layer2Summary: ta.value.trim(),
+              state: ks.value === 'fact' ? 'parked_needs_return' : 'foreground_active',
+              epistemicStatus: isRule ? 'user_canon' : 'verified', pinned: isRule, source: 'hud'
+            })
+          });
+          chrAddOpen = false; chrMsg = '✓ Карточка сохранена в проект.';
+          await loadChronicle();
+        };
+        g.append(bc, bs); r.append(ks, g); box.append(it, ta, r); root.append(box);
+        setTimeout(() => it.focus(), 20);
+      }
+      if (chrMsg) root.append(mk('div', 'status-ok', chrMsg));
+    }
+
+    function renderCompact(root) {
+      if (selectedUid === 'codex:new') {
+        const c = mk('div', 'card');
+        c.append(
+          mk('span', 'title', 'Новый пустой чат · 0% памяти'),
+          mk('div', 'sub', 'Контекстное окно свободно — сжимать пока нечего. Откройте «Летописец», чтобы посмотреть сохранённые карточки этого проекта, или выберите прошлый чат в списке выше.')
+        );
+        const jb = mk('button', 'btn sm', 'Открыть Летописец проекта →');
+        jb.style.alignSelf = 'flex-start';
+        jb.onclick = () => expandToTab('chronicle');
+        c.append(jb);
+        root.append(c);
+        return;
+      }
+      if (scLoading) { root.append(mk('div', 'sub', 'Разбираю активное окно чата…')); return; }
+      if (scError) {
+        const b = mk('div', 'banner');
+        b.append(mk('span', '', scError));
+        const rb = mk('button', 'btn sm', 'Повторить'); rb.onclick = () => void loadCompact(true);
+        b.append(rb); root.append(b); return;
+      }
+      if (!scPlan) {
+        const rb = mk('button', 'btn primary', 'Разобрать текущий чат');
+        rb.onclick = () => void loadCompact(false);
+        root.append(mk('div', 'sub', 'Соберёт правила для /compact — штатное сжатие сохранит отмеченное и уберёт лишнее.'), rb);
+        return;
+      }
+
+      const wi = scPlan.window || {};
+      const theses = (scPlan.theses || []).filter((t) => !scOverrides.deletedIds.includes(t.id));
+      const media = scPlan.media || [];
+      const getMode = (t) => scOverrides.modes[t.id] || t.recommendedMode || 'keep';
+      let k = 0, b = 0, dr = 0;
+      theses.forEach((t) => { const m = getMode(t); if (m === 'keep') k++; else if (m === 'brief') b++; else dr++; });
+      const tot = Math.max(1, theses.length);
+
+      const head = mk('div', 'row-between'); head.style.flexShrink = '0';
+      const left = mk('span', 'sub');
+      left.textContent = scPlan.usedLlm ? `${scPlan.modelLabel || 'ИИ'}` : 'Базовый срез';
+      if (scPlan.fromCache) left.append(mk('span', 'cache-pill', 'из кэша'));
+      const right = mk('span'); right.style.cssText = 'display:inline-flex;align-items:center;gap:6px;';
+      const chrJump = mk('button', 'link', 'Летописец →'); chrJump.onclick = () => expandToTab('chronicle');
+      const refBtn = mk('button', 'btn sm', '↻'); refBtn.title = 'Пересобрать план заново';
+      refBtn.onclick = () => void loadCompact(true);
+      right.append(chrJump, refBtn);
+      head.append(left, right);
+
+      const bar = mk('div', 'bar-lg');
+      bar.append(Object.assign(mk('div', 'seg-k'), { style: `width:${(k/tot)*100}%` }));
+      bar.append(Object.assign(mk('div', 'seg-b'), { style: `width:${(b/tot)*100}%` }));
+      bar.append(Object.assign(mk('div', 'seg-d'), { style: `width:${(dr/tot)*100}%` }));
+
+      const leg = mk('div', 'row-between'); leg.style.flexShrink = '0';
+      leg.append(
+        mk('span', 'sub', `● Оставить: ${k}  ● Кратко: ${b}  ● Убрать: ${dr}`),
+        mk('span', 'sub mono', `${fmtTok(scCompiled?.stats?.beforeTokens || wi.approxWindowTokens || 0)} → ${fmtTok(scCompiled?.stats?.afterTokens || 0)}`)
+      );
+
+      root.append(head, bar, leg, mk('div', 'sub', 'Соберёт правила для /compact — штатное сжатие сохранит всё отмеченное и выкинет лишнее.'));
+
+      const TAG = { active:'В работе', rule:'Правило', decision:'Решение', todo:'Задача', done:'Готово', dead_end:'Тупик' };
+      const scroll = mk('div', 'scroll');
+      for (const t of theses) {
+        const m = getMode(t), open = scExpanded.has(t.id);
+        const tv = scOverrides.editedTitles[t.id] ?? t.title;
+        const dv = scOverrides.editedDetails[t.id] ?? t.detail;
+        const c = mk('div', 'card' + (m === 'drop' ? ' is-drop' : ''));
+        const top = mk('div', 'row-between');
+        top.append(mk('span', 'title', tv), mk('span', 'tag ' + (TAG[t.tag] ? t.tag : 'active'), TAG[t.tag] || 'В работе'));
+        c.append(top);
+        if (!open) c.append(mk('div', 'sub', (t.briefLine || dv || '').slice(0, 170)));
+        const f = mk('div', 'row-between');
+        const ps = mk('div', 'pills');
+        [['keep','Оставить'],['brief','Кратко'],['drop','Убрать']].forEach(([mv, ml]) => {
+          const pb = mk('button', 'pill' + (m === mv ? ' on-' + mv : ''), ml);
+          pb.onclick = () => { scOverrides.modes[t.id] = mv; scCompiled = null; renderView(); };
+          ps.append(pb);
+        });
+        const eb = mk('button', 'link', open ? 'Свернуть ⌃' : 'Изменить ✎');
+        eb.onclick = () => {
+          if (open) { scExpanded.delete(t.id); scSnaps.delete(t.id); }
+          else { scSnaps.set(t.id, { tv: scOverrides.editedTitles[t.id], dv: scOverrides.editedDetails[t.id] }); scExpanded.add(t.id); }
+          renderView();
+        };
+        f.append(ps, eb); c.append(f);
+        if (open) {
+          const it = document.createElement('input'); it.type = 'text'; it.value = tv;
+          const ta = document.createElement('textarea'); ta.rows = 3; ta.value = dv;
+          const acts = mk('div', 'row-between');
+          const can = mk('button', 'btn sm', 'Отмена');
+          can.onclick = () => {
+            const sn = scSnaps.get(t.id);
+            if (sn?.tv !== undefined) scOverrides.editedTitles[t.id] = sn.tv; else delete scOverrides.editedTitles[t.id];
+            if (sn?.dv !== undefined) scOverrides.editedDetails[t.id] = sn.dv; else delete scOverrides.editedDetails[t.id];
+            scExpanded.delete(t.id); renderView();
+          };
+          const sav = mk('button', 'btn sm primary', '✓ Сохранить');
+          sav.onclick = () => { scOverrides.editedTitles[t.id] = it.value.trim() || t.title; scOverrides.editedDetails[t.id] = ta.value; scCompiled = null; scExpanded.delete(t.id); renderView(); };
+          const g = mk('span'); g.style.cssText = 'display:inline-flex;gap:6px;'; g.append(can, sav);
+          acts.append(mk('span'), g); c.append(it, ta, acts);
+        }
+        scroll.append(c);
+      }
+
+      scOverrides.customNotes.forEach((cn, i) => {
+        const c = mk('div', 'card');
+        const r = mk('div', 'row-between');
+        const del = mk('button', 'link', 'Удалить');
+        del.onclick = () => { scOverrides.customNotes.splice(i, 1); scCompiled = null; renderView(); };
+        r.append(mk('span', 'title', cn.text), del); c.append(r); scroll.append(c);
+      });
+
+      if (media.length) {
+        const pend = media.filter((x) => x.needsDescription);
+        const totM = Number(wi.totalSessionMedia || media.length);
+        const countStr = totM > media.length ? `${media.length} последних из ${totM}` : `${media.length} файлов`;
+        const mc = mk('div', 'card');
+        const mh = mk('div', 'row-between'); mh.style.cursor = 'pointer';
+        mh.append(mk('span', 'title', `📎 ${countStr} · описания + ссылки${pend.length ? ` (${pend.length} ждут)` : ''}`), mk('span', 'link', scMediaOpen ? 'Свернуть ⌃' : 'Показать ⌄'));
+        mh.onclick = () => { scMediaOpen = !scMediaOpen; renderView(); };
+        mc.append(mh);
+        if (scMediaOpen) {
+          media.forEach((m, i) => mc.append(mk('div', 'sub', `🖼️ Файл #${i+1}: ${m.l0Summary || 'ссылка на оригинал'}`)));
+        }
+        scroll.append(mc);
+      }
+      root.append(scroll);
+
+      if (!scAddNote) {
+        const qb = mk('div', 'row-between'); qb.style.flexShrink = '0';
+        const ad = mk('button', 'add-dashed', '+ Добавить свою заметку');
+        ad.onclick = () => { scAddNote = true; renderView(); };
+        qb.append(ad);
+        if (media.length) {
+          const mj = mk('button', 'btn sm', `📎 ${media.length}`);
+          mj.onclick = () => { scMediaOpen = !scMediaOpen; renderView(); };
+          qb.append(mj);
+        }
+        root.append(qb);
+      } else {
+        const nc = mk('div', 'card');
+        const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Что точно нельзя забыть…';
+        const r = mk('div', 'row-between');
+        const cB = mk('button', 'btn sm', 'Отмена'); cB.onclick = () => { scAddNote = false; renderView(); };
+        const aB = mk('button', 'btn sm primary', '✓ Добавить');
+        aB.onclick = () => { if (inp.value.trim()) { scOverrides.customNotes.push({ text: inp.value.trim(), mode:'keep' }); scCompiled = null; } scAddNote = false; renderView(); };
+        r.append(cB, aB); nc.append(inp, r); root.append(nc);
+        setTimeout(() => inp.focus(), 20);
+      }
+
+      const autoEnrich = async () => {
+        const need = media.filter((x) => x.needsDescription && getMode(x) !== 'drop');
+        if (!need.length || !scPlan.usedLlm) return;
+        try {
+          const r = await fetch('/api/hud/compact/enrich-batch', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ shaList: need.map(x=>x.sha256), lang:'ru' }) });
+          const d = await r.json();
+          if (d.ok && d.updated) {
+            for (const u of d.updated) {
+              const f = need.find(x => x.sha256 === u.sha256);
+              if (f) { f.l0Summary = u.l0Summary; f.hasSummary = true; f.needsDescription = false; }
+            }
+            scCompiled = null;
+          }
+        } catch {}
+      };
+      const foot = mk('div', 'foot');
+      const rBtn = mk('button', 'link', 'Сбросить');
+      rBtn.onclick = () => { scOverrides = { modes:{}, editedTitles:{}, editedDetails:{}, deletedIds:[], customNotes:[] }; scCompiled = null; renderView(); };
+      const g = mk('span'); g.style.cssText = 'display:inline-flex;gap:6px;';
+      const bRelay = mk('button', 'btn sm', 'MCP-якорь');
+      bRelay.title = 'Скопировать короткую эстафету (5 строк) для нового чата с подключённым CrossMem MCP';
+      bRelay.onclick = async () => {
+        bRelay.disabled = true;
+        const c = await ensureCompiled();
+        try { await fetch('/api/hud/compact/save-handoff', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ handoffDraft: c.handoffDraft }) }); } catch {}
+        try { await navigator.clipboard.writeText(c.mcpRelayPrompt || c.handoffMarkdown || ''); } catch {}
+        bRelay.disabled = false; scMsg = '✓ Короткий MCP-якорь (5 строк) скопирован!'; renderView();
+      };
+      const bNew = mk('button', 'btn sm', 'В новый чат');
+      bNew.title = 'Скопировать компактный конспект (~2 КБ) без старых скринов и обновить карточку Handoff';
+      bNew.onclick = async () => {
+        bNew.disabled = true; await autoEnrich();
+        const c = await ensureCompiled();
+        try { await navigator.clipboard.writeText(c.handoffMarkdown || ''); } catch {}
+        try { await fetch('/api/hud/compact/save-handoff', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ handoffDraft: c.handoffDraft }) }); } catch {}
+        bNew.disabled = false; scMsg = `✓ Конспект (${Math.round((c.handoffMarkdown||'').length/100)/10} КБ) скопирован!`; renderView();
+      };
+      const bGo = mk('button', 'btn sm primary', 'Скопировать /compact');
+      bGo.onclick = async () => {
+        bGo.disabled = true; await autoEnrich();
+        const c = await ensureCompiled();
+        try { await navigator.clipboard.writeText(c.compactPrompt || '/compact'); } catch {}
+        bGo.disabled = false; scMsg = '✓ Готово! Вставь (Ctrl+V) в Codex/Claude и нажми Enter.'; renderView();
+      };
+      g.append(bRelay, bNew, bGo); foot.append(rBtn, g); root.append(foot);
+      if (scMsg) root.append(mk('div', 'status-ok', scMsg));
+    }
+
+    async function renderUsage(root) {
+      root.append(mk('div', 'sub', 'Загружаю провайдер и лимиты…'));
+      const r = await fetch('/api/hud/usage', { cache: 'no-store' });
+      const u = await r.json();
+      const ps = u.providerSettings || {};
+      const curProv = ps.provider || 'byok-gemini';
+      root.replaceChildren();
+      const scroll = mk('div', 'scroll');
+
+      // 1. Universal Provider Selector (Gemini / OpenRouter / OpenAI-compatible / Ollama / Off)
+      const pc = mk('div', 'card');
+      pc.append(mk('span', 'title', 'ИИ-провайдер (своя модель или Gemini)'));
+      const pSel = document.createElement('select');
+      [
+        ['byok-gemini', `Google Gemini API (BYOK · ключей: ${ps.geminiKeyCount || u.keyCount || 0})`],
+        ['openrouter', 'OpenRouter (любая облачная модель по подписке/ключу)'],
+        ['openai-compat', 'OpenAI-compatible (LM Studio, vLLM, Groq, DeepSeek…)'],
+        ['ollama', 'Ollama (100% локальные модели на вашем ПК)'],
+        ['off', 'Выключен (только локальный поиск и FTS5-радар)'],
+      ].forEach(([v, l]) => {
+        const o = document.createElement('option'); o.value = v; o.textContent = l;
+        if (v === curProv) o.selected = true;
+        pSel.append(o);
+      });
+      pSel.onchange = async () => {
+        await fetch('/api/hud/providers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ provider: pSel.value }) });
+        provTestMsg = '';
+        void renderUsage(root);
+      };
+      pc.append(pSel);
+
+      if (curProv === 'byok-gemini') {
+        pc.append(mk('div', 'field-lbl', 'Модель для живого анализа (Smart Compact)'));
+        const sel = document.createElement('select');
+        [
+          ['auto', 'Авто-каскад (3.5 Lite → 3.1 Lite → Gemma 4 · 29.8k/д)'],
+          ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite (500/д · ~2-4с)'],
+          ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite (500/д)'],
+          ['gemma-4-31b-it', 'Gemma 4 31B [MINIMAL] (14 400/д)'],
+          ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B (14 400/д · MoE)'],
+        ].forEach(([v, l]) => {
+          const o = document.createElement('option'); o.value = v; o.textContent = l;
+          if (v === (ps.liveModel || u.configuredModel || 'auto')) o.selected = true;
+          sel.append(o);
+        });
+        sel.onchange = async () => {
+          await fetch('/api/hud/providers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ model: sel.value, liveModel: sel.value === 'auto' ? '' : sel.value }) });
+          void renderUsage(root);
+        };
+        pc.append(sel, mk('div', 'sub', `Фоновый 2-фазный Летописец использует Gemma 4 31B [MINIMAL] (14 400/д). Сброс квот через ${u.resetInLabel} PT.`));
+      } else if (curProv === 'openrouter' || curProv === 'openai-compat') {
+        const isOR = curProv === 'openrouter';
+        const urlInp = document.createElement('input'); urlInp.type = 'url';
+        urlInp.value = isOR ? (ps.openrouterBaseUrl || 'https://openrouter.ai/api/v1') : (ps.openaiBaseUrl || 'http://127.0.0.1:1234/v1');
+        urlInp.placeholder = isOR ? 'https://openrouter.ai/api/v1' : 'http://127.0.0.1:1234/v1 или https://api.groq.com/openai/v1';
+        const keyInp = document.createElement('input'); keyInp.type = 'password';
+        keyInp.placeholder = (isOR ? ps.openrouterHasKey : ps.openaiHasKey)
+          ? `Сохранён: ${isOR ? ps.openrouterKeyMasked : ps.openaiKeyMasked} (введите новый для замены)`
+          : (isOR ? 'sk-or-v1-...' : 'API-ключ (для LM Studio можно пусто)');
+        const liveInp = document.createElement('input'); liveInp.type = 'text';
+        liveInp.value = ps.liveModel || ps.model || (isOR ? 'google/gemini-2.5-flash-lite' : 'gpt-4.1-mini');
+        liveInp.placeholder = isOR ? 'google/gemini-2.5-flash-lite' : 'gpt-4.1-mini / qwen2.5-14b';
+        const bgInp = document.createElement('input'); bgInp.type = 'text';
+        bgInp.value = ps.backgroundModel || '';
+        bgInp.placeholder = 'Пусто = та же модель, что для живого анализа';
+        const actRow = mk('div', 'row-between');
+        const savB = mk('button', 'btn sm primary', '✓ Сохранить');
+        savB.onclick = async () => {
+          const patch = {
+            provider: curProv,
+            liveModel: liveInp.value.trim(),
+            backgroundModel: bgInp.value.trim(),
+            model: liveInp.value.trim(),
+            ...(isOR ? { openrouterBaseUrl: urlInp.value.trim() } : { openaiBaseUrl: urlInp.value.trim() }),
+          };
+          if (keyInp.value.trim()) {
+            if (isOR) patch.openrouterApiKey = keyInp.value.trim();
+            else patch.openaiApiKey = keyInp.value.trim();
+          }
+          await fetch('/api/hud/providers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(patch) });
+          provTestMsg = '✓ Настройки сохранены (ключ в providers.json с правами 0600).';
+          void renderUsage(root);
+        };
+        const tstB = mk('button', 'btn sm', 'Проверить связь');
+        tstB.onclick = async () => {
+          tstB.disabled = true; tstB.textContent = 'Проверяю…';
+          const tr = await fetch('/api/hud/providers/test', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ provider: curProv, model: liveInp.value.trim() }) });
+          const td = await tr.json();
+          provTestMsg = td.ok ? `✓ Подключено (${td.provider}, ${td.elapsedMs} мс)` : `✗ ${td.error || 'Ошибка'}`;
+          void renderUsage(root);
+        };
+        actRow.append(tstB, savB);
+        pc.append(
+          mk('div', 'field-lbl', 'Base URL'), urlInp,
+          mk('div', 'field-lbl', 'API-ключ'), keyInp,
+          mk('div', 'field-lbl', 'Живая модель (Smart Compact)'), liveInp,
+          mk('div', 'field-lbl', 'Фоновая модель (Летописец, опционально)'), bgInp,
+          actRow
+        );
+      } else if (curProv === 'ollama') {
+        const urlInp = document.createElement('input'); urlInp.type = 'url';
+        urlInp.value = ps.ollamaUrl || 'http://127.0.0.1:11434';
+        const modInp = document.createElement('input'); modInp.type = 'text';
+        modInp.value = ps.liveModel || ps.model || 'qwen2.5:7b';
+        modInp.placeholder = 'qwen2.5:7b / gemma3:12b / llama3.1:8b';
+        const bgInp = document.createElement('input'); bgInp.type = 'text';
+        bgInp.value = ps.backgroundModel || '';
+        bgInp.placeholder = 'Фоновая модель (пусто = та же)';
+        const actRow = mk('div', 'row-between');
+        const scanB = mk('button', 'btn sm', '↻ Найти модели');
+        scanB.onclick = async () => {
+          scanB.disabled = true; scanB.textContent = 'Ищу…';
+          const mr = await fetch('/api/hud/ollama/models?url=' + encodeURIComponent(urlInp.value.trim()));
+          const md = await mr.json();
+          provOllamaModels = md.models || [];
+          provTestMsg = md.ok ? `✓ Найдено моделей Ollama: ${provOllamaModels.length}` : `✗ ${md.error || 'Ollama не отвечает'}`;
+          void renderUsage(root);
+        };
+        const savB = mk('button', 'btn sm primary', '✓ Сохранить');
+        savB.onclick = async () => {
+          await fetch('/api/hud/providers', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ provider: 'ollama', ollamaUrl: urlInp.value.trim(), model: modInp.value.trim(), liveModel: modInp.value.trim(), backgroundModel: bgInp.value.trim() })
+          });
+          provTestMsg = '✓ Ollama сохранена.';
+          void renderUsage(root);
+        };
+        actRow.append(scanB, savB);
+        pc.append(mk('div', 'field-lbl', 'Ollama URL'), urlInp, mk('div', 'field-lbl', 'Основная модель'), modInp);
+        if (provOllamaModels.length) {
+          const chips = mk('div', ''); chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;';
+          provOllamaModels.slice(0, 10).forEach((m) => {
+            const cb = mk('span', 'l3-chip', `${m.name}${m.sizeGb ? ` (${m.sizeGb}GB)` : ''}`);
+            cb.onclick = () => { modInp.value = m.name; };
+            chips.append(cb);
+          });
+          pc.append(chips);
+        }
+        pc.append(mk('div', 'field-lbl', 'Фоновая модель (Летописец)'), bgInp, actRow);
+      }
+
+      // 2-phase toggle note
+      const tpRow = mk('div', 'row-between');
+      const tpBtn = mk('button', 'link', (ps.twoPhase !== false) ? '✓ 2-фазный Летописец M05 (вкл)' : '○ 1-фазный режим');
+      tpBtn.title = 'Шаг 1: Декомпозитор с инвентаризацией пред. ответа → Шаг 2: Изолированный упаковщик Слоя 3';
+      tpBtn.onclick = async () => {
+        await fetch('/api/hud/providers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ twoPhase: ps.twoPhase === false }) });
+        void renderUsage(root);
+      };
+      tpRow.append(tpBtn);
+      pc.append(tpRow);
+      if (provTestMsg) pc.append(mk('div', 'status-ok', provTestMsg));
+      scroll.append(pc);
+
+      if (curProv === 'byok-gemini') {
+        const qc = mk('div', 'card');
+        qc.append(mk('span', 'title', `Квоты Gemini за сутки (запросов: ${u.totalRequestsToday})`));
+        for (const m of (u.models || [])) {
+          const ratio = m.rpdLimit > 0 ? Math.min(100, Math.round(m.usedToday / m.rpdLimit * 100)) : 0;
+          const row = mk('div', 'row-between');
+          const bw = mk('div', 'qbar');
+          const f = mk('div', 'qfill' + (ratio >= 95 ? ' full' : (ratio >= 70 ? ' warn' : ''))); f.style.width = ratio + '%';
+          bw.append(f);
+          const right = mk('span'); right.style.cssText = 'display:inline-flex;align-items:center;gap:8px;';
+          right.append(bw, mk('span', 'sub mono', `${m.usedToday}/${m.rpdLimit >= 1000 ? (m.rpdLimit/1000).toFixed(m.rpdLimit%1000?1:0)+'k' : m.rpdLimit}`));
+          row.append(mk('span', 'sub', m.label), right); qc.append(row);
+        }
+        scroll.append(qc);
+      }
+      root.append(scroll);
+    }
+
+    // Pill button clicks expand the exact SAME window seamlessly
+    document.getElementById('p-search').onclick = () => expandToTab('search');
+    document.getElementById('p-compact').onclick = () => expandToTab('compact');
+    document.getElementById('p-chronicle').onclick = () => expandToTab('chronicle');
+    document.getElementById('p-usage').onclick = () => expandToTab('usage');
+
+    // Panel tab clicks switch tabs (clicking the active tab collapses back to pill!)
+    ['search', 'compact', 'chronicle', 'usage'].forEach((t) => {
+      document.getElementById('t-' + t).onclick = () => {
+        if (viewMode === 'panel' && activeTab === t) collapseToPill();
+        else expandToTab(t);
+      };
+    });
+    document.getElementById('btn-close').onclick = () => collapseToPill();
+    document.getElementById('btn-pin').onclick = () => {
+      isPinned = !isPinned; syncTabButtons();
+      fetch('/api/hud/resize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pinned: isPinned }) }).catch(() => {});
+    };
+    document.getElementById('chat-sel').onchange = (e) => {
+      selectedUid = e.target.value; scPlan = null; scCompiled = null; scError = '';
+      void pollState().then(() => {
+        if (activeTab === 'compact') {
+          if (selectedUid === 'codex:new') renderView();
+          else void loadCompact(false);
+        }
+      });
+    };
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && viewMode === 'panel') collapseToPill(); });
+    window.addEventListener('resize', () => reportMetrics(false));
+
+    (async () => {
+      applyBodyMode();
+      await pollState();
+      requestAnimationFrame(() => reportMetrics(true));
+      setTimeout(() => reportMetrics(true), 250);
+      setTimeout(() => reportMetrics(false), 900);
+      if (viewMode === 'panel') expandToTab(activeTab, true);
+      setInterval(pollState, 1600);
+      setInterval(pollHostSync, 180);
+    })();
+  </script>
+</body>
+</html>

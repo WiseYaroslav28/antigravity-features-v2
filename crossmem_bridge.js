@@ -168,6 +168,10 @@ export async function ensureCrossmemWebUi(toolkitDir) {
     return { ok: true, url: CROSSMEM_UI_URL, startedNow: false };
   }
   if (startPromise) return startPromise;
+  const [nMaj, nMin] = String(process.versions?.node || '0.0').split('.').map((n) => parseInt(n, 10) || 0);
+  if (nMaj < 22 || (nMaj === 22 && nMin < 5)) {
+    return { ok: false, error: `CrossMem requires Node.js >= 22.5.0 (built-in node:sqlite). Current runtime: ${process.version}` };
+  }
 
   startPromise = (async () => {
     const child = spawn(process.execPath, [loc.bin, 'ui', '--port', String(CROSSMEM_UI_PORT)], {
@@ -248,9 +252,18 @@ async function loadCrossmemModule(toolkitDir) {
   if (!loc) return null;
   if (cachedCrossmemMod && cachedCrossmemRoot === loc.root) return cachedCrossmemMod;
   const modUrl = pathToFileURL(path.join(loc.root, 'src', 'index.js')).href;
-  cachedCrossmemMod = await import(modUrl);
-  cachedCrossmemRoot = loc.root;
-  return cachedCrossmemMod;
+  try {
+    cachedCrossmemMod = await import(modUrl);
+    cachedCrossmemRoot = loc.root;
+    return cachedCrossmemMod;
+  } catch (err) {
+    const code = err?.code || '';
+    const msg = String(err?.message || '');
+    if (code === 'ERR_UNKNOWN_BUILTIN_MODULE' || msg.includes('node:sqlite')) {
+      throw new Error(`CrossMem requires Node.js >= 22.5.0 (built-in node:sqlite). Current runtime: ${process.version}`);
+    }
+    throw err;
+  }
 }
 
 /**

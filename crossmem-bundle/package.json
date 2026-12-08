@@ -1,0 +1,46 @@
+{
+  "name": "crossmem",
+  "version": "1.0.0",
+  "description": "One local brain for all your AI coding apps — sub-50ms cross-IDE memory search (AntiGravity, Codex, Claude) and smart 3-layer Chronicle MCP server.",
+  "license": "MIT",
+  "author": "Yaroslav Wise <wise.yaroslav@gmail.com>",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "crossmem": "bin/crossmem.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "agent-memory",
+    "cross-ide",
+    "antigravity",
+    "codex",
+    "claude-desktop",
+    "claude-code",
+    "sqlite-fts5",
+    "local-first"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WiseYaroslav28/crossmem.git"
+  },
+  "homepage": "https://github.com/WiseYaroslav28/crossmem#readme",
+  "bugs": {
+    "url": "https://github.com/WiseYaroslav28/crossmem/issues"
+  },
+  "scripts": {
+    "start": "node bin/crossmem.js",
+    "ui": "node bin/crossmem.js ui",
+    "index": "node bin/crossmem.js index",
+    "status": "node bin/crossmem.js status",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.0"
+  }
+}

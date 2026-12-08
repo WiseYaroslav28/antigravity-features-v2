@@ -94,7 +94,7 @@ const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "conf
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 9; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 10; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 
 let __wrappedModulePromise = null;
 function loadWrappedModule() {
@@ -3377,7 +3377,7 @@ const controlServer = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ok: true,
-        version: localInfo.version || '3.11.0',
+        version: localInfo.version || '5.0.0',
         apiVersion: BACKEND_API_VERSION,
         platform: process.platform,
         uiLang: resolveActiveUiLang(),
@@ -3755,7 +3755,9 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       const safeRel = path.normalize(relFile).replace(/^(\.\.(\/|\\|$))+/, '');
       const relPosix = safeRel.replace(/\\/g, '/');
       const targetPath = path.join(__dirname, safeRel);
-      const tmpPath = targetPath.replace(/(\.[^.]+)$/, '.tmp$1');
+      const tmpPath = /(\.[^.\\/]+)$/.test(targetPath)
+        ? targetPath.replace(/(\.[^.\\/]+)$/, '.tmp$1')
+        : `${targetPath}.tmp`;
       const rawFileUrl = `${GITHUB_RAW_BASE}/${relPosix}?cb=${Date.now()}`;
       const tagRawFileUrl = releaseTag
         ? `https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(releaseTag)}/${relPosix}`
