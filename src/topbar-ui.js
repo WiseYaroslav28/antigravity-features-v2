@@ -97,9 +97,10 @@ function initLanguageSwitcher() {
         <div id="agy-search-topbar-btn" class="agy-bm-topbar-btn visible agy-search-topbar-btn" role="button" tabindex="0">
             ${AGY_TOP_ICONS.search}
         </div>
-        <div id="agy-chronicle-topbar-btn" class="agy-bm-topbar-btn visible agy-chr-topbar-btn" role="button" tabindex="0" title="Летописец проекта&#10;Цифра — карточек на 1-м плане&#10;Перо: зелёное = авто-запись вкл · жёлтое = идёт разбор · серое = выкл">
+        <div id="agy-chronicle-topbar-btn" class="agy-bm-topbar-btn agy-chr-topbar-btn" role="button" tabindex="0" title="Память проекта&#10;Цифра — тем в фокусе у агента&#10;Перо: зелёное = авто · белое = только запись · песочные часы = идёт разбор">
             ${AGY_TOP_ICONS.dossierPen}
             <span class="agy-bm-topbar-count" id="agy-chronicle-topbar-count" style="display:none;">0</span>
+            <span class="agy-chr-busy-spin" id="agy-chronicle-busy-spin" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg></span>
         </div>
         <div id="agy-bm-topbar-btn" class="agy-bm-topbar-btn" role="button" tabindex="0">
             <span class="agy-bm-topbar-icon"></span>
@@ -307,15 +308,15 @@ function initLanguageSwitcher() {
             <div class="agy-tab-pane" id="agy-pane-ai">
                 <div class="agy-section-card" id="tk-byok-restart-box" style="display:none;">
                     <div class="agy-row-text">
-                        <span class="agy-section-title" id="tk-sec-byok-restart">Gemini API · BYOK</span>
-                        <span class="agy-row-hint" id="tk-hint-byok-restart">Restart IDE once to activate BYOK endpoints</span>
+                        <span class="agy-section-title" id="tk-sec-byok-restart">Google Gemini API</span>
+                        <span class="agy-row-hint" id="tk-hint-byok-restart">Restart IDE once to activate AI model endpoints</span>
                     </div>
                     <button type="button" class="update-action-btn primary agy-vec-btn" id="tk-byok-restart-btn">${AGY_TOP_ICONS.power}<span id="tk-byok-restart-lbl">Restart</span></button>
                 </div>
 
                 <div class="agy-section-card" id="tk-byok-main-card">
                     <div class="agy-slider-head">
-                        <span class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-byok">Gemini API · BYOK</span><button type="button" class="agy-sec-help-btn" data-guide-section="ai" aria-label="Help">?</button></span>
+                        <span class="agy-sec-title-wrap"><span class="agy-section-title" id="tk-sec-byok">Google Gemini API</span><button type="button" class="agy-sec-help-btn" data-guide-section="ai" aria-label="Help">?</button></span>
                         <span class="agy-md-pill" id="tk-byok-pill">Free tier</span>
                     </div>
 
@@ -356,47 +357,50 @@ function initLanguageSwitcher() {
 
                 <div class="agy-section-card" id="tk-ext-prov-card">
                     <div class="agy-slider-head">
-                        <span class="agy-section-title" id="tk-ext-prov-title">Chronicle &amp; Compact Provider</span>
-                        <span class="agy-md-pill" id="tk-ext-prov-badge">Gemini API</span>
+                        <span class="agy-section-title" id="tk-ext-prov-title">Active Connection &amp; Models</span>
+                        <span class="agy-md-pill" id="tk-ext-prov-badge">Gemini</span>
                     </div>
-                    <div class="agy-row-hint" id="tk-ext-prov-hint">Switch between Google Gemini API, OpenRouter, OpenAI-compatible (LM Studio / Groq / DeepSeek), or local Ollama.</div>
+                    <div class="agy-row-hint" id="tk-ext-prov-hint">Single place for Project Memory &amp; Smart Compact models. Add any OpenAI-compatible (cloud or local) or Anthropic API key with your own label.</div>
                     <div id="tk-ext-prov-body" class="agy-byok-add-form"></div>
                 </div>
 
-                <div class="agy-section-card" id="tk-byok-pool-cfg" style="display:none;">
-                    <div class="agy-byok-cfg-block">
-                        <div class="agy-slider-head">
-                            <span class="update-toggle-label" id="tk-lbl-byok-cap-title">Daily limit per key</span>
-                            <span class="agy-width-cur" id="tk-val-byok-cap">9,500 / day</span>
+                <details class="agy-section-card agy-adv-details" id="tk-byok-pool-cfg" style="display:none;">
+                    <summary class="agy-adv-summary" id="tk-byok-adv-summary">Расширенные настройки ▾</summary>
+                    <div class="agy-byok-add-form" style="margin-top:8px;">
+                        <div class="agy-byok-cfg-block">
+                            <div class="agy-slider-head">
+                                <span class="update-toggle-label" id="tk-lbl-byok-cap-title">Decision 1: лимит / ключ</span>
+                                <span class="agy-width-cur" id="tk-val-byok-cap">9,500 / day</span>
+                            </div>
+                            <div class="agy-seg-group" id="tk-seg-byok-cap">
+                                <button type="button" class="agy-seg-btn" data-cap="5000">5k</button>
+                                <button type="button" class="agy-seg-btn active" data-cap="9500">9.5k</button>
+                                <button type="button" class="agy-seg-btn" data-cap="25000">25k</button>
+                                <button type="button" class="agy-seg-btn" data-cap="100000">100k</button>
+                            </div>
+                            <span class="agy-row-hint" id="tk-hint-byok-cap">Soft cap for gemini-decision-1 (keeps 500 reserve out of 10,000 free RPD)</span>
                         </div>
-                        <div class="agy-seg-group" id="tk-seg-byok-cap">
-                            <button type="button" class="agy-seg-btn" data-cap="5000">5k</button>
-                            <button type="button" class="agy-seg-btn active" data-cap="9500">9.5k</button>
-                            <button type="button" class="agy-seg-btn" data-cap="25000">25k</button>
-                            <button type="button" class="agy-seg-btn" data-cap="100000">100k</button>
-                        </div>
-                        <span class="agy-row-hint" id="tk-hint-byok-cap">Safe ceiling for a free key (10,000 requests/day)</span>
-                    </div>
 
-                    <div class="agy-byok-cfg-block agy-row-divider" id="tk-byok-rot-block" style="display:none;">
-                        <span class="update-toggle-label" id="tk-lbl-byok-rot">Switching between keys</span>
-                        <div class="agy-seg-group agy-vec-seg" id="tk-seg-byok-rot">
-                            <button type="button" class="agy-seg-btn active" data-rot="failover" id="tk-byok-rot-fail">Failover</button>
-                            <button type="button" class="agy-seg-btn" data-rot="round-robin" id="tk-byok-rot-rr">Round-robin</button>
+                        <div class="agy-byok-cfg-block agy-row-divider" id="tk-byok-rot-block" style="display:none;">
+                            <span class="update-toggle-label" id="tk-lbl-byok-rot">Switching between keys</span>
+                            <div class="agy-seg-group agy-vec-seg" id="tk-seg-byok-rot">
+                                <button type="button" class="agy-seg-btn active" data-rot="failover" id="tk-byok-rot-fail">Failover</button>
+                                <button type="button" class="agy-seg-btn" data-rot="round-robin" id="tk-byok-rot-rr">Round-robin</button>
+                            </div>
+                            <span class="agy-row-hint" id="tk-hint-byok-rot">Uses 1st key until limit/error, then switches to backup</span>
                         </div>
-                        <span class="agy-row-hint" id="tk-hint-byok-rot">Uses 1st key until limit/error, then switches to backup</span>
-                    </div>
 
-                    <div class="update-toggle-row agy-row-divider" id="tk-row-rerank">
-                        <div class="agy-row-text">
-                            <span class="update-toggle-label" id="tk-lbl-rerank">Rerank chat search</span>
-                            <span class="agy-row-hint" id="tk-hint-rerank">Re-orders top 12 chats via Gemini (1 request per search)</span>
-                        </div>
-                        <div class="update-toggle-switch" id="tk-sw-rerank" role="switch" aria-checked="false">
-                            <div class="update-toggle-knob"></div>
+                        <div class="update-toggle-row agy-row-divider" id="tk-row-twophase">
+                            <div class="agy-row-text">
+                                <span class="update-toggle-label" id="tk-lbl-twophase">Точный 2-фазный разбор</span>
+                                <span class="agy-row-hint" id="tk-hint-twophase">Сначала отделяет темы и подтверждения, затем аккуратно упаковывает факты</span>
+                            </div>
+                            <div class="update-toggle-switch active" id="tk-sw-twophase" role="switch" aria-checked="true">
+                                <div class="update-toggle-knob"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </details>
 
                 <div class="agy-section-card agy-byok-ex-card" id="tk-byok-examples-card">
                     <button type="button" class="agy-byok-ex-toggle" id="tk-byok-ex-toggle" aria-expanded="false">
@@ -427,33 +431,20 @@ function initLanguageSwitcher() {
                 </div>
             </div>
 
-            <!-- TAB 4: MODULES & CROSSMEM HUB -->
+            <!-- TAB 4: MODULES -->
             <div class="agy-tab-pane" id="agy-pane-modules">
-                <div class="agy-section-card" id="tk-crossmem-card">
-                    <div class="update-toggle-row agy-card-head-row" style="cursor:default;">
-                        <span class="agy-section-title">CrossMem · Hub</span>
-                        <span class="agy-mod-pill" id="tk-cm-mode-pill">…</span>
-                    </div>
-                    <div class="agy-mod-stats" id="tk-cm-stats">Loading…</div>
-                    <div class="agy-mod-actions">
-                        <button type="button" class="agy-export-btn" id="tk-btn-cm-compact" style="flex:1;justify-content:center;">
-                            <span>✂️</span><span id="tk-lbl-cm-compact">Smart /compact</span>
-                        </button>
-                        <button type="button" class="agy-export-btn" id="tk-btn-cm-chronicle" style="justify-content:center;gap:5px;">
-                            ${AGY_TOP_ICONS.dossierPen}<span id="tk-lbl-cm-chronicle">Летописец</span>
-                        </button>
-                        <button type="button" class="agy-export-btn" id="tk-btn-cm-search" style="justify-content:center;">
-                            ${AGY_TOP_ICONS.search}<span id="tk-lbl-cm-search">Search</span>
-                        </button>
-                    </div>
-                    <div class="agy-mod-msg" id="tk-cm-msg" style="display:none;"></div>
-                </div>
                 <div class="agy-section-card">
-                    <div class="agy-section-title" id="tk-sec-mod-list" style="margin-bottom:6px;">Installed modules</div>
+                    <div class="agy-slider-head" style="margin-bottom:2px;">
+                        <span class="agy-section-title" id="tk-sec-mod-list">Modules</span>
+                        <span class="agy-md-pill" id="tk-cm-mode-pill" style="font-size:10px;">…</span>
+                    </div>
+                    <div class="agy-mod-stats" id="tk-cm-stats" style="margin-bottom:6px;opacity:0.75;">Loading…</div>
                     <div id="tk-modules-list"></div>
+                    <div class="agy-mod-msg" id="tk-cm-msg" style="display:none;margin-top:6px;"></div>
                 </div>
                 <div class="agy-section-card" id="tk-cm-apps-card" style="display:none;">
-                    <div class="agy-section-title" id="tk-sec-mod-apps" style="margin-bottom:6px;">Connect other AI apps</div>
+                    <div class="agy-section-title" id="tk-sec-mod-apps" style="margin-bottom:2px;">Shared memory in other IDEs</div>
+                    <div class="agy-row-hint" id="tk-hint-mod-apps" style="margin-bottom:6px;">Connects native MCP memory &amp; hooks — no extra windows or browser tabs.</div>
                     <div id="tk-cm-apps-list"></div>
                 </div>
             </div>
@@ -1366,7 +1357,65 @@ function initLanguageSwitcher() {
             color: #93c5fd;
             cursor: pointer;
         }
-        .agy-ext-chip:hover { background: rgba(96, 165, 250, 0.22); }
+        .agy-ext-chip:hover { background: rgba(52, 211, 153, 0.22); }
+        .agy-adv-details { cursor: default; }
+        .agy-adv-summary {
+            list-style: none;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted-foreground, #a1a1aa);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+        .agy-adv-summary::-webkit-details-marker { display: none; }
+        .agy-adv-summary:hover { color: var(--foreground, #eef0f6); }
+        .agy-conn-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 6px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border, rgba(148,163,184,0.18));
+            background: var(--background, rgba(12,13,18,0.42));
+            font-size: 11px;
+        }
+        .agy-conn-row.active {
+            border-color: rgba(52, 211, 153, 0.5);
+            background: rgba(16, 185, 129, 0.09);
+        }
+        .agy-conn-tag {
+            font-size: 9.2px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid var(--border, rgba(148,163,184,0.22));
+            color: var(--muted-foreground, #a1a1aa);
+            white-space: nowrap;
+        }
+        .agy-mod-req {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 6px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 9.2px;
+            font-weight: 600;
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--muted-foreground, #9ca3af);
+        }
+        .agy-mod-req.need {
+            background: rgba(251, 191, 36, 0.14);
+            color: #fbbf24;
+            cursor: pointer;
+        }
+        .agy-mod-req.ok {
+            background: rgba(52, 211, 153, 0.13);
+            color: #34d399;
+        }
+        #update-popup-card input[type="checkbox"] { accent-color: #10b981; }
         .agy-byok-add-form { display: flex; flex-direction: column; gap: 7px; }
         .agy-byok-field { display: flex; flex-direction: column; gap: 3px; }
         .agy-byok-field-lbl {
@@ -2143,11 +2192,11 @@ function initLanguageSwitcher() {
             background: var(--muted, rgba(128, 128, 128, 0.24));
         }
         .agy-tour-btn.primary {
-            background: #6366f1;
+            background: #10b981;
             color: #ffffff;
         }
         .agy-tour-btn.primary:hover {
-            background: #4f46e5;
+            background: #059669;
         }
         .agy-tour-btn.primary.done {
             background: #10b981;
@@ -2180,7 +2229,7 @@ function initLanguageSwitcher() {
     const chronicleTopbarBtn = document.getElementById('agy-chronicle-topbar-btn');
     const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
     if (chronicleTopbarBtn) {
-        chronicleTopbarBtn.title = getSavedLanguage().startsWith('ru') ? 'Летописец проекта · авто-документирование (1-й / 2-й план / Архив)' : 'Project Chronicle · auto-documenting (Plane 1 / 2 / Archive)';
+        chronicleTopbarBtn.title = getSavedLanguage().startsWith('ru') ? 'Память проекта · решения, задачи и связи' : 'Project Memory · decisions, tasks & links';
         const openChr = (e) => {
             e.stopPropagation();
             closePopup();
@@ -2233,7 +2282,7 @@ function initLanguageSwitcher() {
 
     function getActiveTabSubtitle() {
         if (activeTab === 'search') return tk('tabSearch');
-        if (activeTab === 'ai') return tk('tabAi');
+        if (activeTab === 'ai') return isUiRu() ? 'Модели' : 'Models';
         if (activeTab === 'modules') return tk('tabModules');
         if (activeTab === 'updates') return tk('tabInfo');
         return tk('tabChat');
@@ -2288,21 +2337,37 @@ function initLanguageSwitcher() {
         if (!listEl) return;
         const isRu = isUiRu();
         try {
-            const resp = await fetch('http://127.0.0.1:39228/api/modules?cb=' + Date.now(), { cache: 'no-store' });
+            const [resp, provResp] = await Promise.all([
+                fetch('http://127.0.0.1:39228/api/modules?cb=' + Date.now(), { cache: 'no-store' }),
+                fetch('http://127.0.0.1:39228/api/crossmem/providers?cb=' + Date.now(), { cache: 'no-store' }).catch(() => null),
+            ]);
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             const data = await resp.json();
+            const ps = (provResp && provResp.ok) ? await provResp.json().catch(() => null) : null;
+            const hasModel = Boolean(ps?.hasAnyConfiguredProvider || (lastByokStatus && lastByokStatus.configured));
             const cm = data.crossmem || {};
-            if (pillEl) pillEl.textContent = cm.available ? (cm.providerMode === 'off' ? 'offline' : cm.providerMode) : 'missing';
+            if (pillEl) {
+                const provHuman = ps?.activeConnection?.label
+                    || (cm.providerMode === 'byok-gemini' ? 'Gemini API'
+                        : cm.providerMode === 'anthropic' ? 'Anthropic API'
+                            : cm.providerMode === 'openai-compat' ? 'OpenAI API'
+                                : cm.providerMode === 'off' ? (isRu ? 'без модели' : 'no model') : cm.providerMode);
+                pillEl.textContent = cm.available ? provHuman : (isRu ? 'нет' : 'missing');
+            }
             if (statsEl) {
                 if (cm.available && cm.stats) {
-                    const bs = cm.stats.bySource || {};
-                    const srcParts = Object.keys(bs).map((k) => `${k}: ${bs[k]}`).join(' · ');
                     statsEl.textContent = isRu
-                        ? `${cm.stats.sessions || 0} чатов${srcParts ? ` (${srcParts})` : ''} · ${cm.stats.messages || 0} реплик · ${cm.stats.media || 0} файлов · ${cm.stats.cards || 0} карточек`
-                        : `${cm.stats.sessions || 0} chats${srcParts ? ` (${srcParts})` : ''} · ${cm.stats.messages || 0} turns · ${cm.stats.media || 0} files · ${cm.stats.cards || 0} cards`;
+                        ? `${cm.stats.sessions || 0} чатов в индексе · ${cm.stats.cards || 0} карточек памяти`
+                        : `${cm.stats.sessions || 0} indexed chats · ${cm.stats.cards || 0} memory cards`;
                 } else {
                     statsEl.textContent = tk('modulesUnavailable');
                 }
+            }
+            const hintApps = document.getElementById('tk-hint-mod-apps');
+            if (hintApps) {
+                hintApps.textContent = isRu
+                    ? 'Подключает общую память через официальный MCP и хуки — без отдельных окон и браузера.'
+                    : 'Connects shared memory via official MCP & hooks — no floating windows or browser tabs.';
             }
             const mods = Array.isArray(data.modules) ? data.modules : [];
             listEl.replaceChildren();
@@ -2313,16 +2378,32 @@ function initLanguageSwitcher() {
                 left.style.minWidth = '0';
                 const t = document.createElement('div');
                 t.className = 'agy-mod-item-title';
-                t.textContent = (isRu ? mod.name?.ru : mod.name?.en) || mod.id;
+                t.append(document.createTextNode((isRu ? mod.name?.ru : mod.name?.en) || mod.id));
+                const reqBadge = document.createElement('span');
+                if (mod.requiresModel && !hasModel) {
+                    reqBadge.className = 'agy-mod-req need';
+                    reqBadge.textContent = isRu ? 'Нужна модель →' : 'Add model →';
+                    reqBadge.addEventListener('click', (ev) => { ev.stopPropagation(); switchTab('ai'); });
+                } else if (mod.requiresModel && hasModel) {
+                    reqBadge.className = 'agy-mod-req ok';
+                    reqBadge.textContent = isRu ? 'Модель готова' : 'Ready';
+                } else {
+                    reqBadge.className = 'agy-mod-req';
+                    reqBadge.textContent = (isRu ? mod.requirement?.ru : mod.requirement?.en) || (isRu ? 'Встроен' : 'Built-in');
+                }
+                t.append(reqBadge);
                 const d = document.createElement('div');
                 d.className = 'agy-mod-item-desc';
                 d.textContent = (isRu ? mod.summary?.ru : mod.summary?.en) || '';
                 left.append(t, d);
 
+                const effectiveEnabled = mod.id === 'project-memory'
+                    ? Boolean(mod.enabled && hasModel)
+                    : Boolean(mod.enabled);
                 const sw = document.createElement('div');
-                sw.className = 'update-toggle-switch' + (mod.enabled ? ' active' : '');
+                sw.className = 'update-toggle-switch' + (effectiveEnabled ? ' active' : '');
                 sw.setAttribute('role', 'switch');
-                sw.setAttribute('aria-checked', mod.enabled ? 'true' : 'false');
+                sw.setAttribute('aria-checked', effectiveEnabled ? 'true' : 'false');
                 sw.style.flexShrink = '0';
                 sw.style.cursor = 'pointer';
                 const knob = document.createElement('div');
@@ -2331,9 +2412,32 @@ function initLanguageSwitcher() {
                 sw.addEventListener('click', async (ev) => {
                     ev.stopPropagation();
                     const nextVal = !sw.classList.contains('active');
+                    if (mod.requiresModel && nextVal && !hasModel) {
+                        setCmMsg(isRu ? 'Сначала добавьте подключение во вкладке «Модели».' : 'Connect an AI model in the Models tab first.', true);
+                        switchTab('ai');
+                        return;
+                    }
                     sw.classList.toggle('active', nextVal);
                     sw.setAttribute('aria-checked', nextVal ? 'true' : 'false');
                     try {
+                        if (mod.id === 'project-memory') {
+                            const pmr = await fetch('http://127.0.0.1:39228/api/crossmem/project-memory/toggle', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ enabled: nextVal })
+                            });
+                            const pmj = await pmr.json().catch(() => ({}));
+                            if (!pmr.ok || !pmj.ok) {
+                                sw.classList.toggle('active', !nextVal);
+                                sw.setAttribute('aria-checked', (!nextVal) ? 'true' : 'false');
+                                setCmMsg(pmj.error || 'Error', true);
+                                if (pmj.needsModel) switchTab('ai');
+                                return;
+                            }
+                            setCmMsg(nextVal
+                                ? (isRu ? '✓ Память проекта включена (запись + подача агенту). Откройте иконку в шапке, чтобы собрать историю.' : '✓ Project Memory enabled (record + auto-context). Open topbar icon to sync history.')
+                                : (isRu ? 'Память проекта полностью выключена (запись и хук остановлены).' : 'Project Memory disabled (recording & hook stopped).'), false);
+                        }
                         await fetch('http://127.0.0.1:39228/api/modules/toggle', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -2342,6 +2446,9 @@ function initLanguageSwitcher() {
                         if (mod.settingKey && window.__agy_toolkit_api && typeof window.__agy_toolkit_api.saveSettings === 'function') {
                             window.__agy_toolkit_api.saveSettings({ [mod.settingKey]: nextVal });
                             renderToolkitControls();
+                        }
+                        if (typeof window.__agy_sync_pm_visibility === 'function') {
+                            window.__agy_sync_pm_visibility(mod.id === 'project-memory' ? nextVal : undefined);
                         }
                     } catch (e) {}
                 });
@@ -2367,7 +2474,9 @@ function initLanguageSwitcher() {
                     lt.textContent = label;
                     const ld = document.createElement('div');
                     ld.className = 'agy-mod-item-desc';
-                    ld.textContent = found ? (cfgd ? (isRu ? '✅ Подключён' : '✅ Connected') : (isRu ? 'Найден на ПК' : 'Detected')) : (isRu ? 'Не найден' : 'Not found');
+                    ld.textContent = found
+                        ? (cfgd ? (isRu ? '✓ Общая память подключена (MCP)' : '✓ Shared memory connected (MCP)') : (isRu ? 'Найден на ПК' : 'Detected'))
+                        : (isRu ? 'Не найден' : 'Not found');
                     left.append(lt, ld);
                     const btn = document.createElement('button');
                     btn.type = 'button';
@@ -2383,7 +2492,7 @@ function initLanguageSwitcher() {
                                 body: JSON.stringify({ target: key })
                             });
                             const sj = await sr.json();
-                            setCmMsg(sj.ok ? `${label}: OK ✅` : (sj.error || 'Error'), !sj.ok);
+                            setCmMsg(sj.ok ? `${label}: OK ✓` : (sj.error || 'Error'), !sj.ok);
                             void refreshModulesPane();
                         } catch (e) { setCmMsg(e.message, true); }
                         finally { btn.disabled = false; }
@@ -2391,72 +2500,6 @@ function initLanguageSwitcher() {
                     row.append(left, btn);
                     appsList.appendChild(row);
                 }
-                // Floating Overlay HUD companion toggle (auto-docks to Codex/Claude without patching WindowsApps, hides inside AntiGravity!)
-                try {
-                    const hr = await fetch('http://127.0.0.1:39228/api/crossmem/hud?cb=' + Date.now(), { cache: 'no-store' });
-                    const hst = hr.ok ? await hr.json() : { running: false };
-                    const hRow = document.createElement('div');
-                    hRow.className = 'agy-mod-item';
-                    const hLeft = document.createElement('div');
-                    hLeft.style.minWidth = '0';
-                    const hT = document.createElement('div');
-                    hT.className = 'agy-mod-item-title';
-                    hT.textContent = isRu ? 'Плавающая панель (HUD)' : 'Floating Overlay HUD';
-                    const hD = document.createElement('div');
-                    hD.className = 'agy-mod-item-desc';
-                    const isStuck = hst.running && hst.companionAlive === false;
-                    if (hst.running && hst.companionAlive) {
-                        const dk = String(hst.dockedApp || '');
-                        hD.textContent = dk === 'codex'
-                            ? (isRu ? '✅ Прикреплена к окну Codex' : '✅ Docked to Codex window')
-                            : dk === 'claude'
-                                ? (isRu ? '✅ Прикреплена к окну Claude' : '✅ Docked to Claude window')
-                                : dk === 'pinned'
-                                    ? (isRu ? '✅ Закреплена поверх всех окон' : '✅ Pinned above windows')
-                                    : (isRu ? '✅ В трее — ждёт окно Codex или Claude' : '✅ Active in tray — waiting for Codex/Claude');
-                    } else if (isStuck) {
-                        hD.textContent = isRu ? '⚠️ Окно панели не отвечает — нажмите «Показать»' : '⚠️ Overlay window inactive — click Retry';
-                    } else {
-                        hD.textContent = isRu ? 'Прилипает к Codex и Claude (в т.ч. на 2-м мониторе)' : 'Docks to Codex & Claude (multi-monitor aware)';
-                    }
-                    hLeft.append(hT, hD);
-                    const hBtn = document.createElement('button');
-                    hBtn.type = 'button';
-                    hBtn.className = 'agy-mod-app-btn';
-                    hBtn.textContent = isStuck
-                        ? (isRu ? 'Показать' : 'Show')
-                        : (hst.running ? (isRu ? 'Выкл' : 'Stop') : (isRu ? 'Запустить' : 'Launch'));
-                    hBtn.addEventListener('click', async (ev) => {
-                        ev.stopPropagation();
-                        hBtn.disabled = true;
-                        try {
-                            const wantOn = !hst.running || isStuck;
-                            const tr = await fetch('http://127.0.0.1:39228/api/crossmem/hud', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ enabled: wantOn })
-                            });
-                            const tj = await tr.json();
-                            if (tj.ok) {
-                                if (!wantOn) {
-                                    setCmMsg(isRu ? 'HUD остановлен.' : 'HUD stopped.', false);
-                                } else if (tj.companionAlive) {
-                                    setCmMsg(isRu
-                                        ? (tj.dockedApp === 'codex' ? 'HUD прикреплён к окну Codex!' : tj.dockedApp === 'claude' ? 'HUD прикреплён к окну Claude!' : 'HUD запущен в трее — откройте Codex или Claude.')
-                                        : 'HUD running (tray icon active).', false);
-                                } else {
-                                    setCmMsg(isRu ? 'Сервер HUD запущен, но окно ещё открывается (см. ~/.crossmem/locks/hud-companion.log).' : 'HUD server started; overlay initializing.', false);
-                                }
-                            } else {
-                                setCmMsg(tj.error || 'Error', true);
-                            }
-                            void refreshModulesPane();
-                        } catch (e) { setCmMsg(e.message, true); }
-                        finally { hBtn.disabled = false; }
-                    });
-                    hRow.append(hLeft, hBtn);
-                    appsList.appendChild(hRow);
-                } catch (e) {}
             }
         } catch (err) {
             if (statsEl) statsEl.textContent = tk('modulesUnavailable');
@@ -2468,7 +2511,7 @@ function initLanguageSwitcher() {
     const btnCmSearch = document.getElementById('tk-btn-cm-search');
     if (btnCmChronicle) {
         const lblChr = document.getElementById('tk-lbl-cm-chronicle');
-        if (lblChr) lblChr.textContent = getSavedLanguage().startsWith('ru') ? 'Летописец' : 'Chronicle';
+        if (lblChr) lblChr.textContent = getSavedLanguage().startsWith('ru') ? 'Память проекта' : 'Project Memory';
         btnCmChronicle.addEventListener('click', (e) => {
             e.stopPropagation();
             closePopup();
@@ -2593,7 +2636,7 @@ function initLanguageSwitcher() {
         if (cmUsage && Array.isArray(cmUsage.models)) {
             const roleMap = isRuUi
                 ? {
-                    'gemma-4-31b-it': 'Летописец · фон',
+                    'gemma-4-31b-it': 'Память · фон',
                     'gemma-4-26b-a4b-it': 'фон · резерв',
                     'gemini-3.5-flash-lite': 'сжатие · vision',
                     'gemini-3.1-flash-lite': 'сжатие · vision',
@@ -2787,248 +2830,404 @@ function initLanguageSwitcher() {
             }
         }
 
-        // Universal external / local LLM provider card right inside (i) -> AI
+        // Brand-neutral named AI connections & single model selector right inside (i) -> Модели ИИ
         const extCard = document.getElementById('tk-ext-prov-card');
         const extTitle = document.getElementById('tk-ext-prov-title');
         const extBadge = document.getElementById('tk-ext-prov-badge');
         const extHint = document.getElementById('tk-ext-prov-hint');
         const extBody = document.getElementById('tk-ext-prov-body');
-        if (extCard && extBody) {
-            const ps = st && st.providerSettings && st.providerSettings.ok ? st.providerSettings : null;
-            if (extTitle) extTitle.textContent = isRuUi ? 'Другие провайдеры ИИ' : 'External & Local AI Providers';
-            if (extHint) extHint.textContent = isRuUi
-                ? 'Провайдер для Летописца и Сжатия: Gemini API, OpenRouter, OpenAI-совместимый (LM Studio / Groq / DeepSeek) или локальная Ollama.'
-                : 'Provider for Chronicle & Smart Compact: Gemini API, OpenRouter, OpenAI-compatible (LM Studio / Groq / DeepSeek), or local Ollama.';
-            const curProv = String(ps?.provider || (configured ? 'byok-gemini' : 'off'));
-            const pNames = {
-                'byok-gemini': 'Gemini API',
-                'openrouter': 'OpenRouter',
-                'openai-compat': 'OpenAI API',
-                'ollama': 'Ollama',
-                'native-light': 'CLI',
-                'off': isRuUi ? 'Выкл' : 'Off',
-            };
-            if (extBadge) extBadge.textContent = pNames[curProv] || curProv;
+        const advSum = document.getElementById('tk-byok-adv-summary');
+        const swTwo = document.getElementById('tk-sw-twophase');
+        if (advSum) advSum.textContent = isRuUi ? 'Расширенные настройки ▾' : 'Advanced settings ▾';
+        const ps = st && st.providerSettings && st.providerSettings.ok ? st.providerSettings : null;
+        if (swTwo && ps) {
+            const tpOn = ps.twoPhase !== false;
+            swTwo.classList.toggle('active', tpOn);
+            swTwo.setAttribute('aria-checked', String(tpOn));
+            if (!swTwo.dataset.wired) {
+                swTwo.dataset.wired = '1';
+                const rowTp = document.getElementById('tk-row-twophase');
+                (rowTp || swTwo).addEventListener('click', async (ev) => {
+                    ev.stopPropagation();
+                    const nv = !swTwo.classList.contains('active');
+                    swTwo.classList.toggle('active', nv);
+                    swTwo.setAttribute('aria-checked', String(nv));
+                    try {
+                        await fetch('http://127.0.0.1:39228/api/crossmem/providers', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ twoPhase: nv })
+                        });
+                    } catch (e) {}
+                });
+            }
+        }
+        const tabAiLbl = document.getElementById('agy-tab-ai-lbl');
+        if (tabAiLbl) tabAiLbl.textContent = isRuUi ? 'Модели' : 'Models';
 
-            // Avoid wiping form while user is actively typing inside it
+        if (extCard && extBody) {
+            if (extTitle) extTitle.textContent = isRuUi ? 'Подключения и выбор модели' : 'Connections & Model Selection';
+            if (extHint) extHint.textContent = isRuUi
+                ? 'Единый центр для «Памяти проекта» и «Умного сжатия». Подключайте любой облачный или локальный API со своей меткой.'
+                : 'Single center for Project Memory & Smart Compact. Connect any cloud or local API with your own label.';
+            const curProv = String(ps?.provider || (configured ? 'byok-gemini' : 'off'));
+            const activeCid = String(ps?.activeConnectionId || '');
+            const conns = Array.isArray(ps?.connections) ? ps.connections : [];
+            const activeLabel = ps?.activeConnection?.label
+                || (curProv === 'byok-gemini' ? 'Gemini API'
+                    : curProv === 'anthropic' ? 'Anthropic API'
+                        : curProv === 'openai-compat' ? 'OpenAI API'
+                            : curProv === 'off' ? (isRuUi ? 'Выкл' : 'Off') : curProv);
+            if (extBadge) extBadge.textContent = activeLabel;
+
             const focusedInside = extBody.contains(document.activeElement);
             const sig = JSON.stringify({
                 ru: isRuUi,
                 p: curProv,
-                or: ps?.openrouterKeyMasked || '',
-                oa: ps?.openaiKeyMasked || '',
-                oru: ps?.openrouterBaseUrl || '',
-                oau: ps?.openaiBaseUrl || '',
-                ol: ps?.ollamaUrl || '',
+                cid: activeCid,
+                gm: ps?.model || 'auto',
                 lm: ps?.liveModel || '',
                 bm: ps?.backgroundModel || '',
-                tp: ps?.twoPhase !== false,
+                cs: conns.map((c) => `${c.id}:${c.label}:${c.protocol}:${c.liveModel}:${c.apiKeyMasked}`),
+                form: extBody.dataset.addOpen === '1',
+                cfgd: configured,
             });
             if (!focusedInside && extBody.dataset.sig !== sig) {
                 extBody.dataset.sig = sig;
                 extBody.replaceChildren();
-                const sel = document.createElement('select');
-                sel.className = 'agy-chr-select';
-                sel.name = 'ai-tab-provider';
-                sel.style.width = '100%';
-                const opts = [
-                    ['byok-gemini', isRuUi ? 'Google Gemini API (ключ выше)' : 'Google Gemini API (key above)'],
-                    ['openrouter', 'OpenRouter (openrouter.ai/api/v1)'],
-                    ['openai-compat', isRuUi ? 'OpenAI-совместимый (LM Studio / Groq / DeepSeek)' : 'OpenAI-compatible (LM Studio / Groq / DeepSeek)'],
-                    ['ollama', isRuUi ? 'Локальная Ollama (127.0.0.1:11434)' : 'Local Ollama (127.0.0.1:11434)'],
-                    ['off', isRuUi ? 'Выключен (только ручные карточки)' : 'Off (manual cards only)'],
-                ];
-                for (const [v, l] of opts) {
-                    const o = document.createElement('option');
-                    o.value = v; o.textContent = l;
-                    if (v === curProv) o.selected = true;
-                    sel.append(o);
-                }
-                const dyn = document.createElement('div');
-                dyn.className = 'agy-byok-add-form';
-                const uInp = document.createElement('input'); uInp.className = 'agy-byok-inp'; uInp.type = 'text'; uInp.spellcheck = false;
-                const kInp = document.createElement('input'); kInp.className = 'agy-byok-inp'; kInp.type = 'password'; kInp.autocomplete = 'off'; kInp.spellcheck = false;
-                const lInp = document.createElement('input'); lInp.className = 'agy-byok-inp'; lInp.type = 'text'; lInp.value = ps?.liveModel || '';
-                const bInp = document.createElement('input'); bInp.className = 'agy-byok-inp'; bInp.type = 'text'; bInp.value = ps?.backgroundModel || '';
-                const twoRow = document.createElement('label');
-                twoRow.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted-foreground,#a1a1aa);cursor:pointer;';
-                const twoChk = document.createElement('input'); twoChk.type = 'checkbox'; twoChk.checked = ps?.twoPhase !== false;
-                const twoTxt = document.createElement('span');
-                twoTxt.textContent = isRuUi ? '2-фазный M05 (Decomposer → Packer)' : '2-phase M05 (Decomposer → Packer)';
-                twoRow.append(twoChk, twoTxt);
                 const msgEl = document.createElement('div');
                 msgEl.className = 'agy-byok-msg';
                 msgEl.style.display = 'none';
-                let foundOllama = [];
 
-                const mkField = (labelTxt, inputEl) => {
-                    const f = document.createElement('div');
-                    f.className = 'agy-byok-field';
-                    const sp = document.createElement('span');
-                    sp.className = 'agy-byok-field-lbl agy-byok-field-opt';
-                    sp.textContent = labelTxt;
-                    f.append(sp, inputEl);
-                    return f;
-                };
-
-                const renderDyn = () => {
-                    dyn.replaceChildren();
-                    const v = sel.value;
-                    if (v === 'openrouter') {
-                        if (uInp.dataset.for !== v) { uInp.value = ps?.openrouterBaseUrl || 'https://openrouter.ai/api/v1'; uInp.dataset.for = v; }
-                        kInp.placeholder = ps?.openrouterHasKey ? (isRuUi ? 'Оставь пустым, чтобы не менять' : 'Leave blank to keep saved') : 'sk-or-v1-...';
-                        lInp.placeholder = 'google/gemini-2.5-flash-lite';
-                        bInp.placeholder = 'google/gemma-3-27b-it:free';
-                        dyn.append(
-                            mkField('Base URL', uInp),
-                            mkField(ps?.openrouterHasKey ? `API Key (${ps.openrouterKeyMasked})` : 'OpenRouter API Key', kInp)
-                        );
-                    } else if (v === 'openai-compat') {
-                        if (uInp.dataset.for !== v) { uInp.value = ps?.openaiBaseUrl || 'http://127.0.0.1:1234/v1'; uInp.dataset.for = v; }
-                        kInp.placeholder = ps?.openaiHasKey ? (isRuUi ? 'Оставь пустым, чтобы не менять' : 'Leave blank to keep saved') : 'sk-...';
-                        lInp.placeholder = 'deepseek-chat / qwen2.5-14b';
-                        bInp.placeholder = isRuUi ? 'та же или легче' : 'same or lighter';
-                        dyn.append(
-                            mkField('Base URL (…/v1)', uInp),
-                            mkField(ps?.openaiHasKey ? `API Key (${ps.openaiKeyMasked})` : (isRuUi ? 'API Key (для LM Studio можно пустой)' : 'API Key (optional for local)'), kInp)
-                        );
-                    } else if (v === 'ollama') {
-                        if (uInp.dataset.for !== v) { uInp.value = ps?.ollamaUrl || 'http://127.0.0.1:11434'; uInp.dataset.for = v; }
-                        lInp.placeholder = 'gemma4:e4b / qwen2.5:14b';
-                        bInp.placeholder = 'gemma4:e4b';
-                        const row = document.createElement('div');
-                        row.style.cssText = 'display:flex;gap:6px;align-items:flex-end;';
-                        const uf = mkField('Ollama URL', uInp); uf.style.flex = '1';
-                        const bScan = document.createElement('button');
-                        bScan.type = 'button';
-                        bScan.className = 'update-action-btn secondary';
-                        bScan.style.cssText = 'padding:5px 9px;font-size:10.5px;white-space:nowrap;';
-                        bScan.textContent = isRuUi ? 'Найти модели' : 'Discover';
-                        bScan.addEventListener('click', async (ev) => {
+                // 1) Built-in Google Gemini API option row
+                if (configured) {
+                    const gRow = document.createElement('div');
+                    gRow.className = 'agy-conn-row' + (curProv === 'byok-gemini' && !activeCid ? ' active' : '');
+                    const gl = document.createElement('span');
+                    gl.style.cssText = 'display:inline-flex;align-items:center;gap:6px;min-width:0;';
+                    const gd = document.createElement('span');
+                    gd.className = 'agy-vec-dot ' + (curProv === 'byok-gemini' && !activeCid ? 'ready' : '');
+                    const gn = document.createElement('span');
+                    gn.style.fontWeight = '600';
+                    gn.textContent = 'Google Gemini API';
+                    const gt = document.createElement('span');
+                    gt.className = 'agy-conn-tag';
+                    gt.textContent = isRuUi ? 'основной' : 'Gemini';
+                    gl.append(gd, gn, gt);
+                    const gr = document.createElement('span');
+                    gr.style.cssText = 'display:inline-flex;align-items:center;gap:5px;flex-shrink:0;';
+                    if (curProv === 'byok-gemini' && !activeCid) {
+                        const aTag = document.createElement('span');
+                        aTag.style.cssText = 'font-size:10px;color:#34d399;font-weight:600;';
+                        aTag.textContent = isRuUi ? 'Активен' : 'Active';
+                        gr.append(aTag);
+                    } else {
+                        const bUse = document.createElement('button');
+                        bUse.type = 'button'; bUse.className = 'agy-mod-app-btn';
+                        bUse.textContent = isRuUi ? 'Выбрать' : 'Use';
+                        bUse.addEventListener('click', async (ev) => {
                             ev.stopPropagation();
-                            bScan.disabled = true; bScan.textContent = '…';
-                            try {
-                                const r = await fetch('http://127.0.0.1:39228/api/crossmem/ollama/models?url=' + encodeURIComponent(uInp.value.trim()));
-                                const d = await r.json();
-                                if (d && d.ok && Array.isArray(d.models)) {
-                                    foundOllama = d.models;
-                                    msgEl.style.display = 'block';
-                                    msgEl.textContent = isRuUi ? `✓ Ollama: найдено моделей: ${d.models.length}` : `✓ Ollama: ${d.models.length} models`;
-                                    renderDyn();
-                                } else {
-                                    msgEl.style.display = 'block';
-                                    msgEl.textContent = '✕ ' + ((d && d.error) || 'Ollama unavailable');
-                                }
-                            } catch (e) { msgEl.style.display = 'block'; msgEl.textContent = '✕ ' + String(e.message || e); }
-                            finally { bScan.disabled = false; bScan.textContent = isRuUi ? 'Найти модели' : 'Discover'; }
-                        });
-                        row.append(uf, bScan);
-                        dyn.append(row);
-                        if (foundOllama.length) {
-                            const cw = document.createElement('div');
-                            cw.className = 'agy-ext-chips';
-                            for (const m of foundOllama.slice(0, 10)) {
-                                const nm = typeof m === 'string' ? m : (m.name || m.model || '');
-                                if (!nm) continue;
-                                const ch = document.createElement('button');
-                                ch.type = 'button'; ch.className = 'agy-ext-chip'; ch.textContent = nm;
-                                ch.addEventListener('click', (ev) => { ev.stopPropagation(); lInp.value = nm; if (!bInp.value) bInp.value = nm; });
-                                cw.append(ch);
-                            }
-                            dyn.append(cw);
-                        }
-                    }
-                    if (v !== 'off' && v !== 'byok-gemini') {
-                        const g2 = document.createElement('div');
-                        g2.className = 'agy-ext-grid2';
-                        g2.append(
-                            mkField(isRuUi ? 'Live-модель' : 'Live model', lInp),
-                            mkField(isRuUi ? 'Фон (Летописец)' : 'Bg (Chronicle)', bInp)
-                        );
-                        dyn.append(g2);
-                    }
-                    if (v !== 'off') dyn.append(twoRow);
-                };
-                sel.addEventListener('change', (ev) => { ev.stopPropagation(); renderDyn(); });
-                renderDyn();
-
-                const buildPatch = () => {
-                    const v = sel.value;
-                    const patch = {
-                        provider: v,
-                        liveModel: v === 'byok-gemini' ? (ps?.liveModel || '') : lInp.value.trim(),
-                        backgroundModel: v === 'byok-gemini' ? (ps?.backgroundModel || '') : bInp.value.trim(),
-                        twoPhase: Boolean(twoChk.checked),
-                    };
-                    if (v === 'openrouter') {
-                        patch.openrouterBaseUrl = uInp.value.trim() || 'https://openrouter.ai/api/v1';
-                        if (kInp.value.trim()) patch.openrouterApiKey = kInp.value.trim();
-                    } else if (v === 'openai-compat') {
-                        patch.openaiBaseUrl = uInp.value.trim();
-                        if (kInp.value.trim()) patch.openaiApiKey = kInp.value.trim();
-                    } else if (v === 'ollama') {
-                        patch.ollamaUrl = uInp.value.trim() || 'http://127.0.0.1:11434';
-                    }
-                    return patch;
-                };
-
-                const acts = document.createElement('div');
-                acts.className = 'agy-ext-actions';
-                const bTest = document.createElement('button');
-                bTest.type = 'button'; bTest.className = 'update-action-btn secondary';
-                bTest.style.cssText = 'flex:1;padding:6px 8px;font-size:11px;';
-                bTest.textContent = isRuUi ? 'Проверить связь' : 'Test connection';
-                bTest.addEventListener('click', async (ev) => {
-                    ev.stopPropagation();
-                    bTest.disabled = true; msgEl.style.display = 'block';
-                    msgEl.textContent = isRuUi ? 'Проверяю…' : 'Testing…';
-                    try {
-                        const patch = buildPatch();
-                        await fetch('http://127.0.0.1:39228/api/crossmem/providers', {
-                            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch)
-                        });
-                        const r = await fetch('http://127.0.0.1:39228/api/crossmem/providers/test', {
-                            method: 'POST', headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ provider: patch.provider, model: patch.liveModel || undefined, ollamaUrl: patch.ollamaUrl || undefined })
-                        });
-                        const d = await r.json();
-                        msgEl.textContent = d && d.ok
-                            ? (isRuUi ? `✓ ${d.provider || patch.provider}: OK (${d.elapsedMs || 0} мс)` : `✓ ${d.provider || patch.provider}: OK (${d.elapsedMs || 0}ms)`)
-                            : ('✕ ' + (d?.error || 'Connection failed'));
-                        extBody.dataset.sig = '';
-                        void fetchByokStatus();
-                    } catch (e) { msgEl.textContent = '✕ ' + String(e.message || e); }
-                    finally { bTest.disabled = false; }
-                });
-                const bSave = document.createElement('button');
-                bSave.type = 'button'; bSave.className = 'update-action-btn primary';
-                bSave.style.cssText = 'flex:1;padding:6px 8px;font-size:11px;';
-                bSave.textContent = isRuUi ? '✓ Сохранить' : '✓ Save';
-                bSave.addEventListener('click', async (ev) => {
-                    ev.stopPropagation();
-                    bSave.disabled = true; msgEl.style.display = 'block';
-                    try {
-                        const r = await fetch('http://127.0.0.1:39228/api/crossmem/providers', {
-                            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildPatch())
-                        });
-                        const d = await r.json();
-                        msgEl.textContent = d && d.ok
-                            ? (isRuUi ? '✓ Сохранено (ключи в 0600 providers.json).' : '✓ Saved (keys in 0600 providers.json).')
-                            : ('✕ ' + (d?.error || 'Save error'));
-                        if (d && d.ok) {
-                            kInp.value = '';
+                            await fetch('http://127.0.0.1:39228/api/crossmem/providers', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ provider: 'byok-gemini', activeConnectionId: '' })
+                            });
                             extBody.dataset.sig = '';
                             void fetchByokStatus();
+                        });
+                        gr.append(bUse);
+                    }
+                    gRow.append(gl, gr);
+                    extBody.append(gRow);
+
+                    if (curProv === 'byok-gemini' && !activeCid) {
+                        const mSel = document.createElement('select');
+                        mSel.className = 'agy-chr-select';
+                        mSel.name = 'ai-tab-gemini-model';
+                        mSel.style.width = '100%';
+                        const gChoices = isRuUi
+                            ? [
+                                ['auto', 'Авто-каскад (3.5 Flash Lite → 3.1 → Gemma 4)'],
+                                ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite (500/сут · быстрая + vision)'],
+                                ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite (500/сут · быстрая + vision)'],
+                                ['gemma-4-31b-it', 'Gemma 4 31B (14.4k/сут · 16k TPM · фон)'],
+                                ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B (14.4k/сут · резерв)'],
+                            ]
+                            : [
+                                ['auto', 'Auto cascade (3.5 Flash Lite → 3.1 → Gemma 4)'],
+                                ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite (500/day · vision)'],
+                                ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite (500/day · vision)'],
+                                ['gemma-4-31b-it', 'Gemma 4 31B (14.4k/day · background)'],
+                                ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B (14.4k/day · fallback)'],
+                            ];
+                        const curM = String(ps?.model || 'auto');
+                        for (const [mv, ml] of gChoices) {
+                            const o = document.createElement('option'); o.value = mv; o.textContent = ml;
+                            if (mv === curM) o.selected = true;
+                            mSel.append(o);
                         }
-                    } catch (e) { msgEl.textContent = '✕ ' + String(e.message || e); }
-                    finally { bSave.disabled = false; }
+                        mSel.addEventListener('change', async (ev) => {
+                            ev.stopPropagation();
+                            await fetch('http://127.0.0.1:39228/api/compact/set-model', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ model: mSel.value })
+                            });
+                            msgEl.style.display = 'block';
+                            msgEl.textContent = isRuUi ? '✓ Модель по умолчанию сохранена.' : '✓ Default model saved.';
+                            extBody.dataset.sig = '';
+                            void fetchByokStatus();
+                        });
+                        extBody.append(mSel);
+                    }
+                }
+
+                // 2) User-labeled custom connections (OpenAI-compatible cloud/local & Anthropic)
+                for (const c of conns) {
+                    const isAct = activeCid === c.id;
+                    const cr = document.createElement('div');
+                    cr.className = 'agy-conn-row' + (isAct ? ' active' : '');
+                    const cl = document.createElement('div');
+                    cl.style.cssText = 'min-width:0;display:flex;flex-direction:column;gap:1px;';
+                    const cTop = document.createElement('span');
+                    cTop.style.cssText = 'display:inline-flex;align-items:center;gap:5px;min-width:0;';
+                    const cd = document.createElement('span');
+                    cd.className = 'agy-vec-dot ' + (isAct ? 'ready' : '');
+                    const cn = document.createElement('span');
+                    cn.style.cssText = 'font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                    cn.textContent = c.label;
+                    const ct = document.createElement('span');
+                    ct.className = 'agy-conn-tag';
+                    ct.textContent = c.protocol === 'anthropic' ? 'Anthropic' : 'OpenAI API';
+                    cTop.append(cd, cn, ct);
+                    const cSub = document.createElement('span');
+                    cSub.style.cssText = 'font-size:9.8px;color:var(--muted-foreground,#9aa0a6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                    cSub.textContent = [c.liveModel || 'default', c.hasKey ? c.apiKeyMasked : (isRuUi ? 'без ключа' : 'no key')].join(' · ');
+                    cl.append(cTop, cSub);
+                    const crt = document.createElement('span');
+                    crt.style.cssText = 'display:inline-flex;align-items:center;gap:4px;flex-shrink:0;';
+                    if (!isAct) {
+                        const bUse = document.createElement('button');
+                        bUse.type = 'button'; bUse.className = 'agy-mod-app-btn';
+                        bUse.textContent = isRuUi ? 'Выбрать' : 'Use';
+                        bUse.addEventListener('click', async (ev) => {
+                            ev.stopPropagation();
+                            await fetch('http://127.0.0.1:39228/api/crossmem/providers', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ activeConnectionId: c.id })
+                            });
+                            extBody.dataset.sig = '';
+                            void fetchByokStatus();
+                        });
+                        crt.append(bUse);
+                    }
+                    const bT = document.createElement('button');
+                    bT.type = 'button'; bT.className = 'agy-mod-app-btn';
+                    bT.textContent = isRuUi ? 'Тест' : 'Test';
+                    bT.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        bT.disabled = true; msgEl.style.display = 'block';
+                        msgEl.textContent = isRuUi ? `Проверяю «${c.label}»…` : `Testing "${c.label}"…`;
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/api/crossmem/providers/test', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ provider: c.protocol, connectionId: c.id, model: c.liveModel || undefined })
+                            });
+                            const d = await r.json();
+                            msgEl.textContent = d && d.ok
+                                ? `✓ ${c.label}: OK (${d.elapsedMs || 0} мс)`
+                                : `✕ ${c.label}: ${d?.error || 'error'}`;
+                        } catch (e) { msgEl.textContent = '✕ ' + String(e.message || e); }
+                        finally { bT.disabled = false; }
+                    });
+                    const bDel = document.createElement('button');
+                    bDel.type = 'button'; bDel.className = 'agy-byok-del-btn'; bDel.textContent = '✕';
+                    bDel.title = isRuUi ? 'Удалить подключение' : 'Delete connection';
+                    bDel.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        await fetch('http://127.0.0.1:39228/api/crossmem/connections/delete', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: c.id })
+                        });
+                        extBody.dataset.sig = '';
+                        void fetchByokStatus();
+                    });
+                    crt.append(bT, bDel);
+                    cr.append(cl, crt);
+                    extBody.append(cr);
+                }
+
+                // 3) Toggleable "+ Добавить подключение" form (brand-neutral protocols!)
+                const isAdd = extBody.dataset.addOpen === '1';
+                const btnAddConn = document.createElement('button');
+                btnAddConn.type = 'button';
+                btnAddConn.className = 'update-action-btn secondary agy-vec-btn';
+                btnAddConn.textContent = isAdd
+                    ? (isRuUi ? 'Отмена' : 'Cancel')
+                    : (isRuUi ? '+ Добавить подключение (облако или ПК)' : '+ Add connection (cloud or local)');
+                btnAddConn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    extBody.dataset.addOpen = isAdd ? '0' : '1';
+                    extBody.dataset.sig = '';
+                    renderByokPanel();
                 });
-                acts.append(bTest, bSave);
-                extBody.append(sel, dyn, acts, msgEl);
+                extBody.append(btnAddConn);
+
+                if (isAdd) {
+                    const mkField = (lbl, el) => {
+                        const f = document.createElement('div'); f.className = 'agy-byok-field';
+                        const sp = document.createElement('span'); sp.className = 'agy-byok-field-lbl agy-byok-field-opt';
+                        sp.textContent = lbl; f.append(sp, el); return f;
+                    };
+                    const nameInp = document.createElement('input'); nameInp.className = 'agy-byok-inp'; nameInp.type = 'text'; nameInp.maxLength = 40;
+                    nameInp.placeholder = isRuUi ? 'Напр. Рабочий OpenAI / Домашний ПК' : 'e.g. Work OpenAI / Local PC';
+                    const pSel = document.createElement('select'); pSel.className = 'agy-chr-select'; pSel.name = 'new-conn-protocol'; pSel.style.width = '100%';
+                    for (const [pv, pl] of [
+                        ['openai-compat', isRuUi ? 'OpenAI-совместимый API (облако и локальные)' : 'OpenAI-compatible API (cloud & local)'],
+                        ['anthropic', 'Anthropic API (/v1/messages)'],
+                    ]) {
+                        const o = document.createElement('option'); o.value = pv; o.textContent = pl; pSel.append(o);
+                    }
+                    const uInp = document.createElement('input'); uInp.className = 'agy-byok-inp'; uInp.type = 'text'; uInp.spellcheck = false;
+                    uInp.value = 'https://api.openai.com/v1';
+                    uInp.placeholder = 'https://.../v1  или  http://127.0.0.1:11434/v1';
+                    const kInp = document.createElement('input'); kInp.className = 'agy-byok-inp'; kInp.type = 'password'; kInp.autocomplete = 'off'; kInp.spellcheck = false;
+                    kInp.placeholder = isRuUi ? 'API-ключ (для локального сервера можно пустой)' : 'API key (optional for local server)';
+                    const lInp = document.createElement('input'); lInp.className = 'agy-byok-inp'; lInp.type = 'text';
+                    lInp.placeholder = 'gpt-4.1-mini / deepseek-chat / gemma4';
+                    const bInp = document.createElement('input'); bInp.className = 'agy-byok-inp'; bInp.type = 'text';
+                    bInp.placeholder = isRuUi ? 'та же или легче' : 'same or lighter';
+                    const hdrInp = document.createElement('textarea'); hdrInp.className = 'agy-byok-inp'; hdrInp.rows = 2; hdrInp.style.resize = 'vertical';
+                    hdrInp.placeholder = 'X-Custom-Header: value';
+                    const ctxInp = document.createElement('input'); ctxInp.className = 'agy-byok-inp'; ctxInp.type = 'number'; ctxInp.placeholder = 'auto (напр. 128000)';
+                    const tpmInp = document.createElement('input'); tpmInp.className = 'agy-byok-inp'; tpmInp.type = 'number'; tpmInp.placeholder = 'auto (напр. 60000)';
+                    let discCtxVal = 0;
+
+                    pSel.addEventListener('change', (ev) => {
+                        ev.stopPropagation();
+                        if (pSel.value === 'anthropic') {
+                            uInp.value = 'https://api.anthropic.com';
+                            lInp.placeholder = 'claude-3-5-haiku-latest';
+                            kInp.placeholder = 'sk-ant-...';
+                        } else {
+                            uInp.value = 'https://api.openai.com/v1';
+                            lInp.placeholder = 'gpt-4.1-mini / deepseek-chat / local-model';
+                            kInp.placeholder = isRuUi ? 'API-ключ (для локального сервера можно пустой)' : 'API key (optional for local server)';
+                        }
+                    });
+
+                    const chipsWrap = document.createElement('div');
+                    chipsWrap.className = 'agy-ext-chips';
+                    const uRow = document.createElement('div');
+                    uRow.style.cssText = 'display:flex;gap:6px;align-items:flex-end;';
+                    const uf = mkField('Base URL', uInp); uf.style.flex = '1';
+                    const bDisc = document.createElement('button');
+                    bDisc.type = 'button'; bDisc.className = 'update-action-btn secondary';
+                    bDisc.style.cssText = 'padding:6px 9px;font-size:10.5px;white-space:nowrap;';
+                    bDisc.textContent = isRuUi ? 'Найти модели' : 'Discover';
+                    bDisc.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        bDisc.disabled = true; bDisc.textContent = '…';
+                        chipsWrap.replaceChildren();
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/api/crossmem/models/discover', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ protocol: pSel.value, baseUrl: uInp.value.trim(), apiKey: kInp.value.trim(), customHeaders: hdrInp.value })
+                            });
+                            const d = await r.json();
+                            if (d && d.ok && Array.isArray(d.models) && d.models.length) {
+                                msgEl.style.display = 'block';
+                                msgEl.textContent = isRuUi ? `✓ Найдено моделей: ${d.models.length}` : `✓ Found ${d.models.length} models`;
+                                for (const m of d.models.slice(0, 12)) {
+                                    const ch = document.createElement('button');
+                                    ch.type = 'button'; ch.className = 'agy-ext-chip';
+                                    ch.textContent = m.contextWindow ? `${m.name} (${Math.round(m.contextWindow / 1000)}k)` : m.name;
+                                    ch.addEventListener('click', (cev) => {
+                                        cev.stopPropagation();
+                                        lInp.value = m.name;
+                                        if (!bInp.value) bInp.value = m.name;
+                                        if (m.contextWindow) { discCtxVal = m.contextWindow; if (!ctxInp.value) ctxInp.placeholder = `auto (${m.contextWindow})`; }
+                                    });
+                                    chipsWrap.append(ch);
+                                }
+                            } else {
+                                msgEl.style.display = 'block';
+                                msgEl.textContent = '✕ ' + (d?.error || (isRuUi ? 'Список моделей недоступен — введите имя вручную' : 'Discovery failed — type model manually'));
+                            }
+                        } catch (e) { msgEl.style.display = 'block'; msgEl.textContent = '✕ ' + String(e.message || e); }
+                        finally { bDisc.disabled = false; bDisc.textContent = isRuUi ? 'Найти модели' : 'Discover'; }
+                    });
+                    uRow.append(uf, bDisc);
+
+                    const g2 = document.createElement('div'); g2.className = 'agy-ext-grid2';
+                    g2.append(
+                        mkField(isRuUi ? 'Основная модель' : 'Primary model', lInp),
+                        mkField(isRuUi ? 'Фоновая (необяз.)' : 'Background (opt.)', bInp)
+                    );
+
+                    const adv = document.createElement('details');
+                    adv.style.cssText = 'margin-top:2px;';
+                    const as = document.createElement('summary');
+                    as.className = 'agy-adv-summary';
+                    as.style.fontSize = '10px';
+                    as.textContent = isRuUi ? 'Доп. заголовки, контекст и TPM ▾' : 'Extra headers, context & TPM ▾';
+                    const aBox = document.createElement('div');
+                    aBox.className = 'agy-byok-add-form';
+                    aBox.style.marginTop = '5px';
+                    const lim2 = document.createElement('div'); lim2.className = 'agy-ext-grid2';
+                    lim2.append(mkField(isRuUi ? 'Контекст (токены)' : 'Context tokens', ctxInp), mkField('TPM (ток/мин)', tpmInp));
+                    aBox.append(mkField(isRuUi ? 'Доп. HTTP-заголовки' : 'Custom HTTP headers', hdrInp), lim2);
+                    adv.append(as, aBox);
+
+                    const bSaveC = document.createElement('button');
+                    bSaveC.type = 'button'; bSaveC.className = 'update-action-btn primary agy-vec-btn';
+                    bSaveC.textContent = isRuUi ? '✓ Сохранить и выбрать' : '✓ Save & activate';
+                    bSaveC.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        bSaveC.disabled = true; msgEl.style.display = 'block';
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/api/crossmem/connections', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    label: nameInp.value.trim(),
+                                    protocol: pSel.value,
+                                    baseUrl: uInp.value.trim(),
+                                    apiKey: kInp.value.trim(),
+                                    liveModel: lInp.value.trim(),
+                                    backgroundModel: bInp.value.trim(),
+                                    customHeaders: hdrInp.value.trim(),
+                                    contextWindow: Number(ctxInp.value || 0),
+                                    tpmLimit: Number(tpmInp.value || 0),
+                                    discoveredContextWindow: discCtxVal,
+                                    activate: true,
+                                })
+                            });
+                            const d = await r.json();
+                            if (d && d.ok) {
+                                extBody.dataset.addOpen = '0';
+                                extBody.dataset.sig = '';
+                                void fetchByokStatus();
+                            } else {
+                                msgEl.textContent = '✕ ' + (d?.error || 'Error');
+                            }
+                        } catch (e) { msgEl.textContent = '✕ ' + String(e.message || e); }
+                        finally { bSaveC.disabled = false; }
+                    });
+
+                    extBody.append(
+                        mkField(isRuUi ? 'Название (метка)' : 'Connection label', nameInp),
+                        mkField(isRuUi ? 'Стандарт протокола' : 'Protocol standard', pSel),
+                        uRow,
+                        chipsWrap,
+                        mkField('API Key', kInp),
+                        g2,
+                        adv,
+                        bSaveC
+                    );
+                }
+
+                extBody.append(msgEl);
             }
         }
         if (poolCfg) {
-            poolCfg.style.display = configured ? 'flex' : 'none';
+            poolCfg.style.display = configured ? 'block' : 'none';
         }
         if (rotBlock) {
             // Only show key switching mode when the user has 2+ keys (zero clutter for 1-key users!)
@@ -3342,7 +3541,7 @@ function initLanguageSwitcher() {
         if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${getActiveTabSubtitle()}`;
         setTxt('agy-tab-chat-lbl', tk('tabChat'));
         setTxt('agy-tab-search-lbl', tk('tabSearch'));
-        setTxt('agy-tab-ai-lbl', tk('tabAi'));
+        setTxt('agy-tab-ai-lbl', isUiRu() ? 'Модели' : 'Models');
         setTxt('agy-tab-modules-lbl', tk('tabModules'));
         setTxt('agy-tab-updates-lbl', tk('tabInfo'));
         setTxt('tk-lbl-cm-compact', tk('modulesOpenCompact'));
@@ -3985,17 +4184,6 @@ function initLanguageSwitcher() {
             } catch (err) {}
         });
     });
-    const rowRerank = document.getElementById('tk-row-rerank');
-    if (rowRerank) {
-        rowRerank.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!window.__agy_toolkit_api || !lastByokStatus || !lastByokStatus.configured) return;
-            const cur = window.__agy_toolkit_api.getSettings();
-            window.__agy_toolkit_api.saveSettings({ decisionRerankEnabled: cur.decisionRerankEnabled !== true });
-            renderToolkitControls();
-        });
-    }
-
     const btnOpenSearch = document.getElementById('tk-btn-open-search');
     if (btnOpenSearch) {
         btnOpenSearch.addEventListener('click', (e) => {
@@ -4569,6 +4757,11 @@ function initLanguageSwitcher() {
     const closePopup = (skipPortalSync) => {
         setPopupPinned(false, skipPortalSync ? { skipPortalSync: true } : undefined);
         resetUninstallConfirmUI();
+    };
+    window.__agy_open_ai_models_tab = () => {
+        setPopupPinned(true);
+        switchTab('ai');
+        void fetchByokStatus();
     };
     // ===== Manual 6-Step Spotlight UI Tour (strictly user-triggered via (i) -> Info) =====
     let tourActive = false;

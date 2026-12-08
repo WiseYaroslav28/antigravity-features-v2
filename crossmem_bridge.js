@@ -569,6 +569,12 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     const hookStatus = typeof cm.getAntigravityRadarHookStatus === 'function'
       ? cm.getAntigravityRadarHookStatus()
       : null;
+    const lastHookInjection = typeof cm.getLastHookInjectionState === 'function'
+      ? cm.getLastHookInjectionState(cm.getPaths().locksDir, sessionUid, data.filterProjectKey || activeProjectKey)
+      : null;
+    const historySyncState = typeof cm.getProjectHistorySyncStatus === 'function'
+      ? cm.getProjectHistorySyncStatus(data.filterProjectKey || activeProjectKey)?.state || null
+      : null;
     return {
       ...data,
       activeProjectKey: filterKey === 'all' ? activeProjectKey : (data.filterProjectKey || activeProjectKey),
@@ -576,10 +582,13 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
       siblingChatsCount: Number(data.siblingChatsCount || 0),
       activeSessionUid: sessionUid,
       providerMode: String(cfg?.chronicle?.provider || 'off'),
+      activeConnectionId: String(cfg?.chronicle?.activeConnectionId || ''),
       recordEnabled: cfg?.chronicle?.recordEnabled !== false,
       injectMode: String(cfg?.chronicle?.injectMode || 'on_demand'),
       twoPhase: cfg?.chronicle?.twoPhase !== false,
       hookStatus,
+      lastHookInjection,
+      historySyncState,
       providerSettings,
       watcher: getCrossmemChronicleWatcherState(),
     };
@@ -702,6 +711,203 @@ export async function assignCrossmemSessionProject(toolkitDir, payload = {}) {
     const rawId = String(payload.sessionUid || payload.convId || '').trim();
     const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
     return cm.reassignSessionProject(db, cfg, { ...(payload || {}), sessionUid });
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function saveCrossmemNamedConnection(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.saveNamedConnection !== 'function') {
+    return { ok: false, error: 'Named connections unavailable.' };
+  }
+  return cm.saveNamedConnection(payload || {});
+}
+
+export async function deleteCrossmemNamedConnection(toolkitDir, id = '') {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.deleteNamedConnection !== 'function') {
+    return { ok: false, error: 'Named connections unavailable.' };
+  }
+  return cm.deleteNamedConnection(id);
+}
+
+export async function discoverCrossmemModels(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.discoverEndpointModels !== 'function') {
+    return { ok: false, error: 'Model discovery unavailable.' };
+  }
+  return cm.discoverEndpointModels(payload || {});
+}
+
+/**
+ * Master switch for Project Memory module:
+ * - Turning ON requires at least one configured model; activates BOTH recording AND auto-injection (`every_turn` hook)!
+ * - Turning OFF disables recording AND disables `hooks.json` (`on_demand`) cleanly.
+ */
+export async function setCrossmemProjectMemoryMaster(toolkitDir, enabled, opts = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.saveCustomProviderSettings !== 'function') {
+    return { ok: false, error: 'CrossMem unavailable.' };
+  }
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+  const cfg = cm.loadConfig();
+  const cur = cm.getCustomProviderSettings(cfg);
+  if (enabled) {
+    if (!cur.hasAnyConfiguredProvider) {
+      return { ok: false, needsModel: true, error: 'Сначала подключите модель ИИ во вкладке «Модели».' };
+    }
+    let nextProv = cur.provider;
+    let nextConnId = cur.activeConnectionId || '';
+    if (!nextProv || nextProv === 'off') {
+      if (cur.geminiKeyCount > 0) nextProv = 'byok-gemini';
+      else if (cur.connections?.length) { nextProv = cur.connections[0].protocol; nextConnId = cur.connections[0].id; }
+      else if (cur.openrouterHasKey) nextProv = 'openrouter';
+      else if (cur.anthropicHasKey) nextProv = 'anthropic';
+      else if (cur.openaiBaseUrl) nextProv = 'openai-compat';
+    }
+    const wantInject = ['every_turn', 'session_start', 'on_demand'].includes(opts.injectMode)
+      ? opts.injectMode
+      : 'every_turn';
+    const saved = cm.saveCustomProviderSettings({
+      provider: nextProv,
+      ...(nextConnId ? { activeConnectionId: nextConnId } : {}),
+      recordEnabled: true,
+      injectMode: wantInject,
+    });
+    const hookStatus = typeof cm.configureAntigravityRadarHook === 'function'
+      ? cm.configureAntigravityRadarHook(wantInject)
+      : null;
+    return { ok: true, enabled: true, settings: saved, hookStatus };
+  }
+  const saved = cm.saveCustomProviderSettings({ recordEnabled: false, injectMode: 'on_demand' });
+  const hookStatus = typeof cm.configureAntigravityRadarHook === 'function'
+    ? cm.configureAntigravityRadarHook('on_demand')
+    : null;
+  return { ok: true, enabled: false, settings: saved, hookStatus };
+}
+
+function resolveProjectKeyForSync(db, params = {}) {
+  const explicit = String(params.projectKey || '').trim();
+  if (explicit && explicit !== 'current' && explicit !== 'all') return explicit;
+  const rawId = String(params.convId || params.sessionUid || '').trim();
+  const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+  if (sessionUid) {
+    const sr = db.prepare('SELECT project_key FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
+    if (sr?.project_key) return sr.project_key;
+  }
+  return 'global-unassigned';
+}
+
+export async function scanCrossmemHistorySync(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.scanProjectHistoryForSync !== 'function') {
+    return { ok: false, error: 'History sync unavailable.' };
+  }
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    try { cm.indexAllSources(db, cfg, { sources: ['agy', 'codex', 'claude'], skipGit: true }); } catch {}
+    try { cm.scanMediaSources(db, cfg, { sources: ['agy', 'codex'] }); } catch {}
+    const projectKey = resolveProjectKeyForSync(db, params);
+    return cm.scanProjectHistoryForSync(db, cfg, {
+      projectKey,
+      period: params.period || 'all',
+      model: params.model || undefined,
+      connectionId: params.connectionId || undefined,
+      lang: params.lang || 'ru',
+    });
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function getCrossmemHistorySyncStatus(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.getProjectHistorySyncStatus !== 'function') {
+    return { ok: false, error: 'History sync unavailable.' };
+  }
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const projectKey = resolveProjectKeyForSync(db, params);
+    return cm.getProjectHistorySyncStatus(projectKey);
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function startCrossmemHistorySync(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.startProjectHistorySyncJob !== 'function') {
+    return { ok: false, error: 'History sync unavailable.' };
+  }
+  syncToolkitKeysIntoCrossmem(cm, toolkitDir);
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  let projectKey = 'global-unassigned';
+  try {
+    projectKey = resolveProjectKeyForSync(db, params);
+  } finally {
+    try { db.close(); } catch {}
+  }
+  return cm.startProjectHistorySyncJob({
+    cfg,
+    projectKey,
+    period: params.period || 'all',
+    mode: params.mode === 'rebuild' ? 'rebuild' : 'merge',
+    model: params.model || undefined,
+    connectionId: params.connectionId || undefined,
+    enrichMedia: Boolean(params.enrichMedia),
+    useDecisionHybrid: params.useDecisionHybrid !== false,
+    resume: Boolean(params.resume),
+    lang: params.lang || 'ru',
+    awaitCompletion: false,
+  });
+}
+
+export async function pauseCrossmemHistorySync(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.pauseProjectHistorySyncJob !== 'function') {
+    return { ok: false, error: 'History sync unavailable.' };
+  }
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const projectKey = resolveProjectKeyForSync(db, params);
+    return cm.pauseProjectHistorySyncJob(projectKey);
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function cancelCrossmemHistorySync(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.cancelProjectHistorySyncJob !== 'function') {
+    return { ok: false, error: 'History sync unavailable.' };
+  }
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const projectKey = resolveProjectKeyForSync(db, params);
+    return cm.cancelProjectHistorySyncJob(projectKey);
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function applyCrossmemHistorySync(toolkitDir, params = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.applyProjectHistorySyncDraft !== 'function') {
+    return { ok: false, error: 'History sync unavailable.' };
+  }
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const projectKey = resolveProjectKeyForSync(db, params);
+    return cm.applyProjectHistorySyncDraft(db, cfg, {
+      projectKey,
+      mode: params.mode,
+      decisions: params.decisions || {},
+    });
   } finally {
     try { db.close(); } catch {}
   }

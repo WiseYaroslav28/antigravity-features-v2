@@ -1,21 +1,65 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "modules": [
     {
-      "id": "crossmem",
+      "id": "smart-search",
       "name": {
-        "en": "CrossMem (Cross-IDE Memory)",
-        "ru": "CrossMem (Память между IDE)"
+        "en": "Smart Chat Search",
+        "ru": "Умный поиск по чатам"
       },
       "summary": {
-        "en": "Unified search across AntiGravity, Codex & Claude, 3-plane Chronicle cards, lazy media index & AI Smart /compact.",
-        "ru": "Общий поиск по чатам AntiGravity, Codex и Claude, карточки Хроники, каталог медиа и умный /compact."
+        "en": "Instant search across AntiGravity, Codex & Claude history with chat link graph. Works out of the box (0 API keys).",
+        "ru": "Быстрый поиск по истории AntiGravity, Codex и Claude с графом связей чатов. Работает сразу (без ключей API)."
+      },
+      "requirement": {
+        "en": "Built-in · 0 keys",
+        "ru": "Работает сразу"
+      },
+      "category": "search",
+      "badge": "builtin",
+      "requiresModel": false,
+      "defaultEnabled": true,
+      "settingKey": "smartSearch"
+    },
+    {
+      "id": "project-memory",
+      "name": {
+        "en": "Project Memory",
+        "ru": "Память проекта"
+      },
+      "summary": {
+        "en": "Automatically tracks project decisions, open tasks, bugs & links across chats and feeds relevant context to the agent.",
+        "ru": "Автоматически ведёт решения, задачи, баги и связи проекта по всем чатам и подкладывает нужный контекст агенту."
+      },
+      "requirement": {
+        "en": "Needs AI model",
+        "ru": "Нужна модель ИИ"
       },
       "category": "memory",
-      "badge": "core",
+      "badge": "ai",
+      "requiresModel": true,
+      "defaultEnabled": false,
+      "settingKey": "projectMemoryEnabled"
+    },
+    {
+      "id": "smart-compact",
+      "name": {
+        "en": "Smart Chat Compact",
+        "ru": "Умное сжатие чата"
+      },
+      "summary": {
+        "en": "Reviews your active context window before /compact so you choose what to keep, shorten, or drop, plus clean handoff.",
+        "ru": "Разбирает текущее окно чата перед /compact — вы выбираете, что оставить, сжать или убрать, плюс чистый перенос в новый чат."
+      },
+      "requirement": {
+        "en": "Needs AI model",
+        "ru": "Нужна модель ИИ"
+      },
+      "category": "memory",
+      "badge": "ai",
+      "requiresModel": true,
       "defaultEnabled": true,
-      "standalonePackage": "crossmem",
-      "dashboardPort": 39229
+      "settingKey": "smartCompactEnabled"
     },
     {
       "id": "model-quota",
@@ -27,40 +71,15 @@
         "en": "Always-visible 5-hour & weekly usage bar via official agy usage --json (0 tokens, by @BasimovIF-AI).",
         "ru": "Полоса 5-часовой и недельной квоты через официальный agy usage --json (0 токенов, от @BasimovIF-AI)."
       },
+      "requirement": {
+        "en": "Built-in · 0 keys",
+        "ru": "Работает сразу"
+      },
       "category": "ui",
       "badge": "builtin",
+      "requiresModel": false,
       "defaultEnabled": true,
       "settingKey": "quotaEnabled"
-    },
-    {
-      "id": "gemini-decisions",
-      "name": {
-        "en": "Gemini Decisions (BYOK)",
-        "ru": "Gemini Decisions (BYOK)"
-      },
-      "summary": {
-        "en": "Zero-output-token classifier, reranker & small-talk filter using your free Google AI Studio key.",
-        "ru": "Быстрый оценщик (0 выходных токенов) для сортировки поиска и фильтрации шума по вашему бесплатному ключу."
-      },
-      "category": "ai",
-      "badge": "optional",
-      "defaultEnabled": true,
-      "settingKey": "decisionRerankEnabled"
-    },
-    {
-      "id": "semantic-vectors",
-      "name": {
-        "en": "Offline Vector Embeddings",
-        "ru": "Офлайн-векторы (ONNX)"
-      },
-      "summary": {
-        "en": "Isolated local semantic search engine (e5-small / EmbeddingGemma, 0 MB until downloaded).",
-        "ru": "Изолированный локальный семантический поиск (e5-small / EmbeddingGemma, 0 МБ пока не включён)."
-      },
-      "category": "memory",
-      "badge": "optional",
-      "defaultEnabled": false,
-      "settingKey": "vectorEnabled"
     }
   ]
 }

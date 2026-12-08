@@ -50,6 +50,16 @@ import {
   testCrossmemProviderConnection,
   listCrossmemOllamaModels,
   assignCrossmemSessionProject,
+  saveCrossmemNamedConnection,
+  deleteCrossmemNamedConnection,
+  discoverCrossmemModels,
+  setCrossmemProjectMemoryMaster,
+  scanCrossmemHistorySync,
+  getCrossmemHistorySyncStatus,
+  startCrossmemHistorySync,
+  pauseCrossmemHistorySync,
+  cancelCrossmemHistorySync,
+  applyCrossmemHistorySync,
   startCrossmemChronicleWatcher,
   runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
@@ -214,6 +224,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   vectorEnabled: false,
   vectorModel: "e5-small",
   decisionRerankEnabled: false,
+  projectMemoryEnabled: false,
+  smartCompactEnabled: true,
   starPromptDone: false,
   firstSeenAt: 0
 };
@@ -238,6 +250,11 @@ function sanitizeToolkitSettings(raw) {
     vectorEnabled: merged.vectorEnabled === true,
     vectorModel: normalizeVectorProfile(merged.vectorModel),
     decisionRerankEnabled: merged.decisionRerankEnabled === true,
+    projectMemoryEnabled: merged.projectMemoryEnabled === true,
+    smartCompactEnabled: merged.smartCompactEnabled !== false,
+    modules: (merged.modules && typeof merged.modules === "object" && !Array.isArray(merged.modules))
+      ? Object.fromEntries(Object.entries(merged.modules).filter(([k, v]) => typeof k === "string" && typeof v === "boolean"))
+      : undefined,
     starPromptDone: merged.starPromptDone === true,
     firstSeenAt: Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0
   };
@@ -2667,6 +2684,146 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/api/crossmem/connections' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 32 * 1024);
+      const result = await saveCrossmemNamedConnection(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/connections/delete' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await deleteCrossmemNamedConnection(__dirname, String(body?.id || ''));
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/models/discover' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const result = await discoverCrossmemModels(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 502, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/project-memory/toggle' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await setCrossmemProjectMemoryMaster(__dirname, Boolean(body?.enabled), body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/history-sync/scan' && req.method === 'GET') {
+    try {
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const result = await scanCrossmemHistorySync(__dirname, {
+        convId: pu.searchParams.get('convId') || '',
+        projectKey: pu.searchParams.get('projectKey') || 'current',
+        period: pu.searchParams.get('period') || 'all',
+        model: pu.searchParams.get('model') || '',
+        connectionId: pu.searchParams.get('connectionId') || '',
+        lang: pu.searchParams.get('lang') || 'ru',
+      });
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/history-sync/status' && req.method === 'GET') {
+    try {
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const result = await getCrossmemHistorySyncStatus(__dirname, {
+        convId: pu.searchParams.get('convId') || '',
+        projectKey: pu.searchParams.get('projectKey') || 'current',
+      });
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/history-sync/start' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 32 * 1024);
+      const result = await startCrossmemHistorySync(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/history-sync/pause' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await pauseCrossmemHistorySync(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/history-sync/cancel' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await cancelCrossmemHistorySync(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/history-sync/apply' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 256 * 1024);
+      const result = await applyCrossmemHistorySync(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
   if (reqPath === '/api/compact/save-handoff' && req.method === 'POST') {
     try {
       const body = await readJsonBody(req, 128 * 1024);
@@ -2852,7 +3009,9 @@ const controlServer = http.createServer(async (req, res) => {
           body.graphEnabled !== undefined ||
           body.vectorEnabled !== undefined ||
           body.vectorModel !== undefined ||
-          body.decisionRerankEnabled !== undefined
+          body.decisionRerankEnabled !== undefined ||
+          body.projectMemoryEnabled !== undefined ||
+          body.smartCompactEnabled !== undefined
         ) {
           patch.toolkitSettings = body;
         }
@@ -2901,6 +3060,8 @@ const controlServer = http.createServer(async (req, res) => {
             body.vectorEnabled !== undefined ||
             body.vectorModel !== undefined ||
             body.decisionRerankEnabled !== undefined ||
+            body.projectMemoryEnabled !== undefined ||
+            body.smartCompactEnabled !== undefined ||
             body.starPromptDone !== undefined ||
             body.firstSeenAt !== undefined
           ) {
