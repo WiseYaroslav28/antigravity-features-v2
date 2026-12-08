@@ -3529,18 +3529,18 @@ function initToolkitFeatures() {
         addChip('#f87171', ru ? 'Убрать' : 'Drop', 'agy-sc-cnt-drop');
 
         const scopeSeg = mk('div', 'agy-sc-scope-seg');
-        const btnWin = mk('button', 'agy-sc-scope-btn' + (!ctxSmartFullSession ? ' active' : ''), ru ? 'Текущее окно' : 'Active window');
+        const btnWin = mk('button', 'agy-sc-scope-btn' + (!ctxSmartFullSession ? ' active' : ''), ru ? 'После сжатия' : 'Since compact');
         btnWin.type = 'button';
-        btnWin.title = ru ? 'Только сообщения после последнего сжатия (быстрее и точнее)' : 'Only turns since last checkpoint';
+        btnWin.title = ru ? 'Только свежие сообщения после последнего /compact (то, что сейчас в памяти чата)' : 'Only fresh turns since last /compact';
         btnWin.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!ctxSmartFullSession) return;
             ctxSmartFullSession = false;
             void loadSmartCompactPlan(true);
         });
-        const btnAll = mk('button', 'agy-sc-scope-btn' + (ctxSmartFullSession ? ' active' : ''), ru ? 'Весь чат' : 'Full chat');
+        const btnAll = mk('button', 'agy-sc-scope-btn' + (ctxSmartFullSession ? ' active' : ''), ru ? 'Вся история' : 'Full history');
         btnAll.type = 'button';
-        btnAll.title = ru ? 'Проанализировать всю историю этой беседы' : 'Analyze full conversation history';
+        btnAll.title = ru ? 'Абсолютно весь чат с самого первого сообщения (удобно для переноса в новый чат)' : 'Entire conversation from turn #1';
         btnAll.addEventListener('click', (e) => {
             e.stopPropagation();
             if (ctxSmartFullSession) return;
@@ -3552,13 +3552,18 @@ function initToolkitFeatures() {
         const wInfo = ctxSmartPlan.window || {};
         const winN = Number(wInfo.windowTurnCount || 0);
         const totN = Number(wInfo.totalSessionTurns || winN);
+        const hasOlder = totN > winN && winN > 0;
         const scopeHintText = ctxSmartFullSession
             ? (ru
-                ? `Весь чат: все ${totN} реплик с самого начала — удобно, чтобы перенести проект в новый чат.`
-                : `Full chat: all ${totN} turns from the start — ideal for moving to a new chat.`)
-            : (ru
-                ? `Текущее окно: только свежие ${winN} из ${totN} реплик после последнего сжатия — для обычного /compact.`
-                : `Active window: latest ${winN} of ${totN} turns since last compaction — ideal for /compact.`);
+                ? `Вся история: все ${totN} сообщений с самого первого дня — удобно, чтобы собрать итог и перейти в новый чат.`
+                : `Full history: all ${totN} turns from turn #1 — best for moving to a new chat.`)
+            : (hasOlder
+                ? (ru
+                    ? `После сжатия: только последние ${winN} из ${totN} сообщений (старые ${totN - winN} уже были сжаты раньше).`
+                    : `Since compact: latest ${winN} of ${totN} turns (${totN - winN} earlier turns already compacted).`)
+                : (ru
+                    ? `В этом чате ещё не было сжатий — анализируются все ${totN} сообщений.`
+                    : `No earlier compaction yet — analyzing all ${totN} turns.`));
         meterWrap.append(bar, legend, mk('div', 'agy-sc-scope-hint', scopeHintText));
         ctxPopover.append(meterWrap);
 
@@ -3775,13 +3780,27 @@ function initToolkitFeatures() {
 
             if (ctxSmartMediaOpen) {
                 const mBody = mk('div', 'agy-sc-media-body');
+                const doneCnt = visMedia.length - pendItems.length;
+                if (ctxSmartStatusMsg && /Описано файлов|Described \d+ files/i.test(ctxSmartStatusMsg)) {
+                    const okLine = mk('div', 'agy-sc-status', '✓ ' + ctxSmartStatusMsg);
+                    okLine.style.marginBottom = '2px';
+                    mBody.append(okLine);
+                }
                 if (pendItems.length) {
                     const topBar = mk('div', 'agy-sc-card-foot');
+                    const batchN = Math.min(4, pendItems.length);
+                    const moreAfter = pendItems.length - batchN;
                     topBar.append(
-                        mk('span', 'agy-sc-preview', ru ? `Без описания: ${pendItems.length}. Описания кэшируются навсегда.` : `${pendItems.length} pending (cached forever once described).`),
+                        mk('span', 'agy-sc-preview', ru
+                            ? `Готово: ${doneCnt} из ${visMedia.length} · осталось описать: ${pendItems.length}`
+                            : `Done: ${doneCnt}/${visMedia.length} · ${pendItems.length} left`),
                         (() => {
-                            const batchN = Math.min(4, pendItems.length);
-                            const bAll = mk('button', 'agy-sc-btn sm', ru ? `✨ Описать ${batchN} шт. (1 запрос)` : `✨ Describe ${batchN} (1 req)`);
+                            const bLabel = ru
+                                ? (doneCnt > 0
+                                    ? `✨ Описать ещё ${batchN}${moreAfter > 0 ? ` из ${pendItems.length}` : ''} (1 запрос)`
+                                    : `✨ Описать ${batchN}${moreAfter > 0 ? ` из ${pendItems.length}` : ''} (1 запрос)`)
+                                : `✨ Describe next ${batchN} (1 req)`;
+                            const bAll = mk('button', 'agy-sc-btn sm', bLabel);
                             bAll.type = 'button';
                             bAll.addEventListener('click', async (e) => {
                                 e.stopPropagation();
@@ -3805,9 +3824,10 @@ function initToolkitFeatures() {
                                             }
                                         }
                                         if (d.usageReport) ctxSmartUsage = d.usageReport;
+                                        const remNow = visMedia.filter((m) => m.needsDescription).length;
                                         ctxSmartStatusMsg = ru
-                                            ? `Описано файлов: ${d.updated.length} за 1 запрос (${d.modelLabel || 'Gemini'}).`
-                                            : `Described ${d.updated.length} files in 1 request (${d.modelLabel || 'Gemini'}).`;
+                                            ? `Описано файлов: ${d.updated.length} за 1 запрос (${d.modelLabel || 'Gemini'})${remNow > 0 ? ` · осталось ${remNow}` : ' · все описаны!'}.`
+                                            : `Described ${d.updated.length} files in 1 request (${d.modelLabel || 'Gemini'})${remNow > 0 ? ` · ${remNow} left` : ' · all done!'}.`;
                                     } else {
                                         ctxSmartStatusMsg = (d && d.error) || 'Error';
                                     }
@@ -3822,6 +3842,10 @@ function initToolkitFeatures() {
                         })()
                     );
                     mBody.append(topBar);
+                } else {
+                    mBody.append(mk('div', 'agy-sc-preview', ru
+                        ? `✓ Все ${visMedia.length} файлов описаны и сохранены в кэше навсегда.`
+                        : `✓ All ${visMedia.length} files described and cached.`));
                 }
 
                 visMedia.forEach((m, idx) => {
@@ -6932,7 +6956,7 @@ function initToolkitFeatures() {
         if (!document.hidden && getToolkitSettings().quotaEnabled !== false) {
             void pollQuotaUsage(false);
         }
-    }, QUOTA_POLL_INTERVAL_MS);
+    }, QUOTA_UI_POLL_MS);
     const quotaTickTimer = setInterval(() => {
         if (!document.hidden && getToolkitSettings().quotaEnabled !== false) {
             renderQuotaPill();

@@ -428,3 +428,46 @@ export async function runSmartCompactSaveHandoff(toolkitDir, handoffDraft) {
     try { db.close(); } catch {}
   }
 }
+
+export async function getCrossmemHudStatus(toolkitDir) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.getHudStatus !== 'function') return { ok: true, running: false, supported: false };
+  const st = await cm.getHudStatus();
+  return { ...st, supported: true };
+}
+
+export async function toggleCrossmemHud(toolkitDir, enabled, opts = {}) {
+  const loc = resolveCrossmemRoot(toolkitDir);
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!loc || !cm) return { ok: false, error: 'CrossMem module not found locally.' };
+  if (!enabled) {
+    if (typeof cm.stopHudInstance === 'function') {
+      const res = await cm.stopHudInstance();
+      return { ok: true, running: false, ...res };
+    }
+    return { ok: true, running: false };
+  }
+  const cur = typeof cm.getHudStatus === 'function' ? await cm.getHudStatus() : { running: false };
+  if (cur.running) return { ok: true, running: true, alreadyRunning: true, url: cur.url };
+
+  const binPath = path.join(loc.root, 'bin', 'crossmem.js');
+  if (!fs.existsSync(binPath)) return { ok: false, error: 'crossmem CLI binary not found.' };
+  const args = [binPath, 'hud', 'on'];
+  if (opts.pin) args.push('--pin');
+  if (opts.includeTerminals) args.push('--terminals');
+  const child = spawn(process.execPath, args, {
+    cwd: loc.root,
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true,
+    shell: false,
+  });
+  child.unref();
+  // Brief poll up to 2s so UI reflects running status cleanly
+  for (let i = 0; i < 8; i++) {
+    await new Promise((r) => setTimeout(r, 250));
+    const st = await cm.getHudStatus();
+    if (st.running) return { ok: true, running: true, url: st.url, pid: st.pid };
+  }
+  return { ok: true, running: true, starting: true };
+}

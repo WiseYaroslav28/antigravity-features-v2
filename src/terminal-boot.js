@@ -184,9 +184,9 @@ const initInterval = setInterval(() => {
             };
             window.__antigravity_dispose_current = disposeSelf;
             window.addEventListener('message', onSuperseded);
-            initToolkitFeatures();
-            initLanguageSwitcher();
-            initTerminalInjection();
+            try { initToolkitFeatures(); } catch (e) { console.error('[AntiGravity Features] initToolkitFeatures failed:', e); }
+            try { initLanguageSwitcher(); } catch (e) { console.error('[AntiGravity Features] initLanguageSwitcher failed:', e); }
+            try { initTerminalInjection(); } catch (e) { console.error('[AntiGravity Features] initTerminalInjection failed:', e); }
             if (!isEnglishMode()) {
                 if (isHotReload) {
                     try { restoreOriginalTree(); } catch (e) {}

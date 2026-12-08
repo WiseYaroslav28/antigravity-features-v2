@@ -40,6 +40,8 @@ import {
   runSmartCompactEnrichBatch,
   getCrossmemUsageReport,
   setCrossmemModel,
+  getCrossmemHudStatus,
+  toggleCrossmemHud,
   runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
 
@@ -2516,6 +2518,31 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 8 * 1024);
       const result = await setCrossmemModel(__dirname, body?.model || 'auto');
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/hud' && req.method === 'GET') {
+    try {
+      const result = await getCrossmemHudStatus(__dirname);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/hud' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await toggleCrossmemHud(__dirname, Boolean(body?.enabled), { pin: Boolean(body?.pin), includeTerminals: Boolean(body?.includeTerminals) });
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {

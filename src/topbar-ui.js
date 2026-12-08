@@ -2271,6 +2271,48 @@ function initLanguageSwitcher() {
                     row.append(left, btn);
                     appsList.appendChild(row);
                 }
+                // Floating Overlay HUD companion toggle (auto-docks to Codex/Claude without patching WindowsApps, hides inside AntiGravity!)
+                try {
+                    const hr = await fetch('http://127.0.0.1:39228/api/crossmem/hud?cb=' + Date.now(), { cache: 'no-store' });
+                    const hst = hr.ok ? await hr.json() : { running: false };
+                    const hRow = document.createElement('div');
+                    hRow.className = 'agy-mod-item';
+                    const hLeft = document.createElement('div');
+                    hLeft.style.minWidth = '0';
+                    const hT = document.createElement('div');
+                    hT.className = 'agy-mod-item-title';
+                    hT.textContent = isRu ? 'Плавающая панель (HUD)' : 'Floating Overlay HUD';
+                    const hD = document.createElement('div');
+                    hD.className = 'agy-mod-item-desc';
+                    hD.textContent = hst.running
+                        ? (isRu ? '✅ Работает (прячется внутри AntiGravity)' : '✅ Running (auto-hides in AntiGravity)')
+                        : (isRu ? 'Прилипает к Codex и Claude без патча файлов' : 'Docks to Codex & Claude without patching files');
+                    hLeft.append(hT, hD);
+                    const hBtn = document.createElement('button');
+                    hBtn.type = 'button';
+                    hBtn.className = 'agy-mod-app-btn';
+                    hBtn.textContent = hst.running ? (isRu ? 'Выкл' : 'Stop') : (isRu ? 'Запустить' : 'Launch');
+                    hBtn.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        hBtn.disabled = true;
+                        try {
+                            const wantOn = !hst.running;
+                            const tr = await fetch('http://127.0.0.1:39228/api/crossmem/hud', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ enabled: wantOn })
+                            });
+                            const tj = await tr.json();
+                            setCmMsg(tj.ok
+                                ? (wantOn ? (isRu ? 'HUD запущен — появится при открытии Codex или Claude (иконка в трее).' : 'HUD started — docks to Codex/Claude (tray icon active).') : (isRu ? 'HUD остановлен.' : 'HUD stopped.'))
+                                : (tj.error || 'Error'), !tj.ok);
+                            void refreshModulesPane();
+                        } catch (e) { setCmMsg(e.message, true); }
+                        finally { hBtn.disabled = false; }
+                    });
+                    hRow.append(hLeft, hBtn);
+                    appsList.appendChild(hRow);
+                } catch (e) {}
             }
         } catch (err) {
             if (statsEl) statsEl.textContent = tk('modulesUnavailable');
