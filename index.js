@@ -2698,10 +2698,22 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const savedTk = (getSettings().toolkitSettings || {});
       const status = getByokStatus(BYOK_SECRETS_FILE, BYOK_USAGE_FILE);
+      let crossmemUsage = null;
+      let providerSettings = null;
+      try {
+        const u = await getCrossmemUsageReport(__dirname);
+        if (u && u.ok) crossmemUsage = u;
+      } catch {}
+      try {
+        const ps = await getCrossmemProviderSettings(__dirname);
+        if (ps && ps.ok) providerSettings = ps;
+      } catch {}
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ...status,
-        decisionRerankEnabled: savedTk.decisionRerankEnabled === true
+        decisionRerankEnabled: savedTk.decisionRerankEnabled === true,
+        crossmemUsage,
+        providerSettings,
       }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });

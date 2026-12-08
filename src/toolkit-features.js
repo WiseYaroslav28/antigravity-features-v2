@@ -1484,7 +1484,7 @@ function initToolkitFeatures() {
         }
         .agy-bm-topbar-btn.visible { display: inline-flex; }
         .agy-chr-topbar-btn { position: relative; }
-        .agy-chr-topbar-btn svg.cm-dossier-svg { width: 15px; height: 15px; stroke-width: 1.75; }
+        .agy-chr-topbar-btn svg.cm-dossier-svg { width: 15.5px; height: 15.5px; stroke-width: 1.95; }
         .agy-chr-topbar-btn .cm-nib, .agy-chr-topbar-btn .cm-nib-dot { transition: stroke 0.2s ease, fill 0.2s ease, opacity 0.2s ease; }
         .agy-chr-topbar-btn.rec-on .cm-nib { stroke: #34d399; }
         .agy-chr-topbar-btn.rec-on .cm-nib-dot { fill: #34d399; }
@@ -1540,14 +1540,135 @@ function initToolkitFeatures() {
         }
         .agy-chr-rec-btn.on { color: #34d399; border-color: rgba(52,211,153,0.42); background: rgba(52,211,153,0.10); }
         .agy-chr-select {
-            font-size: 10.5px;
-            padding: 2px 6px;
-            border-radius: 6px;
-            border: 1px solid var(--border, rgba(160,174,192,0.28));
-            background: var(--secondary, rgba(24,24,27,0.9));
+            color-scheme: dark;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border, rgba(160,174,192,0.32));
+            background-color: var(--popover, var(--card, #1d1e24));
             color: var(--foreground, #eef0f6);
             outline: none;
             cursor: pointer;
+            line-height: 1.3;
+        }
+        .agy-chr-select:hover { border-color: rgba(148, 163, 184, 0.55); }
+        .agy-chr-select:focus-visible { border-color: #34d399; box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.22); }
+        .agy-chr-select option {
+            background-color: #1b1c22;
+            color: #eef0f6;
+            padding: 6px 8px;
+        }
+        .agy-chr-select option:checked {
+            background-color: #21362f;
+            color: #6ee7b7;
+        }
+        body.vscode-light .agy-chr-select, html.light .agy-chr-select, [data-theme="light"] .agy-chr-select {
+            color-scheme: light;
+            background-color: #ffffff;
+            color: #18181b;
+        }
+        body.vscode-light .agy-chr-select option, html.light .agy-chr-select option, [data-theme="light"] .agy-chr-select option {
+            background-color: #ffffff;
+            color: #18181b;
+        }
+        @supports (appearance: base-select) {
+            .agy-chr-select,
+            .agy-chr-select::picker(select) {
+                appearance: base-select;
+            }
+            .agy-chr-select {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .agy-chr-select::picker-icon {
+                color: var(--muted-foreground, #a1a1aa);
+                font-size: 9.5px;
+                margin-left: auto;
+            }
+            .agy-chr-select::picker(select) {
+                background-color: var(--popover, #181920);
+                color: var(--foreground, #eef0f6);
+                border: 1px solid var(--border, rgba(160,174,192,0.32));
+                border-radius: 9px;
+                padding: 4px;
+                margin-top: 4px;
+                min-width: 225px;
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
+            }
+            .agy-chr-select option {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                column-gap: 6px;
+                row-gap: 1px;
+                padding: 6px 8px;
+                border-radius: 6px;
+                background: transparent;
+                color: var(--foreground, #eef0f6);
+                font-size: 11px;
+                cursor: pointer;
+            }
+            .agy-chr-select option[data-desc]::after {
+                content: attr(data-desc);
+                flex-basis: 100%;
+                padding-left: 16px;
+                font-size: 9.8px;
+                font-weight: 400;
+                color: var(--muted-foreground, #9ca3af);
+                line-height: 1.25;
+            }
+            .agy-chr-select option:hover,
+            .agy-chr-select option:focus {
+                background: rgba(255, 255, 255, 0.08);
+            }
+            .agy-chr-select option:checked {
+                background: rgba(52, 211, 153, 0.14);
+                color: #6ee7b7;
+                font-weight: 600;
+            }
+            .agy-chr-select option::checkmark {
+                color: #34d399;
+                font-size: 10px;
+            }
+            body.vscode-light .agy-chr-select::picker(select),
+            html.light .agy-chr-select::picker(select),
+            [data-theme="light"] .agy-chr-select::picker(select) {
+                background-color: #ffffff;
+                color: #18181b;
+                box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+            }
+            body.vscode-light .agy-chr-select option:hover,
+            html.light .agy-chr-select option:hover,
+            [data-theme="light"] .agy-chr-select option:hover {
+                background: rgba(15, 23, 42, 0.06);
+            }
+            body.vscode-light .agy-chr-select option:checked,
+            html.light .agy-chr-select option:checked,
+            [data-theme="light"] .agy-chr-select option:checked {
+                background: rgba(16, 185, 129, 0.12);
+                color: #047857;
+            }
+        }
+        .agy-chr-prov-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 600;
+            border: 1px solid var(--border, rgba(160,174,192,0.3));
+            background: var(--secondary, rgba(255,255,255,0.06));
+            color: var(--foreground, #e4e4e7);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .agy-chr-prov-pill:hover, .agy-chr-prov-pill.active {
+            border-color: rgba(52, 211, 153, 0.5);
+            background: rgba(52, 211, 153, 0.12);
+            color: #6ee7b7;
         }
         .agy-chr-panel-box {
             margin: 6px 10px 2px;
@@ -3175,7 +3296,7 @@ function initToolkitFeatures() {
     let ctxChrProvBusy = false;
     let ctxChrOllamaModels = [];
     let ctxChrHighlightId = '';
-    const AGY_CHR_PEN_SVG = '<svg class="cm-dossier-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4.5 7V4.6a.6.6 0 0 1 .6-.6h4.6l1.7 1.7h7.5a.6.6 0 0 1 .6.6V8.6"/><path d="M2.6 9.2h6.1M15.3 9.2h6.1"/><path d="M2.6 9.2l1.6 8.3a.8.8 0 0 0 .8.6h2.8M21.4 9.2l-1.6 8.3a.8.8 0 0 1-.8.6h-2.8"/><path class="cm-nib" d="M9.4 9.2h5.2"/><path class="cm-nib" d="M9.9 11.4l-2 4.8L12 21.4l4.1-5.2-2-4.8Z"/><circle class="cm-nib-dot" cx="12" cy="15.8" r="1.15" stroke="none" fill="currentColor"/><line class="cm-nib" x1="12" y1="16.9" x2="12" y2="21.1"/></svg>';
+    const AGY_CHR_PEN_SVG = '<svg class="cm-dossier-svg" width="15.5" height="15.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.5"/><line x1="8" y1="9" x2="11" y2="9"/><line x1="8" y1="13" x2="10" y2="13"/><path class="cm-nib" d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12.5 14.5l-4 1 1-4Z"/></svg>';
     const AGY_CHR_FOLDER_SVG = '<svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
     let ctxChrAddKind = 'topic';
     let ctxChrEditId = '';
@@ -4748,16 +4869,28 @@ function initToolkitFeatures() {
         injWrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:10.5px;opacity:0.9;';
         injWrap.append(mk('span', '', ru ? 'Контекст:' : 'Context:'));
         const injSel = mk('select', 'agy-chr-select');
+        injSel.name = 'chronicle-inject-mode';
         injSel.disabled = ctxChrProvBusy;
         injSel.title = ru
-            ? 'Управляет официальным хуком ~/.gemini/config/hooks.json (crossmem-radar) — без траты API на каждом ходе!'
-            : 'Controls official ~/.gemini/config/hooks.json (crossmem-radar) — zero API calls per turn!';
+            ? 'Как карточки Летописца попадают в промпт агента (управляет ~/.gemini/config/hooks.json, 0 вызовов API)'
+            : 'How Chronicle cards reach the agent prompt (manages ~/.gemini/config/hooks.json, 0 API calls)';
         const injOpts = ru
-            ? [['on_demand', 'По запросу (MCP)'], ['session_start', 'На старте чата'], ['every_turn', 'Каждый ход (Радар)']]
-            : [['on_demand', 'On demand (MCP)'], ['session_start', 'Session start'], ['every_turn', 'Every turn (Radar)']];
-        for (const [val, lbl] of injOpts) {
+            ? [
+                ['on_demand', 'По запросу (MCP)', 'По умолчанию · агент сам вызывает память, 0 авто-вставок'],
+                ['session_start', 'На старте чата', '1 раз в начале нового чата (SessionStart)'],
+                ['every_turn', 'Каждый ход (Радар)', 'Локальный поиск FTS5 + граф перед ходом (<25 мс, 0 API)'],
+            ]
+            : [
+                ['on_demand', 'On demand (MCP)', 'Default · agent fetches memory via MCP only'],
+                ['session_start', 'Session start', 'Injects once at new chat start (SessionStart)'],
+                ['every_turn', 'Every turn (Radar)', 'Local FTS5 + 1-hop graph before turn (<25ms, 0 API)'],
+            ];
+        for (const [val, lbl, desc] of injOpts) {
             const o = document.createElement('option');
-            o.value = val; o.textContent = lbl;
+            o.value = val;
+            o.textContent = lbl;
+            o.setAttribute('data-desc', desc);
+            o.title = desc;
             if (injMode === val) o.selected = true;
             injSel.append(o);
         }
@@ -4775,8 +4908,9 @@ function initToolkitFeatures() {
         injWrap.append(injSel);
         cLeft.append(injWrap);
 
-        const provBtn = mk('button', 'agy-sc-link' + (ctxChrProvOpen ? ' pill-close' : ''), ctxChrProvOpen ? (ru ? '⚙ Свернуть' : '⚙ Close') : (ru ? '⚙ Провайдер' : '⚙ Provider'));
+        const provBtn = mk('button', 'agy-chr-prov-pill' + (ctxChrProvOpen ? ' active' : ''), ctxChrProvOpen ? (ru ? '⚙ Свернуть' : '⚙ Close') : (ru ? '⚙ Провайдер / модели' : '⚙ Provider / models'));
         provBtn.type = 'button';
+        provBtn.title = ru ? 'Подключить Gemini BYOK, OpenRouter, OpenAI-совместимый API или локальную Ollama' : 'Configure Gemini BYOK, OpenRouter, OpenAI-compatible API, or local Ollama';
         provBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             ctxChrProvOpen = !ctxChrProvOpen;
