@@ -28462,6 +28462,10 @@ function initToolkitFeatures() {
         .agy-pm-scope-badge {
             font-size: 9.5px; opacity: 0.8; font-weight: 500;
         }
+        .agy-pm-scope-hint {
+            font-size: 10px; color: var(--muted-foreground, #8e97a8);
+            user-select: none; white-space: nowrap; margin-inline-start: 2px;
+        }
         .agy-pm-iso-pill {
             background: rgba(129, 140, 248, 0.18) !important;
             border: 1px solid rgba(129, 140, 248, 0.45) !important;
@@ -33584,77 +33588,61 @@ function initToolkitFeatures() {
         });
         grpScope.append(btnScopeProj, btnScopeChat);
 
-        const sepEl = mk('span', 'agy-pm-scope-sep');
-        sepEl.setAttribute('role', 'separator');
-        sepEl.setAttribute('aria-orientation', 'vertical');
+        scopeBar.append(grpScope);
 
-        const grpExt = mk('div', 'agy-pm-scope-group');
-        grpExt.setAttribute('role', 'group');
-        grpExt.setAttribute('aria-label', ru ? 'Внешние среды' : 'External IDEs');
+        if (memPol.isChatIsolated) {
+            scopeBar.append(mk('span', 'agy-pm-scope-hint', ru ? 'только этот диалог' : 'this dialogue only'));
+        } else {
+            const sepEl = mk('span', 'agy-pm-scope-sep');
+            sepEl.setAttribute('role', 'separator');
+            sepEl.setAttribute('aria-orientation', 'vertical');
 
-        const extDisabled = Boolean(ctxChrPolicyBusy || memPol.isChatIsolated);
-        const extLabels = { codex: 'Codex', claude: 'Claude', agy: 'AntiGravity' };
-        const availExt = Array.isArray(memPol.availableExternalSources) && memPol.availableExternalSources.length
-            ? memPol.availableExternalSources
-            : ['codex', 'claude'];
-        const activeExtList = Array.isArray(memPol.externalSources) ? memPol.externalSources : [];
-        const srcCounts = ctxChrData?.sourceCounts || {};
+            const grpExt = mk('div', 'agy-pm-scope-group');
+            grpExt.setAttribute('role', 'group');
+            grpExt.setAttribute('aria-label', ru ? 'Другие среды' : 'Other IDEs');
 
-        const btnExtMaster = mk('button', 'agy-pm-scope-btn', ru ? 'Внешние' : 'External');
-        btnExtMaster.type = 'button';
-        btnExtMaster.dataset.extToggle = 'all';
-        btnExtMaster.setAttribute('aria-pressed', String(Boolean(!memPol.isChatIsolated && memPol.includeExternal)));
-        if (extDisabled) btnExtMaster.setAttribute('aria-disabled', 'true');
-        btnExtMaster.title = memPol.isChatIsolated
-            ? (ru ? 'Внешние системы отключены в режиме «Только чат»' : 'External IDEs are disabled in single-chat mode')
-            : (memPol.includeExternal
-                ? (ru ? 'Нажмите, чтобы работать только внутри AntiGravity (без Codex и Claude)' : 'Click to keep memory inside AntiGravity only')
-                : (ru ? 'Нажмите, чтобы подключить внешние среды проекта (Codex, Claude)' : 'Click to include external IDEs (Codex, Claude)'));
-        btnExtMaster.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (btnExtMaster.getAttribute('aria-disabled') === 'true') return;
-            const nextOn = !memPol.includeExternal;
-            void savePolicyPatch(
-                { includeExternal: nextOn },
-                nextOn
-                    ? (ru ? '✓ Внешние источники проекта подключены.' : '✓ External project sources enabled.')
-                    : (ru ? '✓ Только AntiGravity (внешние среды отключены).' : '✓ AntiGravity only (external IDEs off).')
-            );
-        });
-        grpExt.append(btnExtMaster);
+            const extLabels = { codex: 'Codex', claude: 'Claude', agy: 'AntiGravity' };
+            const hostKey = String(memPol.hostSource || 'agy').toLowerCase();
+            const availExt = Array.isArray(memPol.availableExternalSources) && memPol.availableExternalSources.length
+                ? memPol.availableExternalSources.filter((s) => s !== hostKey)
+                : ['agy', 'codex', 'claude'].filter((s) => s !== hostKey);
+            const activeExtList = Array.isArray(memPol.externalSources) ? memPol.externalSources : [];
+            const srcCounts = ctxChrData?.sourceCounts || {};
 
-        for (const srcKey of availExt) {
-            const isOn = Boolean(!memPol.isChatIsolated && memPol.includeExternal && activeExtList.includes(srcKey));
-            const sLabel = extLabels[srcKey] || srcKey;
-            const bSrc = mk('button', 'agy-pm-scope-btn');
-            bSrc.type = 'button';
-            bSrc.dataset.extSource = srcKey;
-            bSrc.setAttribute('aria-pressed', String(isOn));
-            if (extDisabled) bSrc.setAttribute('aria-disabled', 'true');
-            bSrc.append(document.createTextNode(sLabel));
-            const sCnt = Number(srcCounts?.[srcKey]?.sessions || 0);
-            if (sCnt > 0) bSrc.append(mk('span', 'agy-pm-scope-badge', `·${sCnt}`));
-            bSrc.title = memPol.isChatIsolated
-                ? (ru ? `Отключено в режиме «Только чат»` : `Disabled in single-chat mode`)
-                : (ru
-                    ? `${isOn ? 'Исключить' : 'Включить'} историю и карточки ${sLabel} для этого проекта`
-                    : `${isOn ? 'Exclude' : 'Include'} ${sLabel} chats & cards for this project`);
-            bSrc.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (bSrc.getAttribute('aria-disabled') === 'true') return;
-                const base = memPol.includeExternal ? [...activeExtList] : [];
-                const nextList = isOn ? base.filter((x) => x !== srcKey) : [...new Set([...base, srcKey])];
-                void savePolicyPatch(
-                    { includeExternal: nextList.length > 0, externalSources: nextList },
-                    isOn
-                        ? (ru ? `✓ ${sLabel} отключён для этого проекта.` : `✓ ${sLabel} excluded for this project.`)
-                        : (ru ? `✓ ${sLabel} подключён к памяти проекта.` : `✓ ${sLabel} included in project memory.`)
-                );
-            });
-            grpExt.append(bSrc);
+            grpExt.append(mk('span', 'agy-pm-scope-hint', '+'));
+            for (const srcKey of availExt) {
+                const isOn = Boolean(memPol.includeExternal && activeExtList.includes(srcKey));
+                const sLabel = extLabels[srcKey] || srcKey;
+                const bSrc = mk('button', 'agy-pm-scope-btn');
+                bSrc.type = 'button';
+                bSrc.dataset.extSource = srcKey;
+                bSrc.setAttribute('aria-pressed', String(isOn));
+                if (ctxChrPolicyBusy) bSrc.setAttribute('aria-disabled', 'true');
+                bSrc.append(document.createTextNode(sLabel));
+                const sCnt = Number(srcCounts?.[srcKey]?.sessions || 0);
+                if (sCnt > 0) bSrc.append(mk('span', 'agy-pm-scope-badge', `·${sCnt}`));
+                bSrc.title = ru
+                    ? `${isOn ? 'Исключить' : 'Добавить'} память и чаты ${sLabel} для этого проекта`
+                    : `${isOn ? 'Exclude' : 'Include'} ${sLabel} chats & cards for this project`;
+                bSrc.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (bSrc.getAttribute('aria-disabled') === 'true') return;
+                    const base = memPol.includeExternal ? [...activeExtList] : [];
+                    const nextList = isOn ? base.filter((x) => x !== srcKey) : [...new Set([...base, srcKey])];
+                    const hostLbl = extLabels[hostKey] || hostKey;
+                    void savePolicyPatch(
+                        { includeExternal: nextList.length > 0, externalSources: nextList },
+                        nextList.length === 0
+                            ? (ru ? `✓ Только ${hostLbl} (другие среды отключены).` : `✓ ${hostLbl} only.`)
+                            : (isOn
+                                ? (ru ? `✓ ${sLabel} отключён для этого проекта.` : `✓ ${sLabel} excluded for this project.`)
+                                : (ru ? `✓ ${sLabel} добавлен к памяти проекта.` : `✓ ${sLabel} included in project memory.`))
+                    );
+                });
+                grpExt.append(bSrc);
+            }
+            scopeBar.append(sepEl, grpExt);
         }
-
-        scopeBar.append(grpScope, sepEl, grpExt);
         // Feature-detected roving-tabindex fallback when native HTML `focusgroup` is unsupported
         if (!('focusGroup' in HTMLElement.prototype)) {
             const tbBtns = Array.from(scopeBar.querySelectorAll('button'));
