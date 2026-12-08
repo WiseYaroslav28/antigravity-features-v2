@@ -82,6 +82,7 @@ function initLanguageSwitcher() {
         globe: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
         book: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
         receipt: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
+        notebookPen: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M4 7V4a1 1 0 0 1 1-1h7"/><path d="M4 11h4"/></svg>',
         compass: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
     };
 
@@ -95,9 +96,10 @@ function initLanguageSwitcher() {
         <div id="agy-search-topbar-btn" class="agy-bm-topbar-btn visible agy-search-topbar-btn" role="button" tabindex="0">
             ${AGY_TOP_ICONS.search}
         </div>
-        <div id="agy-chronicle-topbar-btn" class="agy-bm-topbar-btn visible" role="button" tabindex="0" title="Летописец памяти (CrossMem)">
-            ${AGY_TOP_ICONS.layers}
+        <div id="agy-chronicle-topbar-btn" class="agy-bm-topbar-btn visible agy-chr-topbar-btn" role="button" tabindex="0" title="Летописец проекта (авто-документирование)">
+            ${AGY_TOP_ICONS.notebookPen}
             <span class="agy-bm-topbar-count" id="agy-chronicle-topbar-count" style="display:none;">0</span>
+            <span class="agy-chr-rec-dot" id="agy-chronicle-rec-dot" aria-hidden="true"></span>
         </div>
         <div id="agy-bm-topbar-btn" class="agy-bm-topbar-btn" role="button" tabindex="0">
             <span class="agy-bm-topbar-icon"></span>
@@ -426,8 +428,8 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-export-btn" id="tk-btn-cm-compact" style="flex:1;justify-content:center;">
                             <span>✂️</span><span id="tk-lbl-cm-compact">Smart /compact</span>
                         </button>
-                        <button type="button" class="agy-export-btn" id="tk-btn-cm-chronicle" style="justify-content:center;">
-                            <span>📜</span><span id="tk-lbl-cm-chronicle">Летописец</span>
+                        <button type="button" class="agy-export-btn" id="tk-btn-cm-chronicle" style="justify-content:center;gap:5px;">
+                            ${AGY_TOP_ICONS.notebookPen}<span id="tk-lbl-cm-chronicle">Летописец</span>
                         </button>
                         <button type="button" class="agy-export-btn" id="tk-btn-cm-search" style="justify-content:center;">
                             ${AGY_TOP_ICONS.search}<span id="tk-lbl-cm-search">Search</span>
@@ -2080,7 +2082,7 @@ function initLanguageSwitcher() {
     const chronicleTopbarBtn = document.getElementById('agy-chronicle-topbar-btn');
     const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
     if (chronicleTopbarBtn) {
-        chronicleTopbarBtn.title = getSavedLanguage().startsWith('ru') ? 'Летописец памяти (1-й / 2-й план / Архив)' : 'Memory Chronicle (Plane 1 / 2 / Archive)';
+        chronicleTopbarBtn.title = getSavedLanguage().startsWith('ru') ? 'Летописец проекта · авто-документирование (1-й / 2-й план / Архив)' : 'Project Chronicle · auto-documenting (Plane 1 / 2 / Archive)';
         const openChr = (e) => {
             e.stopPropagation();
             closePopup();

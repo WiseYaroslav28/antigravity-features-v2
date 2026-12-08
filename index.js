@@ -2561,7 +2561,7 @@ const controlServer = http.createServer(async (req, res) => {
       const pu = new URL(req.url, 'http://127.0.0.1:39228');
       const result = await getCrossmemChronicle(__dirname, {
         convId: pu.searchParams.get('convId') || '',
-        projectKey: pu.searchParams.get('projectKey') || 'all',
+        projectKey: pu.searchParams.get('projectKey') || 'current',
       });
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));

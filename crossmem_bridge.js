@@ -549,17 +549,25 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
   try {
     const rawId = String(params.convId || params.sessionUid || '').trim();
     const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
-    let activeProjectKey = '';
+    let activeProjectKey = 'global-unassigned';
     if (sessionUid) {
       const sr = db.prepare('SELECT project_key FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
       if (sr?.project_key) activeProjectKey = sr.project_key;
     }
-    const wantScope = String(params.projectKey || 'all').trim();
-    const filterKey = (wantScope === 'current' && activeProjectKey) ? activeProjectKey : wantScope;
-    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey === 'current' ? 'all' : filterKey });
+    const wantScope = String(params.projectKey || 'current').trim();
+    // Chronicle is strictly per-project by default (sibling chats inside the same project across IDEs).
+    const filterKey = (!wantScope || wantScope === 'current') ? activeProjectKey : wantScope;
+    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey });
+    const rawLbl = data.filterProjectLabel || activeProjectKey;
+    let activeProjectLabel = rawLbl;
+    if (typeof activeProjectLabel === 'string' && activeProjectLabel.includes('%')) {
+      try { activeProjectLabel = decodeURIComponent(activeProjectLabel); } catch {}
+    }
     return {
       ...data,
-      activeProjectKey,
+      activeProjectKey: filterKey === 'all' ? activeProjectKey : (data.filterProjectKey || activeProjectKey),
+      activeProjectLabel: activeProjectLabel === 'global-unassigned' ? 'Global / No Workspace' : activeProjectLabel,
+      siblingChatsCount: Number(data.siblingChatsCount || 0),
       activeSessionUid: sessionUid,
       providerMode: String(cfg?.chronicle?.provider || 'off'),
       watcher: getCrossmemChronicleWatcherState(),

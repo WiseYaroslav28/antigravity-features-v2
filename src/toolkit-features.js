@@ -1483,6 +1483,44 @@ function initToolkitFeatures() {
             stroke-width: 2.25;
         }
         .agy-bm-topbar-btn.visible { display: inline-flex; }
+        .agy-chr-topbar-btn { position: relative; }
+        .agy-chr-topbar-btn svg { stroke-width: 1.95; }
+        .agy-chr-rec-dot {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 5.5px;
+            height: 5.5px;
+            border-radius: 999px;
+            background: #34d399;
+            box-shadow: 0 0 0 1.5px var(--background, #18181b);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .agy-chr-rec-dot.on { opacity: 0.92; animation: agyChrPulse 2.8s ease-in-out infinite; }
+        .agy-chr-rec-dot.syncing { opacity: 1; background: #fbbf24; animation: agyChrPulse 0.9s ease-in-out infinite; }
+        @keyframes agyChrPulse {
+            0%, 100% { opacity: 0.5; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        .agy-chr-proj-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--secondary, rgba(255,255,255,0.06));
+            border: 1px solid var(--border, rgba(160,174,192,0.22));
+            color: var(--foreground, #eef0f6);
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .agy-chr-proj-chip svg { width: 11.5px; height: 11.5px; flex-shrink: 0; opacity: 0.78; }
         .agy-bm-topbar-btn:hover {
             border-color: var(--glass-border, rgba(128, 128, 128, 0.48));
             background: var(--muted, var(--secondary, rgba(128, 128, 128, 0.16)));
@@ -3032,8 +3070,10 @@ function initToolkitFeatures() {
     let ctxChrMsg = '';
     let ctxChrData = null;
     let ctxChrPlane = 'plane1'; // 'plane1' | 'plane2' | 'archive'
-    let ctxChrScope = 'all';    // 'all' | 'current'
+    let ctxChrLastConvId = '';
     let ctxChrAddOpen = false;
+    const AGY_CHR_PEN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:-2px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M4 7V4a1 1 0 0 1 1-1h7"/><path d="M4 11h4"/></svg>';
+    const AGY_CHR_FOLDER_SVG = '<svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
     let ctxChrAddKind = 'topic';
     let ctxChrEditId = '';
     let ctxSmartLoading = false;
@@ -3663,7 +3703,9 @@ function initToolkitFeatures() {
 
         // Single honest active-window view (no fake 8-thesis 4-month archive!).
         // Quick link to native 3-plane Chronicle for long-term history & rules!
-        const chrLink = mk('button', 'agy-sc-archive-link', ru ? '📜 Летописец →' : '📜 Chronicle →');
+        const chrLink = mk('button', 'agy-sc-archive-link');
+        chrLink.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
+        chrLink.innerHTML = AGY_CHR_PEN_SVG + '<span>' + (ru ? 'Летописец →' : 'Chronicle →') + '</span>';
         chrLink.type = 'button';
         chrLink.title = ru
             ? 'Открыть долгосрочные карточки памяти (1-й план / 2-й план / Архив)'
@@ -4255,15 +4297,29 @@ function initToolkitFeatures() {
         updateSmartCompactHeaderNumbers();
     }
 
-    function syncChronicleTopbarBadge(count) {
+    function syncChronicleTopbarBadge(count, isAutoOn = false, isSyncing = false, projLabel = '') {
         const badge = document.getElementById('agy-chronicle-topbar-count');
-        if (!badge) return;
+        const btn = document.getElementById('agy-chronicle-topbar-btn');
+        const dot = document.getElementById('agy-chronicle-rec-dot');
         const n = Math.max(0, Number(count || 0));
-        if (n > 0) {
-            badge.textContent = n > 99 ? '99+' : String(n);
-            badge.style.display = 'inline-flex';
-        } else {
-            badge.style.display = 'none';
+        if (badge) {
+            if (n > 0) {
+                badge.textContent = n > 99 ? '99+' : String(n);
+                badge.style.display = 'inline-flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+        if (dot) {
+            dot.classList.toggle('syncing', Boolean(isSyncing));
+            dot.classList.toggle('on', Boolean(isAutoOn && !isSyncing));
+        }
+        if (btn && projLabel) {
+            const ru = isRuLocale();
+            const cleanLbl = projLabel === 'Global / No Workspace' ? (ru ? 'без папки проекта' : 'no workspace') : projLabel;
+            btn.title = ru
+                ? `Летописец проекта «${cleanLbl}»${isAutoOn ? ' · запись активна' : ''}${n > 0 ? ` (${n} в 1-м плане)` : ''}`
+                : `Project Chronicle: ${cleanLbl}${isAutoOn ? ' · recording' : ''}${n > 0 ? ` (${n} on Plane 1)` : ''}`;
         }
     }
 
@@ -4275,12 +4331,15 @@ function initToolkitFeatures() {
         }
         try {
             const convId = getActiveConversationId() || '';
-            const qs = `?convId=${encodeURIComponent(convId)}&projectKey=${encodeURIComponent(ctxChrScope)}&cb=${Date.now()}`;
+            ctxChrLastConvId = convId;
+            const qs = `?convId=${encodeURIComponent(convId)}&projectKey=current&cb=${Date.now()}`;
             const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle' + qs, { cache: 'no-store' });
             const d = await r.json();
             if (!r.ok || !d.ok) throw new Error(d?.error || ('HTTP ' + r.status));
             ctxChrData = d;
-            syncChronicleTopbarBadge(d.counts?.plane1 || 0);
+            const autoOn = Boolean(d.providerMode && d.providerMode !== 'off');
+            const running = Boolean(ctxChrSyncing || d.watcher?.running);
+            syncChronicleTopbarBadge(d.counts?.plane1 || 0, autoOn, running, d.activeProjectLabel || '');
         } catch (err) {
             if (!silent) ctxChrError = String(err && err.message ? err.message : err);
         } finally {
@@ -4314,9 +4373,12 @@ function initToolkitFeatures() {
         const hLeft = mk('span', 'agy-ctx-head-left');
         const wState = ctxChrData?.watcher;
         const isAutoOn = ctxChrData && ctxChrData.providerMode && ctxChrData.providerMode !== 'off';
-        hLeft.append(mk('span', 'agy-sc-head-title', ru ? '📜 Летописец памяти' : '📜 Memory Chronicle'));
+        const titleWrap = mk('span', 'agy-sc-head-title');
+        titleWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;';
+        titleWrap.innerHTML = AGY_CHR_PEN_SVG + '<span>' + (ru ? 'Летописец проекта' : 'Project Chronicle') + '</span>';
+        hLeft.append(titleWrap);
         if (isAutoOn) {
-            const badge = mk('span', 'agy-sc-cache-tag', ru ? 'Авто · Gemma 4' : 'Auto · Gemma 4');
+            const badge = mk('span', 'agy-sc-cache-tag', ru ? '● Запись · Gemma 4' : '● Recording · Gemma 4');
             badge.title = ru
                 ? `Фоновый наблюдатель активен (проверка каждые 2 мин, 0 запросов при простое)${wState?.lastOutcome ? ' · статус: ' + wState.lastOutcome : ''}`
                 : 'Background watcher active (every 2m, 0 req when idle)';
@@ -4399,29 +4461,31 @@ function initToolkitFeatures() {
             });
             seg.append(tb);
         }
-        const scopeBtn = mk('button', 'agy-sc-archive-link' + (ctxChrScope === 'current' ? ' active' : ''), ctxChrScope === 'current'
-            ? (ru ? 'Этот проект' : 'This project')
-            : (ru ? 'Все проекты' : 'All projects'));
-        scopeBtn.type = 'button';
-        scopeBtn.title = ru ? 'Переключить между карточками текущего проекта и всей общей памятью' : 'Toggle active project vs all projects';
-        scopeBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            ctxChrScope = ctxChrScope === 'all' ? 'current' : 'all';
-            void loadChronicleData(false);
-        });
-        navRow.append(seg, scopeBtn);
+        const rawProjLbl = String(ctxChrData?.activeProjectLabel || '').trim();
+        const isNoWs = !rawProjLbl || rawProjLbl === 'Global / No Workspace' || ctxChrData?.activeProjectKey === 'global-unassigned';
+        const projText = isNoWs ? (ru ? 'Без папки проекта' : 'No workspace') : rawProjLbl;
+        const sibCnt = Number(ctxChrData?.siblingChatsCount || 0);
+        const projChip = mk('span', 'agy-chr-proj-chip');
+        projChip.innerHTML = AGY_CHR_FOLDER_SVG;
+        const pTxt = mk('span', '', (!isNoWs && sibCnt > 1) ? `${projText} · ${sibCnt}` : projText);
+        pTxt.style.cssText = 'overflow:hidden;text-overflow:ellipsis;';
+        projChip.append(pTxt);
+        projChip.title = ru
+            ? `Память строго этого проекта (${projText}). Включает соседние чаты только внутри него${sibCnt > 0 ? `: ${sibCnt} шт.` : ''}.`
+            : `Scoped strictly to this project (${projText}), across its sibling chats only${sibCnt > 0 ? ` (${sibCnt})` : ''}.`;
+        navRow.append(seg, projChip);
         ctxPopover.append(navRow);
 
         const planeDesc = ru
             ? {
-                plane1: 'Активные задачи, открытые баги и закреплённые правила — удерживаются на первом плане в AGY, Codex и Claude.',
-                plane2: 'Отложенные идеи, чек-листы и справочные факты — не забивают контекст, пока не вернёшься к ним.',
-                archive: 'Завершённые этапы и отклонённые гипотезы — остаются в базе для быстрого поиска.',
+                plane1: 'Активные задачи, открытые баги и закреплённые правила этого проекта (общие для всех его чатов в AGY, Codex и Claude).',
+                plane2: 'Отложенные идеи, чек-листы и справочные факты этого проекта — не забивают контекст, пока не вернёшься к ним.',
+                archive: 'Завершённые этапы и отклонённые гипотезы этого проекта — остаются в базе для быстрого поиска.',
             }
             : {
-                plane1: 'Active tasks, open bugs, and pinned rules — kept in foreground across AGY, Codex & Claude.',
-                plane2: 'Deferred items and reference facts — out of the way until needed.',
-                archive: 'Completed milestones and retired approaches — preserved for search.',
+                plane1: 'Active tasks, open bugs, and pinned rules for this project across its sibling chats (AGY, Codex & Claude).',
+                plane2: 'Deferred items and reference facts for this project — out of the way until needed.',
+                archive: 'Completed milestones and retired approaches for this project — preserved for search.',
             };
         ctxPopover.append(mk('div', 'agy-sc-scope-hint', planeDesc[ctxChrPlane]));
 
@@ -4485,7 +4549,7 @@ function initToolkitFeatures() {
             }
 
             const fRow = mk('div', 'agy-sc-card-foot');
-            const srcBadge = mk('span', 'agy-sc-scope-hint', `${String(c.lastSource || 'ide').toUpperCase()} · ${c.projectLabel || c.projectKey}`);
+            const srcBadge = mk('span', 'agy-sc-scope-hint', String(c.lastSource || 'ide').toUpperCase());
             srcBadge.style.marginTop = '0';
             const acts = mk('span', 'agy-sc-meta-right');
 
@@ -5244,6 +5308,10 @@ function initToolkitFeatures() {
             lastContextData = data;
             renderContextMiniBar();
             safeRefreshContextPopoverFromPoll();
+            const activeCidForChr = getActiveConversationId() || '';
+            if (activeCidForChr && activeCidForChr !== ctxChrLastConvId) {
+                void loadChronicleData(!ctxChronicleMode);
+            }
             maybeTriggerThresholdToast(data);
             maybeScheduleQuotaOnContextGrowth(data);
         } catch (e) {
