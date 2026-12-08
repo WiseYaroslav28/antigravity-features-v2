@@ -294,6 +294,7 @@ export async function runSmartCompactPlan(toolkitDir, params = {}) {
       model: params.model ? String(params.model).trim() : undefined,
       allowFallback: params.allowFallback !== false,
       fullSession: Boolean(params.fullSession),
+      forceRefresh: Boolean(params.forceRefresh),
       autoDescribeMedia: params.autoDescribeMedia === true,
       mediaEnrichLimit: params.mediaEnrichLimit !== undefined ? Number(params.mediaEnrichLimit) : 4,
       useDecisionTriage: params.useDecisionTriage === true,

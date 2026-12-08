@@ -690,26 +690,69 @@ function initToolkitFeatures() {
             font-size: 11px; color: var(--muted-foreground, #8e97a8); line-height: 1.35;
             margin-top: 2px;
         }
+        .agy-sc-telemetry-row {
+            flex-shrink: 0; display: flex; align-items: stretch; gap: 6px; width: 100%;
+        }
         .agy-sc-telemetry-bar {
-            flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
             padding: 5px 10px; border-radius: 9px;
             background: rgba(128, 128, 128, 0.07); border: 1px solid rgba(160, 174, 192, 0.14);
             font-size: 11px; color: var(--muted-foreground, #9aa3b2);
-            cursor: pointer; width: 100%; box-sizing: border-box; text-align: left; font-family: inherit;
+            cursor: pointer; box-sizing: border-box; text-align: left; font-family: inherit;
             transition: background 0.12s ease, border-color 0.12s ease;
         }
         .agy-sc-telemetry-bar:hover { background: rgba(128, 128, 128, 0.13); border-color: rgba(129, 140, 248, 0.35); color: var(--foreground, #eef0f6); }
+        .agy-sc-refresh-btn {
+            flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            padding: 4px 9px; border-radius: 9px;
+            background: rgba(128, 128, 128, 0.07); border: 1px solid rgba(160, 174, 192, 0.16);
+            font-size: 11px; color: var(--muted-foreground, #9aa3b2);
+            cursor: pointer; font-family: inherit; white-space: nowrap;
+            transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+        }
+        .agy-sc-refresh-btn:hover { background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.42); color: var(--foreground, #eef0f6); }
+        .agy-sc-cache-tag {
+            display: inline-block; padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 600;
+            background: rgba(52, 211, 153, 0.14); color: #34d399; margin-left: 5px;
+        }
         .agy-sc-usage-drawer {
             flex-shrink: 0; display: flex; flex-direction: column; gap: 8px;
             padding: 10px 12px; border-radius: 11px;
             background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(160, 174, 192, 0.18);
-            max-height: 210px; overflow-y: auto; overscroll-behavior: contain; font-size: 11px;
+            max-height: 270px; overflow-y: auto; overscroll-behavior: contain; font-size: 11px;
         }
         .agy-sc-model-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .agy-sc-model-sel {
-            flex: 1; min-width: 180px; background: var(--card, #18191e); color: var(--foreground, #eef0f6);
-            border: 1px solid rgba(160, 174, 192, 0.26); border-radius: 7px; padding: 5px 8px;
-            font-size: 11.5px; font-family: inherit; cursor: pointer;
+            flex: 1; min-width: 180px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+            background: var(--card, #18191e); color: var(--foreground, #eef0f6);
+            border: 1px solid rgba(160, 174, 192, 0.26); border-radius: 7px; padding: 5px 9px;
+            font-size: 11.5px; font-family: inherit; cursor: pointer; text-align: left;
+            transition: border-color 0.12s ease;
+        }
+        .agy-sc-model-sel:hover, .agy-sc-model-sel.open { border-color: rgba(129, 140, 248, 0.55); }
+        .agy-sc-model-list {
+            display: flex; flex-direction: column; gap: 3px; padding: 4px;
+            border-radius: 9px; background: var(--card, #16181d);
+            border: 1px solid rgba(129, 140, 248, 0.32);
+        }
+        .agy-sc-model-opt {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+            padding: 6px 8px; border-radius: 7px; border: none; background: transparent;
+            color: var(--foreground, #eef0f6); font-family: inherit; font-size: 11.5px;
+            text-align: left; cursor: pointer; transition: background 0.1s ease;
+        }
+        .agy-sc-model-opt:hover { background: rgba(129, 140, 248, 0.14); }
+        .agy-sc-model-opt.selected { background: rgba(52, 211, 153, 0.13); color: #6ee7b7; }
+        .agy-sc-model-opt-meta { font-size: 10px; color: var(--muted-foreground, #8e97a8); display: block; margin-top: 1px; }
+        .agy-sc-archive-link {
+            border: 1px solid rgba(160, 174, 192, 0.18); background: rgba(128, 128, 128, 0.06);
+            color: var(--muted-foreground, #a5adbd); font-size: 10.5px; font-weight: 500;
+            padding: 2px 8px; border-radius: 99px; cursor: pointer; font-family: inherit;
+            transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+        }
+        .agy-sc-archive-link:hover, .agy-sc-archive-link.active {
+            background: rgba(129, 140, 248, 0.16); border-color: rgba(129, 140, 248, 0.42);
+            color: var(--foreground, #eef0f6);
         }
         .agy-sc-qgrid { display: flex; flex-direction: column; gap: 4px; }
         .agy-sc-qrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--muted-foreground, #9aa3b2); }
@@ -2989,6 +3032,7 @@ function initToolkitFeatures() {
     let ctxSmartCompiled = null;
     let ctxSmartUsage = null;
     let ctxSmartUsageOpen = false;
+    let ctxSmartModelMenuOpen = false;
     let ctxSmartFullSession = false;
     let ctxSmartShowRaw = false;
     let ctxSmartMediaOpen = false;
@@ -2998,6 +3042,7 @@ function initToolkitFeatures() {
     let ctxSmartExpandedIds = new Set();
     let ctxSmartEditSnapshots = new Map();
     let ctxSmartOverrides = { modes: {}, editedTitles: {}, editedDetails: {}, deletedIds: [], customNotes: [] };
+    const ctxSmartPlanCache = new Map(); // key -> { plan, compiled, ctxUsed, modelPref }
     let lastCtxAnchorEl = null;
 
     function resetSmartCompactOverrides() {
@@ -3040,26 +3085,43 @@ function initToolkitFeatures() {
         }
     }
 
-    async function loadSmartCompactPlan(forceReload = false) {
+    async function loadSmartCompactPlan(forceRefresh = false) {
         const convId = getActiveConversationId();
         if (!convId) {
             ctxSmartError = isRuLocale() ? 'Открой любой чат, чтобы разобрать его перед сжатием.' : 'Open a conversation first.';
             renderContextPopover();
             return;
         }
-        if (!forceReload && ctxSmartPlan && ctxSmartConvId === convId && !ctxSmartError) {
-            renderContextPopover();
-            return;
+        const langCode = isRuLocale() ? 'ru' : 'en';
+        const scopeKey = ctxSmartFullSession ? 'archive' : 'active';
+        const cacheKey = `${convId}::${scopeKey}::${langCode}`;
+        const curCtxUsed = Number((lastContextData && lastContextData.convId === convId ? lastContextData.contextUsed : 0) || 0);
+        const curModelPref = String(ctxSmartUsage?.configuredModel || 'auto');
+
+        // Instant in-memory hit when active chat tokens & chosen model haven't changed (0ms, 0 network calls)
+        if (!forceRefresh) {
+            const mem = ctxSmartPlanCache.get(cacheKey);
+            if (mem && mem.plan && mem.plan.usedLlm && mem.ctxUsed === curCtxUsed && mem.modelPref === curModelPref) {
+                ctxSmartConvId = convId;
+                ctxSmartPlan = { ...mem.plan, cached: true, requestsMade: 0 };
+                ctxSmartCompiled = mem.compiled;
+                ctxSmartError = '';
+                ctxSmartLoading = false;
+                resetSmartCompactOverrides();
+                renderContextPopover();
+                return;
+            }
         }
+
         ctxSmartConvId = convId;
         ctxSmartLoading = true;
         ctxSmartError = '';
         ctxSmartStatusMsg = '';
         ctxSmartMediaOpen = false;
         ctxSmartAddNoteOpen = false;
+        ctxSmartModelMenuOpen = false;
         renderContextPopover();
         try {
-            const langCode = isRuLocale() ? 'ru' : 'en';
             const resp = await fetch('http://127.0.0.1:39228/api/compact/plan', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -3067,7 +3129,9 @@ function initToolkitFeatures() {
                     convId,
                     lang: langCode,
                     fullSession: ctxSmartFullSession,
-                    // Strictly 1 single API call on open! Screenshots are enriched on demand in 1 batched call.
+                    // Server checks persistent SQLite cache first unless user explicitly asked to refresh!
+                    forceRefresh: Boolean(forceRefresh),
+                    // Strictly 1 single API call on fresh analysis! Screenshots enrich on demand in 1 batched call.
                     autoDescribeMedia: false,
                     useDecisionTriage: false
                 })
@@ -3084,6 +3148,14 @@ function initToolkitFeatures() {
                 handoffMarkdown: data.handoffMarkdown,
                 handoffDraft: data.handoffDraft
             };
+            if (data.usedLlm) {
+                ctxSmartPlanCache.set(cacheKey, {
+                    plan: data,
+                    compiled: ctxSmartCompiled,
+                    ctxUsed: curCtxUsed,
+                    modelPref: String(data.configuredModel || curModelPref || 'auto'),
+                });
+            }
             resetSmartCompactOverrides();
         } catch (err) {
             ctxSmartError = String(err && err.message ? err.message : err);
@@ -3192,7 +3264,9 @@ function initToolkitFeatures() {
             const d = await r.json();
             if (d && d.ok) {
                 ctxSmartUsage = d;
-                if (ctxPopover.classList.contains('open') && ctxSmartMode) {
+                const ae = document.activeElement;
+                const editing = ae && ctxPopover.contains(ae) && /^(SELECT|INPUT|TEXTAREA)$/i.test(ae.tagName);
+                if (ctxPopover.classList.contains('open') && ctxSmartMode && !editing && !ctxSmartModelMenuOpen) {
                     renderSmartCompactInsidePopover();
                 }
             }
@@ -3325,7 +3399,9 @@ function initToolkitFeatures() {
             positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, 350);
             renderContextPopover();
         });
-        hLeft.append(backBtn, mk('span', 'agy-sc-head-title', ru ? 'Умное сжатие чата' : 'Smart Chat Compact'));
+        hLeft.append(backBtn, mk('span', 'agy-sc-head-title', ctxSmartFullSession
+            ? (ru ? 'Архив вех чата' : 'Full Chat Archive')
+            : (ru ? 'Умное сжатие чата' : 'Smart Chat Compact')));
 
         const hRight = mk('span', 'agy-ctx-head-right');
         if (ctxSmartPlan && !ctxSmartLoading && !ctxSmartError) {
@@ -3387,79 +3463,124 @@ function initToolkitFeatures() {
             ctxPopover.append(banner);
         }
 
-        // 2b. Transparent Model & API Request Telemetry bar (clickable -> inline quotas & recent log!)
+        // 2b. Transparent Model, Cache & API Request Telemetry row + explicit Refresh button
         const mLabel = ctxSmartPlan.usedLlm
             ? (ctxSmartPlan.modelLabel || ctxSmartPlan.modelUsed || 'Gemini')
             : (ru ? 'Базовый срез (офлайн)' : 'Offline fallback');
         const qInfo = ctxSmartPlan.modelQuota;
-        const reqCnt = Number(ctxSmartPlan.requestsMade || (ctxSmartPlan.usedLlm ? 1 : 0));
+        const isCached = Boolean(ctxSmartPlan.usedLlm && ctxSmartPlan.cached);
+        const reqCnt = isCached ? 0 : Number(ctxSmartPlan.requestsMade || (ctxSmartPlan.usedLlm ? 1 : 0));
         const qTxt = qInfo ? ` · ${qInfo.used}/${qInfo.limit}` : '';
         const kTxt = ctxSmartPlan.keyLabel ? ` (${ctxSmartPlan.keyLabel})` : '';
-        const reqTxt = reqCnt > 0
-            ? (ru ? ` · ${reqCnt} ${pluralRuWord(reqCnt, 'запрос', 'запроса', 'запросов')}` : ` · ${reqCnt} req`)
-            : '';
+        const reqTxt = isCached
+            ? ''
+            : (reqCnt > 0
+                ? (ru ? ` · ${reqCnt} ${pluralRuWord(reqCnt, 'запрос', 'запроса', 'запросов')}` : ` · ${reqCnt} req`)
+                : '');
+        const telRow = mk('div', 'agy-sc-telemetry-row');
         const telBar = mk('button', 'agy-sc-telemetry-bar');
         telBar.type = 'button';
-        telBar.append(
-            mk('span', '', `⚡ ${mLabel}${kTxt}${reqTxt}${qTxt}`),
-            mk('span', '', ctxSmartUsageOpen ? (ru ? 'Модели и лимиты ⌃' : 'Models & limits ⌃') : (ru ? 'Модели и лимиты ⌄' : 'Models & limits ⌄'))
-        );
+        const telLeft = mk('span', '');
+        telLeft.style.cssText = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center;';
+        telLeft.append(document.createTextNode(`⚡ ${mLabel}${kTxt}${reqTxt}${qTxt}`));
+        if (isCached) {
+            const cTag = mk('span', 'agy-sc-cache-tag', ru ? 'из кэша · 0 запросов' : 'cached · 0 req');
+            cTag.title = ru ? 'Чат не менялся с прошлого разбора — квота API не тратилась' : 'Chat unchanged since last run — 0 API quota used';
+            telLeft.append(cTag);
+        }
+        const telRight = mk('span', '', ctxSmartUsageOpen ? (ru ? 'Модели ⌃' : 'Models ⌃') : (ru ? 'Модели и лимиты ⌄' : 'Models & limits ⌄'));
+        telRight.style.flexShrink = '0';
+        telBar.append(telLeft, telRight);
         telBar.addEventListener('click', (e) => {
             e.stopPropagation();
             ctxSmartUsageOpen = !ctxSmartUsageOpen;
+            if (!ctxSmartUsageOpen) ctxSmartModelMenuOpen = false;
             renderSmartCompactInsidePopover();
             if (ctxSmartUsageOpen) void refreshCrossmemUsage();
         });
-        ctxPopover.append(telBar);
+        const refreshBtn = mk('button', 'agy-sc-refresh-btn', '↻');
+        refreshBtn.type = 'button';
+        refreshBtn.title = ru ? 'Заново разобрать чат (1 запрос к ИИ)' : 'Re-analyze chat (1 AI request)';
+        refreshBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            void loadSmartCompactPlan(true);
+        });
+        telRow.append(telBar, refreshBtn);
+        ctxPopover.append(telRow);
 
         if (ctxSmartUsageOpen) {
             const dr = mk('div', 'agy-sc-usage-drawer');
             dr.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
             const curModel = String(ctxSmartUsage?.configuredModel || ctxSmartPlan.configuredModel || 'auto');
-            const mRow = mk('div', 'agy-sc-model-row');
-            mRow.append(mk('span', 'agy-sc-lbl', ru ? 'Модель:' : 'Model:'));
-            const sel = mk('select', 'agy-sc-model-sel');
             const modelOpts = ru
                 ? [
-                    ['auto', 'Авто-каскад (3.5 Lite → 3.1 Lite → Gemma 4 · 29.8k/д)'],
-                    ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite (500/д · 250K TPM · быстрая)'],
-                    ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite (500/д · 250K TPM)'],
-                    ['gemma-4-31b-it', 'Gemma 4 31B (14 400/д · 16K TPM · медленнее)'],
-                    ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B (14 400/д · 16K TPM · MoE)'],
+                    ['auto', 'Авто-каскад (рекомендуется)', '3.5 Lite → 3.1 Lite → Gemma 4 · 29.8k запросов/день'],
+                    ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite', '500/д · 250K TPM · быстрая (~2–4с) · фото + текст'],
+                    ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite', '500/д · 250K TPM · резервная быстрая · фото + текст'],
+                    ['gemma-4-31b-it', 'Gemma 4 31B [MINIMAL]', '14 400/д · 16K TPM · огромный лимит · чуть медленнее'],
+                    ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B', '14 400/д · 16K TPM · быстрая MoE-модель'],
                 ]
                 : [
-                    ['auto', 'Auto cascade (3.5 Lite → 3.1 Lite → Gemma 4 · 29.8k/d)'],
-                    ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite (500/d · 250K TPM)'],
-                    ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite (500/d · 250K TPM)'],
-                    ['gemma-4-31b-it', 'Gemma 4 31B (14.4k/d · 16K TPM)'],
-                    ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B (14.4k/d · 16K TPM)'],
+                    ['auto', 'Auto cascade (recommended)', '3.5 Lite → 3.1 Lite → Gemma 4 · 29.8k req/day'],
+                    ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite', '500/d · 250K TPM · fast (~2-4s) · vision + text'],
+                    ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite', '500/d · 250K TPM · fast backup · vision + text'],
+                    ['gemma-4-31b-it', 'Gemma 4 31B [MINIMAL]', '14,400/d · 16K TPM · huge quota · slower'],
+                    ['gemma-4-26b-a4b-it', 'Gemma 4 26B A4B', '14,400/d · 16K TPM · MoE text model'],
                 ];
-            for (const [val, lbl] of modelOpts) {
-                const o = document.createElement('option');
-                o.value = val; o.textContent = lbl;
-                if (val === curModel) o.selected = true;
-                sel.append(o);
-            }
-            sel.addEventListener('click', (e) => e.stopPropagation());
-            sel.addEventListener('change', async (e) => {
+            const activeOpt = modelOpts.find((x) => x[0] === curModel) || modelOpts[0];
+
+            // Custom inline DOM picker (never flickers or collapses under Electron/dictation focus!)
+            const mRow = mk('div', 'agy-sc-model-row');
+            mRow.append(mk('span', 'agy-sc-lbl', ru ? 'Модель:' : 'Model:'));
+            const selBtn = mk('button', 'agy-sc-model-sel' + (ctxSmartModelMenuOpen ? ' open' : ''));
+            selBtn.type = 'button';
+            selBtn.append(mk('span', '', activeOpt[1]), mk('span', '', ctxSmartModelMenuOpen ? '⌃' : '⌄'));
+            selBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                try {
-                    const r = await fetch('http://127.0.0.1:39228/api/crossmem/set-model', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ model: sel.value })
-                    });
-                    const d = await r.json();
-                    if (d && d.ok && d.usageReport) ctxSmartUsage = d.usageReport;
-                    ctxSmartStatusMsg = ru ? `Модель сохранена: ${sel.options[sel.selectedIndex].text.split(' (')[0]}` : `Saved model: ${sel.value}`;
-                } catch (err) {}
+                ctxSmartModelMenuOpen = !ctxSmartModelMenuOpen;
                 renderSmartCompactInsidePopover();
             });
             const reRunBtn = mk('button', 'agy-sc-btn sm', ru ? 'Пересобрать' : 'Re-run');
             reRunBtn.type = 'button';
             reRunBtn.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
-            mRow.append(sel, reRunBtn);
+            mRow.append(selBtn, reRunBtn);
             dr.append(mRow);
+
+            if (ctxSmartModelMenuOpen) {
+                const mList = mk('div', 'agy-sc-model-list');
+                for (const [val, title, meta] of modelOpts) {
+                    const isSel = val === curModel;
+                    const ob = mk('button', 'agy-sc-model-opt' + (isSel ? ' selected' : ''));
+                    ob.type = 'button';
+                    const left = mk('span', '');
+                    left.append(document.createTextNode(title), mk('span', 'agy-sc-model-opt-meta', meta));
+                    ob.append(left, mk('span', '', isSel ? '✓' : ''));
+                    ob.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        ctxSmartModelMenuOpen = false;
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/api/crossmem/set-model', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ model: val })
+                            });
+                            const d = await r.json();
+                            if (d && d.ok && d.usageReport) ctxSmartUsage = d.usageReport;
+                            else if (ctxSmartUsage) ctxSmartUsage.configuredModel = val;
+                            ctxSmartStatusMsg = ru
+                                ? `Модель сохранена: ${title}. Нажми «Пересобрать», если хочешь обновить тезисы ею.`
+                                : `Saved model: ${title}. Click Re-run to analyze with it.`;
+                        } catch (err) {}
+                        renderSmartCompactInsidePopover();
+                    });
+                    mList.append(ob);
+                }
+                dr.append(mList);
+            } else {
+                dr.append(mk('div', 'agy-sc-scope-hint', ru
+                    ? 'Можно выбрать любую модель — клик сразу сохраняет выбор. Авто-каскад сам переключится дальше при лимите.'
+                    : 'Pick any model — saved immediately. Auto cascade steps down automatically if a model hits its daily cap.'));
+            }
 
             const ur = ctxSmartUsage;
             if (ur && Array.isArray(ur.models)) {
@@ -3528,42 +3649,54 @@ function initToolkitFeatures() {
         addChip('#fbbf24', ru ? 'Кратко' : 'Brief', 'agy-sc-cnt-brief');
         addChip('#f87171', ru ? 'Убрать' : 'Drop', 'agy-sc-cnt-drop');
 
-        const scopeSeg = mk('div', 'agy-sc-scope-seg');
-        const btnWin = mk('button', 'agy-sc-scope-btn' + (!ctxSmartFullSession ? ' active' : ''), ru ? 'После сжатия' : 'Since compact');
-        btnWin.type = 'button';
-        btnWin.title = ru ? 'Только свежие сообщения после последнего /compact (то, что сейчас в памяти чата)' : 'Only fresh turns since last /compact';
-        btnWin.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!ctxSmartFullSession) return;
-            ctxSmartFullSession = false;
-            void loadSmartCompactPlan(true);
-        });
-        const btnAll = mk('button', 'agy-sc-scope-btn' + (ctxSmartFullSession ? ' active' : ''), ru ? 'Вся история' : 'Full history');
-        btnAll.type = 'button';
-        btnAll.title = ru ? 'Абсолютно весь чат с самого первого сообщения (удобно для переноса в новый чат)' : 'Entire conversation from turn #1';
-        btnAll.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (ctxSmartFullSession) return;
-            ctxSmartFullSession = true;
-            void loadSmartCompactPlan(true);
-        });
-        scopeSeg.append(btnWin, btnAll);
-        legend.append(legItems, scopeSeg);
         const wInfo = ctxSmartPlan.window || {};
+        const cov = wInfo.coverage || {};
+        const bd = wInfo.breakdown || null;
         const winN = Number(wInfo.windowTurnCount || 0);
         const totN = Number(wInfo.totalSessionTurns || winN);
-        const hasOlder = totN > winN && winN > 0;
+        const totCp = Number(wInfo.totalCheckpoints || cov.totalCheckpoints || 0);
+        const newAfterCp = cov.newTurnsAfterCheckpoint !== undefined
+            ? Number(cov.newTurnsAfterCheckpoint)
+            : Math.max(0, winN - (cov.hasCheckpoint ? 1 : 0));
+
+        // Clean single-mode default: analyze 100% of active chat memory; quiet optional archive link for multi-stage chats!
+        if (totCp >= 2 || ctxSmartFullSession) {
+            const archBtn = mk('button', 'agy-sc-archive-link' + (ctxSmartFullSession ? ' active' : ''), ctxSmartFullSession
+                ? (ru ? '← К текущей памяти' : '← Active memory')
+                : (ru ? `Архив всех ${totCp} этапов →` : `Archive (${totCp} stages) →`));
+            archBtn.type = 'button';
+            archBtn.title = ctxSmartFullSession
+                ? (ru ? 'Вернуться к текущему контексту этого чата (из кэша, 0 запросов)' : 'Return to active chat memory (cached, 0 req)')
+                : (ru ? 'Обзор ключевых вех с первого дня для переноса в новый чат (кэшируется отдельно)' : 'Overview of milestones from day 1 for new-chat handoff (cached separately)');
+            archBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartFullSession = !ctxSmartFullSession;
+                // Uses persistent SQLite + in-memory cache: switching back & forth costs 0 API requests!
+                void loadSmartCompactPlan(false);
+            });
+            legend.append(legItems, archBtn);
+        } else {
+            legend.append(legItems);
+        }
+
+        const liveTok = Number((lastContextData && lastContextData.convId === ctxSmartConvId ? lastContextData.contextUsed : 0) || bd?.lastTelemetryTokens || 0);
+        const liveTokLabel = liveTok > 0 ? formatCompactTokens(liveTok) : '';
+        const noisePct = bd && bd.toolAndThinkingPct >= 35 ? bd.toolAndThinkingPct : 0;
         const scopeHintText = ctxSmartFullSession
-            ? (ru
-                ? `Вся история: все ${totN} сообщений с самого первого дня — удобно, чтобы собрать итог и перейти в новый чат.`
-                : `Full history: all ${totN} turns from turn #1 — best for moving to a new chat.`)
-            : (hasOlder
+            ? (cov.kind === 'checkpoints_timeline'
                 ? (ru
-                    ? `После сжатия: только последние ${winN} из ${totN} сообщений (старые ${totN - winN} уже были сжаты раньше).`
-                    : `Since compact: latest ${winN} of ${totN} turns (${totN - winN} earlier turns already compacted).`)
+                    ? `Обзор с первого дня: ${cov.sampledCheckpoints} из ${cov.totalCheckpoints} этапов (${cov.firstDate || '—'}…${cov.lastDate || '—'}, всего ${totN} реплик) — для переноса в новый чат.`
+                    : `Full timeline: ${cov.sampledCheckpoints} of ${cov.totalCheckpoints} milestones (${cov.firstDate || '—'}…${cov.lastDate || '—'}, ${totN} turns) — best for a new chat.`)
                 : (ru
-                    ? `В этом чате ещё не было сжатий — анализируются все ${totN} сообщений.`
-                    : `No earlier compaction yet — analyzing all ${totN} turns.`));
+                    ? `Архив всего чата: ${totN} ${pluralRuWord(totN, 'сообщение', 'сообщения', 'сообщений')} с начала.`
+                    : `Full chat archive: ${totN} turns from the start.`))
+            : (cov.hasCheckpoint
+                ? (ru
+                    ? `В памяти${liveTokLabel ? ` ${liveTokLabel}` : ''}: прошлый итог + ${newAfterCp} ${pluralRuWord(newAfterCp, 'новое сообщение', 'новых сообщения', 'новых сообщений')}${noisePct ? `; ~${noisePct}% — логи инструментов и файлы (сжимаются автоматически)` : ''}.`
+                    : `In memory${liveTokLabel ? ` (${liveTokLabel})` : ''}: previous summary + ${newAfterCp} new turns${noisePct ? `; ~${noisePct}% is tool logs & files (auto-compressed)` : ''}.`)
+                : (ru
+                    ? `В памяти весь чат целиком: ${totN} ${pluralRuWord(totN, 'сообщение', 'сообщения', 'сообщений')}${noisePct ? `; ~${noisePct}% — логи инструментов и файлы` : ''}.`
+                    : `Full chat in memory: ${totN} turns${noisePct ? `; ~${noisePct}% is tool logs & files` : ''}.`));
         meterWrap.append(bar, legend, mk('div', 'agy-sc-scope-hint', scopeHintText));
         ctxPopover.append(meterWrap);
 
@@ -4102,7 +4235,7 @@ function initToolkitFeatures() {
 
         const fRight = mk('span', '');
         fRight.style.cssText = 'display:inline-flex;gap:8px;align-items:center;';
-        const btnNewChat = mk('button', 'agy-sc-btn', ru ? 'В новый чат' : 'To new chat');
+        const btnNewChat = mk('button', 'agy-sc-btn' + (ctxSmartFullSession ? ' primary' : ''), ru ? 'В новый чат' : 'To new chat');
         btnNewChat.type = 'button';
         btnNewChat.title = ru ? 'Скопирует конспект для нового чата (или Codex / Claude) и сохранит его в память' : 'Copies handoff summary and saves to memory';
         btnNewChat.addEventListener('click', async (e) => {
@@ -4123,7 +4256,7 @@ function initToolkitFeatures() {
             } finally { btnNewChat.disabled = false; renderSmartCompactInsidePopover(); }
         });
 
-        const btnGo = mk('button', 'agy-sc-btn primary', ru ? 'Сжать этот чат' : 'Compact chat');
+        const btnGo = mk('button', 'agy-sc-btn' + (ctxSmartFullSession ? '' : ' primary'), ru ? 'Сжать этот чат' : 'Compact chat');
         btnGo.type = 'button';
         btnGo.addEventListener('click', async (e) => {
             e.stopPropagation();
@@ -4704,6 +4837,15 @@ function initToolkitFeatures() {
         }, delayMs);
     }
 
+    function safeRefreshContextPopoverFromPoll() {
+        // Never wipe & rebuild Smart Compact / Language popover DOM during background 4s polling
+        // (prevents snapping model picker / text editing / voice dictation closed!).
+        if (ctxSmartMode || ctxLangMode) return;
+        const ae = document.activeElement;
+        if (ae && ctxPopover.contains(ae) && /^(SELECT|INPUT|TEXTAREA)$/i.test(ae.tagName)) return;
+        renderContextPopover();
+    }
+
     async function pollContextUsage(showLoadingMinMs = 0) {
         const cfg = getToolkitSettings();
         if (!cfg.contextEnabled || document.hidden) {
@@ -4717,7 +4859,7 @@ function initToolkitFeatures() {
             isLoadingContext = false;
             lastContextData = null;
             renderContextMiniBar();
-            renderContextPopover();
+            safeRefreshContextPopoverFromPoll();
             ctxToast.classList.remove('visible');
             return;
         }
@@ -4729,7 +4871,7 @@ function initToolkitFeatures() {
             if (!resp.ok) {
                 isLoadingContext = false;
                 renderContextMiniBar();
-                renderContextPopover();
+                safeRefreshContextPopoverFromPoll();
                 return;
             }
             const data = await resp.json();
@@ -4743,14 +4885,14 @@ function initToolkitFeatures() {
             isLoadingContext = false;
             lastContextData = data;
             renderContextMiniBar();
-            renderContextPopover();
+            safeRefreshContextPopoverFromPoll();
             maybeTriggerThresholdToast(data);
             maybeScheduleQuotaOnContextGrowth(data);
         } catch (e) {
             if (mySeq !== ctxReqSeq) return;
             isLoadingContext = false;
             renderContextMiniBar();
-            renderContextPopover();
+            safeRefreshContextPopoverFromPoll();
         }
     }
 
@@ -4947,6 +5089,8 @@ function initToolkitFeatures() {
         lastCtxAnchorEl = anchorEl || document.getElementById('agy-ctx-mini-bar') || document.getElementById('antigravity-version-btn');
         ctxLangMode = false;
         ctxSmartMode = true;
+        ctxSmartModelMenuOpen = false;
+        if (getActiveConversationId() !== ctxSmartConvId) ctxSmartFullSession = false;
         ctxPopover.classList.remove('is-lang-menu');
         ctxPopover.classList.add('open', 'is-smart-compact');
         positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, Math.min(560, window.innerWidth - 24));
