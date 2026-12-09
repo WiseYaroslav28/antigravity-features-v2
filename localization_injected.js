@@ -117,13 +117,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.3 + CrossMem v1.7.0-beta.2: авто-охлаждение зависающих моделей Gemini (408 timeout → 4 мин, 503 high demand → 2 мин, лимит ожидания 22с в каскаде — убраны 3-минутные песочные часы Летописца), живой выбор моделей из локальных CLI (agy models + Codex models_cache.json без хардкода устаревших моделей) и обновлённый 7-шаговый тур на 12 языках (включая Модели, CLI-тандем, Модули и квоты 5h/1w).";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.4 + CrossMem v1.7.0-beta.3: SSE-стриминг с живым heartbeat для Gemini/Gemma (живая модель не обрывается при долгой генерации, а зависшая без байтов 12–14с сразу сменяется следующей + охлаждение 4 мин) и динамическая версия CrossMem напрямую из package.json.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.4.0-beta.3';
+const AGY_TOOLKIT_VERSION = '5.4.0-beta.4';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
