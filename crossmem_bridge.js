@@ -167,6 +167,12 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
       }
     } catch {}
 
+    // Remove any standalone CrossMem Sidecar plugin (`crossmem-pane`) so AntiGravity Features users never see duplicate UI!
+    try {
+      const stalePane = path.join(os.homedir(), '.gemini', 'config', 'plugins', 'crossmem-pane');
+      if (fs.existsSync(stalePane)) fs.rmSync(stalePane, { recursive: true, force: true });
+    } catch {}
+
     const newVer = readPkgVersionSafe(bundleDir) || cleanVer;
     if (typeof logFn === 'function') logFn(`[CrossMemSync] Synced CrossMem v${newVer} from ${CROSSMEM_REPO} (${fetched.channel}).`);
     return { ok: true, updated: true, from: currentVer || 'none', version: newVer, channel: fetched.channel };
@@ -904,6 +910,11 @@ export async function getCrossmemCliStatus(toolkitDir, opts = {}) {
 
 export async function startCrossmemHotCliBroker(toolkitDir, logFn = null) {
   try {
+    // Ensure standalone CrossMem Sidecar pane is cleaned up when AntiGravity Features is running (zero duplicate UI!)
+    try {
+      const stalePane = path.join(os.homedir(), '.gemini', 'config', 'plugins', 'crossmem-pane');
+      if (fs.existsSync(stalePane)) fs.rmSync(stalePane, { recursive: true, force: true });
+    } catch {}
     const cm = await loadCrossmemModule(toolkitDir);
     if (!cm || typeof cm.startHotCliBroker !== 'function') return { ok: false, reason: 'unavailable' };
     const r = await cm.startHotCliBroker();

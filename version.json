@@ -1,9 +1,9 @@
 {
-  "version": "5.2.1",
-  "crossmemVersion": "1.4.0",
+  "version": "5.2.2",
+  "crossmemVersion": "1.5.0",
   "backendApiVersion": 12,
-  "releasedAt": "2026-12-09T19:59:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v5.2.1 + CrossMem v1.4.0: горячий пул подписок CLI (AntiGravity CLI / Codex CLI через постоянные JSON-RPC демоны с автосном 15 мин, ~3.5 сек на ход без API-ключей + Gemini CLI и Claude Code CLI), тандемное распределение по задачам (быстрый Gemini Decision API 0.4 сек для радара + горячий agy Hydrogen / Codex для Летописца и Умного сжатия с автоматическим каскадом), переключатель ожидания свежей записи памяти и единый блок настройки CLI/тандема во вкладке «Модели».",
+  "releasedAt": "2026-12-09T21:10:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v5.2.2 + CrossMem v1.5.0: полностью убран дублирующий пункт CrossMem из левой панели «Плагины» и меню «Обзор → Плагины» при установленном AntiGravity Features (управление остаётся в одном месте — в верхней шапке), для чистого CrossMem без Features добавлен нативный чат-привязанный AUX_PANE Sidecar по стандарту плагина «Рой» с точным conversationId и 1-в-1 цифрами, а MCP App для Codex/Claude обновлён до полного паритета (квоты, CLI-подписки, тандем, Контекст агента, Весь проект / Только чат).",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",
