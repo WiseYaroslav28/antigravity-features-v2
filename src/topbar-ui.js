@@ -6196,8 +6196,15 @@ function initLanguageSwitcher() {
         window.__antigravity_http_reloading = true;
         try {
             const url = 'http://127.0.0.1:39228/localization.js?v=' + encodeURIComponent(targetVersion || '') + '&cb=' + now;
-            const resp = await fetch(url, { cache: 'no-store' });
-            if (!resp.ok) return false;
+            let resp = null;
+            try {
+                resp = await fetch(url, { cache: 'no-store' });
+            } catch (e1) {
+                // Retry once after 380ms in case backend is mid-Hot-Handoff (~150ms port swap)
+                await new Promise((r) => setTimeout(r, 380));
+                resp = await fetch(url + 'r', { cache: 'no-store' });
+            }
+            if (!resp || !resp.ok) return false;
             const code = await resp.text();
             if (!code || code.length < 50000 || !code.includes('ANTIGRAVITY_LOC_SUPERSEDED')) return false;
             window.__antigravity_last_loc_code = code;

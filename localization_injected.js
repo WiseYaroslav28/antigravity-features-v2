@@ -117,7 +117,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.5 + CrossMem v1.7.0-beta.4: честная подпись и понятные настройки Летописца (галочка ожидания до 3 с только в «Каждый ход», без обрезки текста, Stop-хук сохраняется в «Только запись»), скрытие пустых 0-ходовых сессий Codex/Claude из счётчиков, фикс backendApiVersion (12) и явный индикатор «Требуется перезапуск» после обновления бэкенда/CrossMem.";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.6 + CrossMem v1.7.0-beta.4: бесшовное обновление бэкенда без перезапуска AntiGravity (Hot Backend Handoff через --http-daemon за ~0.3с — чаты, агенты и MCP-канал не прерываются; рестарт IDE нужен только при редких правках app.asar) + автоматическое обновление при изменении версии на диске.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -44144,8 +44144,15 @@ function initLanguageSwitcher() {
         window.__antigravity_http_reloading = true;
         try {
             const url = 'http://127.0.0.1:39228/localization.js?v=' + encodeURIComponent(targetVersion || '') + '&cb=' + now;
-            const resp = await fetch(url, { cache: 'no-store' });
-            if (!resp.ok) return false;
+            let resp = null;
+            try {
+                resp = await fetch(url, { cache: 'no-store' });
+            } catch (e1) {
+                // Retry once after 380ms in case backend is mid-Hot-Handoff (~150ms port swap)
+                await new Promise((r) => setTimeout(r, 380));
+                resp = await fetch(url + 'r', { cache: 'no-store' });
+            }
+            if (!resp || !resp.ok) return false;
             const code = await resp.text();
             if (!code || code.length < 50000 || !code.includes('ANTIGRAVITY_LOC_SUPERSEDED')) return false;
             window.__antigravity_last_loc_code = code;

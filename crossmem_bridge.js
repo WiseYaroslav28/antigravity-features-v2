@@ -1575,3 +1575,16 @@ export function startCrossmemChronicleWatcher(toolkitDir, logFn = null) {
   }, chronicleWatcherState.intervalMs);
   if (typeof chronicleWatchTimer.unref === 'function') chronicleWatchTimer.unref();
 }
+
+export function stopCrossmemChronicleWatcher() {
+  if (chronicleWarmTimer) {
+    clearTimeout(chronicleWarmTimer);
+    chronicleWarmTimer = null;
+  }
+  if (chronicleWatchTimer) {
+    clearInterval(chronicleWatchTimer);
+    chronicleWatchTimer = null;
+  }
+  chronicleWatcherState.started = false;
+  return { ok: true, crystallizing: Boolean(chronicleWatcherState.crystallizing) };
+}

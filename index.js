@@ -8,7 +8,7 @@ import http from "http";
 import https from "https";
 import os from "os";
 import { fileURLToPath } from 'url';
-import { exec, execFile, execSync, spawn } from 'child_process';
+import { exec, execFile, execFileSync, execSync, spawn } from 'child_process';
 import crypto from "crypto";
 import { startBackupLoop, runBackupCycle } from "./backup_manager.js";
 import { syncMemoryGraph, getMemoryGraphStats, getRelatedConversations, getGraphBoostMap } from "./memory_graph.js";
@@ -63,8 +63,10 @@ import {
   applyCrossmemHistorySync,
   getCrossmemChroniclePreview,
   getCrossmemCliStatus,
+  getCrossmemChronicleWatcherState,
   getDiskCrossmemVersion,
   startCrossmemChronicleWatcher,
+  stopCrossmemChronicleWatcher,
   startCrossmemHotCliBroker,
   syncCrossmemFromRelease,
   runSmartCompactSaveHandoff
@@ -98,11 +100,35 @@ const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "conf
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 12; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const CLI_ARGS = process.argv.slice(2);
+function readCliArgValue(flag) {
+  const idx = CLI_ARGS.indexOf(flag);
+  if (idx >= 0 && CLI_ARGS[idx + 1] && !CLI_ARGS[idx + 1].startsWith('--')) return CLI_ARGS[idx + 1];
+  const eq = CLI_ARGS.find((a) => a.startsWith(`${flag}=`));
+  return eq ? eq.slice(flag.length + 1) : '';
+}
+const IS_HTTP_DAEMON = (
+  CLI_ARGS.includes('--http-daemon') ||
+  process.env.AGY_HTTP_DAEMON === '1' ||
+  process.env.VITC_STANDALONE_DAEMON === '1'
+);
+const IS_TEST_MINIMAL = CLI_ARGS.includes('--test-minimal') || process.env.AGY_TEST_MINIMAL === '1';
+const WATCH_PID = Math.max(0, parseInt(readCliArgValue('--watch-pid') || process.env.AGY_WATCH_PID || '0', 10) || 0);
+const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--port') || process.env.AGY_CONTROL_PORT || '39228', 10) || 39228));
+const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
+const DAEMON_BOOT_AT = Date.now();
+
+const BACKEND_API_VERSION = 13; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
 let backendRestartPending = false;
+let __handoffInFlight = false;
+let __handoffDeferredTimer = null;
+let __handedOffToDaemon = false;
+let __primaryLoopsStarted = false;
+const __primaryTimers = [];
+let __daemonWatchdogTimer = null;
 
 let __wrappedModulePromise = null;
 function loadWrappedModule() {
@@ -3303,11 +3329,7 @@ const controlServer = http.createServer(async (req, res) => {
     const localInfo = getLocalVersionInfo();
     if (!bootLocalVersion && localInfo.version) bootLocalVersion = localInfo.version;
     const diskCrossmemVer = getDiskCrossmemVersion(__dirname);
-    const isBackendRestartNeeded = Boolean(
-      backendRestartPending
-      || (bootLocalVersion && localInfo.version && localInfo.version !== bootLocalVersion)
-      || (BOOT_CROSSMEM_VERSION && diskCrossmemVer && diskCrossmemVer !== BOOT_CROSSMEM_VERSION)
-    );
+    const isBackendRestartNeeded = Boolean(backendRestartPending);
     const settings = getSettings();
     const locMeta = getLocalizationFileMeta(false);
     const effectiveRemoteVersion = (latestRemoteVersion && compareSemver(latestRemoteVersion, localInfo.version) >= 0)
@@ -3321,7 +3343,12 @@ const controlServer = http.createServer(async (req, res) => {
       updatePending: pendingPatchToApply || isBackendRestartNeeded,
       asarUnpatched: pendingPatchToApply,
       backendRestartPending: isBackendRestartNeeded,
+      hotHandoffSupported: true,
+      pid: process.pid,
+      isHttpDaemon: IS_HTTP_DAEMON,
       bootVersion: bootLocalVersion || localInfo.version,
+      bootCrossmemVersion: BOOT_CROSSMEM_VERSION,
+      diskCrossmemVersion: diskCrossmemVer,
       version: localInfo.version,
       changelog: localInfo.changelog || "",
       latestRemoteVersion: effectiveRemoteVersion,
@@ -3573,14 +3600,56 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/api/reload-backend') {
+    if (req.method !== 'POST') {
+      res.writeHead(405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Method not allowed' }));
+      return;
+    }
+    if (!isLocalRequestOriginAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+    const immediate = !(req.url || '').includes('wait=1');
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, status: 'reloading', fromPid: process.pid, port: CONTROL_PORT }));
+    setTimeout(() => {
+      void triggerHotBackendHandoff('api_reload_backend', { immediate });
+    }, 60);
+    return;
+  }
+
+  if (reqPath === '/shutdown') {
+    if (req.method !== 'POST') {
+      res.writeHead(405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Method not allowed' }));
+      return;
+    }
+    if (!isLocalRequestOriginAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, pid: process.pid, isHttpDaemon: IS_HTTP_DAEMON }));
+    setTimeout(() => {
+      stopAllPrimaryLoops();
+      try { controlServer.close(); } catch {}
+      if (IS_HTTP_DAEMON) process.exit(0);
+    }, 60);
+    return;
+  }
+
   if (req.url === '/restart') {
     log("1-Click Restart requested from UI widget! Launching exit_patcher.cjs --restart...");
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, message: "Restarting AntiGravity..." }));
 
     spawnExitPatcher(['--restart']);
-    // Release port 39228 promptly so the relaunched IDE's new index.js owns primary instance without EADDRINUSE
+    // Release port promptly so the relaunched IDE's new index.js owns primary instance without EADDRINUSE
     setTimeout(() => {
+      stopAllPrimaryLoops();
       try { controlServer.close(); } catch (e) {}
       process.exit(0);
     }, 150);
@@ -3591,30 +3660,252 @@ const controlServer = http.createServer(async (req, res) => {
   res.end();
 });
 
+function isLocalRequestOriginAllowed(req) {
+  const origin = String(req?.headers?.origin || '').trim();
+  if (!origin) return true;
+  return /^(https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?|file:\/\/|vscode-webview:\/\/|plugin:\/\/|app:\/\/|null)/i.test(origin);
+}
+
+function persistHotHandoffNotice(transition) {
+  if (!transition || typeof transition !== 'object') return;
+  try {
+    fs.mkdirSync(path.dirname(HOT_HANDOFF_NOTICE_FILE), { recursive: true });
+    fs.writeFileSync(HOT_HANDOFF_NOTICE_FILE, JSON.stringify({ ...transition, savedAt: Date.now() }), 'utf8');
+  } catch {}
+}
+
+function hydrateHotHandoffNoticeIfFresh() {
+  try {
+    if (!fs.existsSync(HOT_HANDOFF_NOTICE_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(HOT_HANDOFF_NOTICE_FILE, 'utf8') || '{}');
+    try { fs.unlinkSync(HOT_HANDOFF_NOTICE_FILE); } catch {}
+    if (raw && raw.to && Number(raw.savedAt || 0) > 0 && (Date.now() - Number(raw.savedAt)) < 120_000) {
+      hotUpdateNotice = {
+        from: raw.from || '',
+        to: raw.to,
+        changelog: raw.changelog || '',
+        updatedAt: raw.updatedAt || new Date().toISOString(),
+      };
+    }
+  } catch {}
+}
+
+function stopAllPrimaryLoops() {
+  isPrimaryUiInstance = false;
+  __primaryLoopsStarted = false;
+  while (__primaryTimers.length > 0) {
+    const t = __primaryTimers.pop();
+    try { clearTimeout(t); } catch {}
+    try { clearInterval(t); } catch {}
+  }
+  if (__handoffDeferredTimer) {
+    clearTimeout(__handoffDeferredTimer);
+    __handoffDeferredTimer = null;
+  }
+  if (__daemonWatchdogTimer) {
+    clearInterval(__daemonWatchdogTimer);
+    __daemonWatchdogTimer = null;
+  }
+  try { stopCrossmemChronicleWatcher(); } catch {}
+}
+
+function isPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err && err.code === 'EPERM';
+  }
+}
+
+function startDaemonOrphanWatchdog() {
+  if (!IS_HTTP_DAEMON || __daemonWatchdogTimer) return;
+  const checkMs = Math.max(200, parseInt(process.env.AGY_ORPHAN_CHECK_MS || '10000', 10) || 10000);
+  const idleLimitMs = Math.max(500, parseInt(process.env.AGY_ORPHAN_IDLE_MS || '45000', 10) || 45000);
+  __daemonWatchdogTimer = setInterval(() => {
+    if (__handoffInFlight) return;
+    const parentAlive = WATCH_PID > 0 ? isPidAlive(WATCH_PID) : false;
+    if (parentAlive) return;
+    const lastSeen = Math.max(DAEMON_BOOT_AT, lastUiHeartbeatAt || 0);
+    if ((Date.now() - lastSeen) >= idleLimitMs) {
+      log(`[HttpDaemon] Parent MCP process (${WATCH_PID || 'none'}) gone and UI inactive for ${Math.round((Date.now() - lastSeen) / 1000)}s. Exiting cleanly.`);
+      stopAllPrimaryLoops();
+      try { controlServer.close(); } catch {}
+      setTimeout(() => process.exit(0), 80);
+    }
+  }, checkMs);
+  if (typeof __daemonWatchdogTimer.unref === 'function') __daemonWatchdogTimer.unref();
+}
+
+async function triggerHotBackendHandoff(reason = 'update', opts = {}) {
+  if (__handoffInFlight || IS_HEADLESS_SUBAGENT_CALL) {
+    return { ok: true, status: 'already_in_progress' };
+  }
+  if (!isPrimaryUiInstance) {
+    return { ok: false, error: 'not_primary_instance' };
+  }
+  const watcherSt = typeof getCrossmemChronicleWatcherState === 'function' ? getCrossmemChronicleWatcherState() : null;
+  if (!opts.immediate && watcherSt?.crystallizing) {
+    const deferCount = Number(opts._deferCount || 0);
+    if (deferCount < 15) {
+      if (!__handoffDeferredTimer) {
+        __handoffDeferredTimer = setTimeout(() => {
+          __handoffDeferredTimer = null;
+          void triggerHotBackendHandoff(reason, { ...opts, _deferCount: deferCount + 1 });
+        }, 3000);
+        if (typeof __handoffDeferredTimer.unref === 'function') __handoffDeferredTimer.unref();
+      }
+      log(`[HotHandoff] Deferred (${reason}): Chronicle watcher busy (retry #${deferCount + 1}).`);
+      return { ok: true, status: 'deferred_watcher_busy' };
+    }
+  }
+
+  __handoffInFlight = true;
+  if (__handoffDeferredTimer) {
+    clearTimeout(__handoffDeferredTimer);
+    __handoffDeferredTimer = null;
+  }
+
+  // Validate syntax of index.js BEFORE releasing port so a corrupted file never leaves UI without backend
+  try {
+    execFileSync(process.execPath, ['--check', __filename], { windowsHide: true, stdio: 'ignore', timeout: 8000 });
+  } catch (syntaxErr) {
+    __handoffInFlight = false;
+    backendRestartPending = true;
+    log(`[HotHandoff] Aborted (${reason}): index.js syntax check failed: ${syntaxErr.message}`);
+    return { ok: false, error: 'syntax_check_failed' };
+  }
+
+  if (hotUpdateNotice) persistHotHandoffNotice(hotUpdateNotice);
+  log(`[HotHandoff] Starting seamless handoff (reason=${reason}, fromPid=${process.pid}, isDaemon=${IS_HTTP_DAEMON}, port=${CONTROL_PORT})...`);
+
+  stopAllPrimaryLoops();
+  __handedOffToDaemon = true;
+
+  const rootWatchPid = IS_HTTP_DAEMON ? WATCH_PID : process.pid;
+
+  await new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    const hardTimer = setTimeout(() => {
+      try { if (typeof controlServer.closeAllConnections === 'function') controlServer.closeAllConnections(); } catch {}
+      finish();
+    }, 600);
+    if (typeof hardTimer.unref === 'function') hardTimer.unref();
+    try {
+      controlServer.close(() => {
+        clearTimeout(hardTimer);
+        finish();
+      });
+      if (typeof controlServer.closeIdleConnections === 'function') {
+        controlServer.closeIdleConnections();
+      }
+    } catch {
+      clearTimeout(hardTimer);
+      finish();
+    }
+  });
+
+  const daemonArgs = [__filename, '--http-daemon'];
+  if (rootWatchPid > 0) daemonArgs.push('--watch-pid', String(rootWatchPid));
+  if (CONTROL_PORT !== 39228) daemonArgs.push('--port', String(CONTROL_PORT));
+  if (IS_TEST_MINIMAL) daemonArgs.push('--test-minimal');
+
+  try {
+    const child = spawn(process.execPath, daemonArgs, {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+      cwd: __dirname,
+      env: {
+        ...process.env,
+        AGY_HTTP_DAEMON: '1',
+        ...(rootWatchPid > 0 ? { AGY_WATCH_PID: String(rootWatchPid) } : {}),
+        ...(CONTROL_PORT !== 39228 ? { AGY_CONTROL_PORT: String(CONTROL_PORT) } : {}),
+        ...(IS_TEST_MINIMAL ? { AGY_TEST_MINIMAL: '1' } : {}),
+        AGY_HANDOFF_FROM_VER: bootLocalVersion || '',
+      },
+    });
+    child.unref();
+    log(`[HotHandoff] Spawned fresh --http-daemon (newPid=${child.pid}, watchPid=${rootWatchPid}, keepMcpAlive=${!IS_HTTP_DAEMON}).`);
+    if (IS_HTTP_DAEMON) {
+      setTimeout(() => process.exit(0), 100);
+    }
+    return { ok: true, status: 'handed_off', newPid: child.pid, keptMcpAlive: !IS_HTTP_DAEMON };
+  } catch (spawnErr) {
+    __handoffInFlight = false;
+    backendRestartPending = true;
+    log(`[HotHandoff] Failed to spawn fresh daemon: ${spawnErr.message}`);
+    return { ok: false, error: spawnErr.message };
+  }
+}
+
 let __patchRebuildInFlight = false;
 let __patchRebuildQueued = null;
+let __daemonListenAttempts = 0;
+
+function onControlServerListening() {
+  isPrimaryUiInstance = true;
+  hydrateHotHandoffNoticeIfFresh();
+  log(`Control HTTP server listening on 127.0.0.1:${CONTROL_PORT} (pid=${process.pid}, daemon=${IS_HTTP_DAEMON})`);
+  if (IS_HTTP_DAEMON) {
+    startDaemonOrphanWatchdog();
+  }
+  if (!IS_TEST_MINIMAL) {
+    try { startCrossmemChronicleWatcher(__dirname, log); } catch (e) {}
+    try { startCrossmemHotCliBroker(__dirname, log).catch(() => {}); } catch (e) {}
+    // Only the single primary UI instance (port owner) checks/rebuilds app.asar.patched,
+    // preventing secondary short-lived MCP stdio connections from racing on app.asar.patched!
+    try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
+    try { startPrimaryLoops(); } catch (e) {}
+  }
+}
 
 controlServer.on('error', (err) => {
   if (err && err.code === 'EADDRINUSE') {
+    if (IS_HTTP_DAEMON && __daemonListenAttempts < 40) {
+      __daemonListenAttempts += 1;
+      setTimeout(() => {
+        try { controlServer.listen(CONTROL_PORT, '127.0.0.1', onControlServerListening); } catch {}
+      }, 80);
+      return;
+    }
     isPrimaryUiInstance = false;
-  } else if (!IS_HEADLESS_SUBAGENT_CALL) {
+    if (IS_HTTP_DAEMON) {
+      log(`[HttpDaemon] Port ${CONTROL_PORT} remained occupied after ${__daemonListenAttempts} retries. Exiting duplicate daemon cleanly.`);
+      process.exit(0);
+    } else if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
+      // Secondary MCP instance: if the active HTTP owner is running an older backend/CrossMem version,
+      // nudge it to hand off seamlessly to the fresh code on disk.
+      setTimeout(async () => {
+        try {
+          const stRes = await fetch(`http://127.0.0.1:${CONTROL_PORT}/status`);
+          if (!stRes.ok) return;
+          const st = await stRes.json();
+          const needVer = Boolean(st?.hotHandoffSupported && bootLocalVersion && st.bootVersion && st.bootVersion !== bootLocalVersion);
+          const needCm = Boolean(st?.hotHandoffSupported && BOOT_CROSSMEM_VERSION && st.bootCrossmemVersion && st.bootCrossmemVersion !== BOOT_CROSSMEM_VERSION);
+          if (needVer || needCm) {
+            await fetch(`http://127.0.0.1:${CONTROL_PORT}/api/reload-backend`, { method: 'POST' });
+          }
+        } catch {}
+      }, 600);
+    }
+  } else if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
     // Non-EADDRINUSE (e.g. Hyper-V/WinNAT EACCES): still allow primary hash check to run
     try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
   }
   if (!IS_HEADLESS_SUBAGENT_CALL) {
-    log(`Control HTTP server port 39228 notice: ${err.message}`);
+    log(`Control HTTP server port ${CONTROL_PORT} notice: ${err.message}`);
   }
 });
 
 if (!IS_HEADLESS_SUBAGENT_CALL) {
-  controlServer.listen(39228, '127.0.0.1', () => {
-    log("Control HTTP server listening on 127.0.0.1:39228");
-    try { startCrossmemChronicleWatcher(__dirname, log); } catch (e) {}
-    try { startCrossmemHotCliBroker(__dirname, log).catch(() => {}); } catch (e) {}
-    // Only the single primary UI instance (port 39228 owner) checks/rebuilds app.asar.patched,
-    // preventing secondary short-lived MCP stdio connections from racing on app.asar.patched!
-    try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
-  });
+  controlServer.listen(CONTROL_PORT, '127.0.0.1', onControlServerListening);
 }
 
 // Fast SHA-256 hash comparison: verifies if app.asar is already our patched version with zero file scanning
@@ -4088,23 +4379,34 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     // Immediately hot-reload localization into all open AntiGravity windows via CDP
     await forceHotReloadLocalization();
 
-    // Rebuild app.asar.patched in background and arm exit_patcher
-    const needsRestart = !!remoteMeta.requiresRestart || autoPatcherChanged || backendApiChanged || crossmemUpdated;
-    if (needsRestart) backendRestartPending = true;
-    rebuildPatchedAsarInBackground(needsRestart);
+    // Rebuild app.asar.patched in background and arm exit_patcher.
+    // ONLY auto_patcher.cjs / explicit requiresAsarRestart actually require an Electron IDE restart;
+    // backend/CrossMem updates seamlessly hand off to a fresh --http-daemon in ~0.3s with ZERO IDE restart!
+    const needsAsarRestart = autoPatcherChanged || !!remoteMeta.requiresAsarRestart;
+    const needsBackendReload = backendApiChanged || crossmemUpdated || !!remoteMeta.requiresRestart || needsAsarRestart;
+    rebuildPatchedAsarInBackground(needsAsarRestart);
 
-    if (!needsRestart) {
+    if (!needsAsarRestart) {
       hotUpdateNotice = transition;
+      persistHotHandoffNotice(transition);
+    }
+
+    if (needsBackendReload && isPrimaryUiInstance) {
+      // Delay briefly so /check-update response & immediate /localization.js pull finish before port handoff
+      setTimeout(() => {
+        void triggerHotBackendHandoff('github_auto_update', { immediate: true });
+      }, 900);
     }
 
     const freshMeta = getLocalizationFileMeta(false);
-    log(`[AutoUpdater] Successfully updated v${localVersion} -> v${remoteMeta.version} (needsRestart=${needsRestart}, hash=${freshMeta?.hash || 'none'}).`);
+    log(`[AutoUpdater] Successfully updated v${localVersion} -> v${remoteMeta.version} (needsAsarRestart=${needsAsarRestart}, hotBackendReload=${needsBackendReload}, hash=${freshMeta?.hash || 'none'}).`);
     return {
       status: "updated",
       from: localVersion,
       to: remoteMeta.version,
       changelog: transition.changelog,
-      requiresRestart: needsRestart,
+      requiresRestart: needsAsarRestart,
+      hotBackendReload: needsBackendReload,
       localizationHash: freshMeta ? freshMeta.hash : null
     };
   } catch (err) {
@@ -4127,7 +4429,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
 }
 
 // Sync skill on startup (ASAR hash check runs inside primary controlServer.listen callback above)
-if (!IS_HEADLESS_SUBAGENT_CALL) {
+if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
   syncAntigravityMemorySkill();
 }
 
@@ -4152,6 +4454,13 @@ server.tool(
     }
     const localInfo = getLocalVersionInfo();
     const locMeta = getLocalizationFileMeta(false);
+    let daemonStatus = null;
+    if (__handedOffToDaemon) {
+      try {
+        const r = await fetch(`http://127.0.0.1:${CONTROL_PORT}/status`);
+        if (r.ok) daemonStatus = await r.json();
+      } catch {}
+    }
     return {
       content: [
         {
@@ -4159,15 +4468,20 @@ server.tool(
           text: JSON.stringify(
             {
               status: "running",
-              version: localInfo.version,
-              latestRemoteVersion: latestRemoteVersion || localInfo.version,
-              lastUpdateCheckAt,
-              versionTransition,
-              updatePending: pendingPatchToApply,
+              pid: daemonStatus?.pid || process.pid,
+              mcpPid: process.pid,
+              handedOffToDaemon: __handedOffToDaemon,
+              hotHandoffSupported: true,
+              version: daemonStatus?.version || localInfo.version,
+              bootVersion: daemonStatus?.bootVersion || bootLocalVersion || localInfo.version,
+              latestRemoteVersion: daemonStatus?.latestRemoteVersion || latestRemoteVersion || localInfo.version,
+              lastUpdateCheckAt: daemonStatus?.lastUpdateCheckAt || lastUpdateCheckAt,
+              versionTransition: daemonStatus?.versionTransition || versionTransition,
+              updatePending: daemonStatus ? Boolean(daemonStatus.updatePending) : pendingPatchToApply,
               hotReloadTransport: "http",
-              httpHotReloadUrl: "http://127.0.0.1:39228/localization.js",
-              localizationHash: locMeta ? locMeta.hash : null,
-              uiHeartbeatConnected: (Date.now() - lastUiHeartbeatAt) < 15000,
+              httpHotReloadUrl: `http://127.0.0.1:${CONTROL_PORT}/localization.js`,
+              localizationHash: daemonStatus?.localizationHash || (locMeta ? locMeta.hash : null),
+              uiHeartbeatConnected: daemonStatus ? true : ((Date.now() - lastUiHeartbeatAt) < 15000),
               lastUiVersion,
               cdpConnected,
               injectedTargetsCount: injectedTargets.size,
@@ -4214,6 +4528,15 @@ server.tool(
     force: z.boolean().optional().describe("Force re-download and re-apply even if version number matches")
   },
   async ({ force }) => {
+    if (__handedOffToDaemon) {
+      try {
+        const r = await fetch(`http://127.0.0.1:${CONTROL_PORT}/check-update${force ? '?force=1' : ''}`);
+        if (r.ok) {
+          const j = await r.json();
+          return { content: [{ type: "text", text: JSON.stringify(j, null, 2) }] };
+        }
+      } catch {}
+    }
     const result = await checkAndApplyGithubUpdate({ force: !!force });
     return {
       content: [
@@ -4489,7 +4812,7 @@ server.tool(
 );
 
 // Graceful termination handlers for MCP on Windows (clean exit with zero child processes spawned on refresh)
-if (process.env.VITC_STANDALONE_DAEMON !== "1") {
+if (!IS_HTTP_DAEMON) {
   process.stdin.on("close", () => {
     if (!IS_HEADLESS_SUBAGENT_CALL) {
       log("MCP Stdio connection closed. Exiting process cleanly.");
@@ -4512,38 +4835,48 @@ if (process.env.VITC_STANDALONE_DAEMON !== "1") {
   }
 } else {
   if (!IS_HEADLESS_SUBAGENT_CALL) {
-    log("Standalone Control HTTP Daemon started on port 39228.");
+    log(`Standalone Control HTTP Daemon started on port ${CONTROL_PORT} (watchPid=${WATCH_PID || 'none'}).`);
   }
 }
 
-if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
+function startPrimaryLoops() {
+  if (__primaryLoopsStarted || !isPrimaryUiInstance || IS_HEADLESS_SUBAGENT_CALL || IS_TEST_MINIMAL) return;
+  __primaryLoopsStarted = true;
+  const trackTimer = (id) => {
+    if (id) {
+      if (typeof id.unref === 'function') id.unref();
+      __primaryTimers.push(id);
+    }
+    return id;
+  };
+
   // Start background config backup loop
-  startBackupLoop(30000);
+  trackTimer(startBackupLoop(30000));
 
   // Hydrate recent agy quota snapshot from disk, then refresh gently (every 3m while UI heartbeat is active)
   loadQuotaCacheFromDisk();
-  setTimeout(() => {
+  trackTimer(setTimeout(() => {
     if (!isPrimaryUiInstance) return;
     if ((getSettings().toolkitSettings || {}).quotaEnabled === false) return;
     refreshQuotaUsage({ background: true }).catch(() => {});
-  }, 7000);
-  setInterval(() => {
+  }, 7000));
+  trackTimer(setInterval(() => {
     if (!isPrimaryUiInstance) return;
     if ((getSettings().toolkitSettings || {}).quotaEnabled === false) return;
     if (!lastUiHeartbeatAt || (Date.now() - lastUiHeartbeatAt) > 5 * 60 * 1000) return;
     refreshQuotaUsage({ background: true }).catch(() => {});
-  }, QUOTA_POLL_INTERVAL_MS);
+  }, QUOTA_POLL_INTERVAL_MS));
 
   // Schedule automatic GitHub update checks (10s after boot, then every 30 minutes)
-  setTimeout(() => {
+  trackTimer(setTimeout(() => {
     if (isPrimaryUiInstance) {
       const autoUpd = getSettings().autoUpdate !== false;
       checkAndApplyGithubUpdate({ checkOnly: !autoUpd }).catch(() => {});
     }
-  }, 10000);
+  }, 10000));
 
   // Backfill local skills/ files for legacy v2.2.x installs that auto-healed via flat version.json.files
-  setTimeout(() => {
+  trackTimer(setTimeout(() => {
     if (isPrimaryUiInstance && MANAGED_SKILLS.some((sk) => !fs.existsSync(sk.localPath))) {
       const localVer = (getLocalVersionInfo().version || "").replace(/^v/i, "").trim();
       const tag = localVer ? `v${localVer}` : "";
@@ -4552,13 +4885,17 @@ if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
     if (isPrimaryUiInstance) {
       const cmVer = String(getLocalVersionInfo().crossmemVersion || "").trim();
       if (cmVer) {
-        syncCrossmemFromRelease(__dirname, cmVer, log).catch(() => {});
+        syncCrossmemFromRelease(__dirname, cmVer, log).then((res) => {
+          if (res?.updated && isPrimaryUiInstance) {
+            void triggerHotBackendHandoff('startup_crossmem_sync');
+          }
+        }).catch(() => {});
       }
     }
-  }, 14000);
+  }, 14000));
 
   // Schedule lightweight incremental Memory Graph sync (6s after boot, then every 5 minutes)
-  setTimeout(() => {
+  trackTimer(setTimeout(() => {
     if (isPrimaryUiInstance && (getSettings().toolkitSettings || {}).graphEnabled !== false) {
       syncMemoryGraph(MEMORY_GRAPH_DB).then((r) => {
         if (r && r.ok && r.updatedChats > 0) {
@@ -4566,13 +4903,13 @@ if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
         }
       }).catch(() => {});
     }
-  }, 6000);
+  }, 6000));
 
-  setInterval(() => {
+  trackTimer(setInterval(() => {
     if (isPrimaryUiInstance && (getSettings().toolkitSettings || {}).graphEnabled !== false) {
       syncMemoryGraph(MEMORY_GRAPH_DB).catch(() => {});
     }
-  }, 5 * 60 * 1000);
+  }, 5 * 60 * 1000));
 
   // Schedule gentle incremental ONNX Vector sync ONLY when user explicitly opted in (vectorEnabled === true & model already cached)
   const maybeSyncVectorsQuietly = async (maxChunks) => {
@@ -4593,20 +4930,44 @@ if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
     } catch (e) {}
   };
 
-  setTimeout(() => {
+  trackTimer(setTimeout(() => {
     if (isPrimaryUiInstance) void maybeSyncVectorsQuietly(24);
-  }, 18000);
+  }, 18000));
 
-  setInterval(() => {
+  trackTimer(setInterval(() => {
     if (isPrimaryUiInstance) void maybeSyncVectorsQuietly(16);
-  }, 3 * 60 * 1000);
+  }, 3 * 60 * 1000));
 
-  setInterval(() => {
+  trackTimer(setInterval(() => {
     if (isPrimaryUiInstance) {
       const autoUpd = getSettings().autoUpdate !== false;
       checkAndApplyGithubUpdate({ checkOnly: !autoUpd }).catch(() => {});
     }
-  }, 30 * 60 * 1000);
+  }, 30 * 60 * 1000));
+
+  // Automatic disk-drift detector (15s): if version.json or CrossMem package.json advanced on disk
+  // outside autoUpdater (e.g. git pull / local install), seamlessly hand off to a fresh --http-daemon!
+  trackTimer(setInterval(() => {
+    if (!isPrimaryUiInstance || isCheckingUpdate || __handoffInFlight) return;
+    try {
+      const diskVer = String(getLocalVersionInfo().version || '');
+      const diskCmVer = getDiskCrossmemVersion(__dirname);
+      const verDrifted = Boolean(bootLocalVersion && diskVer && diskVer !== bootLocalVersion);
+      const cmDrifted = Boolean(BOOT_CROSSMEM_VERSION && diskCmVer && diskCmVer !== BOOT_CROSSMEM_VERSION);
+      if (verDrifted || cmDrifted) {
+        log(`[HotHandoff] Disk drift detected (ver ${bootLocalVersion}->${diskVer}, crossmem ${BOOT_CROSSMEM_VERSION}->${diskCmVer}); scheduling seamless reload...`);
+        trackTimer(setTimeout(() => {
+          if (isPrimaryUiInstance && !isCheckingUpdate && !__handoffInFlight) {
+            void triggerHotBackendHandoff('disk_version_drift');
+          }
+        }, 1500));
+      }
+    } catch {}
+  }, 15_000));
+}
+
+if (isPrimaryUiInstance && controlServer.listening) {
+  startPrimaryLoops();
 }
 
 // CDP Injection State
@@ -4724,7 +5085,7 @@ async function attemptCdpInjection() {
 }
 
 // Optional legacy CDP fallback check once after startup (only when UI HTTP heartbeat isn't active yet, e.g. pre-v2.2.0 transition)
-if (!IS_HEADLESS_SUBAGENT_CALL) {
+if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
   setTimeout(() => {
     if (!isPrimaryUiInstance) return;
     if ((Date.now() - lastUiHeartbeatAt) < 15000) return;

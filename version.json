@@ -1,11 +1,11 @@
 {
-  "version": "5.4.0-beta.5",
+  "version": "5.4.0-beta.6",
   "crossmemVersion": "1.7.0-beta.4",
   "channel": "beta",
-  "backendApiVersion": 12,
-  "releasedAt": "2026-12-10T01:55:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0-beta.5 + CrossMem v1.7.0-beta.4: честная подпись и понятные настройки Летописца (галочка ожидания до 3 с только в «Каждый ход», без обрезки текста, Stop-хук сохраняется в «Только запись»), скрытие пустых 0-ходовых сессий Codex/Claude из счётчиков, фикс backendApiVersion (12) и явный индикатор «Требуется перезапуск» после обновления бэкенда/CrossMem.",
-  "requiresRestart": true,
+  "backendApiVersion": 13,
+  "releasedAt": "2026-12-10T02:20:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.6 + CrossMem v1.7.0-beta.4: бесшовное обновление бэкенда без перезапуска AntiGravity (Hot Backend Handoff через --http-daemon за ~0.3с — чаты, агенты и MCP-канал не прерываются; рестарт IDE нужен только при редких правках app.asar) + автоматическое обновление при изменении версии на диске.",
+  "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",
     "index.js",
