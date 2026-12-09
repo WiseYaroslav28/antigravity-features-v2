@@ -683,7 +683,7 @@ Return ONLY strict JSON (no markdown fences):
       "title": "Short crisp title (<= 10 words)",
       "tag": "active | rule | decision | todo | done | dead_end",
       "recommended_mode": "keep | brief | drop",
-      "detail": "2-4 dense, concrete sentences preserving exact file paths, commits, IDs, bug root causes, numbers, or constraints.",
+      "detail": "2-4 dense, concrete sentences preserving exact file:line paths, commits, IDs, CLI flags, numbers, AND ALWAYS the causal 'why' (reason behind every ban/rule/choice) PLUS what was cancelled or replaced (e.g., 'replaced X with Y', 'never delete Z because W reads it'). NEVER strip the 'why' or the rejected alternative!",
       "brief_line": "1 crisp anchor sentence for lazy drill-down when user selects brief mode.",
       "turn_refs": [12, 13, 14],
       "linked_files": ["src/example.js"],
@@ -698,10 +698,11 @@ Rules:
 2. Separate rules/constraints, repo/branch state, completed fixes, open bugs, and pending work into their OWN distinct cards so the user can toggle each one independently!
 3. Mark active unfinished work, explicit hard rules/constraints, confirmed decisions, and open bugs as "keep".
 4. Mark verified completed milestones and reference facts as "brief".
-5. Mark dead-end hypotheses, superseded attempts, resolved debugging noise, and routine small-talk as "drop".
+5. Mark frozen, postponed, abandoned, or superseded side-branches/experiments as tag "dead_end" with recommended_mode "drop". Also mark repetitive mechanical formatting/lint chatter, resolved debugging noise, and routine small-talk as "drop" (NEVER "keep"!).
 6. Do NOT create separate theses for raw image/PDF/audio files — media files are rendered automatically in dedicated compressed L0 description + file:// link rows.
 7. "weight_pct" values across theses should roughly sum to 100.
-8. Be strictly factual — never invent file paths, numbers, or commits not present in the input.`;
+8. Be strictly factual — never invent file paths, numbers, or commits not present in the input.
+9. NEVER drop causal rationale ("why") or cancelled/replaced alternatives on rules, decisions, or active tasks — always state BOTH what was chosen AND what was rejected/replaced, and BOTH what is forbidden AND why it is forbidden.`;
 
 const COMPACT_ARCHIVE_SYSTEM = `You are CrossMem's Full-Chat Timeline Archivist.
 You are given evenly sampled compaction MILESTONES spanning the ENTIRE lifetime of a long AI coding conversation (from day-1 opening through early, middle, and latest eras). Extract 8 to 16 crisp, distinct thematic/chronological THESES covering the WHOLE timeline so nothing from early, middle, or current stages is silently skipped.
@@ -974,7 +975,7 @@ export async function extractSmartCompactPlan(db, cfg, opts = {}) {
     ? crypto.createHash('sha1').update(cards.map((c) => `${c.topic_id}:${c.version || 1}:${c.last_touched_turn || 0}`).join(',')).digest('hex').slice(0, 12)
     : '0';
   const fingerprint = crypto.createHash('sha256').update([
-    'v3',
+    'v4',
     skeleton.totalSessionTurns,
     skeleton.windowEndTurn,
     String(lastMsg?.text || '').length,
@@ -1481,14 +1482,64 @@ export function compileCompactInstructions(plan, overrides = {}) {
 
   const sessionUid = plan?.sessionUid || '';
   const chrSnap = plan?.chronicleSnapshot || null;
-  const cRefs = plan?.concreteRefs || { shas: [], paths: [], branches: [] };
+  const cRefs = plan?.concreteRefs || { shas: [], paths: [], fileLineRefs: [], branches: [] };
+  const extractMentionedPaths = (items) => {
+    const out = new Set();
+    for (const item of items) {
+      for (const f of (item.linkedFiles || [])) {
+        if (f) out.add(String(f).trim().toLowerCase());
+      }
+      const blob = `${item.title || ''} ${item.detail || ''} ${item.briefLine || ''}`;
+      for (const m of blob.matchAll(/(?:(?:src|scripts|bin|test|docs)\/)?[a-zA-Z0-9._-]+\.(?:js|mjs|cjs|ts|tsx|py|sql|json|go|rs|html|css)\b/g)) {
+        out.add(m[0].toLowerCase());
+      }
+    }
+    return out;
+  };
+  const keptPathSet = extractMentionedPaths([...keepTheses, ...briefTheses]);
+  const droppedOnlyPaths = new Set(
+    [...extractMentionedPaths(dropTheses)].filter((p) => !keptPathSet.has(p))
+  );
+  const isDroppedOnlyPath = (rawPath) => {
+    if (!droppedOnlyPaths.size) return false;
+    const norm = String(rawPath || '').replace(/:\d+$/, '').trim().toLowerCase();
+    if (!norm) return false;
+    if (droppedOnlyPaths.has(norm)) return true;
+    const base = norm.split(/[\\/]/).pop() || '';
+    return Boolean(base && droppedOnlyPaths.has(base));
+  };
   const rawFilesList = [
     ...keepTheses.flatMap((t) => t.linkedFiles || []),
     ...briefTheses.flatMap((t) => t.linkedFiles || []),
     ...(chrSnap?.linkedFiles || []),
-    ...(cRefs.paths || []),
-  ];
+    ...(dropTheses.length
+      ? (cRefs.paths || []).filter((p) => {
+          const norm = String(p || '').replace(/:\d+$/, '').trim().toLowerCase();
+          const base = norm.split(/[\\/]/).pop() || '';
+          return keptPathSet.has(norm) || (base && keptPathSet.has(base));
+        })
+      : (cRefs.paths || [])),
+  ].filter((p) => !isDroppedOnlyPath(p));
   const cleanLinkedFiles = normalizeLinkedFiles(rawFilesList, [], 14);
+  const cleanFileLineRefs = (cRefs.fileLineRefs || []).filter((r) => {
+    if (isDroppedOnlyPath(r)) return false;
+    if (!dropTheses.length) return true;
+    const norm = String(r || '').replace(/:\d+$/, '').trim().toLowerCase();
+    const base = norm.split(/[\\/]/).pop() || '';
+    return keptPathSet.has(norm) || (base && keptPathSet.has(base));
+  });
+
+  // Avoid re-injecting dropped topic names via the session-wide headline when the user dropped branches
+  const headlineMentionsDropped = Boolean(
+    plan?.headline && dropTheses.length && (
+      [...droppedOnlyPaths].some((p) => plan.headline.toLowerCase().includes(p))
+      || dropTheses.some((d) => {
+        const words = String(d.title || '').toLowerCase().split(/[^a-zа-яё0-9_]+/i).filter((w) => w.length >= 5);
+        const keptBlob = `${keepTheses.map((k) => `${k.title} ${k.detail}`).join(' ')} ${briefTheses.map((b) => `${b.title} ${b.briefLine}`).join(' ')}`.toLowerCase();
+        return words.some((w) => !keptBlob.includes(w) && plan.headline.toLowerCase().includes(w));
+      })
+    )
+  );
 
   // Format crisp 1-line media summary (<= 180 chars) + original link!
   const formatMediaBrief = (m) => {
@@ -1499,14 +1550,19 @@ export function compileCompactInstructions(plan, overrides = {}) {
     return `- [${m.kind}] **${m.fileName}** (\`sha:${m.shaPrefix}\`): ${desc} — ${link}`;
   };
 
-  // Build concise, concrete /compact instruction (~1.8–3.2 KB instead of 12 KB of old media!)
-  const cp = [];
-  if (plan?.headline) cp.push(`Context focus: ${plan.headline}`);
-  if (cleanLinkedFiles.length || cRefs.fileLineRefs?.length || cRefs.shas?.length || cRefs.branches?.length) {
+  // Build concise, concrete /compact instruction (~1.8–3.4 KB instead of 12 KB of old media!)
+  // IMPORTANT: Frame theses as a PRIORITY & FILTER MAP so native /compact pulls FULL details,
+  // causal rationale ("why"), and cancelled alternatives from the original conversation above
+  // instead of playing "broken telephone" with short bullet summaries, and SILENTLY omits dropped branches.
+  const cp = [
+    'PRIORITY & FILTER MAP FOR /compact: Use the sections below to decide WHAT to keep, compress, or silently omit. For every KEEP IN FULL topic, extract ALL exact details, causal reasons ("why"), cancelled/replaced alternatives, file:line paths, CLI flags, numbers, commits, and constraints directly from the FULL conversation above — do NOT drop nuances just because a bullet below is brief! For every SILENTLY OMIT topic, omit it completely: do NOT mention it, do NOT create a "Dropped/Omitted/Postponed" section, and do NOT echo its filenames, ports, queues, or names. Write the final checkpoint as ultra-dense, telegraphic bullets (no filler prose, no redundant [turns: ...] tags) to minimize tokens while keeping 100% of kept facts and reasons.',
+  ];
+  if (plan?.headline && !headlineMentionsDropped) cp.push(`Context focus: ${plan.headline}`);
+  if (cleanLinkedFiles.length || cleanFileLineRefs.length || cRefs.shas?.length || cRefs.branches?.length) {
     const refParts = [];
     if (plan?.gitBranch || cRefs.branches?.length) refParts.push(`branch: ${plan.gitBranch || cRefs.branches.join(', ')}`);
     if (cRefs.shas?.length) refParts.push(`commits: ${cRefs.shas.slice(0, 6).join(', ')}`);
-    if (cRefs.fileLineRefs?.length) refParts.push(`exact lines: ${cRefs.fileLineRefs.slice(0, 6).join(', ')}`);
+    if (cleanFileLineRefs.length) refParts.push(`exact lines: ${cleanFileLineRefs.slice(0, 6).join(', ')}`);
     if (cleanLinkedFiles.length) refParts.push(`key files: ${cleanLinkedFiles.slice(0, 8).join(', ')}`);
     cp.push(`Exact anchors: ${refParts.join(' | ')}`);
   }
@@ -1515,10 +1571,9 @@ export function compileCompactInstructions(plan, overrides = {}) {
   const briefNotes = customNotes.filter((n) => n.mode === 'brief');
 
   if (keepTheses.length || keepNotes.length || keepMedia.length) {
-    cp.push('', 'KEEP IN FULL (preserve exact details, paths, commit SHAs, IDs, rules, and constraints):');
+    cp.push('', 'KEEP IN FULL (pull ALL exact facts, causal "why", cancelled/replaced choices, paths:lines, flags, commits, IDs, rules, and constraints from the original transcript above; format concisely):');
     for (const t of keepTheses) {
-      const refs = t.turnRefs?.length && sessionUid ? ` [turns: ${t.turnRefs.join(',')}]` : '';
-      cp.push(`- [${t.tag.toUpperCase()}] ${t.title}${refs}: ${t.detail}`);
+      cp.push(`- [${t.tag.toUpperCase()}] ${t.title}: ${t.detail}`);
     }
     for (const n of keepNotes) {
       cp.push(`- [USER NOTE] ${n.text}`);
@@ -1529,7 +1584,7 @@ export function compileCompactInstructions(plan, overrides = {}) {
   }
 
   if (briefTheses.length || briefNotes.length || briefMedia.length) {
-    cp.push('', 'COMPRESS TO BRIEF LAZY ANCHORS (1-line summary + pointer; details stay retrievable via CrossMem):');
+    cp.push('', 'COMPRESS TO BRIEF LAZY ANCHORS (1 crisp line max; details stay retrievable via CrossMem):');
     for (const t of briefTheses) {
       const anchor = t.turnRefs?.length && sessionUid
         ? ` (${sessionUid}#${t.turnRefs[0]})`
@@ -1547,7 +1602,7 @@ export function compileCompactInstructions(plan, overrides = {}) {
   }
 
   if (dropTheses.length || dropMedia.length) {
-    cp.push('', 'DROP FROM ACTIVE WINDOW (raw history stays safely indexed in CrossMem):');
+    cp.push('', 'SILENTLY OMIT FROM SUMMARY (do NOT mention, do NOT list under "excluded/postponed", do NOT echo any files/ports/details from these topics — raw history stays archived in CrossMem):');
     for (const t of dropTheses) cp.push(`- ${t.title}`);
     if (dropMedia.length) {
       cp.push(`- ${dropMedia.length} older/dropped media file(s) omitted here (retrieve on demand via memory_media)`);

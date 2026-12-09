@@ -2569,7 +2569,7 @@ export function buildChronicleShowcase(db, cfg, params = {}) {
   const scopeLabel = policy.isChatIsolated
     ? ' · scope=chat-only (isolated)'
     : (!policy.allSourcesEnabled ? ` · sources=${policy.allowedSources.join(',')}` : '');
-  const header = `# CrossMem Chronicle Showcase (preset=${preset} · project=${projectKey || 'all'}${scopeLabel} · open=${plane1.length + plane2.length + plane3.length + handoffs.length} · quarantine=${quarantine.length} · archived=${archivedToc.length})\n> Tip: When citing a fact from this project memory, mention the source briefly & naturally (e.g. «из памяти проекта»); skip if irrelevant. Verify unverified cards against live files before editing.`;
+  const header = `# CrossMem Chronicle Showcase (preset=${preset} · project=${projectKey || 'all'}${scopeLabel} · open=${plane1.length + plane2.length + plane3.length + handoffs.length} · quarantine=${quarantine.length} · archived=${archivedToc.length})\n> Tip: When citing a fact from this project memory, mention the source briefly & naturally (e.g. «из памяти проекта»); skip if irrelevant. Verify unverified cards against live files before editing. Latest turns in THIS live chat always supersede earlier background cards if a task/fix was just completed.`;
   const rendered = sanitizePromptTags(sections.length
     ? `${header}\n\n${sections.join('\n\n')}`
     : `${header}\n\n(No Chronicle cards saved yet for this ${policy.isChatIsolated ? 'isolated chat' : 'project'}.)`);
@@ -2695,7 +2695,7 @@ export function buildDeltaShowcase(fullShowcase, prevInjectedVersions = {}, prev
     return { ok: true, unchanged: true, rendered: '', approxTokens: 0, injectedVersions: nextVers, tocMap: nextToc };
   }
 
-  const parts = [`# CrossMem Memory Delta (project=${fullShowcase.projectKey || 'all'} · lossless update)`];
+  const parts = [`# CrossMem Memory Delta (project=${fullShowcase.projectKey || 'all'} · lossless update)\n> Precedence: Latest turns in THIS live chat always supersede earlier background cards if a task/fix was just completed.`];
   if (l3Blocks.length) parts.push(l3Blocks.join('\n\n'));
   if (overflowPointers.length) parts.push(`### Additional High-Match Pointers\n${overflowPointers.join('\n')}`);
   if (addedToc.length || removedIds.length) {
