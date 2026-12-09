@@ -23,15 +23,17 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.8.0: компактное 4-вкладочное меню (Чат · Поиск · AI · Инфо — высота упала вдвое с ~940 до ~450 px, влезает на 13" ноутбуки без скролла), понятная настройка BYOK-ключа со ссылкой на Google AI Studio, отдельные подписи к лимиту запросов и режиму ротации, а также кнопка «Рестарт» вместо многоточия при неперезапущенном бэкенде.';
+    const DEFAULT_CHANGELOG_V300 = (typeof AGY_DEFAULT_CHANGELOG === 'string' && AGY_DEFAULT_CHANGELOG) ? AGY_DEFAULT_CHANGELOG : '';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
     }
     let currentLocalVersion = window.__antigravity_local_version;
-    if (!window.__antigravity_remote_version || compareSemverClient(currentLocalVersion, window.__antigravity_remote_version) > 0 || (isFreshFallbackBump && !String(window.__antigravity_remote_changelog || '').includes('v' + FALLBACK_VERSION))) {
+    if (!window.__antigravity_remote_version || compareSemverClient(currentLocalVersion, window.__antigravity_remote_version) >= 0 || (isFreshFallbackBump && !String(window.__antigravity_remote_changelog || '').includes('v' + FALLBACK_VERSION))) {
         window.__antigravity_remote_version = currentLocalVersion;
-        window.__antigravity_remote_changelog = DEFAULT_CHANGELOG_V300;
+        if (DEFAULT_CHANGELOG_V300) {
+            window.__antigravity_remote_changelog = DEFAULT_CHANGELOG_V300;
+        }
     }
     let latestGithubVersion = window.__antigravity_remote_version;
     let latestGithubChangelog = window.__antigravity_remote_changelog || DEFAULT_CHANGELOG_V300;
@@ -547,7 +549,7 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
                     </div>
                     <button type="button" class="agy-feedback-link" id="update-whatsnew-action-btn">
-                        <span class="agy-feedback-left"><span style="color:#34d399;display:inline-flex;">${AGY_TOP_ICONS.sparkle}</span><span id="update-whatsnew-lbl">What's new in v5.3</span></span>
+                        <span class="agy-feedback-left"><span style="color:#34d399;display:inline-flex;">${AGY_TOP_ICONS.sparkle}</span><span id="update-whatsnew-lbl">What's new</span></span>
                         <span class="agy-md-pill" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border-color:rgba(52,211,153,0.4);">NEW</span>
                     </button>
                     <button type="button" class="agy-feedback-link" id="update-guide-action-btn">
@@ -4423,14 +4425,14 @@ function initLanguageSwitcher() {
     const btnWhatsNew = document.getElementById('update-whatsnew-action-btn');
     if (btnWhatsNew) {
         const lblEl = document.getElementById('update-whatsnew-lbl');
-        if (lblEl && window.__agy_toolkit && typeof window.__agy_toolkit.getWhatsNewLabel === 'function') {
-            lblEl.textContent = window.__agy_toolkit.getWhatsNewLabel();
+        if (lblEl && window.__agy_toolkit_api && typeof window.__agy_toolkit_api.getWhatsNewLabel === 'function') {
+            lblEl.textContent = window.__agy_toolkit_api.getWhatsNewLabel();
         }
         btnWhatsNew.addEventListener('click', (e) => {
             e.stopPropagation();
-            closePopup();
-            if (window.__agy_toolkit && typeof window.__agy_toolkit.openWhatsNew === 'function') {
-                window.__agy_toolkit.openWhatsNew();
+            closePopup(true);
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openWhatsNew === 'function') {
+                window.__agy_toolkit_api.openWhatsNew();
             }
         });
     }
@@ -6172,6 +6174,13 @@ function initLanguageSwitcher() {
                     latestGithubVersion = data.latestRemoteVersion;
                     window.__antigravity_remote_version = latestGithubVersion;
                 }
+                const statusChangelog = (data.latestRemoteVersion && compareSemverClient(data.latestRemoteVersion, currentLocalVersion) > 0 && data.latestRemoteChangelog)
+                    ? data.latestRemoteChangelog
+                    : (data.changelog || '');
+                if (statusChangelog && (!hasRemoteUpdate || (data.latestRemoteVersion && compareSemverClient(data.latestRemoteVersion, latestGithubVersion) >= 0))) {
+                    latestGithubChangelog = statusChangelog;
+                    window.__antigravity_remote_changelog = statusChangelog;
+                }
                 if (typeof data.autoUpdate === 'boolean') {
                     let hasPendingLocalSync = false;
                     try { hasPendingLocalSync = localStorage.getItem('antigravity_auto_update_pending_sync') === '1'; } catch (e) {}
@@ -6235,26 +6244,39 @@ function initLanguageSwitcher() {
 
     async function checkGithubRemoteVersion() {
         try {
-            const ghResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/version.json?cb=` + Date.now(), { cache: 'no-store' });
-            if (ghResp.ok) {
-                const ghMeta = await ghResp.json();
-                if (ghMeta && ghMeta.version) {
-                    if (compareSemverClient(ghMeta.version, currentLocalVersion) >= 0) {
-                        latestGithubVersion = ghMeta.version;
-                        window.__antigravity_remote_version = latestGithubVersion;
-                        if (ghMeta.changelog) {
-                            latestGithubChangelog = ghMeta.changelog;
-                            window.__antigravity_remote_changelog = latestGithubChangelog;
+            const cb = Date.now();
+            const ghResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/version.json?cb=` + cb, { cache: 'no-store' });
+            let ghMeta = ghResp.ok ? await ghResp.json() : null;
+            let chosenBranch = 'main';
+            if (updateChannel === 'beta') {
+                try {
+                    const betaResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/beta/version.json?cb=` + cb, { cache: 'no-store' });
+                    if (betaResp.ok) {
+                        const betaMeta = await betaResp.json();
+                        if (betaMeta && betaMeta.version && (!ghMeta || !ghMeta.version || compareSemverClient(betaMeta.version, ghMeta.version) > 0)) {
+                            ghMeta = betaMeta;
+                            chosenBranch = 'beta';
                         }
-                    } else {
-                        latestGithubVersion = currentLocalVersion;
-                        window.__antigravity_remote_version = latestGithubVersion;
                     }
-                    const now = new Date();
-                    lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-                    renderVersionState();
-                    return ghMeta;
+                } catch (betaErr) {}
+            }
+            if (ghMeta && ghMeta.version) {
+                ghMeta._branch = chosenBranch;
+                if (compareSemverClient(ghMeta.version, currentLocalVersion) >= 0) {
+                    latestGithubVersion = ghMeta.version;
+                    window.__antigravity_remote_version = latestGithubVersion;
+                    if (ghMeta.changelog) {
+                        latestGithubChangelog = ghMeta.changelog;
+                        window.__antigravity_remote_changelog = latestGithubChangelog;
+                    }
+                } else {
+                    latestGithubVersion = currentLocalVersion;
+                    window.__antigravity_remote_version = latestGithubVersion;
                 }
+                const now = new Date();
+                lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+                renderVersionState();
+                return ghMeta;
             }
         } catch (e) {}
         return null;
@@ -6308,7 +6330,8 @@ function initLanguageSwitcher() {
             } catch (errServer) {}
 
             if (isNewerOnGh && !serverUpdated) {
-                const scriptResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/localization_injected.js?cb=` + Date.now(), { cache: 'no-store' });
+                const rawBranch = (ghMeta && ghMeta._branch) ? ghMeta._branch : 'main';
+                const scriptResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/${rawBranch}/localization_injected.js?cb=` + Date.now(), { cache: 'no-store' });
                 if (scriptResp.ok) {
                     const scriptCode = await scriptResp.text();
                     currentLocalVersion = remoteVer;
@@ -6378,6 +6401,7 @@ function initLanguageSwitcher() {
                 const r = await fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel));
                 if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (err) {} }
             } catch (err) {}
+            void checkGithubRemoteVersion();
         });
     }
 

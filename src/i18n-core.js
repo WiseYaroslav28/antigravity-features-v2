@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.4.0-beta.1';
+const AGY_TOOLKIT_VERSION = '5.4.0-beta.2';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';

@@ -49,6 +49,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const bp = document.getElementById('agy-bm-popover');
             const ct = document.getElementById('agy-ctx-alert-toast');
             const st = document.getElementById('agy-star-toast');
+            const wn = document.getElementById('agy-wn-toast');
             const bi = document.getElementById('agy-bm-inline-popover');
             const qp = document.getElementById('agy-quota-popover');
             const tb = document.getElementById('agy-tour-backdrop');
@@ -59,6 +60,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (bp && bp.classList.contains('open')) ||
                 (ct && ct.classList.contains('visible')) ||
                 (st && st.classList.contains('visible')) ||
+                (wn && wn.classList.contains('visible')) ||
                 (bi && bi.classList.contains('open')) ||
                 (qp && qp.classList.contains('open')) ||
                 (tb && tb.classList.contains('open'))
@@ -146,6 +148,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 `.trim());
+
+let buildChangelog = '';
+try {
+    const verMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    if (verMeta && typeof verMeta.changelog === 'string') buildChangelog = verMeta.changelog;
+} catch (e) {}
+parts.push(`\nconst AGY_DEFAULT_CHANGELOG = ${JSON.stringify(buildChangelog)};`);
 
 for (const mod of MODULES) {
     const modPath = path.join(SRC_DIR, mod);

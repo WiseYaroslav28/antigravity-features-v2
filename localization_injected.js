@@ -18,6 +18,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const bp = document.getElementById('agy-bm-popover');
             const ct = document.getElementById('agy-ctx-alert-toast');
             const st = document.getElementById('agy-star-toast');
+            const wn = document.getElementById('agy-wn-toast');
             const bi = document.getElementById('agy-bm-inline-popover');
             const qp = document.getElementById('agy-quota-popover');
             const tb = document.getElementById('agy-tour-backdrop');
@@ -28,6 +29,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (bp && bp.classList.contains('open')) ||
                 (ct && ct.classList.contains('visible')) ||
                 (st && st.classList.contains('visible')) ||
+                (wn && wn.classList.contains('visible')) ||
                 (bi && bi.classList.contains('open')) ||
                 (qp && qp.classList.contains('open')) ||
                 (tb && tb.classList.contains('open'))
@@ -115,11 +117,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.2: исправлена кнопка «Что нового» в меню Инфо (открытие карточки, закрытие по Esc/клику снаружи, переход в настройки ИИ и корректный WCV z-index), список изменений теперь всегда автоматически подтягивается из текущей версии, плюс поддержка beta-ветки при проверке обновлений.";
+
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.4.0-beta.1';
+const AGY_TOOLKIT_VERSION = '5.4.0-beta.2';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -27639,7 +27643,7 @@ async function exportActiveChatMarkdown() {
 
 function initToolkitFeatures() {
     // Cleanup prior hot-reload instances
-    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-star-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover', 'agy-search-backdrop', 'agy-search-modal', 'agy-quota-popover', 'agy-model-quota-wrap'].forEach(id => {
+    ['agy-toolkit-features-style', 'agy-toolkit-layout-style', 'agy-ctx-popover', 'agy-ctx-alert-toast', 'agy-star-toast', 'agy-wn-toast', 'agy-prompt-nav', 'agy-bm-popover', 'agy-bm-stage', 'agy-bm-inline-popover', 'agy-search-backdrop', 'agy-search-modal', 'agy-quota-popover', 'agy-model-quota-wrap'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
@@ -35146,7 +35150,7 @@ function initToolkitFeatures() {
     const AGY_SPOTLIGHT_MIN_INSTALL_AGE_MS = 24 * 60 * 60 * 1000;
     const AGY_WHATS_NEW_I18N = {
         en: {
-            btn: "What's new in v5.3",
+            btn: "What's new",
             title: "What's new in v5.3 + CrossMem v1.6",
             sub: 'New capabilities arrived via auto-update — here is what you can turn on:',
             onDef: 'ON by default (0 keys): 12-language UI, <50ms cross-IDE search, 5h/1w Quota HUD & bookmarks.',
@@ -35160,7 +35164,7 @@ function initToolkitFeatures() {
             ctaOk: 'Got it'
         },
         ru: {
-            btn: 'Что нового в v5.3',
+            btn: 'Что нового',
             title: 'Что нового в v5.3 + CrossMem v1.6',
             sub: 'Плагин обновился автоматически — вот какие новые функции появились:',
             onDef: 'Включено сразу (0 ключей): 12 языков, быстрый поиск <50 мс по всем IDE, шкалы квот 5h/1w и закладки.',
@@ -35174,7 +35178,7 @@ function initToolkitFeatures() {
             ctaOk: 'Понятно'
         },
         uk: {
-            btn: 'Що нового у v5.3',
+            btn: 'Що нового',
             title: 'Що нового у v5.3 + CrossMem v1.6',
             sub: 'Плагін оновився автоматично — ось нові можливості:',
             onDef: 'Увімкнено одразу (0 ключів): 12 мов, пошук <50 мс між IDE, шкали квот 5h/1w і закладки.',
@@ -35188,7 +35192,7 @@ function initToolkitFeatures() {
             ctaOk: 'Зрозуміло'
         },
         de: {
-            btn: 'Neu in v5.3',
+            btn: 'Neuigkeiten',
             title: 'Neu in v5.3 + CrossMem v1.6',
             sub: 'Dein Plugin wurde automatisch aktualisiert — neue Funktionen:',
             onDef: 'Standardmäßig AN (0 Keys): 12 Sprachen, <50ms IDE-Suche, 5h/1w-Quota-HUD & Lesezeichen.',
@@ -35202,7 +35206,7 @@ function initToolkitFeatures() {
             ctaOk: 'Verstanden'
         },
         es: {
-            btn: 'Novedades en v5.3',
+            btn: 'Novedades',
             title: 'Novedades en v5.3 + CrossMem v1.6',
             sub: 'Tu plugin se actualizó automáticamente — funciones nuevas:',
             onDef: 'Activo por defecto (0 claves): 12 idiomas, búsqueda <50ms, barras de cuota 5h/1w y marcadores.',
@@ -35216,7 +35220,7 @@ function initToolkitFeatures() {
             ctaOk: 'Entendido'
         },
         fr: {
-            btn: 'Nouveautés v5.3',
+            btn: 'Nouveautés',
             title: 'Nouveautés v5.3 + CrossMem v1.6',
             sub: 'Votre plugin s’est mis à jour — voici les nouvelles fonctions :',
             onDef: 'Actif par défaut (0 clé) : 12 langues, recherche <50ms, jauges 5h/1w et signets.',
@@ -35230,7 +35234,7 @@ function initToolkitFeatures() {
             ctaOk: 'Compris'
         },
         'pt-BR': {
-            btn: 'Novidades v5.3',
+            btn: 'Novidades',
             title: 'Novidades v5.3 + CrossMem v1.6',
             sub: 'Seu plugin atualizou automaticamente — confira os novos recursos:',
             onDef: 'Ativo por padrão (0 chaves): 12 idiomas, busca <50ms, barras 5h/1w e favoritos.',
@@ -35244,7 +35248,7 @@ function initToolkitFeatures() {
             ctaOk: 'Entendi'
         },
         tr: {
-            btn: 'v5.3 Yenilikleri',
+            btn: 'Yenilikler',
             title: 'v5.3 + CrossMem v1.6 Yenilikleri',
             sub: 'Eklentiniz otomatik güncellendi — yeni özellikler:',
             onDef: 'Varsayılan AÇIK (0 anahtar): 12 dil, <50ms çoklu IDE arama, 5h/1w kota çubuğu ve yer imleri.',
@@ -35258,7 +35262,7 @@ function initToolkitFeatures() {
             ctaOk: 'Anladım'
         },
         'zh-CN': {
-            btn: 'v5.3 更新亮点',
+            btn: '更新亮点',
             title: 'v5.3 + CrossMem v1.6 新功能',
             sub: '插件已自动更新 — 以下是你可以启用的新能力：',
             onDef: '默认开启（0 密钥）：12 种语言、<50ms 跨 IDE 搜索、5h/1w 额度条与书签。',
@@ -35272,7 +35276,7 @@ function initToolkitFeatures() {
             ctaOk: '知道了'
         },
         'zh-TW': {
-            btn: 'v5.3 更新亮點',
+            btn: '更新亮點',
             title: 'v5.3 + CrossMem v1.6 新功能',
             sub: '外掛已自動更新 — 以下是可啟用的新功能：',
             onDef: '預設開啟（0 金鑰）：12 種語言、<50ms 跨 IDE 搜尋、5h/1w 額度條與書籤。',
@@ -35286,7 +35290,7 @@ function initToolkitFeatures() {
             ctaOk: '了解'
         },
         ja: {
-            btn: 'v5.3 の新機能',
+            btn: '新機能',
             title: 'v5.3 + CrossMem v1.6 の新機能',
             sub: '自動更新で追加された新機能のご案内：',
             onDef: '標準ON（キー不要）：12言語UI・<50ms横断検索・5h/1wクォータ表示・ブックマーク。',
@@ -35300,7 +35304,7 @@ function initToolkitFeatures() {
             ctaOk: '了解'
         },
         ko: {
-            btn: 'v5.3 새 소식',
+            btn: '새 소식',
             title: 'v5.3 + CrossMem v1.6 새 기능',
             sub: '플러그인이 자동 업데이트되었습니다 — 새로 켜볼 수 있는 기능:',
             onDef: '기본 ON (키 불필요): 12개 언어, <50ms 통합 검색, 5h/1w 한도 바, 북마크.',
@@ -35336,6 +35340,7 @@ function initToolkitFeatures() {
     function dismissWhatsNewForever() {
         cancelWhatsNewTimer();
         whatsNewToast.classList.remove('visible');
+        syncNativePortalOverlay();
         saveToolkitSettings({
             lastSeenWhatsNewVer: AGY_WHATS_NEW_MILESTONE,
             lastSeenSpotlightId: AGY_SPOTLIGHT_ID
@@ -35369,17 +35374,28 @@ function initToolkitFeatures() {
         const okBtn = whatsNewToast.querySelector('#agy-wn-ok');
         const setBtn = whatsNewToast.querySelector('#agy-wn-settings');
         const gBtn = whatsNewToast.querySelector('#agy-wn-guide');
-        if (xBtn) xBtn.addEventListener('click', () => dismissWhatsNewForever());
-        if (okBtn) okBtn.addEventListener('click', () => dismissWhatsNewForever());
+        if (xBtn) {
+            xBtn.addEventListener('click', (e) => { e.stopPropagation(); dismissWhatsNewForever(); });
+            xBtn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); dismissWhatsNewForever(); }
+            });
+        }
+        if (okBtn) okBtn.addEventListener('click', (e) => { e.stopPropagation(); dismissWhatsNewForever(); });
         if (setBtn) {
-            setBtn.addEventListener('click', () => {
+            setBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
                 dismissWhatsNewForever();
-                const verBtn = document.getElementById('antigravity-version-btn');
-                if (verBtn) verBtn.click();
+                if (typeof window.__agy_open_ai_models_tab === 'function') {
+                    window.__agy_open_ai_models_tab();
+                } else {
+                    const verBtn = document.getElementById('antigravity-version-btn');
+                    if (verBtn) verBtn.click();
+                }
             });
         }
         if (gBtn) {
-            gBtn.addEventListener('click', () => {
+            gBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
                 dismissWhatsNewForever();
                 const guideBtn = document.getElementById('update-guide-action-btn');
                 if (guideBtn) guideBtn.click();
@@ -35395,8 +35411,13 @@ function initToolkitFeatures() {
         const controlsEl = document.getElementById('antigravity-topbar-controls');
         if (controlsEl && controlsEl.getBoundingClientRect().width > 0) {
             positionDropdownUnderAnchor(whatsNewToast, controlsEl, 382);
+        } else {
+            whatsNewToast.style.top = '52px';
+            whatsNewToast.style.right = '16px';
+            whatsNewToast.style.left = 'auto';
         }
         whatsNewToast.classList.add('visible');
+        syncNativePortalOverlay();
     }
 
     function isSpotlightAlreadySeen(cfg) {
@@ -35671,6 +35692,7 @@ function initToolkitFeatures() {
         closePromptDrawer();
         commitInlinePopover(false);
         starToast.classList.remove('visible');
+        whatsNewToast.classList.remove('visible');
         lastCtxAnchorEl = anchorEl || lastCtxAnchorEl;
         if (ctxPopover.classList.contains('open') && !ctxSmartMode && !ctxLangMode) {
             ctxPopover.classList.remove('open');
@@ -35691,6 +35713,7 @@ function initToolkitFeatures() {
         closePromptDrawer();
         commitInlinePopover(false);
         starToast.classList.remove('visible');
+        whatsNewToast.classList.remove('visible');
         lastCtxAnchorEl = anchorEl || document.getElementById('agy-ctx-mini-bar') || document.getElementById('antigravity-version-btn');
         ctxLangMode = false;
         ctxChronicleMode = false;
@@ -35709,6 +35732,7 @@ function initToolkitFeatures() {
         commitInlinePopover(false);
         closeQuotaPopover();
         starToast.classList.remove('visible');
+        whatsNewToast.classList.remove('visible');
         lastCtxAnchorEl = anchorEl || document.getElementById('agy-chronicle-topbar-btn') || document.getElementById('agy-ctx-mini-bar') || document.getElementById('antigravity-version-btn');
         if (ctxPopover.classList.contains('open') && ctxChronicleMode && anchorEl && anchorEl.id === 'agy-chronicle-topbar-btn') {
             ctxChronicleMode = false;
@@ -35741,6 +35765,7 @@ function initToolkitFeatures() {
         commitInlinePopover(false);
         closeQuotaPopover();
         starToast.classList.remove('visible');
+        whatsNewToast.classList.remove('visible');
         if (ctxPopover.classList.contains('open') && ctxLangMode) {
             ctxLangMode = false;
             ctxPopover.classList.remove('open', 'is-lang-menu');
@@ -35764,6 +35789,7 @@ function initToolkitFeatures() {
         ctxPopover.classList.remove('open');
         commitInlinePopover(false);
         starToast.classList.remove('visible');
+        whatsNewToast.classList.remove('visible');
         if (bmPopover.classList.contains('open')) {
             closePromptDrawer();
             return;
@@ -36485,6 +36511,13 @@ function initToolkitFeatures() {
         if (bmInlinePop.classList.contains('open') && !bmInlinePop.contains(e.target) && !bmStage.contains(e.target)) {
             commitInlinePopover(false);
             syncPromptNavigator(true, false);
+        }
+        if (whatsNewToast.classList.contains('visible')) {
+            const wnActBtn = document.getElementById('update-whatsnew-action-btn');
+            if (!whatsNewToast.contains(e.target) && (!wnActBtn || !wnActBtn.contains(e.target))) {
+                whatsNewToast.classList.remove('visible');
+                syncNativePortalOverlay();
+            }
         }
     };
     document.addEventListener('pointerdown', onOutsideClick, true);
@@ -37686,6 +37719,11 @@ function initToolkitFeatures() {
         }
     };
     const onQuotaComposerKeydown = (e) => {
+        if (e && e.key === 'Escape' && whatsNewToast.classList.contains('visible')) {
+            whatsNewToast.classList.remove('visible');
+            syncNativePortalOverlay();
+            return;
+        }
         if (e && e.key === 'Escape' && quotaPopover.classList.contains('open')) {
             closeQuotaPopover();
             return;
@@ -37901,15 +37939,17 @@ function initLanguageSwitcher() {
     }
 
     const FALLBACK_VERSION = AGY_TOOLKIT_VERSION;
-    const DEFAULT_CHANGELOG_V300 = 'AntiGravity Features (Toolkit) v3.8.0: компактное 4-вкладочное меню (Чат · Поиск · AI · Инфо — высота упала вдвое с ~940 до ~450 px, влезает на 13" ноутбуки без скролла), понятная настройка BYOK-ключа со ссылкой на Google AI Studio, отдельные подписи к лимиту запросов и режиму ротации, а также кнопка «Рестарт» вместо многоточия при неперезапущенном бэкенде.';
+    const DEFAULT_CHANGELOG_V300 = (typeof AGY_DEFAULT_CHANGELOG === 'string' && AGY_DEFAULT_CHANGELOG) ? AGY_DEFAULT_CHANGELOG : '';
     const isFreshFallbackBump = !window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) >= 0;
     if (!window.__antigravity_local_version || compareSemverClient(FALLBACK_VERSION, window.__antigravity_local_version) > 0) {
         window.__antigravity_local_version = FALLBACK_VERSION;
     }
     let currentLocalVersion = window.__antigravity_local_version;
-    if (!window.__antigravity_remote_version || compareSemverClient(currentLocalVersion, window.__antigravity_remote_version) > 0 || (isFreshFallbackBump && !String(window.__antigravity_remote_changelog || '').includes('v' + FALLBACK_VERSION))) {
+    if (!window.__antigravity_remote_version || compareSemverClient(currentLocalVersion, window.__antigravity_remote_version) >= 0 || (isFreshFallbackBump && !String(window.__antigravity_remote_changelog || '').includes('v' + FALLBACK_VERSION))) {
         window.__antigravity_remote_version = currentLocalVersion;
-        window.__antigravity_remote_changelog = DEFAULT_CHANGELOG_V300;
+        if (DEFAULT_CHANGELOG_V300) {
+            window.__antigravity_remote_changelog = DEFAULT_CHANGELOG_V300;
+        }
     }
     let latestGithubVersion = window.__antigravity_remote_version;
     let latestGithubChangelog = window.__antigravity_remote_changelog || DEFAULT_CHANGELOG_V300;
@@ -38425,7 +38465,7 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
                     </div>
                     <button type="button" class="agy-feedback-link" id="update-whatsnew-action-btn">
-                        <span class="agy-feedback-left"><span style="color:#34d399;display:inline-flex;">${AGY_TOP_ICONS.sparkle}</span><span id="update-whatsnew-lbl">What's new in v5.3</span></span>
+                        <span class="agy-feedback-left"><span style="color:#34d399;display:inline-flex;">${AGY_TOP_ICONS.sparkle}</span><span id="update-whatsnew-lbl">What's new</span></span>
                         <span class="agy-md-pill" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border-color:rgba(52,211,153,0.4);">NEW</span>
                     </button>
                     <button type="button" class="agy-feedback-link" id="update-guide-action-btn">
@@ -42301,14 +42341,14 @@ function initLanguageSwitcher() {
     const btnWhatsNew = document.getElementById('update-whatsnew-action-btn');
     if (btnWhatsNew) {
         const lblEl = document.getElementById('update-whatsnew-lbl');
-        if (lblEl && window.__agy_toolkit && typeof window.__agy_toolkit.getWhatsNewLabel === 'function') {
-            lblEl.textContent = window.__agy_toolkit.getWhatsNewLabel();
+        if (lblEl && window.__agy_toolkit_api && typeof window.__agy_toolkit_api.getWhatsNewLabel === 'function') {
+            lblEl.textContent = window.__agy_toolkit_api.getWhatsNewLabel();
         }
         btnWhatsNew.addEventListener('click', (e) => {
             e.stopPropagation();
-            closePopup();
-            if (window.__agy_toolkit && typeof window.__agy_toolkit.openWhatsNew === 'function') {
-                window.__agy_toolkit.openWhatsNew();
+            closePopup(true);
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.openWhatsNew === 'function') {
+                window.__agy_toolkit_api.openWhatsNew();
             }
         });
     }
@@ -44050,6 +44090,13 @@ function initLanguageSwitcher() {
                     latestGithubVersion = data.latestRemoteVersion;
                     window.__antigravity_remote_version = latestGithubVersion;
                 }
+                const statusChangelog = (data.latestRemoteVersion && compareSemverClient(data.latestRemoteVersion, currentLocalVersion) > 0 && data.latestRemoteChangelog)
+                    ? data.latestRemoteChangelog
+                    : (data.changelog || '');
+                if (statusChangelog && (!hasRemoteUpdate || (data.latestRemoteVersion && compareSemverClient(data.latestRemoteVersion, latestGithubVersion) >= 0))) {
+                    latestGithubChangelog = statusChangelog;
+                    window.__antigravity_remote_changelog = statusChangelog;
+                }
                 if (typeof data.autoUpdate === 'boolean') {
                     let hasPendingLocalSync = false;
                     try { hasPendingLocalSync = localStorage.getItem('antigravity_auto_update_pending_sync') === '1'; } catch (e) {}
@@ -44113,26 +44160,39 @@ function initLanguageSwitcher() {
 
     async function checkGithubRemoteVersion() {
         try {
-            const ghResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/version.json?cb=` + Date.now(), { cache: 'no-store' });
-            if (ghResp.ok) {
-                const ghMeta = await ghResp.json();
-                if (ghMeta && ghMeta.version) {
-                    if (compareSemverClient(ghMeta.version, currentLocalVersion) >= 0) {
-                        latestGithubVersion = ghMeta.version;
-                        window.__antigravity_remote_version = latestGithubVersion;
-                        if (ghMeta.changelog) {
-                            latestGithubChangelog = ghMeta.changelog;
-                            window.__antigravity_remote_changelog = latestGithubChangelog;
+            const cb = Date.now();
+            const ghResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/version.json?cb=` + cb, { cache: 'no-store' });
+            let ghMeta = ghResp.ok ? await ghResp.json() : null;
+            let chosenBranch = 'main';
+            if (updateChannel === 'beta') {
+                try {
+                    const betaResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/beta/version.json?cb=` + cb, { cache: 'no-store' });
+                    if (betaResp.ok) {
+                        const betaMeta = await betaResp.json();
+                        if (betaMeta && betaMeta.version && (!ghMeta || !ghMeta.version || compareSemverClient(betaMeta.version, ghMeta.version) > 0)) {
+                            ghMeta = betaMeta;
+                            chosenBranch = 'beta';
                         }
-                    } else {
-                        latestGithubVersion = currentLocalVersion;
-                        window.__antigravity_remote_version = latestGithubVersion;
                     }
-                    const now = new Date();
-                    lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-                    renderVersionState();
-                    return ghMeta;
+                } catch (betaErr) {}
+            }
+            if (ghMeta && ghMeta.version) {
+                ghMeta._branch = chosenBranch;
+                if (compareSemverClient(ghMeta.version, currentLocalVersion) >= 0) {
+                    latestGithubVersion = ghMeta.version;
+                    window.__antigravity_remote_version = latestGithubVersion;
+                    if (ghMeta.changelog) {
+                        latestGithubChangelog = ghMeta.changelog;
+                        window.__antigravity_remote_changelog = latestGithubChangelog;
+                    }
+                } else {
+                    latestGithubVersion = currentLocalVersion;
+                    window.__antigravity_remote_version = latestGithubVersion;
                 }
+                const now = new Date();
+                lastCheckedTimeStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+                renderVersionState();
+                return ghMeta;
             }
         } catch (e) {}
         return null;
@@ -44186,7 +44246,8 @@ function initLanguageSwitcher() {
             } catch (errServer) {}
 
             if (isNewerOnGh && !serverUpdated) {
-                const scriptResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/localization_injected.js?cb=` + Date.now(), { cache: 'no-store' });
+                const rawBranch = (ghMeta && ghMeta._branch) ? ghMeta._branch : 'main';
+                const scriptResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/${rawBranch}/localization_injected.js?cb=` + Date.now(), { cache: 'no-store' });
                 if (scriptResp.ok) {
                     const scriptCode = await scriptResp.text();
                     currentLocalVersion = remoteVer;
@@ -44256,6 +44317,7 @@ function initLanguageSwitcher() {
                 const r = await fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel));
                 if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (err) {} }
             } catch (err) {}
+            void checkGithubRemoteVersion();
         });
     }
 

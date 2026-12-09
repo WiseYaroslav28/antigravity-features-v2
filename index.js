@@ -403,6 +403,7 @@ function readJsonBody(req, maxBytes = 512 * 1024) {
 
 let pendingPatchToApply = false;
 let latestRemoteVersion = null;
+let latestRemoteChangelog = "";
 let lastUpdateCheckAt = null;
 let isCheckingUpdate = false;
 let consecutiveUpdateFailures = 0;
@@ -3161,7 +3162,11 @@ const controlServer = http.createServer(async (req, res) => {
           body.vectorModel !== undefined ||
           body.decisionRerankEnabled !== undefined ||
           body.projectMemoryEnabled !== undefined ||
-          body.smartCompactEnabled !== undefined
+          body.smartCompactEnabled !== undefined ||
+          body.starPromptDone !== undefined ||
+          body.firstSeenAt !== undefined ||
+          body.lastSeenWhatsNewVer !== undefined ||
+          body.lastSeenSpotlightId !== undefined
         ) {
           patch.toolkitSettings = body;
         }
@@ -3213,7 +3218,9 @@ const controlServer = http.createServer(async (req, res) => {
             body.projectMemoryEnabled !== undefined ||
             body.smartCompactEnabled !== undefined ||
             body.starPromptDone !== undefined ||
-            body.firstSeenAt !== undefined
+            body.firstSeenAt !== undefined ||
+            body.lastSeenWhatsNewVer !== undefined ||
+            body.lastSeenSpotlightId !== undefined
           ) {
             patch.toolkitSettings = body;
           }
@@ -3301,7 +3308,11 @@ const controlServer = http.createServer(async (req, res) => {
       updatePending: pendingPatchToApply,
       asarUnpatched: pendingPatchToApply,
       version: localInfo.version,
+      changelog: localInfo.changelog || "",
       latestRemoteVersion: effectiveRemoteVersion,
+      latestRemoteChangelog: (latestRemoteVersion && compareSemver(latestRemoteVersion, localInfo.version) > 0 && latestRemoteChangelog)
+        ? latestRemoteChangelog
+        : (localInfo.changelog || ""),
       lastUpdateCheckAt,
       versionTransition,
       hotUpdateNotice,
@@ -3838,6 +3849,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     lastUpdateCheckAt = new Date().toISOString();
     const cmp = compareSemver(remoteMeta.version, localVersion);
     latestRemoteVersion = cmp >= 0 ? (remoteMeta.version || localVersion) : localVersion;
+    latestRemoteChangelog = cmp >= 0 ? (remoteMeta.changelog || "") : (localInfo.changelog || "");
 
     if (cmp < 0 || (cmp === 0 && !force)) {
       consecutiveUpdateFailures = 0;
