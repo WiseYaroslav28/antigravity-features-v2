@@ -513,6 +513,10 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
                     </div>
+                    <button type="button" class="agy-feedback-link" id="update-whatsnew-action-btn">
+                        <span class="agy-feedback-left"><span style="color:#34d399;display:inline-flex;">${AGY_TOP_ICONS.sparkle}</span><span id="update-whatsnew-lbl">What's new in v5.3</span></span>
+                        <span class="agy-md-pill" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border-color:rgba(52,211,153,0.4);">NEW</span>
+                    </button>
                     <button type="button" class="agy-feedback-link" id="update-guide-action-btn">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.book}<span id="update-guide-lbl">Full guide &amp; What's new</span></span>
                         <span class="agy-feedback-arrow">↗</span>
@@ -4378,6 +4382,20 @@ function initLanguageSwitcher() {
                 : `https://github.com/${AGY_GITHUB_REPO}#readme`;
             openExternalUrl(ghDoc);
         }
+    }
+    const btnWhatsNew = document.getElementById('update-whatsnew-action-btn');
+    if (btnWhatsNew) {
+        const lblEl = document.getElementById('update-whatsnew-lbl');
+        if (lblEl && window.__agy_toolkit && typeof window.__agy_toolkit.getWhatsNewLabel === 'function') {
+            lblEl.textContent = window.__agy_toolkit.getWhatsNewLabel();
+        }
+        btnWhatsNew.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit && typeof window.__agy_toolkit.openWhatsNew === 'function') {
+                window.__agy_toolkit.openWhatsNew();
+            }
+        });
     }
     const btnInfoGuide = document.getElementById('update-guide-action-btn');
     if (btnInfoGuide) {

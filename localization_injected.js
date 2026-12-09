@@ -119,7 +119,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.2.2';
+const AGY_TOOLKIT_VERSION = '5.3.0';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -27206,7 +27206,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     projectMemoryEnabled: false,
     smartCompactEnabled: false,
     starPromptDone: false,
-    firstSeenAt: 0
+    firstSeenAt: 0,
+    lastSeenWhatsNewVer: ''
 };
 
 function pickEarliestFirstSeenAt(a, b) {
@@ -27240,6 +27241,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.smartCompactEnabled = merged.smartCompactEnabled === true;
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
+    merged.lastSeenWhatsNewVer = typeof merged.lastSeenWhatsNewVer === 'string' ? merged.lastSeenWhatsNewVer.trim().slice(0, 24) : '';
     return merged;
 }
 
@@ -28500,6 +28502,61 @@ function initToolkitFeatures() {
             color: #93c5fd;
             text-align: center;
             padding: 5px 2px;
+        }
+        /* One-Time Major Feature Discovery Toast ("What's New", localized in all 12 languages) */
+        .agy-wn-toast {
+            width: 382px;
+            max-width: calc(100vw - 24px);
+            z-index: 6620;
+            border-color: rgba(52, 211, 153, 0.36);
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.22);
+        }
+        .agy-wn-sub {
+            font-size: 11px;
+            color: var(--muted-foreground, #9aa3b2);
+            margin-top: -2px;
+        }
+        .agy-wn-box {
+            padding: 7px 9px;
+            border-radius: 8px;
+            background: rgba(16, 185, 129, 0.07);
+            border: 1px solid rgba(52, 211, 153, 0.22);
+            font-size: 11px;
+            line-height: 1.42;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            color: var(--foreground, #e8eaed);
+        }
+        .agy-wn-list {
+            margin: 2px 0;
+            padding-left: 16px;
+            font-size: 11px;
+            line-height: 1.44;
+            color: var(--muted-foreground, #c0c7d4);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .agy-wn-warn {
+            padding: 6px 8px;
+            border-radius: 7px;
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            color: #fcd34d;
+            font-size: 10.8px;
+            line-height: 1.38;
+        }
+        .agy-mini-btn.wn-cta {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(52, 211, 153, 0.48);
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+        .agy-mini-btn.wn-cta:hover {
+            background: rgba(16, 185, 129, 0.28);
+            border-color: rgba(52, 211, 153, 0.7);
+            color: #a7f3d0;
         }
 
         /* Optional Hide Upgrade to AI Ultra / Pro promo banner (React-safe, reversible) */
@@ -30154,6 +30211,12 @@ function initToolkitFeatures() {
     starToast.id = 'agy-star-toast';
     starToast.className = 'agy-ctx-alert-toast agy-star-toast';
     document.body.appendChild(starToast);
+
+    // One-Time Major Release "What's New" Feature Discovery Toast (12 languages)
+    const whatsNewToast = document.createElement('div');
+    whatsNewToast.id = 'agy-wn-toast';
+    whatsNewToast.className = 'agy-ctx-alert-toast agy-wn-toast';
+    document.body.appendChild(whatsNewToast);
 
     // React-safe On-Message Bookmark Overlay Stage & Inline Note Popover
     const bmStage = document.createElement('div');
@@ -34722,6 +34785,7 @@ function initToolkitFeatures() {
             searchBackdrop.classList.contains('open') ||
             ctxToast.classList.contains('visible') ||
             starToast.classList.contains('visible') ||
+            whatsNewToast.classList.contains('visible') ||
             bmInlinePop.classList.contains('open') ||
             (tourBack && tourBack.classList.contains('open'))
         );
@@ -35044,6 +35108,283 @@ function initToolkitFeatures() {
             renderStarToast();
             positionDropdownUnderAnchor(starToast, controlsEl, 332);
             starToast.classList.add('visible');
+        }, delayMs);
+    }
+
+    // One-time per major release "What's New" Feature Discovery Toast (all 12 languages, re-openable anytime!)
+    const AGY_WHATS_NEW_MILESTONE = '5.3.0';
+    const AGY_WHATS_NEW_I18N = {
+        en: {
+            btn: "What's new in v5.3",
+            title: "What's new in v5.3 + CrossMem v1.6",
+            sub: 'New capabilities arrived via auto-update — here is what you can turn on:',
+            onDef: 'ON by default (0 keys): 12-language UI, <50ms cross-IDE search, 5h/1w Quota HUD & bookmarks.',
+            offDef: 'Optional (connect AI engine): Project Memory Chronicle (BETA) & Smart /compact thesis builder (BETA).',
+            b1: 'Cross-IDE Memory (Codex & Claude): unified UI + 12 languages + 1-click $crossmem & /prompts:crossmem.',
+            b2: 'Sharper Chronicle + Native /compact: 5/5 blind recall, 0-token unchanged turns & native /compact trigger.',
+            b3: 'Free Gemini API (0% IDE quota) unlocks Memory & /compact; Combo Tandem pairs free radar with strong CLI/API.',
+            warn: 'Subscription CLI trade-off: connecting Codex/Claude/AGY CLI boosts memory quality, but uses your local 5h/weekly IDE quota faster.',
+            ctaSettings: '⚙ Configure AI & IDEs',
+            ctaGuide: '📖 Guide',
+            ctaOk: 'Got it'
+        },
+        ru: {
+            btn: 'Что нового в v5.3',
+            title: 'Что нового в v5.3 + CrossMem v1.6',
+            sub: 'Плагин обновился автоматически — вот какие новые функции появились:',
+            onDef: 'Включено сразу (0 ключей): 12 языков, быстрый поиск <50 мс по всем IDE, шкалы квот 5h/1w и закладки.',
+            offDef: 'Включается по желанию (нужен ИИ): Память проекта «Летописец» (BETA) и Умное сжатие /compact (BETA).',
+            b1: 'Общая память с Codex и Claude: единый стиль UI, 12 языков и запуск в 1 клик ($crossmem, /prompts:crossmem).',
+            b2: 'Точный Летописец + нативный /compact: 5/5 в слепом тесте, 0 токенов без изменений и рабочий триггер /compact.',
+            b3: 'Бесплатный Gemini API (0% квоты IDE) открывает память и /compact; Комбо-тандем объединяет бесплатный радар с сильной моделью.',
+            warn: 'Риск подписочного CLI: подключение CLI (Codex/Claude/AGY) повышает качество памяти, но быстрее расходует локальные 5h/недельные квоты.',
+            ctaSettings: '⚙ Настроить ИИ и IDE',
+            ctaGuide: '📖 Подробнее',
+            ctaOk: 'Понятно'
+        },
+        uk: {
+            btn: 'Що нового у v5.3',
+            title: 'Що нового у v5.3 + CrossMem v1.6',
+            sub: 'Плагін оновився автоматично — ось нові можливості:',
+            onDef: 'Увімкнено одразу (0 ключів): 12 мов, пошук <50 мс між IDE, шкали квот 5h/1w і закладки.',
+            offDef: 'Опціонально (потрібен ШІ): Пам’ять проєкту Хроніка (BETA) та Розумний /compact (BETA).',
+            b1: 'Спільна пам’ять із Codex і Claude: єдиний UI, 12 мов і запуск в 1 клік ($crossmem, /prompts:crossmem).',
+            b2: 'Точніша Хроніка + нативний /compact: 5/5 у сліпому тесті та 0 токенів без змін.',
+            b3: 'Безкоштовний Gemini API (0% квоти IDE) або Комбо-тандем (безкоштовний радар + сильна модель).',
+            warn: 'Ризик підписного CLI: підвищує якість пам’яті, але швидше витрачає локальну 5h/тижневу квоту IDE.',
+            ctaSettings: '⚙ Налаштувати ШІ та IDE',
+            ctaGuide: '📖 Гід',
+            ctaOk: 'Зрозуміло'
+        },
+        de: {
+            btn: 'Neu in v5.3',
+            title: 'Neu in v5.3 + CrossMem v1.6',
+            sub: 'Dein Plugin wurde automatisch aktualisiert — neue Funktionen:',
+            onDef: 'Standardmäßig AN (0 Keys): 12 Sprachen, <50ms IDE-Suche, 5h/1w-Quota-HUD & Lesezeichen.',
+            offDef: 'Optional (KI nötig): Chronicle-Projektspeicher (BETA) & Smart /compact (BETA).',
+            b1: 'Cross-IDE mit Codex & Claude: einheitliches UI, 12 Sprachen & 1-Klick ($crossmem, /prompts:crossmem).',
+            b2: 'Präziseres Chronicle + natives /compact: 5/5 Blind-Recall & 0 Tokens ohne Änderungen.',
+            b3: 'Kostenlose Gemini API (0% IDE-Limit) oder Kombo-Tandem (kostenloser Radar + starkes Modell).',
+            warn: 'Abo-CLI Hinweis: höhere Qualität für den Speicher, verbraucht aber dein lokales 5h-/Wochenlimit schneller.',
+            ctaSettings: '⚙ KI & IDEs einrichten',
+            ctaGuide: '📖 Anleitung',
+            ctaOk: 'Verstanden'
+        },
+        es: {
+            btn: 'Novedades en v5.3',
+            title: 'Novedades en v5.3 + CrossMem v1.6',
+            sub: 'Tu plugin se actualizó automáticamente — funciones nuevas:',
+            onDef: 'Activo por defecto (0 claves): 12 idiomas, búsqueda <50ms, barras de cuota 5h/1w y marcadores.',
+            offDef: 'Opcional (requiere IA): Memoria Chronicle (BETA) y Smart /compact (BETA).',
+            b1: 'Memoria compartida con Codex y Claude: UI unificada, 12 idiomas y 1 clic ($crossmem, /prompts:crossmem).',
+            b2: 'Chronicle más preciso + /compact nativo: 5/5 en prueba ciega y 0 tokens sin cambios.',
+            b3: 'Gemini API gratis (0% cuota IDE) o Combo Tándem (radar gratis + modelo potente).',
+            warn: 'Aviso de CLI de suscripción: mejora la calidad de memoria, pero gasta más rápido tu cuota local 5h/semanal.',
+            ctaSettings: '⚙ Configurar IA e IDEs',
+            ctaGuide: '📖 Guía',
+            ctaOk: 'Entendido'
+        },
+        fr: {
+            btn: 'Nouveautés v5.3',
+            title: 'Nouveautés v5.3 + CrossMem v1.6',
+            sub: 'Votre plugin s’est mis à jour — voici les nouvelles fonctions :',
+            onDef: 'Actif par défaut (0 clé) : 12 langues, recherche <50ms, jauges 5h/1w et signets.',
+            offDef: 'Optionnel (IA requise) : Mémoire Chronicle (BETA) et Smart /compact (BETA).',
+            b1: 'Mémoire partagée Codex & Claude : UI unifiée, 12 langues et 1 clic ($crossmem, /prompts:crossmem).',
+            b2: 'Chronicle plus précis + /compact natif : 5/5 en test aveugle et 0 token sans changement.',
+            b3: 'Gemini API gratuite (0% quota IDE) ou Combo Tandem (radar gratuit + modèle fort).',
+            warn: 'Attention CLI abonnement : meilleure qualité mémoire, mais consomme plus vite votre quota local 5h/hebdo.',
+            ctaSettings: '⚙ Configurer IA & IDE',
+            ctaGuide: '📖 Guide',
+            ctaOk: 'Compris'
+        },
+        'pt-BR': {
+            btn: 'Novidades v5.3',
+            title: 'Novidades v5.3 + CrossMem v1.6',
+            sub: 'Seu plugin atualizou automaticamente — confira os novos recursos:',
+            onDef: 'Ativo por padrão (0 chaves): 12 idiomas, busca <50ms, barras 5h/1w e favoritos.',
+            offDef: 'Opcional (requer IA): Memória Chronicle (BETA) e Smart /compact (BETA).',
+            b1: 'Memória compartilhada com Codex e Claude: UI unificada, 12 idiomas e 1 clique ($crossmem, /prompts:crossmem).',
+            b2: 'Chronicle mais preciso + /compact nativo: 5/5 no teste cego e 0 tokens sem mudança.',
+            b3: 'Gemini API grátis (0% cota IDE) ou Combo Tandem (radar grátis + modelo forte).',
+            warn: 'Aviso do CLI da assinatura: eleva a qualidade da memória, mas consome sua cota local 5h/semanal mais rápido.',
+            ctaSettings: '⚙ Configurar IA e IDEs',
+            ctaGuide: '📖 Guia',
+            ctaOk: 'Entendi'
+        },
+        tr: {
+            btn: 'v5.3 Yenilikleri',
+            title: 'v5.3 + CrossMem v1.6 Yenilikleri',
+            sub: 'Eklentiniz otomatik güncellendi — yeni özellikler:',
+            onDef: 'Varsayılan AÇIK (0 anahtar): 12 dil, <50ms çoklu IDE arama, 5h/1w kota çubuğu ve yer imleri.',
+            offDef: 'İsteğe bağlı (YZ gerekir): Chronicle proje belleği (BETA) ve Akıllı /compact (BETA).',
+            b1: 'Codex & Claude ortak bellek: birleşik arayüz, 12 dil ve 1 tık ($crossmem, /prompts:crossmem).',
+            b2: 'Daha keskin Chronicle + yerel /compact: kör testte 5/5 ve değişmeyen turlarda 0 token.',
+            b3: 'Ücretsiz Gemini API (%0 IDE kotası) veya Kombo Tandem (ücretsiz radar + güçlü model).',
+            warn: 'Abonelik CLI uyarısı: bellek kalitesini artırır ancak yerel 5 saatlik / haftalık IDE kotanızı daha hızlı tüketir.',
+            ctaSettings: '⚙ YZ ve IDE Ayarla',
+            ctaGuide: '📖 Rehber',
+            ctaOk: 'Anladım'
+        },
+        'zh-CN': {
+            btn: 'v5.3 更新亮点',
+            title: 'v5.3 + CrossMem v1.6 新功能',
+            sub: '插件已自动更新 — 以下是你可以启用的新能力：',
+            onDef: '默认开启（0 密钥）：12 种语言、<50ms 跨 IDE 搜索、5h/1w 额度条与书签。',
+            offDef: '按需开启（需接 AI）：Chronicle 项目记忆 (BETA) 与智能 /compact (BETA)。',
+            b1: 'Codex 与 Claude 共享记忆：统一 UI、12 语言下拉及一键启动（$crossmem、/prompts:crossmem）。',
+            b2: '更准的 Chronicle + 原生 /compact：盲测 5/5 召回，无变更轮次 0 token。',
+            b3: '免费 Gemini API（0% IDE 额度）或组合模式（免费雷达 + 强模型写入）。',
+            warn: '订阅 CLI 提示：开启 Codex/Claude/AGY CLI 可提升记忆质量，但会更快消耗本地 5h/每周额度。',
+            ctaSettings: '⚙ 配置 AI 与 IDE',
+            ctaGuide: '📖 指南',
+            ctaOk: '知道了'
+        },
+        'zh-TW': {
+            btn: 'v5.3 更新亮點',
+            title: 'v5.3 + CrossMem v1.6 新功能',
+            sub: '外掛已自動更新 — 以下是可啟用的新功能：',
+            onDef: '預設開啟（0 金鑰）：12 種語言、<50ms 跨 IDE 搜尋、5h/1w 額度條與書籤。',
+            offDef: '選配開啟（需 AI）：Chronicle 專案記憶 (BETA) 與智慧 /compact (BETA)。',
+            b1: 'Codex 與 Claude 共用記憶：統一介面、12 語言與一鍵開啟（$crossmem、/prompts:crossmem）。',
+            b2: '更精準 Chronicle + 原生 /compact：盲測 5/5、無變更輪次 0 token。',
+            b3: '免費 Gemini API（0% IDE 額度）或組合串聯（免費雷達 + 強模型）。',
+            warn: '訂閱 CLI 提醒：可提升記憶品質，但會更快消耗本地 5 小時 / 每週 IDE 額度。',
+            ctaSettings: '⚙ 設定 AI 與 IDE',
+            ctaGuide: '📖 指南',
+            ctaOk: '了解'
+        },
+        ja: {
+            btn: 'v5.3 の新機能',
+            title: 'v5.3 + CrossMem v1.6 の新機能',
+            sub: '自動更新で追加された新機能のご案内：',
+            onDef: '標準ON（キー不要）：12言語UI・<50ms横断検索・5h/1wクォータ表示・ブックマーク。',
+            offDef: '任意（AI接続が必要）：Chronicle プロジェクト記憶 (BETA) とスマート /compact (BETA)。',
+            b1: 'Codex・Claude 共有メモリ：統一UI・12言語・ワンクリック起動（$crossmem /prompts:crossmem）。',
+            b2: '高精度 Chronicle＋ネイティブ /compact：ブラインド 5/5・変化なし 0トークン。',
+            b3: '無料 Gemini API（IDE枠 0%）またはコンボ（無料レーダー＋高精度モデル）。',
+            warn: 'サブスク CLI の注意：メモリ品質は上がりますが、ローカルの5時間/週間枠を早く消費します。',
+            ctaSettings: '⚙ AI・IDEを設定',
+            ctaGuide: '📖 ガイド',
+            ctaOk: '了解'
+        },
+        ko: {
+            btn: 'v5.3 새 소식',
+            title: 'v5.3 + CrossMem v1.6 새 기능',
+            sub: '플러그인이 자동 업데이트되었습니다 — 새로 켜볼 수 있는 기능:',
+            onDef: '기본 ON (키 불필요): 12개 언어, <50ms 통합 검색, 5h/1w 한도 바, 북마크.',
+            offDef: '선택 (AI 연결 필요): Chronicle 프로젝트 메모리 (BETA) 및 스마트 /compact (BETA).',
+            b1: 'Codex·Claude 공유 메모리: 통합 UI, 12개 언어, 원클릭 실행 ($crossmem, /prompts:crossmem).',
+            b2: '정교해진 Chronicle + 네이티브 /compact: 블라인드 5/5, 무변경 0토큰.',
+            b3: '무료 Gemini API (IDE 한도 0%) 또는 콤보 탠덤 (무료 레이더 + 강력 모델).',
+            warn: '구독 CLI 주의: 메모리 품질이 높아지지만 로컬 5시간/주간 IDE 한도를 더 빨리 소모합니다.',
+            ctaSettings: '⚙ AI 및 IDE 설정',
+            ctaGuide: '📖 가이드',
+            ctaOk: '확인'
+        }
+    };
+    let whatsNewTimer = null;
+    let whatsNewRetries = 0;
+    let whatsNewShownInSession = false;
+
+    function wnText(key) {
+        const raw = (typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en') || 'en';
+        const dict = AGY_WHATS_NEW_I18N[raw]
+            || AGY_WHATS_NEW_I18N[raw.split('-')[0]]
+            || AGY_WHATS_NEW_I18N.en;
+        return dict[key] || AGY_WHATS_NEW_I18N.en[key] || key;
+    }
+
+    function cancelWhatsNewTimer() {
+        if (whatsNewTimer) {
+            clearTimeout(whatsNewTimer);
+            whatsNewTimer = null;
+        }
+    }
+
+    function dismissWhatsNewForever() {
+        cancelWhatsNewTimer();
+        whatsNewToast.classList.remove('visible');
+        saveToolkitSettings({ lastSeenWhatsNewVer: AGY_WHATS_NEW_MILESTONE });
+    }
+
+    function renderWhatsNewToast() {
+        whatsNewToast.innerHTML = `
+            <div class="agy-star-toast-head">
+                <span class="agy-star-toast-title"><span style="color:#34d399;">✨</span><span>${wnText('title')}</span></span>
+                <span class="agy-ctx-pop-close" id="agy-wn-x" role="button" tabindex="0">✕</span>
+            </div>
+            <div class="agy-wn-sub">${wnText('sub')}</div>
+            <div class="agy-wn-box">
+                <div>✅ ${wnText('onDef')}</div>
+                <div>🔧 ${wnText('offDef')}</div>
+            </div>
+            <ul class="agy-wn-list">
+                <li>${wnText('b1')}</li>
+                <li>${wnText('b2')}</li>
+                <li>${wnText('b3')}</li>
+            </ul>
+            <div class="agy-wn-warn">⚠ ${wnText('warn')}</div>
+            <div class="agy-star-toast-actions">
+                <button type="button" class="agy-mini-btn wn-cta" id="agy-wn-settings">${wnText('ctaSettings')}</button>
+                <button type="button" class="agy-mini-btn" id="agy-wn-guide">${wnText('ctaGuide')}</button>
+                <button type="button" class="agy-mini-btn" id="agy-wn-ok">${wnText('ctaOk')}</button>
+            </div>
+        `;
+        const xBtn = whatsNewToast.querySelector('#agy-wn-x');
+        const okBtn = whatsNewToast.querySelector('#agy-wn-ok');
+        const setBtn = whatsNewToast.querySelector('#agy-wn-settings');
+        const gBtn = whatsNewToast.querySelector('#agy-wn-guide');
+        if (xBtn) xBtn.addEventListener('click', () => dismissWhatsNewForever());
+        if (okBtn) okBtn.addEventListener('click', () => dismissWhatsNewForever());
+        if (setBtn) {
+            setBtn.addEventListener('click', () => {
+                dismissWhatsNewForever();
+                const verBtn = document.getElementById('antigravity-version-btn');
+                if (verBtn) verBtn.click();
+            });
+        }
+        if (gBtn) {
+            gBtn.addEventListener('click', () => {
+                dismissWhatsNewForever();
+                const guideBtn = document.getElementById('update-guide-action-btn');
+                if (guideBtn) guideBtn.click();
+            });
+        }
+    }
+
+    function showWhatsNewNow() {
+        cancelWhatsNewTimer();
+        starToast.classList.remove('visible');
+        whatsNewShownInSession = true;
+        renderWhatsNewToast();
+        const controlsEl = document.getElementById('antigravity-topbar-controls');
+        if (controlsEl && controlsEl.getBoundingClientRect().width > 0) {
+            positionDropdownUnderAnchor(whatsNewToast, controlsEl, 382);
+        }
+        whatsNewToast.classList.add('visible');
+    }
+
+    function scheduleWhatsNewToast(delayMs) {
+        if (typeof window === 'undefined' || window.self !== window.top) return;
+        if (whatsNewShownInSession) return;
+        if (getToolkitSettings().lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) return;
+        if (whatsNewTimer) clearTimeout(whatsNewTimer);
+        whatsNewTimer = setTimeout(() => {
+            whatsNewTimer = null;
+            if (whatsNewShownInSession) return;
+            const cfg = getToolkitSettings();
+            if (cfg.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) return;
+            const controlsEl = document.getElementById('antigravity-topbar-controls');
+            const controlsReady = !!(controlsEl && controlsEl.getBoundingClientRect().width > 0);
+            if (document.hidden || !controlsReady || isAnyAgyPopupOpen() || hasVisibleBlockingModal()) {
+                if (whatsNewRetries < 10) {
+                    whatsNewRetries++;
+                    scheduleWhatsNewToast(15000);
+                }
+                return;
+            }
+            showWhatsNewNow();
         }, delayMs);
     }
 
@@ -36338,6 +36679,10 @@ function initToolkitFeatures() {
                 starToast.classList.remove('visible');
             }
         }
+        if (next.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) {
+            cancelWhatsNewTimer();
+            whatsNewToast.classList.remove('visible');
+        }
         renderContextMiniBar();
         renderContextPopover();
         renderQuotaPill();
@@ -36367,9 +36712,11 @@ function initToolkitFeatures() {
             const mergedFirstSeen = pickEarliestFirstSeenAt(cur.firstSeenAt, cleanServer.firstSeenAt);
             const needPushMeta = !!(
                 (cur.starPromptDone && !cleanServer.starPromptDone) ||
+                (cur.lastSeenWhatsNewVer && !cleanServer.lastSeenWhatsNewVer) ||
                 (mergedFirstSeen > 0 && mergedFirstSeen !== cleanServer.firstSeenAt)
             );
             if (cur.starPromptDone) cleanServer.starPromptDone = true;
+            if (cur.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) cleanServer.lastSeenWhatsNewVer = cur.lastSeenWhatsNewVer;
             if (mergedFirstSeen > 0) cleanServer.firstSeenAt = mergedFirstSeen;
             const changed = JSON.stringify(cur) !== JSON.stringify(cleanServer);
             saveToolkitSettings(cleanServer, { skipServerSync: !needPushMeta, fromHydration: true });
@@ -36474,6 +36821,7 @@ function initToolkitFeatures() {
                     const cur = getToolkitSettings();
                     const clean = sanitizeToolkitSettingsClient(parsed);
                     if (cur.starPromptDone) clean.starPromptDone = true;
+                    if (cur.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) clean.lastSeenWhatsNewVer = cur.lastSeenWhatsNewVer;
                     const mergedFirstSeen = pickEarliestFirstSeenAt(cur.firstSeenAt, clean.firstSeenAt);
                     if (mergedFirstSeen > 0) clean.firstSeenAt = mergedFirstSeen;
                     const changed = JSON.stringify(cur) !== JSON.stringify(clean);
@@ -37221,7 +37569,14 @@ function initToolkitFeatures() {
             if (starToast.classList.contains('visible') && !starToastShowingThanks) {
                 renderStarToast();
             }
+            if (whatsNewToast.classList.contains('visible')) {
+                renderWhatsNewToast();
+            }
+            const wnLblEl = document.getElementById('update-whatsnew-lbl');
+            if (wnLblEl) wnLblEl.textContent = wnText('btn');
         },
+        openWhatsNew: showWhatsNewNow,
+        getWhatsNewLabel: () => wnText('btn'),
         openContextPopover: openContextPopoverNearMiniBar,
         openSmartCompact: openSmartCompactPopover,
         openChronicle: openChroniclePopover,
@@ -37246,6 +37601,7 @@ function initToolkitFeatures() {
             if (!starToastShowingThanks) {
                 starToast.classList.remove('visible');
             }
+            whatsNewToast.classList.remove('visible');
         },
         exportChat: exportActiveChatMarkdown,
         openUpgradePlan: triggerUpgradePlanAction,
@@ -37295,6 +37651,7 @@ function initToolkitFeatures() {
     document.addEventListener('click', onQuotaDocClick, true);
     document.addEventListener('keydown', onQuotaComposerKeydown, true);
     syncPromptNavigator(false, false);
+    scheduleWhatsNewToast(12000);
     scheduleStarPrompt(45000);
 
     // Hydrate persisted toolkit settings & bookmarks from AntiGravity's own Electron nativeStorage first,
@@ -37986,6 +38343,10 @@ function initLanguageSwitcher() {
                         <button type="button" class="agy-comm-btn" id="update-star-action-btn"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="update-star-lbl">GitHub Star</span></button>
                         <button type="button" class="agy-comm-btn" id="update-support-action-btn"><span style="color:#a78bfa;display:inline-flex;">${AGY_TOP_ICONS.heart}</span><span id="update-support-lbl">Support</span></button>
                     </div>
+                    <button type="button" class="agy-feedback-link" id="update-whatsnew-action-btn">
+                        <span class="agy-feedback-left"><span style="color:#34d399;display:inline-flex;">${AGY_TOP_ICONS.sparkle}</span><span id="update-whatsnew-lbl">What's new in v5.3</span></span>
+                        <span class="agy-md-pill" style="background:rgba(16,185,129,0.16);color:#6ee7b7;border-color:rgba(52,211,153,0.4);">NEW</span>
+                    </button>
                     <button type="button" class="agy-feedback-link" id="update-guide-action-btn">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.book}<span id="update-guide-lbl">Full guide &amp; What's new</span></span>
                         <span class="agy-feedback-arrow">↗</span>
@@ -41851,6 +42212,20 @@ function initLanguageSwitcher() {
                 : `https://github.com/${AGY_GITHUB_REPO}#readme`;
             openExternalUrl(ghDoc);
         }
+    }
+    const btnWhatsNew = document.getElementById('update-whatsnew-action-btn');
+    if (btnWhatsNew) {
+        const lblEl = document.getElementById('update-whatsnew-lbl');
+        if (lblEl && window.__agy_toolkit && typeof window.__agy_toolkit.getWhatsNewLabel === 'function') {
+            lblEl.textContent = window.__agy_toolkit.getWhatsNewLabel();
+        }
+        btnWhatsNew.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit && typeof window.__agy_toolkit.openWhatsNew === 'function') {
+                window.__agy_toolkit.openWhatsNew();
+            }
+        });
     }
     const btnInfoGuide = document.getElementById('update-guide-action-btn');
     if (btnInfoGuide) {
