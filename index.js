@@ -62,7 +62,9 @@ import {
   cancelCrossmemHistorySync,
   applyCrossmemHistorySync,
   getCrossmemChroniclePreview,
+  getCrossmemCliStatus,
   startCrossmemChronicleWatcher,
+  startCrossmemHotCliBroker,
   syncCrossmemFromRelease,
   runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
@@ -2674,6 +2676,38 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/api/crossmem/cli-status' && req.method === 'GET') {
+    try {
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const result = await getCrossmemCliStatus(__dirname, { fetchModels: pu.searchParams.get('models') !== '0' });
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/cli-test' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const runner = String(body?.runner || '').trim().toLowerCase();
+      const model = typeof body?.model === 'string' ? body.model.trim() : '';
+      const result = await testCrossmemProviderConnection(__dirname, {
+        provider: `cli:${runner}`,
+        model,
+        timeoutMs: 45_000,
+      });
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
   if (reqPath === '/api/crossmem/ollama/models' && req.method === 'GET') {
     try {
       const pu = new URL(req.url, 'http://127.0.0.1:39228');
@@ -3506,6 +3540,7 @@ if (!IS_HEADLESS_SUBAGENT_CALL) {
   controlServer.listen(39228, '127.0.0.1', () => {
     log("Control HTTP server listening on 127.0.0.1:39228");
     try { startCrossmemChronicleWatcher(__dirname, log); } catch (e) {}
+    try { startCrossmemHotCliBroker(__dirname, log).catch(() => {}); } catch (e) {}
     // Only the single primary UI instance (port 39228 owner) checks/rebuilds app.asar.patched,
     // preventing secondary short-lived MCP stdio connections from racing on app.asar.patched!
     try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}

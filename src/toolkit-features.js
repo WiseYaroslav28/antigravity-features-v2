@@ -4315,8 +4315,8 @@ function initToolkitFeatures() {
                     : (ru ? 'Не удалось получить разбор от модели ИИ' : 'AI model could not analyze this chat')),
                 mk('div', 'agy-sc-preview', isMissingProvider
                     ? (ru
-                        ? 'Без ИИ-ключа нельзя надёжно выделить решения, правила и ограничения из длинной переписки — поэтому автоматическое сжатие отключено. Подключите бесплатный Gemini API, Ollama или любой совместимый LLM.'
-                        : 'Without an AI model, decisions and constraints cannot be reliably extracted from long history — so Smart Compact stays locked. Connect a free Gemini API key, Ollama, or any compatible LLM.')
+                        ? 'Без подключённой модели нельзя надёжно выделить решения, правила и ограничения из длинной переписки — поэтому автоматическое сжатие отключено. Подключите бесплатный Gemini API, подписку CLI (AntiGravity / Codex), Ollama или любой совместимый LLM.'
+                        : 'Without an AI model, decisions and constraints cannot be reliably extracted from long history — so Smart Compact stays locked. Connect a free Gemini API key, subscription CLI (AntiGravity / Codex), Ollama, or any compatible LLM.')
                     : formatFallbackReason(ctxSmartPlan, ru))
             );
             gateCard.lastChild.style.webkitLineClamp = 'unset';
@@ -5392,7 +5392,8 @@ function initToolkitFeatures() {
             ctxChrData = d;
             ctxChrHsState = d.historySyncState || null;
             const hsBusy = !d.noActiveChat && isHsBusyStatus(ctxChrHsState?.status);
-            const autoOn = Boolean(d.providerMode && d.providerMode !== 'off' && d.recordEnabled !== false);
+            const cliActiveCount = Array.isArray(d.providerSettings?.routing?.cliEnabled) ? d.providerSettings.routing.cliEnabled.length : 0;
+            const autoOn = Boolean(((d.providerMode && d.providerMode !== 'off') || cliActiveCount > 0) && d.recordEnabled !== false);
             const watcherBusyHere = !d.noActiveChat && isWatcherBusyForProject(d.watcher, d.activeProjectKey);
             const running = Boolean(ctxChrSyncing || watcherBusyHere || hsBusy);
             syncChronicleTopbarBadge(
@@ -5437,7 +5438,16 @@ function initToolkitFeatures() {
         }
         if (provMode === 'byok-gemini') {
             const m = ps?.liveModel || ps?.model || 'auto';
-            return `Google Gemini API (${m})`;
+            const cliList = Array.isArray(ps?.routing?.cliEnabled) ? ps.routing.cliEnabled : [];
+            return cliList.length ? `Gemini API (${m}) + CLI(${cliList.join('+')})` : `Google Gemini API (${m})`;
+        }
+        if (String(provMode || '').startsWith('cli:')) {
+            const rk = String(provMode).slice(4);
+            const cm = ps?.routing?.cliModels?.[rk] || '';
+            return cm ? `${rk} CLI (${cm})` : `${rk} CLI`;
+        }
+        if (Array.isArray(ps?.routing?.cliEnabled) && ps.routing.cliEnabled.length > 0) {
+            return `CLI (${ps.routing.cliEnabled.join('+')})`;
         }
         if (provMode === 'anthropic') return 'Anthropic API';
         if (provMode === 'openai-compat') return ru ? 'OpenAI-совместимый API' : 'OpenAI-compatible API';
@@ -5476,9 +5486,10 @@ function initToolkitFeatures() {
         const provMode = String(ctxChrData?.providerMode || 'off');
         const recEnabled = ctxChrData?.recordEnabled !== false;
         const injMode = String(ctxChrData?.injectMode || 'on_demand');
-        const isAutoOn = provMode !== 'off' && recEnabled;
-        const isInjectOn = isAutoOn && injMode !== 'on_demand';
         const ps = ctxChrData?.providerSettings || {};
+        const hasCliEnabled = Array.isArray(ps?.routing?.cliEnabled) && ps.routing.cliEnabled.length > 0;
+        const isAutoOn = (provMode !== 'off' || hasCliEnabled) && recEnabled;
+        const isInjectOn = isAutoOn && injMode !== 'on_demand';
         const counts = ctxChrData?.counts || { plane1: 0, plane2: 0, plane3: 0, archive: 0, total: 0 };
         const hsState = ctxChrHsState || ctxChrData?.historySyncState || null;
         const hsBusy = isHsBusyStatus(hsState?.status);
@@ -5499,7 +5510,7 @@ function initToolkitFeatures() {
         chrBetaPill.title = ru ? 'Модуль активно дорабатывается' : 'Module under active development';
         hLeft.append(chrBetaPill);
 
-        const modePillTxt = provMode === 'off'
+        const modePillTxt = (provMode === 'off' && !hasCliEnabled)
             ? (ru ? 'Нет модели' : 'No model')
             : (isInjectOn ? (ru ? 'Авто' : 'Auto') : (recEnabled ? (ru ? 'Только запись' : 'Record only') : (ru ? 'Пауза' : 'Paused')));
         const modePill = mk('span', 'agy-sc-cache-tag', modePillTxt);
@@ -5695,6 +5706,26 @@ function initToolkitFeatures() {
                 if ((!isInjectOn && recEnabled) || ctxChrProvBusy) return;
                 void saveProvPatch({ recordEnabled: true, injectMode: 'on_demand' }, ru ? '✓ Режим «Только запись» (авто-подача выключена).' : '✓ Record-only mode.');
             });
+
+            const freshRow = mk('label', '');
+            freshRow.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:4px 2px;color:var(--muted-foreground,#9aa0a6);';
+            const freshChk = document.createElement('input');
+            freshChk.type = 'checkbox';
+            freshChk.checked = Boolean(ps?.waitForFreshMemory);
+            freshChk.disabled = ctxChrProvBusy;
+            freshChk.addEventListener('change', (e) => {
+                e.stopPropagation();
+                void saveProvPatch(
+                    { waitForFreshMemory: freshChk.checked },
+                    ru
+                        ? (freshChk.checked ? '✓ Включено ожидание свежей записи памяти (до 4 с).' : '✓ Мгновенная подача контекста без ожидания.')
+                        : (freshChk.checked ? '✓ Enabled fresh-memory wait (up to 4s).' : '✓ Instant context delivery.')
+                );
+            });
+            freshRow.append(freshChk, document.createTextNode(ru
+                ? 'Ждать свежую запись памяти перед новым ходом (до 4 с)'
+                : 'Wait for fresh memory write before next turn (up to 4s)'));
+            pb.append(freshRow);
 
             const footRow = mk('div', '');
             footRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px;';

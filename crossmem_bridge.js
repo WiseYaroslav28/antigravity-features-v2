@@ -881,8 +881,39 @@ export async function getCrossmemProviderSettings(toolkitDir) {
   const cfg = cm.loadConfig();
   return {
     ...cm.getCustomProviderSettings(cfg),
+    cliTools: typeof cm.detectInstalledClis === 'function' ? cm.detectInstalledClis({ fetchModels: false }) : null,
+    hotPool: typeof cm.getHotCliPoolStatus === 'function' ? cm.getHotCliPoolStatus() : null,
+    defaultCliModels: cm.DEFAULT_CLI_MODELS || null,
     hookStatus: typeof cm.getAntigravityRadarHookStatus === 'function' ? cm.getAntigravityRadarHookStatus() : null,
   };
+}
+
+export async function getCrossmemCliStatus(toolkitDir, opts = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.detectInstalledClis !== 'function') {
+    return { ok: false, error: 'CrossMem CLI pool unavailable.' };
+  }
+  return {
+    ok: true,
+    cliTools: cm.detectInstalledClis({ fetchModels: opts.fetchModels !== false }),
+    hotPool: typeof cm.getHotCliPoolStatus === 'function' ? cm.getHotCliPoolStatus() : null,
+    defaultModels: cm.DEFAULT_CLI_MODELS || {},
+    curatedModels: cm.CURATED_CLI_MODELS || {},
+  };
+}
+
+export async function startCrossmemHotCliBroker(toolkitDir, logFn = null) {
+  try {
+    const cm = await loadCrossmemModule(toolkitDir);
+    if (!cm || typeof cm.startHotCliBroker !== 'function') return { ok: false, reason: 'unavailable' };
+    const r = await cm.startHotCliBroker();
+    if (r && r.ok && !r.alreadyRunning && !r.external && typeof logFn === 'function') {
+      logFn(`[CrossMem] Hot CLI Broker listening on 127.0.0.1:${r.port} (lazy warm daemons, 0 RAM when idle).`);
+    }
+    return r;
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err) };
+  }
 }
 
 export async function saveCrossmemProviderSettings(toolkitDir, payload = {}) {
@@ -979,6 +1010,7 @@ export async function setCrossmemProjectMemoryMaster(toolkitDir, enabled, opts =
     let nextConnId = cur.activeConnectionId || '';
     if (!nextProv || nextProv === 'off') {
       if (cur.geminiKeyCount > 0) nextProv = 'byok-gemini';
+      else if (cur.routing?.cliEnabled?.length) nextProv = `cli:${cur.routing.cliEnabled[0]}`;
       else if (cur.connections?.length) { nextProv = cur.connections[0].protocol; nextConnId = cur.connections[0].id; }
       else if (cur.openrouterHasKey) nextProv = 'openrouter';
       else if (cur.anthropicHasKey) nextProv = 'anthropic';
@@ -1261,7 +1293,10 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
       chronicleWatcherState.lastOutcome = 'record_disabled';
       return;
     }
-    if (String(cfg?.chronicle?.provider || 'off') === 'off') {
+    const hasCrystEngine = typeof cm.resolveTaskEngineChain === 'function'
+      ? cm.resolveTaskEngineChain(cfg, 'chronicle').chain.length > 0
+      : String(cfg?.chronicle?.provider || 'off') !== 'off';
+    if (!hasCrystEngine) {
       chronicleWatcherState.lastOutcome = 'provider_off';
       return;
     }

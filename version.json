@@ -1,9 +1,9 @@
 {
-  "version": "5.2.0",
-  "crossmemVersion": "1.3.0",
-  "backendApiVersion": 11,
-  "releasedAt": "2026-12-09T17:15:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v5.2.0 + CrossMem v1.3.0: единый первоисточник CrossMem (автозагрузка релизного архива напрямую с WiseYaroslav28/crossmem с раздельной статистикой установок без git), почти-реалтайм запись Летописца на хуке Stop (3–8 сек вместо 2–3 мин с блокировкой устаревших карточек), полноконтекстный семантический радар до 64 открытых карточек без слепых зон FTS5, жёсткий Quality Gate (ноль мусорного подмешивания без семантического ИИ-судьи), умный дифф после /compact с коррекцией противоречий, освежение карточек по токен-дистанции и явная пометка Supersedes.",
+  "version": "5.2.1",
+  "crossmemVersion": "1.4.0",
+  "backendApiVersion": 12,
+  "releasedAt": "2026-12-09T19:59:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v5.2.1 + CrossMem v1.4.0: горячий пул подписок CLI (AntiGravity CLI / Codex CLI через постоянные JSON-RPC демоны с автосном 15 мин, ~3.5 сек на ход без API-ключей + Gemini CLI и Claude Code CLI), тандемное распределение по задачам (быстрый Gemini Decision API 0.4 сек для радара + горячий agy Hydrogen / Codex для Летописца и Умного сжатия с автоматическим каскадом), переключатель ожидания свежей записи памяти и единый блок настройки CLI/тандема во вкладке «Модели».",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

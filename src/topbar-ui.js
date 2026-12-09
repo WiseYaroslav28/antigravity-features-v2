@@ -2427,11 +2427,17 @@ function initLanguageSwitcher() {
             const hasModel = Boolean(ps?.hasAnyConfiguredProvider || (lastByokStatus && lastByokStatus.configured));
             const cm = data.crossmem || {};
             if (pillEl) {
+                const cliEnList = Array.isArray(ps?.routing?.cliEnabled) ? ps.routing.cliEnabled : [];
+                const cliLabel = (m) => m === 'cli:agy' ? 'AntiGravity CLI'
+                    : m === 'cli:codex' ? 'Codex CLI'
+                        : m === 'cli:gemini' ? 'Gemini CLI'
+                            : m === 'cli:claude' ? 'Claude CLI' : m;
                 const provHuman = ps?.activeConnection?.label
-                    || (cm.providerMode === 'byok-gemini' ? 'Gemini API'
-                        : cm.providerMode === 'anthropic' ? 'Anthropic API'
-                            : cm.providerMode === 'openai-compat' ? 'OpenAI API'
-                                : cm.providerMode === 'off' ? (isRu ? 'не задана' : 'none') : cm.providerMode);
+                    || (String(cm.providerMode || '').startsWith('cli:') ? cliLabel(cm.providerMode)
+                        : cm.providerMode === 'byok-gemini' ? (cliEnList.length ? `Gemini API + CLI(${cliEnList.join('+')})` : 'Gemini API')
+                            : cm.providerMode === 'anthropic' ? 'Anthropic API'
+                                : cm.providerMode === 'openai-compat' ? 'OpenAI API'
+                                    : cm.providerMode === 'off' ? (cliEnList.length ? `CLI (${cliEnList.join('+')})` : (isRu ? 'не задана' : 'none')) : cm.providerMode);
                 pillEl.textContent = cm.available
                     ? (isRu ? `Модель: ${provHuman} ↗` : `Model: ${provHuman} ↗`)
                     : (isRu ? 'нет' : 'missing');
@@ -3129,7 +3135,11 @@ function initLanguageSwitcher() {
         const curProv = String(ps?.provider || (configured ? 'byok-gemini' : 'off'));
         const activeCid = String(ps?.activeConnectionId || '');
         const conns = Array.isArray(ps?.connections) ? ps.connections : [];
-        const totalConns = (configured ? 1 : 0) + conns.length;
+        const cliToolsMap = (ps && ps.cliTools && typeof ps.cliTools === 'object') ? ps.cliTools : {};
+        const cliRouting = (ps && ps.routing && typeof ps.routing === 'object') ? ps.routing : {};
+        const enabledCliArr = Array.isArray(cliRouting.cliEnabled) ? cliRouting.cliEnabled : [];
+        const detectedCliKeys = ['agy', 'codex', 'gemini', 'claude'].filter((r) => Boolean(cliToolsMap[r]?.installed));
+        const totalConns = (configured ? 1 : 0) + conns.length + enabledCliArr.length;
         const secByokEl = document.getElementById('tk-sec-byok');
         if (secByokEl) {
             secByokEl.textContent = isRuUi ? 'Google Gemini API · лимиты' : 'Google Gemini API · usage';
@@ -3367,11 +3377,11 @@ function initLanguageSwitcher() {
 
         // ---- CARD 2: "Подключённые модели" (completely separate card!) ----
         if (extCard && extBody) {
-            extCard.style.display = totalConns > 0 ? 'flex' : 'none';
-            if (extTitle) extTitle.textContent = isRuUi ? 'Подключённые модели' : 'Connected models';
+            extCard.style.display = (totalConns > 0 || detectedCliKeys.length > 0) ? 'flex' : 'none';
+            if (extTitle) extTitle.textContent = isRuUi ? 'Подключённые модели и подписки CLI' : 'Connected models & CLI subscriptions';
             if (extHint) extHint.textContent = isRuUi
-                ? 'Активное подключение используется для «Памяти проекта» и «Умного сжатия».'
-                : 'The active connection powers Project Memory & Smart Compact.';
+                ? 'Активное подключение или подписка CLI используется для «Памяти проекта» и «Умного сжатия».'
+                : 'Active API connection or CLI subscription powers Project Memory & Smart Compact.';
             if (extBadge) extBadge.textContent = String(totalConns);
 
             const ae = document.activeElement;
@@ -3384,6 +3394,12 @@ function initLanguageSwitcher() {
                 gm: ps?.model || 'auto',
                 kc: keys.length,
                 cs: conns.map((c) => `${c.id}:${c.label}:${c.protocol}:${c.liveModel}:${c.apiKeyMasked}`),
+                cliD: detectedCliKeys,
+                cliE: enabledCliArr,
+                cliM: cliRouting.cliModels || {},
+                cliT: cliRouting.byTask || {},
+                cliW: cliRouting.keepWarm !== false,
+                wfm: Boolean(ps?.waitForFreshMemory),
                 cfgd: configured,
                 pm: pmEnabledNow,
             });
@@ -3567,6 +3583,182 @@ function initLanguageSwitcher() {
                     cr.append(cl, crt);
                     extBody.append(cr);
                 }
+
+                // ---- Subscription CLIs (Hot Persistent Daemon Pool) + Per-Task Tandem ----
+                const cliBox = document.createElement('div');
+                cliBox.style.cssText = 'margin-top:6px;padding-top:7px;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;flex-direction:column;gap:5px;';
+                const cliHdr = document.createElement('div');
+                cliHdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
+                const cliTitle = document.createElement('span');
+                cliTitle.style.cssText = 'font-size:11px;font-weight:600;color:var(--foreground,#e2e8f0);';
+                cliTitle.textContent = isRuUi ? '⚡ Подписки CLI и тандем задач' : '⚡ Subscription CLIs & Task Tandem';
+                const cliTag = document.createElement('span');
+                cliTag.className = 'agy-conn-tag';
+                const hotBrokerPort = Number(ps?.hotPool?.brokerPort || 0);
+                cliTag.textContent = hotBrokerPort ? (isRuUi ? 'горячий пул' : 'warm pool') : 'CLI';
+                cliHdr.append(cliTitle, cliTag);
+                cliBox.append(cliHdr);
+
+                const cliSub = document.createElement('div');
+                cliSub.style.cssText = 'font-size:10px;line-height:1.35;color:var(--muted-foreground,#9aa0a6);';
+                cliSub.textContent = isRuUi
+                    ? 'Используйте свою подписку (agy / Codex / Gemini / Claude) без API-ключей — или в тандеме с Gemini Decision API (0.4 с на радар + ~3.5 с на Летописца).'
+                    : 'Use your subscription CLI (agy / Codex / Gemini / Claude) with zero API keys — or in tandem with Gemini Decision API.';
+                cliBox.append(cliSub);
+
+                const cliDefaults = { agy: 'gemini-4-hydrogen-low', codex: 'gpt-5.4-mini', gemini: 'gemini-2.5-flash', claude: 'haiku' };
+                const cliNames = { agy: 'AntiGravity CLI (agy)', codex: 'Codex CLI', gemini: 'Gemini CLI', claude: 'Claude CLI' };
+                const cliEnSet = new Set(enabledCliArr);
+                const cliChkEls = {};
+                const cliModEls = {};
+
+                for (const rk of ['agy', 'codex', 'gemini', 'claude']) {
+                    const info = cliToolsMap[rk] || {};
+                    const isInst = Boolean(info.installed);
+                    if (!isInst && !cliEnSet.has(rk)) continue;
+                    const row = document.createElement('div');
+                    row.className = 'agy-conn-row' + (cliEnSet.has(rk) ? ' active' : '');
+                    row.style.cssText += ';flex-wrap:wrap;gap:4px;';
+                    const lbl = document.createElement('label');
+                    lbl.style.cssText = 'display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:11px;font-weight:600;min-width:0;';
+                    const chk = document.createElement('input');
+                    chk.type = 'checkbox';
+                    chk.checked = cliEnSet.has(rk);
+                    cliChkEls[rk] = chk;
+                    const dot = document.createElement('span');
+                    dot.className = 'agy-vec-dot ' + (isInst ? 'ready' : '');
+                    lbl.append(chk, dot, document.createTextNode(cliNames[rk]));
+
+                    const right = document.createElement('span');
+                    right.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-left:auto;';
+                    const mInp = document.createElement('input');
+                    mInp.type = 'text';
+                    mInp.className = 'agy-chr-select';
+                    mInp.style.cssText = 'width:136px;padding:2px 6px;font-size:10.5px;';
+                    mInp.value = String((cliRouting.cliModels && cliRouting.cliModels[rk] !== undefined) ? cliRouting.cliModels[rk] : cliDefaults[rk]);
+                    mInp.placeholder = cliDefaults[rk];
+                    cliModEls[rk] = mInp;
+
+                    const bT = document.createElement('button');
+                    bT.type = 'button'; bT.className = 'agy-mod-app-btn';
+                    bT.textContent = isRuUi ? 'Тест' : 'Test';
+                    bT.disabled = !isInst;
+                    bT.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        bT.disabled = true;
+                        msgEl.style.display = 'block';
+                        msgEl.textContent = isRuUi ? `Проверяю ${cliNames[rk]}…` : `Testing ${cliNames[rk]}…`;
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/api/crossmem/cli-test', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ runner: rk, model: mInp.value.trim() })
+                            });
+                            const d = await r.json();
+                            msgEl.textContent = d && d.ok
+                                ? `✓ ${cliNames[rk]}: OK (${((d.elapsedMs || 0) / 1000).toFixed(1)} ${isRuUi ? 'с' : 's'}${d.warm ? (isRuUi ? ', горячий' : ', warm') : ''})`
+                                : `✕ ${cliNames[rk]}: ${d?.error || 'error'}`;
+                        } catch (e) { msgEl.textContent = '✕ ' + String(e.message || e); }
+                        finally { bT.disabled = false; }
+                    });
+                    right.append(mInp, bT);
+                    row.append(lbl, right);
+                    cliBox.append(row);
+                }
+
+                if (detectedCliKeys.length === 0) {
+                    const noCli = document.createElement('div');
+                    noCli.style.cssText = 'font-size:10.5px;color:var(--muted-foreground,#9aa0a6);padding:2px 0;';
+                    noCli.textContent = isRuUi ? 'Локальные CLI (agy / codex / gemini / claude) на этом ПК не найдены.' : 'No local CLIs (agy / codex / gemini / claude) detected.';
+                    cliBox.append(noCli);
+                } else {
+                    const roleGrid = document.createElement('div');
+                    roleGrid.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:2px;';
+                    const mkRoleSel = (labelTxt, curVal, optsList) => {
+                        const w = document.createElement('label');
+                        w.style.cssText = 'display:flex;flex-direction:column;gap:2px;font-size:9.8px;color:var(--muted-foreground,#9aa0a6);';
+                        w.append(document.createTextNode(labelTxt));
+                        const s = document.createElement('select');
+                        s.className = 'agy-chr-select';
+                        s.style.cssText = 'width:100%;font-size:10.2px;padding:2px 4px;';
+                        for (const [ov, ol] of optsList) {
+                            const o = document.createElement('option'); o.value = ov; o.textContent = ol;
+                            if (ov === (curVal || '')) o.selected = true;
+                            s.append(o);
+                        }
+                        w.append(s);
+                        return { wrap: w, sel: s };
+                    };
+                    const commonOpts = [
+                        ['', isRuUi ? 'Авто' : 'Auto'],
+                        ['byok-gemini', 'Gemini API'],
+                        ...detectedCliKeys.map((k) => [`cli:${k}`, `${k} CLI`]),
+                    ];
+                    const bt = cliRouting.byTask || {};
+                    const rRad = mkRoleSel(isRuUi ? '🎯 Радар' : '🎯 Radar', bt.radar, commonOpts);
+                    const rChr = mkRoleSel(isRuUi ? '🧠 Летописец' : '🧠 Chronicle', bt.chronicle, commonOpts);
+                    const rCmp = mkRoleSel(isRuUi ? '✂️ Сжатие' : '✂️ Compact', bt.compact, commonOpts);
+                    roleGrid.append(rRad.wrap, rChr.wrap, rCmp.wrap);
+                    cliBox.append(roleGrid);
+
+                    const optRow = document.createElement('div');
+                    optRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:2px;';
+                    const kwLbl = document.createElement('label');
+                    kwLbl.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:10.2px;cursor:pointer;color:var(--muted-foreground,#9aa0a6);';
+                    const kwChk = document.createElement('input');
+                    kwChk.type = 'checkbox';
+                    kwChk.checked = cliRouting.keepWarm !== false;
+                    kwLbl.append(kwChk, document.createTextNode(isRuUi ? 'Горячий демон (автосон 15м)' : 'Warm daemon (15m idle sleep)'));
+
+                    const bSaveCli = document.createElement('button');
+                    bSaveCli.type = 'button';
+                    bSaveCli.className = 'agy-mod-app-btn';
+                    bSaveCli.style.cssText = 'color:#34d399;border-color:rgba(52,211,153,0.45);font-weight:600;';
+                    bSaveCli.textContent = isRuUi ? 'Сохранить CLI / тандем' : 'Save CLI / tandem';
+                    bSaveCli.addEventListener('click', async (ev) => {
+                        ev.stopPropagation();
+                        bSaveCli.disabled = true;
+                        const nextEnabled = Object.entries(cliChkEls).filter(([, el]) => el.checked).map(([k]) => k);
+                        const nextModels = { ...(cliRouting.cliModels || {}) };
+                        for (const [k, inp] of Object.entries(cliModEls)) nextModels[k] = inp.value.trim();
+                        const nextByTask = {
+                            radar: rRad.sel.value || '',
+                            chronicle: rChr.sel.value || '',
+                            compact: rCmp.sel.value || '',
+                        };
+                        const pri = [];
+                        for (const e of nextEnabled) pri.push(`cli:${e}`);
+                        if (configured) pri.push('byok-gemini');
+                        const nextRouting = {
+                            enabled: Boolean(nextEnabled.length || Object.values(nextByTask).some(Boolean)),
+                            cliEnabled: nextEnabled,
+                            cliModels: nextModels,
+                            keepWarm: kwChk.checked,
+                            priority: pri,
+                            byTask: nextByTask,
+                        };
+                        const saveBody = { routing: nextRouting };
+                        if (!configured && conns.length === 0 && nextEnabled.length > 0 && curProv === 'off') {
+                            saveBody.provider = `cli:${nextEnabled[0]}`;
+                        }
+                        try {
+                            const r = await fetch('http://127.0.0.1:39228/api/crossmem/providers', {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(saveBody)
+                            });
+                            if (!r.ok) throw new Error('HTTP ' + r.status);
+                            msgEl.style.display = 'block';
+                            msgEl.textContent = isRuUi ? '✓ Настройки CLI и тандема сохранены.' : '✓ CLI & tandem routing saved.';
+                            extBody.dataset.sig = '';
+                            void fetchByokStatus();
+                        } catch (e) {
+                            msgEl.style.display = 'block';
+                            msgEl.textContent = '✕ ' + String(e.message || e);
+                        } finally { bSaveCli.disabled = false; }
+                    });
+                    optRow.append(kwLbl, bSaveCli);
+                    cliBox.append(optRow);
+                }
+                extBody.append(cliBox);
 
                 if (totalConns > 0 && !pmEnabledNow) {
                     const pmHint = document.createElement('div');
