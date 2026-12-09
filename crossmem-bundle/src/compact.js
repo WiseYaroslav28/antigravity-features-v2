@@ -1559,7 +1559,7 @@ export function compileCompactInstructions(plan, overrides = {}) {
     cp.push('', `Archive pointer: sessionUid "${sessionUid}"${pk} (use memory_showcase / memory_read_turns / memory_media get_l1 on demand).`);
   }
 
-  const compactPrompt = `/compact\n${cp.join('\n').trim()}`;
+  const compactPrompt = `/compact \n${cp.join('\n').trim()}`;
 
   // Build sleek, task-driven, concrete New-Chat Handoff Markdown (~1.5–3 KB, ZERO stale screenshot spam!)
   const rawHead = String(plan?.headline || '').trim();

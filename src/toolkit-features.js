@@ -3765,11 +3765,14 @@ function initToolkitFeatures() {
         try {
             const box = findActiveComposerEl();
             if (!box) return false;
+            // Always guarantee a real space right after `/compact` so Lexical/rich-text editors
+            // never fuse `/compact\nContext` into `/compactContext` even if newlines flatten!
+            const safeText = String(text || '').replace(/^\/compact\r?\n(?! )/i, '/compact \n');
             box.focus();
             if (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT') {
                 const proto = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
-                if (proto && proto.set) proto.set.call(box, text);
-                else box.value = text;
+                if (proto && proto.set) proto.set.call(box, safeText);
+                else box.value = safeText;
                 box.dispatchEvent(new Event('input', { bubbles: true }));
                 return true;
             }
@@ -3778,11 +3781,36 @@ function initToolkitFeatures() {
             range.selectNodeContents(box);
             sel.removeAllRanges();
             sel.addRange(range);
-            if (document.execCommand && document.execCommand('insertText', false, text)) {
-                return true;
+            // 1) Native synthetic paste preserves all `\n` paragraphs cleanly inside Lexical/ProseMirror!
+            if (typeof DataTransfer !== 'undefined' && typeof ClipboardEvent !== 'undefined') {
+                try {
+                    const dt = new DataTransfer();
+                    dt.setData('text/plain', safeText);
+                    const pasteEv = new ClipboardEvent('paste', {
+                        bubbles: true,
+                        cancelable: true,
+                        clipboardData: dt,
+                    });
+                    box.dispatchEvent(pasteEv);
+                    if (pasteEv.defaultPrevented) return true;
+                } catch (err) {}
             }
-            box.textContent = text;
-            box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }));
+            // 2) Line-by-line execCommand fallback preserving explicit line breaks
+            if (document.execCommand) {
+                const lines = safeText.split(/\r?\n/);
+                if (lines.length === 1) {
+                    if (document.execCommand('insertText', false, lines[0])) return true;
+                } else {
+                    let anyOk = false;
+                    for (let i = 0; i < lines.length; i++) {
+                        if (i > 0) document.execCommand('insertLineBreak', false);
+                        if (lines[i] && document.execCommand('insertText', false, lines[i])) anyOk = true;
+                    }
+                    if (anyOk) return true;
+                }
+            }
+            box.innerText = safeText;
+            box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: safeText }));
             return true;
         } catch (e) {
             return false;
