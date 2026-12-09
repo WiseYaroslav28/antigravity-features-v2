@@ -558,7 +558,7 @@ function initLanguageSwitcher() {
                     </button>
                     <button type="button" class="agy-feedback-link" id="update-tour-action-btn">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.compass}<span id="update-tour-lbl">Quick interface tour</span></span>
-                        <span class="agy-md-pill" id="update-tour-badge">6 steps</span>
+                        <span class="agy-md-pill" id="update-tour-badge">7 steps</span>
                     </button>
                     <button type="button" class="agy-feedback-link" id="update-lang-action-btn" aria-haspopup="listbox" aria-expanded="false">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.globe}<span id="update-lang-lbl">Interface language</span></span>
@@ -3633,11 +3633,40 @@ function initLanguageSwitcher() {
                 const cliTitle = document.createElement('span');
                 cliTitle.style.cssText = 'font-size:11px;font-weight:600;color:var(--foreground,#e2e8f0);';
                 cliTitle.textContent = isRuUi ? '⚡ Подписки CLI и тандем задач' : '⚡ Subscription CLIs & Task Tandem';
+                const cliTagWrap = document.createElement('span');
+                cliTagWrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
+                const cliRefreshBtn = document.createElement('button');
+                cliRefreshBtn.type = 'button';
+                cliRefreshBtn.className = 'agy-mod-app-btn';
+                cliRefreshBtn.id = 'tk-cli-refresh-models-btn';
+                cliRefreshBtn.style.cssText = 'padding:1px 5px;font-size:10px;line-height:1.2;';
+                cliRefreshBtn.textContent = '↻';
+                cliRefreshBtn.title = isRuUi ? 'Обновить список моделей из локальных CLI' : 'Refresh live model list from local CLIs';
+                cliRefreshBtn.addEventListener('click', async (ev) => {
+                    ev.stopPropagation();
+                    cliRefreshBtn.disabled = true;
+                    cliRefreshBtn.textContent = '…';
+                    try {
+                        const r = await fetch('http://127.0.0.1:39228/api/crossmem/providers?refreshCli=1&cb=' + Date.now(), { cache: 'no-store' });
+                        if (r.ok) {
+                            const freshPs = await r.json();
+                            if (lastByokStatus && freshPs && freshPs.ok !== false) {
+                                lastByokStatus.providerSettings = freshPs;
+                            }
+                            extBody.dataset.sig = '';
+                            renderByokPanel();
+                        }
+                    } catch (e) {} finally {
+                        cliRefreshBtn.disabled = false;
+                        cliRefreshBtn.textContent = '↻';
+                    }
+                });
                 const cliTag = document.createElement('span');
                 cliTag.className = 'agy-conn-tag';
                 const hotBrokerPort = Number(ps?.hotPool?.brokerPort || 0);
                 cliTag.textContent = hotBrokerPort ? (isRuUi ? 'горячий пул' : 'warm pool') : 'CLI';
-                cliHdr.append(cliTitle, cliTag);
+                cliTagWrap.append(cliRefreshBtn, cliTag);
+                cliHdr.append(cliTitle, cliTagWrap);
                 cliBox.append(cliHdr);
 
                 const cliSub = document.createElement('div');
@@ -3647,7 +3676,7 @@ function initLanguageSwitcher() {
                     : 'Use your subscription CLI (agy / Codex / Gemini / Claude) with zero API keys — or in tandem with Gemini Decision API.';
                 cliBox.append(cliSub);
 
-                const cliDefaults = { agy: 'gemini-4-hydrogen-low', codex: 'gpt-5.4-mini', gemini: 'gemini-2.5-flash', claude: 'haiku' };
+                const cliFallbackDefaults = { agy: 'gemini-4-hydrogen-low', codex: '', gemini: '', claude: 'haiku' };
                 const cliNames = { agy: 'AntiGravity CLI (agy)', codex: 'Codex CLI', gemini: 'Gemini CLI', claude: 'Claude CLI' };
                 const cliEnSet = new Set(enabledCliArr);
                 const cliChkEls = {};
@@ -3672,13 +3701,34 @@ function initLanguageSwitcher() {
 
                     const right = document.createElement('span');
                     right.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-left:auto;';
-                    const mInp = document.createElement('input');
-                    mInp.type = 'text';
-                    mInp.className = 'agy-chr-select';
-                    mInp.style.cssText = 'width:136px;padding:2px 6px;font-size:10.5px;';
-                    mInp.value = String((cliRouting.cliModels && cliRouting.cliModels[rk] !== undefined) ? cliRouting.cliModels[rk] : cliDefaults[rk]);
-                    mInp.placeholder = cliDefaults[rk];
-                    cliModEls[rk] = mInp;
+                    const liveList = Array.isArray(info.models) && info.models.length
+                        ? info.models
+                        : [{ id: cliFallbackDefaults[rk], label: cliFallbackDefaults[rk] || 'Default' }];
+                    const recDefault = info.defaultModel !== undefined ? info.defaultModel : cliFallbackDefaults[rk];
+                    const savedVal = cliRouting.cliModels && cliRouting.cliModels[rk] !== undefined ? cliRouting.cliModels[rk] : undefined;
+                    const curVal = (savedVal !== undefined && (cliEnSet.has(rk) || liveList.some((m) => m.id === savedVal)))
+                        ? savedVal
+                        : recDefault;
+                    const mSel = document.createElement('select');
+                    mSel.id = `tk-cli-model-${rk}`;
+                    mSel.className = 'agy-chr-select';
+                    mSel.style.cssText = 'width:154px;max-width:44vw;padding:2px 5px;font-size:10.5px;';
+                    if (info.modelsSource) mSel.title = (isRuUi ? 'Источник моделей: ' : 'Model source: ') + info.modelsSource;
+                    if (curVal && !liveList.some((m) => m.id === curVal)) {
+                        const co = document.createElement('option');
+                        co.value = curVal;
+                        co.textContent = `${curVal} (${isRuUi ? 'сохр.' : 'saved'})`;
+                        co.selected = true;
+                        mSel.append(co);
+                    }
+                    for (const m of liveList) {
+                        const opt = document.createElement('option');
+                        opt.value = m.id;
+                        opt.textContent = m.label || m.id || 'Default';
+                        if (m.id === curVal) opt.selected = true;
+                        mSel.append(opt);
+                    }
+                    cliModEls[rk] = mSel;
 
                     const bT = document.createElement('button');
                     bT.type = 'button'; bT.className = 'agy-mod-app-btn';
@@ -3692,7 +3742,7 @@ function initLanguageSwitcher() {
                         try {
                             const r = await fetch('http://127.0.0.1:39228/api/crossmem/cli-test', {
                                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ runner: rk, model: mInp.value.trim() })
+                                body: JSON.stringify({ runner: rk, model: mSel.value.trim() })
                             });
                             const d = await r.json();
                             msgEl.textContent = d && d.ok
@@ -3701,7 +3751,7 @@ function initLanguageSwitcher() {
                         } catch (e) { msgEl.textContent = '✕ ' + String(e.message || e); }
                         finally { bT.disabled = false; }
                     });
-                    right.append(mInp, bT);
+                    right.append(mSel, bT);
                     row.append(lbl, right);
                     cliBox.append(row);
                 }
@@ -5553,7 +5603,9 @@ function initLanguageSwitcher() {
                 setPopupPinned(false);
             },
             getTarget() {
-                const rects = [searchTopbarBtn, bmTopbarBtn, ctxMiniBar, versionBtn].map(isElVisibleRect).filter(Boolean);
+                const chrBtn = document.getElementById('agy-chronicle-topbar-btn');
+                const quotaEl = document.getElementById('agy-model-quota-wrap');
+                const rects = [searchTopbarBtn, chrBtn, bmTopbarBtn, ctxMiniBar, quotaEl, versionBtn].map(isElVisibleRect).filter(Boolean);
                 const u = unionRects(rects) || isElVisibleRect(versionBtn);
                 return { rect: u, radius: 10, pad: 4, prefer: 'bottom' };
             }
@@ -5622,9 +5674,30 @@ function initLanguageSwitcher() {
             }
         },
         {
-            id: 'info',
+            id: 'modules',
             titleKey: 'tourS6Title',
             descKey: 'tourS6Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('modules');
+                if (popupCard) popupCard.scrollTop = 0;
+            },
+            getTarget() {
+                const pr = isElVisibleRect(popupCard);
+                const tr = isElVisibleRect(tabModulesBtn);
+                const cr = isElVisibleRect(paneModules);
+                if (pr && tr && cr) {
+                    const top = Math.max(tr.top - 2, pr.top + 6);
+                    const bottom = Math.min(cr.bottom + 2, pr.bottom - 6);
+                    return { rect: { left: pr.left + 8, top, right: pr.right - 8, bottom, width: pr.width - 16, height: Math.max(40, bottom - top) }, radius: 11, pad: 3, prefer: 'left' };
+                }
+                return { rect: pr, radius: 14, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'info',
+            titleKey: 'tourS7Title',
+            descKey: 'tourS7Desc',
             prepare() {
                 if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
                 switchTab('updates');

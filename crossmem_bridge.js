@@ -38,11 +38,37 @@ function readPkgVersionSafe(dir) {
   }
 }
 
+function parseSemverParts(v) {
+  const clean = String(v || '').trim().replace(/^v/i, '').split('+')[0];
+  const dashIdx = clean.indexOf('-');
+  const coreStr = dashIdx === -1 ? clean : clean.slice(0, dashIdx);
+  const preStr = dashIdx === -1 ? '' : clean.slice(dashIdx + 1);
+  const core = coreStr.split('.').map((n) => parseInt(n, 10) || 0);
+  const pre = preStr ? preStr.split('.').map((t) => (/^\d+$/.test(t) ? Number(t) : t)) : [];
+  return { core, pre };
+}
+
 function compareSemverBasic(a, b) {
-  const pa = String(a || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
-  const pb = String(b || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const pa = parseSemverParts(a);
+  const pb = parseSemverParts(b);
   for (let i = 0; i < 3; i++) {
-    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+    const diff = (pa.core[i] || 0) - (pb.core[i] || 0);
+    if (diff !== 0) return diff > 0 ? 1 : -1;
+  }
+  if (pa.pre.length === 0 && pb.pre.length === 0) return 0;
+  if (pa.pre.length === 0) return 1;
+  if (pb.pre.length === 0) return -1;
+  const len = Math.max(pa.pre.length, pb.pre.length);
+  for (let i = 0; i < len; i++) {
+    if (i >= pa.pre.length) return -1;
+    if (i >= pb.pre.length) return 1;
+    const ta = pa.pre[i];
+    const tb = pb.pre[i];
+    if (ta === tb) continue;
+    if (typeof ta === 'number' && typeof tb === 'number') return ta > tb ? 1 : -1;
+    if (typeof ta === 'number') return -1;
+    if (typeof tb === 'number') return 1;
+    return String(ta) > String(tb) ? 1 : -1;
   }
   return 0;
 }
@@ -878,7 +904,7 @@ export async function runCrossmemChronicleExtract(toolkitDir, params = {}) {
   }
 }
 
-export async function getCrossmemProviderSettings(toolkitDir) {
+export async function getCrossmemProviderSettings(toolkitDir, opts = {}) {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm || typeof cm.getCustomProviderSettings !== 'function') {
     return { ok: false, error: 'CrossMem provider settings unavailable.' };
@@ -887,7 +913,7 @@ export async function getCrossmemProviderSettings(toolkitDir) {
   const cfg = cm.loadConfig();
   return {
     ...cm.getCustomProviderSettings(cfg),
-    cliTools: typeof cm.detectInstalledClis === 'function' ? cm.detectInstalledClis({ fetchModels: false }) : null,
+    cliTools: typeof cm.detectInstalledClis === 'function' ? cm.detectInstalledClis({ fetchModels: true, force: Boolean(opts && opts.refreshCli) }) : null,
     hotPool: typeof cm.getHotCliPoolStatus === 'function' ? cm.getHotCliPoolStatus() : null,
     defaultCliModels: cm.DEFAULT_CLI_MODELS || null,
     hookStatus: typeof cm.getAntigravityRadarHookStatus === 'function' ? cm.getAntigravityRadarHookStatus() : null,
@@ -901,7 +927,7 @@ export async function getCrossmemCliStatus(toolkitDir, opts = {}) {
   }
   return {
     ok: true,
-    cliTools: cm.detectInstalledClis({ fetchModels: opts.fetchModels !== false }),
+    cliTools: cm.detectInstalledClis({ fetchModels: opts.fetchModels !== false, force: Boolean(opts && opts.force) }),
     hotPool: typeof cm.getHotCliPoolStatus === 'function' ? cm.getHotCliPoolStatus() : null,
     defaultModels: cm.DEFAULT_CLI_MODELS || {},
     curatedModels: cm.CURATED_CLI_MODELS || {},

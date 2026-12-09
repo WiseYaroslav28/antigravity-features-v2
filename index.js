@@ -2675,7 +2675,8 @@ const controlServer = http.createServer(async (req, res) => {
 
   if (reqPath === '/api/crossmem/providers' && req.method === 'GET') {
     try {
-      const result = await getCrossmemProviderSettings(__dirname);
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const result = await getCrossmemProviderSettings(__dirname, { refreshCli: pu.searchParams.get('refreshCli') === '1' });
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {
@@ -2714,7 +2715,7 @@ const controlServer = http.createServer(async (req, res) => {
   if (reqPath === '/api/crossmem/cli-status' && req.method === 'GET') {
     try {
       const pu = new URL(req.url, 'http://127.0.0.1:39228');
-      const result = await getCrossmemCliStatus(__dirname, { fetchModels: pu.searchParams.get('models') !== '0' });
+      const result = await getCrossmemCliStatus(__dirname, { fetchModels: pu.searchParams.get('models') !== '0', force: pu.searchParams.get('force') === '1' });
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {

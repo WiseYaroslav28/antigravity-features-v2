@@ -117,13 +117,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.2: исправлена кнопка «Что нового» в меню Инфо (открытие карточки, закрытие по Esc/клику снаружи, переход в настройки ИИ и корректный WCV z-index), список изменений теперь всегда автоматически подтягивается из текущей версии, плюс поддержка beta-ветки при проверке обновлений.";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.3 + CrossMem v1.7.0-beta.2: авто-охлаждение зависающих моделей Gemini (408 timeout → 4 мин, 503 high demand → 2 мин, лимит ожидания 22с в каскаде — убраны 3-минутные песочные часы Летописца), живой выбор моделей из локальных CLI (agy models + Codex models_cache.json без хардкода устаревших моделей) и обновлённый 7-шаговый тур на 12 языках (включая Модели, CLI-тандем, Модули и квоты 5h/1w).";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.4.0-beta.2';
+const AGY_TOOLKIT_VERSION = '5.4.0-beta.3';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -1051,7 +1051,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "Chat receipt / card",
         btnGuide: "Full guide & What's new",
         btnTour: "Quick interface tour",
-        btnTourBadge: "6 steps",
+        btnTourBadge: "7 steps",
         helpSectionTip: "Explain every toggle in this section (/guide)",
         tourStepOf: "Step {n} of {total}",
         tourBack: "Back",
@@ -1062,16 +1062,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "Close tour",
         tourS1Title: "12-language interface",
         tourS1Desc: "Switch between EN and any of 12 languages at any time. Prefer a cleaner bar? Hide this pill in Chat settings — the language picker stays in Info.",
-        tourS2Title: "Quick search, context & Hub",
-        tourS2Desc: "Open instant offline chat search, glance at the live context % bar (when enabled), and open the main Toolkit panel from the (i) button.",
-        tourS3Title: "Chat comfort & PNG receipts",
-        tourS3Desc: "Tune context alerts, column width, message bookmarks, or hide Upgrade & language pill. Export to Markdown or snap a shareable 1:1 PNG receipt of the active chat.",
+        tourS2Title: "Topbar: search, memory, context & quotas",
+        tourS2Desc: "Instant <50ms cross-IDE search, Project Memory Chronicle, bookmarks, live context % + Smart /compact, 5h/1w model quota bars, and the (i) Hub button.",
+        tourS3Title: "Chat comfort, quotas & PNG receipts",
+        tourS3Desc: "Tune context alerts, column width, message bookmarks, 5h/1w quota HUD, or hide Upgrade & language pill. Export to Markdown or snap a 1:1 PNG receipt.",
         tourS4Title: "Local search & AI memory",
-        tourS4Desc: "Search all chats offline with BM25+ and the chat relation graph, optionally enable local ONNX semantic search, and share memory with agents via MCP.",
-        tourS5Title: "Gemini Decisions (BYOK)",
-        tourS5Desc: "Add a free Google AI Studio key stored strictly on your PC for fast 0-token agent checks (up to 10k/day) and smarter search reranking.",
-        tourS6Title: "Wrapped cards & full guide",
-        tourS6Desc: "Create shareable Wrapped cards (9:16 or 1:1 PNG) for any period, single project, or group of chats. Open the offline 12-language guide anytime for MCP prompts and shortcuts.",
+        tourS4Desc: "Search all chats offline (AntiGravity, Codex, Claude) with BM25+ and the file graph, optionally enable local ONNX semantic search, and share memory via MCP.",
+        tourS5Title: "Models, Gemini API & CLI Tandem",
+        tourS5Desc: "Connect a free Google AI Studio key (0% IDE quota), OpenAI/Anthropic/local servers, or your local CLIs (agy, Codex, Claude) with live model selection & RPD/RPM tracking.",
+        tourS6Title: "Modules & Cross-IDE Memory (CrossMem)",
+        tourS6Desc: "Enable Project Memory Chronicle (BETA) & Smart /compact (BETA), and wire shared local memory directly into Codex & Claude Code in 1 click.",
+        tourS7Title: "Updates, Beta channel, Wrapped & guide",
+        tourS7Desc: "Choose Stable or Beta updates, open What's New anytime, generate Wrapped 9:16/1:1 PNG cards, or browse the offline 12-language guide.",
         btnAllReleases: "All releases ↗",
         btnUpgradePlan: "Google AI Plan / Upgrade",
         btnWrapped: "Wrapped 2026 — Year in Review",
@@ -1303,7 +1305,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "Чек этого чата",
         btnGuide: "Полный гайд и что нового",
         btnTour: "Тур по интерфейсу",
-        btnTourBadge: "6 шагов",
+        btnTourBadge: "7 шагов",
         helpSectionTip: "Подробно о каждом тумблере в /guide",
         tourStepOf: "Шаг {n} из {total}",
         tourBack: "Назад",
@@ -1314,16 +1316,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "Закрыть тур",
         tourS1Title: "Интерфейс на 12 языках",
         tourS1Desc: "Переключайтесь между EN и любым из 12 языков в один клик. Капсулу можно скрыть в настройках «Чат» — выбор языка останется во вкладке «Инфо».",
-        tourS2Title: "Поиск, контекст и центр (i)",
-        tourS2Desc: "Мгновенный оффлайн-поиск по чатам, индикатор заполнения контекста в % (если включён) и главная кнопка (i) для открытия всего тулкита.",
-        tourS3Title: "Настройки чата и PNG-чеки",
-        tourS3Desc: "Порог алерта контекста, ширина колонки, закладки сообщений, скрытие баннера Upgrade и капсулы языка. Внизу — экспорт в Markdown и 1:1 PNG-чек текущего чата.",
-        tourS4Title: "Локальный поиск и память",
-        tourS4Desc: "Поиск по всем чатам без интернета: BM25+, граф связей по файлам и опциональный локальный ONNX-поиск по смыслу. Эта же память доступна агентам через MCP.",
-        tourS5Title: "Gemini Decisions (свой ключ)",
-        tourS5Desc: "Бесплатный ключ Google AI Studio хранится только на вашем ПК: до 10k быстрых проверок в день (0 токенов квоты) и умное переранжирование поиска.",
-        tourS6Title: "Wrapped-карточки и полный гайд",
-        tourS6Desc: "Собирайте карточки Wrapped (9:16 или 1:1 PNG) за любой период, один проект или группу чатов. В оффлайн-гайде — все 10 MCP-инструментов, промпты и история версий.",
+        tourS2Title: "Панель: поиск, память, контекст и квоты",
+        tourS2Desc: "Быстрый оффлайн-поиск <50 мс, кнопка «Летописца» памяти, закладки, живой индикатор контекста + Умный /compact, шкалы квот 5h/1w и центр настроек (i).",
+        tourS3Title: "Настройки чата, квот и PNG-чеки",
+        tourS3Desc: "Порог алерта контекста, ширина колонки, закладки, шкала квот 5h/1w, скрытие Upgrade и капсулы языка. Внизу — экспорт в Markdown и 1:1 PNG-чек чата.",
+        tourS4Title: "Локальный поиск по всем IDE",
+        tourS4Desc: "Поиск по чатам AntiGravity, Codex и Claude без интернета: BM25+, граф связей по файлам и опциональный локальный ONNX-поиск по смыслу через MCP.",
+        tourS5Title: "Модели, Gemini API и CLI-тандем",
+        tourS5Desc: "Бесплатный ключ Google AI Studio (0% квоты IDE), OpenAI/Anthropic/локальные серверы или подписочные CLI (agy, Codex, Claude) с живым списком моделей и контролем RPD/RPM.",
+        tourS6Title: "Модули и общая память CrossMem",
+        tourS6Desc: "Включайте «Летописец» проекта (BETA) и Умное сжатие /compact (BETA), а также подключайте общую локальную память в Codex и Claude Code в один клик.",
+        tourS7Title: "Обновления, Beta-канал, Wrapped и гайд",
+        tourS7Desc: "Выбор канала Stable/Beta, карточка «Что нового», генерация Wrapped-карточек (9:16 и 1:1 PNG) и полный оффлайн-гайд на 12 языках.",
         btnAllReleases: "Все релизы ↗",
         btnUpgradePlan: "Тариф Google AI / Upgrade",
         btnWrapped: "Итоги 2026 (Wrapped)",
@@ -1555,7 +1559,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "当前对话账单",
         btnGuide: "完整指南与更新日志",
         btnTour: "界面快速导览",
-        btnTourBadge: "6 步",
+        btnTourBadge: "7 步",
         helpSectionTip: "在 /guide 中查看本区每个开关的详细说明",
         tourStepOf: "第 {n} / {total} 步",
         tourBack: "上一步",
@@ -1566,16 +1570,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "关闭导览",
         tourS1Title: "12 种语言界面",
         tourS1Desc: "随时在英文和 12 种语言之间一键切换。可在「对话」设置中隐藏此胶囊，语言选择器仍会保留在「信息」标签页内。",
-        tourS2Title: "快捷搜索、上下文与中心 (i)",
-        tourS2Desc: "打开即时离线对话搜索，查看实时上下文百分比条（启用后），并通过 (i) 按钮打开主工具面板。",
-        tourS3Title: "对话体验与 PNG 回执卡",
-        tourS3Desc: "调整上下文提醒阈值、列宽、消息书签，或隐藏 Upgrade 横幅与语言胶囊。支持导出 Markdown，或一键生成当前对话的 1:1 PNG 回执卡。",
-        tourS4Title: "本地搜索与 AI 记忆",
-        tourS4Desc: "离线检索全部对话：BM25+、对话关系图谱，以及可选的本地 ONNX 语义搜索，并通过 MCP 与智能体共享记忆。",
-        tourS5Title: "Gemini Decisions（自有密钥）",
-        tourS5Desc: "绑定仅保存在本地电脑的免费 Google AI Studio 密钥，即可为智能体提供零输出 Token 的快速判定及搜索重排。",
-        tourS6Title: "Wrapped 卡片与完整指南",
-        tourS6Desc: "按任意时间段、单个项目或对话分组生成 9:16 或 1:1 PNG 总结卡片。随时打开 12 语言离线指南查看 MCP 提示词与快捷键。",
+        tourS2Title: "顶栏：搜索、记忆、上下文与额度",
+        tourS2Desc: "包含 <50ms 跨 IDE 离线搜索、项目记忆 Chronicle、书签、实时上下文 % 与智能 /compact、5h/1w 额度条以及主面板 (i)。",
+        tourS3Title: "对话体验、额度条与 PNG 回执卡",
+        tourS3Desc: "调整上下文阈值、列宽、书签、5h/1w 额度显示或隐藏 Upgrade 与语言胶囊。支持导出 Markdown 或生成 1:1 PNG 回执卡。",
+        tourS4Title: "本地跨 IDE 搜索与 AI 记忆",
+        tourS4Desc: "离线检索 AntiGravity、Codex 与 Claude 对话：BM25+、文件关系图谱与可选本地 ONNX 语义搜索，并通过 MCP 共享。",
+        tourS5Title: "模型、Gemini API 与 CLI 协同",
+        tourS5Desc: "配置免费 Google AI Studio 密钥（0% IDE 额度）、OpenAI/Anthropic/本地服务，或启用本地 CLI（agy、Codex、Claude）实时模型列表与 RPD/RPM 监控。",
+        tourS6Title: "模块与 CrossMem 跨 IDE 共享记忆",
+        tourS6Desc: "按需开启项目记忆 Chronicle (BETA) 与智能 /compact (BETA)，并一键将共享本地记忆接入 Codex 与 Claude Code。",
+        tourS7Title: "更新、Beta 通道、Wrapped 与指南",
+        tourS7Desc: "自由切换稳定版或 Beta 更新、随时查看更新亮点、生成 9:16 或 1:1 Wrapped 卡片及浏览 12 语言离线指南。",
         btnAllReleases: "全部版本 ↗",
         btnUpgradePlan: "Google AI 套餐 / 升级",
         btnWrapped: "2026 年度回顾 (Wrapped)",
@@ -1780,7 +1786,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "目前對話收據",
         btnGuide: "完整指南與更新日誌",
         btnTour: "介面快速導覽",
-        btnTourBadge: "6 步",
+        btnTourBadge: "7 步",
         helpSectionTip: "在 /guide 中查看本區每個開關的詳細說明",
         tourStepOf: "第 {n} / {total} 步",
         tourBack: "上一步",
@@ -1791,16 +1797,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "關閉導覽",
         tourS1Title: "12 種語言介面",
         tourS1Desc: "隨時在英文與 12 種語言之間一鍵切換。可在「對話」設定中隱藏此膠囊，語言選擇器仍會保留在「資訊」分頁內。",
-        tourS2Title: "快速搜尋、上下文與中心 (i)",
-        tourS2Desc: "開啟即時離線對話搜尋、檢視即時上下文百分比條（啟用後），並透過 (i) 按鈕開啟主工具面板。",
-        tourS3Title: "對話體驗與 PNG 收據卡",
-        tourS3Desc: "調整上下文提醒閾值、欄寬、訊息書籤，或隱藏 Upgrade 橫幅與語言膠囊。支援匯出 Markdown，或一鍵產生目前對話的 1:1 PNG 卡片。",
-        tourS4Title: "本機搜尋與 AI 記憶",
-        tourS4Desc: "離線檢索所有對話：BM25+、對話關聯圖譜與可選的本機 ONNX 語意搜尋，並透過 MCP 與代理共享記憶。",
-        tourS5Title: "Gemini Decisions（自備金鑰）",
-        tourS5Desc: "加入僅儲存在本機電腦的免費 Google AI Studio 金鑰，提供代理零輸出 Token 的快速判斷與更精準的搜尋重排。",
-        tourS6Title: "Wrapped 卡片與完整指南",
-        tourS6Desc: "針對任意期間、單一專案或對話群組製作 9:16 或 1:1 PNG 總結卡。隨時開啟 12 語言離線指南查看 MCP 提示詞與快捷鍵。",
+        tourS2Title: "頂欄：搜尋、記憶、上下文與額度",
+        tourS2Desc: "整合 <50ms 跨 IDE 離線搜尋、專案記憶 Chronicle、書籤、即時上下文 % 與智慧 /compact、5h/1w 額度條及主面板 (i)。",
+        tourS3Title: "對話體驗、額度條與 PNG 收據卡",
+        tourS3Desc: "調整上下文閾值、欄寬、書籤、5h/1w 額度顯示或隱藏 Upgrade 與語言膠囊。支援匯出 Markdown 或產生 1:1 PNG 收據卡。",
+        tourS4Title: "本機跨 IDE 搜尋與 AI 記憶",
+        tourS4Desc: "離線檢索 AntiGravity、Codex 與 Claude 對話：BM25+、檔案關聯圖譜與選配本機 ONNX 語意搜尋，並透過 MCP 共享。",
+        tourS5Title: "模型、Gemini API 與 CLI 協同",
+        tourS5Desc: "設定免費 Google AI Studio 金鑰（0% IDE 額度）、OpenAI/Anthropic/本機伺服器，或啟用本機 CLI（agy、Codex、Claude）即時模型清單與 RPD/RPM 監控。",
+        tourS6Title: "模組與 CrossMem 跨 IDE 共享記憶",
+        tourS6Desc: "依需求開啟專案記憶 Chronicle (BETA) 與智慧 /compact (BETA)，並一鍵將共享本機記憶接入 Codex 與 Claude Code。",
+        tourS7Title: "更新、Beta 通道、Wrapped 與指南",
+        tourS7Desc: "切換穩定版或 Beta 更新、隨時查看更新亮點、製作 9:16 或 1:1 Wrapped 卡片並瀏覽 12 語言離線指南。",
         btnAllReleases: "所有版本 ↗",
         btnUpgradePlan: "Google AI 方案 / 升級",
         btnWrapped: "2026 年度回顧 (Wrapped)",
@@ -2005,7 +2013,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "Recibo de este chat",
         btnGuide: "Guía completa y novedades",
         btnTour: "Tour rápido de interfaz",
-        btnTourBadge: "6 pasos",
+        btnTourBadge: "7 pasos",
         helpSectionTip: "Ver explicación de cada ajuste en /guide",
         tourStepOf: "Paso {n} de {total}",
         tourBack: "Atrás",
@@ -2016,16 +2024,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "Cerrar tour",
         tourS1Title: "Interfaz en 12 idiomas",
         tourS1Desc: "Cambia entre EN y cualquiera de los 12 idiomas al instante. Puedes ocultar esta cápsula en los ajustes de Chat; el selector sigue en Info.",
-        tourS2Title: "Búsqueda, contexto y centro (i)",
-        tourS2Desc: "Abre la búsqueda offline de chats, revisa el % de contexto en vivo (si está activo) y despliega el panel principal desde el botón (i).",
-        tourS3Title: "Ajustes de chat y recibos PNG",
-        tourS3Desc: "Configura alertas de contexto, ancho de columna, marcadores de mensajes u oculta Upgrade y la cápsula de idioma. Exporta a Markdown o crea un recibo PNG 1:1.",
-        tourS4Title: "Búsqueda local y memoria IA",
-        tourS4Desc: "Busca en todos tus chats sin conexión con BM25+ y el grafo de relaciones, activa búsqueda semántica ONNX local opcional y compártela vía MCP.",
-        tourS5Title: "Gemini Decisions (BYOK)",
-        tourS5Desc: "Añade una clave gratuita de Google AI Studio guardada solo en tu PC para verificaciones rápidas de 0 tokens y reordenación inteligente.",
-        tourS6Title: "Tarjetas Wrapped y guía completa",
-        tourS6Desc: "Genera tarjetas Wrapped (PNG 9:16 o 1:1) por cualquier período, proyecto o grupo de chats. Abre la guía offline para ver prompts MCP y atajos.",
+        tourS2Title: "Barra superior: búsqueda, memoria y cuotas",
+        tourS2Desc: "Búsqueda offline <50ms, Memoria Chronicle, marcadores, % de contexto en vivo + Smart /compact, barras de cuota 5h/1w y el botón principal (i).",
+        tourS3Title: "Ajustes de chat, cuotas y recibos PNG",
+        tourS3Desc: "Configura alertas de contexto, ancho de columna, marcadores, barras de cuota 5h/1w u oculta Upgrade y la cápsula de idioma. Exporta a Markdown o PNG 1:1.",
+        tourS4Title: "Búsqueda local entre IDEs",
+        tourS4Desc: "Busca offline en chats de AntiGravity, Codex y Claude con BM25+ y grafo de archivos, búsqueda semántica ONNX local opcional y memoria MCP.",
+        tourS5Title: "Modelos, Gemini API y tándem CLI",
+        tourS5Desc: "Conecta una clave gratuita de Google AI Studio (0% cuota IDE), servidores OpenAI/Anthropic/locales o tus CLIs (agy, Codex, Claude) con modelos en vivo y control RPD/RPM.",
+        tourS6Title: "Módulos y memoria compartida CrossMem",
+        tourS6Desc: "Activa Chronicle (BETA) y Smart /compact (BETA), y conecta la memoria local compartida en Codex y Claude Code con 1 clic.",
+        tourS7Title: "Actualizaciones, canal Beta, Wrapped y guía",
+        tourS7Desc: "Elige canal Stable o Beta, abre Novedades cuando quieras, genera tarjetas Wrapped (9:16 o 1:1 PNG) y consulta la guía offline en 12 idiomas.",
         btnAllReleases: "Todas las versiones ↗",
         btnUpgradePlan: "Plan Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Resumen anual",
@@ -2230,7 +2240,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "Recibo deste chat",
         btnGuide: "Guia completo e novidades",
         btnTour: "Tour rápido da interface",
-        btnTourBadge: "6 passos",
+        btnTourBadge: "7 passos",
         helpSectionTip: "Ver detalhes de cada opção no /guide",
         tourStepOf: "Passo {n} de {total}",
         tourBack: "Voltar",
@@ -2241,16 +2251,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "Fechar tour",
         tourS1Title: "Interface em 12 idiomas",
         tourS1Desc: "Alterne entre EN e qualquer um dos 12 idiomas a qualquer momento. Você pode ocultar esta cápsula em Chat — o seletor continua em Info.",
-        tourS2Title: "Busca rápida, contexto e hub (i)",
-        tourS2Desc: "Abra a busca offline de conversas, acompanhe a barra de % de contexto ao vivo (se ativa) e abra o painel principal pelo botão (i).",
-        tourS3Title: "Conforto do chat e recibos PNG",
-        tourS3Desc: "Ajuste alertas de contexto, largura da coluna, favoritos de mensagens ou oculte o banner Upgrade e a cápsula de idioma. Exporte em Markdown ou gere um recibo PNG 1:1.",
-        tourS4Title: "Busca local e memória IA",
-        tourS4Desc: "Pesquise todos os chats offline com BM25+ e grafo de relações, ative a busca semântica ONNX local opcional e compartilhe memória via MCP.",
-        tourS5Title: "Gemini Decisions (BYOK)",
-        tourS5Desc: "Conecte uma chave gratuita do Google AI Studio salva apenas no seu PC para checagens rápidas com 0 tokens e reordenação de busca.",
-        tourS6Title: "Cartões Wrapped e guia completo",
-        tourS6Desc: "Crie cartões Wrapped (PNG 9:16 ou 1:1) para qualquer período, projeto ou grupo de chats. Abra o guia offline para prompts MCP e atalhos.",
+        tourS2Title: "Barra superior: busca, memória e cotas",
+        tourS2Desc: "Busca offline <50ms, Memória Chronicle, favoritos, barra de % de contexto + Smart /compact, cotas 5h/1w e o botão principal (i).",
+        tourS3Title: "Conforto do chat, cotas e recibos PNG",
+        tourS3Desc: "Ajuste alertas de contexto, largura, favoritos, barras de cota 5h/1w ou oculte Upgrade e a cápsula de idioma. Exporte em Markdown ou recibo PNG 1:1.",
+        tourS4Title: "Busca local entre IDEs",
+        tourS4Desc: "Pesquise offline em chats do AntiGravity, Codex e Claude com BM25+ e grafo de arquivos, busca semântica ONNX local opcional e memória via MCP.",
+        tourS5Title: "Modelos, Gemini API e tandem CLI",
+        tourS5Desc: "Conecte uma chave gratuita do Google AI Studio (0% cota IDE), servidores OpenAI/Anthropic/locais ou seus CLIs (agy, Codex, Claude) com modelos ao vivo e monitor RPD/RPM.",
+        tourS6Title: "Módulos e memória compartilhada CrossMem",
+        tourS6Desc: "Ative a Memória Chronicle (BETA) e o Smart /compact (BETA), e conecte a memória local compartilhada no Codex e Claude Code em 1 clique.",
+        tourS7Title: "Atualizações, canal Beta, Wrapped e guia",
+        tourS7Desc: "Escolha canal Stable ou Beta, abra Novidades quando quiser, gere cartões Wrapped (9:16 ou 1:1 PNG) e acesse o guia offline em 12 idiomas.",
         btnAllReleases: "Todas as versões ↗",
         btnUpgradePlan: "Plano Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Retrospectiva",
@@ -2455,7 +2467,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "このチャットの明細",
         btnGuide: "完全ガイド＆新機能",
         btnTour: "クイックUIツアー",
-        btnTourBadge: "6ステップ",
+        btnTourBadge: "7ステップ",
         helpSectionTip: "このセクションの各スイッチを /guide で見る",
         tourStepOf: "ステップ {n} / {total}",
         tourBack: "戻る",
@@ -2466,16 +2478,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "ツアーを閉じる",
         tourS1Title: "12言語インターフェース",
         tourS1Desc: "いつでもENと12言語をワンクリックで切り替えられます。チャット設定でこのカプセルを非表示にしても、Infoタブから変更できます。",
-        tourS2Title: "クイック検索・コンテキスト・(i)",
-        tourS2Desc: "高速オフライン検索を開き、有効時はコンテキスト使用率バーを確認できます。(i)ボタンからメインパネルを開けます。",
-        tourS3Title: "チャット設定＆PNGレシート",
-        tourS3Desc: "コンテキスト警告、列幅、メッセージブックマーク、Upgradeバナーや言語カプセルの表示を調整。Markdown書き出しや現在のチャットの1:1 PNGカード作成も可能です。",
-        tourS4Title: "ローカル検索＆AIメモリ",
-        tourS4Desc: "BM25+と関連グラフで全チャットをオフライン検索。ローカルONNX意味検索も追加でき、MCP経由でエージェントと記憶を共有します。",
-        tourS5Title: "Gemini Decisions（BYOK）",
-        tourS5Desc: "ローカルPCのみに保存される無料のGoogle AI Studioキーで、出力トークン0の高速判定（最大1万回/日）と検索リランクが使えます。",
-        tourS6Title: "Wrappedカード＆完全ガイド",
-        tourS6Desc: "任意の期間・単一プロジェクト・チャット群から9:16または1:1 PNGカードを作成。MCPプロンプトやショートカットはオフラインガイドで確認できます。",
+        tourS2Title: "上部バー：検索・記憶・コンテキスト・クォータ",
+        tourS2Desc: "<50msオフライン検索、Chronicle記憶、ブックマーク、コンテキスト%＋スマート/compact、5h/1wクォータバー、(i)パネルをまとめて操作できます。",
+        tourS3Title: "チャット設定・クォータ＆PNGレシート",
+        tourS3Desc: "コンテキスト警告、列幅、ブックマーク、5h/1wクォータ表示、Upgradeや言語カプセルの表示を調整。Markdown書き出しや1:1 PNGカード作成も可能です。",
+        tourS4Title: "ローカル横断検索＆AIメモリ",
+        tourS4Desc: "AntiGravity・Codex・Claudeの全チャットをBM25+と関連グラフでオフライン検索。ローカルONNX意味検索やMCP共有メモリにも対応。",
+        tourS5Title: "モデル・Gemini API・CLIタンデム",
+        tourS5Desc: "無料Google AI Studioキー（IDE枠0%）、OpenAI/Anthropic/ローカル接続、さらにローカルCLI（agy・Codex・Claude）の最新モデル選択とRPD/RPM監視に対応。",
+        tourS6Title: "モジュール＆CrossMem共有メモリ",
+        tourS6Desc: "Chronicleプロジェクト記憶(BETA)とスマート/compact(BETA)を有効化し、CodexやClaude Codeともワンクリックで記憶を共有できます。",
+        tourS7Title: "更新・Betaチャンネル・Wrapped＆ガイド",
+        tourS7Desc: "安定版/Betaの切り替え、新機能カード、9:16/1:1 PNGのWrappedカード作成、12言語オフラインガイドをここから利用できます。",
         btnAllReleases: "全リリース ↗",
         btnUpgradePlan: "Google AI プラン / アップグレード",
         btnWrapped: "Wrapped 2026 — 年間まとめ",
@@ -2680,7 +2694,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "이 채팅 영수증",
         btnGuide: "전체 가이드 및 새 기능",
         btnTour: "빠른 인터페이스 투어",
-        btnTourBadge: "6단계",
+        btnTourBadge: "7단계",
         helpSectionTip: "/guide에서 이 섹션의 각 스위치 설명 보기",
         tourStepOf: "{n} / {total}단계",
         tourBack: "이전",
@@ -2691,16 +2705,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "투어 닫기",
         tourS1Title: "12개 언어 인터페이스",
         tourS1Desc: "언제든 EN과 12개 언어 중 원하는 언어로 전환하세요. 채팅 설정에서 이 캡슐을 숨겨도 정보 탭에서 언어를 바꿀 수 있습니다.",
-        tourS2Title: "빠른 검색, 컨텍스트 및 허브 (i)",
-        tourS2Desc: "오프라인 대화 검색을 즉시 열고, 실시간 컨텍스트 % 바(활성화 시)를 확인하며, (i) 버튼으로 메인 툴킷 패널을 엽니다.",
-        tourS3Title: "채팅 설정 및 PNG 영수증",
-        tourS3Desc: "컨텍스트 알림, 열 너비, 메시지 북마크, Upgrade 배너 및 언어 캡슐 숨김을 설정합니다. Markdown 내보내기나 현재 채팅의 1:1 PNG 카드 생성도 가능합니다.",
-        tourS4Title: "로컬 검색 및 AI 메모리",
-        tourS4Desc: "BM25+와 대화 관계 그래프로 모든 채팅을 오프라인 검색하고, 선택형 로컬 ONNX 의미 검색 및 MCP 에이전트 메모리를 활용하세요.",
-        tourS5Title: "Gemini Decisions (BYOK)",
-        tourS5Desc: "내 PC에만 저장되는 무료 Google AI Studio 키로 빠른 0-토큰 에이전트 판정(일 최대 1만 회)과 스마트 검색 재정렬을 사용합니다.",
-        tourS6Title: "Wrapped 카드 및 전체 가이드",
-        tourS6Desc: "원하는 기간, 단일 프로젝트, 채팅 그룹으로 9:16 또는 1:1 PNG 카드를 만드세요. MCP 프롬프트와 단축키는 오프라인 가이드에서 확인할 수 있습니다.",
+        tourS2Title: "상단 바: 검색, 메모리, 컨텍스트 및 한도",
+        tourS2Desc: "<50ms 통합 오프라인 검색, Chronicle 메모리, 북마크, 실시간 컨텍스트 % + 스마트 /compact, 5h/1w 한도 바, (i) 허브 버튼이 모여 있습니다.",
+        tourS3Title: "채팅 설정, 한도 및 PNG 영수증",
+        tourS3Desc: "컨텍스트 알림, 열 너비, 북마크, 5h/1w 한도 HUD, Upgrade 배너 및 언어 캡슐 숨김을 설정합니다. Markdown 내보내기와 1:1 PNG 카드도 지원합니다.",
+        tourS4Title: "로컬 교차 IDE 검색 및 AI 메모리",
+        tourS4Desc: "BM25+와 파일 관계 그래프로 AntiGravity·Codex·Claude 채팅을 오프라인 검색하고, 선택형 로컬 ONNX 의미 검색 및 MCP 메모리를 활용하세요.",
+        tourS5Title: "모델, Gemini API 및 CLI 탠덤",
+        tourS5Desc: "무료 Google AI Studio 키(IDE 한도 0%), OpenAI/Anthropic/로컬 서버 또는 로컬 CLI(agy, Codex, Claude)의 실시간 모델 선택과 RPD/RPM 추적을 제공합니다.",
+        tourS6Title: "모듈 및 CrossMem 공유 메모리",
+        tourS6Desc: "Chronicle 프로젝트 메모리(BETA)와 스마트 /compact(BETA)를 켜고, 클릭 한 번으로 Codex 및 Claude Code와 로컬 메모리를 공유하세요.",
+        tourS7Title: "업데이트, Beta 채널, Wrapped 및 가이드",
+        tourS7Desc: "안정/Beta 채널 전환, 새 소식 카드, 9:16·1:1 PNG Wrapped 카드 생성, 12개 언어 오프라인 가이드를 이용할 수 있습니다.",
         btnAllReleases: "모든 릴리스 ↗",
         btnUpgradePlan: "Google AI 요금제 / 업그레이드",
         btnWrapped: "Wrapped 2026 — 연말 결산",
@@ -2905,7 +2921,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "Chat-Bon / Karte",
         btnGuide: "Handbuch & Neuigkeiten",
         btnTour: "Kurze Oberflächentour",
-        btnTourBadge: "6 Schritte",
+        btnTourBadge: "7 Schritte",
         helpSectionTip: "Alle Schalter dieses Bereichs im /guide erklären",
         tourStepOf: "Schritt {n} von {total}",
         tourBack: "Zurück",
@@ -2916,16 +2932,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "Tour schließen",
         tourS1Title: "Oberfläche in 12 Sprachen",
         tourS1Desc: "Wechsle jederzeit zwischen EN und 12 Sprachen. In den Chat-Einstellungen lässt sich diese Kapsel ausblenden — die Auswahl bleibt unter Info.",
-        tourS2Title: "Schnellsuche, Kontext & Hub (i)",
-        tourS2Desc: "Öffne die sofortige Offline-Chatsuche, behalte den Kontext-%-Balken im Blick (falls aktiv) und öffne über (i) das Hauptmenü.",
-        tourS3Title: "Chat-Komfort & PNG-Belege",
-        tourS3Desc: "Passe Kontext-Warnungen, Spaltenbreite, Nachrichten-Lesezeichen sowie Upgrade-Banner & Sprachkapsel an. Exportiere Markdown oder erstelle eine 1:1-PNG-Karte.",
-        tourS4Title: "Lokale Suche & KI-Gedächtnis",
-        tourS4Desc: "Durchsuche alle Chats offline per BM25+ und Beziehungsgraph, optional mit lokaler ONNX-Semantiksuche — per MCP auch für Agenten nutzbar.",
-        tourS5Title: "Gemini Decisions (BYOK)",
-        tourS5Desc: "Ein kostenloser Google-AI-Studio-Schlüssel (nur lokal gespeichert) ermöglicht schnelle 0-Token-Prüfungen und besseres Such-Reranking.",
-        tourS6Title: "Wrapped-Karten & Handbuch",
-        tourS6Desc: "Erstelle Wrapped-Karten (9:16 oder 1:1 PNG) für jeden Zeitraum, ein Projekt oder eine Chat-Gruppe. Im Offline-Handbuch stehen alle MCP-Prompts & Kürzel.",
+        tourS2Title: "Leiste: Suche, Speicher, Kontext & Limits",
+        tourS2Desc: "<50ms Offline-Suche, Chronicle-Speicher, Lesezeichen, Kontext-% + Smart /compact, 5h/1w-Quota-Balken und das Hauptmenü (i).",
+        tourS3Title: "Chat-Komfort, Limits & PNG-Belege",
+        tourS3Desc: "Passe Kontext-Warnungen, Spaltenbreite, Lesezeichen, 5h/1w-Quota-HUD sowie Upgrade-Banner & Sprachkapsel an. Exportiere Markdown oder 1:1-PNG-Karten.",
+        tourS4Title: "Lokale Suche über alle IDEs",
+        tourS4Desc: "Durchsuche Chats aus AntiGravity, Codex & Claude offline per BM25+ und Dateigraph, optional mit lokaler ONNX-Semantiksuche via MCP.",
+        tourS5Title: "Modelle, Gemini API & CLI-Tandem",
+        tourS5Desc: "Kostenloser Google-AI-Studio-Key (0% IDE-Limit), OpenAI/Anthropic/lokale Server oder lokale CLIs (agy, Codex, Claude) mit Live-Modellliste & RPD/RPM-Monitor.",
+        tourS6Title: "Module & CrossMem Cross-IDE-Speicher",
+        tourS6Desc: "Aktiviere Chronicle-Projektspeicher (BETA) & Smart /compact (BETA) und verbinde den gemeinsamen lokalen Speicher per 1-Klick mit Codex & Claude Code.",
+        tourS7Title: "Updates, Beta-Kanal, Wrapped & Handbuch",
+        tourS7Desc: "Wechsle zwischen Stable- und Beta-Updates, öffne Neuigkeiten jederzeit, erstelle Wrapped-Karten (9:16/1:1 PNG) und lies das 12-Sprachen-Handbuch.",
         btnAllReleases: "Alle Releases ↗",
         btnUpgradePlan: "Google AI Tarif / Upgrade",
         btnWrapped: "Wrapped 2026 — Jahresrückblick",
@@ -3130,7 +3148,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "Reçu de ce chat",
         btnGuide: "Guide complet et nouveautés",
         btnTour: "Visite rapide de l'interface",
-        btnTourBadge: "6 étapes",
+        btnTourBadge: "7 étapes",
         helpSectionTip: "Détail de chaque option dans /guide",
         tourStepOf: "Étape {n} sur {total}",
         tourBack: "Retour",
@@ -3141,16 +3159,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "Fermer la visite",
         tourS1Title: "Interface en 12 langues",
         tourS1Desc: "Passez d'EN à l'une des 12 langues à tout moment. Vous pouvez masquer cette pastille dans Chat — le sélecteur reste accessible dans Info.",
-        tourS2Title: "Recherche, contexte et hub (i)",
-        tourS2Desc: "Lancez la recherche hors ligne, suivez la jauge de contexte en % (si activée) et ouvrez le panneau principal via le bouton (i).",
-        tourS3Title: "Confort du chat et reçus PNG",
-        tourS3Desc: "Réglez alertes de contexte, largeur de colonne, favoris de messages ou masquez Upgrade et la pastille de langue. Exportez en Markdown ou créez un reçu PNG 1:1.",
-        tourS4Title: "Recherche locale et mémoire IA",
-        tourS4Desc: "Explorez tous vos chats hors ligne avec BM25+ et le graphe de relations, la recherche sémantique ONNX locale en option, partagée via MCP.",
-        tourS5Title: "Gemini Decisions (BYOK)",
-        tourS5Desc: "Ajoutez une clé gratuite Google AI Studio stockée uniquement sur votre PC pour des contrôles rapides à 0 token et le réordonnancement.",
-        tourS6Title: "Cartes Wrapped et guide complet",
-        tourS6Desc: "Générez des cartes Wrapped (PNG 9:16 ou 1:1) pour toute période, un projet ou un groupe de chats. Retrouvez prompts MCP et raccourcis dans le guide.",
+        tourS2Title: "Barre : recherche, mémoire, contexte et quotas",
+        tourS2Desc: "Recherche hors ligne <50ms, Mémoire Chronicle, signets, jauge de contexte % + Smart /compact, barres de quota 5h/1w et bouton principal (i).",
+        tourS3Title: "Confort du chat, quotas et reçus PNG",
+        tourS3Desc: "Réglez alertes de contexte, largeur, signets, jauges 5h/1w ou masquez Upgrade et la pastille de langue. Exportez en Markdown ou reçu PNG 1:1.",
+        tourS4Title: "Recherche locale multi-IDE",
+        tourS4Desc: "Explorez hors ligne vos chats AntiGravity, Codex et Claude avec BM25+ et le graphe de fichiers, recherche sémantique ONNX locale en option via MCP.",
+        tourS5Title: "Modèles, Gemini API et tandem CLI",
+        tourS5Desc: "Clé gratuite Google AI Studio (0% quota IDE), serveurs OpenAI/Anthropic/locaux ou vos CLI (agy, Codex, Claude) avec liste de modèles en direct et suivi RPD/RPM.",
+        tourS6Title: "Modules et mémoire partagée CrossMem",
+        tourS6Desc: "Activez la Mémoire Chronicle (BETA) et Smart /compact (BETA), puis reliez en 1 clic votre mémoire locale partagée à Codex et Claude Code.",
+        tourS7Title: "Mises à jour, canal Bêta, Wrapped et guide",
+        tourS7Desc: "Choisissez le canal Stable ou Bêta, ouvrez Nouveautés à tout moment, générez des cartes Wrapped (9:16/1:1 PNG) et consultez le guide hors ligne.",
         btnAllReleases: "Toutes les versions ↗",
         btnUpgradePlan: "Forfait Google AI / Upgrade",
         btnWrapped: "Wrapped 2026 — Rétrospective",
@@ -3355,7 +3375,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "Чек цього чату",
         btnGuide: "Повний гайд і що нового",
         btnTour: "Тур інтерфейсом",
-        btnTourBadge: "6 кроків",
+        btnTourBadge: "7 кроків",
         helpSectionTip: "Докладно про кожен перемикач у /guide",
         tourStepOf: "Крок {n} із {total}",
         tourBack: "Назад",
@@ -3366,16 +3386,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "Закрити тур",
         tourS1Title: "Інтерфейс 12 мовами",
         tourS1Desc: "Перемикайтеся між EN та будь-якою з 12 мов в один клік. Капсулу можна приховати в налаштуваннях «Чат» — вибір мови залишиться в «Інфо».",
-        tourS2Title: "Пошук, контекст і центр (i)",
-        tourS2Desc: "Миттєвий офлайн-пошук по чатах, індикатор заповнення контексту у % (якщо увімкнено) та головна кнопка (i) для відкриття панелі.",
-        tourS3Title: "Налаштування чату й PNG-чеки",
-        tourS3Desc: "Поріг сповіщень контексту, ширина колонки, закладки повідомлень, приховування банера Upgrade і капсули мови. Експорт у Markdown та 1:1 PNG-чек активного чату.",
-        tourS4Title: "Локальний пошук і пам'ять",
-        tourS4Desc: "Пошук по всіх чатах без інтернету: BM25+, граф зв'язків і опціональний локальний ONNX-пошук за змістом, доступний агентам через MCP.",
-        tourS5Title: "Gemini Decisions (свій ключ)",
-        tourS5Desc: "Безкоштовний ключ Google AI Studio зберігається лише на вашому ПК: до 10k швидких перевірок на день (0 токенів квоти) і переранжування пошуку.",
-        tourS6Title: "Wrapped-картки та повний гайд",
-        tourS6Desc: "Створюйте картки Wrapped (9:16 або 1:1 PNG) за будь-який період, один проєкт чи групу чатів. В офлайн-гайді є всі MCP-промпти та клавіші.",
+        tourS2Title: "Панель: пошук, пам'ять, контекст і квоти",
+        tourS2Desc: "Миттєвий офлайн-пошук <50 мс, кнопка Хроніки пам'яті, закладки, індикатор контексту % + Розумний /compact, шкали квот 5h/1w та центр (i).",
+        tourS3Title: "Налаштування чату, квот і PNG-чеки",
+        tourS3Desc: "Поріг контексту, ширина колонки, закладки, шкала квот 5h/1w, приховування Upgrade і капсули мови. Експорт у Markdown та 1:1 PNG-чек чату.",
+        tourS4Title: "Локальний пошук по всіх IDE",
+        tourS4Desc: "Пошук по чатах AntiGravity, Codex і Claude без інтернету: BM25+, граф зв'язків та опціональний локальний ONNX-пошук за змістом через MCP.",
+        tourS5Title: "Моделі, Gemini API та CLI-тандем",
+        tourS5Desc: "Безкоштовний ключ Google AI Studio (0% квоти IDE), OpenAI/Anthropic/локальні сервери або локальні CLI (agy, Codex, Claude) з живим вибором моделей і RPD/RPM.",
+        tourS6Title: "Модулі та спільна пам'ять CrossMem",
+        tourS6Desc: "Вмикайте Хроніку проєкту (BETA) і Розумний /compact (BETA), а також підключайте спільну локальну пам'ять у Codex та Claude Code в 1 клік.",
+        tourS7Title: "Оновлення, Beta-канал, Wrapped і гайд",
+        tourS7Desc: "Вибір каналу Stable/Beta, картка «Що нового», створення Wrapped-карток (9:16 або 1:1 PNG) і повний офлайн-гайд 12 мовами.",
         btnAllReleases: "Усі релізи ↗",
         btnUpgradePlan: "Тариф Google AI / Upgrade",
         btnWrapped: "Підсумки 2026 (Wrapped)",
@@ -3580,7 +3602,7 @@ const TOOLKIT_I18N = {
         btnChatReceipt: "Bu sohbetin fişi",
         btnGuide: "Tam rehber ve yenilikler",
         btnTour: "Hızlı arayüz turu",
-        btnTourBadge: "6 adım",
+        btnTourBadge: "7 adım",
         helpSectionTip: "Bu bölümdeki her anahtarın açıklaması (/guide)",
         tourStepOf: "Adım {n} / {total}",
         tourBack: "Geri",
@@ -3591,16 +3613,18 @@ const TOOLKIT_I18N = {
         tourCloseAria: "Turu kapat",
         tourS1Title: "12 dilli arayüz",
         tourS1Desc: "İstediğiniz zaman EN ve 12 dil arasında geçiş yapın. Bu kapsülü Sohbet ayarlarından gizleyebilirsiniz — dil seçici Bilgi sekmesinde kalır.",
-        tourS2Title: "Hızlı arama, bağlam ve merkez (i)",
-        tourS2Desc: "Anında çevrimdışı sohbet aramasını açın, canlı bağlam % çubuğunu izleyin (açıksa) ve (i) düğmesiyle ana paneli açın.",
-        tourS3Title: "Sohbet ayarları ve PNG fişler",
-        tourS3Desc: "Bağlam uyarıları, sütun genişliği, mesaj yer imleri, Upgrade banner'ı veya dil kapsülünü ayarlayın. Markdown dışa aktarın veya aktif sohbetin 1:1 PNG fişini alın.",
-        tourS4Title: "Yerel arama ve AI hafızası",
-        tourS4Desc: "BM25+ ve ilişki grafiğiyle tüm sohbetlerde çevrimdışı arayın, isteğe bağlı yerel ONNX anlamsal aramayı açın ve hafızayı MCP ile paylaşın.",
-        tourS5Title: "Gemini Decisions (BYOK)",
-        tourS5Desc: "Yalnızca bilgisayarınızda saklanan ücretsiz Google AI Studio anahtarıyla günde 10 bine kadar 0-token kontrol ve akıllı arama sıralaması kullanın.",
-        tourS6Title: "Wrapped kartları ve tam rehber",
-        tourS6Desc: "İstediğiniz dönem, proje veya sohbet grubu için 9:16 ya da 1:1 PNG Wrapped kartları üretin. MCP komutları ve kısayollar çevrimdışı rehberde.",
+        tourS2Title: "Üst çubuk: arama, bellek, bağlam ve kotalar",
+        tourS2Desc: "<50ms çevrimdışı arama, Chronicle bellek, yer imleri, canlı bağlam % + Akıllı /compact, 5h/1w kota çubukları ve ana (i) paneli.",
+        tourS3Title: "Sohbet ayarları, kotalar ve PNG fişler",
+        tourS3Desc: "Bağlam uyarıları, sütun genişliği, yer imleri, 5h/1w kota göstergesi veya Upgrade/dil kapsülünü ayarlayın. Markdown ya da 1:1 PNG fiş alın.",
+        tourS4Title: "IDE'ler arası yerel arama",
+        tourS4Desc: "AntiGravity, Codex ve Claude sohbetlerinde BM25+ ve dosya grafiğiyle çevrimdışı arayın; isteğe bağlı yerel ONNX anlamsal arama ve MCP paylaşımı.",
+        tourS5Title: "Modeller, Gemini API ve CLI tandemi",
+        tourS5Desc: "Ücretsiz Google AI Studio anahtarı (%0 IDE kotası), OpenAI/Anthropic/yerel sunucular veya yerel CLI'ler (agy, Codex, Claude) için canlı model listesi ve RPD/RPM takibi.",
+        tourS6Title: "Modüller ve CrossMem ortak bellek",
+        tourS6Desc: "Chronicle proje belleğini (BETA) ve Akıllı /compact'ı (BETA) açın, ortak yerel belleği tek tıkla Codex ve Claude Code'a bağlayın.",
+        tourS7Title: "Güncellemeler, Beta kanalı, Wrapped ve rehber",
+        tourS7Desc: "Kararlı/Beta kanalını seçin, Yenilikler kartını açın, 9:16/1:1 PNG Wrapped kartları oluşturun ve 12 dilli çevrimdışı rehbere göz atın.",
         btnAllReleases: "Tüm sürümler ↗",
         btnUpgradePlan: "Google AI Planı / Upgrade",
         btnWrapped: "Wrapped 2026 — Yılın Özeti",
@@ -38474,7 +38498,7 @@ function initLanguageSwitcher() {
                     </button>
                     <button type="button" class="agy-feedback-link" id="update-tour-action-btn">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.compass}<span id="update-tour-lbl">Quick interface tour</span></span>
-                        <span class="agy-md-pill" id="update-tour-badge">6 steps</span>
+                        <span class="agy-md-pill" id="update-tour-badge">7 steps</span>
                     </button>
                     <button type="button" class="agy-feedback-link" id="update-lang-action-btn" aria-haspopup="listbox" aria-expanded="false">
                         <span class="agy-feedback-left">${AGY_TOP_ICONS.globe}<span id="update-lang-lbl">Interface language</span></span>
@@ -41549,11 +41573,40 @@ function initLanguageSwitcher() {
                 const cliTitle = document.createElement('span');
                 cliTitle.style.cssText = 'font-size:11px;font-weight:600;color:var(--foreground,#e2e8f0);';
                 cliTitle.textContent = isRuUi ? '⚡ Подписки CLI и тандем задач' : '⚡ Subscription CLIs & Task Tandem';
+                const cliTagWrap = document.createElement('span');
+                cliTagWrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
+                const cliRefreshBtn = document.createElement('button');
+                cliRefreshBtn.type = 'button';
+                cliRefreshBtn.className = 'agy-mod-app-btn';
+                cliRefreshBtn.id = 'tk-cli-refresh-models-btn';
+                cliRefreshBtn.style.cssText = 'padding:1px 5px;font-size:10px;line-height:1.2;';
+                cliRefreshBtn.textContent = '↻';
+                cliRefreshBtn.title = isRuUi ? 'Обновить список моделей из локальных CLI' : 'Refresh live model list from local CLIs';
+                cliRefreshBtn.addEventListener('click', async (ev) => {
+                    ev.stopPropagation();
+                    cliRefreshBtn.disabled = true;
+                    cliRefreshBtn.textContent = '…';
+                    try {
+                        const r = await fetch('http://127.0.0.1:39228/api/crossmem/providers?refreshCli=1&cb=' + Date.now(), { cache: 'no-store' });
+                        if (r.ok) {
+                            const freshPs = await r.json();
+                            if (lastByokStatus && freshPs && freshPs.ok !== false) {
+                                lastByokStatus.providerSettings = freshPs;
+                            }
+                            extBody.dataset.sig = '';
+                            renderByokPanel();
+                        }
+                    } catch (e) {} finally {
+                        cliRefreshBtn.disabled = false;
+                        cliRefreshBtn.textContent = '↻';
+                    }
+                });
                 const cliTag = document.createElement('span');
                 cliTag.className = 'agy-conn-tag';
                 const hotBrokerPort = Number(ps?.hotPool?.brokerPort || 0);
                 cliTag.textContent = hotBrokerPort ? (isRuUi ? 'горячий пул' : 'warm pool') : 'CLI';
-                cliHdr.append(cliTitle, cliTag);
+                cliTagWrap.append(cliRefreshBtn, cliTag);
+                cliHdr.append(cliTitle, cliTagWrap);
                 cliBox.append(cliHdr);
 
                 const cliSub = document.createElement('div');
@@ -41563,7 +41616,7 @@ function initLanguageSwitcher() {
                     : 'Use your subscription CLI (agy / Codex / Gemini / Claude) with zero API keys — or in tandem with Gemini Decision API.';
                 cliBox.append(cliSub);
 
-                const cliDefaults = { agy: 'gemini-4-hydrogen-low', codex: 'gpt-5.4-mini', gemini: 'gemini-2.5-flash', claude: 'haiku' };
+                const cliFallbackDefaults = { agy: 'gemini-4-hydrogen-low', codex: '', gemini: '', claude: 'haiku' };
                 const cliNames = { agy: 'AntiGravity CLI (agy)', codex: 'Codex CLI', gemini: 'Gemini CLI', claude: 'Claude CLI' };
                 const cliEnSet = new Set(enabledCliArr);
                 const cliChkEls = {};
@@ -41588,13 +41641,34 @@ function initLanguageSwitcher() {
 
                     const right = document.createElement('span');
                     right.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-left:auto;';
-                    const mInp = document.createElement('input');
-                    mInp.type = 'text';
-                    mInp.className = 'agy-chr-select';
-                    mInp.style.cssText = 'width:136px;padding:2px 6px;font-size:10.5px;';
-                    mInp.value = String((cliRouting.cliModels && cliRouting.cliModels[rk] !== undefined) ? cliRouting.cliModels[rk] : cliDefaults[rk]);
-                    mInp.placeholder = cliDefaults[rk];
-                    cliModEls[rk] = mInp;
+                    const liveList = Array.isArray(info.models) && info.models.length
+                        ? info.models
+                        : [{ id: cliFallbackDefaults[rk], label: cliFallbackDefaults[rk] || 'Default' }];
+                    const recDefault = info.defaultModel !== undefined ? info.defaultModel : cliFallbackDefaults[rk];
+                    const savedVal = cliRouting.cliModels && cliRouting.cliModels[rk] !== undefined ? cliRouting.cliModels[rk] : undefined;
+                    const curVal = (savedVal !== undefined && (cliEnSet.has(rk) || liveList.some((m) => m.id === savedVal)))
+                        ? savedVal
+                        : recDefault;
+                    const mSel = document.createElement('select');
+                    mSel.id = `tk-cli-model-${rk}`;
+                    mSel.className = 'agy-chr-select';
+                    mSel.style.cssText = 'width:154px;max-width:44vw;padding:2px 5px;font-size:10.5px;';
+                    if (info.modelsSource) mSel.title = (isRuUi ? 'Источник моделей: ' : 'Model source: ') + info.modelsSource;
+                    if (curVal && !liveList.some((m) => m.id === curVal)) {
+                        const co = document.createElement('option');
+                        co.value = curVal;
+                        co.textContent = `${curVal} (${isRuUi ? 'сохр.' : 'saved'})`;
+                        co.selected = true;
+                        mSel.append(co);
+                    }
+                    for (const m of liveList) {
+                        const opt = document.createElement('option');
+                        opt.value = m.id;
+                        opt.textContent = m.label || m.id || 'Default';
+                        if (m.id === curVal) opt.selected = true;
+                        mSel.append(opt);
+                    }
+                    cliModEls[rk] = mSel;
 
                     const bT = document.createElement('button');
                     bT.type = 'button'; bT.className = 'agy-mod-app-btn';
@@ -41608,7 +41682,7 @@ function initLanguageSwitcher() {
                         try {
                             const r = await fetch('http://127.0.0.1:39228/api/crossmem/cli-test', {
                                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ runner: rk, model: mInp.value.trim() })
+                                body: JSON.stringify({ runner: rk, model: mSel.value.trim() })
                             });
                             const d = await r.json();
                             msgEl.textContent = d && d.ok
@@ -41617,7 +41691,7 @@ function initLanguageSwitcher() {
                         } catch (e) { msgEl.textContent = '✕ ' + String(e.message || e); }
                         finally { bT.disabled = false; }
                     });
-                    right.append(mInp, bT);
+                    right.append(mSel, bT);
                     row.append(lbl, right);
                     cliBox.append(row);
                 }
@@ -43469,7 +43543,9 @@ function initLanguageSwitcher() {
                 setPopupPinned(false);
             },
             getTarget() {
-                const rects = [searchTopbarBtn, bmTopbarBtn, ctxMiniBar, versionBtn].map(isElVisibleRect).filter(Boolean);
+                const chrBtn = document.getElementById('agy-chronicle-topbar-btn');
+                const quotaEl = document.getElementById('agy-model-quota-wrap');
+                const rects = [searchTopbarBtn, chrBtn, bmTopbarBtn, ctxMiniBar, quotaEl, versionBtn].map(isElVisibleRect).filter(Boolean);
                 const u = unionRects(rects) || isElVisibleRect(versionBtn);
                 return { rect: u, radius: 10, pad: 4, prefer: 'bottom' };
             }
@@ -43538,9 +43614,30 @@ function initLanguageSwitcher() {
             }
         },
         {
-            id: 'info',
+            id: 'modules',
             titleKey: 'tourS6Title',
             descKey: 'tourS6Desc',
+            prepare() {
+                if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
+                switchTab('modules');
+                if (popupCard) popupCard.scrollTop = 0;
+            },
+            getTarget() {
+                const pr = isElVisibleRect(popupCard);
+                const tr = isElVisibleRect(tabModulesBtn);
+                const cr = isElVisibleRect(paneModules);
+                if (pr && tr && cr) {
+                    const top = Math.max(tr.top - 2, pr.top + 6);
+                    const bottom = Math.min(cr.bottom + 2, pr.bottom - 6);
+                    return { rect: { left: pr.left + 8, top, right: pr.right - 8, bottom, width: pr.width - 16, height: Math.max(40, bottom - top) }, radius: 11, pad: 3, prefer: 'left' };
+                }
+                return { rect: pr, radius: 14, pad: 4, prefer: 'left' };
+            }
+        },
+        {
+            id: 'info',
+            titleKey: 'tourS7Title',
+            descKey: 'tourS7Desc',
             prepare() {
                 if (!wrapper.classList.contains('show-popup')) setPopupPinned(true);
                 switchTab('updates');

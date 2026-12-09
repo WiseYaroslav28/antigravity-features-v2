@@ -1,10 +1,10 @@
 {
-  "version": "5.4.0-beta.2",
-  "crossmemVersion": "1.6.0",
+  "version": "5.4.0-beta.3",
+  "crossmemVersion": "1.7.0-beta.2",
   "channel": "beta",
   "backendApiVersion": 12,
-  "releasedAt": "2026-12-09T23:30:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0-beta.2: исправлена кнопка «Что нового» в меню Инфо (открытие карточки, закрытие по Esc/клику снаружи, переход в настройки ИИ и корректный WCV z-index), список изменений теперь всегда автоматически подтягивается из текущей версии, плюс поддержка beta-ветки при проверке обновлений.",
+  "releasedAt": "2026-12-09T23:55:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.3 + CrossMem v1.7.0-beta.2: авто-охлаждение зависающих моделей Gemini (408 timeout → 4 мин, 503 high demand → 2 мин, лимит ожидания 22с в каскаде — убраны 3-минутные песочные часы Летописца), живой выбор моделей из локальных CLI (agy models + Codex models_cache.json без хардкода устаревших моделей) и обновлённый 7-шаговый тур на 12 языках (включая Модели, CLI-тандем, Модули и квоты 5h/1w).",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",
