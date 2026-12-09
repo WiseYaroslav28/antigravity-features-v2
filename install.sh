@@ -85,6 +85,7 @@ if [ ! -d "$INSTALL_DIR/node_modules" ]; then
 else
     echo "[1/3] Зависимости npm уже установлены."
 fi
+"$NODE_BIN" --input-type=module -e "import fs from 'fs'; import { syncCrossmemFromRelease } from './crossmem_bridge.js'; const v = JSON.parse(fs.readFileSync('version.json','utf8')).crossmemVersion; if (v) await syncCrossmemFromRelease(process.cwd(), v, console.log);" || true
 
 echo "[2/3] Регистрация MCP-сервера автообновления (antigravity-features-v2)..."
 register_mcp_config() {

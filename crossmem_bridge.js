@@ -1,8 +1,11 @@
-import { execFile, spawn } from 'child_process';
+import { execFile, execFileSync, spawn } from 'child_process';
+import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
+
+export const CROSSMEM_REPO = 'WiseYaroslav28/crossmem';
 
 export const CROSSMEM_UI_PORT = 39229;
 export const CROSSMEM_UI_URL = `http://127.0.0.1:${CROSSMEM_UI_PORT}`;
@@ -23,6 +26,157 @@ export function resolveCrossmemRoot(toolkitDir) {
     }
   }
   return null;
+}
+
+function readPkgVersionSafe(dir) {
+  try {
+    const p = path.join(dir, 'package.json');
+    if (!fs.existsSync(p)) return '';
+    return String(JSON.parse(fs.readFileSync(p, 'utf8'))?.version || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function compareSemverBasic(a, b) {
+  const pa = String(a || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  }
+  return 0;
+}
+
+/**
+ * Single-source-of-truth CrossMem sync directly from WiseYaroslav28/crossmem GitHub Releases.
+ * Downloads the dedicated `crossmem-agy-bundle-v<ver>.tar.gz` asset so GitHub tracks
+ * AntiGravity Features installs separately from direct CrossMem installs (zero git needed!).
+ */
+export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn = null) {
+  const cleanVer = String(targetVersion || '').replace(/^v/i, '').trim();
+  if (!cleanVer) return { ok: false, skipped: true, reason: 'missing_version' };
+
+  const bundleDir = path.join(toolkitDir, 'crossmem-bundle');
+  const siblingRepo = path.resolve(toolkitDir, '..', 'crossmem');
+  // On local dev checkout where sibling ../crossmem repo exists with >= targetVersion and no bundle dir,
+  // avoid duplicating it unless bundleDir already exists.
+  if (!fs.existsSync(bundleDir) && fs.existsSync(path.join(siblingRepo, '.git')) && compareSemverBasic(readPkgVersionSafe(siblingRepo), cleanVer) >= 0) {
+    return { ok: true, skipped: true, reason: 'sibling_dev_repo', version: readPkgVersionSafe(siblingRepo) };
+  }
+
+  const currentVer = readPkgVersionSafe(bundleDir);
+  if (currentVer && compareSemverBasic(currentVer, cleanVer) >= 0 && fs.existsSync(path.join(bundleDir, 'bin', 'crossmem.js'))) {
+    return { ok: true, skipped: true, reason: 'up_to_date', version: currentVer };
+  }
+
+  const tag = `v${cleanVer}`;
+  const urls = [
+    { url: `https://github.com/${CROSSMEM_REPO}/releases/download/${encodeURIComponent(tag)}/crossmem-agy-bundle-${encodeURIComponent(tag)}.tar.gz`, strip: 0, channel: 'agy-bundle' },
+    { url: `https://github.com/${CROSSMEM_REPO}/archive/refs/tags/${encodeURIComponent(tag)}.tar.gz`, strip: 1, channel: 'tag-archive' },
+  ];
+
+  const tmpRoot = path.join(os.tmpdir(), `crossmem-sync-${process.pid}-${Date.now()}`);
+  const tarFile = path.join(tmpRoot, `crossmem-${tag}.tar.gz`);
+  const stageDir = path.join(tmpRoot, 'extracted');
+  fs.mkdirSync(stageDir, { recursive: true });
+
+  const tarBin = process.platform === 'win32'
+    ? (fs.existsSync('C:\\Windows\\System32\\tar.exe') ? 'C:\\Windows\\System32\\tar.exe' : 'tar')
+    : 'tar';
+
+  try {
+    let fetched = null;
+    let lastErr = '';
+    for (const cand of urls) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 25_000);
+        const resp = await fetch(cand.url, {
+          redirect: 'follow',
+          headers: { 'User-Agent': 'antigravity-features-v2-updater' },
+          signal: ctrl.signal,
+        });
+        clearTimeout(tid);
+        if (!resp.ok) {
+          lastErr = `HTTP ${resp.status} (${cand.channel})`;
+          continue;
+        }
+        const buf = Buffer.from(await resp.arrayBuffer());
+        if (buf.length < 4096) {
+          lastErr = `Too small (${buf.length} bytes, ${cand.channel})`;
+          continue;
+        }
+        fs.writeFileSync(tarFile, buf);
+        fetched = cand;
+        break;
+      } catch (e) {
+        lastErr = String(e?.message || e);
+      }
+    }
+    if (!fetched) {
+      if (typeof logFn === 'function') logFn(`[CrossMemSync] Could not download ${tag}: ${lastErr}`);
+      return { ok: false, error: lastErr || 'download_failed' };
+    }
+
+    const tarArgs = ['-xzf', tarFile, '-C', stageDir];
+    if (fetched.strip > 0) tarArgs.push(`--strip-components=${fetched.strip}`);
+    execFileSync(tarBin, tarArgs, { windowsHide: true, stdio: 'pipe', timeout: 20_000 });
+
+    const stagedBin = path.join(stageDir, 'bin', 'crossmem.js');
+    if (!fs.existsSync(stagedBin)) {
+      throw new Error('Extracted archive missing bin/crossmem.js');
+    }
+    execFileSync(process.execPath, ['--check', stagedBin], { windowsHide: true, stdio: 'pipe', timeout: 10_000 });
+
+    // Preserve existing node_modules if already installed inside bundleDir
+    const existingNm = path.join(bundleDir, 'node_modules');
+    const stagedNm = path.join(stageDir, 'node_modules');
+    const hadNm = fs.existsSync(existingNm);
+    const prevBak = `${bundleDir}.prev-${Date.now()}`;
+    if (fs.existsSync(bundleDir)) {
+      fs.renameSync(bundleDir, prevBak);
+    }
+    try {
+      fs.cpSync(stageDir, bundleDir, { recursive: true, force: true });
+      if (hadNm && !fs.existsSync(path.join(bundleDir, 'node_modules'))) {
+        const bakNm = path.join(prevBak, 'node_modules');
+        if (fs.existsSync(bakNm)) {
+          fs.renameSync(bakNm, path.join(bundleDir, 'node_modules'));
+        }
+      }
+      if (fs.existsSync(prevBak)) fs.rmSync(prevBak, { recursive: true, force: true });
+    } catch (swapErr) {
+      try {
+        if (!fs.existsSync(bundleDir) && fs.existsSync(prevBak)) fs.renameSync(prevBak, bundleDir);
+      } catch {}
+      throw swapErr;
+    }
+
+    // Invalidate cached ESM module so next call loads the fresh CrossMem version
+    cachedCrossmemMod = null;
+    cachedCrossmemRoot = '';
+
+    // Refresh AntiGravity hooks (adds/updates Stop + PreInvocation + SessionStart cleanly if hook already active)
+    try {
+      const freshMod = await loadCrossmemModule(toolkitDir);
+      if (freshMod && typeof freshMod.getAntigravityRadarHookStatus === 'function' && typeof freshMod.configureAntigravityRadarHook === 'function') {
+        const st = freshMod.getAntigravityRadarHookStatus();
+        if (st?.installed && st.enabled && st.mode && st.mode !== 'on_demand') {
+          freshMod.configureAntigravityRadarHook(st.mode, { binScript: path.join(bundleDir, 'bin', 'crossmem.js'), backup: false });
+        }
+      }
+    } catch {}
+
+    const newVer = readPkgVersionSafe(bundleDir) || cleanVer;
+    if (typeof logFn === 'function') logFn(`[CrossMemSync] Synced CrossMem v${newVer} from ${CROSSMEM_REPO} (${fetched.channel}).`);
+    return { ok: true, updated: true, from: currentVer || 'none', version: newVer, channel: fetched.channel };
+  } catch (err) {
+    const msg = String(err?.message || err);
+    if (typeof logFn === 'function') logFn(`[CrossMemSync] Sync failed for ${tag}: ${msg}`);
+    return { ok: false, error: msg };
+  } finally {
+    try { fs.rmSync(tmpRoot, { recursive: true, force: true }); } catch {}
+  }
 }
 
 export function loadModulesRegistry(toolkitDir, toolkitSettings = {}) {
@@ -1163,6 +1317,15 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
       for (const s of recent) {
         const prev = Number(seen[s.session_uid] || 0);
         if (s.turn_count <= prev) continue;
+        // Skip if a near-realtime Stop-hook crystallizer worker holds an active write lock for this session!
+        const wLockHash = crypto.createHash('sha1').update(String(s.session_uid || '')).digest('hex').slice(0, 12);
+        const wLockPath = path.join(paths.locksDir, `write-${wLockHash}.lock`);
+        if (fs.existsSync(wLockPath)) {
+          try {
+            const lk = JSON.parse(fs.readFileSync(wLockPath, 'utf8') || '{}');
+            if ((Date.now() - Number(lk.startedAt || 0)) < 25_000) continue;
+          } catch {}
+        }
         // Honor project's external-IDE sources policy inside AntiGravity's background watcher
         const sSrc = String(s.source || '').toLowerCase();
         if (sSrc && sSrc !== 'agy' && typeof cm.resolveChronicleMemoryPolicy === 'function') {

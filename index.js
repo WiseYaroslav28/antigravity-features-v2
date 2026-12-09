@@ -63,6 +63,7 @@ import {
   applyCrossmemHistorySync,
   getCrossmemChroniclePreview,
   startCrossmemChronicleWatcher,
+  syncCrossmemFromRelease,
   runSmartCompactSaveHandoff
 } from "./crossmem_bridge.js";
 
@@ -3927,6 +3928,11 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     // Non-fatal skill refresh (kept outside version.json.files so legacy v2.2.x without mkdirSync auto-heals cleanly)
     await refreshAndSyncSkills(releaseTag);
 
+    // Single-source-of-truth CrossMem sync directly from WiseYaroslav28/crossmem releases (dual-asset channel tracking!)
+    if (remoteMeta.crossmemVersion) {
+      await syncCrossmemFromRelease(__dirname, remoteMeta.crossmemVersion, log);
+    }
+
     // Non-fatal zero-telemetry active locale refresh/marker (strictly paired 1:1 with real version upgrades cmp > 0)
     if (cmp > 0 && releaseTag) {
       await syncActiveLocaleReleaseAsset(releaseTag);
@@ -4416,6 +4422,12 @@ if (isPrimaryUiInstance && !IS_HEADLESS_SUBAGENT_CALL) {
       const localVer = (getLocalVersionInfo().version || "").replace(/^v/i, "").trim();
       const tag = localVer ? `v${localVer}` : "";
       refreshAndSyncSkills(tag, { onlyIfMissing: true }).catch(() => {});
+    }
+    if (isPrimaryUiInstance) {
+      const cmVer = String(getLocalVersionInfo().crossmemVersion || "").trim();
+      if (cmVer) {
+        syncCrossmemFromRelease(__dirname, cmVer, log).catch(() => {});
+      }
     }
   }, 14000);
 

@@ -59,6 +59,8 @@ Push-Location $InstallDir
 if (-not (Test-Path (Join-Path $InstallDir "node_modules"))) {
     npm install --no-audit --no-fund
 }
+# Загружаем актуальный CrossMem напрямую из релизов WiseYaroslav28/crossmem (единый первоисточник, без git)
+node --input-type=module -e "import fs from 'fs'; import { syncCrossmemFromRelease } from './crossmem_bridge.js'; const v = JSON.parse(fs.readFileSync('version.json','utf8')).crossmemVersion; if (v) await syncCrossmemFromRelease(process.cwd(), v, console.log);"
 
 Write-Host "[3/4] Регистрация MCP-сервера автообновления (antigravity-features-v2)..." -ForegroundColor Green
 $ConfigPaths = @(

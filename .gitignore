@@ -17,3 +17,6 @@ main.js
 tray.js
 utils.js
 scan_untranslated.js
+
+# CrossMem runtime (fetched dynamically from WiseYaroslav28/crossmem releases)
+crossmem-bundle/
