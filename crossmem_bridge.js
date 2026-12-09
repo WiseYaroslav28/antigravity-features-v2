@@ -187,8 +187,9 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
       const freshMod = await loadCrossmemModule(toolkitDir);
       if (freshMod && typeof freshMod.getAntigravityRadarHookStatus === 'function' && typeof freshMod.configureAntigravityRadarHook === 'function') {
         const st = freshMod.getAntigravityRadarHookStatus();
-        if (st?.installed && st.enabled && st.mode && st.mode !== 'on_demand') {
-          freshMod.configureAntigravityRadarHook(st.mode, { binScript: path.join(bundleDir, 'bin', 'crossmem.js'), backup: false });
+        if (st?.installed && st.enabled && st.mode) {
+          const recOn = st.mode !== 'on_demand' || Boolean(st.hasStop);
+          freshMod.configureAntigravityRadarHook(st.mode, { binScript: path.join(bundleDir, 'bin', 'crossmem.js'), backup: false, recordEnabled: recOn });
         }
       }
     } catch {}
@@ -421,6 +422,16 @@ export async function runCrossmemDesktopSetup(toolkitDir, targets = []) {
       }
     );
   });
+}
+
+export function getDiskCrossmemVersion(toolkitDir) {
+  try {
+    const loc = resolveCrossmemRoot(toolkitDir);
+    if (!loc || !loc.root) return '';
+    return readPkgVersionSafe(loc.root) || '';
+  } catch {
+    return '';
+  }
 }
 
 export function stopSpawnedCrossmemUi() {
@@ -961,8 +972,11 @@ export async function saveCrossmemProviderSettings(toolkitDir, payload = {}) {
   const saved = cm.saveCustomProviderSettings(payload || {});
   if (!saved || !saved.ok) return saved || { ok: false, error: 'Failed to save provider settings.' };
   let hookResult = null;
-  if (payload && typeof payload.injectMode === 'string' && typeof cm.configureAntigravityRadarHook === 'function') {
-    hookResult = cm.configureAntigravityRadarHook(saved.injectMode || payload.injectMode);
+  if (payload && (typeof payload.injectMode === 'string' || typeof payload.recordEnabled === 'boolean') && typeof cm.configureAntigravityRadarHook === 'function') {
+    const freshCfg = typeof cm.loadConfig === 'function' ? cm.loadConfig() : null;
+    const effMode = String(freshCfg?.chronicle?.injectMode || saved.injectMode || payload.injectMode || 'on_demand');
+    const effRecord = freshCfg?.chronicle?.recordEnabled !== false;
+    hookResult = cm.configureAntigravityRadarHook(effMode, { recordEnabled: effRecord });
   }
   return {
     ...saved,
@@ -1063,13 +1077,13 @@ export async function setCrossmemProjectMemoryMaster(toolkitDir, enabled, opts =
       injectMode: wantInject,
     });
     const hookStatus = typeof cm.configureAntigravityRadarHook === 'function'
-      ? cm.configureAntigravityRadarHook(wantInject)
+      ? cm.configureAntigravityRadarHook(wantInject, { recordEnabled: true })
       : null;
     return { ok: true, enabled: true, settings: saved, hookStatus };
   }
   const saved = cm.saveCustomProviderSettings({ recordEnabled: false, injectMode: 'on_demand' });
   const hookStatus = typeof cm.configureAntigravityRadarHook === 'function'
-    ? cm.configureAntigravityRadarHook('on_demand')
+    ? cm.configureAntigravityRadarHook('on_demand', { recordEnabled: false })
     : null;
   return { ok: true, enabled: false, settings: saved, hookStatus };
 }

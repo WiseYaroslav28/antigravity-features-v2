@@ -6287,7 +6287,7 @@ function initLanguageSwitcher() {
                     serverLangHydrated = true;
                     applyHydratedLangIfIdle(data.uiLang, data.preferredLocale);
                 }
-                isUpdatePending = !!data.asarUnpatched;
+                isUpdatePending = !!data.asarUnpatched || !!data.backendRestartPending;
                 const serverVer = data.version || '';
                 const serverHash = data.localizationHash || '';
                 const isDiskVersionNewer = serverVer && compareSemverClient(serverVer, currentLocalVersion) > 0;

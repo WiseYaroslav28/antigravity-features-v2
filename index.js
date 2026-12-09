@@ -63,6 +63,7 @@ import {
   applyCrossmemHistorySync,
   getCrossmemChroniclePreview,
   getCrossmemCliStatus,
+  getDiskCrossmemVersion,
   startCrossmemChronicleWatcher,
   startCrossmemHotCliBroker,
   syncCrossmemFromRelease,
@@ -97,7 +98,11 @@ const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "conf
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 11; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 12; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
+let bootLocalVersion = "";
+try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
+let backendRestartPending = false;
 
 let __wrappedModulePromise = null;
 function loadWrappedModule() {
@@ -3296,6 +3301,13 @@ const controlServer = http.createServer(async (req, res) => {
       if (verParam) lastUiVersion = verParam;
     } catch (e) {}
     const localInfo = getLocalVersionInfo();
+    if (!bootLocalVersion && localInfo.version) bootLocalVersion = localInfo.version;
+    const diskCrossmemVer = getDiskCrossmemVersion(__dirname);
+    const isBackendRestartNeeded = Boolean(
+      backendRestartPending
+      || (bootLocalVersion && localInfo.version && localInfo.version !== bootLocalVersion)
+      || (BOOT_CROSSMEM_VERSION && diskCrossmemVer && diskCrossmemVer !== BOOT_CROSSMEM_VERSION)
+    );
     const settings = getSettings();
     const locMeta = getLocalizationFileMeta(false);
     const effectiveRemoteVersion = (latestRemoteVersion && compareSemver(latestRemoteVersion, localInfo.version) >= 0)
@@ -3306,8 +3318,10 @@ const controlServer = http.createServer(async (req, res) => {
       'Cache-Control': 'no-store, no-cache, must-revalidate'
     });
     res.end(JSON.stringify({
-      updatePending: pendingPatchToApply,
+      updatePending: pendingPatchToApply || isBackendRestartNeeded,
       asarUnpatched: pendingPatchToApply,
+      backendRestartPending: isBackendRestartNeeded,
+      bootVersion: bootLocalVersion || localInfo.version,
       version: localInfo.version,
       changelog: localInfo.changelog || "",
       latestRemoteVersion: effectiveRemoteVersion,
@@ -4038,8 +4052,10 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     await refreshAndSyncSkills(releaseTag);
 
     // Single-source-of-truth CrossMem sync directly from WiseYaroslav28/crossmem releases (dual-asset channel tracking!)
+    let crossmemUpdated = false;
     if (remoteMeta.crossmemVersion) {
-      await syncCrossmemFromRelease(__dirname, remoteMeta.crossmemVersion, log);
+      const cmSyncRes = await syncCrossmemFromRelease(__dirname, remoteMeta.crossmemVersion, log);
+      if (cmSyncRes?.updated) crossmemUpdated = true;
     }
 
     // Non-fatal zero-telemetry active locale refresh/marker (strictly paired 1:1 with real version upgrades cmp > 0)
@@ -4073,7 +4089,8 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     await forceHotReloadLocalization();
 
     // Rebuild app.asar.patched in background and arm exit_patcher
-    const needsRestart = !!remoteMeta.requiresRestart || autoPatcherChanged || backendApiChanged;
+    const needsRestart = !!remoteMeta.requiresRestart || autoPatcherChanged || backendApiChanged || crossmemUpdated;
+    if (needsRestart) backendRestartPending = true;
     rebuildPatchedAsarInBackground(needsRestart);
 
     if (!needsRestart) {

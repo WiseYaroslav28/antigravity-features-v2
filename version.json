@@ -1,10 +1,10 @@
 {
-  "version": "5.4.0-beta.4",
-  "crossmemVersion": "1.7.0-beta.3",
+  "version": "5.4.0-beta.5",
+  "crossmemVersion": "1.7.0-beta.4",
   "channel": "beta",
   "backendApiVersion": 12,
-  "releasedAt": "2026-12-10T00:35:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0-beta.4 + CrossMem v1.7.0-beta.3: SSE-стриминг с живым heartbeat для Gemini/Gemma (живая модель не обрывается при долгой генерации, а зависшая без байтов 12–14с сразу сменяется следующей + охлаждение 4 мин) и динамическая версия CrossMem напрямую из package.json.",
+  "releasedAt": "2026-12-10T01:55:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.5 + CrossMem v1.7.0-beta.4: честная подпись и понятные настройки Летописца (галочка ожидания до 3 с только в «Каждый ход», без обрезки текста, Stop-хук сохраняется в «Только запись»), скрытие пустых 0-ходовых сессий Codex/Claude из счётчиков, фикс backendApiVersion (12) и явный индикатор «Требуется перезапуск» после обновления бэкенда/CrossMem.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

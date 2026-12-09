@@ -117,7 +117,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.4 + CrossMem v1.7.0-beta.3: SSE-стриминг с живым heartbeat для Gemini/Gemma (живая модель не обрывается при долгой генерации, а зависшая без байтов 12–14с сразу сменяется следующей + охлаждение 4 мин) и динамическая версия CrossMem напрямую из package.json.";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.5 + CrossMem v1.7.0-beta.4: честная подпись и понятные настройки Летописца (галочка ожидания до 3 с только в «Каждый ход», без обрезки текста, Stop-хук сохраняется в «Только запись»), скрытие пустых 0-ходовых сессий Codex/Claude из счётчиков, фикс backendApiVersion (12) и явный индикатор «Требуется перезапуск» после обновления бэкенда/CrossMem.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -28833,6 +28833,12 @@ function initToolkitFeatures() {
             border-color: rgba(52, 211, 153, 0.48);
             background: rgba(52, 211, 153, 0.07);
         }
+        .agy-pm-mode-card .agy-pm-sub {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            line-height: 1.38;
+        }
         .agy-pm-onboard {
             display: flex; flex-direction: column; gap: 8px;
             padding: 12px 13px; border-radius: 12px;
@@ -32888,8 +32894,8 @@ function initToolkitFeatures() {
             maTop.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
             maTop.append(mk('strong', '', (isInjectOn ? '● ' : '○ ') + (ru ? 'Запись + подача агенту' : 'Record + send to agent')));
             modeAuto.append(maTop, mk('div', 'agy-pm-sub', ru
-                ? 'Сохраняет решения в фоне и подкладывает нужные темы в промпт (0 вызовов API на ход).'
-                : 'Records decisions & attaches relevant topics to prompts (0 API calls per turn).'));
+                ? 'Сохраняет решения в фоне и подкладывает только нужное (дельта · 0% квоты IDE).'
+                : 'Records decisions in background & injects only relevant deltas (0% IDE quota).'));
 
             const freqRow = mk('div', 'agy-sc-pills');
             freqRow.style.alignSelf = 'flex-start';
@@ -32909,6 +32915,28 @@ function initToolkitFeatures() {
                 freqRow.append(fb);
             }
             modeAuto.append(freqRow);
+            if (isInjectOn && injMode === 'every_turn') {
+                const freshRow = mk('label', '');
+                freshRow.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:2px 2px 0;color:var(--muted-foreground,#9aa0a6);';
+                freshRow.addEventListener('click', (e) => e.stopPropagation());
+                const freshChk = document.createElement('input');
+                freshChk.type = 'checkbox';
+                freshChk.checked = Boolean(ps?.waitForFreshMemory);
+                freshChk.disabled = ctxChrProvBusy;
+                freshChk.addEventListener('change', (e) => {
+                    e.stopPropagation();
+                    void saveProvPatch(
+                        { waitForFreshMemory: freshChk.checked },
+                        ru
+                            ? (freshChk.checked ? '✓ Включено ожидание свежей записи памяти (до 3 с).' : '✓ Мгновенная подача контекста без ожидания.')
+                            : (freshChk.checked ? '✓ Enabled fresh-memory wait (up to 3s).' : '✓ Instant context delivery.')
+                    );
+                });
+                freshRow.append(freshChk, document.createTextNode(ru
+                    ? 'Ждать свежую запись памяти перед новым ходом (до 3 с)'
+                    : 'Wait for fresh memory write before next turn (up to 3s)'));
+                modeAuto.append(freshRow);
+            }
             modeAuto.addEventListener('click', () => {
                 if (isInjectOn || ctxChrProvBusy) return;
                 void saveProvPatch({ recordEnabled: true, injectMode: 'every_turn' }, ru ? '✓ Включена запись и подача контекста агенту.' : '✓ Enabled record + auto-context.');
@@ -32919,32 +32947,12 @@ function initToolkitFeatures() {
                 mk('strong', '', (!isInjectOn && recEnabled ? '● ' : '○ ') + (ru ? 'Только запись' : 'Record only')),
                 mk('div', 'agy-pm-sub', ru
                     ? 'Ведёт карточки в фоне, но не подмешивает в чат автоматически (только если агент сам спросит).'
-                    : 'Records cards silently without injecting into prompts automatically.')
+                    : 'Records cards silently without injecting into prompts automatically (only if the agent asks via MCP).')
             );
             modeRecOnly.addEventListener('click', () => {
                 if ((!isInjectOn && recEnabled) || ctxChrProvBusy) return;
                 void saveProvPatch({ recordEnabled: true, injectMode: 'on_demand' }, ru ? '✓ Режим «Только запись» (авто-подача выключена).' : '✓ Record-only mode.');
             });
-
-            const freshRow = mk('label', '');
-            freshRow.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:4px 2px;color:var(--muted-foreground,#9aa0a6);';
-            const freshChk = document.createElement('input');
-            freshChk.type = 'checkbox';
-            freshChk.checked = Boolean(ps?.waitForFreshMemory);
-            freshChk.disabled = ctxChrProvBusy;
-            freshChk.addEventListener('change', (e) => {
-                e.stopPropagation();
-                void saveProvPatch(
-                    { waitForFreshMemory: freshChk.checked },
-                    ru
-                        ? (freshChk.checked ? '✓ Включено ожидание свежей записи памяти (до 4 с).' : '✓ Мгновенная подача контекста без ожидания.')
-                        : (freshChk.checked ? '✓ Enabled fresh-memory wait (up to 4s).' : '✓ Instant context delivery.')
-                );
-            });
-            freshRow.append(freshChk, document.createTextNode(ru
-                ? 'Ждать свежую запись памяти перед новым ходом (до 4 с)'
-                : 'Wait for fresh memory write before next turn (up to 4s)'));
-            pb.append(freshRow);
 
             const footRow = mk('div', '');
             footRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px;';
@@ -44227,7 +44235,7 @@ function initLanguageSwitcher() {
                     serverLangHydrated = true;
                     applyHydratedLangIfIdle(data.uiLang, data.preferredLocale);
                 }
-                isUpdatePending = !!data.asarUnpatched;
+                isUpdatePending = !!data.asarUnpatched || !!data.backendRestartPending;
                 const serverVer = data.version || '';
                 const serverHash = data.localizationHash || '';
                 const isDiskVersionNewer = serverVer && compareSemverClient(serverVer, currentLocalVersion) > 0;
