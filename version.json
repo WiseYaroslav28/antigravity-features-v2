@@ -1,9 +1,10 @@
 {
-  "version": "5.3.0",
+  "version": "5.4.0-beta.1",
   "crossmemVersion": "1.6.0",
+  "channel": "beta",
   "backendApiVersion": 12,
-  "releasedAt": "2026-12-09T22:30:00.000Z",
-  "changelog": "AntiGravity Features v5.3.0 + CrossMem v1.6.0: 12-язычное уведомление «Что нового» после обновлений с честным разбором включённых/опциональных функций и ИИ-движков (бесплатный Gemini API vs подписочный CLI с предупреждением о расходе квоты vs Комбо-тандем), унифицированный дизайн CrossMem 1-в-1 с AntiGravity Features + выбор из 12 языков во всех UI CrossMem, 1-клик запуск в Codex ($crossmem, /prompts:crossmem) и Claude (/crossmem), вежливое напоминание о звезде через 3 дня + блок поддержки, фикс нативной пилюли /compact, запрет авто-пинов и улучшенное качество Летописца (5/5 в слепом A/B, авто-остывание старых задач).",
+  "releasedAt": "2026-12-09T22:45:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.1: добавлен выбор канала обновлений (Stable по умолчанию / Beta ранний доступ), точное сравнение пререлизов SemVer 2.0 (beta.1 < beta.2 < stable), автоматическая пометка pre-release на GitHub и ручная система Spotlight-уведомлений (без всплывашек на багфиксах, бетах и свежих установках — полный список изменений всегда доступен по кнопке в меню).",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

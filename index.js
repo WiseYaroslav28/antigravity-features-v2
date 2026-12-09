@@ -261,7 +261,9 @@ function sanitizeToolkitSettings(raw) {
       ? Object.fromEntries(Object.entries(merged.modules).filter(([k, v]) => typeof k === "string" && typeof v === "boolean"))
       : undefined,
     starPromptDone: merged.starPromptDone === true,
-    firstSeenAt: Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0
+    firstSeenAt: Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0,
+    lastSeenWhatsNewVer: typeof merged.lastSeenWhatsNewVer === "string" ? merged.lastSeenWhatsNewVer.trim().slice(0, 24) : "",
+    lastSeenSpotlightId: typeof merged.lastSeenSpotlightId === "string" ? merged.lastSeenSpotlightId.trim().slice(0, 64) : ""
   };
 }
 
@@ -272,7 +274,8 @@ function getSettings() {
       if (parsed && typeof parsed === "object") {
         const out = {
           ...parsed,
-          autoUpdate: parsed.autoUpdate !== false
+          autoUpdate: parsed.autoUpdate !== false,
+          updateChannel: parsed.updateChannel === "beta" ? "beta" : "stable"
         };
         if (parsed.toolkitSettings && typeof parsed.toolkitSettings === "object") {
           out.toolkitSettings = sanitizeToolkitSettings(parsed.toolkitSettings);
@@ -293,7 +296,7 @@ function getSettings() {
       }
     }
   } catch (e) {}
-  return { autoUpdate: true };
+  return { autoUpdate: true, updateChannel: "stable" };
 }
 
 function saveSettings(patch) {
@@ -302,6 +305,9 @@ function saveSettings(patch) {
   if (patch && typeof patch === "object") {
     if (typeof patch.autoUpdate === "boolean") {
       next.autoUpdate = patch.autoUpdate;
+    }
+    if (patch.updateChannel === "stable" || patch.updateChannel === "beta") {
+      next.updateChannel = patch.updateChannel;
     }
     if (patch.toolkitSettings && typeof patch.toolkitSettings === "object") {
       next.toolkitSettings = sanitizeToolkitSettings({
@@ -459,13 +465,41 @@ function getLocalVersionInfo() {
 }
 
 function compareSemver(vA, vB) {
-  const cleanA = String(vA || "0.0.0").replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
-  const cleanB = String(vB || "0.0.0").replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
-  for (let i = 0; i < Math.max(cleanA.length, cleanB.length); i++) {
-    const a = cleanA[i] || 0;
-    const b = cleanB[i] || 0;
-    if (a > b) return 1;
-    if (a < b) return -1;
+  const parse = (raw) => {
+    const clean = String(raw || "0.0.0").replace(/^v/i, "").trim().split("+")[0];
+    const dash = clean.indexOf("-");
+    const core = (dash === -1 ? clean : clean.slice(0, dash)).split(".").map((n) => parseInt(n, 10) || 0);
+    const pre = dash === -1 ? [] : clean.slice(dash + 1).split(".").filter(Boolean);
+    return { core, pre };
+  };
+  const a = parse(vA);
+  const b = parse(vB);
+  for (let i = 0; i < Math.max(a.core.length, b.core.length); i++) {
+    const na = a.core[i] || 0;
+    const nb = b.core[i] || 0;
+    if (na > nb) return 1;
+    if (na < nb) return -1;
+  }
+  if (a.pre.length === 0 && b.pre.length === 0) return 0;
+  if (a.pre.length === 0) return 1;  // stable > pre-release (5.4.0 > 5.4.0-beta.1)
+  if (b.pre.length === 0) return -1; // pre-release < stable
+  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {
+    const pa = a.pre[i];
+    const pb = b.pre[i];
+    if (pa === undefined) return -1;
+    if (pb === undefined) return 1;
+    const ia = /^\d+$/.test(pa) ? parseInt(pa, 10) : null;
+    const ib = /^\d+$/.test(pb) ? parseInt(pb, 10) : null;
+    if (ia !== null && ib !== null) {
+      if (ia > ib) return 1;
+      if (ia < ib) return -1;
+    } else if (ia !== null) {
+      return -1;
+    } else if (ib !== null) {
+      return 1;
+    } else if (pa !== pb) {
+      return pa > pb ? 1 : -1;
+    }
   }
   return 0;
 }
@@ -3272,6 +3306,7 @@ const controlServer = http.createServer(async (req, res) => {
       versionTransition,
       hotUpdateNotice,
       autoUpdate: settings.autoUpdate !== false,
+      updateChannel: settings.updateChannel === "beta" ? "beta" : "stable",
       quotaAvailable: Boolean(resolveAgyBinary(false)),
       toolkitSettings: settings.toolkitSettings || null,
       uiLang: settings.uiLang || null,
@@ -3289,6 +3324,15 @@ const controlServer = http.createServer(async (req, res) => {
     log(`[Settings] Auto-update toggled via HTTP UI: ${updated.autoUpdate}`);
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, autoUpdate: updated.autoUpdate }));
+    return;
+  }
+
+  if (req.url && req.url.startsWith('/set-update-channel')) {
+    const ch = req.url.includes('channel=beta') ? 'beta' : 'stable';
+    const updated = saveSettings({ updateChannel: ch });
+    log(`[Settings] Update channel switched via HTTP UI: ${updated.updateChannel}`);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true, updateChannel: updated.updateChannel }));
     return;
   }
 
@@ -3770,9 +3814,26 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
   try {
     const localInfo = getLocalVersionInfo();
     const localVersion = localInfo.version || "2.1.0";
-    const versionUrl = `${GITHUB_RAW_BASE}/version.json?cb=${Date.now()}`;
-    const rawVersionJson = await fetchHttpsText(versionUrl);
-    const remoteMeta = JSON.parse(rawVersionJson);
+    const activeChannel = getSettings().updateChannel === "beta" ? "beta" : "stable";
+    let activeBranch = GITHUB_BRANCH;
+    const stableVersionUrl = `${GITHUB_RAW_BASE}/version.json?cb=${Date.now()}`;
+    const rawStableJson = await fetchHttpsText(stableVersionUrl);
+    let remoteMeta = JSON.parse(rawStableJson);
+
+    if (activeChannel === "beta") {
+      try {
+        const betaVersionUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/beta/version.json?cb=${Date.now()}`;
+        const rawBetaJson = await fetchHttpsText(betaVersionUrl);
+        const betaMeta = JSON.parse(rawBetaJson);
+        if (betaMeta && betaMeta.version && compareSemver(betaMeta.version, remoteMeta.version) > 0) {
+          remoteMeta = betaMeta;
+          activeBranch = "beta";
+        }
+      } catch (betaErr) {
+        log(`[AutoUpdater] Beta channel manifest unavailable (${betaErr.message}); staying on stable manifest.`);
+      }
+    }
+    const activeRawBase = `https://raw.githubusercontent.com/${GITHUB_REPO}/${activeBranch}`;
 
     lastUpdateCheckAt = new Date().toISOString();
     const cmp = compareSemver(remoteMeta.version, localVersion);
@@ -3853,7 +3914,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       const tmpPath = /(\.[^.\\/]+)$/.test(targetPath)
         ? targetPath.replace(/(\.[^.\\/]+)$/, '.tmp$1')
         : `${targetPath}.tmp`;
-      const rawFileUrl = `${GITHUB_RAW_BASE}/${relPosix}?cb=${Date.now()}`;
+      const rawFileUrl = `${activeRawBase}/${relPosix}?cb=${Date.now()}`;
       const tagRawFileUrl = releaseTag
         ? `https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(releaseTag)}/${relPosix}`
         : null;

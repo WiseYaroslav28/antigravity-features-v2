@@ -46,6 +46,30 @@ function initLanguageSwitcher() {
         const savedAutoUpd = localStorage.getItem('antigravity_auto_update');
         if (savedAutoUpd === 'false' || savedAutoUpd === '0') autoUpdateEnabled = false;
     } catch (e) {}
+    let updateChannel = 'stable';
+    try {
+        if (localStorage.getItem('antigravity_update_channel') === 'beta') updateChannel = 'beta';
+    } catch (e) {}
+
+    const AGY_BETA_CH_I18N = {
+        en: { lbl: 'Beta updates (early access)', hint: 'Off = stable releases only · On = intermediate beta builds' },
+        ru: { lbl: 'Бета-обновления (ранний доступ)', hint: 'Выкл = только стабильные · Вкл = все промежуточные бета-сборки' },
+        uk: { lbl: 'Бета-оновлення (ранній доступ)', hint: 'Вимк = лише стабільні · Увімк = проміжні бета-збірки' },
+        de: { lbl: 'Beta-Updates (Early Access)', hint: 'Aus = nur stabile Releases · Ein = alle Beta-Builds' },
+        es: { lbl: 'Actualizaciones beta (acceso anticipado)', hint: 'Off = solo estables · On = compilaciones beta intermedias' },
+        fr: { lbl: 'Mises à jour bêta (accès anticipé)', hint: 'Off = stables uniquement · On = versions bêta intermédiaires' },
+        'pt-BR': { lbl: 'Atualizações beta (acesso antecipado)', hint: 'Off = apenas estáveis · On = versões beta intermediárias' },
+        tr: { lbl: 'Beta güncellemeleri (erken erişim)', hint: 'Kapalı = yalnızca kararlı · Açık = ara beta sürümleri' },
+        'zh-CN': { lbl: 'Beta 测试版更新（抢先体验）', hint: '关 = 仅稳定版 · 开 = 接收所有中间测试版' },
+        'zh-TW': { lbl: 'Beta 測試版更新（搶先體驗）', hint: '關 = 僅穩定版 · 開 = 接收所有測試版' },
+        ja: { lbl: 'ベータ更新（早期アクセス）', hint: 'オフ = 安定版のみ · オン = 中間ベータ版も受信' },
+        ko: { lbl: '베타 업데이트 (얼리 액세스)', hint: '끄기 = 안정 버전만 · 켜기 = 중간 베타 빌드 포함' }
+    };
+    function betaChText(key) {
+        const raw = (typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en') || 'en';
+        const d = AGY_BETA_CH_I18N[raw] || AGY_BETA_CH_I18N[raw.split('-')[0]] || AGY_BETA_CH_I18N.en;
+        return d[key] || AGY_BETA_CH_I18N.en[key] || '';
+    }
 
     function openExternalUrl(url) {
         if (window.electronNative && typeof window.electronNative.openExternal === 'function') {
@@ -493,6 +517,15 @@ function initLanguageSwitcher() {
                             <span class="agy-row-hint" id="update-autoupdate-hint">Silently install new releases</span>
                         </div>
                         <div class="update-toggle-switch ${autoUpdateEnabled ? 'active' : ''}" id="update-autoupdate-switch" role="switch" aria-checked="${autoUpdateEnabled}">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row" id="update-beta-channel-row" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.14);">
+                        <div class="agy-row-text">
+                            <span class="agy-sec-title-wrap"><span class="update-toggle-label" id="update-beta-channel-label">${betaChText('lbl')}</span><span class="agy-md-pill" style="background:rgba(251,191,36,0.14);color:#fbbf24;border-color:rgba(251,191,36,0.38);">BETA</span></span>
+                            <span class="agy-row-hint" id="update-beta-channel-hint">${betaChText('hint')}</span>
+                        </div>
+                        <div class="update-toggle-switch ${updateChannel === 'beta' ? 'active' : ''}" id="update-beta-channel-switch" role="switch" aria-checked="${updateChannel === 'beta'}">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
@@ -2358,6 +2391,8 @@ function initLanguageSwitcher() {
     const feedbackBtn = document.getElementById('update-feedback-action-btn');
     const autoUpdateRow = document.getElementById('update-autoupdate-row');
     const autoUpdateSwitch = document.getElementById('update-autoupdate-switch');
+    const betaChannelRow = document.getElementById('update-beta-channel-row');
+    const betaChannelSwitch = document.getElementById('update-beta-channel-switch');
     const uninstallTriggerBtn = document.getElementById('update-uninstall-trigger-btn');
     const uninstallConfirmBox = document.getElementById('update-uninstall-confirm-box');
     const uninstallWarnText = document.getElementById('update-uninstall-warn-text');
@@ -4199,6 +4234,8 @@ function initLanguageSwitcher() {
         if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
         setTxt('update-autoupdate-label', tk('autoUpdate'));
         setTxt('update-autoupdate-hint', tk('autoUpdateHint'));
+        setTxt('update-beta-channel-label', betaChText('lbl'));
+        setTxt('update-beta-channel-hint', betaChText('hint'));
         setTxt('update-star-lbl', tk('btnStarShort'));
         setTxt('update-support-lbl', tk('btnSupportShort'));
         setTxt('update-feedback-lbl', tk('btnFeedback'));
@@ -4823,9 +4860,15 @@ function initLanguageSwitcher() {
     }
 
     function renderAutoUpdateToggle() {
-        if (!autoUpdateSwitch) return;
-        autoUpdateSwitch.classList.toggle('active', !!autoUpdateEnabled);
-        autoUpdateSwitch.setAttribute('aria-checked', String(!!autoUpdateEnabled));
+        if (autoUpdateSwitch) {
+            autoUpdateSwitch.classList.toggle('active', !!autoUpdateEnabled);
+            autoUpdateSwitch.setAttribute('aria-checked', String(!!autoUpdateEnabled));
+        }
+        if (betaChannelSwitch) {
+            const isBeta = updateChannel === 'beta';
+            betaChannelSwitch.classList.toggle('active', isBeta);
+            betaChannelSwitch.setAttribute('aria-checked', String(isBeta));
+        }
     }
 
     function resetUninstallConfirmUI() {
@@ -6142,6 +6185,19 @@ function initLanguageSwitcher() {
                         renderAutoUpdateToggle();
                     }
                 }
+                if (data.updateChannel === 'beta' || data.updateChannel === 'stable') {
+                    let hasPendingChSync = false;
+                    try { hasPendingChSync = localStorage.getItem('antigravity_update_channel_pending_sync') === '1'; } catch (e) {}
+                    if (hasPendingChSync) {
+                        fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel))
+                            .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (e) {} } })
+                            .catch(() => {});
+                    } else if (updateChannel !== data.updateChannel) {
+                        updateChannel = data.updateChannel;
+                        try { localStorage.setItem('antigravity_update_channel', updateChannel); } catch (e) {}
+                        renderAutoUpdateToggle();
+                    }
+                }
                 if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.syncFromServerStatus === 'function') {
                     window.__agy_toolkit_api.syncFromServerStatus(data);
                 }
@@ -6305,6 +6361,22 @@ function initLanguageSwitcher() {
             try {
                 const r = await fetch('http://127.0.0.1:39228/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'));
                 if (r.ok) { try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (err) {} }
+            } catch (err) {}
+        });
+    }
+
+    if (betaChannelRow) {
+        betaChannelRow.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            updateChannel = updateChannel === 'beta' ? 'stable' : 'beta';
+            try {
+                localStorage.setItem('antigravity_update_channel', updateChannel);
+                localStorage.setItem('antigravity_update_channel_pending_sync', '1');
+            } catch (err) {}
+            renderAutoUpdateToggle();
+            try {
+                const r = await fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel));
+                if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (err) {} }
             } catch (err) {}
         });
     }

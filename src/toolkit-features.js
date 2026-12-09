@@ -167,7 +167,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     smartCompactEnabled: false,
     starPromptDone: false,
     firstSeenAt: 0,
-    lastSeenWhatsNewVer: ''
+    lastSeenWhatsNewVer: '',
+    lastSeenSpotlightId: ''
 };
 
 function pickEarliestFirstSeenAt(a, b) {
@@ -202,6 +203,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     merged.lastSeenWhatsNewVer = typeof merged.lastSeenWhatsNewVer === 'string' ? merged.lastSeenWhatsNewVer.trim().slice(0, 24) : '';
+    merged.lastSeenSpotlightId = typeof merged.lastSeenSpotlightId === 'string' ? merged.lastSeenSpotlightId.trim().slice(0, 64) : '';
     return merged;
 }
 
@@ -8071,8 +8073,13 @@ function initToolkitFeatures() {
         }, delayMs);
     }
 
-    // One-time per major release "What's New" Feature Discovery Toast (all 12 languages, re-openable anytime!)
+    // Curated "Spotlight" Feature Discovery Toast (all 12 languages, ALWAYS re-openable from menu!)
+    // Auto-popup ONLY fires when we explicitly enable a new spotlight campaign on a Stable release
+    // AND the user has already used the plugin for >= 24h (never nags on patches, betas, or Day-0 installs!).
     const AGY_WHATS_NEW_MILESTONE = '5.3.0';
+    const AGY_SPOTLIGHT_ID = '2026-12-crossmem-v53';
+    const AGY_SPOTLIGHT_AUTO_POPUP = false;
+    const AGY_SPOTLIGHT_MIN_INSTALL_AGE_MS = 24 * 60 * 60 * 1000;
     const AGY_WHATS_NEW_I18N = {
         en: {
             btn: "What's new in v5.3",
@@ -8265,7 +8272,10 @@ function initToolkitFeatures() {
     function dismissWhatsNewForever() {
         cancelWhatsNewTimer();
         whatsNewToast.classList.remove('visible');
-        saveToolkitSettings({ lastSeenWhatsNewVer: AGY_WHATS_NEW_MILESTONE });
+        saveToolkitSettings({
+            lastSeenWhatsNewVer: AGY_WHATS_NEW_MILESTONE,
+            lastSeenSpotlightId: AGY_SPOTLIGHT_ID
+        });
     }
 
     function renderWhatsNewToast() {
@@ -8325,16 +8335,27 @@ function initToolkitFeatures() {
         whatsNewToast.classList.add('visible');
     }
 
+    function isSpotlightAlreadySeen(cfg) {
+        if (!cfg || typeof cfg !== 'object') return false;
+        return cfg.lastSeenSpotlightId === AGY_SPOTLIGHT_ID || cfg.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE;
+    }
+
     function scheduleWhatsNewToast(delayMs) {
         if (typeof window === 'undefined' || window.self !== window.top) return;
+        if (!AGY_SPOTLIGHT_AUTO_POPUP || !AGY_SPOTLIGHT_ID) return;
+        // Never auto-popup on beta / pre-release builds (manual menu open always works!)
+        if (typeof AGY_TOOLKIT_VERSION === 'string' && AGY_TOOLKIT_VERSION.includes('-')) return;
         if (whatsNewShownInSession) return;
-        if (getToolkitSettings().lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) return;
+        if (isSpotlightAlreadySeen(getToolkitSettings())) return;
         if (whatsNewTimer) clearTimeout(whatsNewTimer);
         whatsNewTimer = setTimeout(() => {
             whatsNewTimer = null;
             if (whatsNewShownInSession) return;
             const cfg = getToolkitSettings();
-            if (cfg.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) return;
+            if (isSpotlightAlreadySeen(cfg)) return;
+            // Suppress auto-popup on Day-0 fresh installs (< 24h) — spotlight is for returning users after major upgrades
+            const firstSeen = Number(cfg.firstSeenAt || 0);
+            if (!firstSeen || (Date.now() - firstSeen) < AGY_SPOTLIGHT_MIN_INSTALL_AGE_MS) return;
             const controlsEl = document.getElementById('antigravity-topbar-controls');
             const controlsReady = !!(controlsEl && controlsEl.getBoundingClientRect().width > 0);
             if (document.hidden || !controlsReady || isAnyAgyPopupOpen() || hasVisibleBlockingModal()) {
@@ -9639,7 +9660,7 @@ function initToolkitFeatures() {
                 starToast.classList.remove('visible');
             }
         }
-        if (next.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) {
+        if (isSpotlightAlreadySeen(next)) {
             cancelWhatsNewTimer();
             whatsNewToast.classList.remove('visible');
         }
@@ -9673,10 +9694,12 @@ function initToolkitFeatures() {
             const needPushMeta = !!(
                 (cur.starPromptDone && !cleanServer.starPromptDone) ||
                 (cur.lastSeenWhatsNewVer && !cleanServer.lastSeenWhatsNewVer) ||
+                (cur.lastSeenSpotlightId && !cleanServer.lastSeenSpotlightId) ||
                 (mergedFirstSeen > 0 && mergedFirstSeen !== cleanServer.firstSeenAt)
             );
             if (cur.starPromptDone) cleanServer.starPromptDone = true;
             if (cur.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) cleanServer.lastSeenWhatsNewVer = cur.lastSeenWhatsNewVer;
+            if (cur.lastSeenSpotlightId === AGY_SPOTLIGHT_ID) cleanServer.lastSeenSpotlightId = cur.lastSeenSpotlightId;
             if (mergedFirstSeen > 0) cleanServer.firstSeenAt = mergedFirstSeen;
             const changed = JSON.stringify(cur) !== JSON.stringify(cleanServer);
             saveToolkitSettings(cleanServer, { skipServerSync: !needPushMeta, fromHydration: true });
@@ -9782,6 +9805,7 @@ function initToolkitFeatures() {
                     const clean = sanitizeToolkitSettingsClient(parsed);
                     if (cur.starPromptDone) clean.starPromptDone = true;
                     if (cur.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) clean.lastSeenWhatsNewVer = cur.lastSeenWhatsNewVer;
+                    if (cur.lastSeenSpotlightId === AGY_SPOTLIGHT_ID) clean.lastSeenSpotlightId = cur.lastSeenSpotlightId;
                     const mergedFirstSeen = pickEarliestFirstSeenAt(cur.firstSeenAt, clean.firstSeenAt);
                     if (mergedFirstSeen > 0) clean.firstSeenAt = mergedFirstSeen;
                     const changed = JSON.stringify(cur) !== JSON.stringify(clean);

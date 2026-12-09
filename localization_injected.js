@@ -119,7 +119,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.3.0';
+const AGY_TOOLKIT_VERSION = '5.4.0-beta.1';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -27026,13 +27026,37 @@ function stopObserving() {
 }
 
 function compareSemverClient(vA, vB) {
-    const cleanA = String(vA || "0.0.0").replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
-    const cleanB = String(vB || "0.0.0").replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
-    for (let i = 0; i < Math.max(cleanA.length, cleanB.length); i++) {
-        const a = cleanA[i] || 0;
-        const b = cleanB[i] || 0;
-        if (a > b) return 1;
-        if (a < b) return -1;
+    const parse = (raw) => {
+        const clean = String(raw || "0.0.0").replace(/^v/i, '').trim().split('+')[0];
+        const dash = clean.indexOf('-');
+        const core = (dash === -1 ? clean : clean.slice(0, dash)).split('.').map(n => parseInt(n, 10) || 0);
+        const pre = dash === -1 ? [] : clean.slice(dash + 1).split('.').filter(Boolean);
+        return { core, pre };
+    };
+    const a = parse(vA);
+    const b = parse(vB);
+    for (let i = 0; i < Math.max(a.core.length, b.core.length); i++) {
+        const na = a.core[i] || 0;
+        const nb = b.core[i] || 0;
+        if (na > nb) return 1;
+        if (na < nb) return -1;
+    }
+    if (a.pre.length === 0 && b.pre.length === 0) return 0;
+    if (a.pre.length === 0) return 1;
+    if (b.pre.length === 0) return -1;
+    for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {
+        const pa = a.pre[i];
+        const pb = b.pre[i];
+        if (pa === undefined) return -1;
+        if (pb === undefined) return 1;
+        const ia = /^\d+$/.test(pa) ? parseInt(pa, 10) : null;
+        const ib = /^\d+$/.test(pb) ? parseInt(pb, 10) : null;
+        if (ia !== null && ib !== null) {
+            if (ia > ib) return 1;
+            if (ia < ib) return -1;
+        } else if (ia !== null) return -1;
+        else if (ib !== null) return 1;
+        else if (pa !== pb) return pa > pb ? 1 : -1;
     }
     return 0;
 }
@@ -27207,7 +27231,8 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     smartCompactEnabled: false,
     starPromptDone: false,
     firstSeenAt: 0,
-    lastSeenWhatsNewVer: ''
+    lastSeenWhatsNewVer: '',
+    lastSeenSpotlightId: ''
 };
 
 function pickEarliestFirstSeenAt(a, b) {
@@ -27242,6 +27267,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     merged.lastSeenWhatsNewVer = typeof merged.lastSeenWhatsNewVer === 'string' ? merged.lastSeenWhatsNewVer.trim().slice(0, 24) : '';
+    merged.lastSeenSpotlightId = typeof merged.lastSeenSpotlightId === 'string' ? merged.lastSeenSpotlightId.trim().slice(0, 64) : '';
     return merged;
 }
 
@@ -35111,8 +35137,13 @@ function initToolkitFeatures() {
         }, delayMs);
     }
 
-    // One-time per major release "What's New" Feature Discovery Toast (all 12 languages, re-openable anytime!)
+    // Curated "Spotlight" Feature Discovery Toast (all 12 languages, ALWAYS re-openable from menu!)
+    // Auto-popup ONLY fires when we explicitly enable a new spotlight campaign on a Stable release
+    // AND the user has already used the plugin for >= 24h (never nags on patches, betas, or Day-0 installs!).
     const AGY_WHATS_NEW_MILESTONE = '5.3.0';
+    const AGY_SPOTLIGHT_ID = '2026-12-crossmem-v53';
+    const AGY_SPOTLIGHT_AUTO_POPUP = false;
+    const AGY_SPOTLIGHT_MIN_INSTALL_AGE_MS = 24 * 60 * 60 * 1000;
     const AGY_WHATS_NEW_I18N = {
         en: {
             btn: "What's new in v5.3",
@@ -35305,7 +35336,10 @@ function initToolkitFeatures() {
     function dismissWhatsNewForever() {
         cancelWhatsNewTimer();
         whatsNewToast.classList.remove('visible');
-        saveToolkitSettings({ lastSeenWhatsNewVer: AGY_WHATS_NEW_MILESTONE });
+        saveToolkitSettings({
+            lastSeenWhatsNewVer: AGY_WHATS_NEW_MILESTONE,
+            lastSeenSpotlightId: AGY_SPOTLIGHT_ID
+        });
     }
 
     function renderWhatsNewToast() {
@@ -35365,16 +35399,27 @@ function initToolkitFeatures() {
         whatsNewToast.classList.add('visible');
     }
 
+    function isSpotlightAlreadySeen(cfg) {
+        if (!cfg || typeof cfg !== 'object') return false;
+        return cfg.lastSeenSpotlightId === AGY_SPOTLIGHT_ID || cfg.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE;
+    }
+
     function scheduleWhatsNewToast(delayMs) {
         if (typeof window === 'undefined' || window.self !== window.top) return;
+        if (!AGY_SPOTLIGHT_AUTO_POPUP || !AGY_SPOTLIGHT_ID) return;
+        // Never auto-popup on beta / pre-release builds (manual menu open always works!)
+        if (typeof AGY_TOOLKIT_VERSION === 'string' && AGY_TOOLKIT_VERSION.includes('-')) return;
         if (whatsNewShownInSession) return;
-        if (getToolkitSettings().lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) return;
+        if (isSpotlightAlreadySeen(getToolkitSettings())) return;
         if (whatsNewTimer) clearTimeout(whatsNewTimer);
         whatsNewTimer = setTimeout(() => {
             whatsNewTimer = null;
             if (whatsNewShownInSession) return;
             const cfg = getToolkitSettings();
-            if (cfg.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) return;
+            if (isSpotlightAlreadySeen(cfg)) return;
+            // Suppress auto-popup on Day-0 fresh installs (< 24h) — spotlight is for returning users after major upgrades
+            const firstSeen = Number(cfg.firstSeenAt || 0);
+            if (!firstSeen || (Date.now() - firstSeen) < AGY_SPOTLIGHT_MIN_INSTALL_AGE_MS) return;
             const controlsEl = document.getElementById('antigravity-topbar-controls');
             const controlsReady = !!(controlsEl && controlsEl.getBoundingClientRect().width > 0);
             if (document.hidden || !controlsReady || isAnyAgyPopupOpen() || hasVisibleBlockingModal()) {
@@ -36679,7 +36724,7 @@ function initToolkitFeatures() {
                 starToast.classList.remove('visible');
             }
         }
-        if (next.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) {
+        if (isSpotlightAlreadySeen(next)) {
             cancelWhatsNewTimer();
             whatsNewToast.classList.remove('visible');
         }
@@ -36713,10 +36758,12 @@ function initToolkitFeatures() {
             const needPushMeta = !!(
                 (cur.starPromptDone && !cleanServer.starPromptDone) ||
                 (cur.lastSeenWhatsNewVer && !cleanServer.lastSeenWhatsNewVer) ||
+                (cur.lastSeenSpotlightId && !cleanServer.lastSeenSpotlightId) ||
                 (mergedFirstSeen > 0 && mergedFirstSeen !== cleanServer.firstSeenAt)
             );
             if (cur.starPromptDone) cleanServer.starPromptDone = true;
             if (cur.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) cleanServer.lastSeenWhatsNewVer = cur.lastSeenWhatsNewVer;
+            if (cur.lastSeenSpotlightId === AGY_SPOTLIGHT_ID) cleanServer.lastSeenSpotlightId = cur.lastSeenSpotlightId;
             if (mergedFirstSeen > 0) cleanServer.firstSeenAt = mergedFirstSeen;
             const changed = JSON.stringify(cur) !== JSON.stringify(cleanServer);
             saveToolkitSettings(cleanServer, { skipServerSync: !needPushMeta, fromHydration: true });
@@ -36822,6 +36869,7 @@ function initToolkitFeatures() {
                     const clean = sanitizeToolkitSettingsClient(parsed);
                     if (cur.starPromptDone) clean.starPromptDone = true;
                     if (cur.lastSeenWhatsNewVer === AGY_WHATS_NEW_MILESTONE) clean.lastSeenWhatsNewVer = cur.lastSeenWhatsNewVer;
+                    if (cur.lastSeenSpotlightId === AGY_SPOTLIGHT_ID) clean.lastSeenSpotlightId = cur.lastSeenSpotlightId;
                     const mergedFirstSeen = pickEarliestFirstSeenAt(cur.firstSeenAt, clean.firstSeenAt);
                     if (mergedFirstSeen > 0) clean.firstSeenAt = mergedFirstSeen;
                     const changed = JSON.stringify(cur) !== JSON.stringify(clean);
@@ -37876,6 +37924,30 @@ function initLanguageSwitcher() {
         const savedAutoUpd = localStorage.getItem('antigravity_auto_update');
         if (savedAutoUpd === 'false' || savedAutoUpd === '0') autoUpdateEnabled = false;
     } catch (e) {}
+    let updateChannel = 'stable';
+    try {
+        if (localStorage.getItem('antigravity_update_channel') === 'beta') updateChannel = 'beta';
+    } catch (e) {}
+
+    const AGY_BETA_CH_I18N = {
+        en: { lbl: 'Beta updates (early access)', hint: 'Off = stable releases only · On = intermediate beta builds' },
+        ru: { lbl: 'Бета-обновления (ранний доступ)', hint: 'Выкл = только стабильные · Вкл = все промежуточные бета-сборки' },
+        uk: { lbl: 'Бета-оновлення (ранній доступ)', hint: 'Вимк = лише стабільні · Увімк = проміжні бета-збірки' },
+        de: { lbl: 'Beta-Updates (Early Access)', hint: 'Aus = nur stabile Releases · Ein = alle Beta-Builds' },
+        es: { lbl: 'Actualizaciones beta (acceso anticipado)', hint: 'Off = solo estables · On = compilaciones beta intermedias' },
+        fr: { lbl: 'Mises à jour bêta (accès anticipé)', hint: 'Off = stables uniquement · On = versions bêta intermédiaires' },
+        'pt-BR': { lbl: 'Atualizações beta (acesso antecipado)', hint: 'Off = apenas estáveis · On = versões beta intermediárias' },
+        tr: { lbl: 'Beta güncellemeleri (erken erişim)', hint: 'Kapalı = yalnızca kararlı · Açık = ara beta sürümleri' },
+        'zh-CN': { lbl: 'Beta 测试版更新（抢先体验）', hint: '关 = 仅稳定版 · 开 = 接收所有中间测试版' },
+        'zh-TW': { lbl: 'Beta 測試版更新（搶先體驗）', hint: '關 = 僅穩定版 · 開 = 接收所有測試版' },
+        ja: { lbl: 'ベータ更新（早期アクセス）', hint: 'オフ = 安定版のみ · オン = 中間ベータ版も受信' },
+        ko: { lbl: '베타 업데이트 (얼리 액세스)', hint: '끄기 = 안정 버전만 · 켜기 = 중간 베타 빌드 포함' }
+    };
+    function betaChText(key) {
+        const raw = (typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en') || 'en';
+        const d = AGY_BETA_CH_I18N[raw] || AGY_BETA_CH_I18N[raw.split('-')[0]] || AGY_BETA_CH_I18N.en;
+        return d[key] || AGY_BETA_CH_I18N.en[key] || '';
+    }
 
     function openExternalUrl(url) {
         if (window.electronNative && typeof window.electronNative.openExternal === 'function') {
@@ -38323,6 +38395,15 @@ function initLanguageSwitcher() {
                             <span class="agy-row-hint" id="update-autoupdate-hint">Silently install new releases</span>
                         </div>
                         <div class="update-toggle-switch ${autoUpdateEnabled ? 'active' : ''}" id="update-autoupdate-switch" role="switch" aria-checked="${autoUpdateEnabled}">
+                            <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="update-toggle-row" id="update-beta-channel-row" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.14);">
+                        <div class="agy-row-text">
+                            <span class="agy-sec-title-wrap"><span class="update-toggle-label" id="update-beta-channel-label">${betaChText('lbl')}</span><span class="agy-md-pill" style="background:rgba(251,191,36,0.14);color:#fbbf24;border-color:rgba(251,191,36,0.38);">BETA</span></span>
+                            <span class="agy-row-hint" id="update-beta-channel-hint">${betaChText('hint')}</span>
+                        </div>
+                        <div class="update-toggle-switch ${updateChannel === 'beta' ? 'active' : ''}" id="update-beta-channel-switch" role="switch" aria-checked="${updateChannel === 'beta'}">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
@@ -40188,6 +40269,8 @@ function initLanguageSwitcher() {
     const feedbackBtn = document.getElementById('update-feedback-action-btn');
     const autoUpdateRow = document.getElementById('update-autoupdate-row');
     const autoUpdateSwitch = document.getElementById('update-autoupdate-switch');
+    const betaChannelRow = document.getElementById('update-beta-channel-row');
+    const betaChannelSwitch = document.getElementById('update-beta-channel-switch');
     const uninstallTriggerBtn = document.getElementById('update-uninstall-trigger-btn');
     const uninstallConfirmBox = document.getElementById('update-uninstall-confirm-box');
     const uninstallWarnText = document.getElementById('update-uninstall-warn-text');
@@ -42029,6 +42112,8 @@ function initLanguageSwitcher() {
         if (searchTopbarBtn) searchTopbarBtn.title = `${tk('searchChatsBtn')} (${searchShortcutLabel})`;
         setTxt('update-autoupdate-label', tk('autoUpdate'));
         setTxt('update-autoupdate-hint', tk('autoUpdateHint'));
+        setTxt('update-beta-channel-label', betaChText('lbl'));
+        setTxt('update-beta-channel-hint', betaChText('hint'));
         setTxt('update-star-lbl', tk('btnStarShort'));
         setTxt('update-support-lbl', tk('btnSupportShort'));
         setTxt('update-feedback-lbl', tk('btnFeedback'));
@@ -42653,9 +42738,15 @@ function initLanguageSwitcher() {
     }
 
     function renderAutoUpdateToggle() {
-        if (!autoUpdateSwitch) return;
-        autoUpdateSwitch.classList.toggle('active', !!autoUpdateEnabled);
-        autoUpdateSwitch.setAttribute('aria-checked', String(!!autoUpdateEnabled));
+        if (autoUpdateSwitch) {
+            autoUpdateSwitch.classList.toggle('active', !!autoUpdateEnabled);
+            autoUpdateSwitch.setAttribute('aria-checked', String(!!autoUpdateEnabled));
+        }
+        if (betaChannelSwitch) {
+            const isBeta = updateChannel === 'beta';
+            betaChannelSwitch.classList.toggle('active', isBeta);
+            betaChannelSwitch.setAttribute('aria-checked', String(isBeta));
+        }
     }
 
     function resetUninstallConfirmUI() {
@@ -43972,6 +44063,19 @@ function initLanguageSwitcher() {
                         renderAutoUpdateToggle();
                     }
                 }
+                if (data.updateChannel === 'beta' || data.updateChannel === 'stable') {
+                    let hasPendingChSync = false;
+                    try { hasPendingChSync = localStorage.getItem('antigravity_update_channel_pending_sync') === '1'; } catch (e) {}
+                    if (hasPendingChSync) {
+                        fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel))
+                            .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (e) {} } })
+                            .catch(() => {});
+                    } else if (updateChannel !== data.updateChannel) {
+                        updateChannel = data.updateChannel;
+                        try { localStorage.setItem('antigravity_update_channel', updateChannel); } catch (e) {}
+                        renderAutoUpdateToggle();
+                    }
+                }
                 if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.syncFromServerStatus === 'function') {
                     window.__agy_toolkit_api.syncFromServerStatus(data);
                 }
@@ -44135,6 +44239,22 @@ function initLanguageSwitcher() {
             try {
                 const r = await fetch('http://127.0.0.1:39228/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'));
                 if (r.ok) { try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (err) {} }
+            } catch (err) {}
+        });
+    }
+
+    if (betaChannelRow) {
+        betaChannelRow.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            updateChannel = updateChannel === 'beta' ? 'stable' : 'beta';
+            try {
+                localStorage.setItem('antigravity_update_channel', updateChannel);
+                localStorage.setItem('antigravity_update_channel_pending_sync', '1');
+            } catch (err) {}
+            renderAutoUpdateToggle();
+            try {
+                const r = await fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel));
+                if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (err) {} }
             } catch (err) {}
         });
     }

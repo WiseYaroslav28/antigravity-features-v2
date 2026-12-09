@@ -3423,13 +3423,37 @@ function stopObserving() {
 }
 
 function compareSemverClient(vA, vB) {
-    const cleanA = String(vA || "0.0.0").replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
-    const cleanB = String(vB || "0.0.0").replace(/^v/i, '').trim().split('.').map(n => parseInt(n, 10) || 0);
-    for (let i = 0; i < Math.max(cleanA.length, cleanB.length); i++) {
-        const a = cleanA[i] || 0;
-        const b = cleanB[i] || 0;
-        if (a > b) return 1;
-        if (a < b) return -1;
+    const parse = (raw) => {
+        const clean = String(raw || "0.0.0").replace(/^v/i, '').trim().split('+')[0];
+        const dash = clean.indexOf('-');
+        const core = (dash === -1 ? clean : clean.slice(0, dash)).split('.').map(n => parseInt(n, 10) || 0);
+        const pre = dash === -1 ? [] : clean.slice(dash + 1).split('.').filter(Boolean);
+        return { core, pre };
+    };
+    const a = parse(vA);
+    const b = parse(vB);
+    for (let i = 0; i < Math.max(a.core.length, b.core.length); i++) {
+        const na = a.core[i] || 0;
+        const nb = b.core[i] || 0;
+        if (na > nb) return 1;
+        if (na < nb) return -1;
+    }
+    if (a.pre.length === 0 && b.pre.length === 0) return 0;
+    if (a.pre.length === 0) return 1;
+    if (b.pre.length === 0) return -1;
+    for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {
+        const pa = a.pre[i];
+        const pb = b.pre[i];
+        if (pa === undefined) return -1;
+        if (pb === undefined) return 1;
+        const ia = /^\d+$/.test(pa) ? parseInt(pa, 10) : null;
+        const ib = /^\d+$/.test(pb) ? parseInt(pb, 10) : null;
+        if (ia !== null && ib !== null) {
+            if (ia > ib) return 1;
+            if (ia < ib) return -1;
+        } else if (ia !== null) return -1;
+        else if (ib !== null) return 1;
+        else if (pa !== pb) return pa > pb ? 1 : -1;
     }
     return 0;
 }

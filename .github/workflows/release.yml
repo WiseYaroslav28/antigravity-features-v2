@@ -105,6 +105,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG_NAME="${{ github.event.inputs.tag || github.ref_name }}"
+          PRERELEASE_FLAG=""
+          if [[ "$TAG_NAME" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" \
               localization_injected.js \
@@ -147,5 +151,6 @@ jobs:
               locales/uk.json \
               locales/tr.json \
               --title "$TAG_NAME" \
-              --notes-file release_notes.md
+              --notes-file release_notes.md \
+              $PRERELEASE_FLAG
           fi
