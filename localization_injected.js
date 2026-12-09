@@ -30801,43 +30801,103 @@ function initToolkitFeatures() {
         }
     }
 
-    function insertTextIntoActiveComposer(text) {
+    function formatAgySlashCompactPaste(text) {
+        const raw = String(text || '').trim();
+        if (!raw) return '[/compact](slashCommand;compact) ';
+        if (/^\[\/compact\]\(slashCommand;compact\)/i.test(raw)) return raw;
+        if (/^\/compact\b/i.test(raw)) {
+            return raw.replace(/^\/compact[ \t]*/i, '[/compact](slashCommand;compact) ');
+        }
+        return '[/compact](slashCommand;compact) \n' + raw;
+    }
+
+    function insertTextIntoActiveComposer(text, opts = {}) {
         try {
             const box = findActiveComposerEl();
             if (!box) return false;
-            // Always guarantee a real space right after `/compact` so Lexical/rich-text editors
-            // never fuse `/compact\nContext` into `/compactContext` even if newlines flatten!
-            const safeText = String(text || '').replace(/^\/compact\r?\n(?! )/i, '/compact \n');
+            const rawText = String(text || '');
+            const isSlashCompact = opts.raw !== true && (opts.asSlashCompact === true || /^\/compact(?:\s|$)/i.test(rawText.trim()));
+            // Always guarantee a real space right after `/compact` so editors never fuse `/compact\nContext`
+            const safePlainText = rawText.replace(/^\/compact\r?\n(?! )/i, '/compact \n');
+            // AntiGravity 2.0's Lexical composer only executes `/compact` when the message contains a native
+            // `SlashCommandScopeItem` pill (not plain `/compact` text). Its built-in clipboard paste handler
+            // converts `[/compact](slashCommand;compact)` into a genuine `SlashCommandType.SYSTEM` pill!
+            const lexicalPasteText = isSlashCompact ? formatAgySlashCompactPaste(safePlainText) : safePlainText;
             box.focus();
             if (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT') {
                 const proto = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
-                if (proto && proto.set) proto.set.call(box, safeText);
-                else box.value = safeText;
+                if (proto && proto.set) proto.set.call(box, safePlainText);
+                else box.value = safePlainText;
                 box.dispatchEvent(new Event('input', { bubbles: true }));
                 return true;
             }
-            const sel = window.getSelection();
-            const range = document.createRange();
-            range.selectNodeContents(box);
-            sel.removeAllRanges();
-            sel.addRange(range);
-            // 1) Native synthetic paste preserves all `\n` paragraphs cleanly inside Lexical/ProseMirror!
+            const clearComposerBeforePaste = () => {
+                const cur = String(box.innerText || box.textContent || '').replace(/\u200B/g, '').trim();
+                if (!cur) return;
+                let deleted = false;
+                try {
+                    const sel = window.getSelection();
+                    const range = document.createRange();
+                    range.selectNodeContents(box);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                    if (document.execCommand) {
+                        document.execCommand('selectAll', false);
+                        deleted = Boolean(document.execCommand('delete', false));
+                    }
+                } catch (e) {}
+                if (!deleted) {
+                    try {
+                        const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+                        box.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', code: 'KeyA', ctrlKey: !isMac, metaKey: isMac, bubbles: true, cancelable: true }));
+                        box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', code: 'Backspace', bubbles: true, cancelable: true }));
+                    } catch (e) {}
+                }
+            };
+            clearComposerBeforePaste();
+            try {
+                const sel = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(box);
+                sel.removeAllRanges();
+                sel.addRange(range);
+            } catch (e) {}
+            // 1) Native synthetic paste triggers AntiGravity's built-in Lexical clipboard handler,
+            // converting `[/compact](slashCommand;compact)` into a real native `/compact` command pill
+            // while preserving all `\n` linebreaks cleanly!
             if (typeof DataTransfer !== 'undefined' && typeof ClipboardEvent !== 'undefined') {
                 try {
                     const dt = new DataTransfer();
-                    dt.setData('text/plain', safeText);
+                    dt.setData('text/plain', lexicalPasteText);
                     const pasteEv = new ClipboardEvent('paste', {
                         bubbles: true,
                         cancelable: true,
                         clipboardData: dt,
                     });
                     box.dispatchEvent(pasteEv);
-                    if (pasteEv.defaultPrevented) return true;
+                    if (pasteEv.defaultPrevented) {
+                        // Self-verification guard: if a future AntiGravity version ever stops parsing
+                        // `[/compact](slashCommand;compact)`, clean up the raw token so the user never sends it!
+                        if (isSlashCompact) {
+                            setTimeout(() => {
+                                try {
+                                    const txtNow = String(box.innerText || box.textContent || '');
+                                    if (txtNow.includes('(slashCommand;compact)')) {
+                                        clearComposerBeforePaste();
+                                        const dt2 = new DataTransfer();
+                                        dt2.setData('text/plain', safePlainText);
+                                        box.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt2 }));
+                                    }
+                                } catch (err) {}
+                            }, 60);
+                        }
+                        return true;
+                    }
                 } catch (err) {}
             }
-            // 2) Line-by-line execCommand fallback preserving explicit line breaks
+            // 2) Line-by-line execCommand fallback (plain text only — never dump raw scope-item syntax)
             if (document.execCommand) {
-                const lines = safeText.split(/\r?\n/);
+                const lines = safePlainText.split(/\r?\n/);
                 if (lines.length === 1) {
                     if (document.execCommand('insertText', false, lines[0])) return true;
                 } else {
@@ -30849,8 +30909,8 @@ function initToolkitFeatures() {
                     if (anyOk) return true;
                 }
             }
-            box.innerText = safeText;
-            box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: safeText }));
+            box.innerText = safePlainText;
+            box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: safePlainText }));
             return true;
         } catch (e) {
             return false;
@@ -30979,6 +31039,7 @@ function initToolkitFeatures() {
             ctxSmartCompiled = {
                 stats: data.stats,
                 compactPrompt: data.compactPrompt,
+                agyCompactPrompt: data.agyCompactPrompt,
                 handoffMarkdown: data.handoffMarkdown,
                 mcpRelayPrompt: data.mcpRelayPrompt,
                 handoffDraft: data.handoffDraft
@@ -32082,15 +32143,15 @@ function initToolkitFeatures() {
                 ctxSmartSavedDraft = prevDraft;
                 try { sessionStorage.setItem('agy_sc_saved_draft', prevDraft); } catch (err) {}
             }
-            const inserted = insertTextIntoActiveComposer(txt);
+            const inserted = insertTextIntoActiveComposer(txt, { asSlashCompact: true });
             ctxSmartPendingCompactTxt = '';
             ctxSmartPendingDraftPreview = '';
             ctxSmartPendingDraftLen = 0;
             ctxSmartStatusMsg = inserted
                 ? (prevDraft
-                    ? (ru ? 'Вставил /compact (ваш черновик сохранён) — нажмите Enter.' : 'Inserted /compact (draft saved) — press Enter.')
-                    : (ru ? 'Готово! Вставил в поле ввода (и скопировал) — нажми Enter.' : 'Inserted into chat input — press Enter!'))
-                : (ru ? 'Скопировано! Вставь (Ctrl+V) в чат и отправь.' : 'Copied! Paste (Ctrl+V) into chat and send.');
+                    ? (ru ? 'Вставил команду /compact (ваш черновик сохранён) — нажмите Enter.' : 'Inserted /compact command (draft saved) — press Enter.')
+                    : (ru ? 'Готово! Вставил команду /compact в поле ввода — нажми Enter.' : 'Inserted /compact command into chat input — press Enter!'))
+                : (ru ? 'Скопировано! Вставь (Ctrl+V) в чат и нажми Enter.' : 'Copied! Paste (Ctrl+V) into chat and press Enter.');
         };
 
         const btnGo = mk('button', 'agy-sc-btn' + (ctxSmartFullSession ? '' : ' primary'), ru ? 'Сжать этот чат' : 'Compact chat');
@@ -32103,9 +32164,10 @@ function initToolkitFeatures() {
                 await autoEnrichKeptPendingMedia();
                 const c = await ensureCompiled();
                 const txt = c.compactPrompt || '/compact';
-                try { await navigator.clipboard.writeText(txt); } catch (err) {}
+                const agyPaste = c.agyCompactPrompt || formatAgySlashCompactPaste(txt);
+                try { await navigator.clipboard.writeText(agyPaste); } catch (err) {}
                 const existing = getActiveComposerText();
-                if (existing && !/^\/compact\b/i.test(existing)) {
+                if (existing && !/^\/?compact\b/i.test(existing)) {
                     ctxSmartPendingCompactTxt = txt;
                     ctxSmartPendingDraftLen = existing.length;
                     ctxSmartPendingDraftPreview = existing.length > 90 ? existing.slice(0, 90) + '…' : existing;
@@ -32139,7 +32201,7 @@ function initToolkitFeatures() {
             bCopy.type = 'button';
             bCopy.addEventListener('click', async (e) => {
                 e.stopPropagation();
-                try { await navigator.clipboard.writeText(ctxSmartPendingCompactTxt); } catch (err) {}
+                try { await navigator.clipboard.writeText(formatAgySlashCompactPaste(ctxSmartPendingCompactTxt)); } catch (err) {}
                 ctxSmartPendingCompactTxt = '';
                 ctxSmartStatusMsg = ru ? 'Скопировано в буфер — ваш черновик не тронут.' : 'Copied to clipboard — draft untouched.';
                 renderSmartCompactInsidePopover();
@@ -32165,7 +32227,7 @@ function initToolkitFeatures() {
                 bRest.type = 'button';
                 bRest.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const ok = insertTextIntoActiveComposer(ctxSmartSavedDraft);
+                    const ok = insertTextIntoActiveComposer(ctxSmartSavedDraft, { raw: true });
                     if (ok) {
                         ctxSmartSavedDraft = '';
                         try { sessionStorage.removeItem('agy_sc_saved_draft'); } catch (err) {}
@@ -34849,7 +34911,7 @@ function initToolkitFeatures() {
         if (cpBtn) {
             cpBtn.addEventListener('click', async () => {
                 try {
-                    await navigator.clipboard.writeText('/compact');
+                    await navigator.clipboard.writeText('[/compact](slashCommand;compact) ');
                     cpBtn.textContent = '✓ ' + tk('ctxCopied');
                     setTimeout(dismissFn, 1100);
                 } catch (e) {}
