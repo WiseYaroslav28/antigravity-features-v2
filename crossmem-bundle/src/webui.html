@@ -480,13 +480,22 @@
               <option value="off">off — 100% офлайн (0 запросов в сеть)</option>
               <option value="byok-gemini">byok-gemini — Google AI Studio (бесплатный ключ)</option>
               <option value="ollama">ollama — локальная модель на ПК</option>
-              <option value="openai-compat">openai-compat — OpenRouter / DeepSeek / OpenAI</option>
+              <option value="openai-compat">openai-compat — OpenRouter / NVIDIA NIM / DeepSeek / OpenAI</option>
+              <option value="anthropic">anthropic — Anthropic Claude API</option>
               <option value="native-light">native-light — лёгкая модель подписки CLI</option>
             </select>
           </label>
           <label class="muted">Модель (пусто = по умолчанию)
-            <input id="cfgModel" type="text" style="width:100%;margin-top:4px;" placeholder="gemini-2.5-flash-lite" />
+            <input id="cfgModel" type="text" style="width:100%;margin-top:4px;" placeholder="auto / gemini-3.5-flash-lite" />
           </label>
+          <div id="customProvBox" style="display:none;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;">
+            <label class="muted" id="cfgBaseUrlWrap">Base URL
+              <input id="cfgBaseUrl" type="url" style="width:100%;margin-top:4px;" placeholder="https://openrouter.ai/api/v1" autocomplete="off" />
+            </label>
+            <label class="muted" id="cfgCustomKeyWrap">API Key <span id="cfgCustomKeyMask" class="muted"></span>
+              <input id="cfgCustomKey" type="password" style="width:100%;margin-top:4px;" placeholder="sk-... (оставьте пустым, чтобы не менять)" autocomplete="off" />
+            </label>
+          </div>
           <label class="row" style="gap:6px;cursor:pointer;font-size:13px;">
             <input type="checkbox" id="cfgGate" /> Быстрый фильтр «ок / спасибо» (gemini-decision-1, 0 выходных токенов)
           </label>
@@ -1285,8 +1294,42 @@ async function openMediaModal(sha) {
 function renderSettings() {
   if (!appStatus) return;
   const c = appStatus.config || {};
-  document.getElementById('cfgProvider').value = c.chronicle?.provider || 'off';
+  const cp = appStatus.customProvider || {};
+  const provSel = document.getElementById('cfgProvider');
+  provSel.value = c.chronicle?.provider || 'off';
   document.getElementById('cfgModel').value = c.chronicle?.model || '';
+  const syncCustomProvFields = () => {
+    const pv = provSel.value;
+    const box = document.getElementById('customProvBox');
+    const urlInp = document.getElementById('cfgBaseUrl');
+    const keyWrap = document.getElementById('cfgCustomKeyWrap');
+    const keyInp = document.getElementById('cfgCustomKey');
+    const keyMask = document.getElementById('cfgCustomKeyMask');
+    keyInp.value = '';
+    if (pv === 'openai-compat') {
+      box.style.display = 'grid';
+      keyWrap.style.display = 'block';
+      urlInp.placeholder = 'https://integrate.api.nvidia.com/v1  or  https://openrouter.ai/api/v1';
+      urlInp.value = cp.openaiBaseUrl || '';
+      keyMask.textContent = cp.openaiKeyMasked ? `(${cp.openaiKeyMasked})` : '';
+    } else if (pv === 'anthropic') {
+      box.style.display = 'grid';
+      keyWrap.style.display = 'block';
+      urlInp.placeholder = 'https://api.anthropic.com';
+      urlInp.value = cp.anthropicBaseUrl || 'https://api.anthropic.com';
+      keyMask.textContent = cp.anthropicKeyMasked ? `(${cp.anthropicKeyMasked})` : '';
+    } else if (pv === 'ollama') {
+      box.style.display = 'grid';
+      keyWrap.style.display = 'none';
+      urlInp.placeholder = 'http://127.0.0.1:11434';
+      urlInp.value = cp.ollamaUrl || 'http://127.0.0.1:11434';
+      keyMask.textContent = '';
+    } else {
+      box.style.display = 'none';
+    }
+  };
+  provSel.onchange = syncCustomProvFields;
+  syncCustomProvFields();
   document.getElementById('cfgGate').checked = c.chronicle?.decisionGate !== false;
   document.getElementById('cfgStrictWs').checked = Boolean(c.strictWorkspace);
   const srcs = new Set(c.enabledSources || ['agy', 'codex', 'claude']);
@@ -1374,19 +1417,34 @@ document.getElementById('btnSaveConfig').addEventListener('click', async () => {
   if (document.getElementById('srcAgy').checked) enabledSources.push('agy');
   if (document.getElementById('srcCodex').checked) enabledSources.push('codex');
   if (document.getElementById('srcClaude').checked) enabledSources.push('claude');
+  const pv = document.getElementById('cfgProvider').value;
+  const customProvider = {};
+  const baseUrlVal = (document.getElementById('cfgBaseUrl')?.value || '').trim();
+  const customKeyVal = (document.getElementById('cfgCustomKey')?.value || '').trim();
+  if (pv === 'openai-compat') {
+    customProvider.openaiBaseUrl = baseUrlVal;
+    if (customKeyVal) customProvider.openaiApiKey = customKeyVal;
+  } else if (pv === 'anthropic') {
+    customProvider.anthropicBaseUrl = baseUrlVal || 'https://api.anthropic.com';
+    if (customKeyVal) customProvider.anthropicApiKey = customKeyVal;
+  } else if (pv === 'ollama') {
+    customProvider.ollamaUrl = baseUrlVal || 'http://127.0.0.1:11434';
+  }
   const r = await api('/api/config', {
     method: 'POST',
     body: JSON.stringify({
       enabledSources,
       strictWorkspace: document.getElementById('cfgStrictWs').checked,
       chronicle: {
-        provider: document.getElementById('cfgProvider').value,
+        provider: pv,
         model: document.getElementById('cfgModel').value.trim(),
         decisionGate: document.getElementById('cfgGate').checked,
       },
+      ...(Object.keys(customProvider).length ? { customProvider } : {}),
     }),
   });
   if (r.ok) { await refreshStatus(); renderSettings(); toast('Настройки сохранены ✅'); }
+  else { toast(r.error || 'Ошибка сохранения настроек ❌'); }
 });
 
 // Boot (+ deep-link support: ?tab=compact&session=agy:<uuid>&lang=ru|en)

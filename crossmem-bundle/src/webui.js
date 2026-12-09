@@ -11,11 +11,13 @@ import { enrichPendingMedia, getMediaStats, scanMediaSources } from './media_ind
 import { indexAllSources } from './parsers/index.js';
 import {
   describeMediaWithProvider,
+  getCustomProviderSettings,
   getPacificDateKey,
   getProviderStatus,
   importKeysFromToolkit,
   maskApiKey,
   rerankSearchHitsWithDecisions,
+  saveCustomProviderSettings,
 } from './providers.js';
 import { readSessionTurns, searchMemory } from './search.js';
 import { configureDesktopApps, detectDesktopApps } from './setup.js';
@@ -123,7 +125,7 @@ export function createWebUiServer(opts = {}) {
   const ownDb = !opts.db;
   const db = opts.db || openDatabase(dbPath);
   const getCfg = () => (opts.config ? opts.config : loadConfig());
-  const version = opts.version || '1.0.0';
+  const version = opts.version || '1.0.1';
 
   const server = http.createServer(async (req, res) => {
     const method = (req.method || 'GET').toUpperCase();
@@ -174,6 +176,7 @@ export function createWebUiServer(opts = {}) {
           database: getDatabaseStats(db, dbPath),
           media: getMediaStats(db),
           provider: getProviderStatus(cfg),
+          customProvider: getCustomProviderSettings(cfg),
           keys: listMaskedGeminiKeys(),
           config: cfg,
           desktopApps: detectDesktopApps(cfg),
@@ -483,7 +486,7 @@ export function createWebUiServer(opts = {}) {
         if (['compact', 'balanced', 'deep'].includes(body.showcasePreset)) patch.showcasePreset = body.showcasePreset;
         if (body.chronicle && typeof body.chronicle === 'object') {
           patch.chronicle = {};
-          if (['off', 'byok-gemini', 'native-light', 'openai-compat', 'ollama'].includes(body.chronicle.provider)) {
+          if (['off', 'byok-gemini', 'native-light', 'openai-compat', 'anthropic', 'ollama'].includes(body.chronicle.provider)) {
             patch.chronicle.provider = body.chronicle.provider;
           }
           if (typeof body.chronicle.model === 'string') patch.chronicle.model = body.chronicle.model.trim().slice(0, 80);
@@ -491,7 +494,38 @@ export function createWebUiServer(opts = {}) {
           if (typeof body.chronicle.decisionGate === 'boolean') patch.chronicle.decisionGate = body.chronicle.decisionGate;
         }
         const saved = saveConfig({ ...current, ...patch, chronicle: { ...current.chronicle, ...(patch.chronicle || {}) } });
-        return sendJson(res, 200, { ok: true, config: saved, provider: getProviderStatus(saved) });
+        let customProvider = getCustomProviderSettings(saved);
+        if (body.customProvider && typeof body.customProvider === 'object') {
+          const cp = body.customProvider;
+          const isValidHttpUrl = (u) => {
+            const s = String(u || '').trim();
+            return s === '' || /^https?:\/\//i.test(s);
+          };
+          for (const [field, val] of [
+            ['openaiBaseUrl', cp.openaiBaseUrl],
+            ['anthropicBaseUrl', cp.anthropicBaseUrl],
+            ['ollamaUrl', cp.ollamaUrl],
+          ]) {
+            if (typeof val === 'string' && !isValidHttpUrl(val)) {
+              return sendJson(res, 400, { ok: false, error: `Invalid ${field}: must start with http:// or https://` });
+            }
+          }
+          const cpPatch = {};
+          if (typeof cp.openaiBaseUrl === 'string') cpPatch.openaiBaseUrl = cp.openaiBaseUrl;
+          if (typeof cp.openaiApiKey === 'string') cpPatch.openaiApiKey = cp.openaiApiKey;
+          if (cp.clearOpenaiKey === true) cpPatch.clearOpenaiKey = true;
+          if (typeof cp.anthropicBaseUrl === 'string') cpPatch.anthropicBaseUrl = cp.anthropicBaseUrl;
+          if (typeof cp.anthropicApiKey === 'string') cpPatch.anthropicApiKey = cp.anthropicApiKey;
+          if (cp.clearAnthropicKey === true) cpPatch.clearAnthropicKey = true;
+          if (typeof cp.ollamaUrl === 'string') cpPatch.ollamaUrl = cp.ollamaUrl;
+          if (Object.keys(cpPatch).length > 0) {
+            // Clear any Toolkit-created named connection so flat Web UI settings actually take effect
+            cpPatch.activeConnectionId = '';
+            customProvider = saveCustomProviderSettings(cpPatch);
+          }
+        }
+        const latestCfg = opts.config ? saved : loadConfig();
+        return sendJson(res, 200, { ok: true, config: latestCfg, provider: getProviderStatus(latestCfg), customProvider });
       }
 
       if (method === 'POST' && pathname === '/api/keys') {

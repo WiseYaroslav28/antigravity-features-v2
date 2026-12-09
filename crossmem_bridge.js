@@ -571,10 +571,15 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
       if (sr?.project_key) activeProjectKey = sr.project_key;
     }
     const wantScope = String(params.projectKey || 'current').trim();
-    // Chronicle is strictly per-project by default (sibling chats inside the same project across IDEs).
-    const filterKey = (!wantScope || wantScope === 'current') ? activeProjectKey : wantScope;
+    const isNoActiveChat = !sessionUid && (!wantScope || wantScope === 'current');
+    const isBrowsingProject = !sessionUid && Boolean(wantScope) && wantScope !== 'current';
+    // On a blank welcome screen (no active chat selected), do NOT dump unrelated `global-unassigned` cards as active context.
+    // Still return the real `projects` list so the user can manually browse any project if desired.
+    const filterKey = isNoActiveChat
+      ? '__agy_no_active_chat__'
+      : ((!wantScope || wantScope === 'current') ? activeProjectKey : wantScope);
     const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey, sessionUid, hostSource: 'agy', cfg });
-    const rawLbl = data.filterProjectLabel || activeProjectKey;
+    const rawLbl = isNoActiveChat ? '' : (data.filterProjectLabel || activeProjectKey);
     let activeProjectLabel = rawLbl;
     if (typeof activeProjectLabel === 'string' && activeProjectLabel.includes('%')) {
       try { activeProjectLabel = decodeURIComponent(activeProjectLabel); } catch {}
@@ -585,10 +590,10 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     const hookStatus = typeof cm.getAntigravityRadarHookStatus === 'function'
       ? cm.getAntigravityRadarHookStatus()
       : null;
-    const lastHookInjection = typeof cm.getLastHookInjectionState === 'function'
+    const lastHookInjection = (!isNoActiveChat && typeof cm.getLastHookInjectionState === 'function')
       ? cm.getLastHookInjectionState(cm.getPaths().locksDir, sessionUid, data.filterProjectKey || activeProjectKey)
       : null;
-    const rawHsState = typeof cm.getProjectHistorySyncStatus === 'function'
+    const rawHsState = (!isNoActiveChat && typeof cm.getProjectHistorySyncStatus === 'function')
       ? cm.getProjectHistorySyncStatus(data.filterProjectKey || activeProjectKey)?.state || null
       : null;
     // Never expose an isolated chat's private History Sync draft to a sibling chat!
@@ -597,9 +602,11 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
       : rawHsState;
     return {
       ...data,
-      activeProjectKey: filterKey === 'all' ? activeProjectKey : (data.filterProjectKey || activeProjectKey),
-      activeProjectLabel: activeProjectLabel === 'global-unassigned' ? 'Global / No Workspace' : activeProjectLabel,
-      siblingChatsCount: Number(data.siblingChatsCount || 0),
+      noActiveChat: isNoActiveChat,
+      browsingProject: isBrowsingProject,
+      activeProjectKey: isNoActiveChat ? '' : (filterKey === 'all' ? activeProjectKey : (data.filterProjectKey || activeProjectKey)),
+      activeProjectLabel: isNoActiveChat ? '' : (activeProjectLabel === 'global-unassigned' ? 'Global / No Workspace' : activeProjectLabel),
+      siblingChatsCount: isNoActiveChat ? 0 : Number(data.siblingChatsCount || 0),
       activeSessionUid: sessionUid,
       providerMode: String(cfg?.chronicle?.provider || 'off'),
       activeConnectionId: String(cfg?.chronicle?.activeConnectionId || ''),

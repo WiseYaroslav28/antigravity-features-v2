@@ -94,7 +94,7 @@ const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "conf
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const BACKEND_API_VERSION = 10; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 11; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 
 let __wrappedModulePromise = null;
 function loadWrappedModule() {
@@ -3377,7 +3377,7 @@ const controlServer = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ok: true,
-        version: localInfo.version || '5.0.0',
+        version: localInfo.version || '5.0.1',
         apiVersion: BACKEND_API_VERSION,
         platform: process.platform,
         uiLang: resolveActiveUiLang(),
@@ -3574,6 +3574,61 @@ function checkCdpPortOpen() {
   });
 }
 
+const OS_PATCH_NOTIFY_I18N = {
+  en: ['AntiGravity Features updated', 'AntiGravity updated. Fully quit from the tray icon and reopen to restore the plugin.'],
+  ru: ['AntiGravity Features готов', 'AntiGravity обновился. Полностью закройте его через трей (Quit) и откройте снова — плагин вернётся сам.'],
+  uk: ['AntiGravity Features готовий', 'AntiGravity оновився. Повністю закрийте його через трей (Quit) і відкрийте знову — плагін повернеться сам.'],
+  'zh-CN': ['AntiGravity Features 已就绪', 'AntiGravity 已更新。请从托盘完全退出 (Quit) 后重新打开以恢复插件。'],
+  'zh-TW': ['AntiGravity Features 已就緒', 'AntiGravity 已更新。請從系統匣完全退出 (Quit) 後重新開啟以恢復外掛。'],
+  ja: ['AntiGravity Features 準備完了', 'AntiGravity が更新されました。トレイから完全終了 (Quit) して再起動すると自動復元されます。'],
+  ko: ['AntiGravity Features 준비됨', 'AntiGravity가 업데이트되었습니다. 트레이에서 완전히 종료(Quit) 후 다시 열면 자동 복원됩니다.'],
+  de: ['AntiGravity Features bereit', 'AntiGravity wurde aktualisiert. Bitte über das Tray vollständig beenden (Quit) und neu öffnen.'],
+  fr: ['AntiGravity Features prêt', 'AntiGravity a été mis à jour. Quittez complètement depuis la barre (Quit) puis rouvrez.'],
+  es: ['AntiGravity Features listo', 'AntiGravity se actualizó. Ciérralo por completo desde la bandeja (Quit) y vuelve a abrirlo.'],
+  'pt-BR': ['AntiGravity Features pronto', 'AntiGravity foi atualizado. Feche completamente pela bandeja (Quit) e abra novamente.'],
+  tr: ['AntiGravity Features hazır', 'AntiGravity güncellendi. Eklentiyi geri getirmek için tepsiden tamamen çıkıp (Quit) yeniden açın.'],
+};
+
+function showOsPatchReadyNotification() {
+  try {
+    let origSha = '';
+    if (fs.existsSync(HASH_FILE)) {
+      const m = JSON.parse(fs.readFileSync(HASH_FILE, 'utf8'));
+      origSha = String(m?.origSha256 || '');
+    }
+    const stampFile = path.join(__dirname, 'backups', 'last-os-notify.json');
+    if (origSha && fs.existsSync(stampFile)) {
+      try {
+        const prev = JSON.parse(fs.readFileSync(stampFile, 'utf8'));
+        if (prev && prev.origSha === origSha) return;
+      } catch (parseErr) {}
+    }
+    if (origSha) {
+      fs.mkdirSync(path.dirname(stampFile), { recursive: true });
+      fs.writeFileSync(stampFile, JSON.stringify({ origSha, ts: Date.now() }), 'utf8');
+    }
+    const lang = resolveActiveUiLang();
+    const [title, body] = Object.hasOwn(OS_PATCH_NOTIFY_I18N, lang) ? OS_PATCH_NOTIFY_I18N[lang] : OS_PATCH_NOTIFY_I18N.en;
+    if (isWin) {
+      const psEsc = (s) => String(s).replace(/['‘’‚‛]/g, "''");
+      const ps = `Add-Type -AssemblyName System.Windows.Forms; $n=New-Object System.Windows.Forms.NotifyIcon; $n.Icon=[System.Drawing.SystemIcons]::Information; $n.Visible=$true; $n.ShowBalloonTip(8000,'${psEsc(title)}','${psEsc(body)}',[System.Windows.Forms.ToolTipIcon]::Info); Start-Sleep -Seconds 9; $n.Dispose()`;
+      const psB64 = Buffer.from(ps, 'utf16le').toString('base64');
+      const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', psB64], {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+      });
+      child.on('error', () => {});
+      child.unref();
+    } else if (isMac) {
+      const asEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      execFile('osascript', ['-e', `display notification "${asEsc(body)}" with title "${asEsc(title)}"`], { timeout: 5000 }, () => {});
+    } else if (isLinux) {
+      execFile('notify-send', ['-a', 'AntiGravity Features', '--', title, body], { timeout: 5000 }, () => {});
+    }
+  } catch (e) {}
+}
+
 function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartIfCdpClosed = false) {
   if (__patchRebuildInFlight) {
     // Coalesce concurrent requests (e.g. GitHub update arriving during startup build) with OR-merged flags
@@ -3650,6 +3705,10 @@ function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartI
               }, 150);
               return;
             }
+          }
+
+          if (!directlyPatched && !uiConnected) {
+            showOsPatchReadyNotification();
           }
 
           spawnExitPatcher();

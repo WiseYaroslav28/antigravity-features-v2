@@ -1,8 +1,8 @@
-# 🚀 AntiGravity Features (Toolkit) — Mehrsprachige UI & UX-Suite für Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.0.1 — Mehrsprachige UI-, Speicher- & KI-Suite für Google AntiGravity 2.0
 
-![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit) v5.0.1](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v5.0.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,8 +27,8 @@
   <a href="README_TR.md">Türkçe</a>
 </p>
 
-> **Ein schlankes, leichtgewichtiges, zu 100 % lokales UI- & UX-Toolkit für Google AntiGravity 2.0 (Windows, macOS & Linux):**
-> **12 Oberflächensprachen mit automatischer OS-Spracherkennung (7.077 Begriffe pro Locale)**, ein **lokaler Echtzeit-Monitor für das Chat-Kontextfenster** (Miniatur-Fortschrittsbalken in der Topbar + anpassbare automatische Schwellenwert-Warnung vor der Komprimierung), **Chat-Breitensteuerung**, **Chat-Lesezeichen**, **1-Klick-Markdown-Chat-Export**, **Multi-Monitor- & Tray-Fixes** sowie **Live-Auto-Updates ohne CDP**.
+> **Ein schlankes, leichtgewichtiges, zu 100 % lokales modulares UI-, Cross-IDE-Speicher- & KI-Toolkit für Google AntiGravity 2.0 (Windows, macOS & Linux):**
+> **Modulare Architektur + integriertes [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)** (**Projektgedächtnis / Chronik** mit Modi **Gesamtes Projekt / Dieser Chat** & Codex/Claude-Quellen + **Smart `/compact`** mit Medienerkennung), **4-stufige hybride Chat-Suche** (`Ctrl+Shift+F`), **einheitlicher 3-Standard-Model-Hub** (Google Gemini mit `RPD|RPM`, OpenAI-kompatibel / Ollama / NVIDIA NIM, Anthropic Claude), **duale `5h/1w`-Kontingentbalken** (von [@BasimovIF-AI](https://github.com/BasimovIF-AI)), **12 Oberflächensprachen mit automatischer OS-Erkennung (9.270+ Begriffe pro Locale)**, **Wrapped 2026**, lokales **`/guide`-Handbuch**, **Context X-Ray**, **Chat-Lesezeichen**, **1-Klick-Markdown-Export** sowie **Live-Auto-Updates ohne CDP**.
 
 ---
 
@@ -42,7 +42,7 @@
 ## 🖼️ Live-Vorschau der Oberfläche
 
 ### Toolkit-Steuerung, lokaler Kontext-Monitor & 12-Sprachen-Menü
-![AntiGravity Features (Toolkit) v3.0 Steuerung](../assets/preview-toolkit.png)
+![AntiGravity Features (Toolkit) Steuerung](../assets/preview-toolkit.png)
 
 ### Live-Lokalisierung in mehreren Sprachen (`RU`, `简体中文`, `日本語`, `Español`)
 ![Mehrsprachige Lokalisierung RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
@@ -56,7 +56,43 @@
 
 ---
 
-## ✨ Neu in `v3.3.0`
+## ✨ Neu in `v5.0` (Warum der Sprung von `v3.11` → `v5.0`?)
+
+`v5.0` ist ein **großer Architektursprung**: Das Toolkit läuft jetzt über eine saubere modulare Registry ([`modules.json`](../modules.json)) und bündelt die vollständige Cross-IDE-Speicher-Engine [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) direkt im Paket (`crossmem-bundle/`) — ohne separate Installation. *(Du brauchst nur CrossMem für Codex / Claude ohne AntiGravity? Nutze das eigenständige Repo [`WiseYaroslav28/crossmem`](https://github.com/WiseYaroslav28/crossmem) mit eigener lokaler Web-UI.)*
+
+### 🚦 Standardmäßig aktiviert vs. optional
+
+| Modul / Funktion | Standard | API-Key nötig? | Node.js |
+| :--- | :---: | :---: | :---: |
+| **12-Sprachen-UI-Lokalisierung** (OS-Auto-Erkennung) | ✅ **An** | Nein (`0` Keys) | `20+` |
+| **Context X-Ray, Lesezeichen, Wrapped 2026 & `/guide`** | ✅ **An** | Nein (`0` Keys) | `20+` |
+| **Smarte Chat-Suche** (`Ctrl+Shift+F`, SQLite `FTS5` + Beziehungsgraph) | ✅ **An** | Nein (`0` Keys) | `20+` *(Cross-IDE `22.5+`)* |
+| **Modell-Kontingentbalken (`5h / 1w`)** von [@BasimovIF-AI](https://github.com/BasimovIF-AI) (PR #10) | ✅ **An** | Nein (`0` Tokens) | `20+` |
+| **Smartes Chat-Compact** (Thesen-Auswahl vor `/compact` + Medien-L0) | ✅ **An** *(bereit)* | 🤖 Ja (KI-Modell) | `>= 22.5.0` |
+| **Projektgedächtnis / Chronik (CrossMem)** — Auto-Karten & Hook | ⚪ **Aus** *(Opt-in)* | 🤖 Ja *(KI-Modell: Gemini / Ollama / OpenAI / Claude)* | `>= 22.5.0` |
+| **Offline-ONNX-Vektoren** (`e5-small` / `EmbeddingGemma`) | ⚪ **Aus** *(Opt-in)* | Nein (lokales ONNX) | `20+` |
+
+*(Unter Node 20 funktionieren alle Kernfunktionen für UI, Übersetzung, Kontingente, X-Ray, Lesezeichen und Wrapped normal weiter; CrossMem weist klar auf das Upgrade auf Node `>= 22.5.0` für das integrierte `node:sqlite` hin.)*
+
+### Highlights von `v5.0.0 – v5.0.1`
+- **🧠 Projektgedächtnis / Chronik (integriertes CrossMem v1.0.1):** 3-Ebenen-Speicher (`Fokus · Hintergrund · Später · Archiv`) lokal in `~/.crossmem/memory.db` (gemeinsam für **AntiGravity, Codex Desktop & Claude Desktop/Code**) mit 1-Klick-Isolierung **Gesamtes Projekt / Dieser Chat**, externen IDE-Chips (`Codex`, `Claude`), sauberem **leeren Startbildschirm** (keine fremden `No workspace`-Karten oder Sanduhr ohne offenen Chat) und **Delta-only `PreInvocation`-Hook** (`0` zusätzliche Tokens bei unveränderten Turns).
+- **✂️ Smart `/compact`:** Analysiert den aktiven Chat vor `/compact`, extrahiert atomare Thesen sowie kompakte Medien-Zusammenfassungen (`L0 + Link`) und lässt dich wählen, was behalten, gekürzt oder verworfen wird.
+- **🤖 Einheitlicher 3-Standard-Model-Hub (`(i) → AI`):** Ein zentraler Ort für **Google Gemini API** (Multi-Key-Pool + zweispaltige `RPD | RPM`-Anzeige mit Reset nach Pacific Time), **OpenAI-kompatibel / lokaler PC** (OpenRouter, NVIDIA NIM, DeepSeek, Ollama, LM Studio) und **Anthropic Claude**.
+- **📊 Duale `5h / 1w`-Modell-Kontingentbalken (von [@BasimovIF-AI](https://github.com/BasimovIF-AI)):** Gestapelte Smaragd- (`5h`) und Indigo-Balken (`1w`) direkt neben der Modellauswahl mit sofortiger Aktualisierung beim Modellwechsel (`MutationObserver`).
+- **🛡️ Windows-AntiGravity-`44.9.1`-Patch-Survival-Fix + 12-Sprachen-OS-Benachrichtigung:** Behebt den `taskkill /T`-Selbstabbruch in `exit_patcher.cjs`, nutzt atomares `app.asar.patched`-Staging mit 4× SHA-256-Prüfung und zeigt nach einem AntiGravity-Update eine dezente native Systembenachrichtigung in deiner Sprache an, wenn ein vollständiges Beenden über das Tray erforderlich ist.
+
+---
+
+## 🛟 Fehlerbehebung: Plugin nach einem AntiGravity-Update verschwunden?
+
+Wenn sich das offizielle Google AntiGravity aktualisiert (z. B. auf `44.9.1`), ersetzt es `app.asar` durch eine ungepatchte Version — **deine `mcp_config.json`, Einstellungen, Lesezeichen und Speicher-DB (`~/.crossmem/memory.db`) bleiben vollständig erhalten**, sodass du **normalerweise NICHT neu installieren musst**:
+
+1. **Automatische Selbstreparatur (empfohlen):** Öffne AntiGravity, warte **~30 Sekunden** (der MCP-Server `index.js` im Hintergrund lädt `v5.0` und erstellt `app.asar.patched` automatisch), **beende AntiGravity dann vollständig über das System-Tray** (Rechtsklick auf das Tray-Symbol → **Quit / Beenden** — ein Klick auf `×` minimiert nur ins Tray!) und starte es neu.
+2. **Falls `autoUpdate` deaktiviert war oder der Patch weiterhin fehlt:** Führe den 1-Zeilen-Installer erneut aus (`install.ps1` unter Windows bzw. `install.sh` unter macOS & Linux — siehe unten; alle Einstellungen, API-Keys und `~/.crossmem/memory.db` bleiben intakt).
+
+---
+
+## ✨ Kernfunktionen (`v3.x` → `v5.0`)
 
 ### 1. 🌍 12 Sprachen mit automatischer OS-Erkennung & Lazy Loading
 Google AntiGravity 2.0 wird standardmäßig nur auf Englisch ausgeliefert. **AntiGravity Features (Toolkit)** erkennt beim ersten Start automatisch deine Betriebssystemsprache (`navigator.languages` / `Intl`) — ganz ohne manuelle Einrichtung:
@@ -165,5 +201,7 @@ Wenn dir **AntiGravity Features (Toolkit)** jeden Tag Zeit spart, kannst du die 
 Erstellt von **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Hashnode (DE · 8 Spr.)](https://wiseyaroslav.hashnode.dev) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Habr (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav)
 
 Besonderer Dank an **[@MrRay57](https://github.com/MrRay57)** für die macOS-Anpassung, die `codesign`-Neusignierung, das adaptive Topbar-Styling und [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)).
+
+Besonderer Dank an **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** für den Vorschlag und die Implementierung des stets sichtbaren 5-Stunden- & Wochen-**Modell-Kontingentindikators (`5h/1w`)** über das offizielle `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
 
 Lizenziert unter der [MIT-Lizenz](../LICENSE).

@@ -1,8 +1,8 @@
 # 🚀 AntiGravity Features (Toolkit) — Multi-Language, Memory & AI Suite for Google AntiGravity 2.0
 
-![AntiGravity Features (Toolkit) v3.8](assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit) v5.0](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.0.0-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v5.0.1-blue.svg)](version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,10 +27,10 @@
   <a href="docs/README_TR.md">Türkçe</a>
 </p>
 
-> **A clean, lightweight, 100% local UI, Memory & AI Toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux):**
-> **4-Layer Hybrid Chat Search & Cross-Chat Agent Memory** (`Ctrl+Shift+F` + SQLite `FTS5 BM25+` + Conversation Relation Graph + optional offline ONNX Semantic Vectors + optional `gemini-decision-1` Rerank + auto-synced MCP Skills), **BYOK Gemini Decisions (`gemini-decision-1` — up to 10,000 free zero-output-token checks/day with PT quota guard & key pool)**, **12 interface languages with OS auto-detection (9,270+ terms/locale)**, **Local Context Window Monitor (X-Ray)**, **Chat Width & Bookmarks**, **1-Click Markdown Export**, and **Zero-CDP Live Auto-Updates** — neatly organized into a compact **4-tab `(i)` menu (`Chat · Search · AI · Info`)**.
+> **A clean, lightweight, 100% local modular UI, Cross-IDE Memory & AI Toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux):**
+> **Built-in [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)** (**AI Project Memory / Chronicle** with 2-Tier Lossless Progressive Disclosure, delta-only `PreInvocation`, **Full Project vs This Chat** isolation & Codex/Claude sources + **Smart `/compact` prep** with media recognition), **4-Layer Hybrid Chat Search** (`Ctrl+Shift+F` + SQLite `FTS5 BM25+` + Relation Graph + optional offline ONNX Vectors + `gemini-decision-1` Rerank), **Unified 3-Standard Model Hub** (Google Gemini API with 2-col `RPD|RPM`, OpenAI-compatible / local Ollama / NVIDIA NIM, Anthropic Claude), **Dual `5h/1w` Model Quota Bars** (by [@BasimovIF-AI](https://github.com/BasimovIF-AI)), **12 interface languages with OS auto-detection (9,270+ terms/locale)**, **AntiGravity Wrapped 2026**, **Local `/guide` handbook**, **Context X-Ray**, **Bookmarks**, **1-Click Markdown Export**, and **Zero-CDP Live Auto-Updates**.
 >
-> **🇷🇺 Ищете русификатор, поиск и память для Google AntiGravity 2.0?** Это тот же проект — теперь **AntiGravity Features (Toolkit) v5.0.0** (модульная архитектура + встроенный **CrossMem** «Память проекта / Летописец» с 2-уровневой подачей контекста, режимами **Весь проект / Только чат** и кросс-IDE источниками Codex/Claude, **Умное сжатие чата** перед `/compact`, единый центр **Модели** с 3 стандартами Gemini / OpenAI / Anthropic, двойные шкалы квот **5h/1w** с мгновенным переключением моделей и критический фикс выживания патча на Windows после обновления AntiGravity `44.9.1`): 100% ручной русский перевод сохраняется и включается автоматически на русской ОС, плюс 4-слойный поиск по всем чатам (`Ctrl+Shift+F`), локальный Context X-Ray, **AntiGravity Wrapped 2026**, закладки и экспорт в Markdown. 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
+> **🇷🇺 Ищете русификатор, поиск и память для Google AntiGravity 2.0?** Это тот же проект — теперь **AntiGravity Features (Toolkit) v5.0** (модульная архитектура + встроенный [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) «Память проекта / Летописец» с режимами **Весь проект / Только чат** и источниками Codex/Claude, **Умное сжатие чата** перед `/compact`, единый центр **Модели** с 3 стандартами Gemini / OpenAI / Anthropic, двойные шкалы квот **5h/1w** и автовосстановление патча после обновлений AntiGravity `44.9.1`). 👉 [**Читать полную инструкцию на русском**](docs/README_RU.md).
 
 ---
 
@@ -58,7 +58,45 @@
 
 ---
 
-## ✨ What's New in `v3.10.0`
+## ✨ What's New in `v5.0` (Why We Jumped from `v3.11` → `v5.0`)
+
+`v5.0` is a **major architectural leap**: the toolkit now runs on a clean modular registry ([`modules.json`](modules.json)) with the full cross-IDE [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) memory engine bundled right inside (`crossmem-bundle/`), zero external installation required.
+
+### 🚦 What Is Enabled by Default vs Optional
+
+| Module / Feature | Default | API Key Needed? | Node.js |
+| :--- | :---: | :---: | :---: |
+| **12-Language UI Localization** (OS auto-detect) | ✅ **On** | No (`0` keys) | `20+` |
+| **Context X-Ray, Bookmarks, Chat Width, MD Export** | ✅ **On** | No (`0` keys) | `20+` |
+| **AntiGravity Wrapped 2026** + **Local `/guide` (12 langs)** | ✅ **On** | No (`0` keys) | `20+` |
+| **Smart Chat Search** (`Ctrl+Shift+F`, SQLite `FTS5` + Relation Graph) | ✅ **On** | No (`0` keys) | `20+` *(cross-IDE `22.5+`)* |
+| **Model Quota Indicator (`5h / 1w`)** via `agy usage --json` (PR #10) | ✅ **On** | No (`0` tokens) | `20+` |
+| **Smart Chat Compact** (thesis picker before `/compact` + media L0) | ✅ **On** *(button ready)* | 🤖 Yes (for AI theses) | `>= 22.5.0` |
+| **Project Memory / Chronicle (CrossMem)** — auto cards & hook injection | ⚪ **Off** *(opt-in)* | 🤖 Yes *(free Gemini / Ollama / OpenAI / Claude)* | `>= 22.5.0` |
+| **Offline ONNX Semantic Vectors** (`e5-small` / `EmbeddingGemma`) | ⚪ **Off** *(opt-in)* | No (local ONNX) | `20+` |
+
+*(On Node 20, all core UI/localization/quota/X-Ray features keep working normally; CrossMem shows a clear prompt to upgrade to Node `>= 22.5.0` for built-in `node:sqlite`.)*
+
+### Highlights of `v5.0.0 – v5.0.1`
+- **🧠 Project Memory / Chronicle (Bundled CrossMem v1.0.1):** 3-plane topic memory (`Focus · Background · Later · Archive`) stored locally in `~/.crossmem/memory.db` (shared across **AntiGravity, Codex Desktop & Claude Desktop/Code**). Features **2-Tier Lossless Progressive Disclosure**, **delta-only `PreInvocation` hook** (`0` extra tokens on unchanged turns), 1-click **Full Project / This Chat** isolation toolbar + external IDE chips (`Codex`, `Claude`), live **👁 Agent Context Inspector**, write-side anti-hijack guards (`coherence_gate`, `lockIdentity`, `wrong_target`), `[PLAN]` vs implemented anti-hallucination rule, and clean **empty welcome-screen state** (no unrelated `No workspace` cards or hourglass when no chat is open).
+- **✂️ Smart Chat Compact:** reviews your active conversation before `/compact`, extracts atomic theses + lazy media summaries (`L0 + link`), and lets you choose what to keep, shorten, or drop.
+- **🤖 Unified 3-Standard Model Hub (`(i) → AI`):** one place for **Google Gemini API** (multi-key pool + 2-column `RPD | RPM` `<progress>` tracking with Pacific Time reset), **OpenAI-compatible / Local PC** (OpenRouter, NVIDIA NIM / Nemotron, DeepSeek, Ollama, LM Studio), and **Anthropic Claude**.
+- **📊 Dual Stacked `5h / 1w` Model Quota Bars (by [@BasimovIF-AI](https://github.com/BasimovIF-AI)):** crisp emerald (`5h`) + indigo (`1w`) stacked bars next to the model selector with instant updates on model switch (`MutationObserver`).
+- **🛡️ Windows AntiGravity `44.9.1` Patch-Survival Fix + 12-Language OS Notification:** fixed the `taskkill /T` self-kill bug in `exit_patcher.cjs`, added atomic `app.asar.patched` staging + 4× SHA-256 verification, and added a gentle 1-time native OS notification in your language whenever AntiGravity updates and waits for a full tray quit.
+- **🔌 Standalone CrossMem for Codex / Claude (without AntiGravity):** [`WiseYaroslav28/crossmem`](https://github.com/WiseYaroslav28/crossmem) includes its own bilingual local Web UI (`127.0.0.1:39229`), `install.ps1`/`install.sh`, and 1-prompt zero-terminal agent installer (`INSTALL.md`).
+
+---
+
+## 🛟 Troubleshooting: Plugin Disappeared After an AntiGravity Update?
+
+When official Google AntiGravity updates itself (e.g. `44.9.1`), it replaces `app.asar` with a fresh unpatched copy — **your `mcp_config.json`, settings, bookmarks, and memory DB are NOT erased**, so **you usually do NOT need to reinstall**:
+
+1. **Automatic self-recovery (recommended):** open AntiGravity, wait **~30 seconds** so the background MCP server (`index.js`) auto-downloads `v5.0` and builds `app.asar.patched`, then **fully quit AntiGravity from the system tray** (right-click tray icon → **Quit**; clicking `×` only minimizes to tray!) and reopen it.
+2. **If `autoUpdate` was disabled or it still looks unpatched:** run the 1-line installer below (all settings, API keys, and `~/.crossmem/memory.db` stay intact).
+
+---
+
+## ✨ Core Features (from `v3.x` → `v5.0`)
 
 ### 0. 🎄 AntiGravity Wrapped 2026 — 100% Local Year in Review (`1080×1920 PNG`)
 Click **✨ Wrapped 2026 — Year in Review** inside **`(i) → Info`** (opens `http://127.0.0.1:39228/wrapped` in your browser; zero overhead in the IDE — [`wrapped_stats.js`](wrapped_stats.js) loads lazily on demand):
@@ -174,7 +212,8 @@ Open the **`i`** Toolkit panel → **Info** tab → **Uninstall toolkit…**, or
 | :--- | :--- |
 | [`src/`](src/) + [`build.cjs`](build.cjs) | Modular UI source (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`) assembled with zero dependencies (`npm run build`). |
 | [`locales/`](locales/) | Lazy-loaded JSON dictionaries (9,270+ terms each) for `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` (cached locally in IndexedDB). |
-| [`index.js`](index.js) | Local MCP server (10 tools), GitHub auto-updater, HTTP hot-reload (`/localization.js`), on-demand locale server, context monitor (`/context-usage`), hybrid search (`/search-chats`), BYOK API (`/byok-status`, `/byok-keys`), and Markdown exporter on `127.0.0.1:39228`. |
+| [`index.js`](index.js) | Local MCP server (10 tools), GitHub auto-updater, 12-language OS patch-ready notification, HTTP hot-reload (`/localization.js`), context monitor (`/context-usage`), hybrid search (`/search-chats`), BYOK & CrossMem APIs on `127.0.0.1:39228`. |
+| [`crossmem_bridge.js`](crossmem_bridge.js) + [`modules.json`](modules.json) + `crossmem-bundle/` | Modular feature registry and embedded runtime of [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) (cross-IDE SQLite `FTS5`, graph, 3-plane Chronicle, Smart `/compact`, media index, no `node_modules` duplication). |
 | [`memory_graph.js`](memory_graph.js) | Zero-dependency SQLite Conversation Relation Graph (`backups/memory-graph.db`, ~0.5 s build, ~3 ms lookup). |
 | [`memory_vectors.js`](memory_vectors.js) | Opt-in isolated ONNX semantic vector engine (`e5-small` / `EmbeddingGemma 300M`, `backups/vector-runtime/`, 0 MB until enabled). |
 | [`byok_decisions.js`](byok_decisions.js) | BYOK `gemini-decision-1` client, secure local key pool (`0600`), Pacific Time RPD/RPM/TPM quota guard, multimodal loader & Layer 4 Search Reranker. |

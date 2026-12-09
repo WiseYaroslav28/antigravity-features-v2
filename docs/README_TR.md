@@ -1,8 +1,8 @@
-# 🚀 AntiGravity Features (Toolkit) — Google AntiGravity 2.0 için Çoklu Dil ve UX Paketi
+# 🚀 AntiGravity Features (Toolkit) v5.0.1 — Google AntiGravity 2.0 için Çoklu Dil, Bellek ve Yapay Zeka Paketi
 
-![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit) v5.0.1](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
+[![Sürüm](https://img.shields.io/badge/version-v5.0.1-blue.svg)](../version.json)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Hedef](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -26,8 +26,8 @@
   <strong>Türkçe</strong>
 </p>
 
-> **Google AntiGravity 2.0 (Windows ve macOS) için sade, hafif ve %100 yerel UI & UX Araç Seti:**
-> **İşletim sistemi dilini otomatik algılayan 12 arayüz dili (dil başına 7.077 terim)**, **yerel ve gerçek zamanlı Sohbet Bağlam Penceresi (Context Window) İzleyicisi** (üst çubukta mini ilerleme çubuğu + sıkıştırma öncesi özelleştirilebilir eşik uyarısı), **Sohbet Genişliği**, **Sohbet Mesajı Yer İmleri**, **Tek Tıkla Markdown Sohbet Dışa Aktarımı**, **Çoklu Monitör ve Sistem Tepsisi (Tray) düzeltmeleri** ile **CDP gerektirmeyen (Zero-CDP) Anında Otomatik Güncellemeler**.
+> **Google AntiGravity 2.0 (Windows, macOS ve Linux) için sade, hafif ve %100 yerel modüler arayüz, IDE'ler arası bellek ve yapay zeka araç seti:**
+> **Modüler mimari + dahili [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)** (**Tüm Proje / Bu Sohbet** modları ve Codex/Claude kaynaklarıyla **Proje Belleği / Günlük** + medya tanımalı **Akıllı `/compact`**), **4 katmanlı hibrit sohbet araması** (`Ctrl+Shift+F`), **3 standartlı birleşik Model Merkezi** (`RPD|RPM` destekli Google Gemini, OpenAI uyumlu / Ollama / NVIDIA NIM, Anthropic Claude), **çift `5h/1w` kota çubuğu** ([@BasimovIF-AI](https://github.com/BasimovIF-AI) katkısıyla), **işletim sistemi dilini otomatik algılayan 12 arayüz dili (dil başına 9.270+ terim)**, **Wrapped 2026**, yerel **`/guide` rehberi**, **Context X-Ray**, **yer imleri**, **tek tıkla Markdown dışa aktarım** ve **CDP gerektirmeyen canlı otomatik güncellemeler**.
 
 ---
 
@@ -41,7 +41,7 @@
 ## 🖼️ Canlı Arayüz Önizlemeleri
 
 ### Toolkit Kontrolleri, Yerel Bağlam İzleyicisi ve 12 Dilli Menü
-![AntiGravity Features (Toolkit) v3.0 Kontrolleri](../assets/preview-toolkit.png)
+![AntiGravity Features (Toolkit) Kontrolleri](../assets/preview-toolkit.png)
 
 ### Canlı Çoklu Dil Yerelleştirmesi (`RU`, `简体中文`, `日本語`, `Español`)
 ![Çoklu Dil Yerelleştirmesi RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
@@ -55,7 +55,43 @@
 
 ---
 
-## ✨ `v3.3.0` Sürümündeki Yenilikler
+## ✨ `v5.0` Sürümündeki Yenilikler (Neden `v3.11` → `v5.0` Atlaması?)
+
+`v5.0`, **büyük bir mimari sıçramadır**: araç seti artık temiz ve modüler bir kayıt sistemiyle ([`modules.json`](../modules.json)) çalışır ve IDE'ler arası tam bellek motoru [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) paket içine dahili olarak (`crossmem-bundle/`) gelir — harici kurulum gerekmez. *(AntiGravity olmadan yalnızca Codex / Claude için CrossMem mi arıyorsunuz? Kendi yerel web arayüzüne sahip bağımsız [`WiseYaroslav28/crossmem`](https://github.com/WiseYaroslav28/crossmem) deposunu kullanabilirsiniz.)*
+
+### 🚦 Varsayılan Olarak Açık vs. İsteğe Bağlı
+
+| Modül / Özellik | Varsayılan | API Anahtarı Gerekli mi? | Node.js |
+| :--- | :---: | :---: | :---: |
+| **12 Dilli Arayüz Yerelleştirmesi** (OS otomatik algılama) | ✅ **Açık** | Hayır (`0` anahtar) | `20+` |
+| **Context X-Ray, Yer İmleri, Wrapped 2026 ve `/guide`** | ✅ **Açık** | Hayır (`0` anahtar) | `20+` |
+| **Akıllı Sohbet Araması** (`Ctrl+Shift+F`, SQLite `FTS5` + ilişki grafiği) | ✅ **Açık** | Hayır (`0` anahtar) | `20+` *(IDE'ler arası `22.5+`)* |
+| **Model Kota Çubuğu (`5h / 1w`)** — [@BasimovIF-AI](https://github.com/BasimovIF-AI) (PR #10) | ✅ **Açık** | Hayır (`0` token) | `20+` |
+| **Akıllı Sohbet Sıkıştırma (`/compact`)** (tez seçici + medya L0) | ✅ **Açık** *(hazır)* | 🤖 Evet (YZ modeli) | `>= 22.5.0` |
+| **Proje Belleği / Günlük (CrossMem)** — otomatik kartlar ve hook | ⚪ **Kapalı** *(isteğe bağlı)* | 🤖 Evet *(YZ modeli: Gemini / Ollama / OpenAI / Claude)* | `>= 22.5.0` |
+| **Çevrimdışı ONNX Vektörleri** (`e5-small` / `EmbeddingGemma`) | ⚪ **Kapalı** *(isteğe bağlı)* | Hayır (yerel ONNX) | `20+` |
+
+*(Node 20 üzerinde tüm temel arayüz, çeviri, kota, X-Ray, yer imi ve Wrapped özellikleri sorunsuz çalışmaya devam eder; CrossMem yerleşik `node:sqlite` için Node `>= 22.5.0` sürümüne yükseltme uyarısı gösterir.)*
+
+### `v5.0.0 – v5.0.1` Öne Çıkanlar
+- **🧠 Proje Belleği / Günlük (Dahili CrossMem v1.0.1):** `~/.crossmem/memory.db` içinde yerel olarak saklanan ve **AntiGravity, Codex Desktop ile Claude Desktop/Code** arasında paylaşılan 3 katmanlı konu belleği (`Odak · Arka Plan · Sonra · Arşiv`). Tek tıkla **Tüm Proje / Bu Sohbet** yalıtımı, harici IDE etiketleri (`Codex`, `Claude`), temiz **boş karşılama ekranı yalıtımı** (açık sohbet yokken ilgisiz `No workspace` kartları veya kum saati görünmez) ve **yalnızca fark gönderen (delta-only) `PreInvocation` hook'u** (değişiklik olmayan turlarda `0` ek token) sunar.
+- **✂️ Akıllı `/compact`:** `/compact` öncesinde aktif konuşmayı analiz eder, atomik tezler ile isteğe bağlı medya özetleri (`L0 + bağlantı`) çıkarır ve hangilerinin tutulacağına, kısaltılacağına veya çıkarılacağına karar vermenizi sağlar.
+- **🤖 3 Standartlı Birleşik Model Merkezi (`(i) → AI`):** **Google Gemini API** (çoklu anahtar havuzu + Pasifik Saati sıfırlamalı 2 sütunlu `RPD | RPM` takibi), **OpenAI uyumlu / yerel PC** (OpenRouter, NVIDIA NIM, DeepSeek, Ollama, LM Studio) ve **Anthropic Claude** tek yerde.
+- **📊 Çift Yığınlı `5h / 1w` Model Kota Çubukları ([@BasimovIF-AI](https://github.com/BasimovIF-AI) katkısıyla):** Model seçicinin yanında yer alan zümrüt (`5h`) + çivit (`1w`) çubukları, model değiştirildiğinde anında güncellenir (`MutationObserver`).
+- **🛡️ Windows AntiGravity `44.9.1` Yama Koruma Düzeltmesi + 12 Dilde Sistem Bildirimi:** `exit_patcher.cjs` içindeki `taskkill /T` kendini sonlandırma hatası giderildi, 4× SHA-256 doğrulamalı atomik `app.asar.patched` hazırlığı eklendi ve AntiGravity güncellendikten sonra sistem tepsisinden tam çıkış gerektiğinde dilinizde sade bir yerel işletim sistemi bildirimi gösterilir.
+
+---
+
+## 🛟 Sorun Giderme: AntiGravity Güncellemesinden Sonra Eklenti Kayboldu mu?
+
+Resmi Google AntiGravity kendini güncellediğinde (ör. `44.9.1`), `app.asar` dosyasını yamasız yeni bir kopyayla değiştirir — **`mcp_config.json` dosyanız, ayarlarınız, yer imleriniz ve bellek veritabanınız (`~/.crossmem/memory.db`) SİLİNMEZ**; bu nedenle **genellikle yeniden kurulum GEREKMEZ**:
+
+1. **Otomatik kurtarma (önerilen):** AntiGravity'yi açın, arka plandaki MCP sunucusunun (`index.js`) `v5.0` sürümünü indirip `app.asar.patched` dosyasını oluşturması için **~30 saniye** bekleyin, ardından **AntiGravity'yi sistem tepsisinden tamamen kapatın** (tepsi simgesine sağ tıklayın → **Quit / Çıkış**; `×` düğmesi yalnızca tepsiye küçültür!) ve tekrar açın.
+2. **`autoUpdate` kapalıysa veya yama hâlâ görünmüyorsa:** Aşağıdaki tek satırlık kurulum komutunu çalıştırın (Windows için `install.ps1`, macOS ve Linux için `install.sh`) — tüm ayarlarınız, API anahtarlarınız ve `~/.crossmem/memory.db` veritabanınız korunur.
+
+---
+
+## ✨ Temel Özellikler (`v3.x` → `v5.0`)
 
 ### 1. 🌍 12 Dil: OS Otomatik Algılama ve Lazy Loading
 Google AntiGravity 2.0 varsayılan olarak yalnızca İngilizce gelir. **AntiGravity Features (Toolkit)**, ilk açılışta işletim sisteminizin dilini (`navigator.languages` / `Intl`) hiçbir manuel ayar gerektirmeden otomatik olarak algılar:
@@ -164,5 +200,7 @@ Bunu herhangi bir AntiGravity sohbetine yapıştırın:
 **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** tarafından oluşturuldu — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Hashnode (TR · 8 dil)](https://wiseyaroslav.hashnode.dev) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Habr (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav)
 
 macOS uyarlaması, `codesign` yeniden imzalama, uyarlanabilir üst çubuk (topbar) stilleri ve [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)) için **[@MrRay57](https://github.com/MrRay57)**'ye özel teşekkürler.
+
+Resmi `agy usage --json` üzerinden her zaman görünür 5 saatlik ve haftalık **Model Kota Göstergesi (`5h/1w`)** özelliğini önerdiği ve geliştirdiği için **[@BasimovIF-AI](https://github.com/BasimovIF-AI)**'ye özel teşekkürler ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
 
 [MIT Lisansı](../LICENSE) altında lisanslanmıştır.

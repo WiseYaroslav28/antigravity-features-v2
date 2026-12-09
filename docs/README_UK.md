@@ -1,8 +1,8 @@
-# 🚀 AntiGravity Features (Toolkit) — Багатомовний набір та UX-інструменти для Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.0.1 — Багатомовність, пам'ять та AI-інструменти для Google AntiGravity 2.0
 
-![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit) v5.0.1](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v5.0.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,8 +27,8 @@
   <a href="README_TR.md">Türkçe</a>
 </p>
 
-> **Чистий, легкий і на 100% локальний UI/UX-інструментарій для Google AntiGravity 2.0 (Windows і macOS):**
-> **12 мов інтерфейсу з автоматичним визначенням мови ОС (9 270+ термінів у локалі)**, **локальний монітор контекстного вікна чату в реальному часі** (мініатюрний індикатор прогресу у верхній панелі + налаштовуване автосповіщення про поріг перед стисненням), **керування шириною чату**, **закладки повідомлень у чаті**, **експорт чату в Markdown в 1 клік**, **виправлення для роботи з кількома моніторами й треєм** та **живі автооновлення без CDP (Zero-CDP)**.
+> **Чистий, легкий і на 100% локальний модульний UI, крос-IDE пам'ять та AI-інструментарій для Google AntiGravity 2.0 (Windows, macOS та Linux):**
+> **Вбудований [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)** (**Пам'ять проєкту / Хроніка** з 2-рівневим прогресивним розкриттям без втрат, delta-only `PreInvocation`, ізоляцією **Весь проєкт / Цей чат**, джерелами Codex/Claude та **розумним стисненням `/compact`** із розпізнаванням медіа), **4-рівневий гібридний пошук по чатах** (`Ctrl+Shift+F`), **єдиний центр моделей за 3 стандартами** (Google Gemini API з `RPD|RPM`, OpenAI-сумісні / Ollama / NVIDIA NIM, Anthropic Claude), **подвійні шкали квот `5h/1w`** (від [@BasimovIF-AI](https://github.com/BasimovIF-AI)), **12 мов інтерфейсу з автовизначенням ОС (9 270+ термінів у локалі)**, **AntiGravity Wrapped 2026**, локальний **`/guide`**, **Context X-Ray**, **закладки**, **експорт у Markdown в 1 клік** та **живі автооновлення без CDP (Zero-CDP)**.
 
 ---
 
@@ -42,7 +42,7 @@
 ## 🖼️ Живий попередній перегляд інтерфейсу
 
 ### Панель керування Toolkit, локальний монітор контексту та меню з 12 мовами
-![AntiGravity Features (Toolkit) v3.0 Controls](../assets/preview-toolkit.png)
+![AntiGravity Features (Toolkit) Controls](../assets/preview-toolkit.png)
 
 ### Жива багатомовна локалізація (`RU`, `简体中文`, `日本語`, `Español`)
 ![Multi-Language Localization RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
@@ -56,7 +56,46 @@
 
 ---
 
-## ✨ Що нового у `v3.3.0`
+## ✨ Що нового у `v5.0` (чому перехід `v3.11` → `v5.0`)
+
+`v5.0` — це **великий архітектурний стрибок**: тепер набір працює на чистому модульному реєстрі ([`modules.json`](../modules.json)), а повноцінний крос-IDE рушій пам'яті [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) вбудований безпосередньо всередину (`crossmem-bundle/`) — нічого окремо встановлювати не потрібно.
+
+### 🚦 Увімкнено за замовчуванням vs опціонально
+
+| Модуль / функція | За замовчуванням | Потрібен API-ключ? | Node.js |
+| :--- | :---: | :---: | :---: |
+| **Локалізація інтерфейсу (12 мов)** (автовизначення ОС) | ✅ **Увімк.** | Ні (`0` ключів) | `20+` |
+| **Context X-Ray, закладки, ширина чату, експорт у MD** | ✅ **Увімк.** | Ні (`0` ключів) | `20+` |
+| **AntiGravity Wrapped 2026** + **локальний `/guide` (12 мов)** | ✅ **Увімк.** | Ні (`0` ключів) | `20+` |
+| **Розумний пошук по чатах** (`Ctrl+Shift+F`, SQLite `FTS5` + граф зв'язків) | ✅ **Увімк.** | Ні (`0` ключів) | `20+` *(крос-IDE `22.5+`)* |
+| **Індикатор квот моделей (`5h / 1w`)** від `@BasimovIF-AI` (`agy usage --json`, PR #10) | ✅ **Увімк.** | Ні (`0` токенів) | `20+` |
+| **Розумне стиснення чату (`/compact`)** (вибір тез + медіа L0) | ✅ **Увімк.** *(кнопка готова)* | 🤖 Так *(AI-модель для тез)* | `>= 22.5.0` |
+| **Пам'ять проєкту / Хроніка (CrossMem)** — автокартки та хук | ⚪ **Вимк.** *(опціонально)* | 🤖 Так *(безкоштовний Gemini / Ollama / OpenAI / Claude)* | `>= 22.5.0` |
+| **Офлайн-вектори ONNX** (`e5-small` / `EmbeddingGemma`) | ⚪ **Вимк.** *(опціонально)* | Ні (локальний ONNX) | `20+` |
+
+*(На Node 20 усі базові функції UI, локалізація, квоти й Context X-Ray працюють без змін; CrossMem покаже зрозумілу підказку оновитися до Node `>= 22.5.0` для вбудованого `node:sqlite`.)*
+
+### Ключові зміни `v5.0.0 – v5.0.1`
+- **🧠 Пам'ять проєкту / Хроніка (вбудований [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)):** 3-рівнева тематична пам'ять (`Focus · Background · Later · Archive`) у локальній базі `~/.crossmem/memory.db`, спільній для **AntiGravity, Codex Desktop і Claude Desktop/Code** (також є окремий репозиторій [`WiseYaroslav28/crossmem`](https://github.com/WiseYaroslav28/crossmem) із власним Web UI `127.0.0.1:39229`). Підтримує 2-рівневе розкриття без втрат, **delta-only хук `PreInvocation`** (`0` зайвих токенів, якщо нічого не змінилося), панель ізоляції **Весь проєкт / Цей чат** + чипи `Codex`/`Claude`, живий інспектор **👁 Контекст агента**, захист від перезапису (`coherence_gate`, `lockIdentity`, `wrong_target`), антигалюцинаційне правило `[PLAN]` vs реалізовано та чисту **ізоляцію порожнього екрана привітання** (без сторонніх карток `No workspace` і зайвого пісочного годинника, доки чат не відкрито).
+- **✂️ Розумне стиснення `/compact`:** аналізує поточний діалог перед `/compact`, витягує атомарні тези та ліниві описи медіа (`L0 + посилання`) і дає змогу обрати, що залишити, скоротити або прибрати.
+- **🤖 Єдиний центр моделей за 3 стандартами (`(i) → AI`):** один інтерфейс для **Google Gemini API** (пул ключів + 2-колонкове відстеження `RPD | RPM` зі скиданням за Pacific Time), **OpenAI-сумісних / локальних моделей** (OpenRouter, NVIDIA NIM / Nemotron, DeepSeek, Ollama, LM Studio) та **Anthropic Claude**.
+- **📊 Подвійні шкали квот `5h / 1w` (від [@BasimovIF-AI](https://github.com/BasimovIF-AI)):** компактні смарагдова (`5h`) та індиго (`1w`) смужки поруч із перемикачем моделей через офіційний `agy usage --json` із миттєвим оновленням при зміні моделі (`MutationObserver`).
+- **🛡️ Виживання патча на Windows після AntiGravity `44.9.1` + сповіщення ОС (12 мов):** виправлено баг самозавершення `taskkill /T` в `exit_patcher.cjs`, додано атомарну підготовку `app.asar.patched` із 4× перевіркою SHA-256 та ненав'язливе разове системне сповіщення вашою мовою, коли AntiGravity оновився й очікує повного виходу з трею.
+
+---
+
+## 🛟 Усунення несправностей: плагін зник після оновлення AntiGravity?
+
+Коли офіційний Google AntiGravity оновлюється (наприклад, до `44.9.1`), він замінює `app.asar` свіжою непатченою копією — **ваші `mcp_config.json`, налаштування, закладки та база пам'яті (`~/.crossmem/memory.db`) НЕ видаляються**, тому **перевстановлювати зазвичай НЕ потрібно**:
+
+1. **Автоматичне відновлення (рекомендовано):** відкрийте AntiGravity, зачекайте **~30 секунд**, поки фоновий MCP-сервер (`index.js`) сам завантажить `v5.0` і збере `app.asar.patched`, потім **повністю вийдіть з AntiGravity через системний трей** (ПКМ по іконці в треї → **Quit / Вихід**; кнопка `×` лише згортає в трей!) і відкрийте його знову.
+2. **Резервний варіант в 1 рядок** (якщо `autoUpdate` було вимкнено або патч не застосувався): виконайте команду встановлення нижче (`install.ps1` для Windows / `install.sh` для macOS і Linux) — усі налаштування, API-ключі та `~/.crossmem/memory.db` залишаться на місці:
+   - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+   - **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+---
+
+## ✨ Базові можливості (`v3.x` → `v5.0`)
 
 ### 1. 🌍 12 мов з автовизначенням ОС та відкладеним завантаженням
 Google AntiGravity 2.0 постачається лише англійською мовою. **AntiGravity Features (Toolkit)** автоматично визначає мову вашої ОС під час першого запуску (`navigator.languages` / `Intl`) — без жодних ручних налаштувань:
@@ -165,5 +204,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 Створив **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Hashnode (UK · 8 мов)](https://wiseyaroslav.hashnode.dev) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Habr (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav)
 
 Особлива подяка **[@MrRay57](https://github.com/MrRay57)** за адаптацію під macOS, перепідпис `codesign`, адаптивне оформлення верхньої панелі та [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)).
+
+Особлива подяка **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** за ідею та реалізацію постійно видимого 5-годинного й тижневого **індикатора квот моделей (`5h / 1w`)** через офіційний `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
 
 Ліцензовано за [MIT License](../LICENSE).

@@ -1,8 +1,8 @@
-# 🚀 AntiGravity Features (Toolkit) — 專為 Google AntiGravity 2.0 打造的多語系與 UX 增強套件
+# 🚀 AntiGravity Features (Toolkit) v5.0.1 — 專為 Google AntiGravity 2.0 打造的多語系、記憶與 AI 增強套件
 
-![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit) v5.0.1](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v5.0.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,8 +27,8 @@
   <a href="README_TR.md">Türkçe</a>
 </p>
 
-> **專為 Google AntiGravity 2.0（Windows 與 macOS）設計的純淨、輕量、100% 本地端 UI 與 UX 增強套件：**
-> 支援 **12 種介面語言與作業系統語言自動偵測（每語系含 9,270+ 個詞彙）**、**本地端即時對話 Context Window 監控器**（頂部工具列迷你進度條＋可在壓縮前觸發的自訂臨界值自動提醒）、**對話欄寬調整**、**對話訊息書籤**、**一鍵匯出 Markdown 對話紀錄**、**多螢幕與系統匣修復**，以及**免 CDP 即時熱更新（Zero-CDP Live Auto-Updates）**。
+> **專為 Google AntiGravity 2.0（Windows、macOS 與 Linux）設計的純淨、輕量、100% 本地端模組化 UI、跨 IDE 記憶與 AI 工具套件：**
+> **內建 [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)**（**專案記憶／編年史**，具備雙層無損漸進式揭露、僅增量 `PreInvocation`、**整個專案／此對話**隔離、Codex/Claude 跨端來源，以及含媒體辨識的**智慧 `/compact` 壓縮**）、**4 層混合對話搜尋**（`Ctrl+Shift+F`）、**統一三標準模型中心**（Google Gemini API 含 `RPD|RPM`、OpenAI 相容／本機 Ollama／NVIDIA NIM、Anthropic Claude）、**雙層 `5h/1w` 模型配額條**（由 [@BasimovIF-AI](https://github.com/BasimovIF-AI) 貢獻）、**12 種介面語言與作業系統自動偵測（每語系 9,270+ 詞彙）**、**AntiGravity Wrapped 2026**、本機 **`/guide` 手冊**、**Context X-Ray**、**訊息書籤**、**一鍵匯出 Markdown**，以及**免 CDP 即時熱更新（Zero-CDP）**。
 
 ---
 
@@ -42,7 +42,7 @@
 ## 🖼️ 實際介面預覽
 
 ### Toolkit 控制項、本地端 Context 監控器與 12 語系選單
-![AntiGravity Features (Toolkit) v3.0 控制項](../assets/preview-toolkit.png)
+![AntiGravity Features (Toolkit) 控制項](../assets/preview-toolkit.png)
 
 ### 即時多語系在地化（`RU`、`简体中文`、`日本語`、`Español`）
 ![多語系在地化 RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
@@ -56,7 +56,46 @@
 
 ---
 
-## ✨ `v3.3.0` 新增功能
+## ✨ `v5.0` 新增功能（為何從 `v3.11` 直接跳至 `v5.0`）
+
+`v5.0` 是一次**重大架構躍升**：套件現改採簡潔的模組化註冊表（[`modules.json`](../modules.json)），並將完整的跨 IDE 記憶引擎 [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) 直接內建於 `crossmem-bundle/`，完全無需額外安裝。
+
+### 🚦 預設啟用 vs 選用功能
+
+| 模組／功能 | 預設狀態 | 需要 API 金鑰？ | Node.js |
+| :--- | :---: | :---: | :---: |
+| **12 語系 UI 在地化**（作業系統自動偵測） | ✅ **開啟** | 否（`0` 金鑰） | `20+` |
+| **Context X-Ray、書籤、對話欄寬、MD 匯出** | ✅ **開啟** | 否（`0` 金鑰） | `20+` |
+| **AntiGravity Wrapped 2026** ＋ **本機 `/guide`（12 語）** | ✅ **開啟** | 否（`0` 金鑰） | `20+` |
+| **智慧對話搜尋**（`Ctrl+Shift+F`，SQLite `FTS5` ＋關聯圖譜） | ✅ **開啟** | 否（`0` 金鑰） | `20+` *（跨 IDE 需 `22.5+`）* |
+| **模型配額指示器（`5h / 1w`）**（`@BasimovIF-AI`，PR #10） | ✅ **開啟** | 否（`0` Token） | `20+` |
+| **智慧對話壓縮（`/compact`）**（壓縮前重點挑選＋媒體 L0） | ✅ **開啟** *（按鈕就緒）* | 🤖 是 *（需 AI 模型擷取重點）* | `>= 22.5.0` |
+| **專案記憶／編年史（CrossMem）** — 自動卡片與 Hook 注入 | ⚪ **關閉** *（手動啟用）* | 🤖 是 *（免費 Gemini／Ollama／OpenAI／Claude）* | `>= 22.5.0` |
+| **離線 ONNX 語意向量**（`e5-small`／`EmbeddingGemma`） | ⚪ **關閉** *（手動啟用）* | 否（本機 ONNX） | `20+` |
+
+*（在 Node 20 環境下，所有核心 UI、多語系、配額條與 Context X-Ray 功能皆可正常運作；開啟 CrossMem 時會清楚提示升級至 Node `>= 22.5.0` 以使用內建 `node:sqlite`。）*
+
+### `v5.0.0 – v5.0.1` 重點亮點
+- **🧠 專案記憶／編年史（內建 [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)）：** 三平面主題記憶（`Focus · Background · Later · Archive`），儲存於本機 `~/.crossmem/memory.db`，跨 **AntiGravity、Codex Desktop 與 Claude Desktop/Code** 共用（另提供獨立儲存庫 [`WiseYaroslav28/crossmem`](https://github.com/WiseYaroslav28/crossmem) 與本機 Web UI `127.0.0.1:39229`）。支援雙層無損漸進式揭露、**僅增量 `PreInvocation` Hook**（未變動回合 `0` 額外 Token）、一鍵 **整個專案／此對話（Full Project / This Chat）** 隔離工具列＋`Codex`／`Claude` 外部 IDE 標籤、即時 **👁 Agent Context 檢視器**、寫入端防劫持防護（`coherence_gate`、`lockIdentity`、`wrong_target`）、`[PLAN]` 與已實作防幻覺規則，以及乾淨的**空白歡迎畫面隔離**（尚未開啟對話時不顯示無關的 `No workspace` 卡片或誤判沙漏）。
+- **✂️ 智慧對話壓縮（`/compact`）：** 在執行 `/compact` 前檢視目前對話，擷取原子化重點與延遲載入媒體摘要（`L0 + 連結`），讓您自由決定要保留、精簡或捨棄的內容。
+- **🤖 統一三標準模型中心（`(i) → AI`）：** 單一介面整合 **Google Gemini API**（多金鑰池＋雙欄 `RPD | RPM` `<progress>` 追蹤，依太平洋時間重置）、**OpenAI 相容／本機模型**（OpenRouter、NVIDIA NIM／Nemotron、DeepSeek、Ollama、LM Studio）與 **Anthropic Claude**。
+- **📊 雙層堆疊 `5h / 1w` 模型配額條（由 [@BasimovIF-AI](https://github.com/BasimovIF-AI) 貢獻）：** 在模型選擇器旁清楚呈現翠綠（`5h`）＋靛藍（`1w`）堆疊進度條，透過官方 `agy usage --json` 取得資料，切換模型時即時更新（`MutationObserver`）。
+- **🛡️ Windows AntiGravity `44.9.1` 修補存活修復＋12 語系系統通知：** 修復 `exit_patcher.cjs` 中 `taskkill /T` 誤終止自身的問題，加入原子化 `app.asar.patched` 暫存與 4× SHA-256 驗證，並在 AntiGravity 更新後等待從系統匣完整結束時，顯示一次溫和的原生母語系統通知。
+
+---
+
+## 🛟 疑難排解：AntiGravity 更新後外掛消失了？
+
+當官方 Google AntiGravity 自動更新（例如 `44.9.1`）時，會以全新的未修補檔案取代 `app.asar` —— **您的 `mcp_config.json`、設定、書籤與記憶資料庫（`~/.crossmem/memory.db`）都不會被清除**，因此**通常無需重新安裝**：
+
+1. **自動復原（建議）：** 開啟 AntiGravity，等待 **約 30 秒**讓背景 MCP 伺服器（`index.js`）自動下載 `v5.0` 並建置 `app.asar.patched`，接著**從系統匣完整結束 AntiGravity**（在系統匣圖示按右鍵 → **Quit／結束**；點擊視窗 `×` 只會縮小到系統匣！），再重新開啟即可。
+2. **一行指令備援方案**（若先前關閉了 `autoUpdate` 或仍顯示未修補）：執行下方安裝指令（所有設定、API 金鑰與 `~/.crossmem/memory.db` 皆會完整保留）：
+   - **Windows：** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+   - **macOS & Linux：** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+---
+
+## ✨ 核心功能（`v3.x` → `v5.0`）
 
 ### 1. 🌍 12 種語言支援：作業系統自動偵測與延遲載入
 Google AntiGravity 2.0 原生僅提供英文介面。**AntiGravity Features (Toolkit)** 會在首次啟動時自動偵測您的作業系統語言（`navigator.languages` / `Intl`），無需任何手動設定：
@@ -165,5 +204,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 由 **Yaroslav Wise（[@WiseYaroslav28](https://github.com/WiseYaroslav28)）** 建立 — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Hashnode (繁中 · 8種語言)](https://wiseyaroslav.hashnode.dev) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav) · [Habr (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328)
 
 特別感謝 **[@MrRay57](https://github.com/MrRay57)** 協助完成 macOS 適配、`codesign` 重新簽章、自適應頂部工具列樣式，以及 [`mac_updater.cjs`](../mac_updater.cjs)（[PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)）。
+
+特別感謝 **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** 提案並實作透過官方 `agy usage --json` 顯示的常駐 5 小時與每週 **模型配額指示器（`5h / 1w`）**（[Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9)、[PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)）。
 
 本專案採用 [MIT License](../LICENSE) 授權。

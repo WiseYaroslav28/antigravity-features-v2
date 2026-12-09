@@ -119,7 +119,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.0.0';
+const AGY_TOOLKIT_VERSION = '5.0.1';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -30511,6 +30511,7 @@ function initToolkitFeatures() {
     let ctxChrData = null;
     let ctxChrPlane = 'plane1'; // 'plane1' | 'plane2' | 'plane3' | 'archive'
     let ctxChrLastConvId = '';
+    let ctxChrBrowseProjectKey = '';
     let ctxChrAddOpen = false;
     let ctxChrExpandedIds = new Set();
     let ctxChrSelectedId = '';
@@ -31978,12 +31979,12 @@ function initToolkitFeatures() {
                 const busy = isHsBusyStatus(st?.status);
                 const autoOn = Boolean(ctxChrData?.providerMode && ctxChrData.providerMode !== 'off' && ctxChrData.recordEnabled !== false);
                 syncChronicleTopbarBadge(
-                    ctxChrData?.counts?.plane1 || 0,
+                    ctxChrData?.noActiveChat ? 0 : (ctxChrData?.counts?.plane1 || 0),
                     autoOn,
-                    Boolean(ctxChrSyncing || isWatcherBusyForProject(ctxChrData?.watcher, ctxChrData?.activeProjectKey) || busy),
-                    ctxChrData?.activeProjectLabel || '',
+                    Boolean(!ctxChrData?.noActiveChat && (ctxChrSyncing || isWatcherBusyForProject(ctxChrData?.watcher, ctxChrData?.activeProjectKey) || busy)),
+                    ctxChrData?.noActiveChat ? '__no_chat__' : (ctxChrData?.activeProjectLabel || ''),
                     ctxChrData?.injectMode || 'on_demand',
-                    ctxChrData?.lastHookInjection || null
+                    ctxChrData?.noActiveChat ? null : (ctxChrData?.lastHookInjection || null)
                 );
                 if (!busy) {
                     stopHistorySyncPoll();
@@ -32074,9 +32075,10 @@ function initToolkitFeatures() {
 
     function isWatcherBusyForProject(watcher, activeProjectKey) {
         const w = watcher || {};
+        if (!activeProjectKey) return false;
         return Boolean(
             (w.crystallizing === true || (w.crystallizing === undefined && w.running))
-            && (!w.activeProjectKey || !activeProjectKey || w.activeProjectKey === activeProjectKey)
+            && (!w.activeProjectKey || w.activeProjectKey === activeProjectKey)
         );
     }
 
@@ -32113,6 +32115,12 @@ function initToolkitFeatures() {
             }
 
             const ru = isRuLocale();
+            if (projLabel === '__no_chat__') {
+                btn.title = ru
+                    ? 'Память проекта: чат ещё не открыт\nОткройте диалог или нажмите, чтобы просмотреть проекты'
+                    : 'Project Memory: no active chat\nOpen a conversation or click to browse projects';
+                return;
+            }
             const cleanLbl = !projLabel || projLabel === 'Global / No Workspace'
                 ? (ru ? 'без папки проекта' : 'no workspace')
                 : projLabel;
@@ -32147,24 +32155,26 @@ function initToolkitFeatures() {
         }
         try {
             const convId = getActiveConversationId() || '';
+            if (convId) ctxChrBrowseProjectKey = '';
             ctxChrLastConvId = convId;
-            const qs = `?convId=${encodeURIComponent(convId)}&projectKey=current&cb=${Date.now()}`;
+            const reqProj = (!convId && ctxChrBrowseProjectKey) ? ctxChrBrowseProjectKey : 'current';
+            const qs = `?convId=${encodeURIComponent(convId)}&projectKey=${encodeURIComponent(reqProj)}&cb=${Date.now()}`;
             const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle' + qs, { cache: 'no-store' });
             const d = await r.json();
             if (!r.ok || !d.ok) throw new Error(d?.error || ('HTTP ' + r.status));
             ctxChrData = d;
             ctxChrHsState = d.historySyncState || null;
-            const hsBusy = isHsBusyStatus(ctxChrHsState?.status);
+            const hsBusy = !d.noActiveChat && isHsBusyStatus(ctxChrHsState?.status);
             const autoOn = Boolean(d.providerMode && d.providerMode !== 'off' && d.recordEnabled !== false);
-            const watcherBusyHere = isWatcherBusyForProject(d.watcher, d.activeProjectKey);
+            const watcherBusyHere = !d.noActiveChat && isWatcherBusyForProject(d.watcher, d.activeProjectKey);
             const running = Boolean(ctxChrSyncing || watcherBusyHere || hsBusy);
             syncChronicleTopbarBadge(
-                d.counts?.plane1 || 0,
+                d.noActiveChat ? 0 : (d.counts?.plane1 || 0),
                 autoOn,
                 running,
-                d.activeProjectLabel || '',
+                d.noActiveChat ? '__no_chat__' : (d.activeProjectLabel || ''),
                 d.injectMode || 'on_demand',
-                d.lastHookInjection || null
+                d.noActiveChat ? null : (d.lastHookInjection || null)
             );
             if (hsBusy) startHistorySyncPoll();
             // Auto-poll ONLY while background crystallizer is working on THIS active project!
@@ -32245,7 +32255,7 @@ function initToolkitFeatures() {
         const counts = ctxChrData?.counts || { plane1: 0, plane2: 0, plane3: 0, archive: 0, total: 0 };
         const hsState = ctxChrHsState || ctxChrData?.historySyncState || null;
         const hsBusy = isHsBusyStatus(hsState?.status);
-        const activePk = String(ctxChrData?.activeProjectKey || 'global-unassigned');
+        const activePk = String(ctxChrData?.noActiveChat ? '' : (ctxChrData?.activeProjectKey || 'global-unassigned'));
 
         // 1. Calm minimal header
         const head = mk('div', 'agy-ctx-pop-head');
@@ -32290,8 +32300,10 @@ function initToolkitFeatures() {
         const hRight = mk('span', 'agy-ctx-head-right');
         const syncBtn = mk('button', 'agy-pm-icon-btn', ctxChrSyncing ? '…' : '↻');
         syncBtn.type = 'button';
-        syncBtn.disabled = ctxChrSyncing;
-        syncBtn.title = ru ? 'Обновить память из текущего чата' : 'Update memory from current chat';
+        syncBtn.disabled = ctxChrSyncing || Boolean(ctxChrData?.noActiveChat || ctxChrData?.browsingProject);
+        syncBtn.title = (ctxChrData?.noActiveChat || ctxChrData?.browsingProject)
+            ? (ru ? 'Откройте чат, чтобы обновить память' : 'Open a chat to update memory')
+            : (ru ? 'Обновить память из текущего чата' : 'Update memory from current chat');
         syncBtn.addEventListener('click', async (e) => {
             e.stopPropagation();
             const convId = getActiveConversationId() || '';
@@ -32457,7 +32469,11 @@ function initToolkitFeatures() {
             footRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px;';
             const btnWiz = mk('button', 'agy-sc-btn sm', ru ? '↻ Собрать из всей истории…' : '↻ Build from full history…');
             btnWiz.type = 'button';
-            btnWiz.addEventListener('click', (e) => { e.stopPropagation(); openHistoryWizard(); });
+            btnWiz.disabled = Boolean(ctxChrData?.noActiveChat);
+            if (ctxChrData?.noActiveChat) {
+                btnWiz.title = ru ? 'Откройте чат или выберите проект для просмотра' : 'Open a chat or pick a project first';
+            }
+            btnWiz.addEventListener('click', (e) => { e.stopPropagation(); if (!btnWiz.disabled) openHistoryWizard(); });
 
             const btnPause = mk('button', 'agy-sc-link', recEnabled ? (ru ? 'Поставить на паузу' : 'Pause recording') : (ru ? 'Возобновить запись' : 'Resume recording'));
             btnPause.type = 'button';
@@ -33474,6 +33490,65 @@ function initToolkitFeatures() {
             ctxPopover.append(enBar);
         }
 
+        if (ctxChrData?.noActiveChat) {
+            const idleBox = mk('div', 'agy-sc-card');
+            idleBox.style.cssText = 'padding:14px;display:flex;flex-direction:column;gap:8px;';
+            idleBox.append(mk('strong', '', ru ? 'Чат ещё не выбран' : 'No active chat yet'));
+            idleBox.append(mk('div', 'agy-sc-preview', ru
+                ? 'Откройте диалог или начните новый — здесь автоматически появится память именно его проекта. На пустом экране темы из других чатов не подмешиваются.'
+                : 'Open or start a conversation to see its project memory. Topics from unrelated chats are hidden on the welcome screen.'));
+            const availProjs = (Array.isArray(ctxChrData?.projects) ? ctxChrData.projects : [])
+                .filter((pr) => pr && Number(pr.cardCount || 0) > 0);
+            if (availProjs.length) {
+                const subLbl = mk('div', 'agy-pm-scope-hint', ru ? 'Или открыть память проекта для просмотра:' : 'Or browse a saved project:');
+                subLbl.style.marginTop = '2px';
+                idleBox.append(subLbl);
+                const chipList = mk('div', '');
+                chipList.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+                for (const pr of availProjs.slice(0, 12)) {
+                    const isUnassigned = pr.projectKey === 'global-unassigned' || pr.label === 'Global / No Workspace';
+                    const lbl = isUnassigned ? (ru ? 'Без папки' : 'No workspace') : String(pr.label || pr.projectKey);
+                    const btnP = mk('button', 'agy-pm-scope-btn', `${lbl} · ${Number(pr.cardCount || 0)}`);
+                    btnP.type = 'button';
+                    btnP.title = ru
+                        ? `Просмотреть карточки проекта «${lbl}» (${Number(pr.cardCount || 0)} тем)`
+                        : `Browse topics for "${lbl}" (${Number(pr.cardCount || 0)})`;
+                    btnP.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        ctxChrBrowseProjectKey = String(pr.projectKey || '');
+                        ctxChrPlane = 'plane1';
+                        void loadChronicleData(false);
+                    });
+                    chipList.append(btnP);
+                }
+                idleBox.append(chipList);
+            }
+            if (ctxChrMsg) {
+                const msgEl = mk('div', 'agy-pm-status-strip', ctxChrMsg);
+                msgEl.setAttribute('role', 'status');
+                ctxPopover.append(msgEl);
+            }
+            ctxPopover.append(idleBox);
+            return;
+        }
+
+        if (ctxChrData?.browsingProject) {
+            const brStrip = mk('div', 'agy-pm-status-strip');
+            const brLbl = (!ctxChrData.activeProjectLabel || ctxChrData.activeProjectLabel === 'Global / No Workspace')
+                ? (ru ? 'Без папки' : 'No workspace')
+                : ctxChrData.activeProjectLabel;
+            brStrip.append(mk('span', '', ru ? `Режим просмотра: «${brLbl}» (чат не открыт)` : `Browsing "${brLbl}" (no active chat)`));
+            const brReset = mk('button', 'agy-sc-link', ru ? '← Назад' : '← Back');
+            brReset.type = 'button';
+            brReset.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxChrBrowseProjectKey = '';
+                void loadChronicleData(false);
+            });
+            brStrip.append(brReset);
+            ctxPopover.append(brStrip);
+        }
+
         const lastHook = ctxChrData?.lastHookInjection || null;
         const statusStrip = mk('div', 'agy-pm-status-strip');
         if (provMode === 'off') {
@@ -33760,9 +33835,13 @@ function initToolkitFeatures() {
         projChip.append(pTxt);
         projChip.title = memPol.isChatIsolated
             ? (ru ? `Режим «Только чат» (проект: ${projText}). Нажмите, чтобы сменить привязку чата к проекту.` : `Single-chat isolation (project: "${projText}"). Click to reassign project.`)
-            : (ru
-                ? `Память строго этого проекта (${projText}). Нажмите, чтобы привязать этот чат к другому проекту.`
-                : `Scoped strictly to "${projText}". Click to assign this chat to another project.`);
+            : (isNoWs
+                ? (ru
+                    ? 'Общая корзина для чатов без открытой папки. Нажмите, чтобы привязать этот чат к конкретному проекту и изолировать от случайных диалогов.'
+                    : 'Shared bucket for chats without a workspace folder. Click to assign this chat to a real project.')
+                : (ru
+                    ? `Память строго этого проекта (${projText}). Нажмите, чтобы привязать этот чат к другому проекту.`
+                    : `Scoped strictly to "${projText}". Click to assign this chat to another project.`));
         projChip.addEventListener('click', (e) => {
             e.stopPropagation();
             ctxChrAssignOpen = !ctxChrAssignOpen;
@@ -34628,6 +34707,10 @@ function initToolkitFeatures() {
             renderContextMiniBar();
             safeRefreshContextPopoverFromPoll();
             ctxToast.classList.remove('visible');
+            if (ctxChrLastConvId) {
+                ctxChrBrowseProjectKey = '';
+                void loadChronicleData(!ctxChronicleMode);
+            }
             return;
         }
         const mySeq = ++ctxReqSeq;

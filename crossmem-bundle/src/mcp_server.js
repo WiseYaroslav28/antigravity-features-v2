@@ -14,7 +14,7 @@ import { createPipelineDecideFilter, getProviderStatus } from './providers.js';
 import { readSessionTurns, resolveAllowedSources, resolveProjectFilter, searchMemory } from './search.js';
 import { detectDesktopApps } from './setup.js';
 
-export const CROSSMEM_VERSION = '1.0.0';
+export const CROSSMEM_VERSION = '1.0.1';
 
 function asTextResult(text, isError = false) {
   return { content: [{ type: 'text', text: String(text) }], ...(isError ? { isError: true } : {}) };

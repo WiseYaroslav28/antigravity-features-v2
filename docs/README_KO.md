@@ -1,8 +1,8 @@
-# 🚀 AntiGravity Features (Toolkit) — Google AntiGravity 2.0용 다국어 및 UX 스위트
+# 🚀 AntiGravity Features (Toolkit) v5.0.1 — Google AntiGravity 2.0용 다국어·메모리 및 AI 스위트
 
-![AntiGravity Features (Toolkit) v3.0](../assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit) v5.0.1](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v3.9.1-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v5.0.1-blue.svg)](../version.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
 [![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
@@ -27,8 +27,8 @@
   <a href="README_TR.md">Türkçe</a>
 </p>
 
-> **Google AntiGravity 2.0(Windows, macOS & Linux)을 위한 깔끔하고 가벼운 100% 로컬 UI & UX 툴킷:**
-> **OS 언어 자동 감지를 지원하는 12개 인터페이스 언어(로케일당 9,270+개 용어)**, **로컬 실시간 채팅 컨텍스트 윈도우 모니터**(상단 바 미니 진행률 표시줄 + 컴팩션 전 사용자 지정 임계치 자동 알림), **채팅 너비 조절**, **채팅 메시지 북마크**, **원클릭 Markdown 채팅 내보내기**, **멀티 모니터 및 시스템 트레이 수정**, **Zero-CDP 실시간 자동 업데이트**를 제공합니다.
+> **Google AntiGravity 2.0(Windows, macOS & Linux)을 위한 깔끔하고 가벼운 100% 로컬 모듈형 UI, 크로스 IDE 메모리 및 AI 툴킷:**
+> **내장 [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)**(2단계 무손실 점진적 공개, 델타 전용 `PreInvocation`, **전체 프로젝트 / 현재 채팅** 격리, Codex/Claude 연동의 **AI 프로젝트 메모리 / 크로니클** + 미디어 인식 기반 **스마트 `/compact` 압축**), **4계층 하이브리드 채팅 검색**(`Ctrl+Shift+F`), **통합 3표준 모델 허브**(`RPD|RPM` 지원 Google Gemini API, OpenAI 호환 / 로컬 Ollama / NVIDIA NIM, Anthropic Claude), **듀얼 `5h/1w` 모델 할당량 바**([@BasimovIF-AI](https://github.com/BasimovIF-AI) 기여), **OS 자동 감지 12개 인터페이스 언어(로케일당 9,270+개 용어)**, **AntiGravity Wrapped 2026**, 로컬 **`/guide` 안내서**, **Context X-Ray**, **북마크**, **원클릭 Markdown 내보내기**, **Zero-CDP 실시간 자동 업데이트**를 제공합니다.
 
 ---
 
@@ -42,7 +42,7 @@
 ## 🖼️ 실시간 인터페이스 미리보기
 
 ### 툴킷 컨트롤, 로컬 컨텍스트 모니터 및 12개 언어 메뉴
-![AntiGravity Features (Toolkit) v3.0 컨트롤](../assets/preview-toolkit.png)
+![AntiGravity Features (Toolkit) 컨트롤](../assets/preview-toolkit.png)
 
 ### 실시간 다국어 로컬라이제이션 (`RU`, `简体中文`, `日本語`, `Español`)
 ![다국어 로컬라이제이션 RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
@@ -56,7 +56,46 @@
 
 ---
 
-## ✨ `v3.3.0`의 새로운 기능
+## ✨ `v5.0`의 새로운 기능 (`v3.11` → `v5.0`으로 도약한 이유)
+
+`v5.0`은 **대규모 아키텍처 전환**입니다. 이제 툴킷이 깔끔한 모듈형 레지스트리([`modules.json`](../modules.json)) 위에서 동작하며, 크로스 IDE 메모리 엔진 [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) 전체가 내부(`crossmem-bundle/`)에 기본 번들되어 별도 설치가 필요 없습니다.
+
+### 🚦 기본 활성화 vs 선택 기능
+
+| 모듈 / 기능 | 기본값 | API 키 필요 여부 | Node.js |
+| :--- | :---: | :---: | :---: |
+| **12개 언어 UI 로컬라이제이션** (OS 자동 감지) | ✅ **켜짐** | 아니요 (`0` 키) | `20+` |
+| **Context X-Ray, 북마크, 채팅 너비, MD 내보내기** | ✅ **켜짐** | 아니요 (`0` 키) | `20+` |
+| **AntiGravity Wrapped 2026** + **로컬 `/guide` (12개 언어)** | ✅ **켜짐** | 아니요 (`0` 키) | `20+` |
+| **스마트 채팅 검색** (`Ctrl+Shift+F`, SQLite `FTS5` + 관계 그래프) | ✅ **켜짐** | 아니요 (`0` 키) | `20+` *(크로스 IDE `22.5+`)* |
+| **모델 할당량 표시기 (`5h / 1w`)** (`@BasimovIF-AI`, PR #10) | ✅ **켜짐** | 아니요 (`0` 토큰) | `20+` |
+| **스마트 채팅 압축 (`/compact`)** (압축 전 핵심 논지 선택 + 미디어 L0) | ✅ **켜짐** *(버튼 준비)* | 🤖 예 *(AI 모델 필요)* | `>= 22.5.0` |
+| **프로젝트 메모리 / 크로니클 (CrossMem)** — 자동 카드 & 훅 주입 | ⚪ **꺼짐** *(옵트인)* | 🤖 예 *(무료 Gemini / Ollama / OpenAI / Claude)* | `>= 22.5.0` |
+| **오프라인 ONNX 시맨틱 벡터** (`e5-small` / `EmbeddingGemma`) | ⚪ **꺼짐** *(옵트인)* | 아니요 (로컬 ONNX) | `20+` |
+
+*(Node 20에서도 핵심 UI, 번역, 할당량 바, Context X-Ray 기능은 정상 작동하며, CrossMem 실행 시 내장 `node:sqlite` 사용을 위해 Node `>= 22.5.0` 업그레이드 안내가 표시됩니다.)*
+
+### `v5.0.0 – v5.0.1` 주요 변경 사항
+- **🧠 프로젝트 메모리 / 크로니클 (내장 [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)):** 로컬 `~/.crossmem/memory.db`에 저장되는 3-플레인 토픽 메모리(`Focus · Background · Later · Archive`)를 **AntiGravity, Codex Desktop, Claude Desktop/Code** 간에 공유합니다(별도 독립 저장소 [`WiseYaroslav28/crossmem`](https://github.com/WiseYaroslav28/crossmem) 및 로컬 Web UI `127.0.0.1:39229`도 제공). 2단계 무손실 점진적 공개, **델타 전용 `PreInvocation` 훅**(변경 없는 턴 추가 토큰 `0`), 원클릭 **전체 프로젝트 / 현재 채팅(Full Project / This Chat)** 격리 툴바 + `Codex`/`Claude` 칩, 실시간 **👁 에이전트 컨텍스트 인스펙터**, 쓰기 하이재킹 방지 가드(`coherence_gate`, `lockIdentity`, `wrong_target`), `[PLAN]` vs 구현 완료 환각 방지 규칙, 깔끔한 **빈 시작 화면 격리**(열린 채팅이 없을 때 무관한 `No workspace` 카드나 모래시계 미표시)를 포함합니다.
+- **✂️ 스마트 채팅 압축 (`/compact`):** `/compact` 실행 전 현재 대화를 검토해 원자적 핵심 논지와 지연 미디어 요약(`L0 + 링크`)을 추출하고, 유지·축약·제외할 항목을 직접 선택할 수 있습니다.
+- **🤖 통합 3표준 모델 허브 (`(i) → AI`):** **Google Gemini API**(다중 키 풀 + 태평양 표준시 기준 리셋되는 2열 `RPD | RPM` `<progress>` 추적), **OpenAI 호환 / 로컬 PC**(OpenRouter, NVIDIA NIM / Nemotron, DeepSeek, Ollama, LM Studio), **Anthropic Claude**를 한곳에서 관리합니다.
+- **📊 듀얼 스택 `5h / 1w` 모델 할당량 바 ([@BasimovIF-AI](https://github.com/BasimovIF-AI) 기여):** 공식 `agy usage --json`을 통해 모델 선택기 옆에 선명한 에메랄드(`5h`) + 인디고(`1w`) 2단 막대를 표시하며, 모델 전환 시 즉시 갱신됩니다(`MutationObserver`).
+- **🛡️ Windows AntiGravity `44.9.1` 패치 유지 수정 + 12개 언어 OS 알림:** `exit_patcher.cjs`의 `taskkill /T` 자체 종료 버그를 수정하고 원자적 `app.asar.patched` 스테이징과 4× SHA-256 검증을 추가했습니다. AntiGravity가 업데이트되어 트레이 완전 종료를 기다릴 때 사용자 언어로 1회성 네이티브 OS 알림을 띄웁니다.
+
+---
+
+## 🛟 문제 해결: AntiGravity 업데이트 후 플러그인이 사라졌나요?
+
+공식 Google AntiGravity가 자체 업데이트(예: `44.9.1`)되면 `app.asar`가 패치되지 않은 새 파일로 교체됩니다. 이때 **`mcp_config.json`, 설정, 북마크, 메모리 DB(`~/.crossmem/memory.db`)는 삭제되지 않으므로 보통 재설치할 필요가 없습니다**:
+
+1. **자동 복구(권장):** AntiGravity를 열고 **약 30초** 기다려 백그라운드 MCP 서버(`index.js`)가 `v5.0`을 자동 다운로드하고 `app.asar.patched`를 생성하도록 한 뒤, **시스템 트레이에서 AntiGravity를 완전히 종료**(트레이 아이콘 우클릭 → **Quit / 종료** — 창 우측 상단 `×`는 트레이 최소화일 뿐입니다!)하고 다시 실행하세요.
+2. **한 줄 설치 폴백**(`autoUpdate`를 꺼 두었거나 여전히 미패치 상태인 경우): 아래 명령어를 실행하면 모든 설정, API 키, `~/.crossmem/memory.db`를 그대로 유지한 채 복구됩니다:
+   - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+   - **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+---
+
+## ✨ 핵심 기능 (`v3.x` → `v5.0`)
 
 ### 1. 🌍 OS 자동 감지 및 지연 로딩을 지원하는 12개 언어
 Google AntiGravity 2.0은 기본적으로 영어만 지원합니다. **AntiGravity Features (Toolkit)**는 별도의 수동 설정 없이 첫 실행 시 OS 언어(`navigator.languages` / `Intl`)를 자동으로 감지합니다:
@@ -165,5 +204,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 제작: **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode (8개 언어)](https://wiseyaroslav.hashnode.dev) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav) · [Habr (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328)
 
 macOS 지원, `codesign` 재서명, 적응형 상단 바 스타일링, [`mac_updater.cjs`](../mac_updater.cjs) 구현에 기여해 주신 **[@MrRay57](https://github.com/MrRay57)** 님께 특별한 감사를 전합니다 ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)).
+
+공식 `agy usage --json` 기반의 상시 표시 5시간·주간 **모델 할당량 표시기(`5h / 1w`)**를 제안하고 구현해 주신 **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** 님께도 특별한 감사를 전합니다 ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
 
 [MIT License](../LICENSE)에 따라 라이선스가 부여됩니다.

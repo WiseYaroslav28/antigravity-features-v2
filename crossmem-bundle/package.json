@@ -1,6 +1,6 @@
 {
   "name": "crossmem",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "One local brain for all your AI coding apps — sub-50ms cross-IDE memory search (AntiGravity, Codex, Claude) and smart 3-layer Chronicle MCP server.",
   "license": "MIT",
   "author": "Yaroslav Wise <wise.yaroslav@gmail.com>",
@@ -9,6 +9,15 @@
   "bin": {
     "crossmem": "bin/crossmem.js"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "scripts/",
+    "LICENSE",
+    "README.md",
+    "INSTALL.md"
+  ],
   "engines": {
     "node": ">=22.5.0"
   },
