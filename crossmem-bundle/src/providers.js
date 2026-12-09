@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getPaths, isSourceDisabledForProject, loadConfig, loadProvidersSafe, resolveChronicleMemoryPolicy, saveConfig, saveProviders } from './config.js';
 import {
+  autoCoolStaleCards,
   buildHierarchicalToc,
   CLOSED_STATES,
   expandLinkedTopics,
@@ -2538,7 +2539,10 @@ export async function callJsonLlm(cfg, systemPrompt, userPrompt, timeoutMs = 18_
               break;
             }
 
-            const realTokens = Number(data?.usageMetadata?.promptTokenCount || estTokens);
+            const usageMeta = data?.usageMetadata || {};
+            const realTokens = Number(usageMeta.promptTokenCount || estTokens)
+              + Number(usageMeta.candidatesTokenCount || 0)
+              + Number(usageMeta.thoughtsTokenCount || 0);
             const respParts = Array.isArray(data?.candidates?.[0]?.content?.parts) ? data.candidates[0].content.parts : [];
             const rawText = respParts
               .filter((p) => p && !p.thought && typeof p.text === 'string')
@@ -2948,6 +2952,7 @@ Given the project's slim Topic Table of Contents (TOC), the PREVIOUS assistant m
       "target_topic_id": "existing ID from TOC to update, OR '' to create a new card",
       "parent_topic_id": "parent topic ID if this is a subtopic/subsystem/deferred subtask, else ''",
       "lateral_related_topic_ids": ["up to 4 interacting topic IDs from TOC (NOT parent)"],
+      "supersedes_topic_ids": ["old contradicting/obsolete ID(s) from TOC replaced by this new decision (else [])"],
       "action_taken": "CONTINUE_OR_REFINE | CONFIRM_PROPOSAL | SWITCH_TO_ACUTE_TOPIC | RETURN_TO_PARKED_TOPIC | RECORD_BTW_ASIDE | SKIP_NOISE",
       "kind": "topic | decision | fact | exploration",
       "claim_nature": "OPERATOR_DIRECTIVE | TECHNICAL_CLAIM",
@@ -2961,8 +2966,8 @@ RULES:
 2. Short replies ("да", "ок запускаем", "утверждаю оба", "option 1", "yes"): expand EVERY confirmed proposal into its own thematic_block with action_taken="CONFIRM_PROPOSAL" and claim_nature="OPERATOR_DIRECTIVE"!
 3. Split subtopics early (don't wait for [>=12 SPLIT]!): distinct subsystems, UX fixes, or deferred tasks get their own child card (target_topic_id="", parent_topic_id=<parent>). Never dump subtopic tasks as text inside a parent card.
 4. Direct vs Indirect: topics mentioned only as comparison/context go strictly in indirectly_touched_topic_ids (so we never reset their cooling/quarantine clock).
-5. ALWAYS link related topics: populate lateral_related_topic_ids (1-4 existing TOC IDs) whenever this block builds on, modifies, fixes, or affects another topic (do NOT leave empty when TOC has related work!).
-6. Gentle archival & STT hygiene: normalize obvious speech-to-text typos cleanly into literary wording (never quote raw gibberish as canon). Prefer letting solved sub-steps cool naturally (foreground_active / parked_needs_return) instead of aggressively archiving unless the user explicitly marked the entire topic closed with ZERO open defects.
+5. ALWAYS link related topics: populate lateral_related_topic_ids (1-4 existing TOC IDs) whenever this block builds on, modifies, fixes, or affects another topic (do NOT leave empty when TOC has related work!). If a new decision explicitly replaces or contradicts an existing TOC topic, list that old ID in supersedes_topic_ids!
+6. Clean archival & STT hygiene: normalize obvious speech-to-text typos cleanly into literary wording (never quote raw gibberish as canon). When the dialogue confirms a task/release/bugfix is completely shipped and finished with ZERO open defects, route to it so Packer can mark it completed_archived instead of leaving stale tasks open forever.
 7. Same language as user's message. Pure small-talk with zero decisions/facts/proposals -> {"meaningful": false, "pending_proposals_from_prev_assistant": [], "thematic_blocks": [], "indirectly_touched_topic_ids": []}.`;
 
 const PACKER_STEP2_SYSTEM = `You are CrossMem's Phase-2 Isolated Layer-3 Card Packer (M05 v1.30).
@@ -3101,6 +3106,38 @@ export function findDuplicateOpenTopic(db, projectKey, candidateTitle, moduleTag
     }
   }
   return bestId;
+}
+
+/**
+ * Finds open topics whose title strongly overlaps `candidateTitle` EXCEPT for opposing polarity terms
+ * (e.g. "enable X" vs "disable X"), returning them as supersede candidates for Phase-2 Packer.
+ */
+export function findOpposingOpenTopics(db, projectKey, candidateTitle, policy = null, limit = 3) {
+  const candToks = tokenizeTitleForDedupe(candidateTitle);
+  if (candToks.size < 2 || !projectKey) return [];
+  const closedList = [...CLOSED_STATES];
+  const placeholders = closedList.map(() => '?').join(', ');
+  const rawRows = db.prepare(
+    `SELECT topic_id, title, state, epistemic_status, layer2_summary, last_source, last_session_uid, scope_session_uid, source_anchors_json FROM chronicle_topics
+     WHERE project_key = ? AND kind != 'handoff' AND state NOT IN (${placeholders})
+     ORDER BY updated_at DESC LIMIT 120`
+  ).all(projectKey, ...closedList);
+  const rows = policy
+    ? filterRowsByChroniclePolicy(rawRows, policy, { forWrite: true })
+    : rawRows.filter((r) => !String(r.scope_session_uid || '').trim());
+  const hits = [];
+  for (const r of rows) {
+    const rowToks = tokenizeTitleForDedupe(r.title);
+    if (rowToks.size < 2 || !hasOpposingTitleTerms(candToks, rowToks)) continue;
+    let inter = 0;
+    for (const t of candToks) if (rowToks.has(t)) inter++;
+    const union = candToks.size + rowToks.size - inter;
+    const jac = union > 0 ? inter / union : 0;
+    if (inter >= 1 && jac >= 0.25) {
+      hits.push({ topicId: r.topic_id, title: r.title, state: r.state, epistemicStatus: r.epistemic_status, summary: String(r.layer2_summary || '').slice(0, 180), score: jac });
+    }
+  }
+  return hits.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
 function isPathInsideRoot(candidateAbs, rootAbs) {
@@ -3313,6 +3350,8 @@ export async function runAsyncCrystallizer(db, cfg, params = {}) {
       fetchImpl,
       providersOverride,
     });
+
+    if (!res.ok) return res;
 
     // Quietly auto-describe recent pending media in the background (1 batch of up to 6 files)
     let bgMediaEnriched = 0;
@@ -3566,9 +3605,25 @@ export async function runAsyncCrystallizer(db, cfg, params = {}) {
       }
 
       // Phase 2 — Isolated Layer-3 Packer for THIS single thematic block!
+      const step1SupersedeIds = Array.isArray(blk.supersedes_topic_ids)
+        ? blk.supersedes_topic_ids.map((x) => String(x || '').trim()).filter((id) => id && id !== targetId && validTocIds.has(id)).slice(0, 4)
+        : [];
+      const opposingCands = findOpposingOpenTopics(db, projectKey, frag.slice(0, 140), crystPolicy, 3)
+        .filter((c) => c.topicId !== targetId && validTocIds.has(c.topicId));
+      const candidateSupIds = [...new Set([...step1SupersedeIds, ...opposingCands.map((c) => c.topicId)])].slice(0, 5);
+      const candidateSupRows = candidateSupIds.length
+        ? candidateSupIds.map((cid) => db.prepare('SELECT topic_id, title, state, epistemic_status, layer2_summary FROM chronicle_topics WHERE topic_id = ?').get(cid)).filter(Boolean)
+        : [];
+      const supersedeCandidatesCtx = candidateSupRows.length
+        ? [
+            '## Candidate Conflicting / Superseded TOC Cards (put any ID replaced by this decision into superseded_topic_ids!)',
+            ...candidateSupRows.map((r) => `- [${r.topic_id}] (${r.state}, ${r.epistemic_status}) ${r.title}: ${String(r.layer2_summary || '').slice(0, 180)}`),
+          ].join('\n')
+        : '';
       const cardCtx = buildCardPackerContext(db, targetId, parentId);
       const step2Prompt = [
         cardCtx || '## Target Card: NEW CARD (no existing facts yet)',
+        ...(supersedeCandidatesCtx ? ['', supersedeCandidatesCtx] : []),
         '',
         `## Block Routing`,
         `action=${blk.action_taken || 'CONTINUE_OR_REFINE'} | module=${blk.module_tag || 'general'} | kind=${blk.kind || 'topic'} | claim=${blk.claim_nature || 'TECHNICAL_CLAIM'}${parentId ? ` | parent=${parentId}` : ''}`,
@@ -3623,18 +3678,23 @@ export async function runAsyncCrystallizer(db, cfg, params = {}) {
           const txt = String(op.fact_text_ru || op.fact_text || op.text || op.new_text || op.content || '').trim();
           return txt.length > 0;
         })
-        .map((op) => ({ ...op, op: 'ADD', target_fact_ids: [] }));
+        .map((op) => {
+          const txt = String(op.fact_text_ru || op.fact_text || op.text || op.new_text || op.content || '').trim();
+          return { ...op, op: 'ADD', target_fact_ids: [], fact_text_ru: txt };
+        });
       const safeFactOps = pj && Array.isArray(pj.fact_operations)
         ? ((postMergedDup || detachedWrongTarget) ? rewriteOpsToAdd(pj.fact_operations) : pj.fact_operations)
         : undefined;
       const safeCanonFacts = Array.isArray(pj?.canon_facts) && pj.canon_facts.length
         ? pj.canon_facts
         : ((!safeFactOps || (detachedWrongTarget && safeFactOps.length === 0)) ? [frag] : undefined);
-      const safeSuperseded = pj && Array.isArray(pj.superseded_topic_ids)
-        ? pj.superseded_topic_ids.filter((id) => {
-            const clean = String(id || '').trim();
-            return clean && !rejectedTargetIds.has(clean) && validTocIds.has(clean);
-          })
+      // Honor Packer's explicit judgment when it ran and returned `superseded_topic_ids` (even `[]`),
+      // only falling back to Step-1 `supersedes_topic_ids` if Packer failed or omitted the field.
+      const rawSupersededList = Array.isArray(pj?.superseded_topic_ids)
+        ? pj.superseded_topic_ids
+        : step1SupersedeIds;
+      const safeSuperseded = rawSupersededList.length
+        ? [...new Set(rawSupersededList.map((id) => String(id || '').trim()).filter((clean) => clean && clean !== targetId && !rejectedTargetIds.has(clean) && validTocIds.has(clean)))]
         : undefined;
       const savePayload = pj ? {
         action: 'upsert',
@@ -3739,6 +3799,13 @@ export async function runAsyncCrystallizer(db, cfg, params = {}) {
       }
     }
 
+    let autoCooled = 0;
+    if (applied.length > 0) {
+      try {
+        autoCooled = autoCoolStaleCards(db, projectKey, curProjTurn, { maxAgeTurns: Number(cfg?.planes?.autoCoolTurns ?? 35) }).parked;
+      } catch {}
+    }
+
     return {
       ok: true,
       meaningful: applied.length > 0 || indirectTouched > 0,
@@ -3746,6 +3813,7 @@ export async function runAsyncCrystallizer(db, cfg, params = {}) {
       pendingProposals: Array.isArray(res.json?.pending_proposals_from_prev_assistant) ? res.json.pending_proposals_from_prev_assistant.length : 0,
       blocksDecomposed: blocks.length,
       indirectTouched,
+      ...(autoCooled ? { autoCooled } : {}),
       provider: res.provider,
       ...(bgMediaEnriched ? { mediaAutoEnriched: bgMediaEnriched } : {}),
       applied,

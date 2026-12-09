@@ -164,7 +164,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     vectorModel: 'e5-small',
     decisionRerankEnabled: false,
     projectMemoryEnabled: false,
-    smartCompactEnabled: true,
+    smartCompactEnabled: false,
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -197,7 +197,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.vectorModel = (merged.vectorModel === 'gemma-300m') ? 'gemma-300m' : 'e5-small';
     merged.decisionRerankEnabled = merged.decisionRerankEnabled === true;
     merged.projectMemoryEnabled = merged.projectMemoryEnabled === true;
-    merged.smartCompactEnabled = merged.smartCompactEnabled !== false;
+    merged.smartCompactEnabled = merged.smartCompactEnabled === true;
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -4011,20 +4011,20 @@ function initToolkitFeatures() {
                 ? 'Умный разбор выключен — подключите модель во вкладке «Модели».'
                 : 'AI thesis extraction is off — connect a model in the Models tab.';
         }
-        if (err === 'no_api_key') {
+        if (err === 'no_api_key' || err === 'missing_anthropic_key' || err === 'missing_openai_base_url' || err === 'missing_openrouter_key') {
             return ru
-                ? 'API-ключ не добавлен — подключите модель во вкладке «Модели».'
-                : 'No API key configured — connect a model in the Models tab.';
+                ? 'Модель ИИ не настроена — подключите ключ или URL во вкладке «Модели».'
+                : 'AI model not configured — add your key or URL in the Models tab.';
         }
         if (/\b503\b|high demand|overloaded/i.test(detail + ' ' + err)) {
             return ru
-                ? 'Серверы провайдера временно перегружены (HTTP 503). Повторите через минуту или выберите другое подключение во вкладке «Модели» — сейчас показан базовый срез.'
-                : 'Provider servers are temporarily overloaded (HTTP 503). Retry in a minute or switch connection in Models — showing basic fallback.';
+                ? 'Серверы провайдера временно перегружены (HTTP 503). Повторите через минуту или выберите другое подключение во вкладке «Модели».'
+                : 'Provider servers are temporarily overloaded (HTTP 503). Retry in a minute or switch connection in Models.';
         }
         if (detail) {
             return ru
-                ? `ИИ не ответил (${detail}) — показан базовый срез.`
-                : `AI unavailable (${detail}) — showing basic fallback.`;
+                ? `Модель ИИ не ответила (${detail}). Нажмите «Повторить» или смените провайдер во вкладке «Модели».`
+                : `AI unavailable (${detail}). Click Retry or switch provider in Models.`;
         }
         if (/429|rate_limit|quota/i.test(err)) {
             return ru
@@ -4033,12 +4033,12 @@ function initToolkitFeatures() {
         }
         if (/timeout/i.test(err)) {
             return ru
-                ? 'Модель отвечала слишком долго — показан базовый срез. Нажми «Повторить» или смени модель.'
-                : 'Model timed out — showing basic fallback. Click Retry or switch model.';
+                ? 'Модель отвечала слишком долго. Нажмите «Повторить» или смените модель.'
+                : 'Model timed out. Click Retry or switch model.';
         }
         return ru
-            ? `ИИ временно не ответил (${err || 'ошибка'}) — показан базовый срез.`
-            : `AI briefly unavailable (${err || 'error'}) — showing basic fallback.`;
+            ? `Модель ИИ временно не ответила (${err || 'ошибка'}).`
+            : `AI briefly unavailable (${err || 'error'}).`;
     }
 
     async function refreshCrossmemUsage() {
@@ -4182,12 +4182,14 @@ function initToolkitFeatures() {
             positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, 350);
             renderContextPopover();
         });
+        const scBetaPill = mk('span', 'agy-sc-cache-tag', 'BETA');
+        scBetaPill.style.cssText = 'color:#fbbf24;border-color:rgba(251,191,36,0.38);background:rgba(245,158,11,0.12);font-weight:600;letter-spacing:0.04em;';
         hLeft.append(backBtn, mk('span', 'agy-sc-head-title', ctxSmartFullSession
             ? (ru ? 'Архив вех чата' : 'Full Chat Archive')
-            : (ru ? 'Умное сжатие чата' : 'Smart Chat Compact')));
+            : (ru ? 'Умное сжатие чата' : 'Smart Chat Compact')), scBetaPill);
 
         const hRight = mk('span', 'agy-ctx-head-right');
-        if (ctxSmartPlan && !ctxSmartLoading && !ctxSmartError) {
+        if (ctxSmartPlan && ctxSmartPlan.usedLlm && !ctxSmartLoading && !ctxSmartError) {
             const tokWrap = mk('span', '');
             tokWrap.style.cssText = 'display:inline-flex;align-items:center;font-size:12px;font-variant-numeric:tabular-nums;margin-right:4px;';
             const sBef = mk('span', '', '…'); sBef.id = 'agy-sc-tok-before'; sBef.style.opacity = '0.58';
@@ -4254,22 +4256,68 @@ function initToolkitFeatures() {
             return;
         }
 
-        // 2. Calm self-explaining subtitle (OR honest single fallback banner)
-        if (ctxSmartPlan.usedLlm) {
-            const subTxt = ctxSmartPlan.headline ? `${ctxSmartPlan.headline} ` : '';
-            const guide = ru
-                ? 'Соберёт правила для /compact — штатное сжатие сохранит всё отмеченное и выкинет лишнее.'
-                : 'Builds rules for /compact — native compaction keeps what you check and drops the rest.';
-            ctxPopover.append(mk('p', 'agy-sc-intro', subTxt + guide));
-        } else {
-            const banner = mk('div', 'agy-sc-banner');
-            banner.append(mk('span', '', formatFallbackReason(ctxSmartPlan, ru)));
-            const retry = mk('button', 'agy-sc-btn sm', ru ? 'Повторить' : 'Retry');
-            retry.type = 'button';
-            retry.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
-            banner.append(retry);
-            ctxPopover.append(banner);
+        // 2. Honest AI-only gate: Smart Compact requires a connected AI model.
+        // Without AI, show ONLY real local context telemetry + a clear button to connect a free API key!
+        if (!ctxSmartPlan.usedLlm) {
+            const wInfoNoAi = ctxSmartPlan.window || {};
+            const covNoAi = wInfoNoAi.coverage || {};
+            const bdNoAi = wInfoNoAi.breakdown || null;
+            const winNoAi = Number(wInfoNoAi.windowTurnCount || 0);
+            const totNoAi = Number(wInfoNoAi.totalSessionTurns || winNoAi);
+            const liveTokNoAi = Number((lastContextData && lastContextData.convId === ctxSmartConvId ? lastContextData.contextUsed : 0) || bdNoAi?.lastTelemetryTokens || 0);
+            const noiseNoAi = bdNoAi && bdNoAi.toolAndThinkingPct >= 10 ? bdNoAi.toolAndThinkingPct : 0;
+
+            const telCard = mk('div', 'agy-sc-card');
+            telCard.append(
+                mk('div', 'agy-sc-title', ru ? 'Чем сейчас занят контекст (локальный анализ · 0 API)' : 'Current context breakdown (local · 0 API)'),
+                mk('div', 'agy-sc-preview', ru
+                    ? `Объём: ${liveTokNoAi > 0 ? formatCompactTokens(liveTokNoAi) : '—'} · сообщений в окне: ${winNoAi} (всего в чате: ${totNoAi})${noiseNoAi ? ` · ~${noiseNoAi}% занимают логи инструментов и файлы` : ''}${covNoAi.hasCheckpoint ? ' · есть прошлый итог /compact' : ''}.`
+                    : `Size: ${liveTokNoAi > 0 ? formatCompactTokens(liveTokNoAi) : '—'} · turns in window: ${winNoAi} (total: ${totNoAi})${noiseNoAi ? ` · ~${noiseNoAi}% is tool logs & files` : ''}${covNoAi.hasCheckpoint ? ' · has prior /compact summary' : ''}.`)
+            );
+            telCard.lastChild.style.webkitLineClamp = 'unset';
+
+            const gateCard = mk('div', 'agy-sc-card');
+            const pErrCode = String(ctxSmartPlan.providerError || '');
+            const isMissingProvider = String(ctxSmartPlan.providerMode || 'off') === 'off'
+                || ['no_api_key', 'missing_anthropic_key', 'missing_openai_base_url', 'missing_openrouter_key', 'provider_off'].includes(pErrCode)
+                || /no_api_key|ключ.*не добавлен|не настроена|not configured/i.test(String(formatFallbackReason(ctxSmartPlan, ru) || ''));
+            gateCard.append(
+                mk('div', 'agy-sc-title', isMissingProvider
+                    ? (ru ? 'Для «Умного сжатия» нужна подключённая модель ИИ' : 'Smart Compact requires a connected AI model')
+                    : (ru ? 'Не удалось получить разбор от модели ИИ' : 'AI model could not analyze this chat')),
+                mk('div', 'agy-sc-preview', isMissingProvider
+                    ? (ru
+                        ? 'Без ИИ-ключа нельзя надёжно выделить решения, правила и ограничения из длинной переписки — поэтому автоматическое сжатие отключено. Подключите бесплатный Gemini API, Ollama или любой совместимый LLM.'
+                        : 'Without an AI model, decisions and constraints cannot be reliably extracted from long history — so Smart Compact stays locked. Connect a free Gemini API key, Ollama, or any compatible LLM.')
+                    : formatFallbackReason(ctxSmartPlan, ru))
+            );
+            gateCard.lastChild.style.webkitLineClamp = 'unset';
+            const gFoot = mk('div', 'agy-sc-card-foot');
+            const gBtns = mk('span', 'agy-sc-meta-right');
+            const btnOpenAi = mk('button', 'agy-sc-btn sm primary', ru ? 'Подключить модель ИИ →' : 'Connect AI model →');
+            btnOpenAi.type = 'button';
+            btnOpenAi.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartMode = false;
+                ctxPopover.classList.remove('open', 'is-smart-compact');
+                syncNativePortalOverlay();
+                if (typeof window.__agy_open_ai_models_tab === 'function') window.__agy_open_ai_models_tab();
+            });
+            const btnTryAgain = mk('button', 'agy-sc-btn sm', ru ? 'Повторить' : 'Retry');
+            btnTryAgain.type = 'button';
+            btnTryAgain.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
+            gBtns.append(btnOpenAi, btnTryAgain);
+            gFoot.append(mk('span', ''), gBtns);
+            gateCard.append(gFoot);
+            ctxPopover.append(telCard, gateCard);
+            return;
         }
+
+        const subTxt = ctxSmartPlan.headline ? `${ctxSmartPlan.headline} ` : '';
+        const guide = ru
+            ? 'Соберёт правила для /compact — проверьте отмеченные пункты и точные пути перед отправкой.'
+            : 'Builds rules for /compact — review checked items and exact paths before sending.';
+        ctxPopover.append(mk('p', 'agy-sc-intro', subTxt + guide));
 
         // 2b. Single quiet model jump -> unified (i) -> Models tab (no duplicate quota table!)
         const mLabel = ctxSmartPlan.usedLlm
@@ -5418,6 +5466,10 @@ function initToolkitFeatures() {
         titleWrap.innerHTML = AGY_CHR_PEN_SVG;
         titleWrap.append(mk('span', '', ru ? 'Память проекта' : 'Project Memory'));
         hLeft.append(titleWrap);
+        const chrBetaPill = mk('span', 'agy-sc-cache-tag', 'BETA');
+        chrBetaPill.style.cssText = 'color:#fbbf24;border-color:rgba(251,191,36,0.38);background:rgba(245,158,11,0.12);font-weight:600;letter-spacing:0.04em;';
+        chrBetaPill.title = ru ? 'Модуль активно дорабатывается' : 'Module under active development';
+        hLeft.append(chrBetaPill);
 
         const modePillTxt = provMode === 'off'
             ? (ru ? 'Нет модели' : 'No model')

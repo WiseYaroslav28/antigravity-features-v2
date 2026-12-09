@@ -574,7 +574,14 @@ function initLanguageSwitcher() {
             font-family: inherit;
             -webkit-app-region: no-drag;
             user-select: none;
+            opacity: 0;
+            pointer-events: none;
             transition: none !important;
+        }
+        .topbar-controls-wrapper.agy-topbar-ready {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 0.14s ease !important;
         }
         .topbar-controls-wrapper.show-popup { z-index: 6500; }
 
@@ -2475,19 +2482,22 @@ function initLanguageSwitcher() {
                     reqBadge.textContent = (isRu ? mod.requirement?.ru : mod.requirement?.en) || (isRu ? 'Встроен' : 'Built-in');
                 }
                 t.append(reqBadge);
-                if (mod.id === 'project-memory' && !mod.enabled) {
-                    const nb = document.createElement('span');
-                    nb.className = 'agy-mod-req';
-                    nb.style.cssText = 'color:#34d399;border-color:rgba(52,211,153,0.35);background:rgba(16,185,129,0.09);';
-                    nb.textContent = isRu ? 'Новое' : 'New';
-                    t.append(nb);
+                if (mod.beta) {
+                    const bb = document.createElement('span');
+                    bb.className = 'agy-mod-req';
+                    bb.style.cssText = 'color:#fbbf24;border-color:rgba(251,191,36,0.38);background:rgba(245,158,11,0.11);font-weight:600;letter-spacing:0.04em;';
+                    bb.textContent = 'BETA';
+                    bb.title = isRu
+                        ? 'Модуль активно дорабатывается — включается по желанию'
+                        : 'Experimental module under active development — opt-in';
+                    t.append(bb);
                 }
                 const d = document.createElement('div');
                 d.className = 'agy-mod-item-desc';
                 d.textContent = (isRu ? mod.summary?.ru : mod.summary?.en) || '';
                 left.append(t, d);
 
-                const effectiveEnabled = mod.id === 'project-memory'
+                const effectiveEnabled = mod.requiresModel
                     ? Boolean(mod.enabled && hasModel)
                     : Boolean(mod.enabled);
                 const sw = document.createElement('div');
@@ -4905,6 +4915,38 @@ function initLanguageSwitcher() {
     }
     window.__agy_sync_topbar = scheduleTopbarSync;
 
+    const topbarMountedAt = performance.now();
+    let topbarReadyRevealed = false;
+    let topbarBootMo = null;
+    function revealTopbarOnce() {
+        if (topbarReadyRevealed) return;
+        topbarReadyRevealed = true;
+        wrapper.classList.add('agy-topbar-ready');
+        if (topbarBootMo) {
+            try { topbarBootMo.disconnect(); } catch (e) {}
+            topbarBootMo = null;
+        }
+    }
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+        topbarBootMo = new MutationObserver(() => {
+            if (topbarReadyRevealed) {
+                try { topbarBootMo.disconnect(); } catch (e) {}
+                topbarBootMo = null;
+                return;
+            }
+            if (document.querySelector('div.absolute.right-0.z-50')) {
+                scheduleTopbarSync();
+            }
+        });
+        try { topbarBootMo.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    }
+    const topbarBootRevealTimer = setTimeout(() => {
+        if (!topbarReadyRevealed) {
+            syncTopbarPosition();
+            revealTopbarOnce();
+        }
+    }, 1150);
+
     let observedTitlebar = null;
     let observedCorner = null;
     let observedChatRight = null;
@@ -5021,12 +5063,14 @@ function initLanguageSwitcher() {
             let targetRight = null;
             let refRect = null;
             let usedToolbarSlot = false;
+            let computedTop = null;
 
             const cornerSlotRight = cornerRect && cornerRect.width > 0 && cornerRect.left > w * 0.5
                 ? Math.max(40, Math.round(w - cornerRect.left + 6))
                 : null;
             const cornerSlotLeftX = cornerSlotRight !== null ? (w - cornerSlotRight - wrapWidth) : 0;
 
+            const isBootHydrating = !topbarReadyRevealed && (performance.now() - topbarMountedAt) < 1100;
             const canUseCornerSlot =
                 cornerSlotRight !== null &&
                 cornerItems.length > 1 &&
@@ -5036,6 +5080,17 @@ function initLanguageSwitcher() {
             if (canUseCornerSlot) {
                 targetRight = cornerSlotRight;
                 refRect = cornerIconBtns.length ? cornerIconBtns[0].getBoundingClientRect() : cornerItems[0].getBoundingClientRect();
+            } else if (isBootHydrating) {
+                // Prevent startup jump down to the lower toolbar row while the top-right `⋮` corner is still hydrating!
+                if (cornerSlotRight !== null) {
+                    targetRight = cornerSlotRight;
+                    refRect = cornerIconBtns.length
+                        ? cornerIconBtns[0].getBoundingClientRect()
+                        : (cornerItems.length ? cornerItems[0].getBoundingClientRect() : cornerRect);
+                } else {
+                    targetRight = 210;
+                    computedTop = 6;
+                }
             } else if (firstTbLeft !== null && firstTbLeft > 120) {
                 targetRight = Math.max(44, Math.round(w - firstTbLeft + 6));
                 refRect = steadyTbVertRect;
@@ -5057,7 +5112,6 @@ function initLanguageSwitcher() {
                 window.__antigravity_padded_toolbar = usedToolbarSlot ? toolbar : null;
             }
 
-            let computedTop = null;
             if (refRect && refRect.height > 0) {
                 const btnCenterY = refRect.top + refRect.height / 2;
                 const wrapRect = wrapper.getBoundingClientRect();
@@ -5092,6 +5146,9 @@ function initLanguageSwitcher() {
                 const row2Top = tmBottom > 0 ? Math.round(tmBottom + 6) : (tbTop >= 32 ? Math.round(tbTop - 14) : (isWinPlatform ? 41 : 6));
                 wrapper.style.top = row2Top + 'px';
                 wrapper.style.right = '16px';
+            }
+            if (!topbarReadyRevealed && (canUseCornerSlot || !isBootHydrating)) {
+                revealTopbarOnce();
             }
         } catch (e) {}
     }
@@ -6132,6 +6189,8 @@ function initLanguageSwitcher() {
             try { window.removeEventListener('blur', onWindowBlurClosePopup); } catch (e) {}
             if (localTopbarRo) { try { localTopbarRo.disconnect(); } catch (e) {} }
             if (localCornerMo) { try { localCornerMo.disconnect(); } catch (e) {} }
+            if (topbarBootMo) { try { topbarBootMo.disconnect(); topbarBootMo = null; } catch (e) {} }
+            clearTimeout(topbarBootRevealTimer);
             try { endTour({ restoreFocus: false }); } catch (e) {}
             try { window.removeEventListener('resize', onTourResizeOrScroll); } catch (e) {}
             try { if (popupCard) popupCard.removeEventListener('scroll', onTourResizeOrScroll); } catch (e) {}

@@ -292,7 +292,11 @@ Usage:
         if (sr?.project_key && sr.project_key !== 'global-unassigned') projectKey = sr.project_key;
       }
       if (!projectKey && wsPath) {
-        projectKey = resolveProjectKey(wsPath, { skipGit: true }).projectKey;
+        try {
+          projectKey = resolveProjectKey(wsPath).projectKey;
+        } catch {
+          projectKey = resolveProjectKey(wsPath, { skipGit: true }).projectKey;
+        }
       }
       if (!projectKey && sessionUid) {
         const sr = db.prepare('SELECT project_key FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
@@ -462,7 +466,8 @@ Usage:
                   try {
                     const obj = JSON.parse(ln);
                     if (obj?.type === 'CHECKPOINT') {
-                      liveTailMark = String(obj.step || obj.timestamp || obj.created_at || st.size);
+                      const mark = obj.step_index ?? obj.step ?? obj.timestamp ?? obj.created_at ?? '';
+                      if (mark !== '') liveTailMark = String(mark);
                       break;
                     }
                   } catch {}
@@ -478,6 +483,12 @@ Usage:
 
       if (event === 'SessionStart') {
         if (injectMode === 'on_demand' || !projectKey) { console.log('{}'); return; }
+        if (sessionUid) {
+          try {
+            const subRow = db.prepare('SELECT is_subagent FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
+            if (subRow && Number(subRow.is_subagent) === 1) { console.log('{}'); return; }
+          } catch {}
+        }
         const sc = buildChronicleShowcase(db, cfg, { workspace: projectKey, sessionUid, preset: 'compact', stablePrefix: true });
         const totalOpen = (sc.counts?.plane1 || 0) + (sc.counts?.plane2 || 0) + (sc.counts?.plane3 || 0) + (sc.counts?.handoffs || 0);
         if (sc.ok && totalOpen > 0) {
@@ -501,6 +512,13 @@ Usage:
 
       if (event === 'UserPromptSubmit' || event === 'PreInvocation') {
         if (injectMode !== 'every_turn' || !projectKey) { console.log('{}'); return; }
+        // Skip subagent sessions so helper subagents never eat main-project memory tokens!
+        if (sessionUid) {
+          try {
+            const subRow = db.prepare('SELECT is_subagent FROM sessions WHERE session_uid = ? LIMIT 1').get(sessionUid);
+            if (subRow && Number(subRow.is_subagent) === 1) { console.log('{}'); return; }
+          } catch {}
+        }
         const queryText = String(payload.lastUserInput || payload.prompt || '').trim();
         const queryHash = queryText
           ? crypto.createHash('sha256').update(queryText).digest('hex').slice(0, 16)

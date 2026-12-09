@@ -6,6 +6,7 @@ import { resolveChronicleMemoryPolicy } from './config.js';
 import {
   buildHierarchicalToc,
   CLOSED_STATES,
+  filterRowsByChroniclePolicy,
   listChronicleCardsByPlanes,
   makeDeterministicHandoffId,
   normalizeLinkedFiles,
@@ -13,7 +14,7 @@ import {
 } from './chronicle.js';
 import { enrichMediaItemsParallel } from './media_indexer.js';
 import { resolveProjectKey } from './project_key.js';
-import { applyChronicleDiffOps, callGeminiDecisions, callJsonLlm } from './providers.js';
+import { applyChronicleDiffOps, callGeminiDecisions, callJsonLlm, filterGroundedLinkedFiles } from './providers.js';
 import { redactText } from './redactor.js';
 
 const SMALL_TALK_RE = /^(ok|okay|ок|окей|да|нет|yes|no|yep|nope|ага|угу|спс|спасибо|thanks|thank you|thx|cool|great|супер|отлично|круто|ясно|понял|поняла|понятно|ладно|готово|done|good|nice|got it|lgtm|👍|✅|\+1)[\s.!?,]*$/i;
@@ -21,10 +22,40 @@ const SMALL_TALK_RE = /^(ok|okay|ок|окей|да|нет|yes|no|yep|nope|аг�
 const VALID_TAGS = new Set(['active', 'rule', 'decision', 'todo', 'done', 'dead_end', 'media', 'note']);
 const VALID_MODES = new Set(['keep', 'brief', 'drop']);
 
+const MIDDLE_SIGNAL_RULES = [
+  { re: /(?:^|[^a-zа-яё0-9_])(?:никогда|ни\s+в\s+коем\s+случае|запрет\w*|не\s+удаляй\w*|не\s+трогай\w*|не\s+пушить|never|must\s+not|do\s+not|forbidden)(?=$|[^a-zа-яё0-9_])/iu, w: 4.0 },
+  { re: /(?:^|[^a-zа-яё0-9_])(?:отмен[аеуыия]\w*|решени[еяй]\w*|критическ\w*|ограничени\w*|утвержд\w*|осторожн\w*|decision\w*|revers\w*|rollback|cancel(?:led|ed)?|breaking|topic_[a-z0-9_]+)/iu, w: 3.5 },
+  { re: /(?:[a-zA-Z0-9_.-]+\.(?:js|mjs|cjs|ts|tsx|py|sql|json|go|rs|sh|ps1):[0-9]{1,5})(?=$|[^0-9])/, w: 3.0 },
+  { re: /(?:^|[^a-zа-яё0-9_])(?:typeerror|referenceerror|syntaxerror|rangeerror|err_[a-z_]+|eperm|enoent|http\s+[45]\d\d|stack\s*trace|стектрейс\w*)/iu, w: 2.8 },
+  { re: /(?:--[a-z][a-z0-9-]{2,}|(?:^|[^a-zа-яё0-9_])(?:port|порт)\s*[:=]?\s*\d{2,5}\b|(?:^|[^a-zа-яё0-9_])(?:batch|limit|timeout|ttl)\s*[:=]?\s*\d+)/iu, w: 2.2 },
+];
+
+function scoreMiddleTurnSignal(msg) {
+  const txt = String(msg?.text || '');
+  if (!txt || txt.length < 18) return 0;
+  // Penalize repetitive giant log dumps so they never crowd out concise rules
+  if (txt.length > 6000) return 0.2;
+  let score = 0;
+  for (const r of MIDDLE_SIGNAL_RULES) {
+    if (r.re.test(txt)) score += r.w;
+  }
+  if (score > 0 && msg.role === 'user') score += 1.2;
+  return score;
+}
+
 function estimateTokens(text) {
   const s = String(text || '');
   if (!s) return 0;
-  return Math.max(1, Math.ceil(s.length / 3.6));
+  let cyr = 0;
+  let ascii = 0;
+  let other = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0x0400 && c <= 0x04FF) cyr++;
+    else if (c < 128) ascii++;
+    else other++;
+  }
+  return Math.max(1, Math.ceil(cyr / 1.9 + ascii / 3.8 + other / 1.3));
 }
 
 function estimateRawMediaTokens(row) {
@@ -496,34 +527,55 @@ export function buildActiveWindowSkeleton(db, sessionUid, opts = {}) {
     usedChars += cpBlock.length + 1;
   }
 
-  // Sample non-checkpoint turns evenly if there are very many; otherwise keep ALL of them!
+  // Sample non-checkpoint turns while rescuing high-signal middle turns (hard constraints, reversals, stack traces)!
   let chosenRest = restMsgs;
   let omittedMiddle = 0;
+  let rescuedMiddleCount = 0;
   const restTurnCap = Math.max(8, maxTurnsInSkeleton - (cpRow ? 1 : 0));
   if (restMsgs.length > restTurnCap) {
     if (fullSession) {
       chosenRest = sampleEvenly(restMsgs, restTurnCap);
       omittedMiddle = restMsgs.length - chosenRest.length;
     } else {
-      const keepHead = Math.min(10, Math.floor(restTurnCap * 0.2));
-      const keepTail = restTurnCap - keepHead;
-      omittedMiddle = restMsgs.length - keepHead - keepTail;
-      chosenRest = [...restMsgs.slice(0, keepHead), ...restMsgs.slice(restMsgs.length - keepTail)];
+      const keepHead = Math.min(8, Math.floor(restTurnCap * 0.14));
+      const middleSlots = Math.min(16, Math.floor(restTurnCap * 0.25));
+      const keepTail = Math.max(8, restTurnCap - keepHead - middleSlots);
+      const midSlice = restMsgs.slice(keepHead, restMsgs.length - keepTail);
+      const scoredMid = midSlice
+        .map((m, idx) => ({ m, idx, s: scoreMiddleTurnSignal(m) }))
+        .filter((x) => x.s >= 2.0)
+        .sort((a, b) => b.s - a.s)
+        .slice(0, middleSlots)
+        .sort((a, b) => a.idx - b.idx)
+        .map((x) => x.m);
+      rescuedMiddleCount = scoredMid.length;
+      const unusedMidSlots = middleSlots - rescuedMiddleCount;
+      const finalTail = Math.min(restMsgs.length - keepHead, keepTail + unusedMidSlots);
+      const tailStartIdx = restMsgs.length - finalTail;
+      const rescuedDedup = scoredMid.filter((m) => m.turn_index < (restMsgs[tailStartIdx]?.turn_index ?? Infinity));
+      rescuedMiddleCount = rescuedDedup.length;
+      chosenRest = [...restMsgs.slice(0, keepHead), ...rescuedDedup, ...restMsgs.slice(tailStartIdx)];
+      omittedMiddle = Math.max(0, restMsgs.length - chosenRest.length);
     }
   }
 
   const remainingChars = Math.max(1600, maxSkeletonChars - usedChars);
   const perTurnBudget = Math.max(240, Math.min(2000, Math.floor(remainingChars / Math.max(1, chosenRest.length))));
+  let emittedOmitMarker = false;
 
   for (let i = 0; i < chosenRest.length; i++) {
     const m = chosenRest[i];
-    if (!fullSession && omittedMiddle > 0 && i === Math.min(10, Math.floor(restTurnCap * 0.2))) {
-      lines.push(`... [${omittedMiddle} earlier turns omitted from skeleton; retrievable via memory_read_turns] ...`);
+    if (!fullSession && omittedMiddle > 0 && !emittedOmitMarker && i > 0 && (m.turn_index - chosenRest[i - 1].turn_index) > 1) {
+      lines.push(`... [${omittedMiddle} routine middle turns omitted (${rescuedMiddleCount} high-signal turns rescued); retrievable via memory_read_turns] ...`);
+      emittedOmitMarker = true;
     }
     const cleanText = redactText(String(m.text || '').replace(/\s+/g, ' ').trim(), { maxLen: perTurnBudget });
     const tools = m.tool_summary ? ` [tools: ${String(m.tool_summary).slice(0, 80)}]` : '';
     const line = `[#${m.turn_index} ${m.role}]${tools} ${cleanText}`;
-    if (usedChars + line.length > maxSkeletonChars && i < chosenRest.length - 4) continue;
+    if (usedChars + line.length > maxSkeletonChars && i < chosenRest.length - 4) {
+      omittedMiddle++;
+      continue;
+    }
     lines.push(line);
     usedChars += line.length + 1;
   }
@@ -718,10 +770,10 @@ export async function extractSmartCompactPlan(db, cfg, opts = {}) {
     return { ok: false, error: 'Provide sessionUid or workspace to build a Smart Compact plan.' };
   }
 
-  // 1. Slice active context window skeleton (sized safely for Gemma 4's 16K TPM when explicitly picked)
+  // 1. Slice active context window skeleton (aligned strictly BELOW callJsonLlm's safe cap so zero double-chopping occurs!)
   const configuredModel = String(opts.model || cfg?.chronicle?.model || 'auto').trim() || 'auto';
   const isGemmaDirect = configuredModel.startsWith('gemma-4');
-  const defaultChars = isGemmaDirect ? 20_000 : (opts.fullSession ? 28_000 : 34_000);
+  const defaultChars = isGemmaDirect ? 11_000 : (opts.fullSession ? 20_500 : 21_500);
   const skeleton = sessionRow
     ? buildActiveWindowSkeleton(db, sessionRow.session_uid, {
         sessionRow,
@@ -747,17 +799,24 @@ export async function extractSmartCompactPlan(db, cfg, opts = {}) {
       };
   const breakdown = (!opts.fullSession && sessionRow) ? analyzeActiveWindowTranscript(sessionRow) : null;
 
-  // 2. Load linked Chronicle cards
-  const cards = projectKey
+  // 2. Load linked Chronicle cards (respecting project/chat memory scope policy!)
+  const compactPolicy = resolveChronicleMemoryPolicy(cfg, {
+    projectKey,
+    sessionUid: sessionRow?.session_uid || sessionUid,
+    hostSource: sessionRow?.source || opts.hostSource,
+  });
+  const rawCards = projectKey
     ? db.prepare(`
-        SELECT topic_id, kind, module_tag, title, state, epistemic_status, pinned,
-               layer2_summary, layer3_json, linked_files_json, last_touched_turn
+        SELECT topic_id, kind, module_tag, title, state, epistemic_status, pinned, version,
+               layer2_summary, layer3_json, linked_files_json, last_source, last_session_uid,
+               scope_session_uid, source_anchors_json, last_touched_turn
         FROM chronicle_topics
         WHERE project_key = ?
         ORDER BY pinned DESC, last_touched_turn DESC
-        LIMIT 40
+        LIMIT 80
       `).all(projectKey)
     : [];
+  const cards = filterRowsByChroniclePolicy(rawCards, compactPolicy).slice(0, 40);
 
   // 3. Load session media rows & total count (pending files auto-describe in PARALLEL below!)
   const rawMedia = loadSessionMediaRows(db, sessionRow?.session_uid || '', projectKey, Number(opts.maxMedia || 20));
@@ -867,9 +926,10 @@ export async function extractSmartCompactPlan(db, cfg, opts = {}) {
   const extractConcreteRefs = (txt) => {
     const src = String(txt || '');
     const shas = [...new Set([...src.matchAll(/\b(?:commit|коммит|SHA|HEAD|->|\.\.)[\s:`=#"']*([0-9a-f]{7,10})\b/gi)].map((m) => m[1].toLowerCase()))].slice(0, 8);
+    const fileLineRefs = [...new Set([...src.matchAll(/\b(?:(?:src|scripts|bin|test|docs)\/)?[a-zA-Z0-9._-]+\.(?:js|mjs|cjs|ts|tsx|py|sql|json|go|rs|html|css):[0-9]{1,5}\b/g)].map((m) => m[0]))].slice(0, 8);
     const paths = [...new Set([...src.matchAll(/(?:[A-Z]:\\[^\s`"'<>|,;)]+|(?:src|scripts|bin|test|docs)\/[a-zA-Z0-9._/-]+\.[a-z0-9]{1,6})/g)].map((m) => m[0].replace(/[.,;:]+$/, '')))].slice(0, 10);
     const branches = [...new Set([...src.matchAll(/\b(?:next\/[a-z0-9._/-]+|feat\/[a-z0-9._/-]+|fix\/[a-z0-9._/-]+)\b/gi)].map((m) => m[0]))].slice(0, 4);
-    return { shas, paths: normalizeLinkedFiles(paths, [], 10), branches };
+    return { shas, paths: normalizeLinkedFiles(paths, [], 10), fileLineRefs, branches };
   };
   const chronicleSnapshot = loadChronicleSnapshot();
   const concreteRefs = extractConcreteRefs(skeleton.skeletonText);
@@ -910,7 +970,9 @@ export async function extractSmartCompactPlan(db, cfg, opts = {}) {
   const isTimelineArchive = isArchiveMode && skeleton.coverage?.kind === 'checkpoints_timeline';
   const cacheKey = `${sessionRow ? sessionRow.session_uid : `proj:${projectKey}`}::${isArchiveMode ? 'archive' : 'active'}::${cacheLang}`;
   const lastMsg = skeleton.windowMsgs[skeleton.windowMsgs.length - 1];
-  const cardsSig = cards.length ? `${cards.length}:${cards[0].topic_id}:${cards[0].last_touched_turn}` : '0';
+  const cardsSig = cards.length
+    ? crypto.createHash('sha1').update(cards.map((c) => `${c.topic_id}:${c.version || 1}:${c.last_touched_turn || 0}`).join(',')).digest('hex').slice(0, 12)
+    : '0';
   const fingerprint = crypto.createHash('sha256').update([
     'v3',
     skeleton.totalSessionTurns,
@@ -1068,11 +1130,15 @@ export async function extractSmartCompactPlan(db, cfg, opts = {}) {
         const rawKeepEst = estimateTokens(`${title}\n${detail}`);
         const keepTokens = Math.min(origTokens, Math.max(Math.round(rawKeepEst * 2.2), Math.round(origTokens * 0.45)));
         const briefTokens = estimateTokens(`${title}: ${briefLine}`);
+        const maxTurnBound = Math.max(0, (skeleton.totalSessionTurns || 1) - 1);
         const turnRefs = Array.isArray(t?.turn_refs)
-          ? t.turn_refs.map(Number).filter((n) => Number.isInteger(n) && n >= 0).slice(0, 12)
+          ? t.turn_refs.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && (!skeleton.totalSessionTurns || n <= maxTurnBound)).slice(0, 12)
           : [];
-        const linkedFiles = Array.isArray(t?.linked_files)
+        const rawThesisFiles = Array.isArray(t?.linked_files)
           ? t.linked_files.map(String).filter(Boolean).slice(0, 8)
+          : [];
+        const linkedFiles = rawThesisFiles.length
+          ? filterGroundedLinkedFiles(db, projectKey, rawThesisFiles, `${skeleton.skeletonText}\n${cardsText}`, [])
           : [];
         return {
           id: String(t?.id || `t${i + 1}`).replace(/[^a-zA-Z0-9_-]/g, '') || `t${i + 1}`,
@@ -1436,10 +1502,11 @@ export function compileCompactInstructions(plan, overrides = {}) {
   // Build concise, concrete /compact instruction (~1.8–3.2 KB instead of 12 KB of old media!)
   const cp = [];
   if (plan?.headline) cp.push(`Context focus: ${plan.headline}`);
-  if (cleanLinkedFiles.length || cRefs.shas?.length || cRefs.branches?.length) {
+  if (cleanLinkedFiles.length || cRefs.fileLineRefs?.length || cRefs.shas?.length || cRefs.branches?.length) {
     const refParts = [];
     if (plan?.gitBranch || cRefs.branches?.length) refParts.push(`branch: ${plan.gitBranch || cRefs.branches.join(', ')}`);
     if (cRefs.shas?.length) refParts.push(`commits: ${cRefs.shas.slice(0, 6).join(', ')}`);
+    if (cRefs.fileLineRefs?.length) refParts.push(`exact lines: ${cRefs.fileLineRefs.slice(0, 6).join(', ')}`);
     if (cleanLinkedFiles.length) refParts.push(`key files: ${cleanLinkedFiles.slice(0, 8).join(', ')}`);
     cp.push(`Exact anchors: ${refParts.join(' | ')}`);
   }
@@ -1580,7 +1647,7 @@ export function compileCompactInstructions(plan, overrides = {}) {
     workspace: plan?.projectKey || '',
     title: `Handoff: ${previewLine(plan?.headline || plan?.projectLabel || plan?.sessionTitle || 'Session', 64)}`,
     state: 'foreground_active',
-    epistemicStatus: 'verified',
+    epistemicStatus: 'unverified',
     goal: previewLine(plan?.headline || '', 260),
     layer2Summary: [
       plan?.headline || '',
@@ -1695,16 +1762,23 @@ export function prepareCompactDigest(db, cfg, opts = {}) {
     return { ok: false, error: 'Provide either sessionUid or workspace to prepare a compaction digest.' };
   }
 
-  const cards = projectKey
+  const digestPolicy = resolveChronicleMemoryPolicy(cfg, {
+    projectKey,
+    sessionUid: sessionRow?.session_uid || opts.sessionUid,
+    hostSource: sessionRow?.source || opts.hostSource,
+  });
+  const rawDigestCards = projectKey
     ? db.prepare(`
         SELECT topic_id, kind, module_tag, title, state, epistemic_status, pinned,
-               layer2_summary, layer3_json, linked_files_json, last_source, last_touched_turn, updated_at
+               layer2_summary, layer3_json, linked_files_json, last_source, last_session_uid,
+               scope_session_uid, source_anchors_json, last_touched_turn, updated_at
         FROM chronicle_topics
         WHERE project_key = ?
         ORDER BY pinned DESC, last_touched_turn DESC, updated_at DESC
-        LIMIT 120
+        LIMIT 160
       `).all(projectKey)
     : [];
+  const cards = filterRowsByChroniclePolicy(rawDigestCards, digestPolicy).slice(0, 120);
 
   const keepFullCards = [];
   const briefCards = [];
@@ -1776,6 +1850,12 @@ export function prepareCompactDigest(db, cfg, opts = {}) {
     `).all(sessionRow.session_uid);
     totalTurns = msgs.length;
     const tailStart = Math.max(0, msgs.length - recentTurnsKeep);
+    let latestCpIdx = -1;
+    if (msgs.length > 12) {
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        if (msgs[i].role === 'checkpoint') { latestCpIdx = i; break; }
+      }
+    }
 
     for (let i = 0; i < msgs.length; i++) {
       const m = msgs[i];
@@ -1785,15 +1865,32 @@ export function prepareCompactDigest(db, cfg, opts = {}) {
         const snippet = redactText(m.text, { maxLen: 1200 });
         keepRecentTurns.push({ turnIndex: m.turn_index, role: m.role, createdAt: m.created_at, text: snippet, estTokens: estimateTokens(snippet) });
         afterTurnsTokens += estimateTokens(snippet);
+      } else if (i === latestCpIdx) {
+        const cpSnippet = previewLine(extractCheckpointCore(m.text, 900), 420);
+        briefTurns.push({ turnIndex: m.turn_index, role: 'checkpoint', createdAt: m.created_at, anchor: `${sessionRow.session_uid}#${m.turn_index}`, preview: cpSnippet, origTokens: tok, signal: 99 });
       } else if (m.role === 'checkpoint' || isLowSignalTurn(m)) {
         dropTurns.push({ turnIndex: m.turn_index, role: m.role, reason: m.role === 'checkpoint' ? 'older checkpoint' : 'short ack / small-talk', preview: previewLine(m.text, 60), estTokens: tok });
       } else {
-        briefTurns.push({ turnIndex: m.turn_index, role: m.role, createdAt: m.created_at, anchor: `${sessionRow.session_uid}#${m.turn_index}`, preview: previewLine(m.text, 130), origTokens: tok });
+        const sig = scoreMiddleTurnSignal(m);
+        briefTurns.push({ turnIndex: m.turn_index, role: m.role, createdAt: m.created_at, anchor: `${sessionRow.session_uid}#${m.turn_index}`, preview: previewLine(m.text, 160), origTokens: tok, signal: sig });
       }
     }
     if (briefTurns.length > maxBriefTurns) {
-      const overflow = briefTurns.splice(0, briefTurns.length - maxBriefTurns);
-      for (const o of overflow) dropTurns.push({ turnIndex: o.turnIndex, role: o.role, reason: 'earlier turn (retrievable via memory_read_turns)', preview: o.preview.slice(0, 60), estTokens: o.origTokens });
+      // Keep highest-signal turns (latest checkpoint signal=99, constraints, reversals, stack traces) + newest turns!
+      const highSig = briefTurns
+        .filter((b) => (b.signal || 0) >= 2.0)
+        .sort((a, b) => (b.signal - a.signal) || (b.turnIndex - a.turnIndex));
+      const keepSet = new Set(highSig.slice(0, Math.ceil(maxBriefTurns * 0.6)).map((b) => b.turnIndex));
+      for (let i = briefTurns.length - 1; i >= 0 && keepSet.size < maxBriefTurns; i--) {
+        keepSet.add(briefTurns[i].turnIndex);
+      }
+      const kept = [];
+      for (const b of briefTurns) {
+        if (keepSet.has(b.turnIndex)) kept.push(b);
+        else dropTurns.push({ turnIndex: b.turnIndex, role: b.role, reason: 'earlier turn (retrievable via memory_read_turns)', preview: b.preview.slice(0, 60), estTokens: b.origTokens });
+      }
+      briefTurns.length = 0;
+      briefTurns.push(...kept);
     }
     for (const bt of briefTurns) afterTurnsTokens += estimateTokens(`#${bt.turnIndex} (${bt.role}): ${bt.preview}`);
   }
@@ -1816,17 +1913,24 @@ export function prepareCompactDigest(db, cfg, opts = {}) {
   const handoffDraft = {
     action: 'upsert', kind: 'handoff', workspace: projectKey,
     title: sessionRow ? `Handoff: ${previewLine(sessionRow.title || sessionRow.session_uid, 60)}` : `Handoff: ${projRow?.label || projectKey}`,
-    state: 'foreground_active', epistemicStatus: 'verified',
+    state: 'foreground_active', epistemicStatus: 'unverified',
     layer2Summary: keepFullCards.slice(0, 5).map((c) => `[${c.topicId}] ${c.title}`).join('; ') || 'Compact session checkpoint.',
     nextSteps: nextStepsPool.slice(0, 6),
     linkedFiles: [...linkedFilesSet].slice(0, 10),
     source: sessionRow?.source || '', sessionUid: sessionRow?.session_uid || '',
   };
 
+  const highSignalBrief = briefTurns
+    .filter((b) => (b.signal || 0) >= 2.0)
+    .sort((a, b) => (b.signal - a.signal) || (b.turnIndex - a.turnIndex))
+    .slice(0, 8)
+    .sort((a, b) => a.turnIndex - b.turnIndex);
   const compactPrompt = [
     'Keep exact wording and details for:',
     ...keepFullCards.slice(0, 8).map((c) => `- [${c.topicId}] ${c.title} (${c.state}, ${c.epistemicStatus})`),
     ...openDefects.slice(0, 5).map((d) => `- Open defect (${d.topicId}): ${d.title}`),
+    ...highSignalBrief.map((b) => `- [#${b.turnIndex} ${b.role}] ${b.preview}`),
+    ...(keepRecentTurns.length ? ['Recent active turns:', ...keepRecentTurns.slice(-4).map((t) => `- [#${t.turnIndex} ${t.role}] ${previewLine(t.text, 240)}`)] : []),
     ...(briefCards.length ? ['Compress to 1-line anchors:', ...briefCards.slice(0, 10).map((b) => `- [${b.topicId}] ${b.title}`)] : []),
     ...(mediaAnchors.length ? ['Media (compressed description + link):', ...mediaAnchors.map((m) => `- [${m.kind}] ${m.fileName}: ${m.l0}`)] : []),
   ].join('\n');

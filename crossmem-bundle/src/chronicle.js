@@ -51,10 +51,18 @@ export const DEFECT_STATUSES = Object.freeze([
 ]);
 
 const PRESET_CHAR_BUDGETS = Object.freeze({
-  compact: 9500,   // ~3,200-3,500 Cyrillic-aware tokens soft budget for WHOLE lossless L3 bin-packing (hard cap ~6k tok)
+  compact: 7200,   // ~2,200 real Cyrillic-aware tokens soft budget for WHOLE lossless L3 bin-packing (hard cap ~3.2k tok)
   balanced: 14000, // ~3,500-5,000 tokens (default — full Plane 1 depth, zero amnesia!)
   deep: 28000,     // ~7,000-10,000 tokens
 });
+
+const PROMPT_WRAPPER_TAG_RE = /<\s*(\/?)\s*(SYSTEM_MESSAGE|USER_REQUEST|ADDITIONAL_METADATA|CONTEXT_SUMMARY)\b[^>]*>/gi;
+
+export function sanitizePromptTags(text) {
+  const s = String(text || '');
+  if (!s || !s.includes('<')) return s;
+  return s.replace(PROMPT_WRAPPER_TAG_RE, (_, slash, tag) => `[${slash}${tag}]`);
+}
 
 const MAX_FACT_SLOT_CHARS = 400;
 const MAX_LINEAGE_CHARS = 220;
@@ -68,10 +76,17 @@ const REAL_FILE_EXT_RE = /\.[a-z0-9]{1,8}$/i;
 function estimateTokens(text) {
   const s = String(text || '');
   if (!s) return 0;
-  // Accurate Cyrillic/CJK-aware estimate (~2.4 chars/tok for non-ASCII, ~4.0 chars/tok for ASCII)
-  const nonAscii = (s.match(/[^\x00-\x7F]/g) || []).length;
-  const ascii = s.length - nonAscii;
-  return Math.ceil(nonAscii / 2.4 + ascii / 4.0);
+  // Realistic BPE estimate: Cyrillic ~1.9 chars/tok, ASCII/code ~3.8 chars/tok, other non-ASCII/emoji ~1.3 chars/tok
+  let cyr = 0;
+  let ascii = 0;
+  let other = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0x0400 && c <= 0x04FF) cyr++;
+    else if (c < 128) ascii++;
+    else other++;
+  }
+  return Math.ceil(cyr / 1.9 + ascii / 3.8 + other / 1.3);
 }
 
 export function buildCardMaterialHash(c) {
@@ -135,7 +150,7 @@ export function makeDeterministicHandoffId(sessionUid) {
 }
 
 function normalizeTitleL1(title) {
-  const clean = redactText(String(title || '').replace(/\s+/g, ' ').replace(/[.]+$/, '').trim(), { maxLen: 140 });
+  const clean = sanitizePromptTags(redactText(String(title || '').replace(/\s+/g, ' ').replace(/[.]+$/, '').trim(), { maxLen: 140 }));
   const words = clean.split(' ').filter(Boolean);
   if (words.length <= 14) return clean;
   return words.slice(0, 14).join(' ') + '…';
@@ -272,7 +287,7 @@ function normalizeFactText(rawText, steps, maxAllowedStep = 0) {
   const mergedSteps = [...new Set([...(steps || []), ...safeParsed].map((n) => Math.trunc(Number(n))).filter((n) => Number.isFinite(n) && n > 0))].sort((a, b) => a - b);
   const suffix = formatStepSuffix(mergedSteps);
   const maxBody = Math.max(80, MAX_FACT_SLOT_CHARS - (suffix ? suffix.length + 1 : 0));
-  const body = redactText(clean.replace(/^\[\s*(?:Ф|F)\d+\s*\]\s*/i, '').trim(), { maxLen: maxBody });
+  const body = sanitizePromptTags(redactText(clean.replace(/^\[\s*(?:Ф|F)\d+\s*\]\s*/i, '').trim(), { maxLen: maxBody }));
   return { text: body, steps: mergedSteps, isTransient: TRANSIENT_FACT_RE.test(body) };
 }
 
@@ -346,7 +361,7 @@ export function applyFactOperations(existingFacts, operations = [], curStep = 1,
   for (const opObj of (Array.isArray(operations) ? operations : [])) {
     if (!opObj || typeof opObj !== 'object') continue;
     const rawOp = String(opObj.op || opObj.action || 'ADD').toUpperCase().trim();
-    const rawText = String(opObj.fact_text_ru || opObj.text || opObj.fact || '').trim();
+    const rawText = sanitizePromptTags(String(opObj.fact_text_ru || opObj.fact_text || opObj.text || opObj.fact || opObj.new_text || opObj.content || '').trim());
     const targetsRaw = Array.isArray(opObj.target_fact_ids)
       ? opObj.target_fact_ids
       : (Array.isArray(opObj.targetFactIds) ? opObj.targetFactIds : (opObj.targetId ? [opObj.targetId] : []));
@@ -1302,16 +1317,16 @@ export function saveChronicleCard(db, cfg, params = {}) {
   }
 
   const layer2 = (!lockCanon && params.layer2Summary !== undefined)
-    ? redactText(String(params.layer2Summary || '').trim(), { maxLen: 1200 })
+    ? sanitizePromptTags(redactText(String(params.layer2Summary || '').trim(), { maxLen: 1200 }))
     : (existing?.layer2_summary || '');
   const goal = (!lockCanon && params.goal !== undefined)
-    ? redactText(String(params.goal || '').trim(), { maxLen: 400 })
+    ? sanitizePromptTags(redactText(String(params.goal || '').trim(), { maxLen: 400 }))
     : (prevL3.goal || '');
   const rationale = (!lockCanon && params.rationale !== undefined)
-    ? redactText(String(params.rationale || '').trim(), { maxLen: 1200 })
+    ? sanitizePromptTags(redactText(String(params.rationale || '').trim(), { maxLen: 1200 }))
     : (prevL3.rationale || '');
   const nextSteps = Array.isArray(params.nextSteps)
-    ? params.nextSteps.slice(0, 12).map((s) => redactText(String(s || '').trim(), { maxLen: 240 })).filter(Boolean)
+    ? params.nextSteps.slice(0, 12).map((s) => sanitizePromptTags(redactText(String(s || '').trim(), { maxLen: 240 }))).filter(Boolean)
     : (prevL3.nextSteps || []);
 
   const disputedPositions = Array.isArray(params.disputedPositions) && params.disputedPositions.length
@@ -1621,7 +1636,7 @@ export function buildLocalPreTurnRadar(db, cfg, opts = {}) {
     externalSources: opts.externalSources,
   });
   const rawRows = db.prepare(
-    'SELECT topic_id, title, module_tag, state, layer2_summary, layer3_json, linked_files_json, parent_topic_id, last_source, last_session_uid, scope_session_uid, source_anchors_json FROM chronicle_topics WHERE project_key = ? LIMIT 600'
+    'SELECT topic_id, title, module_tag, state, epistemic_status, layer2_summary, layer3_json, linked_files_json, parent_topic_id, last_source, last_session_uid, scope_session_uid, source_anchors_json FROM chronicle_topics WHERE project_key = ? LIMIT 600'
   ).all(projectKey);
   const allRows = filterRowsByChroniclePolicy(rawRows, radarPolicy);
   if (!allRows.length) {
@@ -1698,14 +1713,19 @@ export function buildLocalPreTurnRadar(db, cfg, opts = {}) {
         else if (hay.includes(tok)) { score += isShortFollowUp ? 0.35 : 0.15; prevTokHits++; }
       }
     }
+    const epMult = r.epistemic_status === 'user_canon' ? 1.18
+      : r.epistemic_status === 'verified' ? 1.08
+      : r.epistemic_status === 'disputed' || r.epistemic_status === 'refuted' ? 0.65
+      : 0.92;
+    const weightedScore = score * epMult;
     if (isClosed) {
       // Closed/archived cards require DIRECT match in user's query (never revived by prevAssistantText noise!)
       const hasDirectQuerySignal = queryIdHit || queryFileHit || queryTitleHits >= 1 || (queryTokHits >= 2 && queryFtsHits.has(r.topic_id));
       if (hasDirectQuerySignal && score >= 2.0) {
-        scored.push({ topicId: r.topic_id, score, isClosed: true, parentId: String(r.parent_topic_id || '') });
+        scored.push({ topicId: r.topic_id, score: weightedScore, isClosed: true, parentId: String(r.parent_topic_id || '') });
       }
     } else if (score >= 1.8 && (queryTokHits >= 1 || prevTokHits >= 1 || ftsScoreMap.has(r.topic_id))) {
-      scored.push({ topicId: r.topic_id, score, isClosed: false, parentId: String(r.parent_topic_id || '') });
+      scored.push({ topicId: r.topic_id, score: weightedScore, isClosed: false, parentId: String(r.parent_topic_id || '') });
     }
   }
 
@@ -1958,11 +1978,19 @@ function classifyCardsIntoPlanes(db, cards, cfg, opts = {}) {
     moveToP2(plane3);
   }
 
-  // Density & recency tie-breaker sort
+  // Strict-weak-order (transitive) sort: pinned -> 6-step recency bucket -> trust (`user_canon > verified > unverified`) -> exact step -> density
+  const epistemicRank = (ep) => (
+    ep === 'user_canon' ? 0 : ep === 'verified' ? 1 : ep === 'unverified' ? 2 : ep === 'disputed' ? 3 : 4
+  );
+  const stepBucket = (s) => Math.floor(Math.max(0, Number(s ?? 99)) / 6);
   const byPriority = (a, b) => {
     const ca = a.card || a;
     const cb = b.card || b;
     if (Boolean(cb.pinned) !== Boolean(ca.pinned)) return cb.pinned ? 1 : -1;
+    const bDiff = stepBucket(ca.directStepsAgo) - stepBucket(cb.directStepsAgo);
+    if (bDiff !== 0) return bDiff;
+    const epDiff = epistemicRank(ca.epistemicStatus) - epistemicRank(cb.epistemicStatus);
+    if (epDiff !== 0) return epDiff;
     if (ca.directStepsAgo !== cb.directStepsAgo) return ca.directStepsAgo - cb.directStepsAgo;
     if (cb.activeDensity10 !== ca.activeDensity10) return cb.activeDensity10 - ca.activeDensity10;
     if (cb.totalWeight100 !== ca.totalWeight100) return cb.totalWeight100 - ca.totalWeight100;
@@ -2240,7 +2268,7 @@ export function buildChronicleShowcase(db, cfg, params = {}) {
     const links = db.prepare(
       'SELECT from_topic_id, to_topic_id, relation, note FROM chronicle_links WHERE from_topic_id = ? OR to_topic_id = ?'
     ).all(card.topicId, card.topicId);
-    const rendered = formatL3Block(card);
+    const rendered = sanitizePromptTags(formatL3Block(card));
     return {
       ok: true,
       mode: 'focus_l3',
@@ -2309,7 +2337,7 @@ export function buildChronicleShowcase(db, cfg, params = {}) {
     const lines = parallelRows.length
       ? parallelRows.map((r) => `- [${r.source}] ${r.title || r.session_uid} (${r.turn_count} turns, branch:${r.git_branch || '-'}, updated:${r.last_activity_at.slice(0, 16)}) -> ${r.session_uid}`)
       : ['(No parallel active chats in the last 24h)'];
-    const rendered = `## Parallel Active Chats (${parallelHours}h)\n` + lines.join('\n');
+    const rendered = sanitizePromptTags(`## Parallel Active Chats (${parallelHours}h)\n` + lines.join('\n'));
     return {
       ok: true,
       mode: 'active-chats',
@@ -2359,10 +2387,26 @@ export function buildChronicleShowcase(db, cfg, params = {}) {
   for (const h of handoffs) recordToc(h);
   for (const x of plane1) recordToc(x.card);
   for (const x of plane2) recordToc(x.card);
+  const epOrder = (ep) => (ep === 'user_canon' ? 0 : ep === 'verified' ? 1 : ep === 'unverified' ? 2 : 3);
   const p3BacklogCount = plane3.filter((x) => x.card.state === 'deferred_backlog').length;
   const collapseBacklogP3 = p3BacklogCount > 35;
-  for (const x of plane3) {
-    if (collapseBacklogP3 && x.card.state === 'deferred_backlog' && !x.revived) continue;
+  const collapseCompactP3 = isCompact && plane3.length > 20;
+  const orderedP3All = [...plane3].sort((a, b) => {
+    const rA = a.revived ? 0 : (a.card.pinned ? 1 : (countOpenDefects(a.card) > 0 ? 2 : (a.card.state === 'deferred_backlog' ? 4 : 3)));
+    const rB = b.revived ? 0 : (b.card.pinned ? 1 : (countOpenDefects(b.card) > 0 ? 2 : (b.card.state === 'deferred_backlog' ? 4 : 3)));
+    if (rA !== rB) return rA - rB;
+    const eDiff = epOrder(a.card.epistemicStatus) - epOrder(b.card.epistemicStatus);
+    if (eDiff !== 0) return eDiff;
+    return (a.card.directStepsAgo ?? 999) - (b.card.directStepsAgo ?? 999);
+  });
+  const compactP3DirectLimit = 15;
+  for (let i = 0; i < orderedP3All.length; i++) {
+    const x = orderedP3All[i];
+    if (collapseCompactP3) {
+      if (i >= compactP3DirectLimit && !x.revived && !x.card.pinned) continue;
+    } else if (collapseBacklogP3 && x.card.state === 'deferred_backlog' && !x.revived) {
+      continue;
+    }
     recordToc(x.card);
   }
 
@@ -2395,14 +2439,16 @@ export function buildChronicleShowcase(db, cfg, params = {}) {
     // hard safety cap ~6k tok; always emit >= 1 top active/revived match completely lossless!).
     const orderedP1 = isCompact
       ? [...plane1].sort((a, b) => {
-          const rank = (x) => (x.revived ? 0 : ((x.card.directStepsAgo ?? 99) <= 4 ? 1 : 2));
+          const rank = (x) => (x.revived ? 0 : (x.card.pinned && (x.card.directStepsAgo ?? 0) <= 10 ? 1 : ((x.card.directStepsAgo ?? 99) <= 4 ? 2 : 3)));
           const rDiff = rank(a) - rank(b);
           if (rDiff !== 0) return rDiff;
+          const eDiff = epOrder(a.card.epistemicStatus) - epOrder(b.card.epistemicStatus);
+          if (eDiff !== 0) return eDiff;
           return (a.card.directStepsAgo ?? 999) - (b.card.directStepsAgo ?? 999);
         })
       : plane1;
-    const softL3Tok = Number(params.softTokenBudget || 3500);
-    const hardL3Tok = Number(params.hardTokenBudget || 6000);
+    const softL3Tok = Number(params.softTokenBudget || 2200);
+    const hardL3Tok = Number(params.hardTokenBudget || 3200);
     let l3Count = 0;
     let l3Tokens = 0;
     let p1Chars = 0;
@@ -2421,7 +2467,7 @@ export function buildChronicleShowcase(db, cfg, params = {}) {
           l3Tokens += cardTok;
           injectedVersions[card.topicId] = buildCardMaterialHash(card);
         } else {
-          const hintTag = revived ? `${revived} · HIGH_MATCH -> focusItemId="${card.topicId}"` : (card.pinned ? 'PINNED' : `focusItemId="${card.topicId}"`);
+          const hintTag = revived ? `${revived} · HIGH_MATCH -> focusItemId="${card.topicId}"` : `focusItemId="${card.topicId}"`;
           text = formatL1Line(card, hintTag);
         }
       } else {
@@ -2454,19 +2500,37 @@ export function buildChronicleShowcase(db, cfg, params = {}) {
   }
 
   if (plane3.length) {
-    const backlogCount = plane3.filter((x) => x.card.state === 'deferred_backlog').length;
-    if (backlogCount <= 35) {
-      // Keep radar-lifted first, then active/urgent open cards ahead of deferred_backlog; list ALL!
-      const p3Rank = (x) => (x.revived ? 0 : (x.card.state === 'deferred_backlog' ? 2 : 1));
-      const orderedP3 = [...plane3].sort((a, b) => p3Rank(a) - p3Rank(b));
+    if (collapseCompactP3) {
+      const directLines = [];
+      const cooledByMod = new Map();
+      for (let i = 0; i < orderedP3All.length; i++) {
+        const { card, revived } = orderedP3All[i];
+        if (i < compactP3DirectLimit || revived || card.pinned) {
+          directLines.push(formatL1Line(card, revived));
+        } else {
+          const m = card.moduleTag || 'general';
+          cooledByMod.set(m, (cooledByMod.get(m) || 0) + 1);
+        }
+      }
+      if (cooledByMod.size) {
+        const modParts = [...cooledByMod.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([m, cnt]) => `${m}:${cnt}`);
+        const totalCooled = [...cooledByMod.values()].reduce((a, b) => a + b, 0);
+        const extraMods = cooledByMod.size > 10 ? `, +${cooledByMod.size - 10} mods` : '';
+        directLines.push(`- (+${totalCooled} cooled open topics [${modParts.join(', ')}${extraMods}] — use memory_search or memory_showcase(module="..."))`);
+      }
+      pushSection('## Plane 3 — Open Radar (Top active & cooled module index)', directLines);
+    } else if (!collapseBacklogP3) {
       pushSection(
         '## Plane 3 — Open Radar (All open topics · never hidden until closed)',
-        orderedP3.map(({ card, revived }) => formatL1Line(card, revived))
+        orderedP3All.map(({ card, revived }) => formatL1Line(card, revived))
       );
     } else {
       const urgent = [];
       const backlogByMod = new Map();
-      for (const { card, revived } of plane3) {
+      for (const { card, revived } of orderedP3All) {
         if (card.state === 'deferred_backlog' && !revived) {
           const m = card.moduleTag || 'general';
           backlogByMod.set(m, (backlogByMod.get(m) || 0) + 1);
@@ -2506,9 +2570,9 @@ export function buildChronicleShowcase(db, cfg, params = {}) {
     ? ' · scope=chat-only (isolated)'
     : (!policy.allSourcesEnabled ? ` · sources=${policy.allowedSources.join(',')}` : '');
   const header = `# CrossMem Chronicle Showcase (preset=${preset} · project=${projectKey || 'all'}${scopeLabel} · open=${plane1.length + plane2.length + plane3.length + handoffs.length} · quarantine=${quarantine.length} · archived=${archivedToc.length})\n> Tip: When citing a fact from this project memory, mention the source briefly & naturally (e.g. «из памяти проекта»); skip if irrelevant. Verify unverified cards against live files before editing.`;
-  const rendered = sections.length
+  const rendered = sanitizePromptTags(sections.length
     ? `${header}\n\n${sections.join('\n\n')}`
-    : `${header}\n\n(No Chronicle cards saved yet for this ${policy.isChatIsolated ? 'isolated chat' : 'project'}.)`;
+    : `${header}\n\n(No Chronicle cards saved yet for this ${policy.isChatIsolated ? 'isolated chat' : 'project'}.)`);
 
   return {
     ok: true,
@@ -2549,8 +2613,10 @@ export function buildDeltaShowcase(fullShowcase, prevInjectedVersions = {}, prev
   const src = fullShowcase?._deltaSource;
   if (!src) return { ok: true, unchanged: true, rendered: '', approxTokens: 0, injectedVersions: nextVers, tocMap: nextToc };
 
-  const softTok = Number(opts.softTokenBudget || 3500);
-  const hardTok = Number(opts.hardTokenBudget || 6000);
+  const softTok = Number(opts.softTokenBudget || 2000);
+  const hardTok = Number(opts.hardTokenBudget || 3200);
+  const maxDeltaL3 = Number(opts.maxDeltaL3 || 2);
+  const epOrderDelta = (ep) => (ep === 'user_canon' ? 0 : ep === 'verified' ? 1 : ep === 'unverified' ? 2 : 3);
   const l3Blocks = [];
   const overflowPointers = [];
   const emittedThisTurn = new Set();
@@ -2568,7 +2634,11 @@ export function buildDeltaShowcase(fullShowcase, prevInjectedVersions = {}, prev
     ...handoffCands,
     ...(src.plane1 || []),
     ...cooledUpdates,
-  ].sort((a, b) => (a.revived ? 0 : 1) - (b.revived ? 0 : 1));
+  ].sort((a, b) => {
+    const rDiff = (a.revived ? 0 : 1) - (b.revived ? 0 : 1);
+    if (rDiff !== 0) return rDiff;
+    return epOrderDelta(a.card.epistemicStatus) - epOrderDelta(b.card.epistemicStatus);
+  });
 
   for (const { card, revived } of candidates) {
     if (emittedThisTurn.has(card.topicId)) continue;
@@ -2577,11 +2647,13 @@ export function buildDeltaShowcase(fullShowcase, prevInjectedVersions = {}, prev
     const isFreshRevival = revived === 'REVIVED_FROM_ARCHIVE' && !alreadySame;
     const isRadarFocus = Boolean(revived) && !alreadySame;
     const isUpdatedPreviouslyInjected = Boolean(prevVers[card.topicId]) && !alreadySame;
-    if (!isFreshRevival && !isRadarFocus && !isUpdatedPreviouslyInjected) continue;
+    const isBrandNewPlane1 = !prevToc[card.topicId] && !alreadySame && (card.directStepsAgo ?? 99) <= 2;
+    if (!isFreshRevival && !isRadarFocus && !isUpdatedPreviouslyInjected && !isBrandNewPlane1) continue;
 
     const full = formatL3Block(card, revived, src.titleMap);
     const t = estimateTokens(full);
-    if (l3Blocks.length === 0 || (tokUsed + t) <= softTok || (isFreshRevival && (tokUsed + t) <= hardTok)) {
+    const underCountCap = l3Blocks.length < maxDeltaL3 || isFreshRevival;
+    if (l3Blocks.length === 0 || (underCountCap && ((tokUsed + t) <= softTok || (isFreshRevival && (tokUsed + t) <= hardTok)))) {
       l3Blocks.push(full);
       tokUsed += t;
       nextVers[card.topicId] = hash;
@@ -2613,7 +2685,8 @@ export function buildDeltaShowcase(fullShowcase, prevInjectedVersions = {}, prev
       if (c) addedToc.push(`~ ${formatL1Line(c)}`);
     }
   }
-  const removedIds = Object.keys(prevToc).filter((tid) => !nextToc[tid] && !excludedSet.has(tid));
+  // Never report still-open cards (e.g. collapsed into compact Plane 3 module summary) as "Closed/archived"!
+  const removedIds = Object.keys(prevToc).filter((tid) => !nextToc[tid] && !excludedSet.has(tid) && !cardById.has(tid));
   for (const tid of removedIds) {
     delete nextVers[tid];
   }
@@ -2633,7 +2706,7 @@ export function buildDeltaShowcase(fullShowcase, prevInjectedVersions = {}, prev
     }
     parts.push(`### Map Updates\n${tLines.join('\n')}`);
   }
-  const rendered = parts.join('\n\n');
+  const rendered = sanitizePromptTags(parts.join('\n\n'));
   return {
     ok: true,
     unchanged: false,
@@ -2644,6 +2717,41 @@ export function buildDeltaShowcase(fullShowcase, prevInjectedVersions = {}, prev
     injectedVersions: nextVers,
     tocMap: nextToc,
   };
+}
+
+/**
+ * Deterministic stale-card cooling sweep: parks untouched non-pinned, 0-defect `foreground_active`
+ * cards older than `maxAgeTurns` (default 35 project turns) so open card lists never bloat endlessly.
+ */
+export function autoCoolStaleCards(db, projectKey, currentTurn = 0, opts = {}) {
+  if (!projectKey) return { parked: 0, ids: [] };
+  const maxAge = Math.max(12, Number(opts.maxAgeTurns ?? 35));
+  const curT = Number(currentTurn) || nextProjectTurnSeq(db, projectKey) - 1;
+  if (curT <= maxAge) return { parked: 0, ids: [] };
+  const cutoff = curT - maxAge;
+  const rows = db.prepare(`
+    SELECT topic_id, layer3_json, last_direct_touched_turn, last_touched_turn
+    FROM chronicle_topics
+    WHERE project_key = ?
+      AND state = 'foreground_active'
+      AND kind != 'handoff'
+      AND pinned = 0
+      AND COALESCE(NULLIF(last_direct_touched_turn, 0), last_touched_turn, 0) <= ?
+    LIMIT 60
+  `).all(projectKey, cutoff);
+  const now = new Date().toISOString();
+  const upd = db.prepare(`UPDATE chronicle_topics SET state = 'parked_needs_return', updated_at = ? WHERE topic_id = ?`);
+  const parkedIds = [];
+  for (const r of rows) {
+    const l3 = safeJsonParse(r.layer3_json, {});
+    const openDefs = Array.isArray(l3.knownDefects)
+      ? l3.knownDefects.filter((d) => d && d.status !== 'resolved' && d.status !== 'closed').length
+      : 0;
+    if (openDefs > 0) continue;
+    upd.run(now, r.topic_id);
+    parkedIds.push(r.topic_id);
+  }
+  return { parked: parkedIds.length, ids: parkedIds };
 }
 
 /**

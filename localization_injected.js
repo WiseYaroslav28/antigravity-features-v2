@@ -119,7 +119,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.0.2';
+const AGY_TOOLKIT_VERSION = '5.1.0';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -9023,7 +9023,198 @@ const dictUi = {
     "banked reset": "запасной сброс",
     "speech recognition service is failing, and the current model doesn't support direct audio file input.": "Служба распознавания речи недоступна, а текущая модель не поддерживает прямой ввод аудиофайлов.",
     "your crowdstrike falcon mcp server url": "URL вашего MCP-сервера CrowdStrike Falcon",
-    "no command.": "Нет команды."
+    "no command.": "Нет команды.",
+
+    // === v5.1.0: AntiGravity 44.9.1 full UI + Swarm/SSH/Credits/Computer-Use gaps ===
+    "5-hour usage limit reached": "Достигнут 5-часовой лимит использования",
+    "your plans": "Ваши тарифы",
+    "your plan (adc)": "Ваш тариф (ADC)",
+    "select plan": "Выбрать тариф",
+    "loading plans...": "Загрузка тарифов...",
+    "other plan options": "Другие варианты тарифа",
+    "no plan found": "Тариф не найден",
+    "no plan found for this account. antigravity may not be set up or available for your organization yet.": "Для этого аккаунта тариф не найден. Возможно, AntiGravity ещё не настроен или недоступен для вашей организации.",
+    "organization prepaid ai credits are empty": "Предоплаченные AI-кредиты организации исчерпаны",
+    "pay-as-you-go usage is not enabled": "Оплата по факту использования не включена",
+    "pay only for the tokens you use, billed through gemini platform api.": "Платите только за использованные токены через Gemini Platform API.",
+    "i have a gemini enterprise plan or a google cloud project": "У меня есть тариф Gemini Enterprise или проект Google Cloud",
+    "use a gemini enterprise license purchased on your own google cloud project.": "Используйте лицензию Gemini Enterprise, приобретённую в вашем проекте Google Cloud.",
+    "use enterprise sso": "Использовать корпоративный SSO",
+    "workforce identity federation url": "URL федерации удостоверений (Workforce Identity Federation)",
+    "please verify your account to continue using antigravity.": "Подтвердите свой аккаунт, чтобы продолжить использование AntiGravity.",
+    "having trouble? let us know": "Возникли проблемы? Сообщите нам",
+    "get more access": "Получить больше доступа",
+    "guided model selection": "Автоподбор уровня мышления моделей",
+    "use each model's recommended thinking level. turn off to choose thinking levels manually.": "Использовать рекомендуемый уровень размышлений каждой модели. Отключите для ручного выбора.",
+    "checkpoint": "Контрольная точка",
+    "checkpoint (intent only)": "Контрольная точка (только намерение)",
+    "copy message link": "Копировать ссылку на сообщение",
+    "message link copied": "Ссылка на сообщение скопирована",
+    "quote in reply": "Цитировать в ответе",
+    "react with": "Добавить реакцию",
+    "bookmark thread": "Добавить ветку в закладки",
+    "reply in thread": "Ответить в ветке",
+    "parent thread": "Родительская ветка",
+    "snooze": "Отложить",
+    "snooze conversation": "Отложить диалог",
+    "snoozed": "Отложено",
+    "in 1 hour": "Через 1 час",
+    "in 3 hours": "Через 3 часа",
+    "tomorrow": "Завтра",
+    "next week": "На следующей неделе",
+    "wake now": "Разбудить сейчас",
+    "close split view": "Закрыть разделённый вид",
+    "back to split view": "Вернуться к разделённому виду",
+    "type a message or attach a file to send": "Введите сообщение или прикрепите файл для отправки",
+    "attachment removed": "Вложение удалено",
+    "deleted conversation": "Удалённый диалог",
+    "original conversation was deleted": "Исходный диалог был удалён",
+    "unarchive the main conversation to insert": "Разархивируйте основной диалог, чтобы вставить",
+    "the main conversation's input isn't available right now.": "Поле ввода основного диалога сейчас недоступно.",
+    "expand 1 earlier update": "Показать 1 предыдущее обновление",
+    "hide details": "Скрыть подробности",
+    "hide all": "Скрыть все",
+    "collapse": "Свернуть",
+    "latest status": "Последний статус",
+    "about": "О программе",
+    "confirmation": "Подтверждение",
+    "secondary action": "Дополнительное действие",
+    "a few things to know.": "Несколько важных деталей.",
+    "comment on plan": "Комментировать план",
+    "message": "Сообщение",
+    "keep:": "Оставить:",
+    "agent settings and permissions for conversations outside of workspaces.": "Настройки и разрешения агента для диалогов вне рабочих пространств.",
+    "inherits your global permissions when working in these conversations.": "В этих диалогах наследуются ваши глобальные разрешения.",
+    "this workspace overrides your global permission settings.": "Это рабочее пространство переопределяет глобальные настройки разрешений.",
+    "manage project folders.": "Управление папками проекта.",
+    "manage project resources.": "Управление ресурсами проекта.",
+    "manage workspace folders.": "Управление папками рабочего пространства.",
+    "manage workspace resources.": "Управление ресурсами рабочего пространства.",
+    "manage workspace folders and settings.": "Управление папками и настройками рабочего пространства.",
+    "manage workspace resources and settings.": "Управление ресурсами и настройками рабочего пространства.",
+    "manage workspace folders, agent settings, and permissions.": "Управление папками, настройками агента и разрешениями рабочего пространства.",
+    "manage workspace resources, agent settings, and permissions.": "Управление ресурсами, настройками агента и разрешениями рабочего пространства.",
+    "workspace setting": "Настройка рабочего пространства",
+    "project setting": "Настройка проекта",
+    "workspace deleted": "Рабочее пространство удалено",
+    "project deleted": "Проект удалён",
+    "duplicate workspace name": "Дублирующееся имя рабочего пространства",
+    "duplicate project name": "Дублирующееся имя проекта",
+    "a workspace with this name already exists.": "Рабочее пространство с таким именем уже существует.",
+    "a file already exists at": "Файл уже существует по пути",
+    "no workspaces": "Нет рабочих пространств",
+    "no workspaces found": "Рабочие пространства не найдены",
+    "no workspaces found. switch locations to continue.": "Рабочие пространства не найдены. Переключите расположение, чтобы продолжить.",
+    "no matching workspaces": "Подходящие рабочие пространства не найдены",
+    "no projects": "Нет проектов",
+    "no projects found": "Проекты не найдены",
+    "no projects found. switch locations to continue.": "Проекты не найдены. Переключите расположение, чтобы продолжить.",
+    "no matching projects": "Подходящие проекты не найдены",
+    "this workspace isn't available here right now.": "Это рабочее пространство сейчас здесь недоступно.",
+    "this project isn't available here right now.": "Этот проект сейчас здесь недоступен.",
+    "the selected workspace can't be found. switch locations to send.": "Выбранное рабочее пространство не найдено. Переключите расположение для отправки.",
+    "the selected project can't be found. switch locations to send.": "Выбранный проект не найден. Переключите расположение для отправки.",
+    "its workspaces appear when it reconnects.": "Его рабочие пространства появятся после повторного подключения.",
+    "its projects appear when it reconnects.": "Его проекты появятся после повторного подключения.",
+    "unknown worktree": "Неизвестный worktree",
+    "using default workspace name": "Используется имя рабочего пространства по умолчанию",
+    "using default worktree name": "Используется имя worktree по умолчанию",
+    "working copy": "Рабочая копия",
+    "app permissions were reset. every app asks again.": "Разрешения приложений сброшены. Каждое приложение запросит доступ заново.",
+    "no saved app permissions.": "Нет сохранённых разрешений приложений.",
+    "never allow": "Никогда не разрешать",
+    "granted": "Разрешено",
+    "request access": "Запросить доступ",
+    "trusting applies from your next message.": "Доверие применится со следующего сообщения.",
+    "unverified": "Не проверено",
+    "private": "Приватный",
+    "shared": "Общий",
+    "published": "Опубликовано",
+    "member": "Участник",
+    "mentioned": "Упомянут",
+    "failed to select workspace:": "Не удалось выбрать рабочее пространство:",
+    "your mcp servers": "Ваши MCP-серверы",
+    "add a remote mcp server by url to use its tools in your agents.": "Добавьте удалённый MCP-сервер по URL, чтобы использовать его инструменты в агентах.",
+    "review plugin before installing": "Проверьте плагин перед установкой",
+    "review skill before installing": "Проверьте навык перед установкой",
+    "plugin installed:": "Плагин установлен:",
+    "couldn't load the suggested plugin.": "Не удалось загрузить рекомендованный плагин.",
+    "the suggested plugin isn't in the marketplace.": "Рекомендованный плагин отсутствует в магазине.",
+    "sign in with oauth": "Войти через OAuth",
+    "sign in to": "Войти в",
+    "retry loading": "Повторить загрузку",
+    "retry loading sign-in for": "Повторить загрузку входа для",
+    "enter your server url to connect an account.": "Введите URL сервера для подключения аккаунта.",
+    "enter your server url to continue to oauth sign-in.": "Введите URL сервера для перехода к входу через OAuth.",
+    "enter your server hostname to connect an account.": "Введите имя хоста сервера для подключения аккаунта.",
+    "enter your server hostname to continue to oauth sign-in.": "Введите имя хоста сервера для перехода к входу через OAuth.",
+    "your connection expired. enter your server url to reconnect.": "Срок подключения истёк. Введите URL сервера для переподключения.",
+    "your connection expired. enter your server hostname to reconnect.": "Срок подключения истёк. Введите имя хоста сервера для переподключения.",
+    "new secret for": "Новый секрет для",
+    "secret for": "Секрет для",
+    "secret for a new": "Секрет для нового",
+    "needs relaunch": "Требуется перезапуск",
+    "relaunch": "Перезапустить",
+    "relaunching...": "Перезапуск...",
+    "adding": "Добавление",
+    "enabling": "Включение",
+    "computer use": "Управление компьютером",
+    "computer is working": "Компьютер выполняет задачу",
+    "computer access ready": "Доступ к компьютеру готов",
+    "computer access required": "Требуется доступ к компьютеру",
+    "computer view is unavailable": "Просмотр экрана компьютера недоступен",
+    "could not connect to computer view": "Не удалось подключиться к просмотру экрана",
+    "no active computer session": "Нет активной сессии управления компьютером",
+    "screen is locked": "Экран заблокирован",
+    "window hidden for privacy": "Окно скрыто для конфиденциальности",
+    "device control and data access": "Управление устройством и доступ к данным",
+    "dictation": "Диктовка",
+    "microphone access for": "Доступ к микрофону для",
+    "microphone access for this ssh host was denied. quit and reopen the app to be asked again.": "Доступ к микрофону для этого SSH-хоста запрещён. Закройте и снова откройте приложение для повторного запроса.",
+    "how loud antigravity's voice is.": "Громкость голоса AntiGravity.",
+    "clicked element in browser": "Выполнен клик по элементу в браузере",
+    "clicking element in browser": "Клик по элементу в браузере",
+    "no cookies found for": "Cookie не найдены для",
+    "no cookies found for the selected sites in chrome.": "Для выбранных сайтов в Chrome не найдены cookie.",
+    "cookie name is required.": "Необходимо указать имя cookie.",
+    "environment paused. click to resume it and load the image.": "Среда приостановлена. Нажмите, чтобы возобновить и загрузить изображение.",
+    "environment paused. click to resume it and load the video.": "Среда приостановлена. Нажмите, чтобы возобновить и загрузить видео.",
+    "failed to load video": "Не удалось загрузить видео",
+    "enlarged media": "Увеличенное медиа",
+    "latest screenshot": "Последний скриншот",
+    "full screen": "На весь экран",
+    "choose which agents to show in your sidebar.": "Выберите, каких агентов показывать на боковой панели.",
+    "agent emotes": "Эмоции агентов",
+    "play hover and status emotes on agent avatars": "Воспроизводить анимации эмоций на аватарах агентов при наведении и смене статуса",
+    "new team agent": "Новый агент команды",
+    "subagent worker": "Субагент-исполнитель",
+    "subagent cleared": "Субагент очищен",
+    "worker environment lockdown failed": "Не удалось изолировать среду воркера",
+    "sent as a quiet fyi (delivered on next turn without waking agent)": "Отправлено тихим уведомлением (будет доставлено на следующем ходе без пробуждения агента)",
+    "forked conversation ready": "Ответвление диалога готово",
+    "the conversation this was forked from is no longer available.": "Исходный диалог, от которого сделано ответвление, больше недоступен.",
+    "the server returned no conversation to fork into.": "Сервер не вернул диалог для создания ответвления.",
+    "existing thread found": "Найдена существующая ветка",
+    "multiple matching threads": "Найдено несколько подходящих веток",
+    "route here": "Направить сюда",
+    "route to this thread": "Направить в эту ветку",
+    "dismiss matching open threads": "Скрыть подходящие открытые ветки",
+    "dismiss routing error": "Скрыть ошибку маршрутизации",
+    "could not check open threads": "Не удалось проверить открытые ветки",
+    "could not create thread": "Не удалось создать ветку",
+    "could not send to": "Не удалось отправить в",
+    "could not send to selected thread": "Не удалось отправить в выбранную ветку",
+    "best of n is not supported on remote control conversations.": "Режим Best of N не поддерживается в диалогах удалённого управления.",
+    "an automation with this name already exists on this computer. run it remotely, or go back and rename it.": "Автоматизация с таким именем уже существует на этом компьютере. Запустите её удалённо или вернитесь и переименуйте.",
+    "scheduled automation is running now.": "Запланированная автоматизация сейчас выполняется.",
+    "suggested sending input to command": "Предложено отправить ввод команде",
+    "suggested sending termination request to command": "Предложено отправить запрос на завершение команды",
+    "rejected sending input to command": "Отправка ввода команде отклонена",
+    "rejected sending termination request to command": "Запрос на завершение команды отклонён",
+    "downloads,": "Загрузки,",
+    "downloads, in progress": "Загрузки (выполняется)",
+    "pushed to": "Отправлено в",
+    "shortcut": "Горячая клавиша"
 };
 
 // ===== [MODULE: src/dict-plugins.js] =====
@@ -27013,7 +27204,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     vectorModel: 'e5-small',
     decisionRerankEnabled: false,
     projectMemoryEnabled: false,
-    smartCompactEnabled: true,
+    smartCompactEnabled: false,
     starPromptDone: false,
     firstSeenAt: 0
 };
@@ -27046,7 +27237,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.vectorModel = (merged.vectorModel === 'gemma-300m') ? 'gemma-300m' : 'e5-small';
     merged.decisionRerankEnabled = merged.decisionRerankEnabled === true;
     merged.projectMemoryEnabled = merged.projectMemoryEnabled === true;
-    merged.smartCompactEnabled = merged.smartCompactEnabled !== false;
+    merged.smartCompactEnabled = merged.smartCompactEnabled === true;
     merged.starPromptDone = merged.starPromptDone === true;
     merged.firstSeenAt = Number.isFinite(fsa) && fsa > 0 ? Math.floor(fsa) : 0;
     return merged;
@@ -30860,20 +31051,20 @@ function initToolkitFeatures() {
                 ? 'Умный разбор выключен — подключите модель во вкладке «Модели».'
                 : 'AI thesis extraction is off — connect a model in the Models tab.';
         }
-        if (err === 'no_api_key') {
+        if (err === 'no_api_key' || err === 'missing_anthropic_key' || err === 'missing_openai_base_url' || err === 'missing_openrouter_key') {
             return ru
-                ? 'API-ключ не добавлен — подключите модель во вкладке «Модели».'
-                : 'No API key configured — connect a model in the Models tab.';
+                ? 'Модель ИИ не настроена — подключите ключ или URL во вкладке «Модели».'
+                : 'AI model not configured — add your key or URL in the Models tab.';
         }
         if (/\b503\b|high demand|overloaded/i.test(detail + ' ' + err)) {
             return ru
-                ? 'Серверы провайдера временно перегружены (HTTP 503). Повторите через минуту или выберите другое подключение во вкладке «Модели» — сейчас показан базовый срез.'
-                : 'Provider servers are temporarily overloaded (HTTP 503). Retry in a minute or switch connection in Models — showing basic fallback.';
+                ? 'Серверы провайдера временно перегружены (HTTP 503). Повторите через минуту или выберите другое подключение во вкладке «Модели».'
+                : 'Provider servers are temporarily overloaded (HTTP 503). Retry in a minute or switch connection in Models.';
         }
         if (detail) {
             return ru
-                ? `ИИ не ответил (${detail}) — показан базовый срез.`
-                : `AI unavailable (${detail}) — showing basic fallback.`;
+                ? `Модель ИИ не ответила (${detail}). Нажмите «Повторить» или смените провайдер во вкладке «Модели».`
+                : `AI unavailable (${detail}). Click Retry or switch provider in Models.`;
         }
         if (/429|rate_limit|quota/i.test(err)) {
             return ru
@@ -30882,12 +31073,12 @@ function initToolkitFeatures() {
         }
         if (/timeout/i.test(err)) {
             return ru
-                ? 'Модель отвечала слишком долго — показан базовый срез. Нажми «Повторить» или смени модель.'
-                : 'Model timed out — showing basic fallback. Click Retry or switch model.';
+                ? 'Модель отвечала слишком долго. Нажмите «Повторить» или смените модель.'
+                : 'Model timed out. Click Retry or switch model.';
         }
         return ru
-            ? `ИИ временно не ответил (${err || 'ошибка'}) — показан базовый срез.`
-            : `AI briefly unavailable (${err || 'error'}) — showing basic fallback.`;
+            ? `Модель ИИ временно не ответила (${err || 'ошибка'}).`
+            : `AI briefly unavailable (${err || 'error'}).`;
     }
 
     async function refreshCrossmemUsage() {
@@ -31031,12 +31222,14 @@ function initToolkitFeatures() {
             positionDropdownUnderAnchor(ctxPopover, lastCtxAnchorEl, 350);
             renderContextPopover();
         });
+        const scBetaPill = mk('span', 'agy-sc-cache-tag', 'BETA');
+        scBetaPill.style.cssText = 'color:#fbbf24;border-color:rgba(251,191,36,0.38);background:rgba(245,158,11,0.12);font-weight:600;letter-spacing:0.04em;';
         hLeft.append(backBtn, mk('span', 'agy-sc-head-title', ctxSmartFullSession
             ? (ru ? 'Архив вех чата' : 'Full Chat Archive')
-            : (ru ? 'Умное сжатие чата' : 'Smart Chat Compact')));
+            : (ru ? 'Умное сжатие чата' : 'Smart Chat Compact')), scBetaPill);
 
         const hRight = mk('span', 'agy-ctx-head-right');
-        if (ctxSmartPlan && !ctxSmartLoading && !ctxSmartError) {
+        if (ctxSmartPlan && ctxSmartPlan.usedLlm && !ctxSmartLoading && !ctxSmartError) {
             const tokWrap = mk('span', '');
             tokWrap.style.cssText = 'display:inline-flex;align-items:center;font-size:12px;font-variant-numeric:tabular-nums;margin-right:4px;';
             const sBef = mk('span', '', '…'); sBef.id = 'agy-sc-tok-before'; sBef.style.opacity = '0.58';
@@ -31103,22 +31296,68 @@ function initToolkitFeatures() {
             return;
         }
 
-        // 2. Calm self-explaining subtitle (OR honest single fallback banner)
-        if (ctxSmartPlan.usedLlm) {
-            const subTxt = ctxSmartPlan.headline ? `${ctxSmartPlan.headline} ` : '';
-            const guide = ru
-                ? 'Соберёт правила для /compact — штатное сжатие сохранит всё отмеченное и выкинет лишнее.'
-                : 'Builds rules for /compact — native compaction keeps what you check and drops the rest.';
-            ctxPopover.append(mk('p', 'agy-sc-intro', subTxt + guide));
-        } else {
-            const banner = mk('div', 'agy-sc-banner');
-            banner.append(mk('span', '', formatFallbackReason(ctxSmartPlan, ru)));
-            const retry = mk('button', 'agy-sc-btn sm', ru ? 'Повторить' : 'Retry');
-            retry.type = 'button';
-            retry.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
-            banner.append(retry);
-            ctxPopover.append(banner);
+        // 2. Honest AI-only gate: Smart Compact requires a connected AI model.
+        // Without AI, show ONLY real local context telemetry + a clear button to connect a free API key!
+        if (!ctxSmartPlan.usedLlm) {
+            const wInfoNoAi = ctxSmartPlan.window || {};
+            const covNoAi = wInfoNoAi.coverage || {};
+            const bdNoAi = wInfoNoAi.breakdown || null;
+            const winNoAi = Number(wInfoNoAi.windowTurnCount || 0);
+            const totNoAi = Number(wInfoNoAi.totalSessionTurns || winNoAi);
+            const liveTokNoAi = Number((lastContextData && lastContextData.convId === ctxSmartConvId ? lastContextData.contextUsed : 0) || bdNoAi?.lastTelemetryTokens || 0);
+            const noiseNoAi = bdNoAi && bdNoAi.toolAndThinkingPct >= 10 ? bdNoAi.toolAndThinkingPct : 0;
+
+            const telCard = mk('div', 'agy-sc-card');
+            telCard.append(
+                mk('div', 'agy-sc-title', ru ? 'Чем сейчас занят контекст (локальный анализ · 0 API)' : 'Current context breakdown (local · 0 API)'),
+                mk('div', 'agy-sc-preview', ru
+                    ? `Объём: ${liveTokNoAi > 0 ? formatCompactTokens(liveTokNoAi) : '—'} · сообщений в окне: ${winNoAi} (всего в чате: ${totNoAi})${noiseNoAi ? ` · ~${noiseNoAi}% занимают логи инструментов и файлы` : ''}${covNoAi.hasCheckpoint ? ' · есть прошлый итог /compact' : ''}.`
+                    : `Size: ${liveTokNoAi > 0 ? formatCompactTokens(liveTokNoAi) : '—'} · turns in window: ${winNoAi} (total: ${totNoAi})${noiseNoAi ? ` · ~${noiseNoAi}% is tool logs & files` : ''}${covNoAi.hasCheckpoint ? ' · has prior /compact summary' : ''}.`)
+            );
+            telCard.lastChild.style.webkitLineClamp = 'unset';
+
+            const gateCard = mk('div', 'agy-sc-card');
+            const pErrCode = String(ctxSmartPlan.providerError || '');
+            const isMissingProvider = String(ctxSmartPlan.providerMode || 'off') === 'off'
+                || ['no_api_key', 'missing_anthropic_key', 'missing_openai_base_url', 'missing_openrouter_key', 'provider_off'].includes(pErrCode)
+                || /no_api_key|ключ.*не добавлен|не настроена|not configured/i.test(String(formatFallbackReason(ctxSmartPlan, ru) || ''));
+            gateCard.append(
+                mk('div', 'agy-sc-title', isMissingProvider
+                    ? (ru ? 'Для «Умного сжатия» нужна подключённая модель ИИ' : 'Smart Compact requires a connected AI model')
+                    : (ru ? 'Не удалось получить разбор от модели ИИ' : 'AI model could not analyze this chat')),
+                mk('div', 'agy-sc-preview', isMissingProvider
+                    ? (ru
+                        ? 'Без ИИ-ключа нельзя надёжно выделить решения, правила и ограничения из длинной переписки — поэтому автоматическое сжатие отключено. Подключите бесплатный Gemini API, Ollama или любой совместимый LLM.'
+                        : 'Without an AI model, decisions and constraints cannot be reliably extracted from long history — so Smart Compact stays locked. Connect a free Gemini API key, Ollama, or any compatible LLM.')
+                    : formatFallbackReason(ctxSmartPlan, ru))
+            );
+            gateCard.lastChild.style.webkitLineClamp = 'unset';
+            const gFoot = mk('div', 'agy-sc-card-foot');
+            const gBtns = mk('span', 'agy-sc-meta-right');
+            const btnOpenAi = mk('button', 'agy-sc-btn sm primary', ru ? 'Подключить модель ИИ →' : 'Connect AI model →');
+            btnOpenAi.type = 'button';
+            btnOpenAi.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxSmartMode = false;
+                ctxPopover.classList.remove('open', 'is-smart-compact');
+                syncNativePortalOverlay();
+                if (typeof window.__agy_open_ai_models_tab === 'function') window.__agy_open_ai_models_tab();
+            });
+            const btnTryAgain = mk('button', 'agy-sc-btn sm', ru ? 'Повторить' : 'Retry');
+            btnTryAgain.type = 'button';
+            btnTryAgain.addEventListener('click', (e) => { e.stopPropagation(); void loadSmartCompactPlan(true); });
+            gBtns.append(btnOpenAi, btnTryAgain);
+            gFoot.append(mk('span', ''), gBtns);
+            gateCard.append(gFoot);
+            ctxPopover.append(telCard, gateCard);
+            return;
         }
+
+        const subTxt = ctxSmartPlan.headline ? `${ctxSmartPlan.headline} ` : '';
+        const guide = ru
+            ? 'Соберёт правила для /compact — проверьте отмеченные пункты и точные пути перед отправкой.'
+            : 'Builds rules for /compact — review checked items and exact paths before sending.';
+        ctxPopover.append(mk('p', 'agy-sc-intro', subTxt + guide));
 
         // 2b. Single quiet model jump -> unified (i) -> Models tab (no duplicate quota table!)
         const mLabel = ctxSmartPlan.usedLlm
@@ -32267,6 +32506,10 @@ function initToolkitFeatures() {
         titleWrap.innerHTML = AGY_CHR_PEN_SVG;
         titleWrap.append(mk('span', '', ru ? 'Память проекта' : 'Project Memory'));
         hLeft.append(titleWrap);
+        const chrBetaPill = mk('span', 'agy-sc-cache-tag', 'BETA');
+        chrBetaPill.style.cssText = 'color:#fbbf24;border-color:rgba(251,191,36,0.38);background:rgba(245,158,11,0.12);font-weight:600;letter-spacing:0.04em;';
+        chrBetaPill.title = ru ? 'Модуль активно дорабатывается' : 'Module under active development';
+        hLeft.append(chrBetaPill);
 
         const modePillTxt = provMode === 'off'
             ? (ru ? 'Нет модели' : 'No model')
@@ -37683,7 +37926,14 @@ function initLanguageSwitcher() {
             font-family: inherit;
             -webkit-app-region: no-drag;
             user-select: none;
+            opacity: 0;
+            pointer-events: none;
             transition: none !important;
+        }
+        .topbar-controls-wrapper.agy-topbar-ready {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 0.14s ease !important;
         }
         .topbar-controls-wrapper.show-popup { z-index: 6500; }
 
@@ -39584,19 +39834,22 @@ function initLanguageSwitcher() {
                     reqBadge.textContent = (isRu ? mod.requirement?.ru : mod.requirement?.en) || (isRu ? 'Встроен' : 'Built-in');
                 }
                 t.append(reqBadge);
-                if (mod.id === 'project-memory' && !mod.enabled) {
-                    const nb = document.createElement('span');
-                    nb.className = 'agy-mod-req';
-                    nb.style.cssText = 'color:#34d399;border-color:rgba(52,211,153,0.35);background:rgba(16,185,129,0.09);';
-                    nb.textContent = isRu ? 'Новое' : 'New';
-                    t.append(nb);
+                if (mod.beta) {
+                    const bb = document.createElement('span');
+                    bb.className = 'agy-mod-req';
+                    bb.style.cssText = 'color:#fbbf24;border-color:rgba(251,191,36,0.38);background:rgba(245,158,11,0.11);font-weight:600;letter-spacing:0.04em;';
+                    bb.textContent = 'BETA';
+                    bb.title = isRu
+                        ? 'Модуль активно дорабатывается — включается по желанию'
+                        : 'Experimental module under active development — opt-in';
+                    t.append(bb);
                 }
                 const d = document.createElement('div');
                 d.className = 'agy-mod-item-desc';
                 d.textContent = (isRu ? mod.summary?.ru : mod.summary?.en) || '';
                 left.append(t, d);
 
-                const effectiveEnabled = mod.id === 'project-memory'
+                const effectiveEnabled = mod.requiresModel
                     ? Boolean(mod.enabled && hasModel)
                     : Boolean(mod.enabled);
                 const sw = document.createElement('div');
@@ -42014,6 +42267,38 @@ function initLanguageSwitcher() {
     }
     window.__agy_sync_topbar = scheduleTopbarSync;
 
+    const topbarMountedAt = performance.now();
+    let topbarReadyRevealed = false;
+    let topbarBootMo = null;
+    function revealTopbarOnce() {
+        if (topbarReadyRevealed) return;
+        topbarReadyRevealed = true;
+        wrapper.classList.add('agy-topbar-ready');
+        if (topbarBootMo) {
+            try { topbarBootMo.disconnect(); } catch (e) {}
+            topbarBootMo = null;
+        }
+    }
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+        topbarBootMo = new MutationObserver(() => {
+            if (topbarReadyRevealed) {
+                try { topbarBootMo.disconnect(); } catch (e) {}
+                topbarBootMo = null;
+                return;
+            }
+            if (document.querySelector('div.absolute.right-0.z-50')) {
+                scheduleTopbarSync();
+            }
+        });
+        try { topbarBootMo.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    }
+    const topbarBootRevealTimer = setTimeout(() => {
+        if (!topbarReadyRevealed) {
+            syncTopbarPosition();
+            revealTopbarOnce();
+        }
+    }, 1150);
+
     let observedTitlebar = null;
     let observedCorner = null;
     let observedChatRight = null;
@@ -42130,12 +42415,14 @@ function initLanguageSwitcher() {
             let targetRight = null;
             let refRect = null;
             let usedToolbarSlot = false;
+            let computedTop = null;
 
             const cornerSlotRight = cornerRect && cornerRect.width > 0 && cornerRect.left > w * 0.5
                 ? Math.max(40, Math.round(w - cornerRect.left + 6))
                 : null;
             const cornerSlotLeftX = cornerSlotRight !== null ? (w - cornerSlotRight - wrapWidth) : 0;
 
+            const isBootHydrating = !topbarReadyRevealed && (performance.now() - topbarMountedAt) < 1100;
             const canUseCornerSlot =
                 cornerSlotRight !== null &&
                 cornerItems.length > 1 &&
@@ -42145,6 +42432,17 @@ function initLanguageSwitcher() {
             if (canUseCornerSlot) {
                 targetRight = cornerSlotRight;
                 refRect = cornerIconBtns.length ? cornerIconBtns[0].getBoundingClientRect() : cornerItems[0].getBoundingClientRect();
+            } else if (isBootHydrating) {
+                // Prevent startup jump down to the lower toolbar row while the top-right `⋮` corner is still hydrating!
+                if (cornerSlotRight !== null) {
+                    targetRight = cornerSlotRight;
+                    refRect = cornerIconBtns.length
+                        ? cornerIconBtns[0].getBoundingClientRect()
+                        : (cornerItems.length ? cornerItems[0].getBoundingClientRect() : cornerRect);
+                } else {
+                    targetRight = 210;
+                    computedTop = 6;
+                }
             } else if (firstTbLeft !== null && firstTbLeft > 120) {
                 targetRight = Math.max(44, Math.round(w - firstTbLeft + 6));
                 refRect = steadyTbVertRect;
@@ -42166,7 +42464,6 @@ function initLanguageSwitcher() {
                 window.__antigravity_padded_toolbar = usedToolbarSlot ? toolbar : null;
             }
 
-            let computedTop = null;
             if (refRect && refRect.height > 0) {
                 const btnCenterY = refRect.top + refRect.height / 2;
                 const wrapRect = wrapper.getBoundingClientRect();
@@ -42201,6 +42498,9 @@ function initLanguageSwitcher() {
                 const row2Top = tmBottom > 0 ? Math.round(tmBottom + 6) : (tbTop >= 32 ? Math.round(tbTop - 14) : (isWinPlatform ? 41 : 6));
                 wrapper.style.top = row2Top + 'px';
                 wrapper.style.right = '16px';
+            }
+            if (!topbarReadyRevealed && (canUseCornerSlot || !isBootHydrating)) {
+                revealTopbarOnce();
             }
         } catch (e) {}
     }
@@ -43241,6 +43541,8 @@ function initLanguageSwitcher() {
             try { window.removeEventListener('blur', onWindowBlurClosePopup); } catch (e) {}
             if (localTopbarRo) { try { localTopbarRo.disconnect(); } catch (e) {} }
             if (localCornerMo) { try { localCornerMo.disconnect(); } catch (e) {} }
+            if (topbarBootMo) { try { topbarBootMo.disconnect(); topbarBootMo = null; } catch (e) {} }
+            clearTimeout(topbarBootRevealTimer);
             try { endTour({ restoreFocus: false }); } catch (e) {}
             try { window.removeEventListener('resize', onTourResizeOrScroll); } catch (e) {}
             try { if (popupCard) popupCard.removeEventListener('scroll', onTourResizeOrScroll); } catch (e) {}

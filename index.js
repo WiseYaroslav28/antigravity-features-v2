@@ -227,7 +227,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   vectorModel: "e5-small",
   decisionRerankEnabled: false,
   projectMemoryEnabled: false,
-  smartCompactEnabled: true,
+  smartCompactEnabled: false,
   starPromptDone: false,
   firstSeenAt: 0
 };
@@ -253,7 +253,7 @@ function sanitizeToolkitSettings(raw) {
     vectorModel: normalizeVectorProfile(merged.vectorModel),
     decisionRerankEnabled: merged.decisionRerankEnabled === true,
     projectMemoryEnabled: merged.projectMemoryEnabled === true,
-    smartCompactEnabled: merged.smartCompactEnabled !== false,
+    smartCompactEnabled: merged.smartCompactEnabled === true,
     modules: (merged.modules && typeof merged.modules === "object" && !Array.isArray(merged.modules))
       ? Object.fromEntries(Object.entries(merged.modules).filter(([k, v]) => typeof k === "string" && typeof v === "boolean"))
       : undefined,
@@ -3377,7 +3377,7 @@ const controlServer = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ok: true,
-        version: localInfo.version || '5.0.2',
+        version: localInfo.version || '5.1.0',
         apiVersion: BACKEND_API_VERSION,
         platform: process.platform,
         uiLang: resolveActiveUiLang(),

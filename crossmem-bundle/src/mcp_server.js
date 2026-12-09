@@ -42,7 +42,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MCP_APP_HTML_PATH = path.resolve(__dirname, 'mcp_app.html');
 const BIN_SCRIPT_PATH = path.resolve(__dirname, '..', 'bin', 'crossmem.js');
 
-export const CROSSMEM_VERSION = '1.1.0';
+export const CROSSMEM_VERSION = '1.2.0';
 export const CROSSMEM_APP_URI = 'ui://crossmem/dashboard.html';
 export const CROSSMEM_APP_MIME = 'text/html;profile=mcp-app';
 
@@ -468,6 +468,19 @@ export function createCrossmemServer(opts = {}) {
     media: getMediaStats(db),
     config: cfg,
     provider: getProviderStatus(cfg),
+    hasAiProvider: (() => {
+      const ps = getProviderStatus(cfg);
+      const cp = getCustomProviderSettings(cfg);
+      const m = String(ps?.mode || 'off');
+      if (m === 'off') return false;
+      if (m === 'byok-gemini') return Number(ps.geminiKeyCount || 0) > 0;
+      if (m === 'ollama') return Boolean(ps.ollamaUrl || cp?.ollamaUrl);
+      if (m === 'anthropic') return Boolean(cp?.hasAnthropicKey || cp?.hasApiKey || process.env.ANTHROPIC_API_KEY);
+      if (m === 'openai-compat' || m === 'openrouter') {
+        return Boolean(ps.hasOpenAiCompat || cp?.openaiBaseUrl || cp?.hasOpenaiKey || cp?.hasApiKey);
+      }
+      return true;
+    })(),
     customProvider: getCustomProviderSettings(cfg),
     keys: listMaskedGeminiKeysForApp(),
     desktopApps: detectDesktopApps(cfg),
@@ -810,7 +823,13 @@ export function createCrossmemServer(opts = {}) {
           autoDescribeMedia: false,
           useDecisionTriage: false,
         });
-        if (!plan.ok) return asAppResult({ ok: false, error: plan.error || 'AI compact failed' }, '', true);
+        if (!plan.ok || !plan.usedLlm) {
+          return asAppResult({
+            ok: false,
+            error: plan.error || plan.providerDetail || plan.providerError || 'AI provider unavailable for Smart /compact',
+            providerError: plan.providerError || '',
+          }, '', true);
+        }
         const theses = (Array.isArray(plan.theses) ? plan.theses : []).map((x, idx) => ({
           id: String(x.id || `t${idx + 1}`),
           title: String(x.title || x.briefLine || x.detail || '').slice(0, 140),

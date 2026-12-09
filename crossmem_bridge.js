@@ -1158,7 +1158,7 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
         FROM messages
         WHERE session_uid = ? AND role IN ('user', 'assistant')
         ORDER BY turn_index DESC
-        LIMIT 6
+        LIMIT 24
       `);
       for (const s of recent) {
         const prev = Number(seen[s.session_uid] || 0);
@@ -1246,8 +1246,11 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
         return;
       }
 
-      const userChunk = tail.filter((m) => m.role === 'user').slice(-2).map((m) => m.text).join('\n\n');
-      const asstChunk = tail.filter((m) => m.role === 'assistant').slice(-2).map((m) => m.text).join('\n\n');
+      const unseenFrom = Math.max(0, Number(seen[picked.session_uid] || 0));
+      const freshTurns = tail.filter((m) => Number(m.turn_index) >= unseenFrom);
+      const activeSlice = freshTurns.length >= 2 ? freshTurns : tail.slice(-6);
+      const userChunk = activeSlice.filter((m) => m.role === 'user').slice(-6).map((m) => m.text).join('\n\n');
+      const asstChunk = activeSlice.filter((m) => m.role === 'assistant').slice(-6).map((m) => m.text).join('\n\n');
       let prevAssistantText = '';
       if (lastUser) {
         const lastUserPos = tail.lastIndexOf(lastUser);
