@@ -32,3 +32,5 @@ description: >-
    - Enrich an existing open card (`topicId`) instead of creating duplicates on short confirmations.
    - Use `supersedesTopicId` when a new decision replaces an older one (preserves history cleanly).
    - Update a `kind: "handoff"` card at major milestones or when switching between AntiGravity, Codex, and Claude.
+8. **Open the native interactive dashboard (`memory_app_open`):**
+   - Whenever the user asks to open CrossMem, view/edit memory cards visually, build a Smart `/compact` prompt, connect another IDE, or configure API keys (*«открой CrossMem»*, *"open CrossMem"*, *"configure CrossMem keys"*), call `memory_app_open({ tab })` (`search | chronicle | compact | media | settings`). It renders a native MCP App UI (`ui://crossmem/dashboard.html`) right inside Codex Desktop, Claude Desktop, Cursor, and AntiGravity — no external browser needed.

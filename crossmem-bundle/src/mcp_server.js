@@ -1,20 +1,74 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { ALL_STATES, EPISTEMIC_STATUSES, TOPIC_KINDS, buildChronicleShowcase, saveChronicleCard } from './chronicle.js';
-import { extractSmartCompactPlan } from './compact.js';
-import { getPaths, loadConfig } from './config.js';
+import {
+  ALL_STATES,
+  EPISTEMIC_STATUSES,
+  TOPIC_KINDS,
+  buildChronicleShowcase,
+  listChronicleCardsByPlanes,
+  saveChronicleCard,
+} from './chronicle.js';
+import { compileCompactInstructions, extractSmartCompactPlan, prepareCompactDigest } from './compact.js';
+import {
+  getPaths,
+  loadConfig,
+  loadProvidersSafe,
+  saveConfig,
+  saveProviders,
+  setChronicleMemoryPolicy,
+} from './config.js';
 import { getDatabaseStats, openDatabase } from './db.js';
 import { findRelatedSessions } from './graph.js';
 import { getMediaL1, registerMedia, searchMedia } from './media.js';
 import { enrichPendingMedia, getMediaStats, scanMediaSources } from './media_indexer.js';
 import { indexAllSources } from './parsers/index.js';
 import { executeMemoryPipeline } from './pipeline.js';
-import { createPipelineDecideFilter, getProviderStatus } from './providers.js';
-import { readSessionTurns, resolveAllowedSources, resolveProjectFilter, searchMemory } from './search.js';
-import { detectDesktopApps } from './setup.js';
+import {
+  createPipelineDecideFilter,
+  getCustomProviderSettings,
+  getPacificDateKey,
+  getProviderStatus,
+  maskApiKey,
+  saveCustomProviderSettings,
+} from './providers.js';
+import { readSessionTurns, searchMemory } from './search.js';
+import { configureDesktopApps, detectDesktopApps } from './setup.js';
 
-export const CROSSMEM_VERSION = '1.0.1';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const MCP_APP_HTML_PATH = path.resolve(__dirname, 'mcp_app.html');
+const BIN_SCRIPT_PATH = path.resolve(__dirname, '..', 'bin', 'crossmem.js');
+
+export const CROSSMEM_VERSION = '1.1.0';
+export const CROSSMEM_APP_URI = 'ui://crossmem/dashboard.html';
+export const CROSSMEM_APP_MIME = 'text/html;profile=mcp-app';
+
+function listMaskedGeminiKeysForApp() {
+  const p = loadProvidersSafe();
+  const ptDay = getPacificDateKey();
+  const keys = Array.isArray(p.geminiKeys) ? p.geminiKeys : [];
+  return keys.map((k) => {
+    const usedToday = k?.usageDay === ptDay ? Number(k.rpdUsed || 0) : 0;
+    return {
+      id: String(k?.id || ''),
+      label: String(k?.label || k?.id || 'Key'),
+      masked: maskApiKey(k?.key || ''),
+      disabled: Boolean(k?.disabled),
+      usedToday,
+    };
+  });
+}
+
+function asAppResult(payload, textSummary = '', isError = false) {
+  return {
+    content: [{ type: 'text', text: textSummary || JSON.stringify(payload) }],
+    structuredContent: payload,
+    ...(isError ? { isError: true } : {}),
+  };
+}
 
 function asTextResult(text, isError = false) {
   return { content: [{ type: 'text', text: String(text) }], ...(isError ? { isError: true } : {}) };
@@ -86,11 +140,11 @@ export function createCrossmemServer(opts = {}) {
     lastSyncMs = Date.now();
     try { indexAllSources(db, getCfg(), { force, skipGit: true }); } catch {}
   };
-  const scheduleBackgroundSync = () => {
+  const scheduleBackgroundSync = (allowBlockingCold = true) => {
     const now = Date.now();
     if (syncScheduled || now - lastSyncMs < 45_000) return;
-    // Cold empty DB only: index immediately on first call so first search isn't empty
-    if (!hasAnySessions()) {
+    // Cold empty DB only: index immediately on first search call so first search isn't empty
+    if (allowBlockingCold && !hasAnySessions()) {
       runIncrementalSyncNow(false);
       return;
     }
@@ -383,6 +437,450 @@ export function createCrossmemServer(opts = {}) {
         ...(indexReport ? { reindex: { elapsedMs: indexReport.elapsedMs, totals: indexReport.totals, bySource: indexReport.bySource } } : {}),
       };
       return asTextResult(JSON.stringify(payload, null, 2));
+    }
+  );
+
+  const readRecentSessions = (limit = 40) => db.prepare(`
+    SELECT s.session_uid, s.source, s.title, s.project_key, p.label AS project_label,
+           s.turn_count, s.last_activity_at
+    FROM sessions s
+    LEFT JOIN projects p ON p.project_key = s.project_key
+    WHERE coalesce(s.is_subagent, 0) = 0
+    ORDER BY s.last_activity_at DESC
+    LIMIT ?
+  `).all(limit);
+
+  const readProjectsSummary = () => db.prepare(`
+    SELECT p.project_key AS projectKey, p.label AS label,
+           (SELECT COUNT(*) FROM chronicle_topics c WHERE c.project_key = p.project_key AND coalesce(c.scope_session_uid, '') = '') AS cardCount,
+           (SELECT COUNT(*) FROM sessions s WHERE s.project_key = p.project_key AND coalesce(s.is_subagent, 0) = 0) AS sessionCount
+    FROM projects p
+    WHERE p.project_key IN (SELECT DISTINCT project_key FROM chronicle_topics)
+       OR p.project_key IN (SELECT project_key FROM sessions GROUP BY project_key HAVING COUNT(*) >= 1)
+    ORDER BY cardCount DESC, sessionCount DESC, label ASC
+    LIMIT 60
+  `).all();
+
+  const buildOverviewPayload = (cfg, extra = {}) => ({
+    ok: true,
+    version: CROSSMEM_VERSION,
+    database: getDatabaseStats(db, dbPath),
+    media: getMediaStats(db),
+    config: cfg,
+    provider: getProviderStatus(cfg),
+    customProvider: getCustomProviderSettings(cfg),
+    keys: listMaskedGeminiKeysForApp(),
+    desktopApps: detectDesktopApps(cfg),
+    projects: readProjectsSummary(),
+    recentSessions: readRecentSessions(40),
+    ...extra,
+  });
+
+  // SEP-1865 MCP App UI resource (self-contained HTML, strict default-src 'none' CSP)
+  server.registerResource(
+    'crossmem_dashboard',
+    CROSSMEM_APP_URI,
+    {
+      title: 'CrossMem Dashboard',
+      description: 'Native interactive CrossMem UI (Search, Chronicle Memory, Smart /compact, Media, Settings & API Keys).',
+      mimeType: CROSSMEM_APP_MIME,
+      _meta: { ui: { prefersBorder: false } },
+    },
+    async () => {
+      let target = MCP_APP_HTML_PATH;
+      const override = (process.env.CROSSMEM_APP_HTML || '').trim();
+      if (override && /\.html?$/i.test(override)) {
+        try {
+          const st = fs.statSync(override);
+          if (st.isFile() && st.size > 0 && st.size < 10 * 1024 * 1024) target = override;
+        } catch {}
+      }
+      let html = '<!doctype html><html><body><p>CrossMem MCP App HTML not found.</p></body></html>';
+      try {
+        const st = fs.statSync(target);
+        if (st.isFile() && st.size > 0 && st.size < 10 * 1024 * 1024) {
+          html = fs.readFileSync(target, 'utf8');
+        }
+      } catch {}
+      return {
+        contents: [
+          {
+            uri: CROSSMEM_APP_URI,
+            mimeType: CROSSMEM_APP_MIME,
+            text: html,
+            _meta: { ui: { prefersBorder: false } },
+          },
+        ],
+      };
+    }
+  );
+
+  // 9. memory_app_open (MCP App entrypoint: inline in Codex/Claude/Cursor + side pane & sidebar in AntiGravity)
+  server.registerTool(
+    'memory_app_open',
+    {
+      title: 'CrossMem',
+      description: 'Open the native interactive CrossMem dashboard right inside your IDE (no browser required): cross-IDE search (<50ms), 3-plane Chronicle project memory, Smart /compact thesis builder, media index, API key & provider settings (Gemini, OpenAI-compat, Anthropic, Ollama), and 1-click IDE connect. Call when the user asks to open CrossMem, view/manage memory UI, or configure CrossMem API keys.',
+      inputSchema: {
+        tab: z.enum(['search', 'chronicle', 'compact', 'media', 'settings']).optional().describe('Initial tab to display (default: search)'),
+        query: z.string().optional().describe('Optional initial search query'),
+        workspace: z.string().optional().describe('Optional project_key or workspace folder name for Chronicle tab'),
+      },
+      _meta: {
+        ui: { resourceUri: CROSSMEM_APP_URI },
+        'ui/resourceUri': CROSSMEM_APP_URI,
+        'com.google.antigravity/ui': {
+          entrypoints: [
+            { type: 'aux_pane', title: 'CrossMem' },
+            { type: 'global', title: 'CrossMem' },
+          ],
+        },
+      },
+    },
+    async (args = {}) => {
+      if (hasAnySessions()) scheduleBackgroundSync(false);
+      const cfg = getCfg();
+      const payload = buildOverviewPayload(cfg, {
+        initialTab: args.tab || 'search',
+        initialQuery: String(args.query || '').trim(),
+        initialWorkspace: String(args.workspace || '').trim(),
+      });
+      const tot = payload.database?.totals || {};
+      const summary = `CrossMem v${CROSSMEM_VERSION} native panel opened (${tot.sessions || 0} sessions, ${tot.messages || 0} turns, ${tot.topics || 0} Chronicle topics, provider=${payload.provider?.mode || 'off'}). If your client cannot render MCP Apps inline, run: node bin/crossmem.js ui (http://127.0.0.1:39229).`;
+      return asAppResult(payload, summary);
+    }
+  );
+
+  // App-only tool #1 (hidden from LLM model — zero prompt tokens, zero raw secrets!)
+  server.registerTool(
+    'memory_app_state',
+    {
+      title: 'CrossMem App State',
+      description: 'Internal MCP App state/query reader (app-only visibility).',
+      inputSchema: {
+        action: z.enum(['overview', 'chronicle', 'search', 'turns', 'media', 'media_l1']),
+        projectKey: z.string().optional(),
+        query: z.string().optional(),
+        source: z.enum(['agy', 'codex', 'claude']).optional(),
+        sessionUid: z.string().optional(),
+        turnFrom: z.number().int().min(0).optional(),
+        turnTo: z.number().int().min(0).optional(),
+        kind: z.enum(['image', 'pdf', 'audio', 'doc', 'video', 'other']).optional(),
+        sha256: z.string().optional(),
+        limit: z.number().int().min(1).max(60).optional(),
+      },
+      _meta: { ui: { visibility: ['app'] } },
+    },
+    async (args) => {
+      const cfg = getCfg();
+      if (args.action === 'overview') {
+        return asAppResult(buildOverviewPayload(cfg));
+      }
+      if (args.action === 'chronicle') {
+        const data = listChronicleCardsByPlanes(db, {
+          projectKey: args.projectKey || 'all',
+          cfg,
+        });
+        return asAppResult(data);
+      }
+      if (args.action === 'search') {
+        const q = String(args.query || '').trim();
+        if (!q) return asAppResult({ ok: true, hits: [], chronicleHits: [], mediaHits: [], elapsedMs: 0 });
+        const res = searchMemory(db, cfg, {
+          query: q,
+          sources: args.source ? [args.source] : undefined,
+          scope: 'all',
+          limit: args.limit || 16,
+          includeChronicle: true,
+          includeMedia: true,
+        });
+        return asAppResult(res);
+      }
+      if (args.action === 'turns') {
+        const from = Number(args.turnFrom || 0);
+        const to = args.turnTo !== undefined ? Number(args.turnTo) : from + 11;
+        const r = readSessionTurns(db, cfg, {
+          sessionUid: String(args.sessionUid || '').trim(),
+          turnFrom: from,
+          turnTo: to,
+          maxChars: 24_000,
+        });
+        return asAppResult(r, '', !r.ok);
+      }
+      if (args.action === 'media') {
+        const sr = searchMedia(db, {
+          query: args.query || '',
+          kind: args.kind,
+          limit: args.limit || 24,
+        });
+        if (sr && sr.ok === false) return asAppResult(sr, '', true);
+        return asAppResult({ ok: true, count: Number(sr?.count || 0), items: Array.isArray(sr?.items) ? sr.items : [] });
+      }
+      if (args.action === 'media_l1') {
+        const item = getMediaL1(db, String(args.sha256 || '').trim());
+        if (!item || item.ok !== true) {
+          return asAppResult({ ok: false, error: item?.error || 'Media item not found' }, '', true);
+        }
+        return asAppResult({ ok: true, item });
+      }
+      return asAppResult({ ok: false, error: 'Unknown action' }, '', true);
+    }
+  );
+
+  // App-only tool #2 (hidden from LLM model — manages config, 0600 API keys, policy, IDE setup & reindex)
+  server.registerTool(
+    'memory_app_settings',
+    {
+      title: 'CrossMem App Settings',
+      description: 'Internal MCP App settings/keys/setup writer (app-only visibility, never echoes raw secrets).',
+      inputSchema: {
+        action: z.enum(['config', 'add_key', 'toggle_key', 'delete_key', 'policy', 'setup_ide', 'reindex']),
+        provider: z.enum(['off', 'byok-gemini', 'openai-compat', 'anthropic', 'ollama', 'native-light']).optional(),
+        model: z.string().optional(),
+        decisionGate: z.boolean().optional(),
+        strictWorkspace: z.boolean().optional(),
+        enabledSources: z.array(z.enum(['agy', 'codex', 'claude'])).optional(),
+        openaiBaseUrl: z.string().optional(),
+        openaiApiKey: z.string().optional(),
+        clearOpenaiKey: z.boolean().optional(),
+        anthropicBaseUrl: z.string().optional(),
+        anthropicApiKey: z.string().optional(),
+        clearAnthropicKey: z.boolean().optional(),
+        ollamaUrl: z.string().optional(),
+        keyId: z.string().optional(),
+        keyLabel: z.string().optional(),
+        keyValue: z.string().optional(),
+        projectKey: z.string().optional(),
+        hostSource: z.enum(['agy', 'codex', 'claude']).optional(),
+        includeExternal: z.boolean().optional(),
+        externalSources: z.array(z.enum(['agy', 'codex', 'claude'])).optional(),
+        setupTarget: z.enum(['antigravity', 'codex', 'claude']).optional(),
+      },
+      _meta: { ui: { visibility: ['app'] } },
+    },
+    async (args) => {
+      const current = getCfg();
+      if (args.action === 'config') {
+        const isValidHttpUrl = (u) => {
+          const s = String(u || '').trim();
+          return s === '' || /^https?:\/\//i.test(s);
+        };
+        for (const [field, val] of [
+          ['openaiBaseUrl', args.openaiBaseUrl],
+          ['anthropicBaseUrl', args.anthropicBaseUrl],
+          ['ollamaUrl', args.ollamaUrl],
+        ]) {
+          if (typeof val === 'string' && !isValidHttpUrl(val)) {
+            return asAppResult({ ok: false, error: `Invalid ${field}: must start with http:// or https://` }, '', true);
+          }
+        }
+        if (Array.isArray(args.enabledSources) && args.enabledSources.length === 0) {
+          return asAppResult({ ok: false, error: 'Select at least one IDE source.' }, '', true);
+        }
+        const nextChronicle = { ...(current.chronicle || {}) };
+        if (args.provider !== undefined) nextChronicle.provider = args.provider;
+        if (typeof args.model === 'string') nextChronicle.model = args.model.trim().slice(0, 120);
+        if (typeof args.decisionGate === 'boolean') nextChronicle.decisionGate = args.decisionGate;
+        const saved = saveConfig({
+          ...current,
+          ...(Array.isArray(args.enabledSources) ? { enabledSources: args.enabledSources } : {}),
+          ...(typeof args.strictWorkspace === 'boolean' ? { strictWorkspace: args.strictWorkspace } : {}),
+          chronicle: nextChronicle,
+        });
+        const prevCp = getCustomProviderSettings(saved);
+        const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '');
+        const cpPatch = {};
+        if (typeof args.openaiBaseUrl === 'string' && normUrl(args.openaiBaseUrl) !== normUrl(prevCp.openaiBaseUrl)) {
+          cpPatch.openaiBaseUrl = args.openaiBaseUrl;
+        }
+        if (typeof args.openaiApiKey === 'string' && args.openaiApiKey.trim()) cpPatch.openaiApiKey = args.openaiApiKey.trim();
+        if (args.clearOpenaiKey === true) cpPatch.clearOpenaiKey = true;
+        if (typeof args.anthropicBaseUrl === 'string' && normUrl(args.anthropicBaseUrl) !== normUrl(prevCp.anthropicBaseUrl)) {
+          cpPatch.anthropicBaseUrl = args.anthropicBaseUrl;
+        }
+        if (typeof args.anthropicApiKey === 'string' && args.anthropicApiKey.trim()) cpPatch.anthropicApiKey = args.anthropicApiKey.trim();
+        if (args.clearAnthropicKey === true) cpPatch.clearAnthropicKey = true;
+        if (typeof args.ollamaUrl === 'string' && normUrl(args.ollamaUrl) !== normUrl(prevCp.ollamaUrl)) {
+          cpPatch.ollamaUrl = args.ollamaUrl;
+        }
+        let customProvider = prevCp;
+        if (Object.keys(cpPatch).length > 0) {
+          // Only clear a Toolkit-named connection when the user actually modified URL or key here
+          cpPatch.activeConnectionId = '';
+          customProvider = saveCustomProviderSettings(cpPatch);
+        }
+        const latest = opts.config ? saved : loadConfig();
+        return asAppResult({ ok: true, config: latest, provider: getProviderStatus(latest), customProvider });
+      }
+      if (args.action === 'add_key') {
+        const raw = String(args.keyValue || '').trim();
+        if (raw.length < 10) return asAppResult({ ok: false, error: 'API key looks too short.' }, '', true);
+        const p = loadProvidersSafe();
+        p.geminiKeys = Array.isArray(p.geminiKeys) ? p.geminiKeys : [];
+        if (p.geminiKeys.some((k) => String(k?.key || '').trim() === raw)) {
+          return asAppResult({ ok: false, error: 'This key is already saved.' }, '', true);
+        }
+        const id = `k${Date.now().toString(36)}`;
+        p.geminiKeys.push({
+          id,
+          label: String(args.keyLabel || 'Primary').trim().slice(0, 32) || 'Primary',
+          key: raw,
+          disabled: false,
+          addedAt: new Date().toISOString(),
+        });
+        saveProviders(p);
+        return asAppResult({ ok: true, keys: listMaskedGeminiKeysForApp() });
+      }
+      if (args.action === 'toggle_key') {
+        const p = loadProvidersSafe();
+        const hit = (Array.isArray(p.geminiKeys) ? p.geminiKeys : []).find((k) => k?.id === args.keyId);
+        if (!hit) return asAppResult({ ok: false, error: 'Key not found' }, '', true);
+        hit.disabled = !hit.disabled;
+        saveProviders(p);
+        return asAppResult({ ok: true, keys: listMaskedGeminiKeysForApp() });
+      }
+      if (args.action === 'delete_key') {
+        const p = loadProvidersSafe();
+        const prev = Array.isArray(p.geminiKeys) ? p.geminiKeys : [];
+        const next = prev.filter((k) => k?.id !== args.keyId);
+        if (next.length === prev.length) return asAppResult({ ok: false, error: 'Key not found' }, '', true);
+        p.geminiKeys = next;
+        saveProviders(p);
+        return asAppResult({ ok: true, keys: listMaskedGeminiKeysForApp() });
+      }
+      if (args.action === 'policy') {
+        const pk = String(args.projectKey || '').trim();
+        if (!pk || pk === 'all') return asAppResult({ ok: false, error: 'projectKey is required' }, '', true);
+        const extList = Array.isArray(args.externalSources) ? args.externalSources : undefined;
+        const incExt = typeof args.includeExternal === 'boolean'
+          ? args.includeExternal
+          : (extList ? extList.length > 0 : undefined);
+        const res = setChronicleMemoryPolicy(
+          {
+            projectKey: pk,
+            ...(args.hostSource ? { hostSource: args.hostSource } : {}),
+            ...(typeof incExt === 'boolean' ? { includeExternal: incExt } : {}),
+            ...(extList ? { externalSources: extList } : {}),
+          },
+          { cfg: current }
+        );
+        if (!res || !res.ok) {
+          return asAppResult({ ok: false, error: res?.error || 'Failed to update policy' }, '', true);
+        }
+        return asAppResult({ ok: true, policy: res.policy });
+      }
+      if (args.action === 'setup_ide') {
+        if (!args.setupTarget) return asAppResult({ ok: false, error: 'setupTarget is required' }, '', true);
+        const res = configureDesktopApps({
+          targets: [args.setupTarget],
+          binScript: BIN_SCRIPT_PATH,
+        });
+        return asAppResult({ ok: true, result: res, desktopApps: detectDesktopApps(getCfg()) });
+      }
+      if (args.action === 'reindex') {
+        const rep = indexAllSources(db, current, { force: false });
+        lastSyncMs = Date.now();
+        return asAppResult({ ok: true, elapsedMs: rep.elapsedMs, totals: rep.totals });
+      }
+      return asAppResult({ ok: false, error: 'Unknown action' }, '', true);
+    }
+  );
+
+  // App-only tool #3 (hidden from LLM model — Smart /compact analyzer right inside the IDE!)
+  server.registerTool(
+    'memory_app_compact',
+    {
+      title: 'CrossMem Smart Compact',
+      description: 'Internal MCP App Smart /compact builder (app-only visibility).',
+      inputSchema: {
+        action: z.enum(['analyze']),
+        sessionUid: z.string().min(1),
+        useAi: z.boolean().optional(),
+        lang: z.enum(['ru', 'en']).optional(),
+      },
+      _meta: { ui: { visibility: ['app'] } },
+    },
+    async (args) => {
+      const cfg = getCfg();
+      const lang = args.lang === 'ru' ? 'ru' : 'en';
+      if (args.useAi) {
+        const plan = await extractSmartCompactPlan(db, cfg, {
+          sessionUid: args.sessionUid,
+          lang,
+          autoDescribeMedia: false,
+          useDecisionTriage: false,
+        });
+        if (!plan.ok) return asAppResult({ ok: false, error: plan.error || 'AI compact failed' }, '', true);
+        const theses = (Array.isArray(plan.theses) ? plan.theses : []).map((x, idx) => ({
+          id: String(x.id || `t${idx + 1}`),
+          title: String(x.title || x.briefLine || x.detail || '').slice(0, 140),
+          text: String(x.detail || x.briefLine || x.title || '').slice(0, 360),
+        }));
+        const compiledObj = compileCompactInstructions(plan);
+        const compiled = typeof compiledObj === 'string'
+          ? compiledObj
+          : String(compiledObj?.compactPrompt || compiledObj?.rendered || plan.compactPrompt || plan.rendered || '');
+        return asAppResult({
+          ok: true,
+          mode: 'ai',
+          modelUsed: plan.modelUsed || '',
+          summaryLine: `AI (${plan.modelUsed || 'auto'}) · ${theses.length} theses`,
+          theses,
+          compiled,
+        });
+      }
+      const dig = prepareCompactDigest(db, cfg, { sessionUid: args.sessionUid });
+      if (!dig.ok) return asAppResult({ ok: false, error: dig.error || 'Digest failed' }, '', true);
+      const kf = dig.buckets?.keepFull || {};
+      const theses = [];
+      for (const c of (Array.isArray(kf.cards) ? kf.cards : []).slice(0, 10)) {
+        theses.push({
+          id: `c_${c.topicId || theses.length + 1}`,
+          title: String(c.title || c.topicId || 'Card').slice(0, 140),
+          text: String(c.layer2Summary || c.summary || c.title || '').slice(0, 360),
+        });
+      }
+      for (const d of (Array.isArray(kf.openDefects) ? kf.openDefects : []).slice(0, 6)) {
+        theses.push({
+          id: `d_${theses.length + 1}`,
+          title: `[defect] ${String(d.title || d.description || '').slice(0, 128)}`,
+          text: String(d.description || d.title || '').slice(0, 360),
+        });
+      }
+      for (const a of (Array.isArray(dig.buckets?.briefAnchors) ? dig.buckets.briefAnchors : []).slice(0, 8)) {
+        theses.push({
+          id: `a_${theses.length + 1}`,
+          title: String(a.title || `#${a.turnIndex ?? theses.length + 1}`).slice(0, 140),
+          text: String(a.summary || a.snippet || a.text || a.title || '').slice(0, 360),
+        });
+      }
+      if (!theses.length) {
+        for (const rt of (Array.isArray(kf.recentTurns) ? kf.recentTurns : []).slice(-8)) {
+          const body = String(rt.text || rt.snippet || rt.content || '').replace(/\s+/g, ' ').trim();
+          if (!body) continue;
+          theses.push({
+            id: `r_${rt.turnIndex ?? theses.length + 1}`,
+            title: `#${rt.turnIndex ?? theses.length + 1} (${rt.role || 'turn'})`,
+            text: body.slice(0, 360),
+          });
+        }
+      }
+      const savedPct = Number(dig.stats?.savedPct ?? 0);
+      const compiled = String(
+        dig.compactPrompt
+        || dig.rendered
+        || (
+          (lang === 'ru' ? '/compact Сохрани обязательно:\n' : '/compact Preserve strictly:\n')
+          + theses.map((x) => `- ${x.text || x.title}`).join('\n')
+        )
+      );
+      return asAppResult({
+        ok: true,
+        mode: 'offline',
+        summaryLine: `Offline (0 API) · ${theses.length} key items · est. ~${savedPct}% saved`,
+        theses,
+        compiled,
+      });
     }
   );
 

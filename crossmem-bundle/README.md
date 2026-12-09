@@ -1,6 +1,6 @@
 # 🧠 CrossMem — One Local Brain for All Your AI Coding Apps
 
-[![Version](https://img.shields.io/badge/version-v1.0.1-10b981.svg)](https://github.com/WiseYaroslav28/crossmem/releases)
+[![Version](https://img.shields.io/badge/version-v1.1.0-10b981.svg)](https://github.com/WiseYaroslav28/crossmem/releases)
 [![CI](https://github.com/WiseYaroslav28/crossmem/actions/workflows/ci.yml/badge.svg)](https://github.com/WiseYaroslav28/crossmem/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/Node.js-%3E%3D%2022.5-339933.svg)](https://nodejs.org)
@@ -8,17 +8,27 @@
 [![Zero Binary Patching](https://img.shields.io/badge/IDE%20Binaries-Read--Only%20(Zero%20Patching)-8b5cf6.svg)](#privacy--security)
 
 <p align="center">
-  <strong>🌐 README:</strong>
+  <strong>🌐 README Languages (12):</strong><br/>
   <strong>English</strong> ·
   <a href="docs/README_RU.md">Русский</a> ·
-  <a href="INSTALL.md">🤖 1-Prompt Agent Installer</a>
+  <a href="docs/README_ZH_CN.md">简体中文</a> ·
+  <a href="docs/README_ZH_TW.md">繁體中文</a> ·
+  <a href="docs/README_ES.md">Español</a> ·
+  <a href="docs/README_PT_BR.md">Português (BR)</a> ·
+  <a href="docs/README_JA.md">日本語</a> ·
+  <a href="docs/README_KO.md">한국어</a> ·
+  <a href="docs/README_DE.md">Deutsch</a> ·
+  <a href="docs/README_FR.md">Français</a> ·
+  <a href="docs/README_UK.md">Українська</a> ·
+  <a href="docs/README_TR.md">Türkçe</a><br/>
+  <a href="INSTALL.md">🤖 1-Prompt Agent Installer (no terminal)</a>
 </p>
 
 > **Sub-50ms offline cross-IDE memory search, 3-plane AI Project Memory (Chronicle), Smart `/compact`, and lazy media index — shared across AntiGravity 2.0, OpenAI Codex Desktop, and Claude Desktop / Code.**
 >
 > - **100% local & read-only on your IDE logs** — zero cloud sync, zero telemetry, zero binary patching.
 > - **Zero native C++ addons** — built on Node.js (`>= 22.5.0`) built-in `node:sqlite` (`WAL` mode), only **2 runtime dependencies** (`@modelcontextprotocol/sdk` and `zod`).
-> - **Includes a built-in bilingual (EN / RU) local Web UI** at `http://127.0.0.1:39229` to search, run Smart `/compact`, browse Chronicle cards, and configure API keys in **any** IDE (no AntiGravity required!).
+> - **Native built-in UI right inside your IDE (MCP App `ui://`, SEP-1865)** — just ask *"open CrossMem"* in **Codex Desktop**, **Claude Desktop**, **Cursor**, or **AntiGravity** (inline, `+` side pane & left sidebar) for a 5-tab bilingual (`EN / RU`) dashboard with **Search, Chronicle Memory, Smart `/compact`, Media, and API key settings** — **zero browser, zero floating overlay, zero binary patching**. *(Terminal-only clients can also use the localhost fallback `http://127.0.0.1:39229`.)*
 >
 > **🇷🇺 Нужна инструкция на русском?** 👉 [**Читать полный README на русском**](docs/README_RU.md).  
 > **🚀 Using Google AntiGravity 2.0 and want buttons built right into the IDE + 12-language UI + `5h/1w` quota bars?** CrossMem is already bundled inside [**AntiGravity Features (Toolkit) v5**](https://github.com/WiseYaroslav28/antigravity-features-v2).
@@ -95,10 +105,11 @@ Configure inside **`http://127.0.0.1:39229` → `⚙️ Settings`** (keys stored
 
 ---
 
-## 🛠️ 8 Explicit MCP Tools
+## 🛠️ 9 Explicit MCP Tools + Native MCP App (`ui://`)
 
 | Tool | Purpose |
 | :--- | :--- |
+| `memory_app_open` | **Open native 5-tab MCP App UI (`ui://crossmem/dashboard.html`)** right inside Codex Desktop, Claude Desktop, Cursor & AntiGravity (`tab: search\|chronicle\|compact\|media\|settings`) |
 | `memory_search` | `< 50 ms` cross-IDE search (`sources`, `excludeSources`, `scope: project\|linked\|all`, `since`, `minScore`) |
 | `memory_read_turns` | Read exact dialogue turns from any indexed session (`agy:*`, `codex:*`, `claude:*`) |
 | `memory_related` | Cross-IDE IDF Relation Graph (shared files/symbols/citations) + parallel active chats |

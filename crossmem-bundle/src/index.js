@@ -101,6 +101,6 @@ export {
 export { countRedactions, redactText, sanitizeGitRemote } from './redactor.js';
 export { readSessionTurns, searchMemory } from './search.js';
 export { configureAntigravityRadarHook, configureDesktopApps, detectDesktopApps, getAntigravityRadarHookStatus, getLastHookContextSnapshot, getLastHookInjectionState } from './setup.js';
-export { createCrossmemServer, CROSSMEM_VERSION, startStdioMcpServer } from './mcp_server.js';
+export { createCrossmemServer, CROSSMEM_APP_MIME, CROSSMEM_APP_URI, CROSSMEM_VERSION, startStdioMcpServer } from './mcp_server.js';
 export { createWebUiServer, DEFAULT_WEBUI_PORT, startWebUiServer } from './webui.js';
 export { createHudServer, DEFAULT_HUD_PORT, getHudStatus, readLiveCodexActiveRoute, readLiveCodexThreads, readRolloutLastTokenUsage, spawnWindowsHudCompanion, startHudServer, stopHudInstance } from './hud.js';

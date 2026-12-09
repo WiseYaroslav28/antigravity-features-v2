@@ -3377,7 +3377,7 @@ const controlServer = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ok: true,
-        version: localInfo.version || '5.0.1',
+        version: localInfo.version || '5.0.2',
         apiVersion: BACKEND_API_VERSION,
         platform: process.platform,
         uiLang: resolveActiveUiLang(),

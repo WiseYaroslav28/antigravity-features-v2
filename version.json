@@ -1,8 +1,8 @@
 {
-  "version": "5.0.1",
+  "version": "5.0.2",
   "backendApiVersion": 11,
-  "releasedAt": "2026-12-08T23:55:00.000Z",
-  "changelog": "AntiGravity Features (Toolkit) v5.0.1: 1) чистый стартовый экран Летописца — когда чат ещё не открыт, в шапке и панели больше не показываются карточки «Без папки» от других диалогов и ложные песочные часы (любой сохранённый проект можно открыть вручную в 1 клик); 2) ненавязчивое системное уведомление ОС на 12 языках (Windows UTF-16LE / macOS / Linux) после автообновления AntiGravity с подсказкой полностью закрыть IDE через трей (Quit); 3) встроенный CrossMem обновлён до v1.0.1 — в локальном Web UI (127.0.0.1:39229) добавлены поля Base URL и API Key для OpenAI-совм. (OpenRouter / NVIDIA NIM / DeepSeek), Anthropic Claude и Ollama; 4) полностью обновлена документация на всех 12 языках (таблица «включено по умолчанию vs опционально», гайд автовосстановления после обновлений AntiGravity и 1-промптовая установка INSTALL.md).",
+  "releasedAt": "2026-12-09T02:52:00.000Z",
+  "changelog": "AntiGravity Features (Toolkit) v5.0.2: 1) встроенный CrossMem обновлён до v1.1.0 с настоящим нативным MCP App (ui://crossmem/dashboard.html, стандарт SEP-1865 на официальном @modelcontextprotocol/ext-apps) — 5-вкладочная интерактивная панель (Поиск · Память · /compact · Медиа · Настройки и 🔑 ключи API) открывается прямо внутри Codex Desktop, Claude Desktop, Cursor и AntiGravity (+ боковая панель и левый сайдбар) командой «открой CrossMem» без браузера и без патчинга; 2) в (i) → Модули добавлена строка AntiGravity MCP рядом с Codex и Claude + подсказка об общих ключах (~/.crossmem/) и открытии MCP App; 3) документация CrossMem переведена на все 12 языков.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",
@@ -32,6 +32,7 @@
     "crossmem-bundle/src/hud.html",
     "crossmem-bundle/src/hud.js",
     "crossmem-bundle/src/index.js",
+    "crossmem-bundle/src/mcp_app.html",
     "crossmem-bundle/src/mcp_server.js",
     "crossmem-bundle/src/media.js",
     "crossmem-bundle/src/media_indexer.js",

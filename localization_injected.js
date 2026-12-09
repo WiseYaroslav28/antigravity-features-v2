@@ -119,7 +119,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.0.1';
+const AGY_TOOLKIT_VERSION = '5.0.2';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -39659,6 +39659,7 @@ function initLanguageSwitcher() {
                 appsCard.style.display = 'block';
                 appsList.replaceChildren();
                 const targets = [
+                    ['antigravity', 'AntiGravity MCP', cm.desktopApps.antigravity],
                     ['codex', 'Codex Desktop / CLI', cm.desktopApps.codex],
                     ['claude', 'Claude Desktop / Code', cm.desktopApps.claude],
                 ];
@@ -39674,8 +39675,10 @@ function initLanguageSwitcher() {
                     const ld = document.createElement('div');
                     ld.className = 'agy-mod-item-desc';
                     ld.textContent = found
-                        ? (cfgd ? (isRu ? '✓ Общая память подключена (MCP)' : '✓ Shared memory connected (MCP)') : (isRu ? 'Найден на ПК' : 'Detected'))
-                        : (isRu ? 'Не найден' : 'Not found');
+                        ? (cfgd
+                            ? (isRu ? '✓ Подключено (MCP + встроенный MCP App)' : '✓ Connected (MCP + native MCP App)')
+                            : (isRu ? 'Найден на ПК — нажмите «Подключить»' : 'Detected — click Connect'))
+                        : (isRu ? 'Не найден на ПК' : 'Not detected');
                     left.append(lt, ld);
                     const btn = document.createElement('button');
                     btn.type = 'button';
@@ -39691,7 +39694,9 @@ function initLanguageSwitcher() {
                                 body: JSON.stringify({ target: key })
                             });
                             const sj = await sr.json();
-                            setCmMsg(sj.ok ? `${label}: OK ✓` : (sj.error || 'Error'), !sj.ok);
+                            setCmMsg(sj.ok
+                                ? (isRu ? `${label}: подключено ✓ (перезапустите среду и напишите «открой CrossMem»)` : `${label}: connected ✓ (restart IDE & ask "open CrossMem")`)
+                                : (sj.error || 'Error'), !sj.ok);
                             void refreshModulesPane();
                         } catch (e) { setCmMsg(e.message, true); }
                         finally { btn.disabled = false; }
@@ -39699,6 +39704,13 @@ function initLanguageSwitcher() {
                     row.append(left, btn);
                     appsList.appendChild(row);
                 }
+                const tipEl = document.createElement('div');
+                tipEl.className = 'agy-mod-item-desc';
+                tipEl.style.cssText = 'margin-top:6px;opacity:0.82;font-size:10.5px;line-height:1.35;';
+                tipEl.textContent = isRu
+                    ? '💡 Ключи API общие (~/.crossmem/). В Codex и Claude перезапустите приложение и напишите «открой CrossMem» — откроется встроенная панель (MCP App).'
+                    : '💡 API keys are shared (~/.crossmem/). After restarting Codex/Claude, say "open CrossMem" to launch the native MCP App panel.';
+                appsList.appendChild(tipEl);
             }
         } catch (err) {
             if (statsEl) statsEl.textContent = tk('modulesUnavailable');
