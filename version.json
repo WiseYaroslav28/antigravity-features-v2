@@ -1,10 +1,10 @@
 {
-  "version": "5.4.0-beta.13",
-  "crossmemVersion": "1.7.0-beta.16",
+  "version": "5.4.0-beta.14",
+  "crossmemVersion": "1.7.0-beta.17",
   "channel": "beta",
   "backendApiVersion": 16,
-  "releasedAt": "2026-12-10T05:05:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0-beta.13 + CrossMem v1.7.0-beta.16: исправлена кликабельность всех кнопок верхней шапки Codex (переопределение pointer-events: none тулбара), честный расчёт синей шкалы времени до сброса 5h/1w (например 1d 12h от недели = 22%), добавлены наводящиеся флажки закладок [🔖] прямо напротив сообщений внутри чата Codex с быстрым вводом заметок и 1-клик установка CrossMem в Codex/Claude из вкладки «Модули».",
+  "releasedAt": "2026-12-10T05:20:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.14 + CrossMem v1.7.0-beta.17: исправлена позиция редактора заметки закладки в Codex (открывается прямо у флажка рядом с курсором), заработали «Сжать этот чат» (живая вставка /compact прямо в поле ввода Codex + доиндексация свежих сообщений) и «Перенести в новый чат», липкая шапка и вкладки в настройках (i), видимые Shadow-DOM тосты и чистые тексты без префиксов и сырого Markdown.",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",
