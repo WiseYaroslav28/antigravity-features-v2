@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.4 — 專為 Google AntiGravity 2.0 打造的多語系、跨 IDE 記憶與 AI 生產力套件
+# 🚀 AntiGravity Features (Toolkit) v5.6 — 專為 Google AntiGravity 2.0 打造的多語系、跨 IDE 記憶與 AI 生產力套件
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.5.2-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.6.0-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.0-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-快速安裝單行指令)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-12-種語言7-步驟導覽配額條與-wrapped-2026)
@@ -35,9 +35,9 @@
 ## 🧭 目錄
 1. [快速安裝（單行指令）](#-快速安裝單行指令)
 2. [開箱即用（0 金鑰）與選用 AI 功能](#-開箱即用0-金鑰與選用-ai-功能)
-3. [即時介面預覽（v5.4 + CrossMem v1.7）](#-即時介面預覽v54--crossmem-v17)
+3. [即時介面預覽（v5.6 + CrossMem v1.8）](#-即時介面預覽v56--crossmem-v18)
 4. [專案記憶「編年史 (Chronicle)」、原生專案與對話分支](#-專案記憶編年史-chronicle原生專案與對話分支)
-5. [Codex 與 Claude 中的 1:1 統一體驗（CrossMem v1.7）](#-codex-與-claude-中的-11-統一體驗crossmem-v17)
+5. [Codex 與 Claude 中的 1:1 統一體驗（CrossMem v1.8）](#-codex-與-claude-中的-11-統一體驗crossmem-v18)
 6. [模型中心、即時訂閱 CLI 與 SSE 心跳串流](#-模型中心即時訂閱-cli-與-sse-心跳串流)
 7. [智慧 `/compact` 壓縮與 Context X-Ray](#-智慧-compact-壓縮與-context-x-ray)
 8. [4 層混合對話搜尋（`Ctrl+Shift+F`）](#-4-層混合對話搜尋ctrlshiftf--f)
@@ -88,17 +88,17 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | :--- | :---: | :---: | :---: |
 | **12 種介面語言在地化**（每語系 `9,270+` 詞彙，自動偵測作業系統語言） | ✅ **開啟** | 否（`0` 金鑰） | `20+` |
 | **透過 `agy usage --json` 顯示雙層 `5h / 1w` 模型配額條**（由 [@BasimovIF-AI](https://github.com/BasimovIF-AI) 貢獻） | ✅ **開啟** | 否（`0` token） | `20+` |
-| **極速跨 IDE 搜尋**（`Ctrl+Shift+F`，SQLite `FTS5 BM25+` + 關聯圖譜） | ✅ **開啟** | 否（`0` 金鑰） | `20+` *（跨 IDE 需 `22.5+`）* |
+| **彈性跨 IDE 搜尋**（`Ctrl+Shift+F`：`全部 / 專案 / 目前對話` + 多選 `AGY · Codex · Claude` + `FTS5` + 關聯圖譜） | ✅ **開啟** | 否（`0` 金鑰） | `20+` *（跨 IDE 需 `22.5+`）* |
 | **Context X-Ray**、**訊息書籤**、**對話寬度**、**一鍵匯出 MD** | ✅ **開啟** | 否（`0` 金鑰） | `20+` |
 | **7 步驟互動式介面導覽** + **本機 `/guide` 手冊** + **Wrapped 2026** | ✅ **開啟** | 否（`0` 金鑰） | `20+` |
 | **Hot Backend Handoff 熱交接** + **Stable / Beta 通道切換** | ✅ **開啟** | 否（`0` 金鑰） | `20+` |
 | **專案記憶「編年史 (Chronicle)」(BETA)** — 原生專案、對話分支、衝突合併、增量勾點 | ⚪ **選擇性啟用** | 🤖 免費 Gemini API（`0%` IDE 配額）、CLI 或 Ollama | `>= 22.5.0` |
 | **智慧 `/compact` (BETA)** — AI 論點篩選、媒體 `L0` 摘要與無損 Handoff | ⚪ **選擇性啟用** | 🤖 免費 Gemini API、CLI、Ollama、OpenAI 或 Claude | `>= 22.5.0` |
-| **離線 ONNX 語意向量**（`e5-small` / `EmbeddingGemma 300M`） | ⚪ **選擇性啟用** | 否（本機 ONNX，啟用前佔用 `0 MB`） | `20+` |
+| **語意向量與重排（Rerank）**（`ONNX CPU` / `Ollama GPU` / `Gemini API` + `Decision / Ollama / API LLM` 重排，依 IDE 獨立設定檔） | ⚪ **選擇性啟用** | ONNX/Ollama 無需金鑰（啟用前佔用 `0 MB`） | `20+` |
 
 ---
 
-## 🖼️ 即時介面預覽（v5.4 + CrossMem v1.7）
+## 🖼️ 即時介面預覽（v5.6 + CrossMem v1.8）
 
 *（以下所有截圖皆於乾淨的合成展示工作區即時算繪——完全不含任何個人資料。）*
 
@@ -111,7 +111,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### 模型中心、即時訂閱 CLI 與雙引擎協同任務路由
 ![模型中心與訂閱 CLI](../assets/preview-models-cli-v54.png)
 
-### Codex 與 Claude 內的 1:1 統一 CrossMem v1.7 介面（置頂工具列）
+### Codex 與 Claude 內的 1:1 統一 CrossMem v1.8 介面（置頂工具列）
 ![CrossMem 1:1 統一介面](../assets/preview-crossmem-unified-v17.png)
 
 <details>
@@ -131,7 +131,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🧠 專案記憶「編年史 (Chronicle)」、原生專案與對話分支
 
-由內建 [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem)（`~/.crossmem/memory.db`，SQLite WAL）核心驅動，編年史能在不膨脹脈絡視窗的前提下，跨工作階段持續維護結構化記憶：
+由內建 [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem)（`~/.crossmem/memory.db`，SQLite WAL）核心驅動，編年史能在不膨脹脈絡視窗的前提下，跨工作階段持續維護結構化記憶：
 
 - **依專案 ID 管理的原生 IDE 專案登錄表：** 直接讀取 AntiGravity（透過 `~/.gemini/config/projects/*.json` + `conversation_summaries.db` 取得 `agy:<uuid>`）與 Codex（透過 `.codex-global-state.json` 取得 `codex:<uuid>`）的原生專案實體。完整支援**零資料夾專案**、**多資料夾專案**以及**共用同一資料夾的不同專案**（絕不將同一 IDE 內的兩個獨立專案錯誤合併）。臨時性的 Codex 草稿目錄（`new-chat-*`、純 UUID）會自動隱藏。
 - **跨 IDE 自動關聯與手動連結：** 依據重疊路徑或相符的 Git remote，嚴格僅在**不同 IDE 之間**（`AntiGravity ↔ Codex ↔ Claude`）自動連結對應專案，並於專案抽屜內提供手動**連結／取消連結**控制項。
@@ -142,7 +142,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ---
 
-## 🔗 Codex 與 Claude 中的 1:1 統一體驗（CrossMem v1.7）
+## 🔗 Codex 與 Claude 中的 1:1 統一體驗（CrossMem v1.8）
 
 在 AntiGravity、Codex Desktop 與 Claude Desktop/Code 之間切換工作，毫無認知負擔：
 - **附置頂工具列的 1:1 相同介面：** CrossMem 的 MCP App (SEP-1865)、Sidecar 與 WebUI 共用同一套引擎與置頂工具列，完整重現 AntiGravity Features 的操作列（`🔍 搜尋 · 📝 記憶 · ✂️ /compact · 🖼️ 媒體 · ⚙️ 選單 · ✨ · 12 語系`）。
@@ -177,10 +177,12 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🔍 4 層混合對話搜尋（`Ctrl+Shift+F` / `⌘⇧F`）
 
+- **直接在 `Ctrl+Shift+F` 中進行多範圍與多 IDE 彈性篩選：** 無縫切換 **`全部對話 | 專案 | 目前對話`**，自由複選任意 IDE 組合（**`AGY · Codex · Claude`**），依 **`全部 | 你 | AI`** + **`☑ 子代理`** 過濾，並可在搜尋視窗內即時預覽／複製外部 Codex/Claude 對話輪次內容。
+- **依 IDE 獨立搜尋設定檔 + 本機共用向量索引：** 針對各 IDE 獨立設定 `BM25+`、`圖譜`、`AI 向量` 與 `Rerank`，附一鍵 **`套用至所有 IDE`**；底層全機共用單一向量索引，並結合提供給代理的 **Narrow-First** `SKILL.md` 檢索策略。
 1. **第 1 層 — SQLite `FTS5 BM25+`（~15–50 ms）：** 常駐啟用，支援詞幹還原與跨 IDE 檢索（`AntiGravity + Codex + Claude`）。
 2. **第 2 層 — 本機關聯圖譜（~3 ms）：** 依編輯過的檔案、程式碼符號與 `conversation://` 參照連結相關工作階段。
-3. **第 3 層 — 選用本機 ONNX 向量（`e5-small` / `EmbeddingGemma 300M`）：** 啟用前佔用 `0 MB`；透過 Hybrid RRF 達成跨語系同義語意召回。
-4. **第 4 層 — 選用 `gemini-decision-1` 重排器：** 單一請求、0 輸出 token 完成頂部候選結果的概念級精準重新評分。
+3. **第 3 層 — 選用語意向量（`ONNX CPU` / `Ollama GPU` / `Gemini API`）：** 啟用前佔用 `0 MB`；支援本機 `e5-small` / `EmbeddingGemma 300M`、GPU 版 Ollama（`bge-m3`、`qwen3-embedding`、`nomic-embed-text`）或 `gemini-embedding-001`（`768d`）。
+4. **第 4 層 — 選用精準重排（`Decision` / `Ollama 離線` / `API LLM`）：** 透過 `gemini-decision-1`（`~0.3s`，`0` 輸出 token）、100% 離線本機 Ollama 或高速 API LLM 重新排序前 12 筆候選結果（絕不消耗 `5h/1w` CLI 配額）。
 
 ---
 
@@ -215,7 +217,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | 零相依性模組化 UI 建置器（與 `version.json` 同步版本），組裝產出 `localization_injected.js`。 |
 | [`locales/`](../locales/) | 11 套延遲載入語言包（每套 `9,270+` 詞彙）。 |
 | [`index.js`](../index.js) | 執行於 `127.0.0.1:39228` 的本機 MCP 伺服器、Hot Backend Handoff 常駐程式、GitHub Stable/Beta 自動更新器、Context X-Ray、搜尋與 CrossMem API。 |
-| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 內嵌 [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) 橋接層（原生專案、分支合併、編年史、智慧 `/compact`、CLI 代理池）。 |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 內嵌 [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) 橋接層（原生專案、分支合併、編年史、智慧 `/compact`、CLI 代理池、統一 Core Daemon）。 |
 | [`memory_graph.js`](../memory_graph.js) / [`memory_vectors.js`](../memory_vectors.js) / [`byok_decisions.js`](../byok_decisions.js) | 關聯圖譜、選用 ONNX 向量引擎與 BYOK `gemini-decision-1` 多模態用戶端。 |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | 經 V8 驗證的安全 `app.asar` 修補器、系統匣結束原子替換器與 macOS Google 簽章驗證更新器。 |
 
@@ -241,6 +243,6 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 由 **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** 開發 — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
 - **Arseniy ([@MrRay57](https://github.com/MrRay57))** — macOS 支援、`codesign` 重新簽署、[`mac_updater.cjs`](../mac_updater.cjs)（[PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)、[#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)）、Wrapped 2026 靈感發想與 CDN 快取修正。
-- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — 透過 `agy usage --json` 實現常駐顯示的 `5h / 1w` **模型配額指示器**（[Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9)、[PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)）。
+- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — 透過 `agy usage --json` 實現常駐顯示的 `5h / 1w` **模型配額指示器**（[Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9)、[PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)）與 Windows 零 WMI `exit_patcher.cjs` CPU 修正（[Issue #12](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/12)）。
 
 依據 [MIT License](../LICENSE) 授權條款釋出。

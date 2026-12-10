@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.4 — 12 мов, крос-IDE пам'ять і ШІ-інструменти для Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.6 — 12 мов, крос-IDE пам'ять і ШІ-інструменти для Google AntiGravity 2.0
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.5.2-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.6.0-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.0-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-швидке-встановлення-в-1-рядок)
 [![Languages](https://img.shields.io/badge/мови-12%20(автовизначення%20ОС)-8b5cf6.svg)](#-12-мов-7-кроковий-тур-квоти-та-wrapped-2026)
@@ -35,9 +35,9 @@
 ## 🧭 Зміст
 1. [Швидке встановлення в 1 рядок](#-швидке-встановлення-в-1-рядок)
 2. [Що працює одразу (0 ключів), а що опціонально (ШІ)](#-що-працює-одразу-0-ключів-а-що-опціонально-ші)
-3. [Свіжі скріншоти інтерфейсу (v5.4 + CrossMem v1.7)](#-свіжі-скріншоти-інтерфейсу-v54--crossmem-v17)
+3. [Свіжі скріншоти інтерфейсу (v5.6 + CrossMem v1.8)](#-свіжі-скріншоти-інтерфейсу-v56--crossmem-v18)
 4. [Пам'ять проєкту «Хроніка», нативні проєкти та гілки чатів](#-память-проєкту-хроніка-нативні-проєкти-та-гілки-чатів)
-5. [Єдиний інтерфейс 1-в-1 у Codex та Claude (CrossMem v1.7)](#-єдиний-інтерфейс-1-в-1-у-codex-та-claude-crossmem-v17)
+5. [Єдиний інтерфейс 1-в-1 у Codex та Claude (CrossMem v1.8)](#-єдиний-інтерфейс-1-в-1-у-codex-та-claude-crossmem-v18)
 6. [Центр моделей, живі підписки CLI та SSE Heartbeat](#-центр-моделей-живі-підписки-cli-та-sse-heartbeat)
 7. [Розумне стиснення `/compact` і Рентген контексту](#-розумне-стиснення-compact-і-рентген-контексту)
 8. [4-рівневий гібридний пошук по чатах (`Ctrl+Shift+F`)](#-4-рівневий-гібридний-пошук-по-чатах-ctrlshiftf--f)
@@ -88,17 +88,17 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | :--- | :---: | :---: | :---: |
 | **Локалізація інтерфейсу на 12 мов** (`9 270+` термінів, автовизначення ОС) | ✅ **Увімк.** | Ні (`0` ключів) | `20+` |
 | **Подвійні шкали квот `5h / 1w`** через `agy usage --json` (від [@BasimovIF-AI](https://github.com/BasimovIF-AI)) | ✅ **Увімк.** | Ні (`0` токенів) | `20+` |
-| **Швидкий крос-IDE пошук** (`Ctrl+Shift+F`, SQLite `FTS5 BM25+` + граф зв'язків) | ✅ **Увімк.** | Ні (`0` ключів) | `20+` *(крос-IDE `22.5+`)* |
+| **Гнучкий крос-IDE пошук** (`Ctrl+Shift+F`: `Усі / Проєкт / Поточний чат` + мультивибір `AGY · Codex · Claude` + `FTS5` + граф зв'язків) | ✅ **Увімк.** | Ні (`0` ключів) | `20+` *(крос-IDE `22.5+`)* |
 | **Рентген контексту**, **Закладки**, **Ширина чату**, **Експорт у `.md` в 1 клік** | ✅ **Увімк.** | Ні (`0` ключів) | `20+` |
 | **7-кроковий інтерактивний тур** + **Локальний `/guide`** + **Wrapped 2026** | ✅ **Увімк.** | Ні (`0` ключів) | `20+` |
 | **Hot Backend Handoff** + перемикач каналів **Stable / Beta** | ✅ **Увімк.** | Ні (`0` ключів) | `20+` |
 | **Пам'ять проєкту «Хроніка» (BETA)** — нативні проєкти, гілки чатів, злиття конфліктів, дельта-хук | ⚪ **Опціонально** | 🤖 Безкоштовний Gemini API (`0%` квоти IDE), CLI або Ollama | `>= 22.5.0` |
 | **Розумне стиснення `/compact` (BETA)** — відбір тез ШІ, медіа-зведення `L0` і безвтратний Handoff | ⚪ **Опціонально** | 🤖 Безкоштовний Gemini API, CLI, Ollama, OpenAI або Claude | `>= 22.5.0` |
-| **Офлайн-вектори ONNX** (`e5-small` / `EmbeddingGemma 300M`) | ⚪ **Опціонально** | Ні (локальний ONNX, `0 МБ` до ввімкнення) | `20+` |
+| **Семантичні вектори та Rerank** (`ONNX CPU` / `Ollama GPU` / `Gemini API` + `Decision / Ollama / API LLM` Rerank, профілі per-IDE) | ⚪ **Опціонально** | Ні для ONNX/Ollama (`0 МБ` до ввімкнення) | `20+` |
 
 ---
 
-## 🖼️ Свіжі скріншоти інтерфейсу (v5.4 + CrossMem v1.7)
+## 🖼️ Свіжі скріншоти інтерфейсу (v5.6 + CrossMem v1.8)
 
 *(Усі скріншоти знято наживо на чистих синтетичних демо-проєктах — жодних особистих даних.)*
 
@@ -111,7 +111,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### Центр моделей, живі підписки CLI та тандемна маршрутизація завдань
 ![Моделі та підписки CLI](../assets/preview-models-cli-v54.png)
 
-### Єдиний інтерфейс CrossMem v1.7 1-в-1 усередині Codex і Claude (липка верхня панель)
+### Єдиний інтерфейс CrossMem v1.8 1-в-1 усередині Codex і Claude (липка верхня панель)
 ![CrossMem 1-в-1 єдиний інтерфейс](../assets/preview-crossmem-unified-v17.png)
 
 <details>
@@ -131,7 +131,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🧠 Пам'ять проєкту «Хроніка», нативні проєкти та гілки чатів
 
-Працює на базі вбудованого ядра [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) (`~/.crossmem/memory.db`, SQLite WAL) — підтримує довготривалу структуровану пам'ять між сесіями без роздування контекстного вікна:
+Працює на базі вбудованого ядра [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) (`~/.crossmem/memory.db`, SQLite WAL) — підтримує довготривалу структуровану пам'ять між сесіями без роздування контекстного вікна:
 
 - **Нативний реєстр проєктів IDE (за Project ID):** зчитує нативні сутності проєктів безпосередньо з AntiGravity (`agy:<uuid>` через `~/.gemini/config/projects/*.json` + `conversation_summaries.db`) і Codex (`codex:<uuid>` через `.codex-global-state.json`). Підтримує **проєкти з 0 папок**, **багатопапкові проєкти** та **різні проєкти в одній папці** (ніколи не об'єднує два окремі проєкти в межах однієї IDE). Тимчасові службові каталоги Codex (`new-chat-*`, голі UUID) приховуються автоматично.
 - **Крос-IDE автозв'язування та ручні зв'язки:** автоматично пов'язує відповідні проєкти строго **між різними IDE** (`AntiGravity ↔ Codex ↔ Claude`) за спільними шляхами або Git remote — плюс кнопки ручного зв'язування/відв'язування прямо в панелі проєкту.
@@ -142,7 +142,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ---
 
-## 🔗 Єдиний інтерфейс 1-в-1 у Codex та Claude (CrossMem v1.7)
+## 🔗 Єдиний інтерфейс 1-в-1 у Codex та Claude (CrossMem v1.8)
 
 Працюйте одночасно в AntiGravity, Codex Desktop та Claude Desktop/Code без перемикання контексту:
 - **Ідентичний інтерфейс 1-в-1 із липкою верхньою панеллю:** MCP App (SEP-1865), Sidecar і WebUI у CrossMem використовують єдиний рушій із липкою верхньою панеллю, що повторює топбар AntiGravity Features (`🔍 Пошук · 📝 Пам'ять · ✂️ /compact · 🖼️ Медіа · ⚙️ Меню · ✨ · 12 мов`).
@@ -177,10 +177,12 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🔍 4-рівневий гібридний пошук по чатах (`Ctrl+Shift+F` / `⌘⇧F`)
 
+- **Гнучкі фільтри області та кількох IDE прямо всередині `Ctrl+Shift+F`:** миттєво перемикайтеся між **`Усі чати | Проєкт | Поточний чат`**, поєднуйте будь-який набір IDE (**`AGY · Codex · Claude`**), фільтруйте за **`Усі | Ви | ШІ`** + **`☑ Субагенти`**, а також переглядайте й копіюйте контекст зовнішніх реплік Codex/Claude прямо у вікні пошуку.
+- **Профілі пошуку per-IDE + спільний векторний індекс на ПК:** налаштовуйте `BM25+`, `Граф`, `AI-вектори` та `Rerank` окремо для кожної IDE із кнопкою **`Застосувати до всіх IDE`**, спираючись на єдиний спільний векторний індекс на всьому ПК та стратегію **Narrow-First** у `SKILL.md` для агентів.
 1. **Рівень 1 — SQLite `FTS5 BM25+` (~15–50 мс):** завжди активний, стемінг RU/EN, крос-IDE пошук (`AntiGravity + Codex + Claude`).
 2. **Рівень 2 — Локальний граф зв'язків (~3 мс):** пов'язує сесії за зміненими файлами, символами коду та посиланнями `conversation://`.
-3. **Рівень 3 — Опціональні локальні ONNX-вектори (`e5-small` / `EmbeddingGemma 300M`):** `0 МБ` до активації; крос-мовний синонімічний пошук `RU↔EN` через Hybrid RRF.
-4. **Рівень 4 — Опціональний реранкер `gemini-decision-1`:** концептуальне пересортування топ-кандидатів за 1 запит із 0 вихідних токенів.
+3. **Рівень 3 — Опціональні семантичні вектори (`ONNX CPU` / `Ollama GPU` / `Gemini API`):** `0 МБ` до активації; підтримує локальні `e5-small` / `EmbeddingGemma 300M`, GPU Ollama (`bge-m3`, `qwen3-embedding`, `nomic-embed-text`) або `gemini-embedding-001` (`768d`).
+4. **Рівень 4 — Опціональний точний Rerank (`Decision` / `Ollama офлайн` / `API LLM`):** пересортування топ-12 кандидатів через `gemini-decision-1` (`~0.3 с`, `0` вихідних токенів), 100% офлайн локальну Ollama або швидкий API LLM (ніколи не витрачає CLI-квоти `5h/1w`).
 
 ---
 
@@ -215,7 +217,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | Модульний збирач UI без залежностей (синхронізований із `version.json`), що формує `localization_injected.js`. |
 | [`locales/`](../locales/) | 11 ліниво завантажуваних мовних пакетів (`9 270+` термінів у кожному). |
 | [`index.js`](../index.js) | Локальний MCP-сервер, демон Hot Backend Handoff, автооновлювач GitHub Stable/Beta, Рентген контексту, Пошук та API CrossMem на `127.0.0.1:39228`. |
-| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Міст до вбудованого [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) (нативні проєкти, злиття гілок, Хроніка, Розумний `/compact`, пул CLI). |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Міст до вбудованого [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) (нативні проєкти, злиття гілок, Хроніка, Розумний `/compact`, пул CLI, єдиний Core Daemon). |
 | [`memory_graph.js`](../memory_graph.js) / [`memory_vectors.js`](../memory_vectors.js) / [`byok_decisions.js`](../byok_decisions.js) | Граф зв'язків, опціональні ONNX-вектори та мультимодальний клієнт BYOK `gemini-decision-1`. |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | Безпечний патчер `app.asar` із V8-валідацією, атомарний swapper при виході з трею та оновлювач macOS із перевіркою підпису Google. |
 
@@ -241,6 +243,6 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 Створив **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
 - **Арсеній ([@MrRay57](https://github.com/MrRay57))** — підтримка macOS, перепідпис `codesign`, [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), ідея Wrapped 2026 та виправлення кешу CDN.
-- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — завжди видимий індикатор квот моделей `5h / 1w` через `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
+- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — завжди видимий індикатор квот моделей `5h / 1w` через `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)) та zero-WMI фікс навантаження CPU в `exit_patcher.cjs` для Windows ([Issue #12](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/12)).
 
 Ліцензія: [MIT License](../LICENSE).

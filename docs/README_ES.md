@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.4 — 12 idiomas, memoria multi-IDE y suite de IA para Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.6 — 12 idiomas, memoria multi-IDE y suite de IA para Google AntiGravity 2.0
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.5.2-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.6.0-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.0-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-instalación-rápida-1-línea)
 [![Languages](https://img.shields.io/badge/idiomas-12%20(autodetección%20del%20SO)-8b5cf6.svg)](#-12-idiomas-tour-de-7-pasos-barras-de-cuota-y-wrapped-2026)
@@ -35,9 +35,9 @@
 ## 🧭 Índice
 1. [Instalación rápida (1 línea)](#-instalación-rápida-1-línea)
 2. [Qué funciona al instante (0 claves) vs. IA opcional](#-qué-funciona-al-instante-0-claves-vs-ia-opcional)
-3. [Vistas previas de la interfaz (v5.4 + CrossMem v1.7)](#-vistas-previas-de-la-interfaz-v54--crossmem-v17)
+3. [Vistas previas de la interfaz (v5.6 + CrossMem v1.8)](#-vistas-previas-de-la-interfaz-v56--crossmem-v18)
 4. [Memoria de Proyecto «Chronicle», proyectos nativos y ramas de chat](#-memoria-de-proyecto-chronicle-proyectos-nativos-y-ramas-de-chat)
-5. [Experiencia compartida 1 a 1 en Codex y Claude (CrossMem v1.7)](#-experiencia-compartida-1-a-1-en-codex-y-claude-crossmem-v17)
+5. [Experiencia compartida 1 a 1 en Codex y Claude (CrossMem v1.8)](#-experiencia-compartida-1-a-1-en-codex-y-claude-crossmem-v18)
 6. [Centro de modelos, suscripciones CLI en vivo y SSE Heartbeat](#-centro-de-modelos-suscripciones-cli-en-vivo-y-sse-heartbeat)
 7. [Smart `/compact` y Rayos X de contexto (Context X-Ray)](#-smart-compact-y-rayos-x-de-contexto-context-x-ray)
 8. [Búsqueda híbrida de chats en 4 capas (`Ctrl+Shift+F`)](#-búsqueda-híbrida-de-chats-en-4-capas-ctrlshiftf--f)
@@ -88,17 +88,17 @@ Abre el menú **`(i)` → Info → Desinstalar AntiGravity Features…**, o ejec
 | :--- | :---: | :---: | :---: |
 | **Localización de la UI a 12 idiomas** (`9 270+` términos/idioma, autodetección del SO) | ✅ **Activado** | No (`0` claves) | `20+` |
 | **Barras duales de cuota `5h / 1w`** mediante `agy usage --json` (por [@BasimovIF-AI](https://github.com/BasimovIF-AI)) | ✅ **Activado** | No (`0` tokens) | `20+` |
-| **Búsqueda rápida multi-IDE** (`Ctrl+Shift+F`, SQLite `FTS5 BM25+` + grafo de relaciones) | ✅ **Activado** | No (`0` claves) | `20+` *(multi-IDE `22.5+`)* |
+| **Búsqueda flexible multi-IDE** (`Ctrl+Shift+F`: `Todos / Proyecto / Chat actual` + multiselección `AGY · Codex · Claude` + `FTS5` + grafo de relaciones) | ✅ **Activado** | No (`0` claves) | `20+` *(multi-IDE `22.5+`)* |
 | **Rayos X de contexto**, **Marcadores**, **Ancho de chat**, **Exportación `.md` en 1 clic** | ✅ **Activado** | No (`0` claves) | `20+` |
 | **Tour interactivo de 7 pasos** + **`/guide` local** + **Wrapped 2026** | ✅ **Activado** | No (`0` claves) | `20+` |
 | **Hot Backend Handoff** + selector de canales **Stable / Beta** | ✅ **Activado** | No (`0` claves) | `20+` |
 | **Memoria de Proyecto «Chronicle» (BETA)** — proyectos nativos, ramas de chat, fusión de conflictos, hook delta | ⚪ **Opcional** | 🤖 Gemini API gratuita (`0%` cuota del IDE), CLI u Ollama | `>= 22.5.0` |
 | **Smart `/compact` (BETA)** — triaje de tesis con IA, resúmenes multimedia `L0` y Handoff sin pérdida | ⚪ **Opcional** | 🤖 Gemini API gratuita, CLI, Ollama, OpenAI o Claude | `>= 22.5.0` |
-| **Vectores semánticos ONNX sin conexión** (`e5-small` / `EmbeddingGemma 300M`) | ⚪ **Opcional** | No (ONNX local, `0 MB` hasta activarlo) | `20+` |
+| **Vectores semánticos y Rerank** (`ONNX CPU` / `Ollama GPU` / `Gemini API` + Rerank `Decision / Ollama / API LLM`, perfiles por IDE) | ⚪ **Opcional** | No para ONNX/Ollama (`0 MB` hasta activarlo) | `20+` |
 
 ---
 
-## 🖼️ Vistas previas de la interfaz (v5.4 + CrossMem v1.7)
+## 🖼️ Vistas previas de la interfaz (v5.6 + CrossMem v1.8)
 
 *(Todas las capturas se generaron en vivo sobre espacios de trabajo de demostración sintéticos — cero datos personales.)*
 
@@ -111,11 +111,11 @@ Abre el menú **`(i)` → Info → Desinstalar AntiGravity Features…**, o ejec
 ### Centro de modelos, suscripciones CLI en vivo y enrutamiento en tándem
 ![Modelos y suscripciones CLI](../assets/preview-models-cli-v54.png)
 
-### Interfaz unificada CrossMem v1.7 1 a 1 dentro de Codex y Claude (barra superior fija)
+### Interfaz unificada CrossMem v1.8 1 a 1 dentro de Codex y Claude (barra superior fija)
 ![Interfaz unificada CrossMem 1 a 1](../assets/preview-crossmem-unified-v17.png)
 
 <details>
-<summary>✨ Spotlight «Novedades en v5.4 + CrossMem v1.7», interfaz multilingüe y video recorrido (12 idiomas)</summary>
+<summary>✨ Spotlight «Novedades en v5.6 + CrossMem v1.8», interfaz multilingüe y video recorrido (12 idiomas)</summary>
 
 ![Novedades Spotlight v5.4](../assets/preview-spotlight-v54.png)
 
@@ -131,7 +131,7 @@ Abre el menú **`(i)` → Info → Desinstalar AntiGravity Features…**, o ejec
 
 ## 🧠 Memoria de Proyecto «Chronicle», proyectos nativos y ramas de chat
 
-Impulsado por el motor integrado [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) (`~/.crossmem/memory.db`, SQLite WAL), Chronicle conserva memoria estructurada y persistente entre sesiones sin inflar tu ventana de contexto:
+Impulsado por el motor integrado [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) (`~/.crossmem/memory.db`, SQLite WAL), Chronicle conserva memoria estructurada y persistente entre sesiones sin inflar tu ventana de contexto:
 
 - **Registro nativo de proyectos del IDE (por Project ID):** lee las entidades de proyecto nativas directamente desde AntiGravity (`agy:<uuid>` vía `~/.gemini/config/projects/*.json` + `conversation_summaries.db`) y Codex (`codex:<uuid>` vía `.codex-global-state.json`). Admite **proyectos sin carpetas (0 carpetas)**, **proyectos multicarpeta** y **proyectos distintos que comparten la misma carpeta** (nunca fusiona dos proyectos separados dentro del mismo IDE). Los directorios temporales de Codex (`new-chat-*`, UUID sueltos) se ocultan automáticamente.
 - **Vinculación automática multi-IDE y enlaces manuales:** conecta proyectos equivalentes estrictamente **entre IDEs diferentes** (`AntiGravity ↔ Codex ↔ Claude`) por rutas compartidas o remotes de Git coincidentes — además de controles manuales de **Vincular / Desvincular** directamente en el panel del proyecto.
@@ -142,7 +142,7 @@ Impulsado por el motor integrado [**CrossMem v1.7**](https://github.com/WiseYaro
 
 ---
 
-## 🔗 Experiencia compartida 1 a 1 en Codex y Claude (CrossMem v1.7)
+## 🔗 Experiencia compartida 1 a 1 en Codex y Claude (CrossMem v1.8)
 
 Trabaja entre AntiGravity, Codex Desktop y Claude Desktop/Code sin fricción mental:
 - **Interfaz idéntica 1 a 1 con barra superior fija:** la MCP App (SEP-1865), el Sidecar y la WebUI de CrossMem comparten un único motor con una barra fija que replica la barra de AntiGravity Features (`🔍 Buscar · 📝 Memoria · ✂️ /compact · 🖼️ Medios · ⚙️ Menú · ✨ · 12 idiomas`).
@@ -177,10 +177,12 @@ Abre **`(i) → Modelos`** para conectar cualquier combinación de motores (las 
 
 ## 🔍 Búsqueda híbrida de chats en 4 capas (`Ctrl+Shift+F` / `⌘⇧F`)
 
+- **Filtros flexibles multialcance y multi-IDE directamente dentro de `Ctrl+Shift+F`:** alterna al instante entre **`Todos los chats | Proyecto | Chat actual`**, combina cualquier conjunto de IDEs (**`AGY · Codex · Claude`**), filtra por **`Todos | Tú | IA`** + **`☑ Subagentes`** y previsualiza o copia en línea el contexto de turnos externos de Codex/Claude.
+- **Perfiles de búsqueda por IDE + índice vectorial compartido en el PC:** configura `BM25+`, `Grafo`, `Vectores IA` y `Rerank` de forma independiente por IDE con **`Aplicar a todos los IDEs`**, respaldado por un único índice vectorial compartido en todo el equipo y guía **Narrow-First** en `SKILL.md` para agentes.
 1. **Capa 1 — SQLite `FTS5 BM25+` (~15–50 ms):** siempre activa, lematización RU/EN, multi-IDE (`AntiGravity + Codex + Claude`).
 2. **Capa 2 — Grafo de relaciones local (~3 ms):** vincula sesiones por archivos editados, símbolos de código y citas `conversation://`.
-3. **Capa 3 — Vectores ONNX locales opcionales (`e5-small` / `EmbeddingGemma 300M`):** `0 MB` hasta activarlos; recuperación de sinónimos interlingüe `RU↔EN` mediante Hybrid RRF.
-4. **Capa 4 — Reranker opcional `gemini-decision-1`:** reordenación conceptual de los mejores candidatos con 0 tokens de salida en 1 sola petición.
+3. **Capa 3 — Vectores semánticos opcionales (`ONNX CPU` / `Ollama GPU` / `Gemini API`):** `0 MB` hasta activarlos; soporta `e5-small` / `EmbeddingGemma 300M` en local, Ollama en GPU (`bge-m3`, `qwen3-embedding`, `nomic-embed-text`) o `gemini-embedding-001` (`768d`).
+4. **Capa 4 — Rerank de precisión opcional (`Decision` / `Ollama offline` / `API LLM`):** reordena los 12 mejores candidatos mediante `gemini-decision-1` (`~0.3s`, `0` tokens de salida), Ollama local 100 % offline o un API LLM rápido (sin consumir nunca cuotas CLI `5h/1w`).
 
 ---
 
@@ -215,7 +217,7 @@ Abre **`(i) → Modelos`** para conectar cualquier combinación de motores (las 
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | Compilador modular de UI sin dependencias (sincronizado con `version.json`) que ensambla `localization_injected.js`. |
 | [`locales/`](../locales/) | 11 paquetes de idioma de carga diferida (`9 270+` términos cada uno). |
 | [`index.js`](../index.js) | Servidor MCP local, demonio Hot Backend Handoff, actualizador automático Stable/Beta desde GitHub, Rayos X de contexto, Búsqueda y APIs de CrossMem en `127.0.0.1:39228`. |
-| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Puente al [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) integrado (proyectos nativos, fusión de ramas, Chronicle, Smart `/compact`, pool CLI). |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Puente al [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) integrado (proyectos nativos, fusión de ramas, Chronicle, Smart `/compact`, pool CLI, Core Daemon unificado). |
 | [`memory_graph.js`](../memory_graph.js) / [`memory_vectors.js`](../memory_vectors.js) / [`byok_decisions.js`](../byok_decisions.js) | Grafo de relaciones, vectores ONNX opcionales y cliente multimodal BYOK `gemini-decision-1`. |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | Parcheador seguro de `app.asar` validado por V8, reemplazo atómico al salir de la bandeja y actualizador para macOS verificado con firma de Google. |
 
@@ -241,6 +243,6 @@ Si **AntiGravity Features (Toolkit)** te ahorra tiempo cada día, deja una ⭐ *
 Creado por **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
 - **Arseniy ([@MrRay57](https://github.com/MrRay57))** — soporte para macOS, refirmado `codesign`, [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), idea inicial de Wrapped 2026 y corrección de caché CDN.
-- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — **Indicador de cuota de modelos** `5h / 1w` siempre visible mediante `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
+- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — **Indicador de cuota de modelos** `5h / 1w` siempre visible mediante `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)) y corrección de uso de CPU en Windows sin WMI para `exit_patcher.cjs` ([Issue #12](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/12)).
 
 Bajo licencia [MIT License](../LICENSE).

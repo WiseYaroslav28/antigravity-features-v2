@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.4 — Google AntiGravity 2.0 向け多言語・クロス IDE メモリ＆AI 生産性スイート
+# 🚀 AntiGravity Features (Toolkit) v5.6 — Google AntiGravity 2.0 向け多言語・クロス IDE メモリ＆AI 生産性スイート
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.5.2-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.6.0-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.0-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-クイックインストール1-行コマンド)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-12-言語7-ステップツアーモデルクォータ-hud--wrapped-2026)
@@ -35,9 +35,9 @@
 ## 🧭 目次
 1. [クイックインストール（1 行コマンド）](#-クイックインストール1-行コマンド)
 2. [すぐ使える機能（API キー不要）とオプション AI 機能](#-すぐ使える機能api-キー不要とオプション-ai-機能)
-3. [ライブインターフェースプレビュー（v5.4 + CrossMem v1.7）](#-ライブインターフェースプレビューv54--crossmem-v17)
+3. [ライブインターフェースプレビュー（v5.6 + CrossMem v1.8）](#-ライブインターフェースプレビューv56--crossmem-v18)
 4. [プロジェクトメモリ「クロニクル (Chronicle)」、ネイティブプロジェクト＆チャットブランチ](#-プロジェクトメモリクロニクル-chronicleネイティブプロジェクトチャットブランチ)
-5. [Codex・Claude でも 1 対 1 の共通体験（CrossMem v1.7）](#-codexclaude-でも-1-対-1-の共通体験crossmem-v17)
+5. [Codex・Claude でも 1 対 1 の共通体験（CrossMem v1.8）](#-codexclaude-でも-1-対-1-の共通体験crossmem-v18)
 6. [モデルハブ、ライブ CLI サブスクリプション＆SSE ハートビート](#-モデルハブライブ-cli-サブスクリプションsse-ハートビート)
 7. [スマート `/compact` ＆ Context X-Ray](#-スマート-compact--context-x-ray)
 8. [4 層ハイブリッドチャット検索（`Ctrl+Shift+F`）](#-4-層ハイブリッドチャット検索ctrlshiftf--f)
@@ -88,17 +88,17 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | :--- | :---: | :---: | :---: |
 | **12 言語 UI ローカライズ**（各ロケール `9,270+` 語彙、OS 自動検出） | ✅ **オン** | 不要（`0` キー） | `20+` |
 | **`agy usage --json` によるデュアル `5h / 1w` モデルクォータバー**（[@BasimovIF-AI](https://github.com/BasimovIF-AI) 氏による貢献） | ✅ **オン** | 不要（`0` トークン） | `20+` |
-| **高速クロス IDE 検索**（`Ctrl+Shift+F`、SQLite `FTS5 BM25+` ＋ 関連グラフ） | ✅ **オン** | 不要（`0` キー） | `20+` *（クロス IDE は `22.5+`）* |
+| **柔軟なクロス IDE 検索**（`Ctrl+Shift+F`：`すべて / プロジェクト / 現在のチャット` ＋ 複数選択 `AGY · Codex · Claude` ＋ `FTS5` ＋ 関連グラフ） | ✅ **オン** | 不要（`0` キー） | `20+` *（クロス IDE は `22.5+`）* |
 | **Context X-Ray**、**ブックマーク**、**チャット幅プリセット**、**ワンクリック MD エクスポート** | ✅ **オン** | 不要（`0` キー） | `20+` |
 | **7 ステップ対話型 UI ツアー** ＋ **ローカル `/guide`** ＋ **Wrapped 2026** | ✅ **オン** | 不要（`0` キー） | `20+` |
 | **Hot Backend Handoff** ＋ **Stable / Beta チャンネル切替** | ✅ **オン** | 不要（`0` キー） | `20+` |
 | **プロジェクトメモリ「クロニクル (Chronicle)」(BETA)** — ネイティブプロジェクト、チャットブランチ、コンフリクトマージ、差分フック | ⚪ **オプトイン** | 🤖 無料 Gemini API（IDE クォータ `0%`）、CLI または Ollama | `>= 22.5.0` |
 | **スマート `/compact` (BETA)** — AI 要点トリアージ、メディア `L0` 要約＆ロスレス Handoff | ⚪ **オプトイン** | 🤖 無料 Gemini API、CLI、Ollama、OpenAI または Claude | `>= 22.5.0` |
-| **オフライン ONNX セマンティックベクトル**（`e5-small` / `EmbeddingGemma 300M`） | ⚪ **オプトイン** | 不要（ローカル ONNX、有効化まで `0 MB`） | `20+` |
+| **セマンティックベクトル＆リランク**（`ONNX CPU` / `Ollama GPU` / `Gemini API` ＋ `Decision / Ollama / API LLM` リランク、IDE 別プロファイル） | ⚪ **オプトイン** | ONNX/Ollama は不要（有効化まで `0 MB`） | `20+` |
 
 ---
 
-## 🖼️ ライブインターフェースプレビュー（v5.4 + CrossMem v1.7）
+## 🖼️ ライブインターフェースプレビュー（v5.6 + CrossMem v1.8）
 
 *（以下のプレビューはすべてクリーンなデモ用ワークスペースでリアルタイム描画したものです — 個人データは一切含みません。）*
 
@@ -111,7 +111,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### モデルハブ、ライブ CLI サブスクリプション＆タンデムタスクルーティング
 ![モデルハブと CLI サブスクリプション](../assets/preview-models-cli-v54.png)
 
-### Codex・Claude 内の 1 対 1 統一 CrossMem v1.7 UI（スティッキートップバー）
+### Codex・Claude 内の 1 対 1 統一 CrossMem v1.8 UI（スティッキートップバー）
 ![CrossMem 1 対 1 統一 UI](../assets/preview-crossmem-unified-v17.png)
 
 <details>
@@ -131,7 +131,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🧠 プロジェクトメモリ「クロニクル (Chronicle)」、ネイティブプロジェクト＆チャットブランチ
 
-内蔵の [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem)（`~/.crossmem/memory.db`、SQLite WAL）によって駆動されるクロニクルは、コンテキストウィンドウを肥大化させずにセッション横断で永続的かつ構造化されたメモリを維持します：
+内蔵の [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem)（`~/.crossmem/memory.db`、SQLite WAL）によって駆動されるクロニクルは、コンテキストウィンドウを肥大化させずにセッション横断で永続的かつ構造化されたメモリを維持します：
 
 - **プロジェクト ID ベースのネイティブ IDE プロジェクトレジストリ：** AntiGravity（`~/.gemini/config/projects/*.json` ＋ `conversation_summaries.db` 経由の `agy:<uuid>`）および Codex（`.codex-global-state.json` 経由の `codex:<uuid>`）からネイティブプロジェクト実体を直接読み込みます。**0 フォルダプロジェクト**、**複数フォルダプロジェクト**、さらに**同一フォルダを共有する別プロジェクト**にも対応（同一 IDE 内の別プロジェクトを誤って統合することは一切ありません）。Codex の一時作業ディレクトリ（`new-chat-*` や素の UUID）は自動で非表示になります。
 - **クロス IDE 自動リンク＆手動リンク：** 重複するパスや一致する Git remote に基づき、**異なる IDE 間のみ**（`AntiGravity ↔ Codex ↔ Claude`）で対応プロジェクトを自動リンク。プロジェクトドロワー内から手動での**リンク／リンク解除**も操作できます。
@@ -142,7 +142,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ---
 
-## 🔗 Codex・Claude でも 1 対 1 の共通体験（CrossMem v1.7）
+## 🔗 Codex・Claude でも 1 対 1 の共通体験（CrossMem v1.8）
 
 AntiGravity、Codex Desktop、Claude Desktop/Code をストレスなく行き来して作業できます：
 - **スティッキートップバー付きの完全 1 対 1 UI：** CrossMem の MCP App (SEP-1865)、Sidecar、WebUI はすべて同一エンジンを共有し、AntiGravity Features と同じスティッキートップバー（`🔍 検索 · 📝 メモリ · ✂️ /compact · 🖼️ メディア · ⚙️ メニュー · ✨ · 12 言語`）を提供します。
@@ -177,10 +177,12 @@ AntiGravity、Codex Desktop、Claude Desktop/Code をストレスなく行き来
 
 ## 🔍 4 層ハイブリッドチャット検索（`Ctrl+Shift+F` / `⌘⇧F`）
 
+- **`Ctrl+Shift+F` 内でマルチスコープ＆マルチ IDE フィルタを柔軟に操作：** **`すべてのチャット | プロジェクト | 現在のチャット`** をシームレスに切り替え、任意の IDE 組み合わせ（**`AGY · Codex · Claude`**）を複数選択、**`すべて | あなた | AI`** ＋ **`☑ サブエージェント`** で絞り込み可能。外部の Codex/Claude ターンの文脈もその場でプレビュー・コピーできます。
+- **IDE 別検索プロファイル ＋ PC 共有ベクトルインデックス：** `BM25+`、`グラフ`、`AI ベクトル`、`リランク` を IDE ごとに独立設定でき、**`すべての IDE に適用`** もワンクリック。マシン全体で 1 つのベクトルインデックスを共有し、エージェント向けの **Narrow-First** `SKILL.md` ガイドも備えています。
 1. **第 1 層 — SQLite `FTS5 BM25+`（約 15–50 ms）：** 常時オン、RU/EN ステミング対応、クロス IDE 検索（`AntiGravity + Codex + Claude`）。
 2. **第 2 層 — ローカル関連グラフ（約 3 ms）：** 編集ファイル、コードシンボル、`conversation://` 参照からセッション同士をリンク。
-3. **第 3 層 — オプトイン型ローカル ONNX ベクトル（`e5-small` / `EmbeddingGemma 300M`）：** 有効化するまで `0 MB`。Hybrid RRF による多言語・同義語の意味検索に対応。
-4. **第 4 層 — オプション `gemini-decision-1` リランカー：** 出力 0 トークン・1 リクエストで上位候補を概念レベルで再スコア化。
+3. **第 3 層 — オプトイン型セマンティックベクトル（`ONNX CPU` / `Ollama GPU` / `Gemini API`）：** 有効化するまで `0 MB`。ローカルの `e5-small` / `EmbeddingGemma 300M`、GPU 版 Ollama（`bge-m3`、`qwen3-embedding`、`nomic-embed-text`）、または `gemini-embedding-001`（`768d`）に対応。
+4. **第 4 層 — オプトイン型高精度リランク（`Decision` / `Ollama オフライン` / `API LLM`）：** `gemini-decision-1`（約 `0.3s`、出力 `0` トークン）、100% オフラインのローカル Ollama、または高速な API LLM で上位 12 候補を再順位付け（`5h/1w` CLI クォータは一切消費しません）。
 
 ---
 
@@ -215,7 +217,7 @@ AntiGravity、Codex Desktop、Claude Desktop/Code をストレスなく行き来
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | `version.json` と自動同期して `localization_injected.js` を組み立てる依存関係ゼロのモジュラー UI ビルダー。 |
 | [`locales/`](../locales/) | 遅延読み込みされる 11 言語パック（各 `9,270+` 語彙）。 |
 | [`index.js`](../index.js) | `127.0.0.1:39228` 上のローカル MCP サーバー、Hot Backend Handoff デーモン、GitHub Stable/Beta 自動アップデーター、Context X-Ray、検索＆CrossMem API。 |
-| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 内蔵 [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) ブリッジ（ネイティブプロジェクト、ブランチマージ、クロニクル、スマート `/compact`、CLI プール）。 |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 内蔵 [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) ブリッジ（ネイティブプロジェクト、ブランチマージ、クロニクル、スマート `/compact`、CLI プール、統一 Core Daemon）。 |
 | [`memory_graph.js`](../memory_graph.js) / [`memory_vectors.js`](../memory_vectors.js) / [`byok_decisions.js`](../byok_decisions.js) | 関連グラフ、オプトイン ONNX ベクトル、BYOK `gemini-decision-1` マルチモーダルクライアント。 |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | V8 構文検証付き `app.asar` パッチャー、トレイ終了時アトミック置換スワッパー、macOS Google 署名検証アップデーター。 |
 
@@ -241,6 +243,6 @@ AntiGravity、Codex Desktop、Claude Desktop/Code をストレスなく行き来
 制作：**Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
 - **Arseniy ([@MrRay57](https://github.com/MrRay57))** — macOS 対応、`codesign` 再署名、[`mac_updater.cjs`](../mac_updater.cjs)（[PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)）、Wrapped 2026 の着想＆CDN キャッシュ修正。
-- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — `agy usage --json` による常時表示 `5h / 1w` **モデルクォータインジケーター**（[Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)）。
+- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — `agy usage --json` による常時表示 `5h / 1w` **モデルクォータインジケーター**（[Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)）および Windows のゼロ WMI `exit_patcher.cjs` CPU 修正（[Issue #12](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/12)）。
 
 [MIT License](../LICENSE) のもとで公開されています。
