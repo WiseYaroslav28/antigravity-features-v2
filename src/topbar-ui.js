@@ -6962,13 +6962,22 @@ function initLanguageSwitcher() {
                 if (wrapper && wrapper.classList.contains('show-popup')) {
                     window.__agy_reopen_popup_state = { tab: activeTab, at: Date.now() };
                 }
-                (new Function(code))();
-                applied = true;
-            } catch (evalErr) {
                 if (typeof window.__antigravity_reload_main === 'function') {
                     const ipcRes = await window.__antigravity_reload_main(code);
                     applied = !!(ipcRes && ipcRes.ok);
                 }
+                if (!applied && typeof document !== 'undefined' && document.head) {
+                    const blobUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+                    const s = document.createElement('script');
+                    s.src = blobUrl;
+                    s.async = false;
+                    s.onload = () => { try { URL.revokeObjectURL(blobUrl); s.remove(); } catch (e) {} };
+                    s.onerror = () => { try { URL.revokeObjectURL(blobUrl); s.remove(); } catch (e) {} };
+                    document.head.appendChild(s);
+                    applied = true;
+                }
+            } catch (reloadErr) {
+                applied = false;
             }
             return applied;
         } catch (e) {
@@ -7150,11 +7159,18 @@ function initLanguageSwitcher() {
                 const scriptResp = await fetch(`https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/${rawBranch}/localization_injected.js?cb=` + Date.now(), { cache: 'no-store' });
                 if (scriptResp.ok) {
                     const scriptCode = await scriptResp.text();
-                    currentLocalVersion = remoteVer;
-                    window.__antigravity_local_version = currentLocalVersion;
-                    isHotUpdated = true;
-                    window.__agy_reopen_popup_state = { tab: 'updates', at: Date.now() };
-                    setTimeout(() => { try { (0, eval)(scriptCode); } catch (e) {} }, 50);
+                    if (scriptCode && scriptCode.length >= 50000 && scriptCode.includes('ANTIGRAVITY_LOC_SUPERSEDED')) {
+                        currentLocalVersion = remoteVer;
+                        window.__antigravity_local_version = currentLocalVersion;
+                        isHotUpdated = true;
+                        window.__agy_reopen_popup_state = { tab: 'updates', at: Date.now() };
+                        if (typeof window.__antigravity_reload_subframes === 'function') {
+                            try { void window.__antigravity_reload_subframes(scriptCode); } catch (e) {}
+                        }
+                        if (typeof window.__antigravity_reload_main === 'function') {
+                            setTimeout(() => { try { void window.__antigravity_reload_main(scriptCode); } catch (e) {} }, 50);
+                        }
+                    }
                 }
             }
 
