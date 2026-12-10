@@ -150,11 +150,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
 `.trim());
 
 let buildChangelog = '';
+let buildVersion = '';
 try {
     const verMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
     if (verMeta && typeof verMeta.changelog === 'string') buildChangelog = verMeta.changelog;
+    if (verMeta && typeof verMeta.version === 'string') buildVersion = verMeta.version;
 } catch (e) {}
-parts.push(`\nconst AGY_DEFAULT_CHANGELOG = ${JSON.stringify(buildChangelog)};`);
+parts.push(`\nconst AGY_BUILD_VERSION = ${JSON.stringify(buildVersion)};`);
+parts.push(`const AGY_DEFAULT_CHANGELOG = ${JSON.stringify(buildChangelog)};`);
 
 for (const mod of MODULES) {
     const modPath = path.join(SRC_DIR, mod);

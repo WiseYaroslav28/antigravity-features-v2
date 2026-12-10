@@ -310,7 +310,8 @@ function getSettings() {
         const out = {
           ...parsed,
           autoUpdate: parsed.autoUpdate !== false,
-          updateChannel: parsed.updateChannel === "beta" ? "beta" : "stable"
+          updateChannel: parsed.updateChannel === "beta" ? "beta" : "stable",
+          updateChannelExplicit: parsed.updateChannel === "beta" || parsed.updateChannel === "stable"
         };
         if (parsed.toolkitSettings && typeof parsed.toolkitSettings === "object") {
           out.toolkitSettings = sanitizeToolkitSettings(parsed.toolkitSettings);
@@ -331,7 +332,7 @@ function getSettings() {
       }
     }
   } catch (e) {}
-  return { autoUpdate: true, updateChannel: "stable" };
+  return { autoUpdate: true, updateChannel: "stable", updateChannelExplicit: false };
 }
 
 function saveSettings(patch) {
@@ -3436,6 +3437,7 @@ const controlServer = http.createServer(async (req, res) => {
       hotUpdateNotice,
       autoUpdate: settings.autoUpdate !== false,
       updateChannel: settings.updateChannel === "beta" ? "beta" : "stable",
+      updateChannelExplicit: Boolean(settings.updateChannelExplicit),
       quotaAvailable: Boolean(resolveAgyBinary(false)),
       toolkitSettings: settings.toolkitSettings || null,
       uiLang: settings.uiLang || null,

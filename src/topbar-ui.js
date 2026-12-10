@@ -6277,7 +6277,9 @@ function initLanguageSwitcher() {
                 if (data.updateChannel === 'beta' || data.updateChannel === 'stable') {
                     let hasPendingChSync = false;
                     try { hasPendingChSync = localStorage.getItem('antigravity_update_channel_pending_sync') === '1'; } catch (e) {}
-                    if (hasPendingChSync) {
+                    // Protect user's local 'beta' choice if server settings.json has never explicitly stored updateChannel yet!
+                    const shouldPushLocal = hasPendingChSync || (data.updateChannelExplicit === false && updateChannel === 'beta' && data.updateChannel === 'stable');
+                    if (shouldPushLocal) {
                         fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel))
                             .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (e) {} } })
                             .catch(() => {});

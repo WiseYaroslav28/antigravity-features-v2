@@ -1,210 +1,246 @@
-# 🚀 AntiGravity Features (Toolkit) v5.0.1 — Google AntiGravity 2.0 向け多言語・メモリ＆AI スイート
+# 🚀 AntiGravity Features (Toolkit) v5.4 — Google AntiGravity 2.0 向け多言語・クロス IDE メモリ＆AI 生産性スイート
 
-![AntiGravity Features (Toolkit) v5.0.1](../assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.0.1-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v5.4.0--beta.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.0--beta.6-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
-[![Target](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
-[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--os自動検出遅延読み込み対応の12言語)
-[![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-クイックインストール1-行コマンド)
+[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-12-言語7-ステップツアーモデルクォータ-hud--wrapped-2026)
+[![Hot Backend Handoff](https://img.shields.io/badge/Updates-Hot%20Backend%20Handoff%20(0%20Restart)-10b981.svg)](#-シームレス更新hot-backend-handoffと-stable--beta-チャンネル)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
-  <strong>🌐 README 言語:</strong><br/>
+  <strong>🌐 README 言語（12 言語）：</strong><br/>
   <a href="../README.md">English</a> ·
   <a href="README_RU.md">Русский</a> ·
+  <a href="README_UK.md">Українська</a> ·
+  <a href="README_DE.md">Deutsch</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_FR.md">Français</a> ·
+  <a href="README_PT_BR.md">Português (BR)</a> ·
+  <a href="README_TR.md">Türkçe</a> ·
   <a href="README_ZH_CN.md">简体中文</a> ·
   <a href="README_ZH_TW.md">繁體中文</a> ·
-  <a href="README_ES.md">Español</a> ·
-  <a href="README_PT_BR.md">Português (BR)</a> ·
   <strong>日本語</strong> ·
-  <a href="README_KO.md">한국어</a> ·
-  <a href="README_DE.md">Deutsch</a> ·
-  <a href="README_FR.md">Français</a> ·
-  <a href="README_UK.md">Українська</a> ·
-  <a href="README_TR.md">Türkçe</a>
+  <a href="README_KO.md">한국어</a>
 </p>
 
-> **Google AntiGravity 2.0（Windows / macOS / Linux）向けのクリーン・軽量・100% ローカル動作のモジュラー UI・クロス IDE メモリ＆AI ツールキット：**
-> **内蔵 [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)**（2 段階ロスレス段階開示・差分のみの `PreInvocation`・**Full Project / This Chat** 分離・Codex/Claude 連携を備えた **AI プロジェクトメモリ / クロニクル** ＋ メディア認識対応の**スマート `/compact` 圧縮**）、**4 層ハイブリッドチャット検索**（`Ctrl+Shift+F`）、**統合 3 標準モデルハブ**（`RPD|RPM` 対応 Google Gemini API・OpenAI 互換 / ローカル Ollama / NVIDIA NIM・Anthropic Claude）、**デュアル `5h/1w` モデルクォータバー**（[@BasimovIF-AI](https://github.com/BasimovIF-AI) 氏による貢献）、**OS 自動検出対応の 12 言語 UI（各ロケール 9,270+ 語彙）**、**AntiGravity Wrapped 2026**、ローカル **`/guide` ハンドブック**、**Context X-Ray**、**ブックマーク**、**ワンクリック Markdown エクスポート**、**Zero-CDP ライブ自動アップデート**を搭載しています。
+> **Google AntiGravity 2.0（Windows / macOS / Linux）向けの軽量・100% ローカル動作モジュラー UI・クロス IDE メモリ＆AI 生産性スイート。**
+> **API キー 0 個**でインストール直後からすぐ動作します（12 言語、`<50 ms` クロス IDE 検索、`5h/1w` クォータバー、Context X-Ray、ブックマーク、Wrapped 2026）。さらに無料の Google Gemini API キー、サブスクリプション CLI、またはローカル Ollama を接続するだけで、**AI プロジェクトメモリ「クロニクル (Chronicle)」**、**チャットブランチ＆コンフリクトマージ**、**スマート `/compact`**、**マルチモデル／サブスクリプション CLI タンデム**が即座に解放されます。
 
 ---
 
-## 🎬 v3.9 フル解説デモ動画（日本語を含む12言語音声・字幕対応）
-
-[![YouTube で AntiGravity Features Toolkit のデモ動画を視聴（12言語対応）](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
-
-*クリックして YouTube で視聴 — 日本語を含む全12言語の音声と字幕に対応しています。*
+## 🧭 目次
+1. [クイックインストール（1 行コマンド）](#-クイックインストール1-行コマンド)
+2. [すぐ使える機能（API キー不要）とオプション AI 機能](#-すぐ使える機能api-キー不要とオプション-ai-機能)
+3. [ライブインターフェースプレビュー（v5.4 + CrossMem v1.7）](#-ライブインターフェースプレビューv54--crossmem-v17)
+4. [プロジェクトメモリ「クロニクル (Chronicle)」、ネイティブプロジェクト＆チャットブランチ](#-プロジェクトメモリクロニクル-chronicleネイティブプロジェクトチャットブランチ)
+5. [Codex・Claude でも 1 対 1 の共通体験（CrossMem v1.7）](#-codexclaude-でも-1-対-1-の共通体験crossmem-v17)
+6. [モデルハブ、ライブ CLI サブスクリプション＆SSE ハートビート](#-モデルハブライブ-cli-サブスクリプションsse-ハートビート)
+7. [スマート `/compact` ＆ Context X-Ray](#-スマート-compact--context-x-ray)
+8. [4 層ハイブリッドチャット検索（`Ctrl+Shift+F`）](#-4-層ハイブリッドチャット検索ctrlshiftf--f)
+9. [12 言語、7 ステップツアー、モデルクォータ HUD ＆ Wrapped 2026](#-12-言語7-ステップツアーモデルクォータ-hud--wrapped-2026)
+10. [シームレス更新（Hot Backend Handoff）と Stable / Beta チャンネル](#-シームレス更新hot-backend-handoffと-stable--beta-チャンネル)
+11. [プライバシー、セキュリティ＆アーキテクチャ](#-プライバシーセキュリティアーキテクチャ)
+12. [サポート・貢献者＆ライセンス](#-サポートと寄付)
 
 ---
-## 🖼️ ライブインターフェースプレビュー
 
-### Toolkit コントロール、ローカルコンテキストモニター、12言語メニュー
-![AntiGravity Features (Toolkit) コントロール](../assets/preview-toolkit.png)
+## ⚡ クイックインストール（1 行コマンド）
 
-### リアルタイム多言語ローカライズ（`RU`, `简体中文`, `日本語`, `Español`）
-![多言語ローカライズ RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
+### Windows (PowerShell)
+```powershell
+irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
+```
+
+### macOS & Linux (Bash)
+```bash
+curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
+```
 
 <details>
-<summary>🌍 その他の言語を見る（<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>, <code>繁體中文</code>, <code>Українська</code>, <code>Türkçe</code>）</summary>
+<summary>🤖 ターミナルを開きたくない場合：AntiGravity のチャットに 1 行プロンプトをそのまま貼り付け</summary>
+
+- **Windows:** `PowerShell で次のコマンドを実行して https://github.com/WiseYaroslav28/antigravity-features-v2 から AntiGravity Features (Toolkit) をインストールして: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+- **macOS / Linux:** `bash で次のコマンドを実行して https://github.com/WiseYaroslav28/antigravity-features-v2 から AntiGravity Features (Toolkit) をインストールして: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+</details>
+
+<details>
+<summary>🗑️ ワンクリックでクリーンアンインストール</summary>
+
+**`(i)` メニュー → 情報 → AntiGravity Features をアンインストール…** を開くか、次を実行します：
+- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
+- **macOS / Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+</details>
+
+> **🛟 AntiGravity の公式アップデート（例：`44.9.1`）後に消えてしまった場合**  
+> 設定、ブックマーク、API キー、`~/.crossmem/memory.db` が**消去されることはありません**。AntiGravity を起動し、バックグラウンドの MCP サービスが `app.asar.patched` を準備するまで約 30 秒待ったあと、**システムトレイから AntiGravity を完全に終了**（トレイアイコンを右クリック → **終了 / Quit**）して再起動すると自動で自己修復されます。
+
+---
+
+## 🚦 すぐ使える機能（API キー不要）とオプション AI 機能
+
+| モジュール / 機能 | デフォルト | API キー / AI は必要？ | Node.js |
+| :--- | :---: | :---: | :---: |
+| **12 言語 UI ローカライズ**（各ロケール `9,270+` 語彙、OS 自動検出） | ✅ **オン** | 不要（`0` キー） | `20+` |
+| **`agy usage --json` によるデュアル `5h / 1w` モデルクォータバー**（[@BasimovIF-AI](https://github.com/BasimovIF-AI) 氏による貢献） | ✅ **オン** | 不要（`0` トークン） | `20+` |
+| **高速クロス IDE 検索**（`Ctrl+Shift+F`、SQLite `FTS5 BM25+` ＋ 関連グラフ） | ✅ **オン** | 不要（`0` キー） | `20+` *（クロス IDE は `22.5+`）* |
+| **Context X-Ray**、**ブックマーク**、**チャット幅プリセット**、**ワンクリック MD エクスポート** | ✅ **オン** | 不要（`0` キー） | `20+` |
+| **7 ステップ対話型 UI ツアー** ＋ **ローカル `/guide`** ＋ **Wrapped 2026** | ✅ **オン** | 不要（`0` キー） | `20+` |
+| **Hot Backend Handoff** ＋ **Stable / Beta チャンネル切替** | ✅ **オン** | 不要（`0` キー） | `20+` |
+| **プロジェクトメモリ「クロニクル (Chronicle)」(BETA)** — ネイティブプロジェクト、チャットブランチ、コンフリクトマージ、差分フック | ⚪ **オプトイン** | 🤖 無料 Gemini API（IDE クォータ `0%`）、CLI または Ollama | `>= 22.5.0` |
+| **スマート `/compact` (BETA)** — AI 要点トリアージ、メディア `L0` 要約＆ロスレス Handoff | ⚪ **オプトイン** | 🤖 無料 Gemini API、CLI、Ollama、OpenAI または Claude | `>= 22.5.0` |
+| **オフライン ONNX セマンティックベクトル**（`e5-small` / `EmbeddingGemma 300M`） | ⚪ **オプトイン** | 不要（ローカル ONNX、有効化まで `0 MB`） | `20+` |
+
+---
+
+## 🖼️ ライブインターフェースプレビュー（v5.4 + CrossMem v1.7）
+
+*（以下のプレビューはすべてクリーンなデモ用ワークスペースでリアルタイム描画したものです — 個人データは一切含みません。）*
+
+### プロジェクトメモリ「クロニクル (Chronicle)」＋ 全設定に充実の `?` ホバーツールチップ
+![クロニクルメモリと充実のツールチップ](../assets/preview-chronicle-v54.png)
+
+### ステージ 2：チャットブランチのマージとコンフリクト単位の解決
+![ブランチマージとコンフリクト解決](../assets/preview-branch-merge-v54.png)
+
+### モデルハブ、ライブ CLI サブスクリプション＆タンデムタスクルーティング
+![モデルハブと CLI サブスクリプション](../assets/preview-models-cli-v54.png)
+
+### Codex・Claude 内の 1 対 1 統一 CrossMem v1.7 UI（スティッキートップバー）
+![CrossMem 1 対 1 統一 UI](../assets/preview-crossmem-unified-v17.png)
+
+<details>
+<summary>✨ スポットライト「v5.4 + CrossMem v1.7 の新機能」、多言語 UI ＆ デモ動画（12 言語対応）</summary>
+
+![v5.4 新機能スポットライト](../assets/preview-spotlight-v54.png)
+
+![多言語ローカライズ RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
 
 ![多言語ローカライズ KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
+
+[![YouTube でデモ動画を視聴（12 言語対応）](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 </details>
 
 ---
 
-## ✨ `v5.0` の新機能（`v3.11` → `v5.0` へジャンプした理由）
+## 🧠 プロジェクトメモリ「クロニクル (Chronicle)」、ネイティブプロジェクト＆チャットブランチ
 
-`v5.0` は**抜本的なアーキテクチャ刷新**です。ツールキットはクリーンなモジュールレジストリ（[`modules.json`](../modules.json)）上で動作するようになり、クロス IDE メモリエンジン [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) をそのまま内蔵（`crossmem-bundle/`）しているため、外部ツールの追加インストールは一切不要です。
+内蔵の [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem)（`~/.crossmem/memory.db`、SQLite WAL）によって駆動されるクロニクルは、コンテキストウィンドウを肥大化させずにセッション横断で永続的かつ構造化されたメモリを維持します：
 
-### 🚦 デフォルト有効 vs オプション機能
-
-| モジュール / 機能 | デフォルト | API キー要否 | Node.js |
-| :--- | :---: | :---: | :---: |
-| **12 言語 UI ローカライズ**（OS 自動検出） | ✅ **オン** | 不要（`0` キー） | `20+` |
-| **Context X-Ray・ブックマーク・チャット幅・MD 出力** | ✅ **オン** | 不要（`0` キー） | `20+` |
-| **AntiGravity Wrapped 2026** ＋ **ローカル `/guide`（12 言語）** | ✅ **オン** | 不要（`0` キー） | `20+` |
-| **スマートチャット検索**（`Ctrl+Shift+F`、SQLite `FTS5` ＋関連グラフ） | ✅ **オン** | 不要（`0` キー） | `20+` *（クロス IDE は `22.5+`）* |
-| **モデルクォータインジケーター（`5h / 1w`）**（`@BasimovIF-AI`、PR #10） | ✅ **オン** | 不要（`0` トークン） | `20+` |
-| **スマートチャット圧縮（`/compact`）**（要点選択＋メディア L0） | ✅ **オン** *（ボタン準備済）* | 🤖 必要 *（AI 要点抽出用）* | `>= 22.5.0` |
-| **プロジェクトメモリ / クロニクル（CrossMem）** — 自動カード＆フック注入 | ⚪ **オフ** *（オプトイン）* | 🤖 必要 *（無料 Gemini / Ollama / OpenAI / Claude）* | `>= 22.5.0` |
-| **オフライン ONNX セマンティックベクトル**（`e5-small` / `EmbeddingGemma`） | ⚪ **オフ** *（オプトイン）* | 不要（ローカル ONNX） | `20+` |
-
-*（Node 20 でも UI・翻訳・クォータ・Context X-Ray などのコア機能は通常どおり動作します。CrossMem を開くと、組み込み `node:sqlite` のため Node `>= 22.5.0` への更新案内が表示されます。）*
-
-### `v5.0.0 – v5.0.1` の主なハイライト
-- **🧠 プロジェクトメモリ / クロニクル（内蔵 [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)）：** ローカルの `~/.crossmem/memory.db` に保存される 3 プレーン構成のトピックメモリ（`Focus · Background · Later · Archive`）を **AntiGravity・Codex Desktop・Claude Desktop/Code** で共有可能（スタンドアロン版 [`WiseYaroslav28/crossmem`](https://github.com/WiseYaroslav28/crossmem) とローカル Web UI `127.0.0.1:39229` も提供）。2 段階ロスレス段階開示、**差分のみの `PreInvocation` フック**（変更なしターンは追加トークン `0`）、ワンクリックの **Full Project / This Chat** 分離ツールバー＋`Codex` / `Claude` チップ、ライブ **👁 Agent Context Inspector**、書き込み保護ガード（`coherence_gate` / `lockIdentity` / `wrong_target`）、`[PLAN]` と実装済みを区別するハルシネーション対策ルール、そしてクリーンな**空のウェルカム画面分離**（チャット未選択時に無関係な `No workspace` カードや不要な砂時計を表示しない）を備えています。
-- **✂️ スマートチャット圧縮（`/compact`）：** `/compact` 実行前に現在の会話をレビューし、粒度の細かい要点と遅延読み込みメディア要約（`L0 + リンク`）を抽出。残す・短縮する・除外する項目を自分で選べます。
-- **🤖 統合 3 標準モデルハブ（`(i) → AI`）：** **Google Gemini API**（マルチキープール＋太平洋時間リセット対応の 2 列 `RPD | RPM` `<progress>` 追跡）、**OpenAI 互換 / ローカル PC**（OpenRouter、NVIDIA NIM / Nemotron、DeepSeek、Ollama、LM Studio）、**Anthropic Claude** を 1 か所で管理できます。
-- **📊 デュアル 2 段 `5h / 1w` モデルクォータバー（[@BasimovIF-AI](https://github.com/BasimovIF-AI) 氏）：** モデルセレクター横に視認性の高いエメラルド（`5h`）＋インディゴ（`1w`）の 2 段バーを表示。公式 `agy usage --json` を使用し、モデル切替時に即時更新されます（`MutationObserver`）。
-- **🛡️ Windows AntiGravity `44.9.1` パッチ維持修正 ＋ 12 言語 OS 通知：** `exit_patcher.cjs` の `taskkill /T` による自己終了バグを修正し、アトミックな `app.asar.patched` ステージングと 4× SHA-256 検証を追加。AntiGravity 更新後にトレイからの完全終了待ちになると、使用言語で控えめな OS ネイティブ通知を 1 回表示します。
+- **プロジェクト ID ベースのネイティブ IDE プロジェクトレジストリ：** AntiGravity（`~/.gemini/config/projects/*.json` ＋ `conversation_summaries.db` 経由の `agy:<uuid>`）および Codex（`.codex-global-state.json` 経由の `codex:<uuid>`）からネイティブプロジェクト実体を直接読み込みます。**0 フォルダプロジェクト**、**複数フォルダプロジェクト**、さらに**同一フォルダを共有する別プロジェクト**にも対応（同一 IDE 内の別プロジェクトを誤って統合することは一切ありません）。Codex の一時作業ディレクトリ（`new-chat-*` や素の UUID）は自動で非表示になります。
+- **クロス IDE 自動リンク＆手動リンク：** 重複するパスや一致する Git remote に基づき、**異なる IDE 間のみ**（`AntiGravity ↔ Codex ↔ Claude`）で対応プロジェクトを自動リンク。プロジェクトドロワー内から手動での**リンク／リンク解除**も操作できます。
+- **厳格なスタンドアロンチャット分離（`🔒 スタンドアロンチャット`）：** プロジェクト未所属チャット（`global-unassigned` / `outside-of-project`）はデフォルトでチャット単位に厳密分離され、チャット間の漏洩や外部 IDE のファントムバッジは一切発生しません。任意のスタンドアロンチャットを既存または新規の 0 フォルダプロジェクトへ紐付ける（`manual_project_lock = 1`）ほか、**「🚀 プロジェクトチャットへ移行」**をクリックすることも可能です（公式の `ConversationService/CreateConversation` を利用するかロスレスな Handoff ブリーフをコピーし、**AntiGravity のバイナリ `.db`/Protobuf ファイルは一切改変しません**）。
+- **チャットブランチ＆「↗ ブランチをマージ (N)」：** 任意のプロジェクト内で実験的な作業を**チャットブランチ**に隔離できます。準備ができたら**「↗ ブランチをマージ (N)」**をクリックして重複・コンフリクトをプレビューし、カードごとに個別に解決（`プロジェクトカードを置換`、`両方保持`、`プロジェクトカードを保持`、`スキップ`）可能。完全なリビジョン履歴と `supersedes` リンクを保持します。
+- **3 プレーン・ロスレスメモリ＆差分インジェクション：** `フォーカス`（完全な L3 確定事実・目的・ファイル）· `バックグラウンド`（1〜2 行要約）· `あとで`（タイトルのみ、`~0` トークン）· `アーカイブ`（`0` トークン、言及時に自動復活）。変更のないターンでは **追加トークン 0** で動作し、`Stop` フックがほぼリアルタイムにカードを更新します。自動結晶化プロセスがカードを**勝手にピン留めすることはありません**。
+- **充実した `?` ホバー／フォーカスツールチップ：** クロニクルドロワー内の全設定（`記録してエージェントに送信`、`毎ターン`、`セッション開始時`、`最大 3 秒待機`、`記録のみ`、`全履歴から構築`、`一時停止`、`チャットブランチ`、`ブランチをマージ`）に、機能・コスト・前提条件をわかりやすく説明する多言語 `?` ツールチップを備えています。
 
 ---
 
-## 🛟 トラブルシューティング：AntiGravity の更新後にプラグインが消えた場合
+## 🔗 Codex・Claude でも 1 対 1 の共通体験（CrossMem v1.7）
 
-公式の Google AntiGravity が自動更新される（例：`44.9.1`）と、`app.asar` が未パッチの新しいファイルに置き換わります。**`mcp_config.json`・設定・ブックマーク・メモリ DB（`~/.crossmem/memory.db`）は削除されない**ため、**通常は再インストール不要**です：
-
-1. **自動復旧（推奨）：** AntiGravity を開いて **約 30 秒**待ち（バックグラウンドの MCP サーバー `index.js` が `v5.0` を自動取得し `app.asar.patched` を生成します）、その後**システムトレイから AntiGravity を完全に終了**（トレイアイコンを右クリック → **Quit / 終了**。ウィンドウの `×` はトレイへの最小化のみです！）してから再度起動してください。
-2. **1 行コマンドでの復旧**（`autoUpdate` を無効にしていた場合や未パッチのままの場合）：以下のインストーラーを実行してください（設定・API キー・`~/.crossmem/memory.db` はすべて保持されます）：
-   - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
-   - **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+AntiGravity、Codex Desktop、Claude Desktop/Code をストレスなく行き来して作業できます：
+- **スティッキートップバー付きの完全 1 対 1 UI：** CrossMem の MCP App (SEP-1865)、Sidecar、WebUI はすべて同一エンジンを共有し、AntiGravity Features と同じスティッキートップバー（`🔍 検索 · 📝 メモリ · ✂️ /compact · 🖼️ メディア · ⚙️ メニュー · ✨ · 12 言語`）を提供します。
+- **アクティブチャットへの厳密なバインディング：** Codex や Claude 内で開いた場合、CrossMem はその IDE で現在開いている会話とプロジェクトに厳密に紐付きます — **AntiGravity のアクティブフックセッションが Codex に漏れることはありません**。
+- **ワンクリック起動：** Codex では `$crossmem` スキルカードまたは `/prompts:crossmem`、Claude では `/crossmem` で起動できます。
 
 ---
 
-## ✨ コア機能（`v3.x` → `v5.0`）
+## 🤖 モデルハブ、ライブ CLI サブスクリプション＆SSE ハートビート
 
-### 1. 🌍 OS自動検出＆遅延読み込み対応の12言語
-Google AntiGravity 2.0 は本来英語のみに対応しています。**AntiGravity Features (Toolkit)** は初回起動時に OS の言語設定（`navigator.languages` / `Intl`）を自動検出し、手動設定なしで即座に適用します：
-- **日本語 OS** → 起動時から日本語表示（`[ EN | JA ▾ ]`）
-- **ロシア語 OS** → 完成度 100% のフラッグシップ版ロシア語表示（`[ EN | RU ▾ ]`）
-- **英語 OS** → 元の英語（`[ 🌐 EN ▾ ]`）のまま維持しつつすべての UX Toolkit 機能を有効化（不要な翻訳は強制されません）
-- **高速切り替え＆省メモリ：** 英語以外のロケールパック（各 `9,270+` 件の UI・プラグイン用語を収録）はオンデマンドで遅延読み込みされ、`IndexedDB` にキャッシュされます。メモリ上に保持されるのは現在有効な **1 言語のみ** です。
+**`(i) → モデル`** から好みのエンジンを自由に組み合わせて接続できます（API キーは `0600` 権限で厳密にローカル保存されます）：
 
-| コード | 言語 | README | 対応範囲 |
-| :--- | :--- | :--- | :--- |
-| `en` | **English** | [README.md](../README.md) | オリジナル英語＋フル Toolkit UI |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | 100% 手動ブラッシュアップ済み UI ＋ 116 Marketplace プラグイン＋動的ステップエンジン |
-| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `es` | **Español** | [docs/README_ES.md](README_ES.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
-| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | UI ＆ プラグイン全辞書（9,270+ 語彙）＋動的テンプレート＋ Toolkit UI |
+| エンジン | IDE クォータ消費 | 強み | おすすめの用途 |
+| :--- | :---: | :--- | :--- |
+| **オフラインモード** *（デフォルト）* | `0%` | `<50 ms` 検索、関連グラフ、12 言語、クォータバー | インストール直後のすべてのユーザー |
+| **無料 Google Gemini API (BYOK)** | **IDE クォータ `0%`** | マルチキープール、太平洋時間 `RPD / RPM` トラッカー、自動カスケード（`3.5 Flash Lite → 3.1 Flash Lite → Gemma 4`）＋ `gemini-decision-1`（出力 `0` トークン） | クロニクル＆`/compact` 向けの最強無料構成 |
+| **OpenAI 互換 / ローカル PC / Anthropic** | IDE クォータ `0%` | Ollama、LM Studio、OpenRouter、NVIDIA NIM、DeepSeek、Claude API | プライバシー重視のローカル実行やカスタムクラウド |
+| **サブスクリプション CLI（`agy`, `codex`, `claude`, `gemini`）** | ローカルの `5h/1w` クォータを使用 | ライブモデル自動検出（古いハードコード ID ゼロ）＋ ウォームブローカープール | API キーなしで最高品質の推論を利用したい場合 |
+| **コンボタンデム *（推奨）*** | 最小限 | 無料の `gemini-decision-1` が高速レーダー／選別を実行（`0.4s`、IDE クォータ `0%`）、強力な CLI/API は重要なターンでのみ稼働 | 速度・精度・クォータ節約の最適バランス |
+
+- **SSE ライブハートビートストリーミング（`:streamGenerateContent?alt=sse`）：** チャンクが届き続ける限り Gemini/Gemma の長い応答も維持され、本当にフリーズしたリクエストだけを素早く中断して即座にフェイルオーバーします。
+- **`408 / 503` 自動クールダウン：** 過負荷になったモデルは自動的にクールダウンへ移行し、カスケード内の次の健全なモデルへスムーズにルーティングされます。
 
 ---
 
-### 2. 🧠 ローカルコンテキストウィンドウモニター（遅延ゼロ・フルカスタマイズ対応）
-作業の途中で突然自動コンパクション（要約圧縮）が走って驚くことはもうありません。アクティブな会話のローカル `transcript.jsonl` の末尾をディスクから **4 ms 未満** で直接読み取ります（サーバーポーリング不要・ラグなし）：
-- **いつでもオン／オフ切り替え可能**（Toolkit パネルから設定）。
-- **インライン・ミニプログレスバー**（任意でチェックボックスから有効化）：トップバーの言語スイッチャーのすぐ左にスマートに表示され（`[ ▓▓▓░░ 42% ]`）、チャット切り替え時の滑らかなシマーアニメーション、使用量に応じたカラー変化（エメラルド → アンバー → コーラル）、さらにクリックでバー直下に詳細内訳を表示します（正確なトークン数 `使用量 / 上限`、使用中モデル、キャッシュヒット率、直近の応答トークン数、ワンクリック `Copy /compact`）。
-- **しきい値カスタマイズ可能な自動アラート**（`50%` 〜 `95%`、デフォルト `80%`）：ミニプログレスバーを非表示にしている場合、アクティブなチャットが指定したしきい値に近づくと、1 回の充填サイクルにつき 1 度だけトップバーの下に控えめな通知をドロップダウン表示します。
+## ✂️ スマート `/compact` ＆ Context X-Ray
+
+- **ローカル Context X-Ray（`<4 ms`）：** オプションのトップバー小型ゲージ（`[ ▓▓▓░░ 24% ]`）＋内訳（`ベース / チャット / ツール / メディア`）、アクティブモデル、キャッシュヒット率、カスタマイズ可能な自動警告（`50%–95%`）。
+- **スマート `/compact` (BETA)：** 接続済み AI エンジンで会話を解析し、アトミックな要点とリンク付きの遅延読み込みメディア `L0` 説明を抽出。トピックごとに `完全保持 / 1 行 / 除外` を選び、AntiGravity ネイティブの `/compact` ピルをクリーンに実行するか、新規チャット用のロスレスな **Handoff** プロンプトをコピーできます。
 
 ---
 
-### 3. 📐 チャットレイアウト＆生産性向上ツール（標準の外観設定にない機能）
-カラーテーマやフォントサイズは AntiGravity 標準機能で調整できるため、**Toolkit** は機能の重複を避け、本当に不足している機能だけを追加しています：
-- **チャットカラム幅：** `Std`、`960px`、`1200px`、ウルトラワイドモニター向けの `Full (94%)` から切り替え可能。
-- **チャットメッセージのブックマーク：** 自分の送信内容や AI の回答にカーソルを合わせて右側のしおりアイコンをクリックすると即保存（任意のメモ付き可）。トップバーのブックマークボタンからいつでも重要箇所へ1クリックで移動できます（Toolkitでオン/オフ可能）。
-- **ワンクリック Markdown（`.md`）チャットエクスポート：** スクロールアウトされたターンも含め、アクティブな会話全体をディスクから取得し、整理された Markdown ファイルとして出力。
-- **UI ＆ OS の不具合修正：** モデルセレクターパネルの幅拡張（モデル名やバッジの見切れを防止）、マルチモニター環境でのウィンドウ位置・サイズ復元、Windows システムトレイの左クリック復元、さらに macOS の安全な `codesign` ＆ `mac_updater.cjs` サポートを搭載。
+## 🔍 4 層ハイブリッドチャット検索（`Ctrl+Shift+F` / `⌘⇧F`）
+
+1. **第 1 層 — SQLite `FTS5 BM25+`（約 15–50 ms）：** 常時オン、RU/EN ステミング対応、クロス IDE 検索（`AntiGravity + Codex + Claude`）。
+2. **第 2 層 — ローカル関連グラフ（約 3 ms）：** 編集ファイル、コードシンボル、`conversation://` 参照からセッション同士をリンク。
+3. **第 3 層 — オプトイン型ローカル ONNX ベクトル（`e5-small` / `EmbeddingGemma 300M`）：** 有効化するまで `0 MB`。Hybrid RRF による多言語・同義語の意味検索に対応。
+4. **第 4 層 — オプション `gemini-decision-1` リランカー：** 出力 0 トークン・1 リクエストで上位候補を概念レベルで再スコア化。
 
 ---
 
-### 4. 🛡️ クリーン・安全・100% ローカル動作
-- **プロキシ不使用、ネットワーク傍受なし、OAuth やアカウントへの干渉なし、テレメトリ一切なし。**
-- **CDP ポート不要：** `127.0.0.1:39228` 経由でホットリロードを行い、更新されたすべてのファイルを適用前に V8 構文チェック（`node --check`）で検証します。
-- **ワンクリックでクリーンアンインストール：** トップバーの Toolkit パネル（またはターミナルの 1 行コマンド）から工場出荷状態の `app.asar` にいつでも復元できます。
+## 🌍 12 言語、7 ステップツアー、モデルクォータ HUD ＆ Wrapped 2026
+
+- **OS 自動検出対応の 12 言語：** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO`（各ロケール `9,270+` の UI・プラグイン用語を IndexedDB に遅延読み込み）。
+- **7 ステップ対話型 UI ツアー** ＋ 全 12 言語対応のローカル **`/guide`** ハンドブック。
+- **デュアル `5h / 1w` モデルクォータバー**（[@BasimovIF-AI](https://github.com/BasimovIF-AI) 氏による貢献）：モデルセレクター横にエメラルド色の `5h` ＋ インディゴ色の `1w` バーを常時表示し、モデル切替時に即座に同期。
+- **チャット生産性機能：** 幅プリセット（`Std / 960px / 1200px / Full`）、任意のターンへのホバーブックマーク、ワンクリック Markdown `.md` エクスポート、マルチモニターウィンドウ配置の永続化、Windows トレイ復元、macOS `codesign` ＆ `mac_updater.cjs`。
+- **AntiGravity Wrapped 2026：** 100% ローカルで動作する 13 枚のインタラクティブ年間振り返りスライド ＋ プライバシーに配慮した `1080×1920 PNG` シェアカード。
 
 ---
 
-## ⚡ 1行インストール（Windows & macOS）
+## 🔄 シームレス更新（Hot Backend Handoff）と Stable / Beta チャンネル
 
-### 方法 1 — ターミナルからインストール（Git 不要）
-
-**Windows (PowerShell):**
-```powershell
-irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
-```
-
-**macOS（Apple Silicon ＆ Intel 対応 — `codesign` 自動再署名を含む）:**
-```bash
-curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
-```
-
-### 方法 2 — AntiGravity 自身にインストールさせる（セルフインストールプロンプト）
-以下の指示を任意の AntiGravity チャットにそのまま貼り付けてください：
-- **Windows:**
-  > `PowerShell で次のコマンドを実行して、https://github.com/WiseYaroslav28/antigravity-features-v2 から AntiGravity Features (Toolkit) をインストールしてください: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
-- **macOS:**
-  > `bash で次のコマンドを実行して、https://github.com/WiseYaroslav28/antigravity-features-v2 から macOS 版 AntiGravity Features (Toolkit) をインストールしてください: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
-
-### 🗑️ クリーンアンインストール
-**`i`** Toolkit パネル → **Updates** タブ → **Uninstall toolkit…** をクリックするか、以下のコマンドを実行してください：
-- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **Hot Backend Handoff：** `v5.4` 以降、バックエンド（`index.js`）と内蔵 CrossMem のアップデートは内部 HTTP デーモン経由でライブ引き継ぎされます（約 0.7 秒、ゾンビプロセス 0、MCP stdio 接続を維持）— **バックエンド更新で IDE を再起動する必要はもうありません！**
+- **Stable と Beta チャンネル：** デフォルトでは全員が **Stable**（`main`）チャンネルを利用します。**`情報 → Beta アップデート（早期アクセス）`** をオンにすると早期 `beta` ビルドを受け取れます（GitHub Releases でも Stable `Latest` を妨げないよう **`Pre-release`** として公開されます）。
+- **控えめなスポットライト方針：** 主要機能の案内（`✨ 新機能`）は情報メニューからいつでも再度開け、バグ修正・ベータ更新・インストール初日に邪魔なポップアップを出すことはありません。
 
 ---
 
-## 🗂️ アーキテクチャ
+## 🔒 プライバシー、セキュリティ＆アーキテクチャ
+
+- **100% ローカル・テレメトリ 0・プロキシ 0：** クラウド DB なし、アカウント／OAuth 傍受なし、`eval`/`new Function` なし。Origin/CSRF 検証とシークレット自動マスクを備えた `127.0.0.1` ローカル限定サーバーのみを使用。
+- **AntiGravity チャットデータベースは完全読み取り専用：** AntiGravity のバイナリ `.db` や Protobuf 会話データを一切変更しません。
+
+<details>
+<summary>🗂️ リポジトリ構成マップ</summary>
 
 | ファイル / フォルダ | 役割 |
 | :--- | :--- |
-| [`src/`](../src/) + [`build.cjs`](../build.cjs) | 依存関係ゼロ（`npm run build`）でビルドされるモジュール化ソース群（`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`）。 |
-| [`locales/`](../locales/) | `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` 向けの遅延読み込み用 JSON 辞書（各 9,270+ 語彙・ローカルの IndexedDB にキャッシュ）。 |
-| [`index.js`](../index.js) | ローカル MCP サーバー、GitHub 自動アップデータ、`127.0.0.1:39228` 上の HTTP ホットリロード（`/localization.js`）、オンデマンドロケール配信（`/locales/:lang.json`）、ローカルコンテキストモニター（`/context-usage`）、Markdown エクスポーター（`/export-chat`）。 |
-| [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | V8 構文検証とバックグラウンドでのサイレント更新スワップを備えた安全な `app.asar` パッチャー。 |
-| [`mac_updater.cjs`](../mac_updater.cjs) | SHA-512 ハッシュ検証・Google LLC `EQHXZ8M8AV` 署名検証およびアトミックロールバックを備えた安全な macOS 版 AntiGravity アップデータ。 |
-| [`backup_manager.js`](../backup_manager.js) | マルチモニター環境でのウィンドウ位置およびジオメトリの永続化。 |
+| [`src/`](../src/) + [`build.cjs`](../build.cjs) | `version.json` と自動同期して `localization_injected.js` を組み立てる依存関係ゼロのモジュラー UI ビルダー。 |
+| [`locales/`](../locales/) | 遅延読み込みされる 11 言語パック（各 `9,270+` 語彙）。 |
+| [`index.js`](../index.js) | `127.0.0.1:39228` 上のローカル MCP サーバー、Hot Backend Handoff デーモン、GitHub Stable/Beta 自動アップデーター、Context X-Ray、検索＆CrossMem API。 |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 内蔵 [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) ブリッジ（ネイティブプロジェクト、ブランチマージ、クロニクル、スマート `/compact`、CLI プール）。 |
+| [`memory_graph.js`](../memory_graph.js) / [`memory_vectors.js`](../memory_vectors.js) / [`byok_decisions.js`](../byok_decisions.js) | 関連グラフ、オプトイン ONNX ベクトル、BYOK `gemini-decision-1` マルチモーダルクライアント。 |
+| [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | V8 構文検証付き `app.asar` パッチャー、トレイ終了時アトミック置換スワッパー、macOS Google 署名検証アップデーター。 |
+
+</details>
 
 ---
 
-## 💜 サポート＆寄付
+## 💜 サポートと寄付
 
-**AntiGravity Features (Toolkit)** が日々の開発作業の時短に役立っている場合、世界中どこからでも開発を支援していただけます：
+**AntiGravity Features (Toolkit)** が日々の開発時間を節約できているなら、ぜひ ⭐ **GitHub Star** や開発支援をご検討ください：
 
-[![Donate via Tribute Web](https://img.shields.io/badge/💳_Bank_Cards_(Global_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![Donate via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Cards-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+[![Tribute Web で支援する](https://img.shields.io/badge/💳_Bank_Cards_(Global_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
+[![Telegram で支援する](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Cards-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
 
-- **💳 銀行カード（Web）:** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
-- **✈️ Telegram（カード ＆ Telegram Stars）:** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
-- **💎 暗号資産（Ethereum `ETH` / `ERC-20` `USDT`, `USDC`）:** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
+- **💳 銀行カード（Web）：** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
+- **✈️ Telegram（カード＆Telegram Stars）：** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💎 暗号資産（Ethereum `ETH` / `ERC-20` `USDT`, `USDC`）：** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---
 
-## 👨💻 作者＆コントリビューター
+## 👨‍💻 作者＆コントリビューター
 
-制作: **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode (8言語)](https://wiseyaroslav.hashnode.dev) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav) · [Habr (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328)
+制作：**Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
-Special thanks: **[@MrRay57](https://github.com/MrRay57)**（macOS 対応、`codesign` 再署名、適応型トップバースタイリング、および [`mac_updater.cjs`](../mac_updater.cjs) の実装: [PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)）。
+- **Arseniy ([@MrRay57](https://github.com/MrRay57))** — macOS 対応、`codesign` 再署名、[`mac_updater.cjs`](../mac_updater.cjs)（[PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)）、Wrapped 2026 の着想＆CDN キャッシュ修正。
+- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — `agy usage --json` による常時表示 `5h / 1w` **モデルクォータインジケーター**（[Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)）。
 
-Special thanks: **[@BasimovIF-AI](https://github.com/BasimovIF-AI)**（公式 `agy usage --json` を用いた常時表示の 5 時間・週間 **モデルクォータインジケーター（`5h / 1w`）** の提案と実装: [Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)）。
-
-ライセンス: [MIT License](../LICENSE)
+[MIT License](../LICENSE) のもとで公開されています。

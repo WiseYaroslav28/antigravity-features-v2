@@ -1,190 +1,231 @@
-# 🚀 AntiGravity Features (Toolkit) v5.0.1 — Google AntiGravity 2.0 için Çoklu Dil, Bellek ve Yapay Zeka Paketi
+# 🚀 AntiGravity Features (Toolkit) v5.4 — Google AntiGravity 2.0 için Çoklu Dil, IDE'ler Arası Bellek ve Yapay Zeka Paketi
 
-![AntiGravity Features (Toolkit) v5.0.1](../assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v5.0.1-blue.svg)](../version.json)
+[![Sürüm](https://img.shields.io/badge/version-v5.4.0--beta.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.0--beta.6-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
-[![Hedef](https://img.shields.io/badge/Google%20AntiGravity-2.0%2B-orange.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
-[![Diller](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#1--12-dil-os-otomatik-algılama-ve-lazy-loading)
-[![Zero CDP](https://img.shields.io/badge/Hot--Reload-Zero%20CDP%20Required-10b981.svg)](../index.js)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-hızlı-kurulum-tek-satır)
+[![Diller](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-12-dil-7-adımlı-tur-kota-çubuğu-ve-wrapped-2026)
+[![Hot Backend Handoff](https://img.shields.io/badge/Updates-Hot%20Backend%20Handoff%20(0%20Restart)-10b981.svg)](#-kesintisiz-güncellemeler-hot-backend-handoff-ve-stable--beta-kanalları)
 [![Tribute ile Destekle](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
-  <strong>🌐 README Dilleri:</strong><br/>
+  <strong>🌐 README Dilleri (12):</strong><br/>
   <a href="../README.md">English</a> ·
   <a href="README_RU.md">Русский</a> ·
+  <a href="README_UK.md">Українська</a> ·
+  <a href="README_DE.md">Deutsch</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_FR.md">Français</a> ·
+  <a href="README_PT_BR.md">Português (BR)</a> ·
+  <strong>Türkçe</strong> ·
   <a href="README_ZH_CN.md">简体中文</a> ·
   <a href="README_ZH_TW.md">繁體中文</a> ·
-  <a href="README_ES.md">Español</a> ·
-  <a href="README_PT_BR.md">Português (BR)</a> ·
   <a href="README_JA.md">日本語</a> ·
-  <a href="README_KO.md">한국어</a> ·
-  <a href="README_DE.md">Deutsch</a> ·
-  <a href="README_FR.md">Français</a> ·
-  <a href="README_UK.md">Українська</a> ·
-  <strong>Türkçe</strong>
+  <a href="README_KO.md">한국어</a>
 </p>
 
-> **Google AntiGravity 2.0 (Windows, macOS ve Linux) için sade, hafif ve %100 yerel modüler arayüz, IDE'ler arası bellek ve yapay zeka araç seti:**
-> **Modüler mimari + dahili [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)** (**Tüm Proje / Bu Sohbet** modları ve Codex/Claude kaynaklarıyla **Proje Belleği / Günlük** + medya tanımalı **Akıllı `/compact`**), **4 katmanlı hibrit sohbet araması** (`Ctrl+Shift+F`), **3 standartlı birleşik Model Merkezi** (`RPD|RPM` destekli Google Gemini, OpenAI uyumlu / Ollama / NVIDIA NIM, Anthropic Claude), **çift `5h/1w` kota çubuğu** ([@BasimovIF-AI](https://github.com/BasimovIF-AI) katkısıyla), **işletim sistemi dilini otomatik algılayan 12 arayüz dili (dil başına 9.270+ terim)**, **Wrapped 2026**, yerel **`/guide` rehberi**, **Context X-Ray**, **yer imleri**, **tek tıkla Markdown dışa aktarım** ve **CDP gerektirmeyen canlı otomatik güncellemeler**.
+> **Google AntiGravity 2.0 (Windows, macOS ve Linux) için hafif, %100 yerel modüler arayüz, IDE'ler arası bellek ve yapay zeka üretkenlik paketi.**
+> **0 API anahtarıyla** kutudan çıktığı gibi çalışır (12 dil, `<50 ms` IDE'ler arası arama, `5h/1w` kota çubukları, Context X-Ray, Yer İmleri, Wrapped 2026) — ücretsiz bir Google Gemini API anahtarı, Abonelik CLI'ı veya yerel Ollama bağladığınız anda ise **Proje Belleği (Chronicle)**, **Sohbet Dalları ve Çakışma Birleştirme**, **Akıllı `/compact`** ve **Çoklu Model / Abonelik CLI Tandemi** özelliklerinin kilidini açar.
 
 ---
 
-## 🎬 v3.9 Tam Özellik Turu (12 Dilde Seslendirme ve Altyazı)
-
-[![YouTube üzerinde AntiGravity Features Toolkit demosunu izle (12 dil)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
-
-*YouTube üzerinden izlemek için tıklayın — 12 dilin tamamında yerel seslendirme ve altyazı mevcuttur.*
+## 🧭 İçindekiler
+1. [Hızlı Kurulum (Tek Satır)](#-hızlı-kurulum-tek-satır)
+2. [Anında Çalışanlar (0 Anahtar) ve Opsiyonel Yapay Zeka](#-anında-çalışanlar-0-anahtar-ve-opsiyonel-yapay-zeka)
+3. [Canlı Arayüz Önizlemeleri (v5.4 + CrossMem v1.7)](#-canlı-arayüz-önizlemeleri-v54--crossmem-v17)
+4. [Proje Belleği «Chronicle», Yerel Projeler ve Sohbet Dalları](#-proje-belleği-chronicle-yerel-projeler-ve-sohbet-dalları)
+5. [Codex ve Claude'da 1'e 1 Ortak Deneyim (CrossMem v1.7)](#-codex-ve-claudeda-1e-1-ortak-deneyim-crossmem-v17)
+6. [Model Merkezi, Canlı CLI Abonelikleri ve SSE Heartbeat](#-model-merkezi-canlı-cli-abonelikleri-ve-sse-heartbeat)
+7. [Akıllı `/compact` ve Context X-Ray](#-akıllı-compact-ve-context-x-ray)
+8. [4 Katmanlı Hibrit Sohbet Araması (`Ctrl+Shift+F`)](#-4-katmanlı-hibrit-sohbet-araması-ctrlshiftf--f)
+9. [12 Dil, 7 Adımlı Tur, Kota Çubuğu ve Wrapped 2026](#-12-dil-7-adımlı-tur-kota-çubuğu-ve-wrapped-2026)
+10. [Kesintisiz Güncellemeler (Hot Backend Handoff) ve Stable / Beta Kanalları](#-kesintisiz-güncellemeler-hot-backend-handoff-ve-stable--beta-kanalları)
+11. [Gizlilik, Güvenlik ve Mimari](#-gizlilik-güvenlik-ve-mimari)
+12. [Destek, Katkıda Bulunanlar ve Lisans](#-destek-ve-bağış)
 
 ---
-## 🖼️ Canlı Arayüz Önizlemeleri
 
-### Toolkit Kontrolleri, Yerel Bağlam İzleyicisi ve 12 Dilli Menü
-![AntiGravity Features (Toolkit) Kontrolleri](../assets/preview-toolkit.png)
+## ⚡ Hızlı Kurulum (Tek Satır)
 
-### Canlı Çoklu Dil Yerelleştirmesi (`RU`, `简体中文`, `日本語`, `Español`)
-![Çoklu Dil Yerelleştirmesi RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
+### Windows (PowerShell)
+```powershell
+irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
+```
+
+### macOS ve Linux (Bash)
+```bash
+curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
+```
 
 <details>
-<summary>🌍 Diğer dilleri görüntüle (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>, <code>繁體中文</code>, <code>Українська</code>, <code>Türkçe</code>)</summary>
+<summary>🤖 Terminal açmak istemiyor musunuz? Tek bir istemi doğrudan AntiGravity sohbetine yapıştırın</summary>
+
+- **Windows:** `PowerShell üzerinden şu komutu çalıştırarak https://github.com/WiseYaroslav28/antigravity-features-v2 adresinden AntiGravity Features (Toolkit) kur: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+- **macOS / Linux:** `Bash üzerinden şu komutu çalıştırarak https://github.com/WiseYaroslav28/antigravity-features-v2 adresinden AntiGravity Features (Toolkit) kur: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+</details>
+
+<details>
+<summary>🗑️ Tek Tıkla Temiz Kaldırma</summary>
+
+**`(i)` Menü → Bilgi → AntiGravity Features'ı Kaldır…** yolunu izleyin veya şunu çalıştırın:
+- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
+- **macOS / Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+</details>
+
+> **🛟 Resmi bir AntiGravity güncellemesinden (ör. `44.9.1`) sonra kayboldu mu?**  
+> Ayarlarınız, yer imleriniz, API anahtarlarınız ve `~/.crossmem/memory.db` veritabanınız **asla silinmez**. AntiGravity'yi açın, arka plandaki MCP servisinin `app.asar.patched` dosyasını hazırlaması için ~30 saniye bekleyin, ardından **AntiGravity'yi sistem tepsisinden tamamen kapatın** (tepsi simgesine sağ tıklayın → **Çıkış / Quit**) ve yeniden açın — kendi kendini otomatik olarak onarır.
+
+---
+
+## 🚦 Anında Çalışanlar (0 Anahtar) ve Opsiyonel Yapay Zeka
+
+| Modül / Özellik | Varsayılan | API Anahtarı / YZ Gerekli mi? | Node.js |
+| :--- | :---: | :---: | :---: |
+| **12 Dilde Arayüz Yerelleştirmesi** (dil başına `9.270+` terim, OS otomatik algılama) | ✅ **Açık** | Hayır (`0` anahtar) | `20+` |
+| **`agy usage --json` ile Çift `5h / 1w` Model Kota Çubukları** ([@BasimovIF-AI](https://github.com/BasimovIF-AI) katkısıyla) | ✅ **Açık** | Hayır (`0` token) | `20+` |
+| **Hızlı IDE'ler Arası Arama** (`Ctrl+Shift+F`, SQLite `FTS5 BM25+` + İlişki Grafiği) | ✅ **Açık** | Hayır (`0` anahtar) | `20+` *(IDE'ler arası `22.5+`)* |
+| **Context X-Ray**, **Yer İmleri**, **Sohbet Genişliği**, **Tek Tıkla MD Dışa Aktarım** | ✅ **Açık** | Hayır (`0` anahtar) | `20+` |
+| **7 Adımlı Etkileşimli Arayüz Turu** + **Yerel `/guide`** + **Wrapped 2026** | ✅ **Açık** | Hayır (`0` anahtar) | `20+` |
+| **Hot Backend Handoff** + **Stable / Beta Kanal Değiştirici** | ✅ **Açık** | Hayır (`0` anahtar) | `20+` |
+| **Proje Belleği «Chronicle» (BETA)** — yerel projeler, sohbet dalları, çakışma birleştirme, delta kancası | ⚪ **İsteğe bağlı** | 🤖 Ücretsiz Gemini API (`%0` IDE kotası), CLI veya Ollama | `>= 22.5.0` |
+| **Akıllı `/compact` (BETA)** — yapay zeka tez ayıklama, medya `L0` özetleri ve kayıpsız Handoff | ⚪ **İsteğe bağlı** | 🤖 Ücretsiz Gemini API, CLI, Ollama, OpenAI veya Claude | `>= 22.5.0` |
+| **Çevrimdışı ONNX Anlamsal Vektörler** (`e5-small` / `EmbeddingGemma 300M`) | ⚪ **İsteğe bağlı** | Hayır (yerel ONNX, etkinleştirilene kadar `0 MB`) | `20+` |
+
+---
+
+## 🖼️ Canlı Arayüz Önizlemeleri (v5.4 + CrossMem v1.7)
+
+*(Aşağıdaki tüm önizlemeler temiz sentetik demo çalışma alanlarında canlı olarak oluşturulmuştur — sıfır kişisel veri içerir.)*
+
+### Proje Belleği «Chronicle» + Her Ayarda Zengin `?` İpuçları
+![Chronicle Belleği ve Zengin İpuçları](../assets/preview-chronicle-v54.png)
+
+### Aşama 2: Sohbet Dalı Birleştirme ve Çakışma Bazlı Çözümleme
+![Dal Birleştirme ve Çakışma Çözümleme](../assets/preview-branch-merge-v54.png)
+
+### Model Merkezi, Canlı CLI Abonelikleri ve Tandem Görev Yönlendirme
+![Modeller ve CLI Abonelikleri](../assets/preview-models-cli-v54.png)
+
+### Codex ve Claude İçinde 1'e 1 Ortak CrossMem v1.7 Arayüzü (Yapışkan Üst Çubuk)
+![CrossMem 1'e 1 Birleşik Arayüz](../assets/preview-crossmem-unified-v17.png)
+
+<details>
+<summary>✨ Spotlight «v5.4 + CrossMem v1.7 Yenilikleri», Çoklu Dil Arayüzü ve Video İncelemesi (12 Dil)</summary>
+
+![v5.4 Yenilikler Spotlight](../assets/preview-spotlight-v54.png)
+
+![Çoklu Dil Yerelleştirmesi RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
 
 ![Çoklu Dil Yerelleştirmesi KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
+
+[![YouTube'da Tanıtım Videosunu İzle (12 Dil)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 </details>
 
 ---
 
-## ✨ `v5.0` Sürümündeki Yenilikler (Neden `v3.11` → `v5.0` Atlaması?)
+## 🧠 Proje Belleği «Chronicle», Yerel Projeler ve Sohbet Dalları
 
-`v5.0`, **büyük bir mimari sıçramadır**: araç seti artık temiz ve modüler bir kayıt sistemiyle ([`modules.json`](../modules.json)) çalışır ve IDE'ler arası tam bellek motoru [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) paket içine dahili olarak (`crossmem-bundle/`) gelir — harici kurulum gerekmez. *(AntiGravity olmadan yalnızca Codex / Claude için CrossMem mi arıyorsunuz? Kendi yerel web arayüzüne sahip bağımsız [`WiseYaroslav28/crossmem`](https://github.com/WiseYaroslav28/crossmem) deposunu kullanabilirsiniz.)*
+Dahili [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) (`~/.crossmem/memory.db`, SQLite WAL) çekirdeğiyle güçlendirilen Chronicle, bağlam pencerenizi şişirmeden oturumlar arasında kalıcı ve yapılandırılmış bir bellek tutar:
 
-### 🚦 Varsayılan Olarak Açık vs. İsteğe Bağlı
-
-| Modül / Özellik | Varsayılan | API Anahtarı Gerekli mi? | Node.js |
-| :--- | :---: | :---: | :---: |
-| **12 Dilli Arayüz Yerelleştirmesi** (OS otomatik algılama) | ✅ **Açık** | Hayır (`0` anahtar) | `20+` |
-| **Context X-Ray, Yer İmleri, Wrapped 2026 ve `/guide`** | ✅ **Açık** | Hayır (`0` anahtar) | `20+` |
-| **Akıllı Sohbet Araması** (`Ctrl+Shift+F`, SQLite `FTS5` + ilişki grafiği) | ✅ **Açık** | Hayır (`0` anahtar) | `20+` *(IDE'ler arası `22.5+`)* |
-| **Model Kota Çubuğu (`5h / 1w`)** — [@BasimovIF-AI](https://github.com/BasimovIF-AI) (PR #10) | ✅ **Açık** | Hayır (`0` token) | `20+` |
-| **Akıllı Sohbet Sıkıştırma (`/compact`)** (tez seçici + medya L0) | ✅ **Açık** *(hazır)* | 🤖 Evet (YZ modeli) | `>= 22.5.0` |
-| **Proje Belleği / Günlük (CrossMem)** — otomatik kartlar ve hook | ⚪ **Kapalı** *(isteğe bağlı)* | 🤖 Evet *(YZ modeli: Gemini / Ollama / OpenAI / Claude)* | `>= 22.5.0` |
-| **Çevrimdışı ONNX Vektörleri** (`e5-small` / `EmbeddingGemma`) | ⚪ **Kapalı** *(isteğe bağlı)* | Hayır (yerel ONNX) | `20+` |
-
-*(Node 20 üzerinde tüm temel arayüz, çeviri, kota, X-Ray, yer imi ve Wrapped özellikleri sorunsuz çalışmaya devam eder; CrossMem yerleşik `node:sqlite` için Node `>= 22.5.0` sürümüne yükseltme uyarısı gösterir.)*
-
-### `v5.0.0 – v5.0.1` Öne Çıkanlar
-- **🧠 Proje Belleği / Günlük (Dahili CrossMem v1.0.1):** `~/.crossmem/memory.db` içinde yerel olarak saklanan ve **AntiGravity, Codex Desktop ile Claude Desktop/Code** arasında paylaşılan 3 katmanlı konu belleği (`Odak · Arka Plan · Sonra · Arşiv`). Tek tıkla **Tüm Proje / Bu Sohbet** yalıtımı, harici IDE etiketleri (`Codex`, `Claude`), temiz **boş karşılama ekranı yalıtımı** (açık sohbet yokken ilgisiz `No workspace` kartları veya kum saati görünmez) ve **yalnızca fark gönderen (delta-only) `PreInvocation` hook'u** (değişiklik olmayan turlarda `0` ek token) sunar.
-- **✂️ Akıllı `/compact`:** `/compact` öncesinde aktif konuşmayı analiz eder, atomik tezler ile isteğe bağlı medya özetleri (`L0 + bağlantı`) çıkarır ve hangilerinin tutulacağına, kısaltılacağına veya çıkarılacağına karar vermenizi sağlar.
-- **🤖 3 Standartlı Birleşik Model Merkezi (`(i) → AI`):** **Google Gemini API** (çoklu anahtar havuzu + Pasifik Saati sıfırlamalı 2 sütunlu `RPD | RPM` takibi), **OpenAI uyumlu / yerel PC** (OpenRouter, NVIDIA NIM, DeepSeek, Ollama, LM Studio) ve **Anthropic Claude** tek yerde.
-- **📊 Çift Yığınlı `5h / 1w` Model Kota Çubukları ([@BasimovIF-AI](https://github.com/BasimovIF-AI) katkısıyla):** Model seçicinin yanında yer alan zümrüt (`5h`) + çivit (`1w`) çubukları, model değiştirildiğinde anında güncellenir (`MutationObserver`).
-- **🛡️ Windows AntiGravity `44.9.1` Yama Koruma Düzeltmesi + 12 Dilde Sistem Bildirimi:** `exit_patcher.cjs` içindeki `taskkill /T` kendini sonlandırma hatası giderildi, 4× SHA-256 doğrulamalı atomik `app.asar.patched` hazırlığı eklendi ve AntiGravity güncellendikten sonra sistem tepsisinden tam çıkış gerektiğinde dilinizde sade bir yerel işletim sistemi bildirimi gösterilir.
+- **Proje Kimliğine Göre Yerel IDE Proje Kaydı:** Gerçek proje varlıklarını doğrudan AntiGravity (`~/.gemini/config/projects/*.json` + `conversation_summaries.db` üzerinden `agy:<uuid>`) ve Codex (`.codex-global-state.json` üzerinden `codex:<uuid>`) kaynaklarından okur. **0 klasörlü projeleri**, **çok klasörlü projeleri** ve **aynı klasörü paylaşan farklı projeleri** destekler (aynı IDE içindeki iki ayrı projeyi asla birleştirmez). Geçici Codex çalışma dizinleri (`new-chat-*`, çıplak UUID'ler) otomatik olarak gizlenir.
+- **IDE'ler Arası Otomatik Bağlama ve Manuel Bağlantılar:** Eşleşen projeleri çakışan klasör yolları veya eşleşen Git remote adresleri üzerinden yalnızca **farklı IDE'ler arasında** (`AntiGravity ↔ Codex ↔ Claude`) otomatik bağlar — ayrıca proje çekmecesi içinde manuel **Bağla / Bağlantıyı Kaldır** denetimleri sunar.
+- **Sıkı Bağımsız Sohbet Yalıtımı (`🔒 Bağımsız sohbet`):** Projesiz sohbetler (`global-unassigned` / `outside-of-project`) varsayılan olarak sohbet bazında sıkı şekilde yalıtılır — sıfır sohbetler arası sızıntı ve sıfır hayalet harici IDE rozeti. Herhangi bir bağımsız sohbeti mevcut veya sıfırdan oluşturulan 0 klasörlü bir projeye bağlayabilir (`manual_project_lock = 1`) ya da **«🚀 Proje sohbetine taşı»** düğmesine tıklayabilirsiniz (resmi `ConversationService/CreateConversation` API'sini kullanır veya kayıpsız bir Handoff özeti kopyalar — **AntiGravity'nin ikili `.db`/Protobuf dosyalarını asla değiştirmez**).
+- **Sohbet Dalları ve «↗ Dalı birleştir (N)»:** Herhangi bir gerçek proje içinde deneysel çalışmaları bir **Sohbet dalı** içinde yalıtın. Hazır olduğunuzda **«↗ Dalı birleştir (N)»** düğmesine tıklayarak kesişmeleri ve çakışmaları önizleyin; her kartı tam revizyon geçmişi ve `supersedes` bağlantılarıyla tek tek çözümleyin (`Proje kartını değiştir`, `İkisini de koru`, `Proje kartını koru` veya `Atla`).
+- **3 Düzlemli Kayıpsız Bellek ve Delta Enjeksiyonu:** `Odak` (tam L3 kanon gerçekleri, hedef, dosyalar) · `Arka Plan` (1–2 satırlık özet) · `Sonra` (yalnızca başlık, `~0` token) · `Arşiv` (`0` token, bahsedildiğinde otomatik canlanır). Değişiklik olmayan turlarda **0 ekstra token** enjekte edilir; `Stop` kancası kartları neredeyse gerçek zamanlı günceller; otomatik kristalize ediciler kartları **asla kendiliğinden sabitleyemez**.
+- **Zengin `?` Üzerine Gelme / Odaklanma İpuçları:** Chronicle çekmecesindeki her ayar (`Kaydet + ajana gönder`, `Her turda`, `Oturum başlangıcı`, `En fazla 3 sn bekle`, `Yalnızca kaydet`, `Tam geçmişten oluştur`, `Duraklat`, `Sohbet dalı`, `Dalı birleştir`), ne işe yaradığını, maliyetini ve gereksinimlerini açıklayan net, yerelleştirilmiş bir `?` ipucuna sahiptir.
 
 ---
 
-## 🛟 Sorun Giderme: AntiGravity Güncellemesinden Sonra Eklenti Kayboldu mu?
+## 🔗 Codex ve Claude'da 1'e 1 Ortak Deneyim (CrossMem v1.7)
 
-Resmi Google AntiGravity kendini güncellediğinde (ör. `44.9.1`), `app.asar` dosyasını yamasız yeni bir kopyayla değiştirir — **`mcp_config.json` dosyanız, ayarlarınız, yer imleriniz ve bellek veritabanınız (`~/.crossmem/memory.db`) SİLİNMEZ**; bu nedenle **genellikle yeniden kurulum GEREKMEZ**:
-
-1. **Otomatik kurtarma (önerilen):** AntiGravity'yi açın, arka plandaki MCP sunucusunun (`index.js`) `v5.0` sürümünü indirip `app.asar.patched` dosyasını oluşturması için **~30 saniye** bekleyin, ardından **AntiGravity'yi sistem tepsisinden tamamen kapatın** (tepsi simgesine sağ tıklayın → **Quit / Çıkış**; `×` düğmesi yalnızca tepsiye küçültür!) ve tekrar açın.
-2. **`autoUpdate` kapalıysa veya yama hâlâ görünmüyorsa:** Aşağıdaki tek satırlık kurulum komutunu çalıştırın (Windows için `install.ps1`, macOS ve Linux için `install.sh`) — tüm ayarlarınız, API anahtarlarınız ve `~/.crossmem/memory.db` veritabanınız korunur.
-
----
-
-## ✨ Temel Özellikler (`v3.x` → `v5.0`)
-
-### 1. 🌍 12 Dil: OS Otomatik Algılama ve Lazy Loading
-Google AntiGravity 2.0 varsayılan olarak yalnızca İngilizce gelir. **AntiGravity Features (Toolkit)**, ilk açılışta işletim sisteminizin dilini (`navigator.languages` / `Intl`) hiçbir manuel ayar gerektirmeden otomatik olarak algılar:
-- **Japonca OS** → doğrudan Japonca açılır (`[ EN | JA ▾ ]`)
-- **Rusça OS** → doğrudan özenle hazırlanmış %100 Rusça açılır (`[ EN | RU ▾ ]`)
-- **İngilizce OS** → tüm UX Toolkit özellikleri aktif şekilde orijinal İngilizce olarak kalır (`[ 🌐 EN ▾ ]`), kesinlikle çeviriye zorlamaz
-- **Anında geçiş ve sıfır şişkinlik:** İngilizce dışındaki dil paketleri (her biri `7.077` arayüz ve eklenti terimi içerir) yalnızca ihtiyaç duyulduğunda yüklenir (lazy loading) ve `IndexedDB` üzerinde önbelleğe alınır — bellekte yalnızca **tek bir** aktif dil tutulur.
-
-| Kod | Dil | README | Kapsam |
-| :--- | :--- | :--- | :--- |
-| `en` | **English** | [README.md](../README.md) | Doğal orijinal + tam Toolkit arayüzü |
-| `ru` | **Русский** | [docs/README_RU.md](README_RU.md) | Amiral gemisi %100 el işçiliği arayüz + 116 Marketplace eklentisi + dinamik adım motoru |
-| `zh-CN` | **简体中文** | [docs/README_ZH_CN.md](README_ZH_CN.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `zh-TW` | **繁體中文** | [docs/README_ZH_TW.md](README_ZH_TW.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `es` | **Español** | [docs/README_ES.md](README_ES.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `pt-BR` | **Português (BR)** | [docs/README_PT_BR.md](README_PT_BR.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `ja` | **日本語** | [docs/README_JA.md](README_JA.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `ko` | **한국어** | [docs/README_KO.md](README_KO.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `de` | **Deutsch** | [docs/README_DE.md](README_DE.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `fr` | **Français** | [docs/README_FR.md](README_FR.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `uk` | **Українська** | [docs/README_UK.md](README_UK.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
-| `tr` | **Türkçe** | [docs/README_TR.md](README_TR.md) | Tam arayüz ve eklenti sözlüğü (7.077 terim) + dinamik şablonlar + Toolkit arayüzü |
+AntiGravity, Codex Desktop ve Claude Desktop/Code arasında zihinsel sürtünme yaşamadan çalışın:
+- **Yapışkan Üst Çubuklu Birebir 1'e 1 Arayüz:** CrossMem'in MCP App (SEP-1865), Sidecar ve WebUI bileşenleri, AntiGravity Features üst çubuğunu birebir yansıtan yapışkan bir üst çubukla tek bir birleşik motoru paylaşır (`🔍 Arama · 📝 Bellek · ✂️ /compact · 🖼️ Medya · ⚙️ Menü · ✨ · 12 dil`).
+- **Sıkı Etkin Sohbet Bağlaması:** Codex veya Claude içinde açıldığında CrossMem yalnızca o IDE'nin etkin sohbetine ve projesine bağlanır — **AntiGravity'nin etkin kanca oturumu asla Codex'e sızmaz**.
+- **Tek Tıkla Başlatma:** Codex'te `$crossmem` yetenek kartı veya `/prompts:crossmem`, Claude'da `/crossmem`.
 
 ---
 
-### 2. 🧠 Yerel Bağlam Penceresi (Context Window) İzleyicisi (Gecikmesiz, Tamamen Yapılandırılabilir)
-Bir görevin tam ortasında beklenmedik otomatik sıkıştırmalara (auto-compaction) yakalanmaya son. Diskteki aktif konuşmanızın yerel `transcript.jsonl` sonunu **< 4 ms** içinde okur (sunucu sorgusu yok, gecikme yok):
-- Toolkit panelinden istediğiniz zaman **Açılıp Kapatılabilir**.
-- **Satır İçi Mini İlerleme Çubuğu** (isteğe bağlı onay kutusu): Üst çubukta dil değiştiricinin hemen yanında şık bir şekilde durur (`[ ▓▓▓░░ 42% ]`). Sohbet geçişlerinde akıcı yükleme efekti, renk aşamaları (zümrüt → kehribar → mercan) ve tıklandığında çubuğun hemen altında açılan detaylı döküm sunar (tam token `kullanılan / limit`, aktif model, önbellek isabet oranı, son yanıt token sayısı ve tek tıkla `Copy /compact`).
-- **Özelleştirilebilir Eşik Otomatik Uyarısı** (`%50` – `%95`, varsayılan `%80`): Mini çubuk gizliyken, aktif sohbetiniz belirlediğiniz eşiğe yaklaştığında her dolum döngüsünde bir kez üst çubuğun altında sakin bir uyarı açılır.
+## 🤖 Model Merkezi, Canlı CLI Abonelikleri ve SSE Heartbeat
+
+Herhangi bir motor kombinasyonunu bağlamak için **`(i) → Modeller`** menüsünü açın (API anahtarları yalnızca yerel olarak `0600` izinleriyle saklanır):
+
+| Motor | Kullanılan IDE Kotası | Güçlü Yönler | En İyi Kullanım |
+| :--- | :---: | :--- | :--- |
+| **Çevrimdışı Mod** *(varsayılan)* | `%0` | `<50 ms` arama, ilişki grafiği, 12 dil, kota çubukları | Kurulumdan hemen sonra herkes için |
+| **Ücretsiz Google Gemini API (BYOK)** | **`%0` IDE kotası** | Çoklu anahtar havuzu, Pacific Time `RPD / RPM` izleyicisi, otomatik kademeli geçiş (`3.5 Flash Lite → 3.1 Flash Lite → Gemma 4`) + `gemini-decision-1` (`0` çıktı tokenı) | Chronicle ve `/compact` için en iyi ücretsiz kurulum |
+| **OpenAI-uyumlu / Yerel PC / Anthropic** | `%0` IDE kotası | Ollama, LM Studio, OpenRouter, NVIDIA NIM, DeepSeek, Claude API | Gizlilik odaklı yerel veya özel bulut kullanımı |
+| **Abonelik CLI (`agy`, `codex`, `claude`, `gemini`)** | Yerel `5h/1w` kotasını kullanır | Canlı model otomatik keşfi (eski sabit kodlanmış kimlik yok) + sıcak aracı havuzu | API anahtarı olmadan en yüksek akıl yürütme kalitesi |
+| **Kombo Tandem *(Önerilen)*** | Minimal | Ücretsiz `gemini-decision-1` radar/filtrelemeyi yürütür (`0.4s`, `%0` IDE kotası), güçlü CLI/API yalnızca anlamlı turlarda devreye girer | En iyi hız, doğruluk ve kota dengesi |
+
+- **SSE Canlı Heartbeat Akışı (`:streamGenerateContent?alt=sse`):** Uzun Gemini/Gemma yanıtları veri parçaları gelmeye devam ettiği sürece canlı kalır; gerçekten donan istekler hızla iptal edilir ve anında yedeğe geçer.
+- **Otomatik `408 / 503` Bekleme Süresi (Cooldown):** Aşırı yüklenen modeller otomatik olarak soğumaya alınır ve kademedeki bir sonraki sağlıklı modele sorunsuzca yönlendirilir.
 
 ---
 
-### 3. 📐 Sohbet Düzeni ve Üretkenlik Araçları (Yerleşik Görünüm Ayarlarında Olmayanlar)
-AntiGravity renk temalarını ve yazı tipi boyutunu zaten yerleşik olarak yönetir; bu nedenle **Toolkit** tekrara düşmez ve yalnızca gerçekten eksik olanları ekler:
-- **Sohbet Sütunu Genişliği:** Ultra geniş monitörler için `Std`, `960px`, `1200px` ve `Full (94%)` seçenekleri arasında geçiş yapın.
-- **Sohbet Mesajı Yer İmleri:** Herhangi bir mesajınızın veya yapay zeka yanıtının üzerine gelip sağdaki yer imi simgesine tıklayarak kaydedin (isteğe bağlı özel etiketle) ve üst çubuktaki yer imi düğmesinden tek tıkla o konuya geri dönün. Toolkit içinden açılıp kapatılabilir.
-- **Tek Tıkla Markdown (`.md`) Sohbet Dışa Aktarımı:** Aktif konuşmanın tamamını (yukarıda kalan/kaydırılmış mesajlar dahil) doğrudan diskten okuyarak düzenli bir Markdown dosyasına aktarır.
-- **Arayüz ve OS İyileştirmeleri:** Genişletilmiş Model Seçici paneli (model adlarının ve rozetlerinin kesilmesini önler), çoklu monitör pencere geometrisi kalıcılığı, Windows sistem tepsisi sol tıkla geri yükleme ve güvenli macOS `codesign` & `mac_updater.cjs` desteği.
+## ✂️ Akıllı `/compact` ve Context X-Ray
+
+- **Yerel Context X-Ray (`<4 ms`):** İsteğe bağlı minyatür üst çubuk göstergesi (`[ ▓▓▓░░ 24% ]`) + dağılım (`Temel / Sohbet / Araçlar / Medya`), etkin model, önbellek isabet oranı ve özelleştirilebilir otomatik uyarı (`%50–%95`).
+- **Akıllı `/compact` (BETA):** Bağlı yapay zeka motorunuzla sohbetinizi analiz eder, atomik tezleri ve bağlantılı tembel medya `L0` açıklamalarını çıkarır, konu bazında `Tam tut / 1 satır / Çıkar` seçimi yapmanızı sağlar ve AntiGravity'nin yerel `/compact` hapını temizce tetikler — ya da yeni bir sohbet için kayıpsız bir **Handoff** istemi kopyalar.
 
 ---
 
-### 4. 🛡️ Temiz, Güvenli ve %100 Yerel
-- **Proxy yok, ağ trafiği dinleme yok, OAuth/hesap müdahalesi yok, sıfır telemetri.**
-- **CDP portu gerekmez:** `127.0.0.1:39228` üzerinden hot-reload yapar ve güncellenen her dosyayı uygulamadan önce V8 sözdizimi denetiminden (`node --check`) geçirir.
-- Üst çubuktaki Toolkit panelinden (veya tek satırlık terminal komutuyla) fabrika çıkışı `app.asar` dosyasını geri yükleyerek **tek tıkla temiz kaldırma**.
+## 🔍 4 Katmanlı Hibrit Sohbet Araması (`Ctrl+Shift+F` / `⌘⇧F`)
+
+1. **Katman 1 — SQLite `FTS5 BM25+` (~15–50 ms):** Her zaman açık, RU/EN kök bulma, IDE'ler arası arama (`AntiGravity + Codex + Claude`).
+2. **Katman 2 — Yerel İlişki Grafiği (~3 ms):** Oturumları düzenlenen dosyalar, kod sembolleri ve `conversation://` referansları üzerinden birbirine bağlar.
+3. **Katman 3 — İsteğe Bağlı Yerel ONNX Vektörleri (`e5-small` / `EmbeddingGemma 300M`):** Etkinleştirilene kadar `0 MB`; Hybrid RRF ile diller arası eş anlamlı çağrışım araması.
+4. **Katman 4 — İsteğe Bağlı `gemini-decision-1` Yeniden Sıralayıcı:** Tek bir istekte 0 çıktı tokenıyla en iyi adayların kavramsal olarak yeniden puanlanması.
 
 ---
 
-## ⚡ Tek Satırlık Kurulum (Windows ve macOS)
+## 🌍 12 Dil, 7 Adımlı Tur, Kota Çubuğu ve Wrapped 2026
 
-### Seçenek 1 — Terminal (Git olmadan da çalışır)
-
-**Windows (PowerShell):**
-```powershell
-irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
-```
-
-**macOS (Apple Silicon ve Intel — otomatik `codesign` yeniden imzalama dahildir):**
-```bash
-curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
-```
-
-### Seçenek 2 — Doğrudan AntiGravity'ye Kurdurun (Kendi Kendine Kurulum İstemi)
-Bunu herhangi bir AntiGravity sohbetine yapıştırın:
-- **Windows:**
-  > `PowerShell'de şu komutu çalıştırarak https://github.com/WiseYaroslav28/antigravity-features-v2 adresinden AntiGravity Features (Toolkit)'i kur: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
-- **macOS:**
-  > `bash'te şu komutu çalıştırarak https://github.com/WiseYaroslav28/antigravity-features-v2 adresinden macOS için AntiGravity Features (Toolkit)'i kur: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
-
-### 🗑️ Temiz Kaldırma
-**`i`** Toolkit panelini açın → **Updates** sekmesi → **Uninstall toolkit…** seçeneğine tıklayın veya şu komutu çalıştırın:
-- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+- **OS Otomatik Algılamalı 12 Dil:** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (dil başına `9.270+` arayüz ve eklenti terimi, IndexedDB'ye tembel yüklenir).
+- **7 Adımlı Etkileşimli Arayüz Turu** + 12 dilin tamamında yerel **`/guide`** el kitabı.
+- **Çift `5h / 1w` Model Kota Çubukları** ([@BasimovIF-AI](https://github.com/BasimovIF-AI) katkısıyla): Model seçicinin yanında her zaman görünür zümrüt yeşili `5h` + çivit mavisi `1w` çubukları ve model değişiminde anında senkronizasyon.
+- **Sohbet Üretkenliği:** Genişlik ön ayarları (`Std / 960px / 1200px / Full`), her tur için üzerine gelince çıkan yer imleri, tek tıkla Markdown `.md` dışa aktarımı, çoklu monitör pencere geometrisi kalıcılığı, Windows sistem tepsisinden geri yükleme, macOS `codesign` ve `mac_updater.cjs`.
+- **AntiGravity Wrapped 2026:** %100 yerel 13 etkileşimli yıl sonu özet slaytı + gizlilik dostu `1080×1920 PNG` paylaşım kartı.
 
 ---
 
-## 🗂️ Mimari
+## 🔄 Kesintisiz Güncellemeler (Hot Backend Handoff) ve Stable / Beta Kanalları
+
+- **Hot Backend Handoff:** `v5.4` sürümünden itibaren arka uç (`index.js`) ve dahili CrossMem güncellemeleri dahili bir HTTP arka plan servisi üzerinden canlı olarak devredilir (~0.7 sn, sıfır zombi işlem, MCP stdio bağlantısı kopmaz) — **arka uç güncellemeleri için IDE'yi yeniden başlatmanız gerekmez!**
+- **Stable ve Beta Kanalları:** Varsayılan olarak herkes **Stable** (`main`) kanalında kalır. Erken `beta` derlemelerini almak için **`Bilgi → Beta güncellemeleri (erken erişim)`** seçeneğini açabilirsiniz (bunlar ayrıca Stable `Latest` sürümünü etkilemeden GitHub Releases üzerinde **`Pre-release`** olarak yayımlanır).
+- **Sessiz Spotlight Politikası:** Önemli özellik duyuruları (`✨ Yenilikler`) Bilgi menüsünden her zaman yeniden açılabilir; hata düzeltmelerinde, betalarda veya ilk gün kurulumlarında asla rahatsız edici açılır pencere göstermez.
+
+---
+
+## 🔒 Gizlilik, Güvenlik ve Mimari
+
+- **%100 Yerel, Sıfır Telemetri, Sıfır Proxy:** Bulut veritabanı yok, hesap/OAuth yakalama yok, `eval`/`new Function` yok; yalnızca Origin/CSRF doğrulamalı ve gizli anahtar sansürlemeli `127.0.0.1` yerel sunucuları.
+- **AntiGravity Sohbet Veritabanlarında Salt Okunur:** AntiGravity'nin ikili `.db` veya Protobuf sohbet dosyalarını asla değiştirmez.
+
+<details>
+<summary>🗂️ Depo Haritası</summary>
 
 | Dosya / Klasör | Amaç |
 | :--- | :--- |
-| [`src/`](../src/) + [`build.cjs`](../build.cjs) | Sıfır bağımlılıkla (`npm run build`) birleştirilen modüler kaynak kodu (`i18n-core.js`, `helpers.js`, `dict-ui.js`, `dict-plugins.js`, `step-engine.js`, `regex-rules.js`, `dom-engine.js`, `toolkit-features.js`, `topbar-ui.js`, `terminal-boot.js`). |
-| [`locales/`](../locales/) | `zh-CN`, `zh-TW`, `es`, `pt-BR`, `ja`, `ko`, `de`, `fr`, `uk`, `tr` dilleri için isteğe bağlı yüklenen (lazy-loaded) JSON sözlükleri (her biri 7.077 terim; yerel olarak IndexedDB'de önbelleklenir). |
-| [`index.js`](../index.js) | `127.0.0.1:39228` üzerinde çalışan yerel MCP sunucusu, GitHub otomatik güncelleyici, HTTP hot-reload (`/localization.js`), isteğe bağlı dil sunucusu (`/locales/:lang.json`), yerel bağlam izleyicisi (`/context-usage`) ve Markdown dışa aktarıcı (`/export-chat`). |
-| [`auto_patcher.cjs`](../auto_patcher.cjs) & [`exit_patcher.cjs`](../exit_patcher.cjs) | V8 sözdizimi doğrulamalı ve arka planda sessiz güncelleme değiştirmeli güvenli `app.asar` yamayıcısı. |
-| [`mac_updater.cjs`](../mac_updater.cjs) | SHA-512 + Google LLC `EQHXZ8M8AV` imza doğrulamalı ve atomik geri alma (rollback) özellikli güvenli macOS AntiGravity güncelleyicisi. |
-| [`backup_manager.js`](../backup_manager.js) | Çoklu monitör pencere konumu ve geometrisi kalıcılığı. |
+| [`src/`](../src/) + [`build.cjs`](../build.cjs) | `localization_injected.js` dosyasını birleştiren sıfır bağımlılıklı modüler arayüz derleyicisi (`version.json` ile senkronize). |
+| [`locales/`](../locales/) | 11 tembel yüklenen dil paketi (her biri `9.270+` terim). |
+| [`index.js`](../index.js) | `127.0.0.1:39228` üzerinde yerel MCP sunucusu, Hot Backend Handoff arka plan servisi, GitHub Stable/Beta otomatik güncelleyici, Context X-Ray, Arama ve CrossMem API'leri. |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Gömülü [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) köprüsü (yerel projeler, dal birleştirme, Chronicle, Akıllı `/compact`, CLI havuzu). |
+| [`memory_graph.js`](../memory_graph.js) / [`memory_vectors.js`](../memory_vectors.js) / [`byok_decisions.js`](../byok_decisions.js) | İlişki Grafiği, isteğe bağlı ONNX Vektörleri ve BYOK `gemini-decision-1` çok modlu istemcisi. |
+| [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | V8 doğrulamalı güvenli `app.asar` yamayıcısı, sistem tepsisinden çıkışta atomik değiştirici ve macOS Google imza doğrulamalı güncelleyici. |
+
+</details>
 
 ---
 
 ## 💜 Destek ve Bağış
 
-**AntiGravity Features (Toolkit)** size her gün zaman kazandırıyorsa, geliştirmeyi dünyanın her yerinden destekleyebilirsiniz:
+**AntiGravity Features (Toolkit)** size her gün zaman kazandırıyorsa, lütfen bir ⭐ **GitHub Yıldızı** bırakın veya geliştirmeyi destekleyin:
 
 [![Tribute Web ile Bağış Yap](https://img.shields.io/badge/💳_Bank_Cards_(Global_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
 [![Telegram ile Bağış Yap](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Cards-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
@@ -195,12 +236,11 @@ Bunu herhangi bir AntiGravity sohbetine yapıştırın:
 
 ---
 
-## 👨💻 Yazar ve Katkıda Bulunanlar
+## 👨‍💻 Yazar ve Katkıda Bulunanlar
 
-**Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** tarafından oluşturuldu — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Hashnode (TR · 8 dil)](https://wiseyaroslav.hashnode.dev) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Habr (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav)
+**Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** tarafından oluşturuldu — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
-macOS uyarlaması, `codesign` yeniden imzalama, uyarlanabilir üst çubuk (topbar) stilleri ve [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)) için **[@MrRay57](https://github.com/MrRay57)**'ye özel teşekkürler.
-
-Resmi `agy usage --json` üzerinden her zaman görünür 5 saatlik ve haftalık **Model Kota Göstergesi (`5h/1w`)** özelliğini önerdiği ve geliştirdiği için **[@BasimovIF-AI](https://github.com/BasimovIF-AI)**'ye özel teşekkürler ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
+- **Arseniy ([@MrRay57](https://github.com/MrRay57))** — macOS desteği, `codesign` yeniden imzalama, [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), Wrapped 2026 fikri ve CDN önbellek düzeltmesi.
+- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — `agy usage --json` üzerinden her zaman görünür `5h / 1w` **Model Kota Göstergesi** ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
 
 [MIT Lisansı](../LICENSE) altında lisanslanmıştır.

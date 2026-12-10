@@ -1,210 +1,246 @@
-# 🚀 AntiGravity Features (Toolkit) v5.0 — Русификатор, CrossMem-память, поиск, умный `/compact`, квоты `5h/1w` и Wrapped 2026 для Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.4 — 12 языков, общая память между IDE и ИИ-инструменты для Google AntiGravity 2.0
 
-![AntiGravity Features (Toolkit) v5.0](../assets/hero-banner-v3.jpg)
+![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.0.1-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v5.4.0--beta.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.0--beta.6-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](https://github.com/WiseYaroslav28/antigravity-features-v2)
-[![Languages](https://img.shields.io/badge/языков-12%20(авто%20ОС)-8b5cf6.svg)](#3-12-языков-с-автоопределением-языка-ос)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-быстрая-установка-в-1-строку)
+[![Languages](https://img.shields.io/badge/языки-12%20(автоопределение%20ОС)-8b5cf6.svg)](#-12-языков-7-шаговый-тур-квоты-и-wrapped-2026)
+[![Hot Backend Handoff](https://img.shields.io/badge/Обновления-Hot%20Backend%20Handoff%20(без%20рестарта)-10b981.svg)](#-бесшовные-обновления-hot-backend-handoff-и-каналы-stable--beta)
 [![Donate Tribute](https://img.shields.io/badge/💜_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Обзор%20(12%20языков)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
-  <strong>🌐 Языки документации:</strong><br/>
+  <strong>🌐 Языки README (12):</strong><br/>
   <a href="../README.md">English</a> ·
   <strong>Русский</strong> ·
+  <a href="README_UK.md">Українська</a> ·
+  <a href="README_DE.md">Deutsch</a> ·
+  <a href="README_ES.md">Español</a> ·
+  <a href="README_FR.md">Français</a> ·
+  <a href="README_PT_BR.md">Português (BR)</a> ·
+  <a href="README_TR.md">Türkçe</a> ·
   <a href="README_ZH_CN.md">简体中文</a> ·
   <a href="README_ZH_TW.md">繁體中文</a> ·
-  <a href="README_ES.md">Español</a> ·
-  <a href="README_PT_BR.md">Português (BR)</a> ·
   <a href="README_JA.md">日本語</a> ·
-  <a href="README_KO.md">한국어</a> ·
-  <a href="README_DE.md">Deutsch</a> ·
-  <a href="README_FR.md">Français</a> ·
-  <a href="README_UK.md">Українська</a> ·
-  <a href="README_TR.md">Türkçe</a>
+  <a href="README_KO.md">한국어</a>
 </p>
 
-> **Чистый, лёгкий и 100% локальный модульный набор для Google AntiGravity 2.0 (Windows, macOS и Linux):**
-> **Встроенный [CrossMem v1.0.1](https://github.com/WiseYaroslav28/crossmem)** (**«Память проекта / Летописец»** с 2-уровневой подачей контекста без потерь, delta-only `PreInvocation`, режимами **Весь проект / Только чат** и кросс-IDE источниками Codex/Claude + **«Умное сжатие чата»** перед `/compact`), **4-слойный поиск по всем чатам** (`Ctrl+Shift+F`), **единый центр «Модели»** (Gemini API с `RPD|RPM`, OpenAI-совм./Ollama/NVIDIA NIM, Anthropic Claude), **двойные шкалы квот `5h/1w`** (от [@BasimovIF-AI](https://github.com/BasimovIF-AI)), **100% ручной русский перевод + ещё 10 языков мира (9 270+ терминов)**, **Wrapped 2026**, встроенный **`/guide`**, **Context X-Ray**, **закладки** и **экспорт в Markdown**.
+> **Лёгкий, 100% локальный модульный набор для Google AntiGravity 2.0 (Windows, macOS и Linux).**
+> Работает сразу после установки с **0 API-ключей** (12 языков интерфейса, поиск `<50 мс` по AntiGravity, Codex и Claude, двойные шкалы квот `5h/1w`, Рентген контекста, закладки, Wrapped 2026) — а при подключении бесплатного Google Gemini API, подписочного CLI или локальной Ollama открывает **Память проекта «Летописец»**, **ветки чатов со слиянием конфликтов**, **Умное сжатие `/compact`** и **тандем моделей**.
 
 ---
 
-## 🎬 Полный обзор v3.9 (озвучено и с субтитрами на 12 языках)
-
-[![Смотреть демо AntiGravity Features Toolkit на YouTube (12 языков)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
-
-*Нажмите, чтобы посмотреть на YouTube — доступны нативная озвучка и субтитры на всех 12 языках.*
+## 🧭 Оглавление
+1. [Быстрая установка в 1 строку](#-быстрая-установка-в-1-строку)
+2. [Что включено сразу (0 ключей), а что по желанию (ИИ)](#-что-включено-сразу-0-ключей-а-что-по-желанию-ии)
+3. [Свежие скриншоты интерфейса (v5.4 + CrossMem v1.7)](#-свежие-скриншоты-интерфейса-v54--crossmem-v17)
+4. [Память проекта «Летописец», нативные проекты и ветки чатов](#-память-проекта-летописец-нативные-проекты-и-ветки-чатов)
+5. [Единый интерфейс 1-в-1 в Codex и Claude (CrossMem v1.7)](#-единый-интерфейс-1-в-1-в-codex-и-claude-crossmem-v17)
+6. [Центр моделей, живые подписки CLI и SSE heartbeat](#-центр-моделей-живые-подписки-cli-и-sse-heartbeat)
+7. [Умное сжатие `/compact` и Рентген контекста](#-умное-сжатие-compact-и-рентген-контекста)
+8. [4-слойный гибридный поиск по чатам (`Ctrl+Shift+F`)](#-4-слойный-гибридный-поиск-по-чатам-ctrlshiftf)
+9. [12 языков, 7-шаговый тур, квоты и Wrapped 2026](#-12-языков-7-шаговый-тур-квоты-и-wrapped-2026)
+10. [Бесшовные обновления (Hot Backend Handoff) и каналы Stable / Beta](#-бесшовные-обновления-hot-backend-handoff-и-каналы-stable--beta)
+11. [Приватность, безопасность и архитектура](#-приватность-безопасность-и-архитектура)
+12. [Поддержка, авторы и лицензия](#-поддержать-проект)
 
 ---
-## 🖼️ Скриншоты интерфейса
 
-### Панель Toolkit, локальный монитор контекста и меню 12 языков
-![Панель AntiGravity Features (Toolkit)](../assets/preview-toolkit.png)
+## ⚡ Быстрая установка в 1 строку
 
-### Живая локализация интерфейса (`RU`, `简体中文`, `日本語`, `Español`)
-![Мультиязычная локализация RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
+### Windows (PowerShell)
+```powershell
+irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
+```
+
+### macOS и Linux (Bash)
+```bash
+curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
+```
 
 <details>
-<summary>🌍 Ещё языки (<code>한국어</code>, <code>Deutsch</code>, <code>Français</code>, <code>Português (BR)</code>, <code>繁體中文</code>, <code>Українська</code>, <code>Türkçe</code>)</summary>
+<summary>🤖 Без терминала: вставьте 1 сообщение прямо в чат AntiGravity</summary>
 
-![Мультиязычная локализация KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
+- **Windows:** `Установи AntiGravity Features (Toolkit) с https://github.com/WiseYaroslav28/antigravity-features-v2 выполнив в PowerShell: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+- **macOS / Linux:** `Установи AntiGravity Features (Toolkit) с https://github.com/WiseYaroslav28/antigravity-features-v2 выполнив в bash: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+
+</details>
+
+<details>
+<summary>🗑️ Чистое удаление в 1 клик</summary>
+
+Откройте меню **`(i)` → Инфо → Удалить AntiGravity Features…**, или выполните:
+- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
+- **macOS / Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+</details>
+
+> **🛟 Плагин пропал после официального обновления AntiGravity (например `44.9.1`)?**  
+> Ваши настройки, закладки, ключи и база `~/.crossmem/memory.db` **не стираются**. Откройте AntiGravity, подождите ~30 секунд (фоновый MCP-сервер сам соберёт `app.asar.patched`), затем **полностью закройте AntiGravity из трея** (правой кнопкой по иконке в трее → **Выход**) и запустите снова — всё восстановится автоматически.
+
+---
+
+## 🚦 Что включено сразу (0 ключей), а что по желанию (ИИ)
+
+| Модуль / Функция | По умолчанию | Нужен ключ / ИИ? | Node.js |
+| :--- | :---: | :---: | :---: |
+| **Локализация на 12 языков** (`9 270+` терминов, автоопределение ОС) | ✅ **Вкл** | Нет (`0` ключей) | `20+` |
+| **Двойные шкалы квот `5h / 1w`** через `agy usage --json` (от [@BasimovIF-AI](https://github.com/BasimovIF-AI)) | ✅ **Вкл** | Нет (`0` токенов) | `20+` |
+| **Быстрый поиск по всем IDE** (`Ctrl+Shift+F`, SQLite `FTS5` + граф связей) | ✅ **Вкл** | Нет (`0` ключей) | `20+` *(кросс-IDE `22.5+`)* |
+| **Рентген контекста**, **Закладки**, **Ширина чата**, **Экспорт в `.md`** | ✅ **Вкл** | Нет (`0` ключей) | `20+` |
+| **7-шаговый тур по интерфейсу** + **Локальный `/guide`** + **Wrapped 2026** | ✅ **Вкл** | Нет (`0` ключей) | `20+` |
+| **Hot Backend Handoff** + переключатель каналов **Stable / Beta** | ✅ **Вкл** | Нет (`0` ключей) | `20+` |
+| **Память проекта «Летописец» (BETA)** — нативные проекты, ветки чатов, слияние конфликтов | ⚪ **По желанию** | 🤖 Бесплатный Gemini API (`0%` квоты IDE), CLI или Ollama | `>= 22.5.0` |
+| **Умное сжатие `/compact` (BETA)** — отбор тезисов ИИ, медиа `L0` и Handoff | ⚪ **По желанию** | 🤖 Бесплатный Gemini API, CLI, Ollama, OpenAI или Claude | `>= 22.5.0` |
+| **Офлайн-векторы ONNX** (`e5-small` / `EmbeddingGemma 300M`) | ⚪ **По желанию** | Нет (локальный ONNX, `0 МБ` пока не включён) | `20+` |
+
+---
+
+## 🖼️ Свежие скриншоты интерфейса (v5.4 + CrossMem v1.7)
+
+*(Все скриншоты сняты в реальном Chromium на чистых демонстрационных проектах — без личных данных.)*
+
+### Память проекта «Летописец» + объёмные подсказки `?` на каждой настройке
+![Память проекта и подсказки](../assets/preview-chronicle-v54.png)
+
+### Этап 2: слияние ветки чата с разбором конфликтов
+![Слияние ветки чата](../assets/preview-branch-merge-v54.png)
+
+### Центр моделей, живые подписки CLI и тандем задач
+![Модели и подписки CLI](../assets/preview-models-cli-v54.png)
+
+### Единый интерфейс CrossMem v1.7 1-в-1 внутри Codex и Claude (липкая шапка)
+![CrossMem 1-в-1 в Codex](../assets/preview-crossmem-unified-v17.png)
+
+<details>
+<summary>✨ «Что нового в v5.4 + CrossMem v1.7», 12 языков интерфейса и видеообзор</summary>
+
+![Что нового v5.4](../assets/preview-spotlight-v54.png)
+
+![Мультиязычный интерфейс RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
+
+![Мультиязычный интерфейс KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
+
+[![Видеообзор на YouTube (12 языков)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 </details>
 
 ---
 
-## ✨ Что нового в `v5.0` (почему сразу с `v3.11` → `v5.0`?)
+## 🧠 Память проекта «Летописец», нативные проекты и ветки чатов
 
-`v5.0` — это **полный архитектурный переход**: тулкит стал модульным ([`modules.json`](../modules.json)), а внутрь (`crossmem-bundle/`) целиком встроен кросс-IDE движок памяти [**CrossMem v1.0.1**](https://github.com/WiseYaroslav28/crossmem) — отдельно ничего доустанавливать не нужно.
+Работает на встроенном ядре [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) (`~/.crossmem/memory.db`, SQLite WAL) — сохраняет живые решения и правила между диалогами без раздувания контекста:
 
-### 🚦 Что включено по умолчанию, а что включается отдельно
-
-| Модуль / функция | По умолчанию | Нужен ключ API? | Node.js |
-| :--- | :---: | :---: | :---: |
-| **Русификатор + 11 языков** (автоопределение ОС) | ✅ **Вкл.** | Нет (`0` ключей) | `20+` |
-| **Context X-Ray, закладки, ширина чата, экспорт MD** | ✅ **Вкл.** | Нет (`0` ключей) | `20+` |
-| **AntiGravity Wrapped 2026** + **справочник `/guide` (12 яз.)** | ✅ **Вкл.** | Нет (`0` ключей) | `20+` |
-| **Умный поиск по чатам** (`Ctrl+Shift+F`, `FTS5` + граф связей) | ✅ **Вкл.** | Нет (`0` ключей) | `20+` *(кросс-IDE `22.5+`)* |
-| **Индикатор квот `5h / 1w`** (`agy usage --json`, PR #10) | ✅ **Вкл.** | Нет (`0` токенов) | `20+` |
-| **Умное сжатие чата** (разбор на тезисы перед `/compact` + медиа) | ✅ **Вкл.** *(готово)* | 🤖 Да (для AI-тезисов) | `>= 22.5.0` |
-| **Память проекта / Летописец (CrossMem)** — автокарточки и хук | ⚪ **Выкл.** *(вкл. вручную)* | 🤖 Да *(беспл. Gemini / Ollama / OpenAI / Claude)* | `>= 22.5.0` |
-| **Офлайн AI-векторы ONNX** (`e5-small` / `EmbeddingGemma`) | ⚪ **Выкл.** *(вкл. вручную)* | Нет (локально) | `20+` |
-
-*(На Node 20 вся база — перевод, квоты, X-Ray, закладки, Wrapped — продолжает спокойно работать; при открытии CrossMem появится понятная подсказка обновить Node до `>= 22.5.0` ради встроенного `node:sqlite`.)*
-
-### Главные фишки `v5.0.0 – v5.0.1`
-- **🧠 Память проекта / Летописец (встроенный CrossMem v1.0.1):** 3-плановая память (`В фокусе · В фоне · Отложенные · Архив`) в локальной базе `~/.crossmem/memory.db` (общая для **AntiGravity, Codex Desktop и Claude Desktop/Code**). **2-уровневая подача контекста без потерь**, **delta-only хук `PreInvocation`** (`0` лишних токенов, если память не менялась), панель **«Весь проект / Только чат»** + чипы внешних сред (`Codex`, `Claude`), инспектор **👁 Контекст агента**, защита карточек от перезаписи (`coherence_gate`, `lockIdentity`, `wrong_target`), анти-галлюцинационное правило `[ПЛАН]` vs «реализовано» и чистый пустой экран приветствия (без подмешивания карточек «Без папки» и ложных песочных часов, пока чат не открыт).
-- **✂️ Умное сжатие чата:** разбирает текущий диалог перед `/compact` на тезисы + описания скриншотов/PDF (`L0 + ссылка`) — вы сами решаете, что оставить, сжать или выкинуть.
-- **🤖 Единый центр «Модели» (`(i) → AI`):** 3 нейтральных стандарта — **Google Gemini API** (пул ключей + 2-колоночные шкалы `RPD | RPM` со сбросом по Pacific Time), **OpenAI-совм. / локальный ПК** (OpenRouter, NVIDIA NIM / Nemotron, DeepSeek, Ollama, LM Studio) и **Anthropic Claude**.
-- **📊 Двойной индикатор квот `5h / 1w` (от [@BasimovIF-AI](https://github.com/BasimovIF-AI)):** компактные полосы (`5h` изумрудная + `1w` индиго) рядом с селектором модели с мгновенным обновлением при переключении (`MutationObserver`).
-- **🛡️ Выживание патча на Windows после обновления AntiGravity `44.9.1` + системное уведомление (12 яз.):** исправлен баг с `taskkill /T` в `exit_patcher.cjs`, атомарный `app.asar.patched` с проверкой 4× SHA-256 и ненавязчивое системное уведомление ОС, если AntiGravity обновился и ждёт полного выхода из трея.
-- **🔌 Нужна только кросс-IDE память для Codex / Claude (без AntiGravity)?** Отдельный MIT-репозиторий [**`WiseYaroslav28/crossmem`**](https://github.com/WiseYaroslav28/crossmem) со своим локальным Web UI (`127.0.0.1:39229`), `install.ps1`/`install.sh` и установкой **1 сообщением в чате** (`INSTALL.md`).
+- **Нативный реестр проектов по ID:** читает реальные проекты AntiGravity (`agy:<uuid>` из `~/.gemini/config/projects/*.json` + `conversation_summaries.db`) и Codex (`codex:<uuid>` из `.codex-global-state.json`). Поддерживает проекты с **0 папок**, **несколькими папками** и **разные проекты в одной папке** (никогда не сливает два разных проекта внутри одной IDE). Временные служебные папки Codex (`new-chat-*`, UUID) скрываются автоматически.
+- **Кросс-IDE автосвязи и ручная связка:** автоматически связывает проекты строго **между разными IDE** (`AntiGravity ↔ Codex ↔ Claude`) по совпадению путей или Git remote — плюс кнопки ручной привязки/отвязки прямо в панели проекта.
+- **Строгая изоляция автономных чатов (`🔒 Автономный чат`):** чаты без проекта (`global-unassigned`) по умолчанию жёстко изолированы каждый в себе — ноль утечек в соседние диалоги и ноль фантомных счётчиков чужих IDE. Любой автономный чат можно привязать к существующему или новому 0-папочному проекту (с замком `manual_project_lock = 1`) или перенести кнопкой **«🚀 В новый чат проекта»** через официальный `ConversationService/CreateConversation` / Handoff-промпт (**без правки бинарных `.db`/Protobuf баз AntiGravity**).
+- **Ветки чатов и «↗ Влить ветку (N)»:** внутри любого проекта можно переключить чат в режим **«Ветка чата»** — новые гипотезы останутся приватными до тех пор, пока вы не нажмёте **«↗ Влить ветку (N)»** и не выберете действие для каждого пересечения (`Заменить карточку проекта`, `Добавить рядом`, `Оставить проектную`, `Пропустить`) с сохранением ревизий и связей `supersedes`.
+- **3 плоскости памяти и дельта-подача:** `В фокусе` (полные факты L3, цель, файлы) · `В фоне` (1–2 строки) · `Отложенные` (только заголовок, `~0` токенов) · `Архив` (`0` токенов, оживляется при упоминании). На неизменённых ходах передаётся **0 лишних токенов**; `Stop`-хук обновляет память после финального ответа; автоматика **никогда не самозакрепляет** карточки.
+- **Объёмные hover/focus-подсказки `?`:** рядом с каждой строчкой настроек Летописца и области памяти есть иконка `?` с понятным описанием: что делает опция, что вы получаете, как влияет на квоты/скорость и что для неё требуется.
 
 ---
 
-## 🛟 Пропал плагин после обновления AntiGravity?
+## 🔗 Единый интерфейс 1-в-1 в Codex и Claude (CrossMem v1.7)
 
-Когда официальный AntiGravity обновляется (например, до `44.9.1`), он перезаписывает `app.asar` — **при этом `mcp_config.json`, настройки, закладки и база памяти НЕ удаляются**, поэтому **переустанавливать плагин обычно НЕ нужно**:
-
-1. **Автовосстановление (рекомендуется):** откройте AntiGravity, подождите **~30 секунд** (фоновый MCP-сервер `index.js` сам скачает `v5.0` и пересоберёт `app.asar.patched`), затем **полностью закройте AntiGravity через иконку в трее** (ПКМ → **Quit / Выход**; крестик `×` только сворачивает в трей!) и откройте снова.
-2. **Если автообновление было отключено или плагин не вернулся:** просто выполните 1-строчную команду установки ниже — все настройки, API-ключи и `~/.crossmem/memory.db` сохранятся.
-
----
-
-## ✨ Базовые возможности (`v3.x` → `v5.0`)
-
-### 0. 🎄 AntiGravity Wrapped 2026 — 100% локальные итоги года (`1080×1920 PNG`)
-Нажмите **✨ Итоги 2026 (Wrapped)** во вкладке **`(i) → Инфо`** (открывает `http://127.0.0.1:39228/wrapped` в браузере; **0 нагрузки на IDE** — [`wrapped_stats.js`](../wrapped_stats.js) подгружается лениво только по клику):
-- **13 интерактивных вертикальных слайдов** в духе Spotify Wrapped на **всех 12 языках**: часы работы и квиз-угадайка, самый первый промпт года, heatmap-календарь на 12 месяцев и лучший стрик, 24-часовые биоритмы и **город-близнец на планете**, свайпаемая **колода топ-5 проектов**, **модель года**, объём токенов + **процент попадания в кэш** + пережитые автосжатия, **чек окупаемости по API**, арсенал инструментов и субагенты, главные языки и файлы из графа памяти, ироничный **«Возраст по промптам»** и архетип разработчика.
-- **Privacy-режим и экспорт `1080×1920 PNG` для сторис** в **4 цветовых темах** (*Prism Dark, Acid Lime, Solar Sunset, Ultraviolet*) — по умолчанию скрывает названия проектов и тексты промптов для безопасной публикации в Telegram / X / Reddit / Threads.
-- **Быстро и приватно:** данные никогда не покидают ваш ПК, строки похожие на API-ключи автоматически маскируются, а инкрементальный кэш `backups/wrapped-cache-v1.json` делает повторное открытие почти мгновенным (~150 мс).
+Если вы параллельно работаете в AntiGravity, Codex Desktop и Claude Desktop/Code:
+- **Знакомый дизайн 1-в-1 с липкой шапкой:** MCP App (SEP-1865), Sidecar и WebUI в CrossMem используют единый движок с липкой верхней панелью, повторяющей топбар AntiGravity Features (`🔍 Поиск · 📝 Память · ✂️ /compact · 🖼️ Медиа · ⚙️ Меню · ✨ · 12 языков`).
+- **Жёсткая привязка к открытому чату текущей IDE:** в Codex и Claude CrossMem автоматически привязывается строго к текущему открытому диалогу и проекту именно этой IDE — **ноль утечек сессий AntiGravity в Codex**.
+- **Запуск в 1 клик:** карточка скилла `$crossmem` или `/prompts:crossmem` в Codex, `/crossmem` в Claude.
 
 ---
 
-### 1. 🔍 4-слойный гибридный поиск по чатам и память агентов (`Ctrl+Shift+F` / `⌘⇧F` + MCP)
-Мгновенно находите любые прошлые обсуждения среди **тысяч диалогов AntiGravity** — а сами AI-агенты автоматически вспоминают прошлые решения через MCP вместо медленного грепа логов:
-- **Слой 1 — Умный SQLite `FTS5 BM25+` (всегда активен, ~15–55 мс):** учитывает русские и английские падежи/окончания, убирает стоп-слова, умеет мягкий `AND → OR`, бустит свежие чаты и текущий проект, ищет даже в начале гигантских чатов (>32 МБ).
-- **Слой 2 — Локальный Граф связей чатов ([`memory_graph.js`](../memory_graph.js)):** строится за **~0.5 сек** на 2 000+ чатов (поиск за ~3 мс, БД ~1.2 МБ) — связывает диалоги по общим файлам кода, техническим символам, ссылкам `conversation://` и соседним сессиям. Показывает блок *«Связанные с этим чатом»* в `Ctrl+Shift+F` и доступен агентам через MCP `get_related_conversations`.
-- **Слой 3 — Опциональный офлайн AI-поиск по смыслу ([`memory_vectors.js`](../memory_vectors.js)):** **0 МБ в базовой установке** (докачивается в изолированную папку `backups/vector-runtime/` только по клику пользователя, удаляется в 1 клик). На выбор 2 публичные ONNX-модели без токенов: **Быстрая (`multilingual-e5-small`, ~130 МБ)** и **Точная (`EmbeddingGemma 300M`, ~210 МБ)** — ищут по синонимам и кросс-языку `RU↔EN` через гибридное слияние **RRF**.
-- **Слой 4 — Опциональный точный Rerank (`gemini-decision-1`):** перепроверяет топ-12 кандидатов одним запросом (`1` запрос за поиск) и поднимает самый точный чат на 1-е место.
-- **Авто-скилл для агентов ([`antigravity-memory`](../skills/antigravity-memory/SKILL.md)):** автоматически синхронизируется в `~/.gemini/config/skills/` и учит всех агентов AntiGravity пользоваться `search_conversations`, `get_related_conversations` и `read_conversation_turns`.
+## 🤖 Центр моделей, живые подписки CLI и SSE heartbeat
+
+В меню **`(i) → Модели`** подключается любая удобная схема (ключи хранятся локально с правами `0600`):
+
+| Движок | Расход квоты IDE | Плюсы | Кому подходит |
+| :--- | :---: | :--- | :--- |
+| **Офлайн** *(по умолчанию)* | `0%` | Поиск `<50 мс`, граф связей, 12 языков, шкалы квот | Всем сразу после установки |
+| **Бесплатный Google Gemini API (BYOK)** | **`0%` квоты IDE** | Пул ключей, учёт `RPD / RPM` по Pacific Time, автокаскад (`3.5 Flash Lite → 3.1 Flash Lite → Gemma 4`) + `gemini-decision-1` (`0` выходных токенов) | Лучший бесплатный вариант для Летописца и `/compact` |
+| **OpenAI-совм. / Локальный ПК / Anthropic** | `0%` квоты IDE | Ollama, LM Studio, OpenRouter, NVIDIA NIM, DeepSeek, Claude API | Локальная приватность или свои облачные API |
+| **Подписочный CLI (`agy`, `codex`, `claude`, `gemini`)** | Тратит 5h/нед. квоту | Живое обнаружение актуальных моделей (без мёртвого хардкода) + горячий брокер | Максимальное качество без API-ключей |
+| **Комбо-тандем *(рекомендуется)*** | Минимальный | Бесплатный `gemini-decision-1` делает быстрый радар (`0.4 с`, `0%` квоты IDE), сильный CLI/API включается только на важных ходах | Идеальный баланс точности и расхода квот |
+
+- **SSE-стриминг с живым heartbeat:** долгие ответы Gemini/Gemma не обрываются по жёсткому таймеру, пока приходят чанки, а зависшие запросы мгновенно уходят в резерв.
+- **Авто-cooldown на `408 / 503`:** перегруженные модели временно откладываются и каскад сразу переключается на живую модель.
 
 ---
 
-### 2. ⚡ BYOK Gemini Decisions (`gemini-decision-1` — до 10 000 проверок/сут бесплатно)
-Вставьте бесплатный ключ Google AI Studio во вкладке **AI** меню `(i)` ([`byok_decisions.js`](../byok_decisions.js)):
-- **До 1 000 параллельных вопросов за 1 запрос (`1 RPD`, `0` выходных токенов):** `noul` (вероятность Да/Нет `0.01..0.99`), `choice` (выбор из 2–255 классов), `score` (оценка по рубрике 2–255 уровней) по контексту до **256K токенов** (текст, логи, диффы кода, локальные скриншоты PNG/JPG/WebP, PDF, аудио/видео).
-- **MCP-инструменты и авто-скилл ([`antigravity-decisions`](../skills/antigravity-decisions/SKILL.md)):** агенты получают `gemini_decide` и `gemini_decision_status`, экономя основную квоту AntiGravity на рутинных проверках, классификации и визуальном QA.
-- **Счётчик квот и пул ключей:** отдельный учёт RPD с точным сбросом в **00:00 по Тихоокеанскому времени США (PT)**, 60-секундные окна `RPM`/`TPM`, настраиваемый дневной потолок (`5k / 9.5k / 25k / 100k`) и поддержка 2+ ключей в режимах **Резерв (Failover)** или **По очереди (Round-robin)** с авто-кулдауном при `429`.
-- **Локальная безопасность:** ключи хранятся только на вашем ПК в `backups/byok-secrets.json` (`0600`), не пишутся в `localStorage`/cookies и никогда не отдаются в открытом виде ни в UI, ни агентам.
-- **Не только для поиска — готовые промпты в 1 клик прямо во вкладке `(i) → AI`:** любой агент в любом чате понимает обычные просьбы:
-  - *«Почитай скилл `antigravity-decisions`, проверь квоту через `gemini_decision_status` и предложи, какие рутинные проверки в этом проекте перевести на `gemini_decide`».*
-  - *«Прогони мой текущий `git diff` через `gemini_decide` одним запросом: утечка ключей, SQL-инъекции, забытые логи, ломающие изменения API и оценка от 1 до 5».*
-  - *«Проверь `screen.png` прямо с диска через `gemini_decide` (без base64): наложение текста, контраст и видимость главной кнопки CTA».*
-  - *«Отдай `contract.pdf` в `gemini_decide` одним запросом по чеклисту: автопродление, штрафы, передача прав, скрытые платежи, риск от 1 до 5».*
+## ✂️ Умное сжатие `/compact` и Рентген контекста
+
+- **Локальный Рентген контекста (`<4 мс`):** компактная полоска в топбаре (`[ ▓▓▓░░ 24% ]`), раскладка (`База / Чат / Инструменты / Медиа`), активная модель, процент попаданий в кэш и настраиваемое предупреждение (`50%–95%`).
+- **Умное сжатие `/compact` (BETA):** разбирает диалог с помощью подключённого ИИ на атомарные тезисы + ленивые описания медиа (`L0 + ссылка`), даёт выбрать для каждого пункта `Оставить / 1 строка / Убрать`, запускает нативный `/compact` в AntiGravity или копирует полный **Handoff** для нового чата.
 
 ---
 
-### 3. 🌍 12 языков с автоопределением языка ОС
-На первом запуске инструмент сам определяет язык вашей операционной системы и подставляет его автоматически:
-- **Русский (`RU`)** — флагманский 100% ручной перевод всего интерфейса, настроек, 116 плагинов Marketplace, встроенных навыков (`Skills`), меню `/` (имена слэш-команд `/plan`, `/goal`, `/compact` защищены от искажения), статусов шагов агента и системных меню Electron.
-- **Ещё 10 мировых языков с ленивой загрузкой (`9 270+` терминов в каждом):** `简体中文`, `繁體中文`, `Español`, `Português (BR)`, `日本語`, `한국어`, `Deutsch`, `Français`, `Українська`, `Türkçe` + оригинал `English`.
-- **Переключатель в шапке:** `[ EN | RU ▾ ]` — переключение в 1 клик + список всех 12 языков по стрелке `▾`.
+## 🔍 4-слойный гибридный поиск по чатам (`Ctrl+Shift+F` / `⌘⇧F`)
+
+1. **Слой 1 — SQLite `FTS5 BM25+` (~15–50 мс):** всегда включён, стемминг RU/EN, поиск по всем IDE (`AntiGravity + Codex + Claude`).
+2. **Слой 2 — Локальный граф связей (~3 мс):** связывает диалоги по общим изменённым файлам, символам кода и ссылкам `conversation://`.
+3. **Слой 3 — Опциональные локальные ONNX-векторы (`e5-small` / `EmbeddingGemma 300M`):** `0 МБ` пока не включены; поиск по смыслу и кросс-языковой `RU↔EN` через Hybrid RRF.
+4. **Слой 4 — Опциональный реранкер `gemini-decision-1`:** пересортировка топ-кандидатов за 1 запрос с 0 выходных токенов.
 
 ---
 
-### 4. 🧠 Локальный монитор контекстного окна (Context X-Ray, без лагов)
-Читает локальный `transcript.jsonl` прямо с диска за **< 4 мс** без запросов к серверам:
-- Миниатюрная шкала в топбаре (`[ ▓▓▓░░ 42% ]`) с цветовыми стадиями и подробным разбором **Context X-Ray** (`База / Чат / Инструменты / Медиа`, токены, % кэша, кнопка `/compact`).
-- Настраиваемое авто-предупреждение (`50%` – `95%`), когда мини-шкала скрыта.
+## 🌍 12 языков, 7-шаговый тур, квоты и Wrapped 2026
+
+- **12 языков с автоопределением ОС:** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`9 270+` терминов в каждой локали, ленивая подгрузка в IndexedDB).
+- **7-шаговый интерактивный тур** + локальный справочник **`/guide`** на 12 языках.
+- **Двойные шкалы квот `5h / 1w`** (от [@BasimovIF-AI](https://github.com/BasimovIF-AI)): зелёная (`5h`) и индиго (`1w`) шкалы рядом с выбором модели с мгновенным обновлением при переключении модели.
+- **Удобство чата:** пресеты ширины (`Std / 960px / 1200px / Full`), закладки на любые реплики, экспорт чата в `.md` в 1 клик, сохранение геометрии окон на нескольких мониторах, сворачивание/разворачивание из трея Windows, `codesign` и `mac_updater.cjs` на macOS.
+- **AntiGravity Wrapped 2026:** 13 интерактивных сторис-слайдов (100% локально) + приватная карточка `1080×1920 PNG` без названий проектов.
 
 ---
 
-### 5. 📐 Компактное 4-вкладочное меню `(i)` и удобство чата
-Все настройки аккуратно разложены по **4 компактным вкладкам (`Чат · Поиск · AI · Инфо`)** (~450 px высоты — влезает на 13" ноутбуки без прокрутки):
-- **Ширина колонки чата:** `Станд.` | `960px` | `1200px` | `Макс (94%)`.
-- **Закладки сообщений в чате:** флажок с подписью на любом сообщении + быстрый переход из кнопки в шапке.
-- **Экспорт диалога в Markdown (`.md`) в 1 клик.**
-- **Системные фиксы:** расширенное меню выбора моделей, сохранение позиции на 2-м мониторе, клик по трею Windows и безопасное автообновление на macOS (`mac_updater.cjs` с проверкой подписи Google LLC).
+## 🔄 Бесшовные обновления (Hot Backend Handoff) и каналы Stable / Beta
+
+- **Hot Backend Handoff:** начиная с `v5.4` обновления серверной части (`index.js`) и встроенного CrossMem подхватываются на лету через локальный HTTP-демон (~0.7 с, без зомби-процессов, MCP stdio не рвётся) — **перезапускать IDE для бэкенд-обновлений больше не нужно**.
+- **Каналы Stable и Beta:** по умолчанию все получают только стабильные релизы (`main`). Тумблер **`Инфо → Бета-обновления (ранний доступ)`** включает ранние сборки из ветки `beta` (они также видны на GitHub Releases с плашкой **`Pre-release`**).
+- **Тихий Spotlight:** карточка **`✨ Что нового`** всегда открывается вручную из вкладки «Инфо» и не мешает всплывашками на мелких фиксах, бетах и в первые 24 часа после установки.
 
 ---
 
-### 6. 🛡️ Безопасность и чистота
-- **100% локальный инструмент:** никаких прокси, перехвата трафика, доступа к Google-аккаунтам и нулевая телеметрия.
-- **Автообновление без CDP:** работает через `127.0.0.1:39228` с проверкой синтаксиса V8 (`node --check`).
+## 🔒 Приватность, безопасность и архитектура
 
----
+- **100% локально, без телеметрии и прокси:** никакой облачной БД, никакого перехвата OAuth/аккаунтов, никакого `eval`/`new Function`, только `127.0.0.1` с проверкой `Origin`/CSRF и автоматической маскировкой секретов.
+- **Только чтение баз AntiGravity:** плагин никогда не модифицирует бинарные `.db` и Protobuf-файлы диалогов AntiGravity.
 
-## ⚡ Быстрая установка (Windows, macOS и Linux)
+<details>
+<summary>🗂️ Архитектура репозитория</summary>
 
-### Способ 1 — В одну строку в терминале (работает даже без Git)
+| Файл / Папка | Назначение |
+| :--- | :--- |
+| [`src/`](../src/) + [`build.cjs`](../build.cjs) | Модульный сборщик UI без зависимостей (авто-синхронизация версии из `version.json`) → `localization_injected.js`. |
+| [`locales/`](../locales/) | 11 лениво подгружаемых словарей (`9 270+` терминов в каждом). |
+| [`index.js`](../index.js) | Локальный MCP-сервер, Hot Backend Handoff демон, Stable/Beta автообновлятор, Рентген контекста, поиск и API CrossMem на `127.0.0.1:39228`. |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Мост ко встроенному [**CrossMem v1.7**](https://github.com/WiseYaroslav28/crossmem) (нативные проекты, слияние веток, Летописец, `/compact`, пул CLI). |
+| [`memory_graph.js`](../memory_graph.js) / [`memory_vectors.js`](../memory_vectors.js) / [`byok_decisions.js`](../byok_decisions.js) | Граф связей, опциональные ONNX-векторы и BYOK `gemini-decision-1`. |
+| [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | Безопасный патчер `app.asar` с V8-проверкой синтаксиса, фоновый swapper при закрытии и обновлятор для macOS. |
 
-**Windows (PowerShell):**
-```powershell
-irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
-```
-
-**macOS и Linux (автоопределение `app.asar`, автоподпись `codesign` на macOS и `sudo` на Linux):**
-```bash
-curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
-```
-
-### Способ 2 — Попросить саму AntiGravity установить всё за вас
-Отправьте в чат AntiGravity:
-- **Windows:**
-  > `Установи AntiGravity Features (Toolkit) из https://github.com/WiseYaroslav28/antigravity-features-v2 — выполни в PowerShell команду: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
-- **macOS / Linux:**
-  > `Установи AntiGravity Features (Toolkit) из https://github.com/WiseYaroslav28/antigravity-features-v2 — выполни в bash команду: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
-
-### 🗑️ Чистое удаление
-Нажмите на иконку **`i`** сверху → вкладка **Инфо** → **Удалить AntiGravity Features…**, или выполните команду:
-- **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
-- **macOS & Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+</details>
 
 ---
 
 ## 💜 Поддержать проект
 
-Если проект экономит вам время каждый день, вы можете поддержать его развитие из любой точки мира:
+Если **AntiGravity Features (Toolkit)** экономит вам время каждый день, поставьте ⭐ **звезду на GitHub** или поддержите разработку:
 
-[![Donate via Tribute Web](https://img.shields.io/badge/💳_Карты_РФ_и_Мира-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![Donate via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Карты_и_Stars-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+[![Поддержать через Tribute Web](https://img.shields.io/badge/💳_Банковские_карты_(РФ_и_мир)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
+[![Поддержать через Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Звёзды_и_карты-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
 
-- **💳 Банковские карты (РФ, СНГ и мир):** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
+- **💳 Банковские карты (Web):** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
 - **✈️ Telegram (карты и Telegram Stars):** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
-- **💎 Криптовалюта (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`):** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
+- **💎 Крипта (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`):** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---
 
-## 👨‍💻 Автор и участники
+## 👨‍💻 Автор и контрибьюторы
 
-Автор проекта: **Ярослав ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Хабр (RU)](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru (RU)](https://vc.ru/id6168328) · [Dev.to (EN)](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode (8 яз.)](https://wiseyaroslav.hashnode.dev) · [Qiita (JA)](https://qiita.com/WiseYaroslav28) · [Velog (KO)](https://velog.io/@wiseyaroslav28/posts) · [TabNews (PT-BR)](https://www.tabnews.com.br/Yaroslav)
+Автор: **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
-Благодарность подписчику **Арсению ([@MrRay57](https://github.com/MrRay57))** за кроссплатформенную поддержку **macOS**, автоматическую переподпись `codesign`, адаптивный дизайн шапки, безопасный апдейтер [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4)), улучшение скрытия баннера Upgrade ([PR #8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), **идею AntiGravity Wrapped 2026** (`v3.10.0`) и помощь в поимке гонки CDN-кэша (`v3.10.1`).
-
-Благодарность **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** за идею и реализацию постоянного индикатора **5-часовой и недельной квоты моделей (`5h / 1w`)** через официальный `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
-
-> 💡 **Есть идея новой функции?** Откройте [GitHub Issue](https://github.com/WiseYaroslav28/antigravity-features-v2/issues) или напишите комментарий на [YouTube](https://www.youtube.com/@Yaroslav_Wise) — лучшие предложения подписчиков попадают в релизы с упоминанием автора!
+- **Арсений ([@MrRay57](https://github.com/MrRay57))** — адаптация под macOS, переподпись `codesign`, [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), идея Wrapped 2026 и фикс кэша CDN.
+- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — индикатор 5-часовой и недельной квот моделей `5h / 1w` через `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)).
 
 Лицензия: [MIT License](../LICENSE).

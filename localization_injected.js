@@ -117,13 +117,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.7 + CrossMem v1.7.0-beta.5: Этап 1 + Этап 2 управления проектами — нативный реестр проектов AntiGravity и Codex по ID (поддержка 0 и N папок, чистка фейковых new-chat-*), кросс-IDE авто-линковка и ручная связка проектов, жёсткая изоляция автономных чатов без папки + разборка старой global-unassigned, ветки чатов внутри проекта с проверкой конфликтов и кнопкой «Влить ветку в проект», а также перенос памяти в новый нативный чат проекта.";
+const AGY_BUILD_VERSION = "5.4.0-beta.8";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.8 + CrossMem v1.7.0-beta.6: единый 1-в-1 интерфейс CrossMem с липкой шапкой AntiGravity Features для Codex/Claude/Sidecar/WebUI, жёсткая привязка активного чата в Codex и Claude (ноль утечек AntiGravity-сессий), подробные hover/focus подсказки (?) на каждой настройке Летописца, 12 языков везде, защита тумблера Beta от сброса при обновлении со старого бэкенда, новый Spotlight v5.4 + обновлённая документация со свежими скриншотами.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
-const AGY_TOOLKIT_VERSION = '5.4.0-beta.4';
+const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_VERSION) ? AGY_BUILD_VERSION : '5.4.0';
 const AGY_LOCALE_CACHE_REV = 6;
 const AGY_TRIBUTE_URL = 'https://web.tribute.tg/d/SGR';
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
@@ -30207,8 +30208,429 @@ function initToolkitFeatures() {
             font-size: 10px;
             color: var(--muted-foreground, #9aa0a6);
         }
+        /* Rich ? Toggletips for Chronicle settings & scope controls (WCAG 1.4.13) */
+        .agy-help-tip-btn {
+            appearance: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            min-width: 16px;
+            border-radius: 999px;
+            border: 1px solid var(--border, rgba(160, 174, 192, 0.32));
+            background: rgba(148, 163, 184, 0.14);
+            color: var(--muted-foreground, #9aa0a6);
+            font: 700 10px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            cursor: help;
+            padding: 0;
+            flex-shrink: 0;
+            vertical-align: middle;
+            transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+        }
+        .agy-help-tip-btn:hover,
+        .agy-help-tip-btn:focus-visible {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(52, 211, 153, 0.52);
+            color: #6ee7b7;
+            outline: none;
+        }
+        [popover].agy-help-tip-pop {
+            max-width: 310px;
+            width: max-content;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: var(--popover, #1c202a);
+            color: var(--foreground, #eef2f6);
+            border: 1px solid rgba(52, 211, 153, 0.44);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+            font: 400 11.4px/1.44 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            white-space: normal;
+            z-index: 2147483647;
+        }
+        @supports (position-area: block-end) {
+            [popover].agy-help-tip-pop:not(.agy-tip-js-pos) {
+                inset: auto;
+                margin: 6px 0 0 0;
+                position-area: block-end span-inline-end;
+                position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+            }
+        }
+        .agy-help-tip-title {
+            font-weight: 700;
+            color: #6ee7b7;
+            margin-bottom: 3px;
+            font-size: 11.4px;
+        }
     `;
     document.head.appendChild(featStyle);
+
+    // 12-language Chronicle Stage 1/2 labels & rich ? toggletip explanations
+    const AGY_CHR_EXT_I18N = {
+        en: {
+            standaloneChat: '🔒 Standalone chat', standaloneHint: 'projectless · isolated', linkToProject: '📁 Link to project…',
+            chatBranch: 'Chat branch', branchHint: 'isolated branch', mergeBranch: '↗ Merge branch',
+            mergePanelTitle: '↗ Merge chat branch into project', mergeApply: '✓ Merge into project',
+            assignTitleStandalone: 'Link standalone chat to a project', assignTitleProject: 'Project & cross-IDE links',
+            assignApply: '✓ Link memory', assignMigrate: '🚀 Migrate to project chat',
+            linkedProjectsTitle: 'Linked cross-IDE projects:', detachStandalone: 'Detach chat to standalone',
+            badgeCustom: 'Custom', badgeZeroDirs: '0 folders', badgeDirsShort: 'dirs',
+            tipModeInject: 'Automatically records decisions after each reply and injects only relevant delta cards before your next message (0 extra tokens when nothing changed). Requires free Gemini API key or CLI/local AI.',
+            tipModeEvery: 'Checks context before every prompt and injects only cards relevant to the current task or updated since last turn. Maximum accuracy; 0% IDE quota on free Gemini API.',
+            tipModeStart: 'Injects project memory once on the first message of a new chat, then stays silent. Lowest overhead when you only want startup orientation.',
+            tipWaitFresh: 'When sending messages rapidly back-to-back, waits up to 3 seconds for the previous answer to finish saving to memory before injecting. Keeps context fresh on rapid turns.',
+            tipModeRecOnly: 'Keeps updating project memory cards after every final answer, but NEVER injects into prompts automatically (0 extra prompt tokens). Open memory or ask the agent on demand.',
+            tipHistorySync: 'Scans past chats of this project across AntiGravity, Codex, and Claude in batches to build initial cards. Shows exact request forecast before spending any API quota.',
+            tipModePause: 'Completely stops both background recording and prompt injection (0 API calls, 0 quota used). All saved cards stay intact and searchable.',
+            tipScopeProject: 'Full project memory: shares cards across all sibling chats of this project and linked cross-IDE projects from enabled IDEs.',
+            tipScopeBranch: 'Isolated branch inside the project: hypotheses stay private to this chat and never pollute shared memory until you click “Merge branch”.',
+            tipExtSources: 'Toggle which other IDEs (Codex, Claude) share their chats and memory cards with this project.',
+            tipMergeBranch: 'Review overlaps/conflicts and merge private branch cards back into shared project memory with full revision history.',
+        },
+        ru: {
+            standaloneChat: '🔒 Автономный чат', standaloneHint: 'вне проектов · без утечек', linkToProject: '📁 Привязать к проекту…',
+            chatBranch: 'Ветка чата', branchHint: 'изолированная ветка', mergeBranch: '↗ Влить ветку',
+            mergePanelTitle: '↗ Влить ветку чата в общий проект', mergeApply: '✓ Влить в проект',
+            assignTitleStandalone: 'Привязать автономный чат к проекту', assignTitleProject: 'Проект и кросс-IDE связи',
+            assignApply: '✓ Привязать память', assignMigrate: '🚀 В новый чат проекта',
+            linkedProjectsTitle: 'Связанные проекты (общая память между IDE):', detachStandalone: 'Отвязать чат в автономный режим',
+            badgeCustom: 'Свой', badgeZeroDirs: 'без папок', badgeDirsShort: 'пап.',
+            tipModeInject: 'Автоматически фиксирует решения после каждого финального ответа и подмешивает только нужную дельту перед вашим сообщением (0 лишних токенов без изменений). Нужен бесплатный ключ Gemini API или CLI/локальный ИИ.',
+            tipModeEvery: 'Перед каждым сообщением быстро проверяет контекст и подмешивает только релевантные задаче карточки (или свежие правки). Максимальная точность; через бесплатный Gemini API расходует 0% квоты IDE.',
+            tipModeStart: 'Передаёт память проекта один раз — при первом сообщении нового чата, а дальше не вмешивается. Минимум накладных расходов.',
+            tipWaitFresh: 'При быстрой серии сообщений подряд ждёт до 3 секунд, пока допишется карточка по прошлому ответу. Гарантирует самую свежую память ценой короткой паузы.',
+            tipModeRecOnly: 'Продолжает записывать и обновлять карточки в фоне после каждого ответа, но НИЧЕГО не подмешивает в чат автоматически (0 доп. токенов). Память открывается по запросу.',
+            tipHistorySync: 'Разбирает прошлые чаты этого проекта (AntiGravity, Codex, Claude) пакетами и собирает стартовые карточки. Сначала показывает точный прогноз запросов без расхода квот.',
+            tipModePause: 'Полностью останавливает и фоновую запись, и подачу контекста (0 обращений к ИИ и 0 расхода квот). Все сохранённые карточки остаются в базе и поиске.',
+            tipScopeProject: 'Общая память всего проекта: участвуют все соседние чаты этого проекта и связанные проекты из включённых IDE.',
+            tipScopeBranch: 'Изолированная ветка внутри проекта: новые гипотезы видны только в этом чате и не засоряют общий проект, пока вы не нажмёте «Влить ветку».',
+            tipExtSources: 'Включайте или отключайте, из каких других IDE (Codex, Claude) подтягивать чаты и карточки в память этого проекта.',
+            tipMergeBranch: 'Показывает пересечения и конфликты с общим проектом и позволяет аккуратно влить приватные карточки этой ветки с сохранением ревизий.',
+        },
+        uk: {
+            standaloneChat: '🔒 Автономний чат', standaloneHint: 'поза проєктами · ізольовано', linkToProject: '📁 Прив’язати до проєкту…',
+            chatBranch: 'Гілка чату', branchHint: 'ізольована гілка', mergeBranch: '↗ Влити гілку',
+            mergePanelTitle: '↗ Влити гілку чату у спільний проєкт', mergeApply: '✓ Влити у проєкт',
+            assignTitleStandalone: 'Прив’язати автономний чат до проєкту', assignTitleProject: 'Проєкт і крос-IDE зв’язки',
+            assignApply: '✓ Прив’язати пам’ять', assignMigrate: '🚀 У новий чат проєкту',
+            linkedProjectsTitle: 'Пов’язані проєкти (спільна пам’ять):', detachStandalone: 'Відв’язати чат в автономний режим',
+            badgeCustom: 'Свій', badgeZeroDirs: 'без папок', badgeDirsShort: 'пап.',
+            tipModeInject: 'Автоматично записує рішення після кожної відповіді й подає лише релевантну дельту (0 зайвих токенів без змін). Потрібен безкоштовний Gemini API або CLI/локальний ШІ.',
+            tipModeEvery: 'Перед кожним повідомленням підбирає лише потрібні картки. Максимальна точність; 0% квоти IDE з безкоштовним Gemini API.',
+            tipModeStart: 'Передає пам’ять один раз на старті нового чату. Мінімум витрат.',
+            tipWaitFresh: 'Чекає до 3 с на завершення попереднього запису перед подачею контексту при швидких повідомленнях.',
+            tipModeRecOnly: 'Оновлює картки у фоні, але не підмішує в промпт автоматично (0 дод. токенів).',
+            tipHistorySync: 'Пакетно збирає картки з усієї минулої історії проєкту (AntiGravity, Codex, Claude) з попереднім прогнозом запитів.',
+            tipModePause: 'Повністю зупиняє запис і подачу контексту (0 запитів API, 0 квоти). Картки лишаються в пошуку.',
+            tipScopeProject: 'Спільна пам’ять усього проєкту з усіма сусідніми чатами й пов’язаними IDE.',
+            tipScopeBranch: 'Ізольована гілка: гіпотези приватні в цьому чаті до натискання «Влити гілку».',
+            tipExtSources: 'Керуйте, з яких інших IDE (Codex, Claude) підтягувати чати й картки до проєкту.',
+            tipMergeBranch: 'Перевіряє конфлікти й вливає приватні картки гілки в спільну пам’ять проєкту.',
+        },
+        de: {
+            standaloneChat: '🔒 Eigenständiger Chat', standaloneHint: 'ohne Projekt · isoliert', linkToProject: '📁 Mit Projekt verknüpfen…',
+            chatBranch: 'Chat-Branch', branchHint: 'isolierter Branch', mergeBranch: '↗ Branch einfügen',
+            mergePanelTitle: '↗ Chat-Branch ins Projekt einfügen', mergeApply: '✓ Ins Projekt einfügen',
+            assignTitleStandalone: 'Eigenständigen Chat einem Projekt zuordnen', assignTitleProject: 'Projekt & Cross-IDE-Verknüpfungen',
+            assignApply: '✓ Speicher verknüpfen', assignMigrate: '🚀 In neuen Projekt-Chat',
+            linkedProjectsTitle: 'Verknüpfte Cross-IDE-Projekte:', detachStandalone: 'Chat wieder eigenständig machen',
+            badgeCustom: 'Eigen', badgeZeroDirs: '0 Ordner', badgeDirsShort: 'Ord.',
+            tipModeInject: 'Speichert Entscheidungen nach jeder Antwort automatisch und liefert nur relevante Deltas (0 Extra-Tokens ohne Änderungen). Benötigt kostenlose Gemini API oder CLI/lokale KI.',
+            tipModeEvery: 'Prüft vor jeder Nachricht den Kontext und liefert nur passende Karten. Höchste Genauigkeit; 0% IDE-Kontingent mit Gemini API.',
+            tipModeStart: 'Liefert Projektspeicher nur einmal zu Beginn eines neuen Chats. Minimaler Overhead.',
+            tipWaitFresh: 'Wartet bei schnellen Folgenachrichten bis zu 3 s auf den Abschluss der vorherigen Speicherung.',
+            tipModeRecOnly: 'Aktualisiert Karten im Hintergrund, injiziert aber nichts automatisch in Prompts (0 Extra-Tokens).',
+            tipHistorySync: 'Analysiert vergangene Projekt-Chats (AntiGravity, Codex, Claude) stapelweise mit vorheriger Anfrage-Prognose.',
+            tipModePause: 'Stoppt Aufzeichnung und Injektion komplett (0 API-Aufrufe, 0 Kontingent). Gespeicherte Karten bleiben erhalten.',
+            tipScopeProject: 'Gesamter Projektspeicher: teilt Karten über alle Projekt-Chats und verknüpften IDEs.',
+            tipScopeBranch: 'Isolierter Branch: Ideen bleiben privat in diesem Chat, bis du „Branch einfügen“ klickst.',
+            tipExtSources: 'Wähle aus, welche anderen IDEs (Codex, Claude) Chats und Karten zu diesem Projekt beisteuern.',
+            tipMergeBranch: 'Prüft Konflikte und führt private Branch-Karten mit Versionsverlauf ins Projekt zusammen.',
+        },
+        es: {
+            standaloneChat: '🔒 Chat autónomo', standaloneHint: 'sin proyecto · aislado', linkToProject: '📁 Vincular a proyecto…',
+            chatBranch: 'Rama del chat', branchHint: 'rama aislada', mergeBranch: '↗ Fusionar rama',
+            mergePanelTitle: '↗ Fusionar rama del chat en el proyecto', mergeApply: '✓ Fusionar en proyecto',
+            assignTitleStandalone: 'Vincular chat autónomo a un proyecto', assignTitleProject: 'Proyecto y enlaces entre IDEs',
+            assignApply: '✓ Vincular memoria', assignMigrate: '🚀 Migrar a nuevo chat',
+            linkedProjectsTitle: 'Proyectos vinculados entre IDEs:', detachStandalone: 'Desvincular a chat autónomo',
+            badgeCustom: 'Propio', badgeZeroDirs: '0 carpetas', badgeDirsShort: 'carp.',
+            tipModeInject: 'Guarda decisiones tras cada respuesta e inyecta solo el delta relevante (0 tokens extra sin cambios). Requiere Gemini API gratis o CLI/IA local.',
+            tipModeEvery: 'Analiza tu mensaje en cada turno e inyecta solo tarjetas relevantes. Máxima precisión; 0% cuota IDE con Gemini API.',
+            tipModeStart: 'Inyecta la memoria del proyecto solo una vez al abrir un chat nuevo.',
+            tipWaitFresh: 'Espera hasta 3 s en mensajes seguidos para terminar el guardado previo antes de inyectar.',
+            tipModeRecOnly: 'Actualiza tarjetas en segundo plano sin inyectar nada automáticamente (0 tokens extra).',
+            tipHistorySync: 'Escanea chats anteriores del proyecto (AntiGravity, Codex, Claude) por lotes con pronóstico previo.',
+            tipModePause: 'Detiene grabación e inyección por completo (0 llamadas API, 0 cuota). Las tarjetas siguen buscables.',
+            tipScopeProject: 'Memoria de todo el proyecto: compartida entre chats del proyecto e IDEs vinculados.',
+            tipScopeBranch: 'Rama aislada: tus pruebas quedan privadas hasta pulsar «Fusionar rama».',
+            tipExtSources: 'Activa qué otros IDEs (Codex, Claude) aportan chats y tarjetas a este proyecto.',
+            tipMergeBranch: 'Revisa conflictos y fusiona las tarjetas privadas de esta rama en el proyecto.',
+        },
+        fr: {
+            standaloneChat: '🔒 Chat autonome', standaloneHint: 'hors projet · isolé', linkToProject: '📁 Lier à un projet…',
+            chatBranch: 'Branche du chat', branchHint: 'branche isolée', mergeBranch: '↗ Fusionner la branche',
+            mergePanelTitle: '↗ Fusionner la branche dans le projet', mergeApply: '✓ Fusionner dans le projet',
+            assignTitleStandalone: 'Lier ce chat autonome à un projet', assignTitleProject: 'Projet et liens inter-IDE',
+            assignApply: '✓ Lier la mémoire', assignMigrate: '🚀 Migrer vers un nouveau chat',
+            linkedProjectsTitle: 'Projets inter-IDE liés :', detachStandalone: 'Détacher en chat autonome',
+            badgeCustom: 'Perso', badgeZeroDirs: '0 dossier', badgeDirsShort: 'doss.',
+            tipModeInject: 'Enregistre les décisions après chaque réponse et n’injecte que le delta utile (0 jeton en plus sans changement). Requiert Gemini API gratuit ou CLI/IA locale.',
+            tipModeEvery: 'Vérifie le contexte à chaque tour et n’injecte que les cartes pertinentes. 0% quota IDE avec Gemini API.',
+            tipModeStart: 'Injecte la mémoire du projet une seule fois au démarrage d’un nouveau chat.',
+            tipWaitFresh: 'Attend jusqu’à 3 s lors d’envois rapides que le tour précédent soit enregistré.',
+            tipModeRecOnly: 'Met à jour les cartes en arrière-plan sans jamais injecter automatiquement (0 jeton ajouté).',
+            tipHistorySync: 'Analyse les anciens chats du projet par lots avec estimation préalable des requêtes.',
+            tipModePause: 'Arrête totalement enregistrement et injection (0 appel API, 0 quota). Cartes conservées.',
+            tipScopeProject: 'Mémoire globale du projet : partagée entre chats du projet et IDEs liés.',
+            tipScopeBranch: 'Branche isolée : vos pistes restent privées jusqu’à « Fusionner la branche ».',
+            tipExtSources: 'Choisissez quels autres IDEs (Codex, Claude) partagent leurs chats et cartes ici.',
+            tipMergeBranch: 'Détecte les conflits et fusionne les cartes privées de cette branche dans le projet.',
+        },
+        'pt-BR': {
+            standaloneChat: '🔒 Chat autônomo', standaloneHint: 'sem projeto · isolado', linkToProject: '📁 Vincular a projeto…',
+            chatBranch: 'Branch do chat', branchHint: 'branch isolada', mergeBranch: '↗ Mesclar branch',
+            mergePanelTitle: '↗ Mesclar branch do chat no projeto', mergeApply: '✓ Mesclar no projeto',
+            assignTitleStandalone: 'Vincular chat autônomo a um projeto', assignTitleProject: 'Projeto e vínculos entre IDEs',
+            assignApply: '✓ Vincular memória', assignMigrate: '🚀 Migrar para novo chat',
+            linkedProjectsTitle: 'Projetos vinculados entre IDEs:', detachStandalone: 'Desvincular para chat autônomo',
+            badgeCustom: 'Próprio', badgeZeroDirs: '0 pastas', badgeDirsShort: 'past.',
+            tipModeInject: 'Salva decisões após cada resposta e injeta só o delta relevante (0 tokens extras sem mudança). Requer Gemini API grátis ou CLI/IA local.',
+            tipModeEvery: 'Verifica o contexto a cada turno e injeta apenas cards relevantes. 0% cota IDE na Gemini API grátis.',
+            tipModeStart: 'Injeta a memória do projeto apenas uma vez no início do novo chat.',
+            tipWaitFresh: 'Aguarda até 3 s em envios rápidos seguidos para concluir a gravação anterior.',
+            tipModeRecOnly: 'Atualiza cards em segundo plano sem injetar nada automaticamente (0 tokens extras).',
+            tipHistorySync: 'Analisa chats antigos do projeto em lotes com previsão de chamadas antes de rodar.',
+            tipModePause: 'Para completamente gravação e injeção (0 chamadas API, 0 cota). Cards preservados.',
+            tipScopeProject: 'Memória de todo o projeto: compartilhada entre chats e IDEs vinculadas.',
+            tipScopeBranch: 'Branch isolada: hipóteses ficam privadas até clicar em «Mesclar branch».',
+            tipExtSources: 'Escolha quais outras IDEs (Codex, Claude) contribuem com chats e cards neste projeto.',
+            tipMergeBranch: 'Verifica conflitos e mescla cards privados desta branch na memória do projeto.',
+        },
+        tr: {
+            standaloneChat: '🔒 Bağımsız sohbet', standaloneHint: 'proje dışı · izole', linkToProject: '📁 Projeye bağla…',
+            chatBranch: 'Sohbet dalı', branchHint: 'izole dal', mergeBranch: '↗ Dalı birleştir',
+            mergePanelTitle: '↗ Sohbet dalını projeye birleştir', mergeApply: '✓ Projeye birleştir',
+            assignTitleStandalone: 'Bağımsız sohbeti projeye bağla', assignTitleProject: 'Proje ve IDE’ler arası bağlar',
+            assignApply: '✓ Belleği bağla', assignMigrate: '🚀 Yeni proje sohbetine taşı',
+            linkedProjectsTitle: 'Bağlı IDE’ler arası projeler:', detachStandalone: 'Sohbeti bağımsız moda ayır',
+            badgeCustom: 'Özel', badgeZeroDirs: '0 klasör', badgeDirsShort: 'klas.',
+            tipModeInject: 'Her yanıttan sonra kararları kaydeder ve yalnızca ilgili deltayı aktarır (değişiklik yoksa 0 ekstra token). Ücretsiz Gemini API veya CLI/yerel AI gerekir.',
+            tipModeEvery: 'Her mesajdan önce bağlamı kontrol eder ve yalnızca gerekli kartları ekler. Ücretsiz Gemini API ile %0 IDE kotası.',
+            tipModeStart: 'Proje belleğini yalnızca yeni sohbetin ilk mesajında bir kez aktarır.',
+            tipWaitFresh: 'Hızlı ardışık mesajlarda önceki kaydın bitmesi için en fazla 3 sn bekler.',
+            tipModeRecOnly: 'Kartları arka planda günceller ama isteme otomatik hiçbir şey eklemez (0 ekstra token).',
+            tipHistorySync: 'Projenin geçmiş sohbetlerini toplu tarar ve öncesinde tam istek tahmini gösterir.',
+            tipModePause: 'Kayıt ve aktarımı tamamen durdurur (0 API çağrısı, 0 kota). Kartlar saklı kalır.',
+            tipScopeProject: 'Tüm proje belleği: tüm proje sohbetleri ve bağlı IDE’ler arasında paylaşılır.',
+            tipScopeBranch: 'İzole dal: «Dalı birleştir» diyene kadar yeni fikirler yalnızca bu sohbette kalır.',
+            tipExtSources: 'Bu projeye hangi diğer IDE’lerin (Codex, Claude) sohbet ve kart ekleyeceğini seçin.',
+            tipMergeBranch: 'Çakışmaları kontrol eder ve özel dal kartlarını proje belleğine birleştirir.',
+        },
+        'zh-CN': {
+            standaloneChat: '🔒 独立对话', standaloneHint: '无项目 · 严格隔离', linkToProject: '📁 绑定到项目…',
+            chatBranch: '对话分支', branchHint: '隔离分支', mergeBranch: '↗ 合并分支',
+            mergePanelTitle: '↗ 将对话分支合并到项目', mergeApply: '✓ 合并到项目',
+            assignTitleStandalone: '将独立对话绑定到项目', assignTitleProject: '项目与跨 IDE 关联',
+            assignApply: '✓ 绑定记忆', assignMigrate: '🚀 迁移到新项目对话',
+            linkedProjectsTitle: '已关联的跨 IDE 项目：', detachStandalone: '解除绑定回到独立模式',
+            badgeCustom: '自定义', badgeZeroDirs: '0 文件夹', badgeDirsShort: '目录',
+            tipModeInject: '每次回答后自动记录决策，并在下条消息前仅注入相关增量卡片（无变更时增加 0 token）。需免费 Gemini API 或 CLI/本地 AI。',
+            tipModeEvery: '每轮发送前筛选并注入当前任务相关卡片。准确度最高；免费 Gemini API 消耗 0% IDE 额度。',
+            tipModeStart: '仅在新对话第一条消息注入一次项目记忆，开销最低。',
+            tipWaitFresh: '快速连续发送时最多等待 3 秒，确保上一轮记忆写完再注入。',
+            tipModeRecOnly: '每轮后台照常更新卡片，但绝不自动注入提示词（0 额外 token）。',
+            tipHistorySync: '分批扫描本项目历史对话（AntiGravity、Codex、Claude）并先展示精确请求预估。',
+            tipModePause: '完全暂停后台记录与注入（0 API 调用、0 额度消耗），已有卡片保留可搜。',
+            tipScopeProject: '整个项目记忆：共享本项目所有对话与已启用跨 IDE 关联项目的卡片。',
+            tipScopeBranch: '项目内隔离分支：新想法仅本对话可见，点击“合并分支”后才会进入共享项目。',
+            tipExtSources: '选择哪些其他 IDE（Codex、Claude）向本项目提供对话与卡片。',
+            tipMergeBranch: '检查冲突并将此分支的私有卡片安全合并进共享项目记忆。',
+        },
+        'zh-TW': {
+            standaloneChat: '🔒 獨立對話', standaloneHint: '無專案 · 嚴格隔離', linkToProject: '📁 綁定至專案…',
+            chatBranch: '對話分支', branchHint: '隔離分支', mergeBranch: '↗ 合併分支',
+            mergePanelTitle: '↗ 將對話分支合併至專案', mergeApply: '✓ 合併至專案',
+            assignTitleStandalone: '將獨立對話綁定至專案', assignTitleProject: '專案與跨 IDE 連結',
+            assignApply: '✓ 綁定記憶', assignMigrate: '🚀 移轉至新專案對話',
+            linkedProjectsTitle: '已連結的跨 IDE 專案：', detachStandalone: '解除綁定回到獨立模式',
+            badgeCustom: '自訂', badgeZeroDirs: '0 資料夾', badgeDirsShort: '目錄',
+            tipModeInject: '每次回覆後自動記錄決策，並在下則訊息前僅注入相關增量卡片（無變動 0 額外 token）。需免費 Gemini API 或 CLI/本地 AI。',
+            tipModeEvery: '每輪發送前篩選並注入相關卡片。精準度最高；免費 Gemini API 消耗 0% IDE 額度。',
+            tipModeStart: '僅在新對話首則訊息注入一次專案記憶，開銷最低。',
+            tipWaitFresh: '快速連續發送時最多等待 3 秒，讓上一輪記憶寫完再注入。',
+            tipModeRecOnly: '背景照常更新卡片，但絕不自動注入聊天（0 額外 token）。',
+            tipHistorySync: '分批掃描本專案歷史對話並先顯示精準請求預估。',
+            tipModePause: '完全暫停背景記錄與注入（0 API 呼叫、0 額度消耗），既有卡片保留可搜。',
+            tipScopeProject: '完整專案記憶：共享本專案所有對話與已啟用跨 IDE 專案卡片。',
+            tipScopeBranch: '專案內隔離分支：新假設僅此對話可見，按下「合併分支」才進入共享專案。',
+            tipExtSources: '選擇哪些其他 IDE（Codex、Claude）向此專案提供對話與卡片。',
+            tipMergeBranch: '檢查衝突並將分支私有卡片合併進共享專案記憶。',
+        },
+        ja: {
+            standaloneChat: '🔒 独立チャット', standaloneHint: 'プロジェクト外 · 隔離', linkToProject: '📁 プロジェクトに紐付け…',
+            chatBranch: 'チャットブランチ', branchHint: '隔離ブランチ', mergeBranch: '↗ ブランチを統合',
+            mergePanelTitle: '↗ チャットブランチをプロジェクトへ統合', mergeApply: '✓ プロジェクトへ統合',
+            assignTitleStandalone: '独立チャットをプロジェクトに紐付け', assignTitleProject: 'プロジェクトとIDE間リンク',
+            assignApply: '✓ メモリを紐付け', assignMigrate: '🚀 新規プロジェクトチャットへ移行',
+            linkedProjectsTitle: '連携中の他IDEプロジェクト：', detachStandalone: '独立チャットに戻す',
+            badgeCustom: '独自', badgeZeroDirs: 'フォルダ0', badgeDirsShort: '件',
+            tipModeInject: '応答ごとに決定を記録し関連する差分カードのみ注入します（変更なし時 0トークン）。無料 Gemini API または CLI/ローカルAIが必要。',
+            tipModeEvery: '毎ターン送信前に文脈を確認し必要なカードのみ注入。無料 Gemini API で IDE 枠消費 0%。',
+            tipModeStart: '新規チャットの最初の1回だけメモリを注入します。負荷最小。',
+            tipWaitFresh: '連続送信時に前の記録完了を最大3秒待ち、最新メモリを注入します。',
+            tipModeRecOnly: '裏でカードを更新しますがプロンプトへは自動注入しません（追加トークン0）。',
+            tipHistorySync: '過去のプロジェクト履歴を一括解析し、実行前に正確なリクエスト予測を表示します。',
+            tipModePause: '記録と注入を完全停止します（API呼出0・枠消費0）。既存カードは検索可能。',
+            tipScopeProject: 'プロジェクト全体メモリ：全チャットと有効な連携IDEでカードを共有。',
+            tipScopeBranch: '隔離ブランチ：「ブランチを統合」を押すまで仮説はこのチャット限定です。',
+            tipExtSources: 'このプロジェクトに含める他IDE（Codex・Claude）を切り替えます。',
+            tipMergeBranch: '競合を確認してプライベートカードをプロジェクトメモリへ安全に統合します。',
+        },
+        ko: {
+            standaloneChat: '🔒 독립 채팅', standaloneHint: '프로젝트 외 · 격리', linkToProject: '📁 프로젝트에 연결…',
+            chatBranch: '채팅 브랜치', branchHint: '격리된 브랜치', mergeBranch: '↗ 브랜치 병합',
+            mergePanelTitle: '↗ 채팅 브랜치를 프로젝트로 병합', mergeApply: '✓ 프로젝트로 병합',
+            assignTitleStandalone: '독립 채팅을 프로젝트에 연결', assignTitleProject: '프로젝트 및 IDE 간 연결',
+            assignApply: '✓ 메모리 연결', assignMigrate: '🚀 새 프로젝트 채팅으로 이전',
+            linkedProjectsTitle: '연결된 IDE 간 프로젝트:', detachStandalone: '독립 채팅으로 분리',
+            badgeCustom: '사용자 지정', badgeZeroDirs: '폴더 0개', badgeDirsShort: '폴더',
+            tipModeInject: '응답마다 결정을 자동 기록하고 다음 메시지 전 관련 델타 카드만 주입합니다 (변경 없으면 추가 토큰 0). 무료 Gemini API 또는 CLI/로컬 AI 필요.',
+            tipModeEvery: '매 턴 메시지 전에 문맥을 확인해 필요한 카드만 주입. 무료 Gemini API 시 IDE 한도 0%.',
+            tipModeStart: '새 채팅 첫 메시지에만 프로젝트 메모리를 1회 주입합니다.',
+            tipWaitFresh: '빠른 연속 전송 시 이전 기록 완료를 최대 3초 기다린 뒤 주입합니다.',
+            tipModeRecOnly: '매 응답 후 카드는 갱신하지만 프롬프트에 자동 주입하지 않습니다 (추가 토큰 0).',
+            tipHistorySync: '프로젝트 과거 대화를 배치로 분석하며 실행 전 정확한 요청 수를 예측합니다.',
+            tipModePause: '기록과 주입을 완전히 중단합니다 (API 호출 0, 한도 0). 기존 카드는 유지됩니다.',
+            tipScopeProject: '전체 프로젝트 메모리: 이 프로젝트의 모든 채팅 및 연결된 IDE와 공유합니다.',
+            tipScopeBranch: '격리된 브랜치: «브랜치 병합»을 누르기 전까지 이 채팅에만 비공개로 유지됩니다.',
+            tipExtSources: '이 프로젝트에 채팅과 카드를 공유할 다른 IDE(Codex, Claude)를 선택합니다.',
+            tipMergeBranch: '충돌을 확인하고 비공개 브랜치 카드를 공유 프로젝트 메모리에 병합합니다.',
+        }
+    };
+
+    function chrT(key) {
+        const raw = (typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en') || 'en';
+        const dict = AGY_CHR_EXT_I18N[raw] || AGY_CHR_EXT_I18N[raw.split('-')[0]] || AGY_CHR_EXT_I18N.en;
+        return dict[key] || AGY_CHR_EXT_I18N.en[key] || key;
+    }
+
+    let agyHelpTipSeq = 0;
+    let agyHelpTipWired = false;
+    function ensureAgyHelpTipRuntime() {
+        if (agyHelpTipWired) return;
+        agyHelpTipWired = true;
+        const probe = document.createElement('div');
+        try { probe.popover = 'hint'; } catch {}
+        if (probe.popover !== 'hint') {
+            document.addEventListener('beforetoggle', (ev) => {
+                const tgt = ev.target;
+                if (tgt && tgt.getAttribute && tgt.getAttribute('popover') === 'hint' && ev.newState === 'open') {
+                    try { tgt.popover = 'auto'; } catch {}
+                }
+            }, true);
+        }
+        document.addEventListener('toggle', (ev) => {
+            const tgt = ev.target;
+            if (!tgt || !tgt.id || !tgt.classList || !tgt.classList.contains('agy-help-tip-pop')) return;
+            const open = ev.newState === 'open';
+            document.querySelectorAll(`[popovertarget="${CSS.escape(tgt.id)}"], [interestfor="${CSS.escape(tgt.id)}"]`).forEach((b) => {
+                b.setAttribute('aria-expanded', String(open));
+            });
+        }, true);
+    }
+
+    function mkHelpTip(title, bodyText) {
+        ensureAgyHelpTipRuntime();
+        const id = `agy-htip-${++agyHelpTipSeq}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'agy-help-tip-btn';
+        btn.textContent = '?';
+        btn.setAttribute('aria-label', title || 'Info');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('interestfor', id);
+        btn.setAttribute('popovertarget', id);
+        btn.setAttribute('popovertargetaction', 'show');
+
+        const pop = document.createElement('div');
+        pop.id = id;
+        pop.setAttribute('popover', 'hint');
+        pop.setAttribute('role', 'tooltip');
+        pop.className = 'agy-help-tip-pop';
+        if (title) {
+            const hd = document.createElement('div');
+            hd.className = 'agy-help-tip-title';
+            hd.textContent = title;
+            pop.appendChild(hd);
+        }
+        const bd = document.createElement('div');
+        bd.textContent = bodyText;
+        pop.appendChild(bd);
+
+        const anc = `--agy-htip-anc-${agyHelpTipSeq}`;
+        btn.style.setProperty('anchor-name', anc);
+        pop.style.setProperty('position-anchor', anc);
+
+        const posFallback = () => {
+            // Deterministic viewport-clamped placement right next to the ? trigger across all Electron/Chrome versions
+            pop.classList.add('agy-tip-js-pos');
+            const br = btn.getBoundingClientRect();
+            const pr = pop.getBoundingClientRect();
+            const pad = 10;
+            const w = pr.width || 290;
+            const h = pr.height || 80;
+            let top = br.bottom + 7;
+            if (top + h > window.innerHeight - pad && br.top - h - 7 >= pad) top = br.top - h - 7;
+            let left = br.left - 12;
+            if (left + w > window.innerWidth - pad) left = Math.max(pad, window.innerWidth - w - pad);
+            if (left < pad) left = pad;
+            pop.style.position = 'fixed';
+            pop.style.inset = 'auto';
+            pop.style.margin = '0';
+            pop.style.top = `${Math.round(top)}px`;
+            pop.style.left = `${Math.round(left)}px`;
+        };
+
+        const hasNativeInterest = typeof HTMLButtonElement !== 'undefined' && ('interestForElement' in HTMLButtonElement.prototype);
+        let hideTimer = null;
+        const showTip = () => {
+            if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+            try {
+                if (typeof pop.showPopover === 'function') {
+                    if (!pop.matches(':popover-open')) pop.showPopover();
+                } else {
+                    pop.style.display = 'block';
+                }
+                posFallback();
+            } catch {}
+        };
+        const schedHide = () => {
+            if (hideTimer) clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => {
+                try {
+                    if (typeof pop.hidePopover === 'function') {
+                        if (pop.matches(':popover-open')) pop.hidePopover();
+                    } else {
+                        pop.style.display = 'none';
+                    }
+                } catch {}
+            }, 160);
+        };
+        btn.addEventListener('click', (e) => { e.stopPropagation(); showTip(); });
+        if (!hasNativeInterest) {
+            btn.addEventListener('mouseenter', showTip);
+            btn.addEventListener('mouseleave', schedHide);
+            btn.addEventListener('focus', showTip);
+            btn.addEventListener('blur', schedHide);
+            pop.addEventListener('mouseenter', () => { if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; } });
+            pop.addEventListener('mouseleave', schedHide);
+        }
+
+        const frag = document.createDocumentFragment();
+        frag.append(btn, pop);
+        return frag;
+    }
 
     // Fast Full-Text Chat Search Modal (SQLite FTS5 + live current transcript)
     const searchBackdrop = document.createElement('div');
@@ -32896,16 +33318,22 @@ function initToolkitFeatures() {
             const modeAuto = mk('div', 'agy-pm-mode-card' + (isInjectOn ? ' active' : ''));
             const maTop = mk('div', '');
             maTop.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
-            maTop.append(mk('strong', '', (isInjectOn ? '● ' : '○ ') + (ru ? 'Запись + подача агенту' : 'Record + send to agent')));
+            const maTitleWrap = mk('span', '');
+            maTitleWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;';
+            maTitleWrap.append(
+                mk('strong', '', (isInjectOn ? '● ' : '○ ') + (ru ? 'Запись + подача агенту' : 'Record + send to agent')),
+                mkHelpTip(ru ? 'Запись + подача агенту' : 'Record + send to agent', chrT('tipModeInject'))
+            );
+            maTop.append(maTitleWrap);
             modeAuto.append(maTop, mk('div', 'agy-pm-sub', ru
                 ? 'Сохраняет решения в фоне и подкладывает только нужное (дельта · 0% квоты IDE).'
                 : 'Records decisions in background & injects only relevant deltas (0% IDE quota).'));
 
             const freqRow = mk('div', 'agy-sc-pills');
-            freqRow.style.alignSelf = 'flex-start';
-            for (const [fv, fl] of [
-                ['every_turn', ru ? 'Каждый ход' : 'Every turn'],
-                ['session_start', ru ? 'На старте чата' : 'Session start'],
+            freqRow.style.cssText = 'align-self:flex-start;display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;';
+            for (const [fv, fl, tipK] of [
+                ['every_turn', ru ? 'Каждый ход' : 'Every turn', 'tipModeEvery'],
+                ['session_start', ru ? 'На старте чата' : 'Session start', 'tipModeStart'],
             ]) {
                 const fb = mk('button', 'agy-sc-pill' + (isInjectOn && injMode === fv ? ' on-keep' : ''), fl);
                 fb.type = 'button';
@@ -32916,13 +33344,15 @@ function initToolkitFeatures() {
                         ? (fv === 'every_turn' ? '✓ Включена подача контекста на каждый ход.' : '✓ Контекст передаётся на старте нового чата.')
                         : '✓ Updated auto-context mode.');
                 });
-                freqRow.append(fb);
+                freqRow.append(fb, mkHelpTip(fl, chrT(tipK)));
             }
             modeAuto.append(freqRow);
             if (isInjectOn && injMode === 'every_turn') {
+                const freshWrap = mk('div', '');
+                freshWrap.style.cssText = 'display:flex;align-items:center;gap:6px;padding:2px 2px 0;';
+                freshWrap.addEventListener('click', (e) => e.stopPropagation());
                 const freshRow = mk('label', '');
-                freshRow.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:2px 2px 0;color:var(--muted-foreground,#9aa0a6);';
-                freshRow.addEventListener('click', (e) => e.stopPropagation());
+                freshRow.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;color:var(--muted-foreground,#9aa0a6);';
                 const freshChk = document.createElement('input');
                 freshChk.type = 'checkbox';
                 freshChk.checked = Boolean(ps?.waitForFreshMemory);
@@ -32936,10 +33366,12 @@ function initToolkitFeatures() {
                             : (freshChk.checked ? '✓ Enabled fresh-memory wait (up to 3s).' : '✓ Instant context delivery.')
                     );
                 });
-                freshRow.append(freshChk, document.createTextNode(ru
+                const freshLbl = ru
                     ? 'Ждать свежую запись памяти перед новым ходом (до 3 с)'
-                    : 'Wait for fresh memory write before next turn (up to 3s)'));
-                modeAuto.append(freshRow);
+                    : 'Wait for fresh memory write before next turn (up to 3s)';
+                freshRow.append(freshChk, document.createTextNode(freshLbl));
+                freshWrap.append(freshRow, mkHelpTip(freshLbl, chrT('tipWaitFresh')));
+                modeAuto.append(freshWrap);
             }
             modeAuto.addEventListener('click', () => {
                 if (isInjectOn || ctxChrProvBusy) return;
@@ -32947,8 +33379,14 @@ function initToolkitFeatures() {
             });
 
             const modeRecOnly = mk('div', 'agy-pm-mode-card' + (!isInjectOn && recEnabled ? ' active' : ''));
-            modeRecOnly.append(
+            const mrHead = mk('div', '');
+            mrHead.style.cssText = 'display:inline-flex;align-items:center;gap:6px;';
+            mrHead.append(
                 mk('strong', '', (!isInjectOn && recEnabled ? '● ' : '○ ') + (ru ? 'Только запись' : 'Record only')),
+                mkHelpTip(ru ? 'Только запись' : 'Record only', chrT('tipModeRecOnly'))
+            );
+            modeRecOnly.append(
+                mrHead,
                 mk('div', 'agy-pm-sub', ru
                     ? 'Ведёт карточки в фоне, но не подмешивает в чат автоматически (только если агент сам спросит).'
                     : 'Records cards silently without injecting into prompts automatically (only if the agent asks via MCP).')
@@ -32960,6 +33398,8 @@ function initToolkitFeatures() {
 
             const footRow = mk('div', '');
             footRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px;';
+            const wizWrap = mk('span', '');
+            wizWrap.style.cssText = 'display:inline-flex;align-items:center;gap:5px;';
             const btnWiz = mk('button', 'agy-sc-btn sm', ru ? '↻ Собрать из всей истории…' : '↻ Build from full history…');
             btnWiz.type = 'button';
             btnWiz.disabled = Boolean(ctxChrData?.noActiveChat);
@@ -32967,7 +33407,10 @@ function initToolkitFeatures() {
                 btnWiz.title = ru ? 'Откройте чат или выберите проект для просмотра' : 'Open a chat or pick a project first';
             }
             btnWiz.addEventListener('click', (e) => { e.stopPropagation(); if (!btnWiz.disabled) openHistoryWizard(); });
+            wizWrap.append(btnWiz, mkHelpTip(ru ? 'Собрать из всей истории' : 'Build from full history', chrT('tipHistorySync')));
 
+            const pauseWrap = mk('span', '');
+            pauseWrap.style.cssText = 'display:inline-flex;align-items:center;gap:5px;';
             const btnPause = mk('button', 'agy-sc-link', recEnabled ? (ru ? 'Поставить на паузу' : 'Pause recording') : (ru ? 'Возобновить запись' : 'Resume recording'));
             btnPause.type = 'button';
             btnPause.addEventListener('click', (e) => {
@@ -32976,7 +33419,8 @@ function initToolkitFeatures() {
                     ? (ru ? '✓ Фоновая запись возобновлена.' : '✓ Recording resumed.')
                     : (ru ? 'Фоновая запись на паузе.' : 'Recording paused.'));
             });
-            footRow.append(btnWiz, btnPause);
+            pauseWrap.append(btnPause, mkHelpTip(ru ? 'Пауза записи' : 'Pause recording', chrT('tipModePause')));
+            footRow.append(wizWrap, pauseWrap);
 
             const modelLink = mk('button', 'agy-sc-link',
                 (ru ? 'Модель: ' : 'Model: ') + getActiveModelSummary(ps, provMode, ru) + (ru ? ' · настроить ↗' : ' · settings ↗'));
@@ -34161,10 +34605,11 @@ function initToolkitFeatures() {
 
         if (isProjectlessChat) {
             scopeBar.append(
-                mk('span', 'agy-pm-scope-btn is-chat', ru ? '🔒 Автономный чат' : '🔒 Standalone chat'),
-                mk('span', 'agy-pm-scope-hint', ru ? 'вне проектов · без утечек' : 'projectless · isolated')
+                mk('span', 'agy-pm-scope-btn is-chat', chrT('standaloneChat')),
+                mk('span', 'agy-pm-scope-hint', chrT('standaloneHint')),
+                mkHelpTip(chrT('standaloneChat'), chrT('tipScopeBranch'))
             );
-            const btnBindProj = mk('button', 'agy-pm-scope-btn', ru ? '📁 Привязать к проекту…' : '📁 Link to project…');
+            const btnBindProj = mk('button', 'agy-pm-scope-btn', chrT('linkToProject'));
             btnBindProj.type = 'button';
             btnBindProj.dataset.action = 'assign-project';
             btnBindProj.style.marginLeft = 'auto';
@@ -34187,33 +34632,31 @@ function initToolkitFeatures() {
             btnScopeProj.dataset.scopeMode = 'project';
             btnScopeProj.setAttribute('aria-pressed', String(!memPol.isChatIsolated));
             if (ctxChrPolicyBusy) btnScopeProj.setAttribute('aria-disabled', 'true');
-            btnScopeProj.title = ru
-                ? 'Память всего проекта: участвуют соседние чаты (и связанные проекты других IDE)'
-                : 'Full project memory: includes sibling chats (and linked cross-IDE projects)';
+            btnScopeProj.title = chrT('tipScopeProject');
             btnScopeProj.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (btnScopeProj.getAttribute('aria-disabled') === 'true' || !memPol.isChatIsolated) return;
                 void savePolicyPatch({ scope: 'project' }, ru ? '✓ Режим: весь проект (соседние чаты включены).' : '✓ Scope: full project.');
             });
 
-            const btnScopeChat = mk('button', 'agy-pm-scope-btn is-chat', ru ? 'Ветка чата' : 'Chat branch');
+            const btnScopeChat = mk('button', 'agy-pm-scope-btn is-chat', chrT('chatBranch'));
             btnScopeChat.type = 'button';
             btnScopeChat.dataset.scopeMode = 'chat';
             btnScopeChat.setAttribute('aria-pressed', String(Boolean(memPol.isChatIsolated)));
             if (ctxChrPolicyBusy || !canIsolateChat) btnScopeChat.setAttribute('aria-disabled', 'true');
             btnScopeChat.title = !canIsolateChat
                 ? (ru ? 'Откройте конкретный чат, чтобы выделить его в изолированную ветку' : 'Open a chat first to isolate it as a branch')
-                : (ru ? 'Изолированная ветка внутри проекта: новые гипотезы не засоряют общий проект; позже можно влить обратно' : 'Isolated branch inside project: hypotheses stay private until merged');
+                : chrT('tipScopeBranch');
             btnScopeChat.addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (btnScopeChat.getAttribute('aria-disabled') === 'true' || memPol.isChatIsolated) return;
                 void savePolicyPatch({ scope: 'chat' }, ru ? '✓ Чат переведён в изолированную ветку (можно влить в проект позже).' : '✓ Switched to isolated chat branch.');
             });
-            grpScope.append(btnScopeProj, btnScopeChat);
+            grpScope.append(btnScopeProj, btnScopeChat, mkHelpTip(chrT('chatBranch'), chrT('tipScopeBranch')));
             scopeBar.append(grpScope);
 
             if (memPol.isChatIsolated) {
-                scopeBar.append(mk('span', 'agy-pm-scope-hint', ru ? 'изолированная ветка' : 'isolated branch'));
+                scopeBar.append(mk('span', 'agy-pm-scope-hint', chrT('branchHint')));
             } else {
                 const sepEl = mk('span', 'agy-pm-scope-sep');
                 sepEl.setAttribute('role', 'separator');
@@ -34267,19 +34710,17 @@ function initToolkitFeatures() {
             }
 
             if (branchCardsCount > 0) {
-                const bMerge = mk('button', 'agy-pm-scope-btn', ru ? `↗ Влить ветку (${branchCardsCount})` : `↗ Merge branch (${branchCardsCount})`);
+                const bMerge = mk('button', 'agy-pm-scope-btn', `${chrT('mergeBranch')} (${branchCardsCount})`);
                 bMerge.type = 'button';
                 bMerge.dataset.action = 'branch-merge';
                 bMerge.style.cssText = 'margin-left:auto;border-color:rgba(52,211,153,0.45);color:#34d399;';
-                bMerge.title = ru
-                    ? 'Проверить конфликты и влить приватные карточки этой ветки в общую память проекта'
-                    : 'Review conflicts and merge private branch cards into shared project memory';
+                bMerge.title = chrT('tipMergeBranch');
                 bMerge.addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (ctxChrMergeOpen) { ctxChrMergeOpen = false; renderChronicleInsidePopover(); }
                     else { void openBranchMergeDrawer(); }
                 });
-                scopeBar.append(bMerge);
+                scopeBar.append(bMerge, mkHelpTip(chrT('mergeBranch'), chrT('tipMergeBranch')));
             }
         }
         // Feature-detected roving-tabindex fallback when native HTML `focusgroup` is unsupported
@@ -34420,7 +34861,7 @@ function initToolkitFeatures() {
             const mb = mk('div', 'agy-chr-panel-box');
             mb.dataset.panel = 'branch-merge';
             mb.addEventListener('click', (e) => e.stopPropagation());
-            mb.append(mk('strong', '', ru ? '↗ Влить ветку чата в общий проект' : '↗ Merge chat branch into project'));
+            mb.append(mk('strong', '', chrT('mergePanelTitle')));
             if (ctxChrMergeBusy) {
                 mb.append(mk('div', 'agy-pm-sub', ru ? 'Проверяю совпадения и конфликты с проектом…' : 'Scanning overlaps & conflicts with project…'));
             } else if (!ctxChrMergePreview || !ctxChrMergePreview.ok) {
@@ -34466,7 +34907,7 @@ function initToolkitFeatures() {
                 const mFoot = mk('div', 'agy-sc-edit-actions');
                 const mCan = mk('button', 'agy-sc-btn sm', ru ? 'Отмена' : 'Cancel'); mCan.type = 'button';
                 mCan.addEventListener('click', () => { ctxChrMergeOpen = false; renderChronicleInsidePopover(); });
-                const mGo = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Влить в проект' : '✓ Merge into project'); mGo.type = 'button';
+                const mGo = mk('button', 'agy-sc-btn sm primary', chrT('mergeApply')); mGo.type = 'button';
                 mGo.addEventListener('click', async () => {
                     mGo.disabled = true;
                     try {
@@ -34507,22 +34948,20 @@ function initToolkitFeatures() {
             const ab = mk('div', 'agy-chr-panel-box');
             ab.dataset.panel = 'assign-project';
             ab.addEventListener('click', (e) => e.stopPropagation());
-            ab.append(mk('strong', '', isNoWs
-                ? (ru ? 'Привязать автономный чат к проекту' : 'Link standalone chat to a project')
-                : (ru ? 'Проект и кросс-IDE связи' : 'Project & cross-IDE links')));
+            ab.append(mk('strong', '', isNoWs ? chrT('assignTitleStandalone') : chrT('assignTitleProject')));
             const prSel = mk('select', 'agy-chr-select');
             const projects = Array.isArray(ctxChrData?.projects) ? ctxChrData.projects : [];
             const emptyOpt = document.createElement('option');
             emptyOpt.value = '';
             emptyOpt.textContent = ru ? '— Выбрать проект (AGY / Codex / свой) —' : '— Select project (AGY / Codex / custom) —';
             prSel.append(emptyOpt);
-            const srcBadge = (ns) => ns === 'agy' ? 'AGY' : (ns === 'codex' ? 'Codex' : (ns === 'manual' ? (ru ? 'Свой' : 'Custom') : ''));
+            const srcBadge = (ns) => ns === 'agy' ? 'AGY' : (ns === 'codex' ? 'Codex' : (ns === 'manual' ? chrT('badgeCustom') : ''));
             for (const pr of projects) {
                 const o = document.createElement('option');
                 o.value = pr.projectKey;
                 const sb = srcBadge(pr.nativeSource);
                 const fCnt = Number(pr.folderCount || 0);
-                const fTag = pr.nativeSource ? (fCnt === 0 ? (ru ? ' · без папок' : ' · 0 folders') : (fCnt > 1 ? ` · ${fCnt} ${ru ? 'пап.' : 'dirs'}` : '')) : '';
+                const fTag = pr.nativeSource ? (fCnt === 0 ? ` · ${chrT('badgeZeroDirs')}` : (fCnt > 1 ? ` · ${fCnt} ${chrT('badgeDirsShort')}` : '')) : '';
                 const tagPart = sb ? ` [${sb}${fTag}]` : '';
                 o.textContent = `${pr.label}${tagPart} (${pr.cardCount || 0} ${ru ? 'тем' : 'topics'} · ${pr.sessionCount || 0} ${ru ? 'чат.' : 'chats'})`;
                 if (pr.projectKey === activePk) o.selected = true;
@@ -34538,7 +34977,7 @@ function initToolkitFeatures() {
             const aFoot = mk('div', 'agy-sc-edit-actions');
             const aCan = mk('button', 'agy-sc-btn sm', ru ? 'Отмена' : 'Cancel'); aCan.type = 'button';
             aCan.addEventListener('click', () => { ctxChrAssignOpen = false; renderChronicleInsidePopover(); });
-            const aGo = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Привязать память' : '✓ Link memory'); aGo.type = 'button';
+            const aGo = mk('button', 'agy-sc-btn sm primary', chrT('assignApply')); aGo.type = 'button';
             aGo.addEventListener('click', async () => {
                 const target = newInp.value.trim() || prSel.value;
                 const convId = getActiveConversationId() || '';
@@ -34577,7 +35016,7 @@ function initToolkitFeatures() {
             aFoot.append(aCan, aGo);
 
             if (isNoWs) {
-                const aMig = mk('button', 'agy-sc-btn sm', ru ? '🚀 В новый чат проекта' : '🚀 Migrate to project chat');
+                const aMig = mk('button', 'agy-sc-btn sm', chrT('assignMigrate'));
                 aMig.type = 'button';
                 aMig.title = ru
                     ? 'Привяжет память к проекту и создаст нативный чат в проекте (или скопирует готовый handoff-промпт)'
@@ -34635,7 +35074,7 @@ function initToolkitFeatures() {
                 const linkedList = Array.isArray(ctxChrData?.activeProjectLinked) ? ctxChrData.activeProjectLinked : [];
                 const linkSec = mk('div', '');
                 linkSec.style.cssText = 'margin-top:6px;padding-top:6px;border-top:1px solid rgba(160,174,192,0.14);display:flex;flex-direction:column;gap:5px;';
-                linkSec.append(mk('div', 'agy-pm-sub', ru ? 'Связанные проекты (общая память между IDE):' : 'Linked cross-IDE projects:'));
+                linkSec.append(mk('div', 'agy-pm-sub', chrT('linkedProjectsTitle')));
                 if (linkedList.length) {
                     const lRow = mk('div', '');
                     lRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;';
@@ -34689,7 +35128,7 @@ function initToolkitFeatures() {
                     addLinkRow.append(lSel, lBtn);
                     linkSec.append(addLinkRow);
                 }
-                const detachBtn = mk('button', 'agy-sc-link', ru ? 'Отвязать чат в автономный режим' : 'Detach chat to standalone');
+                const detachBtn = mk('button', 'agy-sc-link', chrT('detachStandalone'));
                 detachBtn.type = 'button';
                 detachBtn.style.cssText = 'align-self:flex-start;font-size:10.5px;color:#9aa3b2;padding-top:2px;';
                 detachBtn.addEventListener('click', async () => {
@@ -35484,20 +35923,20 @@ function initToolkitFeatures() {
     // Curated "Spotlight" Feature Discovery Toast (all 12 languages, ALWAYS re-openable from menu!)
     // Auto-popup ONLY fires when we explicitly enable a new spotlight campaign on a Stable release
     // AND the user has already used the plugin for >= 24h (never nags on patches, betas, or Day-0 installs!).
-    const AGY_WHATS_NEW_MILESTONE = '5.3.0';
-    const AGY_SPOTLIGHT_ID = '2026-12-crossmem-v53';
+    const AGY_WHATS_NEW_MILESTONE = '5.4.0';
+    const AGY_SPOTLIGHT_ID = '2026-12-crossmem-v54';
     const AGY_SPOTLIGHT_AUTO_POPUP = false;
     const AGY_SPOTLIGHT_MIN_INSTALL_AGE_MS = 24 * 60 * 60 * 1000;
     const AGY_WHATS_NEW_I18N = {
         en: {
             btn: "What's new",
-            title: "What's new in v5.3 + CrossMem v1.6",
+            title: "What's new in v5.4 + CrossMem v1.7",
             sub: 'New capabilities arrived via auto-update — here is what you can turn on:',
             onDef: 'ON by default (0 keys): 12-language UI, <50ms cross-IDE search, 5h/1w Quota HUD & bookmarks.',
             offDef: 'Optional (connect AI engine): Project Memory Chronicle (BETA) & Smart /compact thesis builder (BETA).',
-            b1: 'Cross-IDE Memory (Codex & Claude): unified UI + 12 languages + 1-click $crossmem & /prompts:crossmem.',
-            b2: 'Sharper Chronicle + Native /compact: 5/5 blind recall, 0-token unchanged turns & native /compact trigger.',
-            b3: 'Free Gemini API (0% IDE quota) unlocks Memory & /compact; Combo Tandem pairs free radar with strong CLI/API.',
+            b1: '1-in-1 CrossMem UI for Codex & Claude: sticky topbar, strict active chat binding (zero AGY leaks) & 12 languages.',
+            b2: 'Native Projects & Chat Branches: 0/N-folder AGY & Codex projects, standalone isolation, “Merge branch” + rich ? tooltips.',
+            b3: 'Hot Backend Handoff (zero IDE restarts on backend updates), SSE live heartbeat streaming & live CLI model discovery.',
             warn: 'Subscription CLI trade-off: connecting Codex/Claude/AGY CLI boosts memory quality, but uses your local 5h/weekly IDE quota faster.',
             ctaSettings: '⚙ Configure AI & IDEs',
             ctaGuide: '📖 Guide',
@@ -35505,13 +35944,13 @@ function initToolkitFeatures() {
         },
         ru: {
             btn: 'Что нового',
-            title: 'Что нового в v5.3 + CrossMem v1.6',
+            title: 'Что нового в v5.4 + CrossMem v1.7',
             sub: 'Плагин обновился автоматически — вот какие новые функции появились:',
             onDef: 'Включено сразу (0 ключей): 12 языков, быстрый поиск <50 мс по всем IDE, шкалы квот 5h/1w и закладки.',
             offDef: 'Включается по желанию (нужен ИИ): Память проекта «Летописец» (BETA) и Умное сжатие /compact (BETA).',
-            b1: 'Общая память с Codex и Claude: единый стиль UI, 12 языков и запуск в 1 клик ($crossmem, /prompts:crossmem).',
-            b2: 'Точный Летописец + нативный /compact: 5/5 в слепом тесте, 0 токенов без изменений и рабочий триггер /compact.',
-            b3: 'Бесплатный Gemini API (0% квоты IDE) открывает память и /compact; Комбо-тандем объединяет бесплатный радар с сильной моделью.',
+            b1: 'Единый UI CrossMem 1-в-1 в Codex и Claude: липкий топбар, жёсткая привязка к открытому чату и 12 языков.',
+            b2: 'Нативные проекты и ветки чатов: проекты AGY/Codex (0 и N папок), изоляция автономных чатов, «↗ Влить ветку» и подсказки (?).',
+            b3: 'Hot Backend Handoff (обновление без перезапуска IDE), SSE heartbeat без обрывов и живой список моделей CLI.',
             warn: 'Риск подписочного CLI: подключение CLI (Codex/Claude/AGY) повышает качество памяти, но быстрее расходует локальные 5h/недельные квоты.',
             ctaSettings: '⚙ Настроить ИИ и IDE',
             ctaGuide: '📖 Подробнее',
@@ -35519,13 +35958,13 @@ function initToolkitFeatures() {
         },
         uk: {
             btn: 'Що нового',
-            title: 'Що нового у v5.3 + CrossMem v1.6',
+            title: 'Що нового у v5.4 + CrossMem v1.7',
             sub: 'Плагін оновився автоматично — ось нові можливості:',
             onDef: 'Увімкнено одразу (0 ключів): 12 мов, пошук <50 мс між IDE, шкали квот 5h/1w і закладки.',
             offDef: 'Опціонально (потрібен ШІ): Пам’ять проєкту Хроніка (BETA) та Розумний /compact (BETA).',
-            b1: 'Спільна пам’ять із Codex і Claude: єдиний UI, 12 мов і запуск в 1 клік ($crossmem, /prompts:crossmem).',
-            b2: 'Точніша Хроніка + нативний /compact: 5/5 у сліпому тесті та 0 токенів без змін.',
-            b3: 'Безкоштовний Gemini API (0% квоти IDE) або Комбо-тандем (безкоштовний радар + сильна модель).',
+            b1: 'Єдиний UI CrossMem 1-в-1 у Codex і Claude: липка шапка, жорстка прив’язка до поточного чату й 12 мов.',
+            b2: 'Нативні проєкти та гілки чатів: 0/N папок, ізоляція автономних чатів, «↗ Влити гілку» та підказки (?).',
+            b3: 'Hot Backend Handoff (оновлення без перезапуску IDE), SSE heartbeat та живий вибір CLI-моделей.',
             warn: 'Ризик підписного CLI: підвищує якість пам’яті, але швидше витрачає локальну 5h/тижневу квоту IDE.',
             ctaSettings: '⚙ Налаштувати ШІ та IDE',
             ctaGuide: '📖 Гід',
@@ -35533,13 +35972,13 @@ function initToolkitFeatures() {
         },
         de: {
             btn: 'Neuigkeiten',
-            title: 'Neu in v5.3 + CrossMem v1.6',
+            title: 'Neu in v5.4 + CrossMem v1.7',
             sub: 'Dein Plugin wurde automatisch aktualisiert — neue Funktionen:',
             onDef: 'Standardmäßig AN (0 Keys): 12 Sprachen, <50ms IDE-Suche, 5h/1w-Quota-HUD & Lesezeichen.',
             offDef: 'Optional (KI nötig): Chronicle-Projektspeicher (BETA) & Smart /compact (BETA).',
-            b1: 'Cross-IDE mit Codex & Claude: einheitliches UI, 12 Sprachen & 1-Klick ($crossmem, /prompts:crossmem).',
-            b2: 'Präziseres Chronicle + natives /compact: 5/5 Blind-Recall & 0 Tokens ohne Änderungen.',
-            b3: 'Kostenlose Gemini API (0% IDE-Limit) oder Kombo-Tandem (kostenloser Radar + starkes Modell).',
+            b1: '1:1 CrossMem-UI in Codex & Claude: fixierte Kopfzeile, strikte Chat-Bindung & 12 Sprachen.',
+            b2: 'Native Projekte & Chat-Branches: 0/N Ordner, isolierte Chats, „Branch einfügen“ & (?)-Tooltips.',
+            b3: 'Hot Backend Handoff (Updates ohne IDE-Neustart), SSE-Heartbeat & Live-CLI-Modelle.',
             warn: 'Abo-CLI Hinweis: höhere Qualität für den Speicher, verbraucht aber dein lokales 5h-/Wochenlimit schneller.',
             ctaSettings: '⚙ KI & IDEs einrichten',
             ctaGuide: '📖 Anleitung',
@@ -35547,13 +35986,13 @@ function initToolkitFeatures() {
         },
         es: {
             btn: 'Novedades',
-            title: 'Novedades en v5.3 + CrossMem v1.6',
+            title: 'Novedades en v5.4 + CrossMem v1.7',
             sub: 'Tu plugin se actualizó automáticamente — funciones nuevas:',
             onDef: 'Activo por defecto (0 claves): 12 idiomas, búsqueda <50ms, barras de cuota 5h/1w y marcadores.',
             offDef: 'Opcional (requiere IA): Memoria Chronicle (BETA) y Smart /compact (BETA).',
-            b1: 'Memoria compartida con Codex y Claude: UI unificada, 12 idiomas y 1 clic ($crossmem, /prompts:crossmem).',
-            b2: 'Chronicle más preciso + /compact nativo: 5/5 en prueba ciega y 0 tokens sin cambios.',
-            b3: 'Gemini API gratis (0% cuota IDE) o Combo Tándem (radar gratis + modelo potente).',
+            b1: 'UI 1:1 de CrossMem en Codex y Claude: barra superior fija, enlace estricto al chat y 12 idiomas.',
+            b2: 'Proyectos nativos y ramas de chat: 0/N carpetas, aislamiento autónomo, «Fusionar rama» y tooltips (?).',
+            b3: 'Hot Backend Handoff (actualización sin reiniciar el IDE), SSE heartbeat y modelos CLI en vivo.',
             warn: 'Aviso de CLI de suscripción: mejora la calidad de memoria, pero gasta más rápido tu cuota local 5h/semanal.',
             ctaSettings: '⚙ Configurar IA e IDEs',
             ctaGuide: '📖 Guía',
@@ -35561,13 +36000,13 @@ function initToolkitFeatures() {
         },
         fr: {
             btn: 'Nouveautés',
-            title: 'Nouveautés v5.3 + CrossMem v1.6',
+            title: 'Nouveautés v5.4 + CrossMem v1.7',
             sub: 'Votre plugin s’est mis à jour — voici les nouvelles fonctions :',
             onDef: 'Actif par défaut (0 clé) : 12 langues, recherche <50ms, jauges 5h/1w et signets.',
             offDef: 'Optionnel (IA requise) : Mémoire Chronicle (BETA) et Smart /compact (BETA).',
-            b1: 'Mémoire partagée Codex & Claude : UI unifiée, 12 langues et 1 clic ($crossmem, /prompts:crossmem).',
-            b2: 'Chronicle plus précis + /compact natif : 5/5 en test aveugle et 0 token sans changement.',
-            b3: 'Gemini API gratuite (0% quota IDE) ou Combo Tandem (radar gratuit + modèle fort).',
+            b1: 'UI CrossMem 1:1 dans Codex & Claude : barre fixe, liaison stricte au chat actif et 12 langues.',
+            b2: 'Projets natifs & branches de chat : 0/N dossiers, chats autonomes, « Fusionner la branche » et infobulles (?).',
+            b3: 'Hot Backend Handoff (mises à jour sans redémarrer l’IDE), SSE heartbeat et modèles CLI en direct.',
             warn: 'Attention CLI abonnement : meilleure qualité mémoire, mais consomme plus vite votre quota local 5h/hebdo.',
             ctaSettings: '⚙ Configurer IA & IDE',
             ctaGuide: '📖 Guide',
@@ -35575,13 +36014,13 @@ function initToolkitFeatures() {
         },
         'pt-BR': {
             btn: 'Novidades',
-            title: 'Novidades v5.3 + CrossMem v1.6',
+            title: 'Novidades v5.4 + CrossMem v1.7',
             sub: 'Seu plugin atualizou automaticamente — confira os novos recursos:',
             onDef: 'Ativo por padrão (0 chaves): 12 idiomas, busca <50ms, barras 5h/1w e favoritos.',
             offDef: 'Opcional (requer IA): Memória Chronicle (BETA) e Smart /compact (BETA).',
-            b1: 'Memória compartilhada com Codex e Claude: UI unificada, 12 idiomas e 1 clique ($crossmem, /prompts:crossmem).',
-            b2: 'Chronicle mais preciso + /compact nativo: 5/5 no teste cego e 0 tokens sem mudança.',
-            b3: 'Gemini API grátis (0% cota IDE) ou Combo Tandem (radar grátis + modelo forte).',
+            b1: 'UI CrossMem 1:1 no Codex e Claude: barra fixa, vínculo estrito ao chat ativo e 12 idiomas.',
+            b2: 'Projetos nativos e branches: 0/N pastas, isolamento autônomo, «Mesclar branch» e tooltips (?).',
+            b3: 'Hot Backend Handoff (atualização sem reiniciar a IDE), SSE heartbeat e modelos CLI ao vivo.',
             warn: 'Aviso do CLI da assinatura: eleva a qualidade da memória, mas consome sua cota local 5h/semanal mais rápido.',
             ctaSettings: '⚙ Configurar IA e IDEs',
             ctaGuide: '📖 Guia',
@@ -35589,13 +36028,13 @@ function initToolkitFeatures() {
         },
         tr: {
             btn: 'Yenilikler',
-            title: 'v5.3 + CrossMem v1.6 Yenilikleri',
+            title: 'v5.4 + CrossMem v1.7 Yenilikleri',
             sub: 'Eklentiniz otomatik güncellendi — yeni özellikler:',
             onDef: 'Varsayılan AÇIK (0 anahtar): 12 dil, <50ms çoklu IDE arama, 5h/1w kota çubuğu ve yer imleri.',
             offDef: 'İsteğe bağlı (YZ gerekir): Chronicle proje belleği (BETA) ve Akıllı /compact (BETA).',
-            b1: 'Codex & Claude ortak bellek: birleşik arayüz, 12 dil ve 1 tık ($crossmem, /prompts:crossmem).',
-            b2: 'Daha keskin Chronicle + yerel /compact: kör testte 5/5 ve değişmeyen turlarda 0 token.',
-            b3: 'Ücretsiz Gemini API (%0 IDE kotası) veya Kombo Tandem (ücretsiz radar + güçlü model).',
+            b1: 'Codex ve Claude’da 1:1 CrossMem arayüzü: yapışkan üst çubuk, sıkı sohbet bağı ve 12 dil.',
+            b2: 'Yerel projeler ve sohbet dalları: 0/N klasör, bağımsız izolasyon, «Dalı birleştir» ve (?) ipuçları.',
+            b3: 'Hot Backend Handoff (IDE yeniden başlatmadan güncelleme), SSE heartbeat ve canlı CLI modelleri.',
             warn: 'Abonelik CLI uyarısı: bellek kalitesini artırır ancak yerel 5 saatlik / haftalık IDE kotanızı daha hızlı tüketir.',
             ctaSettings: '⚙ YZ ve IDE Ayarla',
             ctaGuide: '📖 Rehber',
@@ -35603,13 +36042,13 @@ function initToolkitFeatures() {
         },
         'zh-CN': {
             btn: '更新亮点',
-            title: 'v5.3 + CrossMem v1.6 新功能',
+            title: 'v5.4 + CrossMem v1.7 新功能',
             sub: '插件已自动更新 — 以下是你可以启用的新能力：',
             onDef: '默认开启（0 密钥）：12 种语言、<50ms 跨 IDE 搜索、5h/1w 额度条与书签。',
             offDef: '按需开启（需接 AI）：Chronicle 项目记忆 (BETA) 与智能 /compact (BETA)。',
-            b1: 'Codex 与 Claude 共享记忆：统一 UI、12 语言下拉及一键启动（$crossmem、/prompts:crossmem）。',
-            b2: '更准的 Chronicle + 原生 /compact：盲测 5/5 召回，无变更轮次 0 token。',
-            b3: '免费 Gemini API（0% IDE 额度）或组合模式（免费雷达 + 强模型写入）。',
+            b1: 'Codex 与 Claude 1:1 统一 CrossMem 界面：吸顶工具栏、严格绑定当前对话与 12 语言。',
+            b2: '原生项目与对话分支：0/多目录项目、独立对话隔离、“合并分支”与 (?) 悬停提示。',
+            b3: 'Hot Backend Handoff（后端热更新无需重启 IDE）、SSE 心跳流与实时 CLI 模型列表。',
             warn: '订阅 CLI 提示：开启 Codex/Claude/AGY CLI 可提升记忆质量，但会更快消耗本地 5h/每周额度。',
             ctaSettings: '⚙ 配置 AI 与 IDE',
             ctaGuide: '📖 指南',
@@ -35617,13 +36056,13 @@ function initToolkitFeatures() {
         },
         'zh-TW': {
             btn: '更新亮點',
-            title: 'v5.3 + CrossMem v1.6 新功能',
+            title: 'v5.4 + CrossMem v1.7 新功能',
             sub: '外掛已自動更新 — 以下是可啟用的新功能：',
             onDef: '預設開啟（0 金鑰）：12 種語言、<50ms 跨 IDE 搜尋、5h/1w 額度條與書籤。',
             offDef: '選配開啟（需 AI）：Chronicle 專案記憶 (BETA) 與智慧 /compact (BETA)。',
-            b1: 'Codex 與 Claude 共用記憶：統一介面、12 語言與一鍵開啟（$crossmem、/prompts:crossmem）。',
-            b2: '更精準 Chronicle + 原生 /compact：盲測 5/5、無變更輪次 0 token。',
-            b3: '免費 Gemini API（0% IDE 額度）或組合串聯（免費雷達 + 強模型）。',
+            b1: 'Codex 與 Claude 1:1 統一 CrossMem 介面：吸頂工具列、嚴格綁定目前對話與 12 語言。',
+            b2: '原生專案與對話分支：0/多資料夾、獨立隔離、「合併分支」與 (?) 提示。',
+            b3: 'Hot Backend Handoff（更新免重啟 IDE）、SSE 心跳串流與即時 CLI 模型列表。',
             warn: '訂閱 CLI 提醒：可提升記憶品質，但會更快消耗本地 5 小時 / 每週 IDE 額度。',
             ctaSettings: '⚙ 設定 AI 與 IDE',
             ctaGuide: '📖 指南',
@@ -35631,13 +36070,13 @@ function initToolkitFeatures() {
         },
         ja: {
             btn: '新機能',
-            title: 'v5.3 + CrossMem v1.6 の新機能',
+            title: 'v5.4 + CrossMem v1.7 の新機能',
             sub: '自動更新で追加された新機能のご案内：',
             onDef: '標準ON（キー不要）：12言語UI・<50ms横断検索・5h/1wクォータ表示・ブックマーク。',
             offDef: '任意（AI接続が必要）：Chronicle プロジェクト記憶 (BETA) とスマート /compact (BETA)。',
-            b1: 'Codex・Claude 共有メモリ：統一UI・12言語・ワンクリック起動（$crossmem /prompts:crossmem）。',
-            b2: '高精度 Chronicle＋ネイティブ /compact：ブラインド 5/5・変化なし 0トークン。',
-            b3: '無料 Gemini API（IDE枠 0%）またはコンボ（無料レーダー＋高精度モデル）。',
+            b1: 'Codex・Claude で 1:1 統一 CrossMem UI：固定トップバー・現在チャット厳格紐付け・12言語。',
+            b2: 'ネイティブプロジェクト＆ブランチ：0/複数フォルダ・単独隔離・「ブランチを統合」・(?) ツールチップ。',
+            b3: 'Hot Backend Handoff（IDE再起動不要で更新）・SSE ハートビート・ライブ CLI モデル選択。',
             warn: 'サブスク CLI の注意：メモリ品質は上がりますが、ローカルの5時間/週間枠を早く消費します。',
             ctaSettings: '⚙ AI・IDEを設定',
             ctaGuide: '📖 ガイド',
@@ -35645,13 +36084,13 @@ function initToolkitFeatures() {
         },
         ko: {
             btn: '새 소식',
-            title: 'v5.3 + CrossMem v1.6 새 기능',
+            title: 'v5.4 + CrossMem v1.7 새 기능',
             sub: '플러그인이 자동 업데이트되었습니다 — 새로 켜볼 수 있는 기능:',
             onDef: '기본 ON (키 불필요): 12개 언어, <50ms 통합 검색, 5h/1w 한도 바, 북마크.',
             offDef: '선택 (AI 연결 필요): Chronicle 프로젝트 메모리 (BETA) 및 스마트 /compact (BETA).',
-            b1: 'Codex·Claude 공유 메모리: 통합 UI, 12개 언어, 원클릭 실행 ($crossmem, /prompts:crossmem).',
-            b2: '정교해진 Chronicle + 네이티브 /compact: 블라인드 5/5, 무변경 0토큰.',
-            b3: '무료 Gemini API (IDE 한도 0%) 또는 콤보 탠덤 (무료 레이더 + 강력 모델).',
+            b1: 'Codex·Claude 1:1 통합 CrossMem UI: 고정 상단 바, 현재 채팅 엄격 바인딩, 12개 언어.',
+            b2: '네이티브 프로젝트 및 채팅 브랜치: 0/다중 폴더, 독립 격리, «브랜치 병합» 및 (?) 툴팁.',
+            b3: 'Hot Backend Handoff (IDE 재시작 없는 백엔드 업데이트), SSE 하트비트 및 실시간 CLI 모델.',
             warn: '구독 CLI 주의: 메모리 품질이 높아지지만 로컬 5시간/주간 IDE 한도를 더 빨리 소모합니다.',
             ctaSettings: '⚙ AI 및 IDE 설정',
             ctaGuide: '📖 가이드',
@@ -44535,7 +44974,9 @@ function initLanguageSwitcher() {
                 if (data.updateChannel === 'beta' || data.updateChannel === 'stable') {
                     let hasPendingChSync = false;
                     try { hasPendingChSync = localStorage.getItem('antigravity_update_channel_pending_sync') === '1'; } catch (e) {}
-                    if (hasPendingChSync) {
+                    // Protect user's local 'beta' choice if server settings.json has never explicitly stored updateChannel yet!
+                    const shouldPushLocal = hasPendingChSync || (data.updateChannelExplicit === false && updateChannel === 'beta' && data.updateChannel === 'stable');
+                    if (shouldPushLocal) {
                         fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel))
                             .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (e) {} } })
                             .catch(() => {});
