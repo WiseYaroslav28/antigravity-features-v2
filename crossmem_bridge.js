@@ -746,6 +746,7 @@ const chronicleWatcherState = {
 };
 let chronicleWatchTimer = null;
 let chronicleWarmTimer = null;
+let lastNativeProjectSyncAt = 0;
 
 export function getCrossmemChronicleWatcherState() {
   return { ...chronicleWatcherState };
@@ -760,6 +761,10 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
   const cfg = cm.loadConfig();
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
+    if (typeof cm.syncNativeProjectsAndAutoLinks === 'function' && (Date.now() - lastNativeProjectSyncAt) > 60_000) {
+      lastNativeProjectSyncAt = Date.now();
+      try { cm.syncNativeProjectsAndAutoLinks(db, cfg, { skipGit: true }); } catch {}
+    }
     const rawId = String(params.convId || params.sessionUid || '').trim();
     const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
     let activeProjectKey = 'global-unassigned';
@@ -1010,7 +1015,156 @@ export async function assignCrossmemSessionProject(toolkitDir, payload = {}) {
   try {
     const rawId = String(payload.sessionUid || payload.convId || '').trim();
     const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
-    return cm.reassignSessionProject(db, cfg, { ...(payload || {}), sessionUid });
+    const res = cm.reassignSessionProject(db, cfg, { ...(payload || {}), sessionUid });
+    if (res?.ok && typeof cm.syncNativeProjectsAndAutoLinks === 'function') {
+      try { cm.syncNativeProjectsAndAutoLinks(db, cm.loadConfig(), { skipNativeScan: true }); } catch {}
+    }
+    return res;
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function previewCrossmemBranchMerge(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.previewBranchMerge !== 'function') {
+    return { ok: false, error: 'Branch merge preview unavailable.' };
+  }
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const rawId = String(payload.sessionUid || payload.convId || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    return cm.previewBranchMerge(db, cfg, {
+      projectKey: String(payload.projectKey || '').trim(),
+      sessionUid,
+    });
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function mergeCrossmemBranchToProject(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.mergeBranchToProject !== 'function') {
+    return { ok: false, error: 'Branch merge unavailable.' };
+  }
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const rawId = String(payload.sessionUid || payload.convId || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    return cm.mergeBranchToProject(db, cfg, {
+      projectKey: String(payload.projectKey || '').trim(),
+      sessionUid,
+      resolutions: payload.resolutions || {},
+      topicIds: Array.isArray(payload.topicIds) ? payload.topicIds : null,
+      switchToProjectScope: payload.switchToProjectScope !== false,
+    });
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function linkCrossmemProjects(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  const action = String(payload.action || 'link').trim().toLowerCase();
+  const fn = action === 'unlink' ? cm?.unlinkProjectsManually : cm?.linkProjectsManually;
+  if (!cm || typeof fn !== 'function') {
+    return { ok: false, error: 'Project linking unavailable.' };
+  }
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    return fn(db, cfg, String(payload.projectKeyA || ''), String(payload.projectKeyB || ''));
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+export async function migrateCrossmemChatToProject(toolkitDir, payload = {}) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.reassignSessionProject !== 'function') {
+    return { ok: false, error: 'Project migration unavailable.' };
+  }
+  const cfg = cm.loadConfig();
+  const db = cm.openDatabase(cm.getPaths().dbPath);
+  try {
+    const rawId = String(payload.sessionUid || payload.convId || '').trim();
+    const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
+    const assigned = cm.reassignSessionProject(db, cfg, {
+      ...(payload || {}),
+      sessionUid,
+      moveSessionCards: payload.moveSessionCards !== false,
+      keepIsolated: false,
+    });
+    if (!assigned?.ok) return assigned;
+
+    const brief = typeof cm.compileProjectMigrationBrief === 'function'
+      ? cm.compileProjectMigrationBrief(db, cm.loadConfig(), {
+          projectKey: assigned.projectKey,
+          sessionUid,
+          targetProjectLabel: assigned.projectLabel,
+        })
+      : { ok: true, title: assigned.projectLabel, prompt: '' };
+
+    // Optional native AntiGravity ConversationService creation when LS address + CSRF token are present
+    let nativeCreated = false;
+    let newConversationId = '';
+    let nativeNote = '';
+    const lsAddr = String(process.env.ANTIGRAVITY_LS_ADDRESS || '').trim();
+    const lsCsrf = String(process.env.ANTIGRAVITY_CSRF_TOKEN || '').trim();
+    const agyProjId = assigned.nativeSource === 'agy' ? String(assigned.nativeProjectId || '') : '';
+    if (lsAddr && lsCsrf && agyProjId) {
+      try {
+        const resp = await fetch(`http://${lsAddr}/product.v1.ConversationService/CreateConversation`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Connect-Protocol-Version': '1',
+            'x-antigravity-csrf-token': lsCsrf,
+          },
+          body: JSON.stringify({
+            projectId: agyProjId,
+            title: String(brief.title || assigned.projectLabel).slice(0, 120),
+            ...(brief.prompt ? { prompt: [{ text: brief.prompt }] } : {}),
+          }),
+        });
+        if (resp.ok) {
+          const j = await resp.json();
+          newConversationId = String(j?.conversation?.id || '');
+          nativeCreated = Boolean(newConversationId);
+          if (nativeCreated && payload.archiveOld && rawId && !rawId.includes(':')) {
+            try {
+              await fetch(`http://${lsAddr}/product.v1.ConversationService/UpdateConversation`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Connect-Protocol-Version': '1',
+                  'x-antigravity-csrf-token': lsCsrf,
+                },
+                body: JSON.stringify({ conversationId: rawId, annotations: { archived: true } }),
+              });
+            } catch {}
+          }
+        } else {
+          nativeNote = `LS HTTP ${resp.status}`;
+        }
+      } catch (e) {
+        nativeNote = String(e?.message || e);
+      }
+    }
+
+    return {
+      ok: true,
+      ...assigned,
+      nativeCreated,
+      newConversationId,
+      nativeNote,
+      briefTitle: brief.title || assigned.projectLabel,
+      briefPrompt: brief.prompt || '',
+      briefTokens: brief.approxTokens || 0,
+    };
   } finally {
     try { db.close(); } catch {}
   }

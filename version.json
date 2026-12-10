@@ -1,10 +1,10 @@
 {
-  "version": "5.4.0-beta.6",
-  "crossmemVersion": "1.7.0-beta.4",
+  "version": "5.4.0-beta.7",
+  "crossmemVersion": "1.7.0-beta.5",
   "channel": "beta",
-  "backendApiVersion": 13,
-  "releasedAt": "2026-12-10T02:20:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0-beta.6 + CrossMem v1.7.0-beta.4: бесшовное обновление бэкенда без перезапуска AntiGravity (Hot Backend Handoff через --http-daemon за ~0.3с — чаты, агенты и MCP-канал не прерываются; рестарт IDE нужен только при редких правках app.asar) + автоматическое обновление при изменении версии на диске.",
+  "backendApiVersion": 14,
+  "releasedAt": "2026-12-10T03:00:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.7 + CrossMem v1.7.0-beta.5: Этап 1 + Этап 2 управления проектами — нативный реестр проектов AntiGravity и Codex по ID (поддержка 0 и N папок, чистка фейковых new-chat-*), кросс-IDE авто-линковка и ручная связка проектов, жёсткая изоляция автономных чатов без папки + разборка старой global-unassigned, ветки чатов внутри проекта с проверкой конфликтов и кнопкой «Влить ветку в проект», а также перенос памяти в новый нативный чат проекта.",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",

@@ -3739,6 +3739,10 @@ function initToolkitFeatures() {
     let ctxChrSelectedId = '';
     let ctxChrSettingsOpen = false;
     let ctxChrAssignOpen = false;
+    let ctxChrMergeOpen = false;
+    let ctxChrMergePreview = null;
+    let ctxChrMergeBusy = false;
+    let ctxChrMergeResolutions = Object.create(null);
     let ctxChrProvBusy = false;
     let ctxChrPolicyBusy = false;
     let ctxChrHighlightId = '';
@@ -7025,95 +7029,166 @@ function initToolkitFeatures() {
         scopeBar.setAttribute('aria-label', ru ? 'Источники формирования памяти' : 'Memory scope and sources');
         scopeBar.addEventListener('click', (e) => e.stopPropagation());
 
-        const grpScope = mk('div', 'agy-pm-scope-group');
-        grpScope.setAttribute('role', 'group');
-        grpScope.setAttribute('aria-label', ru ? 'Область памяти' : 'Memory scope');
+        const isProjectlessChat = Boolean(memPol.isProjectless || activePk === 'global-unassigned');
+        const branchCardsCount = Number(ctxChrData?.branchCardsCount || 0);
 
-        const activeConvId = getActiveConversationId() || '';
-        const canIsolateChat = Boolean(memPol.hasSession || activeConvId);
-        const btnScopeProj = mk('button', 'agy-pm-scope-btn', ru ? 'Весь проект' : 'Full project');
-        btnScopeProj.type = 'button';
-        btnScopeProj.dataset.scopeMode = 'project';
-        btnScopeProj.setAttribute('aria-pressed', String(!memPol.isChatIsolated));
-        if (ctxChrPolicyBusy) btnScopeProj.setAttribute('aria-disabled', 'true');
-        btnScopeProj.title = ru
-            ? 'Память всего проекта: участвуют соседние чаты (и выбранные внешние среды)'
-            : 'Full project memory: includes sibling chats (and selected external IDEs)';
-        btnScopeProj.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (btnScopeProj.getAttribute('aria-disabled') === 'true' || !memPol.isChatIsolated) return;
-            void savePolicyPatch({ scope: 'project' }, ru ? '✓ Режим: весь проект (соседние чаты включены).' : '✓ Scope: full project.');
-        });
-
-        const btnScopeChat = mk('button', 'agy-pm-scope-btn is-chat', ru ? 'Только чат' : 'This chat');
-        btnScopeChat.type = 'button';
-        btnScopeChat.dataset.scopeMode = 'chat';
-        btnScopeChat.setAttribute('aria-pressed', String(Boolean(memPol.isChatIsolated)));
-        if (ctxChrPolicyBusy || !canIsolateChat) btnScopeChat.setAttribute('aria-disabled', 'true');
-        btnScopeChat.title = !canIsolateChat
-            ? (ru ? 'Откройте конкретный чат, чтобы изолировать его память' : 'Open a chat first to isolate its memory')
-            : (ru ? 'Изолированная память: только этот диалог, без соседних чатов и внешних сред' : 'Isolated memory: this dialogue only, no sibling chats or external IDEs');
-        btnScopeChat.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (btnScopeChat.getAttribute('aria-disabled') === 'true' || memPol.isChatIsolated) return;
-            void savePolicyPatch({ scope: 'chat' }, ru ? '✓ Чат изолирован: только этот диалог (без внешних систем).' : '✓ Isolated to this chat only.');
-        });
-        grpScope.append(btnScopeProj, btnScopeChat);
-
-        scopeBar.append(grpScope);
-
-        if (memPol.isChatIsolated) {
-            scopeBar.append(mk('span', 'agy-pm-scope-hint', ru ? 'только этот диалог' : 'this dialogue only'));
-        } else {
-            const sepEl = mk('span', 'agy-pm-scope-sep');
-            sepEl.setAttribute('role', 'separator');
-            sepEl.setAttribute('aria-orientation', 'vertical');
-
-            const grpExt = mk('div', 'agy-pm-scope-group');
-            grpExt.setAttribute('role', 'group');
-            grpExt.setAttribute('aria-label', ru ? 'Другие среды' : 'Other IDEs');
-
-            const extLabels = { codex: 'Codex', claude: 'Claude', agy: 'AntiGravity' };
-            const hostKey = String(memPol.hostSource || 'agy').toLowerCase();
-            const availExt = Array.isArray(memPol.availableExternalSources) && memPol.availableExternalSources.length
-                ? memPol.availableExternalSources.filter((s) => s !== hostKey)
-                : ['agy', 'codex', 'claude'].filter((s) => s !== hostKey);
-            const activeExtList = Array.isArray(memPol.externalSources) ? memPol.externalSources : [];
-            const srcCounts = ctxChrData?.sourceCounts || {};
-
-            grpExt.append(mk('span', 'agy-pm-scope-hint', '+'));
-            for (const srcKey of availExt) {
-                const isOn = Boolean(memPol.includeExternal && activeExtList.includes(srcKey));
-                const sLabel = extLabels[srcKey] || srcKey;
-                const bSrc = mk('button', 'agy-pm-scope-btn');
-                bSrc.type = 'button';
-                bSrc.dataset.extSource = srcKey;
-                bSrc.setAttribute('aria-pressed', String(isOn));
-                if (ctxChrPolicyBusy) bSrc.setAttribute('aria-disabled', 'true');
-                bSrc.append(document.createTextNode(sLabel));
-                const sCnt = Number(srcCounts?.[srcKey]?.sessions || 0);
-                if (sCnt > 0) bSrc.append(mk('span', 'agy-pm-scope-badge', `·${sCnt}`));
-                bSrc.title = ru
-                    ? `${isOn ? 'Исключить' : 'Добавить'} память и чаты ${sLabel} для этого проекта`
-                    : `${isOn ? 'Exclude' : 'Include'} ${sLabel} chats & cards for this project`;
-                bSrc.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (bSrc.getAttribute('aria-disabled') === 'true') return;
-                    const base = memPol.includeExternal ? [...activeExtList] : [];
-                    const nextList = isOn ? base.filter((x) => x !== srcKey) : [...new Set([...base, srcKey])];
-                    const hostLbl = extLabels[hostKey] || hostKey;
-                    void savePolicyPatch(
-                        { includeExternal: nextList.length > 0, externalSources: nextList },
-                        nextList.length === 0
-                            ? (ru ? `✓ Только ${hostLbl} (другие среды отключены).` : `✓ ${hostLbl} only.`)
-                            : (isOn
-                                ? (ru ? `✓ ${sLabel} отключён для этого проекта.` : `✓ ${sLabel} excluded for this project.`)
-                                : (ru ? `✓ ${sLabel} добавлен к памяти проекта.` : `✓ ${sLabel} included in project memory.`))
-                    );
+        const openBranchMergeDrawer = async () => {
+            ctxChrAssignOpen = false;
+            ctxChrSettingsOpen = false;
+            ctxChrMergeOpen = true;
+            ctxChrMergeBusy = true;
+            ctxChrMergePreview = null;
+            ctxChrMergeResolutions = Object.create(null);
+            renderChronicleInsidePopover();
+            try {
+                const liveConvId = getActiveConversationId() || '';
+                const fallbackSess = String(ctxChrData?.activeSessionUid || '');
+                const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/branch-merge-preview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        convId: liveConvId,
+                        ...(!liveConvId && fallbackSess ? { sessionUid: fallbackSess } : {}),
+                        projectKey: activePk,
+                    }),
                 });
-                grpExt.append(bSrc);
+                const d = await r.json().catch(() => ({}));
+                ctxChrMergePreview = d && d.ok ? d : { ok: false, error: d?.error || ('HTTP ' + r.status) };
+                if (d?.ok && Array.isArray(d.conflicts)) {
+                    for (const cf of d.conflicts) {
+                        ctxChrMergeResolutions[cf.branchTopicId] = { action: 'replace_project', projectTopicId: cf.projectTopicId };
+                    }
+                }
+            } catch (err) {
+                ctxChrMergePreview = { ok: false, error: String(err && err.message ? err.message : err) };
+            } finally {
+                ctxChrMergeBusy = false;
+                renderChronicleInsidePopover();
             }
-            scopeBar.append(sepEl, grpExt);
+        };
+
+        if (isProjectlessChat) {
+            scopeBar.append(
+                mk('span', 'agy-pm-scope-btn is-chat', ru ? '🔒 Автономный чат' : '🔒 Standalone chat'),
+                mk('span', 'agy-pm-scope-hint', ru ? 'вне проектов · без утечек' : 'projectless · isolated')
+            );
+            const btnBindProj = mk('button', 'agy-pm-scope-btn', ru ? '📁 Привязать к проекту…' : '📁 Link to project…');
+            btnBindProj.type = 'button';
+            btnBindProj.dataset.action = 'assign-project';
+            btnBindProj.style.marginLeft = 'auto';
+            btnBindProj.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ctxChrAssignOpen = !ctxChrAssignOpen;
+                if (ctxChrAssignOpen) { ctxChrSettingsOpen = false; ctxChrMergeOpen = false; }
+                renderChronicleInsidePopover();
+            });
+            scopeBar.append(btnBindProj);
+        } else {
+            const grpScope = mk('div', 'agy-pm-scope-group');
+            grpScope.setAttribute('role', 'group');
+            grpScope.setAttribute('aria-label', ru ? 'Область памяти' : 'Memory scope');
+
+            const activeConvId = getActiveConversationId() || '';
+            const canIsolateChat = Boolean(memPol.hasSession || activeConvId);
+            const btnScopeProj = mk('button', 'agy-pm-scope-btn', ru ? 'Весь проект' : 'Full project');
+            btnScopeProj.type = 'button';
+            btnScopeProj.dataset.scopeMode = 'project';
+            btnScopeProj.setAttribute('aria-pressed', String(!memPol.isChatIsolated));
+            if (ctxChrPolicyBusy) btnScopeProj.setAttribute('aria-disabled', 'true');
+            btnScopeProj.title = ru
+                ? 'Память всего проекта: участвуют соседние чаты (и связанные проекты других IDE)'
+                : 'Full project memory: includes sibling chats (and linked cross-IDE projects)';
+            btnScopeProj.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (btnScopeProj.getAttribute('aria-disabled') === 'true' || !memPol.isChatIsolated) return;
+                void savePolicyPatch({ scope: 'project' }, ru ? '✓ Режим: весь проект (соседние чаты включены).' : '✓ Scope: full project.');
+            });
+
+            const btnScopeChat = mk('button', 'agy-pm-scope-btn is-chat', ru ? 'Ветка чата' : 'Chat branch');
+            btnScopeChat.type = 'button';
+            btnScopeChat.dataset.scopeMode = 'chat';
+            btnScopeChat.setAttribute('aria-pressed', String(Boolean(memPol.isChatIsolated)));
+            if (ctxChrPolicyBusy || !canIsolateChat) btnScopeChat.setAttribute('aria-disabled', 'true');
+            btnScopeChat.title = !canIsolateChat
+                ? (ru ? 'Откройте конкретный чат, чтобы выделить его в изолированную ветку' : 'Open a chat first to isolate it as a branch')
+                : (ru ? 'Изолированная ветка внутри проекта: новые гипотезы не засоряют общий проект; позже можно влить обратно' : 'Isolated branch inside project: hypotheses stay private until merged');
+            btnScopeChat.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (btnScopeChat.getAttribute('aria-disabled') === 'true' || memPol.isChatIsolated) return;
+                void savePolicyPatch({ scope: 'chat' }, ru ? '✓ Чат переведён в изолированную ветку (можно влить в проект позже).' : '✓ Switched to isolated chat branch.');
+            });
+            grpScope.append(btnScopeProj, btnScopeChat);
+            scopeBar.append(grpScope);
+
+            if (memPol.isChatIsolated) {
+                scopeBar.append(mk('span', 'agy-pm-scope-hint', ru ? 'изолированная ветка' : 'isolated branch'));
+            } else {
+                const sepEl = mk('span', 'agy-pm-scope-sep');
+                sepEl.setAttribute('role', 'separator');
+                sepEl.setAttribute('aria-orientation', 'vertical');
+
+                const grpExt = mk('div', 'agy-pm-scope-group');
+                grpExt.setAttribute('role', 'group');
+                grpExt.setAttribute('aria-label', ru ? 'Другие среды' : 'Other IDEs');
+
+                const extLabels = { codex: 'Codex', claude: 'Claude', agy: 'AntiGravity' };
+                const hostKey = String(memPol.hostSource || 'agy').toLowerCase();
+                const availExt = Array.isArray(memPol.availableExternalSources) && memPol.availableExternalSources.length
+                    ? memPol.availableExternalSources.filter((s) => s !== hostKey)
+                    : ['agy', 'codex', 'claude'].filter((s) => s !== hostKey);
+                const activeExtList = Array.isArray(memPol.externalSources) ? memPol.externalSources : [];
+                const srcCounts = ctxChrData?.sourceCounts || {};
+
+                grpExt.append(mk('span', 'agy-pm-scope-hint', '+'));
+                for (const srcKey of availExt) {
+                    const isOn = Boolean(memPol.includeExternal && activeExtList.includes(srcKey));
+                    const sLabel = extLabels[srcKey] || srcKey;
+                    const bSrc = mk('button', 'agy-pm-scope-btn');
+                    bSrc.type = 'button';
+                    bSrc.dataset.extSource = srcKey;
+                    bSrc.setAttribute('aria-pressed', String(isOn));
+                    if (ctxChrPolicyBusy) bSrc.setAttribute('aria-disabled', 'true');
+                    bSrc.append(document.createTextNode(sLabel));
+                    const sCnt = Number(srcCounts?.[srcKey]?.sessions || 0);
+                    if (sCnt > 0) bSrc.append(mk('span', 'agy-pm-scope-badge', `·${sCnt}`));
+                    bSrc.title = ru
+                        ? `${isOn ? 'Исключить' : 'Добавить'} память и чаты ${sLabel} для этого проекта`
+                        : `${isOn ? 'Exclude' : 'Include'} ${sLabel} chats & cards for this project`;
+                    bSrc.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (bSrc.getAttribute('aria-disabled') === 'true') return;
+                        const base = memPol.includeExternal ? [...activeExtList] : [];
+                        const nextList = isOn ? base.filter((x) => x !== srcKey) : [...new Set([...base, srcKey])];
+                        const hostLbl = extLabels[hostKey] || hostKey;
+                        void savePolicyPatch(
+                            { includeExternal: nextList.length > 0, externalSources: nextList },
+                            nextList.length === 0
+                                ? (ru ? `✓ Только ${hostLbl} (другие среды отключены).` : `✓ ${hostLbl} only.`)
+                                : (isOn
+                                    ? (ru ? `✓ ${sLabel} отключён для этого проекта.` : `✓ ${sLabel} excluded for this project.`)
+                                    : (ru ? `✓ ${sLabel} добавлен к памяти проекта.` : `✓ ${sLabel} included in project memory.`))
+                        );
+                    });
+                    grpExt.append(bSrc);
+                }
+                scopeBar.append(sepEl, grpExt);
+            }
+
+            if (branchCardsCount > 0) {
+                const bMerge = mk('button', 'agy-pm-scope-btn', ru ? `↗ Влить ветку (${branchCardsCount})` : `↗ Merge branch (${branchCardsCount})`);
+                bMerge.type = 'button';
+                bMerge.dataset.action = 'branch-merge';
+                bMerge.style.cssText = 'margin-left:auto;border-color:rgba(52,211,153,0.45);color:#34d399;';
+                bMerge.title = ru
+                    ? 'Проверить конфликты и влить приватные карточки этой ветки в общую память проекта'
+                    : 'Review conflicts and merge private branch cards into shared project memory';
+                bMerge.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (ctxChrMergeOpen) { ctxChrMergeOpen = false; renderChronicleInsidePopover(); }
+                    else { void openBranchMergeDrawer(); }
+                });
+                scopeBar.append(bMerge);
+            }
         }
         // Feature-detected roving-tabindex fallback when native HTML `focusgroup` is unsupported
         if (!('focusGroup' in HTMLElement.prototype)) {
@@ -7248,39 +7323,135 @@ function initToolkitFeatures() {
         navRow.append(seg, projChip);
         ctxPopover.append(navRow);
 
-        // Inline Project Reassignment panel
+        // Stage 2: Inline Branch Merge & Conflict Resolution panel
+        if (ctxChrMergeOpen) {
+            const mb = mk('div', 'agy-chr-panel-box');
+            mb.dataset.panel = 'branch-merge';
+            mb.addEventListener('click', (e) => e.stopPropagation());
+            mb.append(mk('strong', '', ru ? '↗ Влить ветку чата в общий проект' : '↗ Merge chat branch into project'));
+            if (ctxChrMergeBusy) {
+                mb.append(mk('div', 'agy-pm-sub', ru ? 'Проверяю совпадения и конфликты с проектом…' : 'Scanning overlaps & conflicts with project…'));
+            } else if (!ctxChrMergePreview || !ctxChrMergePreview.ok) {
+                mb.append(mk('div', 'agy-pm-sub', ctxChrMergePreview?.error || (ru ? 'Нет данных для слияния.' : 'Nothing to merge.')));
+            } else if (!ctxChrMergePreview.totalCount) {
+                mb.append(mk('div', 'agy-pm-sub', ru ? 'В этой ветке пока нет приватных карточек.' : 'No private branch cards to merge.'));
+            } else {
+                const p = ctxChrMergePreview;
+                mb.append(mk('div', 'agy-pm-sub', ru
+                    ? `Найдено карточек ветки: ${p.totalCount} (чистых: ${p.cleanCount} · пересечений: ${p.conflictCount}).`
+                    : `Branch cards: ${p.totalCount} (clean: ${p.cleanCount} · overlaps: ${p.conflictCount}).`));
+                const confMap = new Map((p.conflicts || []).map((c) => [c.branchTopicId, c]));
+                for (const bc of (p.branchCards || []).slice(0, 14)) {
+                    const rowBox = mk('div', '');
+                    rowBox.style.cssText = 'padding:6px 8px;border-radius:7px;border:1px solid rgba(160,174,192,0.18);background:rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:4px;';
+                    const cf = confMap.get(bc.topicId);
+                    rowBox.append(mk('strong', '', (cf ? '⚠ ' : '✓ ') + bc.title));
+                    if (cf) {
+                        rowBox.append(mk('div', 'agy-pm-sub', ru
+                            ? `Совпадение с проектом: «${cf.projectTitle}» (${cf.reason})`
+                            : `Overlaps project card: "${cf.projectTitle}" (${cf.reason})`));
+                        const sel = mk('select', 'agy-chr-select');
+                        const curAct = ctxChrMergeResolutions[bc.topicId]?.action || 'replace_project';
+                        for (const [val, lbl] of [
+                            ['replace_project', ru ? 'Заменить карточку проекта (новая важнее)' : 'Replace project card (branch wins)'],
+                            ['promote', ru ? 'Добавить рядом как отдельную тему' : 'Keep both (add alongside)'],
+                            ['keep_project', ru ? 'Оставить карточку проекта (архив ветки)' : 'Keep project card (archive branch)'],
+                            ['skip', ru ? 'Пропустить (оставить в ветке)' : 'Skip (leave in branch)'],
+                        ]) {
+                            const o = document.createElement('option');
+                            o.value = val;
+                            o.textContent = lbl;
+                            if (val === curAct) o.selected = true;
+                            sel.append(o);
+                        }
+                        sel.addEventListener('change', () => {
+                            ctxChrMergeResolutions[bc.topicId] = { action: sel.value, projectTopicId: cf.projectTopicId };
+                        });
+                        rowBox.append(sel);
+                    }
+                    mb.append(rowBox);
+                }
+                const mFoot = mk('div', 'agy-sc-edit-actions');
+                const mCan = mk('button', 'agy-sc-btn sm', ru ? 'Отмена' : 'Cancel'); mCan.type = 'button';
+                mCan.addEventListener('click', () => { ctxChrMergeOpen = false; renderChronicleInsidePopover(); });
+                const mGo = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Влить в проект' : '✓ Merge into project'); mGo.type = 'button';
+                mGo.addEventListener('click', async () => {
+                    mGo.disabled = true;
+                    try {
+                        const liveConvId = getActiveConversationId() || '';
+                        const fallbackSess = String(ctxChrData?.activeSessionUid || '');
+                        const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/branch-merge', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                convId: liveConvId,
+                                ...(!liveConvId && fallbackSess ? { sessionUid: fallbackSess } : {}),
+                                projectKey: activePk,
+                                resolutions: ctxChrMergeResolutions,
+                                switchToProjectScope: true,
+                            }),
+                        });
+                        const d = await r.json().catch(() => ({}));
+                        if (d && d.ok) {
+                            ctxChrMergeOpen = false;
+                            ctxChrMergePreview = null;
+                            ctxChrMsg = ru
+                                ? `✓ Ветка влита: добавлено ${d.promoted || 0}, заменено ${d.replaced || 0}, оставлено проектных ${d.keptProject || 0}.`
+                                : `✓ Branch merged: +${d.promoted || 0}, replaced ${d.replaced || 0}, kept project ${d.keptProject || 0}.`;
+                        } else {
+                            ctxChrMsg = d?.error || 'Error';
+                        }
+                    } catch (err) { ctxChrMsg = String(err && err.message ? err.message : err); }
+                    finally { await loadChronicleData(false); }
+                });
+                mFoot.append(mCan, mGo);
+                mb.append(mFoot);
+            }
+            ctxPopover.append(mb);
+        }
+
+        // Inline Project Reassignment, Creation (0+ folders), Native Migration & Cross-IDE Linking panel
         if (ctxChrAssignOpen) {
             const ab = mk('div', 'agy-chr-panel-box');
+            ab.dataset.panel = 'assign-project';
             ab.addEventListener('click', (e) => e.stopPropagation());
-            ab.append(mk('strong', '', ru ? 'Привязать текущий чат к проекту' : 'Assign current chat to project'));
+            ab.append(mk('strong', '', isNoWs
+                ? (ru ? 'Привязать автономный чат к проекту' : 'Link standalone chat to a project')
+                : (ru ? 'Проект и кросс-IDE связи' : 'Project & cross-IDE links')));
             const prSel = mk('select', 'agy-chr-select');
             const projects = Array.isArray(ctxChrData?.projects) ? ctxChrData.projects : [];
             const emptyOpt = document.createElement('option');
             emptyOpt.value = '';
-            emptyOpt.textContent = ru ? '— Выбрать существующий проект —' : '— Select existing project —';
+            emptyOpt.textContent = ru ? '— Выбрать проект (AGY / Codex / свой) —' : '— Select project (AGY / Codex / custom) —';
             prSel.append(emptyOpt);
+            const srcBadge = (ns) => ns === 'agy' ? 'AGY' : (ns === 'codex' ? 'Codex' : (ns === 'manual' ? (ru ? 'Свой' : 'Custom') : ''));
             for (const pr of projects) {
                 const o = document.createElement('option');
                 o.value = pr.projectKey;
-                o.textContent = `${pr.label} (${pr.cardCount || 0} тем · ${pr.sessionCount || 0} чат.)`;
+                const sb = srcBadge(pr.nativeSource);
+                const fCnt = Number(pr.folderCount || 0);
+                const fTag = pr.nativeSource ? (fCnt === 0 ? (ru ? ' · без папок' : ' · 0 folders') : (fCnt > 1 ? ` · ${fCnt} ${ru ? 'пап.' : 'dirs'}` : '')) : '';
+                const tagPart = sb ? ` [${sb}${fTag}]` : '';
+                o.textContent = `${pr.label}${tagPart} (${pr.cardCount || 0} ${ru ? 'тем' : 'topics'} · ${pr.sessionCount || 0} ${ru ? 'чат.' : 'chats'})`;
                 if (pr.projectKey === activePk) o.selected = true;
                 prSel.append(o);
             }
             const newInp = mk('input', 'agy-sc-input');
             newInp.type = 'text';
-            newInp.placeholder = ru ? '…или ввести название / путь нового проекта' : '…or enter a new project name / path';
+            newInp.placeholder = ru ? '…или создать новый проект (название, даже без папок)' : '…or create a new project name (even with 0 folders)';
             const mvLbl = mk('label', '');
             mvLbl.style.cssText = 'display:inline-flex;align-items:center;gap:5px;font-size:10.5px;cursor:pointer;';
             const mvChk = document.createElement('input'); mvChk.type = 'checkbox'; mvChk.checked = true;
-            mvLbl.append(mvChk, mk('span', '', ru ? 'Перенести темы этого чата' : 'Move topics created in this chat'));
+            mvLbl.append(mvChk, mk('span', '', ru ? 'Перенести и объединить темы этого чата с проектом' : 'Move & share topics from this chat with the project'));
             const aFoot = mk('div', 'agy-sc-edit-actions');
             const aCan = mk('button', 'agy-sc-btn sm', ru ? 'Отмена' : 'Cancel'); aCan.type = 'button';
             aCan.addEventListener('click', () => { ctxChrAssignOpen = false; renderChronicleInsidePopover(); });
-            const aGo = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Привязать' : '✓ Assign'); aGo.type = 'button';
+            const aGo = mk('button', 'agy-sc-btn sm primary', ru ? '✓ Привязать память' : '✓ Link memory'); aGo.type = 'button';
             aGo.addEventListener('click', async () => {
                 const target = newInp.value.trim() || prSel.value;
                 const convId = getActiveConversationId() || '';
-                if (!target || !convId) {
+                const fallbackSess = String(ctxChrData?.activeSessionUid || '');
+                if (!target || (!convId && !fallbackSess)) {
                     ctxChrMsg = ru ? 'Укажите проект и откройте чат.' : 'Choose a project and open a chat.';
                     renderChronicleInsidePopover();
                     return;
@@ -7290,15 +7461,21 @@ function initToolkitFeatures() {
                     const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/assign-project', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ convId, targetProjectKey: target, moveSessionCards: mvChk.checked })
+                        body: JSON.stringify({
+                            convId,
+                            ...(!convId && fallbackSess ? { sessionUid: fallbackSess } : {}),
+                            targetProjectKey: target,
+                            moveSessionCards: mvChk.checked,
+                            createManual: Boolean(newInp.value.trim()),
+                        })
                     });
                     const d = await r.json();
                     if (d && d.ok) {
                         ctxChrAssignOpen = false;
                         ctxChrHsScan = null;
                         ctxChrMsg = ru
-                            ? `✓ Чат привязан к «${d.projectLabel}» (перенесено тем: ${d.movedCards || 0}).`
-                            : `✓ Assigned to "${d.projectLabel}" (moved ${d.movedCards || 0} topics).`;
+                            ? `✓ Чат привязан к проекту «${d.projectLabel}» (перенесено тем: ${d.movedCards || 0}).`
+                            : `✓ Linked to "${d.projectLabel}" (moved ${d.movedCards || 0} topics).`;
                     } else {
                         ctxChrMsg = (d && d.error) || 'Error';
                     }
@@ -7306,7 +7483,138 @@ function initToolkitFeatures() {
                 finally { await loadChronicleData(false); }
             });
             aFoot.append(aCan, aGo);
+
+            if (isNoWs) {
+                const aMig = mk('button', 'agy-sc-btn sm', ru ? '🚀 В новый чат проекта' : '🚀 Migrate to project chat');
+                aMig.type = 'button';
+                aMig.title = ru
+                    ? 'Привяжет память к проекту и создаст нативный чат в проекте (или скопирует готовый handoff-промпт)'
+                    : 'Links memory and creates a native project chat (or copies lossless handoff brief)';
+                aMig.addEventListener('click', async () => {
+                    const target = newInp.value.trim() || prSel.value;
+                    const convId = getActiveConversationId() || '';
+                    const fallbackSess = String(ctxChrData?.activeSessionUid || '');
+                    if (!target || (!convId && !fallbackSess)) {
+                        ctxChrMsg = ru ? 'Сначала выберите целевой проект.' : 'Choose a target project first.';
+                        renderChronicleInsidePopover();
+                        return;
+                    }
+                    aMig.disabled = true;
+                    try {
+                        const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/migrate-project', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                convId,
+                                ...(!convId && fallbackSess ? { sessionUid: fallbackSess } : {}),
+                                targetProjectKey: target,
+                                moveSessionCards: mvChk.checked,
+                            }),
+                        });
+                        const d = await r.json();
+                        if (d && d.ok) {
+                            ctxChrAssignOpen = false;
+                            ctxChrHsScan = null;
+                            if (d.nativeCreated) {
+                                ctxChrMsg = ru
+                                    ? `✓ Создан нативный чат в «${d.projectLabel}» и перенесено тем: ${d.movedCards || 0}.`
+                                    : `✓ Created native chat in "${d.projectLabel}" (moved ${d.movedCards || 0} topics).`;
+                            } else {
+                                if (d.briefPrompt && navigator.clipboard && navigator.clipboard.writeText) {
+                                    try { await navigator.clipboard.writeText(d.briefPrompt); } catch {}
+                                }
+                                ctxChrMsg = ru
+                                    ? `✓ Память перенесена в «${d.projectLabel}», а Handoff-промпт скопирован — вставьте в новый чат проекта.`
+                                    : `✓ Memory moved to "${d.projectLabel}" and handoff brief copied — paste into a new chat in that project.`;
+                            }
+                        } else {
+                            ctxChrMsg = d?.error || 'Error';
+                        }
+                    } catch (err) { ctxChrMsg = String(err.message || err); }
+                    finally { await loadChronicleData(false); }
+                });
+                aFoot.append(aMig);
+            }
+
             ab.append(prSel, newInp, mvLbl, aFoot);
+
+            // Stage 2: Manual cross-IDE project links + detach back to standalone
+            if (!isNoWs && activePk) {
+                const linkedList = Array.isArray(ctxChrData?.activeProjectLinked) ? ctxChrData.activeProjectLinked : [];
+                const linkSec = mk('div', '');
+                linkSec.style.cssText = 'margin-top:6px;padding-top:6px;border-top:1px solid rgba(160,174,192,0.14);display:flex;flex-direction:column;gap:5px;';
+                linkSec.append(mk('div', 'agy-pm-sub', ru ? 'Связанные проекты (общая память между IDE):' : 'Linked cross-IDE projects:'));
+                if (linkedList.length) {
+                    const lRow = mk('div', '');
+                    lRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;';
+                    for (const lp of linkedList) {
+                        const chip = mk('button', 'agy-pm-scope-btn', `${lp.label}${lp.nativeSource ? ` [${srcBadge(lp.nativeSource)}]` : ''} ×`);
+                        chip.type = 'button';
+                        chip.title = ru ? 'Отвязать проект' : 'Unlink project';
+                        chip.addEventListener('click', async () => {
+                            await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/project-link', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ action: 'unlink', projectKeyA: activePk, projectKeyB: lp.projectKey }),
+                            }).catch(() => {});
+                            ctxChrMsg = ru ? `✓ Связь с «${lp.label}» отключена.` : `✓ Unlinked "${lp.label}".`;
+                            await loadChronicleData(false);
+                        });
+                        lRow.append(chip);
+                    }
+                    linkSec.append(lRow);
+                }
+                const linkedSet = new Set([activePk, ...linkedList.map((x) => x.projectKey)]);
+                const linkable = projects.filter((p) => !linkedSet.has(p.projectKey));
+                if (linkable.length) {
+                    const addLinkRow = mk('div', '');
+                    addLinkRow.style.cssText = 'display:flex;gap:5px;align-items:center;';
+                    const lSel = mk('select', 'agy-chr-select');
+                    lSel.style.flex = '1';
+                    const lo0 = document.createElement('option');
+                    lo0.value = '';
+                    lo0.textContent = ru ? '+ Связать с проектом другой IDE…' : '+ Link another IDE project…';
+                    lSel.append(lo0);
+                    for (const p of linkable) {
+                        const lo = document.createElement('option');
+                        lo.value = p.projectKey;
+                        lo.textContent = `${p.label}${p.nativeSource ? ` [${srcBadge(p.nativeSource)}]` : ''}`;
+                        lSel.append(lo);
+                    }
+                    const lBtn = mk('button', 'agy-sc-btn sm', ru ? 'Связать' : 'Link');
+                    lBtn.type = 'button';
+                    lBtn.addEventListener('click', async () => {
+                        if (!lSel.value) return;
+                        lBtn.disabled = true;
+                        await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/project-link', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'link', projectKeyA: activePk, projectKeyB: lSel.value }),
+                        }).catch(() => {});
+                        ctxChrMsg = ru ? '✓ Проекты связаны (общая память активна).' : '✓ Projects linked.';
+                        await loadChronicleData(false);
+                    });
+                    addLinkRow.append(lSel, lBtn);
+                    linkSec.append(addLinkRow);
+                }
+                const detachBtn = mk('button', 'agy-sc-link', ru ? 'Отвязать чат в автономный режим' : 'Detach chat to standalone');
+                detachBtn.type = 'button';
+                detachBtn.style.cssText = 'align-self:flex-start;font-size:10.5px;color:#9aa3b2;padding-top:2px;';
+                detachBtn.addEventListener('click', async () => {
+                    const convId = getActiveConversationId() || '';
+                    const fallbackSess = String(ctxChrData?.activeSessionUid || '');
+                    await fetch('http://127.0.0.1:39228/api/crossmem/chronicle/assign-project', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ convId, ...(!convId && fallbackSess ? { sessionUid: fallbackSess } : {}), targetProjectKey: 'global-unassigned', moveSessionCards: false }),
+                    }).catch(() => {});
+                    ctxChrAssignOpen = false;
+                    ctxChrMsg = ru ? '✓ Чат отвязан в автономный режим.' : '✓ Chat detached to standalone.';
+                    await loadChronicleData(false);
+                });
+                linkSec.append(detachBtn);
+                ab.append(linkSec);
+            }
             ctxPopover.append(ab);
         }
 
@@ -8691,6 +8999,8 @@ function initToolkitFeatures() {
         ctxChrPreviewOpen = false;
         ctxChrSettingsOpen = false;
         ctxChrAssignOpen = false;
+        ctxChrMergeOpen = false;
+        ctxChrMergePreview = null;
         ctxChrWizardOpen = false;
         ctxPopover.classList.remove('is-lang-menu');
         ctxPopover.classList.add('open', 'is-smart-compact');

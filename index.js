@@ -51,6 +51,10 @@ import {
   testCrossmemProviderConnection,
   listCrossmemOllamaModels,
   assignCrossmemSessionProject,
+  previewCrossmemBranchMerge,
+  mergeCrossmemBranchToProject,
+  linkCrossmemProjects,
+  migrateCrossmemChatToProject,
   saveCrossmemNamedConnection,
   deleteCrossmemNamedConnection,
   discoverCrossmemModels,
@@ -118,7 +122,7 @@ const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 13; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 14; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -2792,6 +2796,78 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 16 * 1024);
       const result = await assignCrossmemSessionProject(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/branch-merge-preview' && req.method === 'POST') {
+    if (!isLocalRequestOriginAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const result = await previewCrossmemBranchMerge(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/branch-merge' && req.method === 'POST') {
+    if (!isLocalRequestOriginAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+    try {
+      const body = await readJsonBody(req, 64 * 1024);
+      const result = await mergeCrossmemBranchToProject(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/project-link' && req.method === 'POST') {
+    if (!isLocalRequestOriginAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const result = await linkCrossmemProjects(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/chronicle/migrate-project' && req.method === 'POST') {
+    if (!isLocalRequestOriginAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+    try {
+      const body = await readJsonBody(req, 16 * 1024);
+      const result = await migrateCrossmemChatToProject(__dirname, body || {});
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {
