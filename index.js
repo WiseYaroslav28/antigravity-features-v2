@@ -34,6 +34,7 @@ import {
   getCrossmemDetailedStatus,
   ensureCrossmemWebUi,
   runCrossmemDesktopSetup,
+  createCrossmemCodexShortcut,
   runSmartCompactPlan,
   runSmartCompactCompile,
   runSmartCompactEnrichMedia,
@@ -3153,7 +3154,25 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 16 * 1024);
       const target = String(body?.target || '').trim().toLowerCase();
-      const result = await runCrossmemDesktopSetup(__dirname, target ? [target] : []);
+      const result = await runCrossmemDesktopSetup(__dirname, target ? [target] : [], {
+        withShortcut: body?.withShortcut !== false,
+      });
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/codex-shortcut' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const result = await createCrossmemCodexShortcut(__dirname, {
+        launch: Boolean(body?.launch),
+        dryRun: Boolean(body?.dryRun),
+      });
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {

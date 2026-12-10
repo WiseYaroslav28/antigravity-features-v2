@@ -293,6 +293,7 @@ export async function getCrossmemDetailedStatus(toolkitDir) {
 
   // Fast ping if Web UI is already alive
   let uiRunning = false;
+  let uiDesktopApps = null;
   try {
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), 700);
@@ -301,6 +302,7 @@ export async function getCrossmemDetailedStatus(toolkitDir) {
     if (r.ok) {
       const d = await r.json();
       uiRunning = true;
+      uiDesktopApps = d?.desktopApps || null;
       snap.providerMode = d?.provider?.mode || snap.providerMode;
       snap.stats = {
         sessions: Number(d?.database?.sessionsTotal ?? d?.database?.sessions ?? 0),
@@ -310,12 +312,11 @@ export async function getCrossmemDetailedStatus(toolkitDir) {
         mediaVision: Number(d?.media?.indexedVision ?? 0),
         bySource: d?.database?.bySource || {},
       };
-      return { ...snap, uiRunning, desktopApps: d?.desktopApps || null };
     }
   } catch {}
 
   // Fallback: direct read-only query using node:sqlite (zero subprocess spawn!)
-  if (snap.dbExists) {
+  if (!uiRunning && snap.dbExists) {
     try {
       const { DatabaseSync } = await import('node:sqlite');
       const db = new DatabaseSync(path.join((process.env.CROSSMEM_HOME || '').trim() || path.join(os.homedir(), '.crossmem'), 'memory.db'), { readOnly: true });
@@ -336,13 +337,16 @@ export async function getCrossmemDetailedStatus(toolkitDir) {
     } catch {}
   }
 
-  let desktopApps = null;
-  try {
-    const setupMod = await import(pathToFileURL(path.join(loc.root, 'src', 'setup.js')).href);
-    desktopApps = setupMod.detectDesktopApps();
-  } catch {}
+  let desktopApps = uiDesktopApps;
+  if (!desktopApps) {
+    try {
+      const setupMod = await import(pathToFileURL(path.join(loc.root, 'src', 'setup.js')).href);
+      desktopApps = setupMod.detectDesktopApps();
+    } catch {}
+  }
 
-  return { ...snap, uiRunning, desktopApps };
+  const codexDesktop = await getCrossmemCodexInfo(toolkitDir);
+  return { ...snap, uiRunning, desktopApps, codexDesktop };
 }
 
 async function pingUi(timeoutMs = 600) {
@@ -401,23 +405,100 @@ export async function ensureCrossmemWebUi(toolkitDir) {
   return startPromise;
 }
 
-export async function runCrossmemDesktopSetup(toolkitDir, targets = []) {
+let _codexAppDetectCache = { ts: 0, info: null };
+
+export async function getCrossmemCodexInfo(toolkitDir) {
+  const loc = resolveCrossmemRoot(toolkitDir);
+  const isWin = process.platform === 'win32';
+  const desktopLnk = isWin ? path.join(os.homedir(), 'Desktop', 'Codex (CrossMem).lnk') : '';
+  const startMenuLnk = isWin
+    ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Codex (CrossMem).lnk')
+    : '';
+  const shortcutExists = isWin ? (fs.existsSync(desktopLnk) || fs.existsSync(startMenuLnk)) : false;
+  const codexPpDir = isWin
+    ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Codex++')
+    : path.join(os.homedir(), 'Library', 'Application Support', 'Codex++');
+  const codexPpInstalled = fs.existsSync(codexPpDir);
+  const codexPpExtInstalled = fs.existsSync(path.join(codexPpDir, 'user_scripts', 'crossmem', 'codexpp.json'));
+
+  let appInfo = _codexAppDetectCache.info;
+  if (!appInfo || (Date.now() - _codexAppDetectCache.ts) > 60_000) {
+    appInfo = { found: false, platform: process.platform };
+    try {
+      const cm = await loadCrossmemModule(toolkitDir);
+      if (cm && typeof cm.discoverCodexDesktopApp === 'function') {
+        appInfo = cm.discoverCodexDesktopApp() || appInfo;
+      }
+    } catch {}
+    _codexAppDetectCache = { ts: Date.now(), info: appInfo };
+  }
+
+  return {
+    platform: process.platform,
+    found: Boolean(appInfo?.found),
+    version: String(appInfo?.version || ''),
+    shortcutExists,
+    shortcutPath: fs.existsSync(desktopLnk) ? desktopLnk : (fs.existsSync(startMenuLnk) ? startMenuLnk : ''),
+    codexPpInstalled,
+    codexPpExtInstalled,
+    installCmd: isWin
+      ? 'irm https://raw.githubusercontent.com/WiseYaroslav28/crossmem/main/install.ps1 | iex'
+      : 'curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/crossmem/main/install.sh | bash',
+    launchCmd: loc?.bin ? `node "${loc.bin}" launch codex --restart` : 'crossmem launch codex --restart',
+    repoUrl: `https://github.com/${CROSSMEM_REPO}`,
+  };
+}
+
+export async function createCrossmemCodexShortcut(toolkitDir, opts = {}) {
+  const loc = resolveCrossmemRoot(toolkitDir);
+  if (!loc) return { ok: false, error: 'CrossMem module not found locally.' };
+  try {
+    void ensureCrossmemCoreDaemon(toolkitDir).catch(() => {});
+    const cm = await loadCrossmemModule(toolkitDir);
+    if (!cm || typeof cm.createCodexDesktopShortcut !== 'function') {
+      return { ok: false, error: 'CrossMem v1.7.0-beta.12+ is required for Codex shortcut creation.' };
+    }
+    const res = cm.createCodexDesktopShortcut({ binScript: loc.bin, dryRun: Boolean(opts.dryRun) });
+    if (opts.launch && process.platform === 'win32' && res?.ok) {
+      try {
+        const child = spawn(process.execPath, [loc.bin, 'launch', 'codex', '--restart'], {
+          cwd: loc.root,
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: true,
+          env: { ...process.env, CROSSMEM_INTERNAL_CALL: '1' },
+        });
+        child.unref();
+        res.launched = true;
+      } catch {}
+    }
+    return { ...res, codexDesktop: await getCrossmemCodexInfo(toolkitDir) };
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err) };
+  }
+}
+
+export async function runCrossmemDesktopSetup(toolkitDir, targets = [], opts = {}) {
   const loc = resolveCrossmemRoot(toolkitDir);
   if (!loc) return { ok: false, error: 'CrossMem module not found locally.' };
   const cleanTargets = (Array.isArray(targets) ? targets : [])
     .map((s) => String(s || '').trim().toLowerCase())
-    .filter((s) => ['antigravity', 'codex', 'claude'].includes(s));
+    .filter((s) => ['antigravity', 'codex', 'claude', 'codexpp'].includes(s));
   if (!cleanTargets.length) return { ok: false, error: 'No valid targets specified.' };
 
-  return new Promise((resolve) => {
+  const cliArgs = cleanTargets.length === 1 && cleanTargets[0] === 'codexpp'
+    ? [loc.bin, 'setup', '--codexpp']
+    : [loc.bin, 'setup', '--targets', cleanTargets.join(',')];
+
+  const setupRes = await new Promise((resolve) => {
     execFile(
       process.execPath,
-      [loc.bin, 'setup', '--targets', cleanTargets.join(',')],
+      cliArgs,
       {
         cwd: loc.root,
         shell: false,
         windowsHide: true,
-        timeout: 12_000,
+        timeout: 15_000,
         env: { ...process.env, CROSSMEM_INTERNAL_CALL: '1' },
       },
       (err, stdout, stderr) => {
@@ -433,6 +514,26 @@ export async function runCrossmemDesktopSetup(toolkitDir, targets = []) {
       }
     );
   });
+
+  if (setupRes?.ok) {
+    void ensureCrossmemCoreDaemon(toolkitDir).catch(() => {});
+  }
+
+  let shortcut = null;
+  if (setupRes?.ok && cleanTargets.includes('codex') && opts.withShortcut !== false && process.platform === 'win32') {
+    try {
+      const info = await getCrossmemCodexInfo(toolkitDir);
+      if (info.found) {
+        shortcut = await createCrossmemCodexShortcut(toolkitDir);
+      }
+    } catch {}
+  }
+
+  return {
+    ...setupRes,
+    ...(shortcut ? { shortcut } : {}),
+    codexDesktop: await getCrossmemCodexInfo(toolkitDir),
+  };
 }
 
 export function getDiskCrossmemVersion(toolkitDir) {

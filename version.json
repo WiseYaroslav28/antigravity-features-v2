@@ -1,10 +1,10 @@
 {
-  "version": "5.4.0-beta.11",
+  "version": "5.4.0-beta.12",
   "crossmemVersion": "1.7.0-beta.15",
   "channel": "beta",
-  "backendApiVersion": 15,
-  "releasedAt": "2026-12-10T04:40:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0-beta.11 + CrossMem v1.7.0-beta.15: единый общий фоновый демон CrossMem Core (127.0.0.1:39229), общая кросс-IDE таблица закладок [🔖], индикатор лимитов Codex (5h/1w с полоской времени до сброса) перенесён вниз в панель ввода рядом с моделью 1-в-1 как в AntiGravity, плюс автоматическое создание отдельного ярлыка Codex (CrossMem) в установщике.",
+  "backendApiVersion": 16,
+  "releasedAt": "2026-12-10T04:55:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.12 + CrossMem v1.7.0-beta.15: во вкладке «Модули» добавлена 1-клик установка CrossMem в Codex (MCP + скилл $crossmem + отдельный ярлык «Codex (CrossMem)» с шапкой 1-в-1 и нижней шкалой квот 5h/1w + поддержка Codex++) и Claude (/crossmem), интерактивная инструкция на 12 языках с копированием команды и кнопка «⭐ Звезда CrossMem» напротив CrossMem.",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",

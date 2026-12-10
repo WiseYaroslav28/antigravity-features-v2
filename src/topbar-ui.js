@@ -73,6 +73,387 @@ function initLanguageSwitcher() {
         return d[key] || AGY_BETA_CH_I18N.en[key] || '';
     }
 
+    const AGY_CM_IDE_I18N = {
+        en: {
+            secTitle: 'CrossMem in Codex & Claude',
+            secHint: 'Install shared memory, <50ms search, Bookmarks & 5h/1w Quota HUD in 1 click (zero binary patching).',
+            starShort: 'Star CrossMem',
+            install: 'Install',
+            resync: 'Update',
+            connect: 'Connect',
+            shortcutBtn: 'Shortcut',
+            launchBtn: 'Launch',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ "Codex (CrossMem)" shortcut ready',
+            codexConnectedNoSc: '✓ MCP + $crossmem · click Shortcut for native topbar & 5h/1w HUD',
+            codexDetected: 'Detected — installs MCP, $crossmem & separate "Codex (CrossMem)" shortcut',
+            claudeConnected: '✓ Connected (MCP + /crossmem command)',
+            claudeDetected: 'Detected — installs MCP + /crossmem skill',
+            agyConnected: '✓ Connected (MCP + shared ~/.crossmem/memory.db)',
+            detectedSimple: 'Detected — click Connect',
+            notFound: 'Not detected on this PC',
+            doneCodexSc: '✓ Codex ready! Separate "Codex (CrossMem)" shortcut created on Desktop & Start Menu.',
+            doneCodex: '✓ Codex connected! Restart Codex and type $crossmem (or run launch codex).',
+            doneClaude: '✓ Claude connected! Restart Claude once and type /crossmem.',
+            doneCodexPp: '✓ CrossMem extension installed into Codex++!',
+            doneShortcut: '✓ Shortcut "Codex (CrossMem)" created (Desktop & Start Menu). Original Codex shortcut untouched.',
+            guideToggle: 'Quick guide for Codex & Claude',
+            guideCodexWin: 'Codex Desktop: launches via separate "Codex (CrossMem)" shortcut (Desktop / Start Menu) — opens your official Codex (same chats & account) with the 1-in-1 header (Search, Memory, Bookmarks, Context %) and bottom 5h/1w Quota HUD. Original Codex shortcut is untouched ($crossmem still works via MCP).',
+            guideCodexMac: 'Codex Desktop (macOS): run the launch command below for the 1-in-1 topbar + 5h/1w Quota HUD, or use $crossmem inside regular Codex.',
+            guideClaude: 'Claude Desktop / Code: restart Claude once, then type /crossmem or ask "open CrossMem". API keys & memory (~/.crossmem/) are shared automatically.',
+            copyCmd: 'Copy CLI install',
+            copied: '✓ Copied!',
+            starCta: 'Star CrossMem on GitHub'
+        },
+        ru: {
+            secTitle: 'CrossMem для Codex и Claude',
+            secHint: 'Установка общей памяти, поиска <50 мс, закладок и шкалы квот 5h/1w в 1 клик (0 патчинга файлов IDE).',
+            starShort: 'Звезда CrossMem',
+            install: 'Установить',
+            resync: 'Обновить',
+            connect: 'Подключить',
+            shortcutBtn: 'Ярлык',
+            launchBtn: 'Открыть',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ Ярлык «Codex (CrossMem)» готов',
+            codexConnectedNoSc: '✓ MCP + $crossmem · нажмите «Ярлык» для шапки и квот 5h/1w',
+            codexDetected: 'Найден на ПК — поставит MCP, $crossmem и отдельный ярлык «Codex (CrossMem)»',
+            claudeConnected: '✓ Подключено (MCP + команда /crossmem)',
+            claudeDetected: 'Найден на ПК — поставит MCP + скилл /crossmem',
+            agyConnected: '✓ Подключено (MCP + общая база ~/.crossmem/memory.db)',
+            detectedSimple: 'Найден на ПК — нажмите «Подключить»',
+            notFound: 'Не найден на ПК',
+            doneCodexSc: '✓ Готово для Codex! Создан отдельный ярлык «Codex (CrossMem)» (Рабочий стол и «Пуск»).',
+            doneCodex: '✓ Codex подключён! Перезапустите Codex и используйте $crossmem.',
+            doneClaude: '✓ Claude подключён! Перезапустите Claude один раз и введите /crossmem.',
+            doneCodexPp: '✓ Расширение CrossMem установлено в Codex++!',
+            doneShortcut: '✓ Ярлык «Codex (CrossMem)» создан (Рабочий стол и «Пуск»). Штатный ярлык не изменён.',
+            guideToggle: 'Инструкция для Codex и Claude',
+            guideCodexWin: 'Codex Desktop: запускайте отдельный ярлык «Codex (CrossMem)» (Рабочий стол / «Пуск») — откроется ваш официальный Codex (те же чаты и аккаунт) с шапкой 1-в-1 (поиск, память, закладки, контекст %) и шкалой квот 5h/1w внизу у модели. Штатный ярлык Codex не изменён — в нём $crossmem тоже работает через MCP.',
+            guideCodexMac: 'Codex Desktop (macOS): запускайте команду ниже для нативной шапки 1-в-1 и квот 5h/1w, либо используйте $crossmem в обычном Codex.',
+            guideClaude: 'Claude Desktop / Code: перезапустите Claude один раз и введите /crossmem или напишите «открой CrossMem». Ключи и память ~/.crossmem/ общие.',
+            copyCmd: 'Копировать команду',
+            copied: '✓ Скопировано!',
+            starCta: 'Поставить звезду CrossMem'
+        },
+        uk: {
+            secTitle: 'CrossMem для Codex і Claude',
+            secHint: 'Встановлення спільної пам’яті, пошуку <50 мс, закладок і шкали квот 5h/1w в 1 клік (0 патчингу IDE).',
+            starShort: 'Зірка CrossMem',
+            install: 'Встановити',
+            resync: 'Оновити',
+            connect: 'Підключити',
+            shortcutBtn: 'Ярлик',
+            launchBtn: 'Відкрити',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ Ярлик «Codex (CrossMem)» готовий',
+            codexConnectedNoSc: '✓ MCP + $crossmem · натисніть «Ярлик» для шапки й квот 5h/1w',
+            codexDetected: 'Знайдено на ПК — поставить MCP, $crossmem і окремий ярлик «Codex (CrossMem)»',
+            claudeConnected: '✓ Підключено (MCP + команда /crossmem)',
+            claudeDetected: 'Знайдено на ПК — поставить MCP + скіл /crossmem',
+            agyConnected: '✓ Підключено (MCP + спільна база ~/.crossmem/memory.db)',
+            detectedSimple: 'Знайдено — натисніть «Підключити»',
+            notFound: 'Не знайдено на ПК',
+            doneCodexSc: '✓ Codex готовий! Створено окремий ярлик «Codex (CrossMem)» (Робочий стіл і Пуск).',
+            doneCodex: '✓ Codex підключено! Перезапустіть Codex та введіть $crossmem.',
+            doneClaude: '✓ Claude підключено! Перезапустіть Claude та введіть /crossmem.',
+            doneCodexPp: '✓ Розширення CrossMem встановлено в Codex++!',
+            doneShortcut: '✓ Ярлик «Codex (CrossMem)» створено. Штатний ярлик не змінено.',
+            guideToggle: 'Інструкція для Codex і Claude',
+            guideCodexWin: 'Codex Desktop: запускайте окремий ярлик «Codex (CrossMem)» — ваш офіційний Codex відкриється з шапкою 1-в-1 та шкалою квот 5h/1w біля моделі. Штатний ярлик не змінено ($crossmem працює і там через MCP).',
+            guideCodexMac: 'Codex Desktop (macOS): використовуйте команду запуску нижче або $crossmem у звичайному Codex.',
+            guideClaude: 'Claude Desktop / Code: перезапустіть Claude раз і введіть /crossmem. Ключі й пам’ять ~/.crossmem/ спільні.',
+            copyCmd: 'Копіювати команду',
+            copied: '✓ Скопійовано!',
+            starCta: 'Поставити зірку CrossMem'
+        },
+        de: {
+            secTitle: 'CrossMem für Codex & Claude',
+            secHint: 'Geteilter Speicher, <50ms-Suche, Lesezeichen & 5h/1w-Quota per 1-Klick (ohne Binary-Patching).',
+            starShort: 'CrossMem ⭐',
+            install: 'Installieren',
+            resync: 'Aktualisieren',
+            connect: 'Verbinden',
+            shortcutBtn: 'Verknüpfung',
+            launchBtn: 'Starten',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ Verknüpfung „Codex (CrossMem)“ bereit',
+            codexConnectedNoSc: '✓ MCP + $crossmem · „Verknüpfung“ für Kopfzeile & 5h/1w-HUD',
+            codexDetected: 'Erkannt — installiert MCP, $crossmem & separate „Codex (CrossMem)“-Verknüpfung',
+            claudeConnected: '✓ Verbunden (MCP + /crossmem)',
+            claudeDetected: 'Erkannt — installiert MCP + /crossmem-Skill',
+            agyConnected: '✓ Verbunden (MCP + ~/.crossmem/memory.db)',
+            detectedSimple: 'Erkannt — auf Verbinden klicken',
+            notFound: 'Nicht auf diesem PC gefunden',
+            doneCodexSc: '✓ Codex bereit! Separate Verknüpfung „Codex (CrossMem)“ erstellt.',
+            doneCodex: '✓ Codex verbunden! Starte Codex neu und nutze $crossmem.',
+            doneClaude: '✓ Claude verbunden! Starte Claude neu und gib /crossmem ein.',
+            doneCodexPp: '✓ CrossMem-Erweiterung in Codex++ installiert!',
+            doneShortcut: '✓ Verknüpfung „Codex (CrossMem)“ erstellt (Original unverändert).',
+            guideToggle: 'Anleitung für Codex & Claude',
+            guideCodexWin: 'Codex Desktop: Starte die separate Verknüpfung „Codex (CrossMem)“ — dein offizielles Codex startet mit 1-in-1-Leiste & 5h/1w-Quota unten. Die Original-Verknüpfung bleibt unberührt ($crossmem läuft dort via MCP).',
+            guideCodexMac: 'Codex Desktop (macOS): Nutze den Startbefehl unten oder $crossmem im regulären Codex.',
+            guideClaude: 'Claude Desktop / Code: Claude einmal neu starten, dann /crossmem eingeben. Schlüssel & Speicher sind geteilt.',
+            copyCmd: 'CLI-Befehl kopieren',
+            copied: '✓ Kopiert!',
+            starCta: 'CrossMem auf GitHub bewerten'
+        },
+        es: {
+            secTitle: 'CrossMem en Codex y Claude',
+            secHint: 'Instala memoria compartida, búsqueda <50ms, marcadores y cuota 5h/1w en 1 clic (sin parchar binarios).',
+            starShort: 'Estrella CrossMem',
+            install: 'Instalar',
+            resync: 'Actualizar',
+            connect: 'Conectar',
+            shortcutBtn: 'Acceso directo',
+            launchBtn: 'Abrir',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ Acceso directo «Codex (CrossMem)» listo',
+            codexConnectedNoSc: '✓ MCP + $crossmem · pulsa Acceso directo para barra y cuota 5h/1w',
+            codexDetected: 'Detectado — instala MCP, $crossmem y acceso directo «Codex (CrossMem)»',
+            claudeConnected: '✓ Conectado (MCP + /crossmem)',
+            claudeDetected: 'Detectado — instala MCP + /crossmem',
+            agyConnected: '✓ Conectado (MCP + ~/.crossmem/memory.db)',
+            detectedSimple: 'Detectado — pulsa Conectar',
+            notFound: 'No detectado en este PC',
+            doneCodexSc: '✓ ¡Codex listo! Acceso directo «Codex (CrossMem)» creado.',
+            doneCodex: '✓ ¡Codex conectado! Reinicia Codex y usa $crossmem.',
+            doneClaude: '✓ ¡Claude conectado! Reinicia Claude y escribe /crossmem.',
+            doneCodexPp: '✓ ¡Extensión CrossMem instalada en Codex++!',
+            doneShortcut: '✓ Acceso directo «Codex (CrossMem)» creado (el original no se modifica).',
+            guideToggle: 'Guía rápida para Codex y Claude',
+            guideCodexWin: 'Codex Desktop: abre el acceso directo «Codex (CrossMem)» — tu Codex oficial se abrirá con la barra 1-a-1 y la cuota 5h/1w abajo. Tu acceso original no cambia ($crossmem sigue funcionando vía MCP).',
+            guideCodexMac: 'Codex Desktop (macOS): usa el comando de inicio de abajo o $crossmem en Codex normal.',
+            guideClaude: 'Claude Desktop / Code: reinicia Claude una vez y escribe /crossmem. Claves y memoria son compartidas.',
+            copyCmd: 'Copiar comando CLI',
+            copied: '✓ ¡Copiado!',
+            starCta: 'Dar estrella a CrossMem'
+        },
+        fr: {
+            secTitle: 'CrossMem dans Codex & Claude',
+            secHint: 'Mémoire partagée, recherche <50ms, signets et quota 5h/1w en 1 clic (zéro patch binaire).',
+            starShort: 'Étoile CrossMem',
+            install: 'Installer',
+            resync: 'Mettre à jour',
+            connect: 'Connecter',
+            shortcutBtn: 'Raccourci',
+            launchBtn: 'Lancer',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ Raccourci « Codex (CrossMem) » prêt',
+            codexConnectedNoSc: '✓ MCP + $crossmem · cliquez Raccourci pour la barre et quota 5h/1w',
+            codexDetected: 'Détecté — installe MCP, $crossmem et un raccourci « Codex (CrossMem) »',
+            claudeConnected: '✓ Connecté (MCP + /crossmem)',
+            claudeDetected: 'Détecté — installe MCP + /crossmem',
+            agyConnected: '✓ Connecté (MCP + ~/.crossmem/memory.db)',
+            detectedSimple: 'Détecté — cliquez Connecter',
+            notFound: 'Non détecté sur ce PC',
+            doneCodexSc: '✓ Codex prêt ! Raccourci séparé « Codex (CrossMem) » créé.',
+            doneCodex: '✓ Codex connecté ! Redémarrez Codex et tapez $crossmem.',
+            doneClaude: '✓ Claude connecté ! Redémarrez Claude et tapez /crossmem.',
+            doneCodexPp: '✓ Extension CrossMem installée dans Codex++ !',
+            doneShortcut: '✓ Raccourci « Codex (CrossMem) » créé (original intact).',
+            guideToggle: 'Guide rapide Codex & Claude',
+            guideCodexWin: 'Codex Desktop : lancez le raccourci séparé « Codex (CrossMem) » — votre Codex officiel s’ouvre avec la barre 1-pour-1 et le quota 5h/1w en bas. Votre raccourci d’origine reste intact ($crossmem fonctionne aussi via MCP).',
+            guideCodexMac: 'Codex Desktop (macOS) : utilisez la commande ci-dessous ou $crossmem dans Codex.',
+            guideClaude: 'Claude Desktop / Code : redémarrez Claude une fois puis tapez /crossmem. Clés et mémoire sont partagées.',
+            copyCmd: 'Copier la commande',
+            copied: '✓ Copié !',
+            starCta: 'Mettre une étoile à CrossMem'
+        },
+        'pt-BR': {
+            secTitle: 'CrossMem no Codex e Claude',
+            secHint: 'Instale memória compartilhada, busca <50ms, favoritos e cota 5h/1w em 1 clique (sem patch binário).',
+            starShort: 'Estrela CrossMem',
+            install: 'Instalar',
+            resync: 'Atualizar',
+            connect: 'Conectar',
+            shortcutBtn: 'Atalho',
+            launchBtn: 'Abrir',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ Atalho "Codex (CrossMem)" pronto',
+            codexConnectedNoSc: '✓ MCP + $crossmem · clique em Atalho para barra e cota 5h/1w',
+            codexDetected: 'Detectado — instala MCP, $crossmem e atalho separado "Codex (CrossMem)"',
+            claudeConnected: '✓ Conectado (MCP + /crossmem)',
+            claudeDetected: 'Detectado — instala MCP + /crossmem',
+            agyConnected: '✓ Conectado (MCP + ~/.crossmem/memory.db)',
+            detectedSimple: 'Detectado — clique em Conectar',
+            notFound: 'Não detectado neste PC',
+            doneCodexSc: '✓ Codex pronto! Atalho separado "Codex (CrossMem)" criado.',
+            doneCodex: '✓ Codex conectado! Reinicie o Codex e use $crossmem.',
+            doneClaude: '✓ Claude conectado! Reinicie o Claude e digite /crossmem.',
+            doneCodexPp: '✓ Extensão CrossMem instalada no Codex++!',
+            doneShortcut: '✓ Atalho "Codex (CrossMem)" criado (o original não foi alterado).',
+            guideToggle: 'Guia rápido Codex e Claude',
+            guideCodexWin: 'Codex Desktop: abra o atalho separado "Codex (CrossMem)" — seu Codex oficial abrirá com barra 1-para-1 e cota 5h/1w embaixo. O atalho original permanece intacto ($crossmem funciona via MCP).',
+            guideCodexMac: 'Codex Desktop (macOS): use o comando abaixo ou $crossmem no Codex normal.',
+            guideClaude: 'Claude Desktop / Code: reinicie o Claude uma vez e digite /crossmem. Chaves e memória são compartilhadas.',
+            copyCmd: 'Copiar comando CLI',
+            copied: '✓ Copiado!',
+            starCta: 'Dar estrela ao CrossMem'
+        },
+        tr: {
+            secTitle: 'Codex ve Claude için CrossMem',
+            secHint: 'Paylaşılan bellek, <50ms arama, yer imleri ve 5h/1w kota göstergesini 1 tıkla kurun (yama yok).',
+            starShort: 'CrossMem Yıldız',
+            install: 'Kur',
+            resync: 'Güncelle',
+            connect: 'Bağla',
+            shortcutBtn: 'Kısayol',
+            launchBtn: 'Başlat',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ "Codex (CrossMem)" kısayolu hazır',
+            codexConnectedNoSc: '✓ MCP + $crossmem · üst çubuk ve 5h/1w için Kısayol’a tıklayın',
+            codexDetected: 'Algılandı — MCP, $crossmem ve ayrı "Codex (CrossMem)" kısayolu kurar',
+            claudeConnected: '✓ Bağlı (MCP + /crossmem)',
+            claudeDetected: 'Algılandı — MCP + /crossmem kurar',
+            agyConnected: '✓ Bağlı (MCP + ~/.crossmem/memory.db)',
+            detectedSimple: 'Algılandı — Bağla’ya tıklayın',
+            notFound: 'Bu bilgisayarda bulunamadı',
+            doneCodexSc: '✓ Codex hazır! Ayrı "Codex (CrossMem)" kısayolu oluşturuldu.',
+            doneCodex: '✓ Codex bağlandı! Codex’i yeniden başlatıp $crossmem yazın.',
+            doneClaude: '✓ Claude bağlandı! Claude’u yeniden başlatıp /crossmem yazın.',
+            doneCodexPp: '✓ CrossMem uzantısı Codex++ içine kuruldu!',
+            doneShortcut: '✓ "Codex (CrossMem)" kısayolu oluşturuldu (orijinal kısayola dokunulmadı).',
+            guideToggle: 'Codex & Claude hızlı rehberi',
+            guideCodexWin: 'Codex Desktop: ayrı "Codex (CrossMem)" kısayolunu açın — resmi Codex uygulamanız üst çubuk ve alttaki 5h/1w kota göstergesiyle açılır. Orijinal kısayol değişmez ($crossmem MCP ile çalışır).',
+            guideCodexMac: 'Codex Desktop (macOS): aşağıdaki başlatma komutunu veya normal Codex’te $crossmem kullanın.',
+            guideClaude: 'Claude Desktop / Code: Claude’u bir kez yeniden başlatın ve /crossmem yazın. Anahtarlar ve bellek ortaktır.',
+            copyCmd: 'CLI komutunu kopyala',
+            copied: '✓ Kopyalandı!',
+            starCta: 'CrossMem’e GitHub’da yıldız ver'
+        },
+        'zh-CN': {
+            secTitle: '在 Codex 和 Claude 中使用 CrossMem',
+            secHint: '一键安装共享记忆、<50ms 搜索、书签与 5h/1w 额度条（零修改 IDE 文件）。',
+            starShort: '给 CrossMem 点星',
+            install: '安装',
+            resync: '更新',
+            connect: '连接',
+            shortcutBtn: '快捷方式',
+            launchBtn: '启动',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ “Codex (CrossMem)” 快捷方式已就绪',
+            codexConnectedNoSc: '✓ MCP + $crossmem · 点击“快捷方式”启用顶栏与 5h/1w 额度',
+            codexDetected: '已检测到 — 安装 MCP、$crossmem 与独立快捷方式“Codex (CrossMem)”',
+            claudeConnected: '✓ 已连接（MCP + /crossmem 命令）',
+            claudeDetected: '已检测到 — 安装 MCP + /crossmem 技能',
+            agyConnected: '✓ 已连接（MCP + 共享库 ~/.crossmem/memory.db）',
+            detectedSimple: '已检测到 — 点击连接',
+            notFound: '未在此电脑检测到',
+            doneCodexSc: '✓ Codex 配置完成！已在桌面和开始菜单创建独立快捷方式“Codex (CrossMem)”。',
+            doneCodex: '✓ Codex 已连接！重启 Codex 并输入 $crossmem。',
+            doneClaude: '✓ Claude 已连接！重启 Claude 一次并输入 /crossmem。',
+            doneCodexPp: '✓ CrossMem 扩展已安装到 Codex++！',
+            doneShortcut: '✓ 已创建快捷方式“Codex (CrossMem)”（未修改原快捷方式）。',
+            guideToggle: 'Codex 与 Claude 使用说明',
+            guideCodexWin: 'Codex Desktop：运行独立的“Codex (CrossMem)”快捷方式即可在官方 Codex 中开启 1:1 顶栏与底部 5h/1w 额度条（同账号与对话，零文件修改）。原快捷方式不受影响，仍可通过 MCP 使用 $crossmem。',
+            guideCodexMac: 'Codex Desktop (macOS)：运行下方启动命令启用顶栏与额度条，或在原版 Codex 中使用 $crossmem。',
+            guideClaude: 'Claude Desktop / Code：重启 Claude 一次，输入 /crossmem 或“打开 CrossMem”。API 密钥与记忆全局共享。',
+            copyCmd: '复制安装命令',
+            copied: '✓ 已复制！',
+            starCta: '在 GitHub 为 CrossMem 点星'
+        },
+        'zh-TW': {
+            secTitle: '在 Codex 與 Claude 中使用 CrossMem',
+            secHint: '一鍵安裝共享記憶、<50ms 搜尋、書籤與 5h/1w 額度條（零修改 IDE 檔案）。',
+            starShort: '為 CrossMem 點星',
+            install: '安裝',
+            resync: '更新',
+            connect: '連線',
+            shortcutBtn: '捷徑',
+            launchBtn: '啟動',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ 「Codex (CrossMem)」捷徑已就緒',
+            codexConnectedNoSc: '✓ MCP + $crossmem · 點擊「捷徑」啟用頂欄與 5h/1w 額度',
+            codexDetected: '已偵測 — 安裝 MCP、$crossmem 與獨立捷徑「Codex (CrossMem)」',
+            claudeConnected: '✓ 已連線（MCP + /crossmem 指令）',
+            claudeDetected: '已偵測 — 安裝 MCP + /crossmem 技能',
+            agyConnected: '✓ 已連線（MCP + ~/.crossmem/memory.db）',
+            detectedSimple: '已偵測 — 點擊連線',
+            notFound: '未在此電腦偵測到',
+            doneCodexSc: '✓ Codex 完成！已建立獨立捷徑「Codex (CrossMem)」。',
+            doneCodex: '✓ Codex 已連線！重啟 Codex 並輸入 $crossmem。',
+            doneClaude: '✓ Claude 已連線！重啟 Claude 一次並輸入 /crossmem。',
+            doneCodexPp: '✓ CrossMem 擴充已安裝到 Codex++！',
+            doneShortcut: '✓ 已建立捷徑「Codex (CrossMem)」（不改動原捷徑）。',
+            guideToggle: 'Codex 與 Claude 使用說明',
+            guideCodexWin: 'Codex Desktop：啟動獨立的「Codex (CrossMem)」捷徑，即可在官方 Codex 中開啟 1:1 頂欄與底部 5h/1w 額度條。原捷徑不受影響，$crossmem 仍可透過 MCP 使用。',
+            guideCodexMac: 'Codex Desktop (macOS)：執行下方指令或於原版 Codex 使用 $crossmem。',
+            guideClaude: 'Claude Desktop / Code：重啟 Claude 一次並輸入 /crossmem，金鑰與記憶自動共享。',
+            copyCmd: '複製安裝指令',
+            copied: '✓ 已複製！',
+            starCta: '在 GitHub 為 CrossMem 點星'
+        },
+        ja: {
+            secTitle: 'Codex & Claude 用 CrossMem',
+            secHint: '共有メモリ・<50ms検索・ブックマーク・5h/1wクォータを1クリック導入（バイナリ改変なし）。',
+            starShort: 'CrossMem ⭐',
+            install: '導入',
+            resync: '更新',
+            connect: '接続',
+            shortcutBtn: 'ショートカット',
+            launchBtn: '起動',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓「Codex (CrossMem)」ショートカット作成済',
+            codexConnectedNoSc: '✓ MCP + $crossmem · ショートカット作成でヘッダー＆5h/1w表示',
+            codexDetected: '検出済 — MCP・$crossmem・専用ショートカットを作成します',
+            claudeConnected: '✓ 接続済（MCP + /crossmem）',
+            claudeDetected: '検出済 — MCP + /crossmem スキルを導入',
+            agyConnected: '✓ 接続済（MCP + ~/.crossmem/memory.db）',
+            detectedSimple: '検出済 — 接続をクリック',
+            notFound: 'このPCでは未検出',
+            doneCodexSc: '✓ Codex 導入完了！専用ショートカット「Codex (CrossMem)」を作成しました。',
+            doneCodex: '✓ Codex 接続完了！再起動して $crossmem を入力してください。',
+            doneClaude: '✓ Claude 接続完了！再起動して /crossmem を入力してください。',
+            doneCodexPp: '✓ Codex++ に CrossMem 拡張を導入しました！',
+            doneShortcut: '✓「Codex (CrossMem)」ショートカットを作成しました（元のアイコンは未変更）。',
+            guideToggle: 'Codex & Claude 使い方ガイド',
+            guideCodexWin: 'Codex Desktop：専用の「Codex (CrossMem)」ショートカットから起動すると、公式 Codex に 1:1 トップバーと下部の 5h/1w クォータが表示されます。元のアイコンは変更されず $crossmem も動作します。',
+            guideCodexMac: 'Codex Desktop (macOS)：下の起動コマンドを使うか、通常の Codex で $crossmem を実行してください。',
+            guideClaude: 'Claude Desktop / Code：一度再起動し /crossmem と入力してください。キーとメモリは共有されます。',
+            copyCmd: 'CLIコマンドをコピー',
+            copied: '✓ コピー済！',
+            starCta: 'GitHubでCrossMemにスター'
+        },
+        ko: {
+            secTitle: 'Codex & Claude용 CrossMem',
+            secHint: '공유 메모리, <50ms 검색, 북마크, 5h/1w 한도 표시를 1클릭 설치 (바이너리 패치 없음).',
+            starShort: 'CrossMem ⭐',
+            install: '설치',
+            resync: '업데이트',
+            connect: '연결',
+            shortcutBtn: '바로가기',
+            launchBtn: '실행',
+            codexPpBtn: '+ Codex++',
+            codexConnectedSc: '✓ MCP + $crossmem · ✓ "Codex (CrossMem)" 바로가기 준비됨',
+            codexConnectedNoSc: '✓ MCP + $crossmem · 상단바·5h/1w 표시용 바로가기 생성 가능',
+            codexDetected: '감지됨 — MCP, $crossmem 및 별도 "Codex (CrossMem)" 바로가기 설치',
+            claudeConnected: '✓ 연결됨 (MCP + /crossmem)',
+            claudeDetected: '감지됨 — MCP + /crossmem 스킬 설치',
+            agyConnected: '✓ 연결됨 (MCP + ~/.crossmem/memory.db)',
+            detectedSimple: '감지됨 — 연결 클릭',
+            notFound: '이 PC에서 감지되지 않음',
+            doneCodexSc: '✓ Codex 준비 완료! 별도 "Codex (CrossMem)" 바로가기를 생성했습니다.',
+            doneCodex: '✓ Codex 연결 완료! Codex를 재시작하고 $crossmem을 입력하세요.',
+            doneClaude: '✓ Claude 연결 완료! Claude를 재시작하고 /crossmem을 입력하세요.',
+            doneCodexPp: '✓ Codex++에 CrossMem 확장이 설치되었습니다!',
+            doneShortcut: '✓ "Codex (CrossMem)" 바로가기 생성 완료 (기존 아이콘 변경 없음).',
+            guideToggle: 'Codex & Claude 빠른 안내',
+            guideCodexWin: 'Codex Desktop: 별도의 "Codex (CrossMem)" 바로가기로 실행하면 공식 Codex에 1:1 상단바와 하단 5h/1w 한도가 표시됩니다. 기존 바로가기는 그대로 유지되며 $crossmem도 MCP로 작동합니다.',
+            guideCodexMac: 'Codex Desktop (macOS): 아래 실행 명령을 사용하거나 일반 Codex에서 $crossmem을 사용하세요.',
+            guideClaude: 'Claude Desktop / Code: Claude를 한 번 재시작한 뒤 /crossmem을 입력하세요. API 키와 메모리가 자동 공유됩니다.',
+            copyCmd: 'CLI 설치 명령 복사',
+            copied: '✓ 복사됨!',
+            starCta: 'GitHub에서 CrossMem 스타'
+        }
+    };
+    function cmIdeText(key) {
+        const raw = (typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en') || 'en';
+        const d = AGY_CM_IDE_I18N[raw] || AGY_CM_IDE_I18N[raw.split('-')[0]] || AGY_CM_IDE_I18N.en;
+        return d[key] || AGY_CM_IDE_I18N.en[key] || '';
+    }
+    let cmGuideExpanded = false;
+
     function openExternalUrl(url) {
         if (window.electronNative && typeof window.electronNative.openExternal === 'function') {
             window.electronNative.openExternal(url);
@@ -483,8 +864,11 @@ function initLanguageSwitcher() {
                     <div class="agy-mod-msg" id="tk-cm-msg" style="display:none;margin-top:6px;"></div>
                 </div>
                 <div class="agy-section-card" id="tk-cm-apps-card" style="display:none;">
-                    <div class="agy-section-title" id="tk-sec-mod-apps" style="margin-bottom:2px;">Shared memory in other IDEs</div>
-                    <div class="agy-row-hint" id="tk-hint-mod-apps" style="margin-bottom:6px;">Connects native MCP memory &amp; hooks — no extra windows or browser tabs.</div>
+                    <div class="agy-slider-head" style="margin-bottom:3px;gap:6px;">
+                        <span class="agy-section-title" id="tk-sec-mod-apps" style="margin-bottom:0;">CrossMem in Codex &amp; Claude</span>
+                        <button type="button" class="agy-cm-star-pill" id="tk-cm-star-btn" title="github.com/WiseYaroslav28/crossmem"><span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span id="tk-cm-star-lbl">Star CrossMem</span><span style="opacity:0.7;">↗</span></button>
+                    </div>
+                    <div class="agy-row-hint" id="tk-hint-mod-apps" style="margin-bottom:6px;">Install shared memory, &lt;50ms search, Bookmarks &amp; 5h/1w Quota HUD in 1 click (zero binary patching).</div>
                     <div id="tk-cm-apps-list"></div>
                 </div>
             </div>
@@ -1012,8 +1396,20 @@ function initLanguageSwitcher() {
         .agy-mod-item:first-child { border-top: none; padding-top: 2px; }
         .agy-mod-item-title { font-size: 12px; font-weight: 600; color: var(--foreground, #e8eaed); }
         .agy-mod-item-desc { font-size: 10.5px; color: var(--muted-foreground, #9aa0a6); line-height: 1.3; margin-top: 1px; }
-        .agy-mod-app-btn { border: 1px solid rgba(128,128,128,0.3); background: transparent; color: var(--foreground, #e8eaed); font-size: 10.5px; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
+        .agy-mod-app-btn { border: 1px solid rgba(128,128,128,0.3); background: transparent; color: var(--foreground, #e8eaed); font-size: 10.5px; padding: 3px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: border-color .14s, background .14s; }
         .agy-mod-app-btn:hover { border-color: #818cf8; }
+        .agy-mod-app-btn.primary { border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.14); color: #34d399; font-weight: 600; }
+        .agy-mod-app-btn.primary:hover { background: rgba(16, 185, 129, 0.24); border-color: rgba(52, 211, 153, 0.7); }
+        .agy-mod-item.stacked { flex-direction: column; align-items: stretch; gap: 5px; }
+        .agy-mod-app-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; flex-wrap: wrap; }
+        .agy-cm-star-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(251, 191, 36, 0.34); background: rgba(251, 191, 36, 0.10); color: #fde68a; font-size: 10px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .14s, border-color .14s; }
+        .agy-cm-star-pill:hover { background: rgba(251, 191, 36, 0.20); border-color: rgba(251, 191, 36, 0.62); }
+        .agy-cm-star-pill svg { width: 11px; height: 11px; }
+        .agy-cm-guide-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.18); background: rgba(255,255,255,0.025); color: var(--foreground, #e8eaed); font-size: 10.5px; font-weight: 600; cursor: pointer; }
+        .agy-cm-guide-toggle:hover { border-color: rgba(129,140,248,0.45); }
+        .agy-cm-guide-body { margin-top: 6px; padding: 8px 9px; border-radius: 8px; border: 1px solid rgba(52, 211, 153, 0.24); background: rgba(16, 185, 129, 0.05); display: flex; flex-direction: column; gap: 6px; font-size: 10.5px; line-height: 1.42; color: var(--muted-foreground, #cbd5e1); }
+        .agy-cm-guide-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 9.8px; padding: 5px 7px; border-radius: 6px; background: rgba(0,0,0,0.28); border: 1px solid rgba(148,163,184,0.18); color: #a7f3d0; word-break: break-all; user-select: all; }
+        .agy-cm-guide-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
         .agy-tab-dot {
             display: none;
             position: absolute;
@@ -2605,33 +3001,63 @@ function initLanguageSwitcher() {
 
             if (appsCard && appsList && cm.desktopApps) {
                 appsCard.style.display = 'block';
+                const secAppsEl = document.getElementById('tk-sec-mod-apps');
+                const hintAppsEl = document.getElementById('tk-hint-mod-apps');
+                const starLblEl = document.getElementById('tk-cm-star-lbl');
+                const starBtnEl = document.getElementById('tk-cm-star-btn');
+                const cxInfo = cm.codexDesktop || {};
+                const cmRepoUrl = cxInfo.repoUrl || 'https://github.com/WiseYaroslav28/crossmem';
+                if (secAppsEl) secAppsEl.textContent = cmIdeText('secTitle');
+                if (hintAppsEl) hintAppsEl.textContent = cmIdeText('secHint');
+                if (starLblEl) starLblEl.textContent = cmIdeText('starShort');
+                if (starBtnEl && !starBtnEl.dataset.bound) {
+                    starBtnEl.dataset.bound = '1';
+                    starBtnEl.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        openExternalUrl(cmRepoUrl);
+                    });
+                }
+
                 appsList.replaceChildren();
                 const targets = [
-                    ['antigravity', 'AntiGravity MCP', cm.desktopApps.antigravity],
                     ['codex', 'Codex Desktop / CLI', cm.desktopApps.codex],
                     ['claude', 'Claude Desktop / Code', cm.desktopApps.claude],
+                    ['antigravity', 'AntiGravity MCP', cm.desktopApps.antigravity],
                 ];
                 for (const [key, label, info] of targets) {
                     const row = document.createElement('div');
                     row.className = 'agy-mod-item';
                     const left = document.createElement('div');
-                    const found = Boolean(info?.detected || info?.desktopDetected || info?.historyAvailable);
+                    left.style.cssText = 'min-width:0;flex:1 1 auto;';
+                    const found = Boolean(info?.detected || info?.desktopDetected || info?.historyAvailable || (key === 'codex' && cxInfo.found));
                     const cfgd = Boolean(info?.mcpConfigured);
                     const lt = document.createElement('div');
                     lt.className = 'agy-mod-item-title';
                     lt.textContent = label;
                     const ld = document.createElement('div');
                     ld.className = 'agy-mod-item-desc';
-                    ld.textContent = found
-                        ? (cfgd
-                            ? (isRu ? '✓ Подключено (MCP + встроенный MCP App)' : '✓ Connected (MCP + native MCP App)')
-                            : (isRu ? 'Найден на ПК — нажмите «Подключить»' : 'Detected — click Connect'))
-                        : (isRu ? 'Не найден на ПК' : 'Not detected');
+                    if (key === 'codex') {
+                        if (cfgd) {
+                            ld.textContent = cxInfo.shortcutExists
+                                ? cmIdeText('codexConnectedSc')
+                                : (cxInfo.found && cxInfo.platform === 'win32' ? cmIdeText('codexConnectedNoSc') : cmIdeText('codexConnectedSc').split('·')[0].trim());
+                        } else {
+                            ld.textContent = found ? cmIdeText('codexDetected') : cmIdeText('notFound');
+                        }
+                    } else if (key === 'claude') {
+                        ld.textContent = cfgd ? cmIdeText('claudeConnected') : (found ? cmIdeText('claudeDetected') : cmIdeText('notFound'));
+                    } else {
+                        ld.textContent = cfgd ? cmIdeText('agyConnected') : (found ? cmIdeText('detectedSimple') : cmIdeText('notFound'));
+                    }
                     left.append(lt, ld);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'agy-mod-app-actions';
+
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'agy-mod-app-btn';
-                    btn.textContent = cfgd ? (isRu ? 'Обновить' : 'Re-sync') : (isRu ? 'Подключить' : 'Connect');
+                    btn.className = 'agy-mod-app-btn' + (!cfgd && found && (key === 'codex' || key === 'claude') ? ' primary' : '');
+                    btn.textContent = cfgd ? cmIdeText('resync') : ((key === 'codex' || key === 'claude') ? cmIdeText('install') : cmIdeText('connect'));
                     btn.addEventListener('click', async (ev) => {
                         ev.stopPropagation();
                         btn.disabled = true;
@@ -2639,26 +3065,137 @@ function initLanguageSwitcher() {
                             const sr = await fetch('http://127.0.0.1:39228/api/crossmem/setup-app', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ target: key })
+                                body: JSON.stringify({ target: key, withShortcut: true })
                             });
                             const sj = await sr.json();
-                            setCmMsg(sj.ok
-                                ? (isRu ? `${label}: подключено ✓ (перезапустите среду и напишите «открой CrossMem»)` : `${label}: connected ✓ (restart IDE & ask "open CrossMem")`)
-                                : (sj.error || 'Error'), !sj.ok);
+                            if (sj.ok) {
+                                if (key === 'codex' || key === 'claude') cmGuideExpanded = true;
+                                const msg = key === 'codex'
+                                    ? (sj.shortcut?.ok || sj.codexDesktop?.shortcutExists ? cmIdeText('doneCodexSc') : cmIdeText('doneCodex'))
+                                    : (key === 'claude' ? cmIdeText('doneClaude') : `${label}: ✓`);
+                                setCmMsg(msg, false);
+                            } else {
+                                setCmMsg(sj.error || 'Error', true);
+                            }
                             void refreshModulesPane();
                         } catch (e) { setCmMsg(e.message, true); }
                         finally { btn.disabled = false; }
                     });
-                    row.append(left, btn);
+                    actions.appendChild(btn);
+
+                    if (key === 'codex' && cxInfo.found && cxInfo.platform === 'win32') {
+                        const scBtn = document.createElement('button');
+                        scBtn.type = 'button';
+                        scBtn.className = 'agy-mod-app-btn' + (!cxInfo.shortcutExists && cfgd ? ' primary' : '');
+                        scBtn.textContent = cxInfo.shortcutExists ? cmIdeText('launchBtn') : cmIdeText('shortcutBtn');
+                        scBtn.title = cxInfo.shortcutExists ? 'Codex (CrossMem)' : cmIdeText('doneShortcut');
+                        scBtn.addEventListener('click', async (ev) => {
+                            ev.stopPropagation();
+                            scBtn.disabled = true;
+                            try {
+                                const sr = await fetch('http://127.0.0.1:39228/api/crossmem/codex-shortcut', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ launch: Boolean(cxInfo.shortcutExists) })
+                                });
+                                const sj = await sr.json();
+                                cmGuideExpanded = true;
+                                setCmMsg(sj.ok ? cmIdeText('doneShortcut') : (sj.error || 'Error'), !sj.ok);
+                                void refreshModulesPane();
+                            } catch (e) { setCmMsg(e.message, true); }
+                            finally { scBtn.disabled = false; }
+                        });
+                        actions.appendChild(scBtn);
+                    }
+
+                    if (key === 'codex' && cxInfo.codexPpInstalled && !cxInfo.codexPpExtInstalled) {
+                        const ppBtn = document.createElement('button');
+                        ppBtn.type = 'button';
+                        ppBtn.className = 'agy-mod-app-btn';
+                        ppBtn.textContent = cmIdeText('codexPpBtn');
+                        ppBtn.addEventListener('click', async (ev) => {
+                            ev.stopPropagation();
+                            ppBtn.disabled = true;
+                            try {
+                                const sr = await fetch('http://127.0.0.1:39228/api/crossmem/setup-app', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ target: 'codexpp' })
+                                });
+                                const sj = await sr.json();
+                                setCmMsg(sj.ok ? cmIdeText('doneCodexPp') : (sj.error || 'Error'), !sj.ok);
+                                void refreshModulesPane();
+                            } catch (e) { setCmMsg(e.message, true); }
+                            finally { ppBtn.disabled = false; }
+                        });
+                        actions.appendChild(ppBtn);
+                    }
+
+                    if (actions.children.length > 1) row.classList.add('stacked');
+                    row.append(left, actions);
                     appsList.appendChild(row);
                 }
-                const tipEl = document.createElement('div');
-                tipEl.className = 'agy-mod-item-desc';
-                tipEl.style.cssText = 'margin-top:6px;opacity:0.82;font-size:10.5px;line-height:1.35;';
-                tipEl.textContent = isRu
-                    ? '💡 Ключи API общие (~/.crossmem/). В Codex и Claude перезапустите приложение и напишите «открой CrossMem» — откроется встроенная панель (MCP App).'
-                    : '💡 API keys are shared (~/.crossmem/). After restarting Codex/Claude, say "open CrossMem" to launch the native MCP App panel.';
-                appsList.appendChild(tipEl);
+
+                // Collapsible quick-start guide for Codex & Claude (auto-opens after 1-click install!)
+                const guideToggle = document.createElement('button');
+                guideToggle.type = 'button';
+                guideToggle.className = 'agy-cm-guide-toggle';
+                const guideBody = document.createElement('div');
+                guideBody.className = 'agy-cm-guide-body';
+                guideBody.style.display = cmGuideExpanded ? 'flex' : 'none';
+
+                const syncGuideToggle = () => {
+                    guideToggle.textContent = '';
+                    const lbl = document.createElement('span');
+                    lbl.textContent = `📖 ${cmIdeText('guideToggle')}`;
+                    const arr = document.createElement('span');
+                    arr.textContent = cmGuideExpanded ? '▴' : '▾';
+                    guideToggle.append(lbl, arr);
+                    guideBody.style.display = cmGuideExpanded ? 'flex' : 'none';
+                };
+                syncGuideToggle();
+                guideToggle.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    cmGuideExpanded = !cmGuideExpanded;
+                    syncGuideToggle();
+                });
+
+                const pCodex = document.createElement('div');
+                pCodex.textContent = `• ${cxInfo.platform === 'win32' ? cmIdeText('guideCodexWin') : cmIdeText('guideCodexMac')}`;
+                const pClaude = document.createElement('div');
+                pClaude.textContent = `• ${cmIdeText('guideClaude')}`;
+                const cmdText = cxInfo.platform === 'win32'
+                    ? (cxInfo.installCmd || 'irm https://raw.githubusercontent.com/WiseYaroslav28/crossmem/main/install.ps1 | iex')
+                    : (cxInfo.found && cxInfo.launchCmd ? cxInfo.launchCmd : (cxInfo.installCmd || 'curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/crossmem/main/install.sh | bash'));
+                const codeBox = document.createElement('div');
+                codeBox.className = 'agy-cm-guide-code';
+                codeBox.textContent = cmdText;
+
+                const foot = document.createElement('div');
+                foot.className = 'agy-cm-guide-foot';
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.className = 'agy-mod-app-btn';
+                copyBtn.textContent = `📋 ${cmIdeText('copyCmd')}`;
+                copyBtn.addEventListener('click', async (ev) => {
+                    ev.stopPropagation();
+                    try {
+                        await navigator.clipboard.writeText(cmdText);
+                        copyBtn.textContent = cmIdeText('copied');
+                        setTimeout(() => { copyBtn.textContent = `📋 ${cmIdeText('copyCmd')}`; }, 1800);
+                    } catch {}
+                });
+                const starGuideBtn = document.createElement('button');
+                starGuideBtn.type = 'button';
+                starGuideBtn.className = 'agy-cm-star-pill';
+                starGuideBtn.innerHTML = `<span style="color:#fbbf24;display:inline-flex;">${AGY_TOP_ICONS.star}</span><span>${cmIdeText('starCta')}</span><span style="opacity:0.7;">↗</span>`;
+                starGuideBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    openExternalUrl(cmRepoUrl);
+                });
+                foot.append(copyBtn, starGuideBtn);
+                guideBody.append(pCodex, pClaude, codeBox, foot);
+                appsList.append(guideToggle, guideBody);
             }
         } catch (err) {
             if (statsEl) statsEl.textContent = tk('modulesUnavailable');
@@ -4209,7 +4746,10 @@ function initLanguageSwitcher() {
         setTxt('tk-lbl-cm-compact', tk('modulesOpenCompact'));
         setTxt('tk-lbl-cm-search', tk('tabSearch'));
         setTxt('tk-sec-mod-list', tk('modulesListTitle'));
-        setTxt('tk-sec-mod-apps', tk('modulesAppsTitle'));
+        setTxt('tk-sec-mod-apps', cmIdeText('secTitle'));
+        setTxt('tk-hint-mod-apps', cmIdeText('secHint'));
+        setTxt('tk-cm-star-lbl', cmIdeText('starShort'));
+        if (activeTab === 'modules') void refreshModulesPane();
         setTxt('tk-sec-ctx', tk('ctxSection'));
         setTxt('tk-lbl-ctx-minibar', tk('ctxShowMiniBar'));
         setTxt('tk-hint-ctx-minibar', tk('ctxMiniBarHint'));
