@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.5.1";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.5.1 + CrossMem v1.7.6 (Hotfix): исправлен критический баг запуска ярлыка Codex (CrossMem) на Windows — убран запуск через MSIX-алиас chatgpt-desktop.exe с windowsHide:true (открывавший скрытое окно в пустом профиле web\\chatgpt-desktop) и восстановлен надёжный бесшумный запуск реального app\\ChatGPT.exe в MSIX-контексте (SW_SHOWNORMAL, профиль web\\Codex, ~12.5 с, 0 консольных окон) + вывод окна Codex на передний план при повторном клике по ярлыку.";
+const AGY_BUILD_VERSION = "5.5.2";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.5.2 + CrossMem v1.7.7 (Stable): исправлен путь создания ярлыка Codex (CrossMem) для рабочих столов OneDrive и локализованных версий Windows (через SpecialFolder.Desktop); устранён race condition при переключении/открытии чата, из-за которого «Память проекта» могла на секунду показать «0 / Автономный чат / Без папки» до прихода ответа проекта — теперь на время подгрузки всегда показывается явный индикатор «⏳ Загружаю…» и «…» в шапке.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
