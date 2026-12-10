@@ -1,10 +1,10 @@
 {
-  "version": "5.4.0-beta.12",
-  "crossmemVersion": "1.7.0-beta.15",
+  "version": "5.4.0-beta.13",
+  "crossmemVersion": "1.7.0-beta.16",
   "channel": "beta",
   "backendApiVersion": 16,
-  "releasedAt": "2026-12-10T04:55:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0-beta.12 + CrossMem v1.7.0-beta.15: во вкладке «Модули» добавлена 1-клик установка CrossMem в Codex (MCP + скилл $crossmem + отдельный ярлык «Codex (CrossMem)» с шапкой 1-в-1 и нижней шкалой квот 5h/1w + поддержка Codex++) и Claude (/crossmem), интерактивная инструкция на 12 языках с копированием команды и кнопка «⭐ Звезда CrossMem» напротив CrossMem.",
+  "releasedAt": "2026-12-10T05:05:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.13 + CrossMem v1.7.0-beta.16: исправлена кликабельность всех кнопок верхней шапки Codex (переопределение pointer-events: none тулбара), честный расчёт синей шкалы времени до сброса 5h/1w (например 1d 12h от недели = 22%), добавлены наводящиеся флажки закладок [🔖] прямо напротив сообщений внутри чата Codex с быстрым вводом заметок и 1-клик установка CrossMem в Codex/Claude из вкладки «Модули».",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",
