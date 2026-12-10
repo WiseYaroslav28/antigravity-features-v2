@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.5.0";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.5.0 + CrossMem v1.7.5 (Stable): динамическое чтение AppExecutionAlias из AppxManifest.xml (плюс поддержка не-Store Windows .exe, macOS и Linux); двусторонняя синхронизация глобальных настроек ONNX/AI-поиска между AntiGravity Features и CrossMem + межпроцессный замок onnx-indexing.lock (исключает параллельный запуск двух нейросетей); самовосстанавливающийся watchdog в Core Daemon (телеметрия RAM/WAL, сброс давления >380 МБ, чистка %TEMP%/cm-cx-*, безопасный рипер сиротских воркеров); встроенный pre-release аудит утечек и защита нумерации версий (без 4, 13, 17, 666).";
+const AGY_BUILD_VERSION = "5.5.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.5.1 + CrossMem v1.7.6 (Hotfix): исправлен критический баг запуска ярлыка Codex (CrossMem) на Windows — убран запуск через MSIX-алиас chatgpt-desktop.exe с windowsHide:true (открывавший скрытое окно в пустом профиле web\\chatgpt-desktop) и восстановлен надёжный бесшумный запуск реального app\\ChatGPT.exe в MSIX-контексте (SW_SHOWNORMAL, профиль web\\Codex, ~12.5 с, 0 консольных окон) + вывод окна Codex на передний план при повторном клике по ярлыку.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
