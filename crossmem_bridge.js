@@ -1753,3 +1753,168 @@ export function stopCrossmemChronicleWatcher() {
   chronicleWatcherState.started = false;
   return { ok: true, crystallizing: Boolean(chronicleWatcherState.crystallizing) };
 }
+
+/**
+ * Ensures the unified single-daemon CrossMem Core (127.0.0.1:39229) is running
+ * so AntiGravity Features, Codex Desktop, Codex++ and Claude share ONE SQLite engine,
+ * ONE auto-updater, shared cross-IDE Bookmarks, and live Codex 5h/1w Quota.
+ */
+export async function ensureCrossmemCoreDaemon(toolkitDir, logFn = null) {
+  const loc = resolveCrossmemRoot(toolkitDir);
+  if (!loc) return { ok: false, skipped: true, reason: 'crossmem_not_found' };
+  const [nMaj, nMin] = String(process.versions?.node || '0.0').split('.').map((n) => parseInt(n, 10) || 0);
+  if (nMaj < 22 || (nMaj === 22 && nMin < 5)) {
+    return { ok: false, skipped: true, reason: 'node_version_too_old' };
+  }
+  try {
+    const cm = await loadCrossmemModule(toolkitDir);
+    if (cm && typeof cm.ensureCoreDaemonRunning === 'function') {
+      const res = await cm.ensureCoreDaemonRunning({
+        port: CROSSMEM_UI_PORT,
+        binScript: loc.bin,
+      });
+      if (res?.ok && !res.alreadyRunning && typeof logFn === 'function') {
+        logFn(`[CrossMem Core] Started unified daemon on 127.0.0.1:${res.port || CROSSMEM_UI_PORT} (pid=${res.pid || res.spawnedPid || '?'})`);
+      }
+      return res;
+    }
+  } catch (err) {
+    if (typeof logFn === 'function') logFn(`[CrossMem Core] ensureCoreDaemonRunning fallback: ${String(err?.message || err).slice(0, 140)}`);
+  }
+  return ensureCrossmemWebUi(toolkitDir);
+}
+
+/**
+ * Returns unified CrossMem Core Daemon health, Codex Topbar attach state,
+ * live Codex 5h/1w quota, and shared cross-IDE bookmark summary.
+ */
+export async function getCrossmemCoreDaemonInfo(toolkitDir) {
+  let health = { running: false, port: CROSSMEM_UI_PORT };
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 1200);
+    const r = await fetch(`${CROSSMEM_UI_URL}/api/daemon/health`, { signal: ctrl.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      const d = await r.json().catch(() => null);
+      if (d?.ok && d.daemon === 'crossmem-core') {
+        health = { running: true, ...d };
+      }
+    }
+  } catch {}
+
+  let codexQuota = { ok: true, available: false, source: 'codex', windows: [] };
+  if (health.running) {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 1200);
+      const r = await fetch(`${CROSSMEM_UI_URL}/api/quota?source=codex`, { signal: ctrl.signal });
+      clearTimeout(tid);
+      if (r.ok) codexQuota = await r.json().catch(() => codexQuota);
+    } catch {}
+  } else {
+    try {
+      const cm = await loadCrossmemModule(toolkitDir);
+      if (cm && typeof cm.readCodexLiveQuota === 'function') {
+        codexQuota = cm.readCodexLiveQuota(cm.loadConfig ? cm.loadConfig() : {});
+      }
+    } catch {}
+  }
+
+  let bookmarksCount = 0;
+  try {
+    const bm = await getCrossmemBookmarks(toolkitDir, { limit: 200 });
+    bookmarksCount = Number(bm?.count || 0);
+  } catch {}
+
+  return {
+    ok: true,
+    daemon: health,
+    codexQuota,
+    bookmarksCount,
+  };
+}
+
+/**
+ * Reads shared cross-IDE bookmarks (AntiGravity + Codex + Claude) from CrossMem Core Daemon
+ * or direct SQLite fallback.
+ */
+export async function getCrossmemBookmarks(toolkitDir, opts = {}) {
+  const qs = new URLSearchParams();
+  if (opts.sessionUid) qs.set('sessionUid', String(opts.sessionUid));
+  if (opts.source) qs.set('source', String(opts.source));
+  if (opts.limit) qs.set('limit', String(opts.limit));
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 1200);
+    const r = await fetch(`${CROSSMEM_UI_URL}/api/bookmarks${qs.toString() ? `?${qs.toString()}` : ''}`, { signal: ctrl.signal });
+    clearTimeout(tid);
+    if (r.ok) return await r.json();
+  } catch {}
+
+  try {
+    const cm = await loadCrossmemModule(toolkitDir);
+    if (cm && typeof cm.openDatabase === 'function' && typeof cm.listBookmarks === 'function') {
+      const { dbPath } = cm.getPaths();
+      const db = cm.openDatabase(dbPath);
+      try {
+        return cm.listBookmarks(db, {
+          sessionUid: opts.sessionUid || '',
+          source: opts.source || '',
+          limit: Number(opts.limit || 100),
+        });
+      } finally {
+        try { db.close(); } catch {}
+      }
+    }
+  } catch {}
+  return { ok: true, count: 0, items: [] };
+}
+
+/**
+ * Non-blockingly mirrors AntiGravity Features bookmarks (`backups/bookmarks.json`) into
+ * CrossMem's shared cross-IDE SQLite `bookmarks` table so they are visible across all IDEs.
+ */
+export async function mirrorBookmarksStoreToCrossmem(toolkitDir, bookmarksStore = {}) {
+  if (!bookmarksStore || typeof bookmarksStore !== 'object') return { ok: true, synced: 0 };
+  const entries = [];
+  for (const [cid, rec] of Object.entries(bookmarksStore)) {
+    if (!rec || typeof rec !== 'object' || !rec.items || typeof rec.items !== 'object') continue;
+    const sessionUid = cid.includes(':') ? cid : `agy:${cid}`;
+    for (const [key, bm] of Object.entries(rec.items)) {
+      if (!bm || typeof bm !== 'object') continue;
+      const anchorText = String(bm.preview || bm.text || bm.note || key).trim().slice(0, 220);
+      if (!anchorText) continue;
+      const id = `bm_agy_${crypto.createHash('sha1').update(`${sessionUid}|${key}`).digest('hex').slice(0, 12)}`;
+      entries.push({
+        id,
+        sessionUid,
+        source: 'agy',
+        role: bm.role === 'assistant' ? 'assistant' : 'user',
+        anchorText,
+        note: String(bm.note || '').trim().slice(0, 160),
+      });
+    }
+  }
+  if (!entries.length) return { ok: true, synced: 0 };
+
+  let synced = 0;
+  // Fast path: write via direct SQLite in one pass (avoids N HTTP roundtrips when mirroring large bookmark files)
+  try {
+    const cm = await loadCrossmemModule(toolkitDir);
+    if (cm && typeof cm.openDatabase === 'function' && typeof cm.saveBookmark === 'function') {
+      const { dbPath } = cm.getPaths();
+      const db = cm.openDatabase(dbPath);
+      try {
+        for (const item of entries.slice(0, 200)) {
+          const r = cm.saveBookmark(db, item);
+          if (r?.ok) synced += 1;
+        }
+        return { ok: true, synced };
+      } finally {
+        try { db.close(); } catch {}
+      }
+    }
+  } catch {}
+  return { ok: false, synced };
+}

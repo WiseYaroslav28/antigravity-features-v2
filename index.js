@@ -73,7 +73,11 @@ import {
   stopCrossmemChronicleWatcher,
   startCrossmemHotCliBroker,
   syncCrossmemFromRelease,
-  runSmartCompactSaveHandoff
+  runSmartCompactSaveHandoff,
+  ensureCrossmemCoreDaemon,
+  getCrossmemCoreDaemonInfo,
+  getCrossmemBookmarks,
+  mirrorBookmarksStoreToCrossmem
 } from "./crossmem_bridge.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -2673,6 +2677,35 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/api/crossmem/daemon-status' && req.method === 'GET') {
+    try {
+      const result = await getCrossmemCoreDaemonInfo(__dirname);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/bookmarks' && req.method === 'GET') {
+    try {
+      const pu = new URL(req.url, 'http://127.0.0.1:39228');
+      const result = await getCrossmemBookmarks(__dirname, {
+        sessionUid: pu.searchParams.get('sessionUid') || '',
+        source: pu.searchParams.get('source') || '',
+        limit: Number(pu.searchParams.get('limit') || 100),
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
   if (reqPath === '/api/crossmem/chronicle' && req.method === 'GET') {
     try {
       const pu = new URL(req.url, 'http://127.0.0.1:39228');
@@ -3395,6 +3428,7 @@ const controlServer = http.createServer(async (req, res) => {
           ? body.bookmarks
           : body;
         const saved = saveBookmarksStore(incoming);
+        void mirrorBookmarksStoreToCrossmem(__dirname, saved).catch(() => {});
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store'
@@ -3956,6 +3990,13 @@ function onControlServerListening() {
   if (!IS_TEST_MINIMAL) {
     try { startCrossmemChronicleWatcher(__dirname, log); } catch (e) {}
     try { startCrossmemHotCliBroker(__dirname, log).catch(() => {}); } catch (e) {}
+    // Ensure the single shared CrossMem Core Daemon (127.0.0.1:39229) is running in background
+    // so AntiGravity Features, Codex Desktop, Codex++, and Claude share ONE SQLite/updater engine!
+    setTimeout(() => {
+      if (isPrimaryUiInstance) {
+        void ensureCrossmemCoreDaemon(__dirname, log).catch(() => {});
+      }
+    }, 4500).unref?.();
     // Only the single primary UI instance (port owner) checks/rebuilds app.asar.patched,
     // preventing secondary short-lived MCP stdio connections from racing on app.asar.patched!
     try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
