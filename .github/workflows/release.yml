@@ -36,7 +36,15 @@ jobs:
             const fs = require("fs");
             JSON.parse(fs.readFileSync("modules.json", "utf8"));
             const v = JSON.parse(fs.readFileSync("version.json", "utf8"));
+            const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
             if (!v.crossmemVersion) throw new Error("version.json missing crossmemVersion");
+            if (p.version !== v.version) throw new Error(`Version mismatch: package.json (${p.version}) !== version.json (${v.version})`);
+            const idx = fs.readFileSync("index.js", "utf8");
+            const m = idx.match(/const\s+BACKEND_API_VERSION\s*=\s*(\d+)/);
+            const idxApi = m ? parseInt(m[1], 10) : 0;
+            if (Number.isInteger(v.backendApiVersion) && idxApi < v.backendApiVersion) {
+              throw new Error(`BACKEND_API_VERSION mismatch: index.js=${idxApi} < version.json=${v.backendApiVersion}`);
+            }
           '
           node --check memory_graph.js
           node --check memory_vectors.js

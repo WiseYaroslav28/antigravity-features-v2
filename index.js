@@ -76,6 +76,8 @@ import {
   syncCrossmemFromRelease,
   runSmartCompactSaveHandoff,
   ensureCrossmemCoreDaemon,
+  startCrossmemCoreDaemonLease,
+  stopCrossmemCoreDaemonLease,
   getCrossmemCoreDaemonInfo,
   getCrossmemBookmarks,
   mirrorBookmarksStoreToCrossmem
@@ -129,7 +131,7 @@ const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 14; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI
+const BACKEND_API_VERSION = 17; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -3857,6 +3859,7 @@ function stopAllPrimaryLoops() {
     __daemonWatchdogTimer = null;
   }
   try { stopCrossmemChronicleWatcher(); } catch {}
+  try { void stopCrossmemCoreDaemonLease(); } catch {}
 }
 
 function isPidAlive(pid) {
@@ -4009,13 +4012,16 @@ function onControlServerListening() {
   if (!IS_TEST_MINIMAL) {
     try { startCrossmemChronicleWatcher(__dirname, log); } catch (e) {}
     try { startCrossmemHotCliBroker(__dirname, log).catch(() => {}); } catch (e) {}
-    // Ensure the single shared CrossMem Core Daemon (127.0.0.1:39229) is running in background
-    // so AntiGravity Features, Codex Desktop, Codex++, and Claude share ONE SQLite/updater engine!
+    // Hold a live Multi-IDE lease against the single external CrossMem Core Daemon (127.0.0.1:39229)
+    // so AntiGravity Features, Codex Desktop, Codex++, and Claude share ONE SQLite/updater engine
+    // with automatic self-healing respawn and zero-zombie auto-shutdown when all IDEs close!
     setTimeout(() => {
       if (isPrimaryUiInstance) {
-        void ensureCrossmemCoreDaemon(__dirname, log).catch(() => {});
+        void startCrossmemCoreDaemonLease(__dirname, log, {
+          clientKind: IS_HTTP_DAEMON ? 'antigravity-features-daemon' : 'antigravity-features-mcp',
+        }).catch(() => {});
       }
-    }, 4500).unref?.();
+    }, 3500).unref?.();
     // Only the single primary UI instance (port owner) checks/rebuilds app.asar.patched,
     // preventing secondary short-lived MCP stdio connections from racing on app.asar.patched!
     try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
@@ -4977,7 +4983,8 @@ if (!IS_HTTP_DAEMON) {
     process.exit(0);
   });
 
-  process.stdin.on("end", () => {
+  process.stdin.on("end", async () => {
+    try { await stopCrossmemCoreDaemonLease(); } catch {}
     if (!IS_HEADLESS_SUBAGENT_CALL) {
       log("MCP Stdio connection ended. Exiting process cleanly.");
     }

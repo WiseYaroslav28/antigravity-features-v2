@@ -12,6 +12,7 @@ export const CROSSMEM_UI_URL = `http://127.0.0.1:${CROSSMEM_UI_PORT}`;
 
 let spawnedUiChild = null;
 let startPromise = null;
+let activeCoreDaemonLease = null;
 
 export function resolveCrossmemRoot(toolkitDir) {
   const candidates = [
@@ -1860,6 +1861,57 @@ export function stopCrossmemChronicleWatcher() {
  * so AntiGravity Features, Codex Desktop, Codex++ and Claude share ONE SQLite engine,
  * ONE auto-updater, shared cross-IDE Bookmarks, and live Codex 5h/1w Quota.
  */
+/**
+ * Starts (or reuses) a Multi-IDE lease against the single external CrossMem Core Daemon (127.0.0.1:39229):
+ * - Wakes the external daemon on demand (zero OS autorun)
+ * - Registers this AntiGravity Features process PID as a live lease holder with heartbeat & self-healing respawn
+ * - Cleanly releases the lease on exit so the daemon auto-shuts down once all IDEs (AGY/Codex/Claude) close.
+ */
+export async function startCrossmemCoreDaemonLease(toolkitDir, logFn = null, opts = {}) {
+  if (activeCoreDaemonLease) {
+    return { ok: true, alreadyActive: true, ...activeCoreDaemonLease.getState() };
+  }
+  const loc = resolveCrossmemRoot(toolkitDir);
+  if (!loc) return { ok: false, skipped: true, reason: 'crossmem_not_found' };
+  const [nMaj, nMin] = String(process.versions?.node || '0.0').split('.').map((n) => parseInt(n, 10) || 0);
+  if (nMaj < 22 || (nMaj === 22 && nMin < 5)) {
+    return { ok: false, skipped: true, reason: 'node_version_too_old' };
+  }
+  try {
+    const cm = await loadCrossmemModule(toolkitDir);
+    if (cm && typeof cm.startCoreDaemonLeaseClient === 'function') {
+      const client = cm.startCoreDaemonLeaseClient({
+        port: CROSSMEM_UI_PORT,
+        binScript: loc.bin,
+        clientKind: opts.clientKind || 'antigravity-features',
+        host: 'agy',
+        autoRespawn: true,
+        log: typeof logFn === 'function' ? logFn : () => {},
+      });
+      activeCoreDaemonLease = client;
+      const first = await client.ready;
+      if (first?.ok && typeof logFn === 'function') {
+        logFn(`[CrossMem Core] Lease active on 127.0.0.1:${CROSSMEM_UI_PORT} (daemonPid=${first.daemonPid || '?'}, activeLeases=${first.activeLeases || 1})`);
+      }
+      return { ok: Boolean(first?.ok), clientId: client.clientId, ...client.getState() };
+    }
+  } catch (err) {
+    if (typeof logFn === 'function') logFn(`[CrossMem Core] startCrossmemCoreDaemonLease fallback: ${String(err?.message || err).slice(0, 140)}`);
+  }
+  return ensureCrossmemCoreDaemon(toolkitDir, logFn);
+}
+
+export async function stopCrossmemCoreDaemonLease() {
+  const client = activeCoreDaemonLease;
+  activeCoreDaemonLease = null;
+  if (!client) return { ok: true, alreadyStopped: true };
+  try {
+    return await client.stop();
+  } catch {
+    return { ok: true };
+  }
+}
+
 export async function ensureCrossmemCoreDaemon(toolkitDir, logFn = null) {
   const loc = resolveCrossmemRoot(toolkitDir);
   if (!loc) return { ok: false, skipped: true, reason: 'crossmem_not_found' };

@@ -1,10 +1,10 @@
 {
-  "version": "5.4.0",
-  "crossmemVersion": "1.7.0",
+  "version": "5.4.1",
+  "crossmemVersion": "1.7.1",
   "channel": "stable",
-  "backendApiVersion": 16,
-  "releasedAt": "2026-12-10T06:14:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0 + CrossMem v1.7.0 (Stable): единый CrossMem Core Daemon (127.0.0.1:39229) для AntiGravity, Codex и Claude; установка CrossMem в Codex и Claude в 1 клик прямо из «(i) → Модули» (отдельный ярлык Codex (CrossMem) без патча app.asar); полный 1-в-1 5-вкладочный UI CrossMem в Codex (Чат, Поиск с BM25+/Графом/ONNX/Rerank, Модели, Модули, Инфо), нижняя шкала квот 5h/1w, инлайн-закладки на сообщениях, живое «Умное сжатие /compact», нативные проекты + слияние веток, Hot Backend Handoff без перезапуска IDE, SSE heartbeat без таймаутов, живой выбор CLI-моделей и переключение каналов Stable/Beta.",
+  "backendApiVersion": 17,
+  "releasedAt": "2026-12-10T12:00:00.000Z",
+  "changelog": "AntiGravity Features v5.4.1 + CrossMem v1.7.1 (Stable): исправлена рассинхронизация BACKEND_API_VERSION в автообновлении (теперь все установки v5.0–v5.2 бесшовно обновляются до v5.4.1 + добавлена жёсткая проверка в build.cjs и CI); новый CrossMem Core Daemon по требованию с атомарным boot-lock, мульти-IDE leases (AntiGravity / Codex / Claude без конфликтов и автозапуска ОС), авто-восстановлением и чистым авто-выключением через 50 с после закрытия всех сред + авто-подхватом верхней панели Codex Desktop.",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",

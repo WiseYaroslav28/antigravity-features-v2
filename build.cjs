@@ -155,7 +155,22 @@ try {
     const verMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
     if (verMeta && typeof verMeta.changelog === 'string') buildChangelog = verMeta.changelog;
     if (verMeta && typeof verMeta.version === 'string') buildVersion = verMeta.version;
-} catch (e) {}
+    // Permanent release guardrail: verify index.js BACKEND_API_VERSION >= version.json backendApiVersion
+    // and package.json version matches version.json version (prevents silent auto-update aborts!)
+    const pkgMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    if (pkgMeta?.version && verMeta?.version && pkgMeta.version !== verMeta.version) {
+        throw new Error(`Version mismatch: package.json (${pkgMeta.version}) !== version.json (${verMeta.version})`);
+    }
+    const idxSrc = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
+    const apiMatch = idxSrc.match(/const\s+BACKEND_API_VERSION\s*=\s*(\d+)/);
+    const idxApiVer = apiMatch ? parseInt(apiMatch[1], 10) : 0;
+    const expectedApiVer = Number.isInteger(verMeta?.backendApiVersion) ? verMeta.backendApiVersion : 0;
+    if (expectedApiVer > 0 && idxApiVer < expectedApiVer) {
+        throw new Error(`BACKEND_API_VERSION mismatch: index.js has ${idxApiVer}, but version.json requires >= ${expectedApiVer}`);
+    }
+} catch (e) {
+    if (/mismatch/i.test(String(e?.message || ''))) throw e;
+}
 parts.push(`\nconst AGY_BUILD_VERSION = ${JSON.stringify(buildVersion)};`);
 parts.push(`const AGY_DEFAULT_CHANGELOG = ${JSON.stringify(buildChangelog)};`);
 
