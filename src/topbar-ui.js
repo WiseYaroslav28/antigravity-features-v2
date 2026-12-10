@@ -713,6 +713,10 @@ function initLanguageSwitcher() {
 
             <!-- TAB 3: AI / BYOK (GEMINI DECISIONS) -->
             <div class="agy-tab-pane" id="agy-pane-ai">
+                <div id="tk-agy-profile-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:9px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.24);font-size:11px;margin-bottom:8px;">
+                    <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#e2e8f0;"><span style="width:6px;height:6px;border-radius:999px;background:#34d399;flex-shrink:0;"></span><span id="tk-agy-profile-lbl">Профиль: AntiGravity · независимо от других IDE</span></span>
+                    <button type="button" class="agy-mod-app-btn" id="tk-agy-apply-all-btn" style="padding:3px 8px;font-size:10.5px;border-radius:7px;white-space:nowrap;">Применить ко всем IDE</button>
+                </div>
                 <div class="agy-section-card" id="tk-byok-restart-box" style="display:none;">
                     <div class="agy-row-text">
                         <span class="agy-section-title" id="tk-sec-byok-restart">Google Gemini API</span>
@@ -3721,6 +3725,48 @@ function initLanguageSwitcher() {
         const secByokEl = document.getElementById('tk-sec-byok');
         if (secByokEl) {
             secByokEl.textContent = isRuUi ? 'Google Gemini API · лимиты' : 'Google Gemini API · usage';
+        }
+        const profLblEl = document.getElementById('tk-agy-profile-lbl');
+        const profApplyBtn = document.getElementById('tk-agy-apply-all-btn');
+        if (profLblEl) {
+            profLblEl.textContent = isRuUi
+                ? 'Профиль: AntiGravity · независимо от других IDE'
+                : 'Profile: AntiGravity · independent per IDE';
+        }
+        if (profApplyBtn) {
+            if (!profApplyBtn.dataset.busy) {
+                profApplyBtn.textContent = isRuUi ? 'Применить ко всем IDE' : 'Apply to all IDEs';
+            }
+            if (!profApplyBtn.dataset.bound) {
+                profApplyBtn.dataset.bound = '1';
+                profApplyBtn.addEventListener('click', async (ev) => {
+                    ev.stopPropagation();
+                    const ruNow = typeof window !== 'undefined' && (window.__AGY_LANG__ === 'ru' || isRuUi);
+                    profApplyBtn.dataset.busy = '1';
+                    profApplyBtn.disabled = true;
+                    try {
+                        const r = await fetch('http://127.0.0.1:39228/api/crossmem/apply-profile-all', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ sections: ['chronicle'] }),
+                        });
+                        const d = await r.json().catch(() => ({}));
+                        profApplyBtn.textContent = d?.ok
+                            ? (ruNow ? '✓ Применено ко всем IDE' : '✓ Applied to all IDEs')
+                            : (ruNow ? 'Ошибка' : 'Error');
+                    } catch {
+                        profApplyBtn.textContent = ruNow ? 'Ошибка' : 'Error';
+                    } finally {
+                        setTimeout(() => {
+                            delete profApplyBtn.dataset.busy;
+                            profApplyBtn.disabled = false;
+                            profApplyBtn.textContent = (typeof window !== 'undefined' && window.__AGY_LANG__ === 'ru') || isRuUi
+                                ? 'Применить ко всем IDE'
+                                : 'Apply to all IDEs';
+                        }, 1800);
+                    }
+                });
+            }
         }
 
         // ---- CARD 1: "Подключение моделей" (3 equal buttons + inline form RIGHT underneath!) ----

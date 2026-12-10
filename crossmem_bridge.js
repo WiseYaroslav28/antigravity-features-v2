@@ -263,7 +263,7 @@ export function getCrossmemLocalSnapshot(toolkitDir) {
   try {
     if (fs.existsSync(cfgPath)) {
       const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-      providerMode = String(cfg?.chronicle?.provider || 'off');
+      providerMode = String(cfg?.profiles?.agy?.chronicle?.provider || cfg?.chronicle?.provider || 'off');
     }
   } catch {}
 
@@ -590,6 +590,17 @@ function syncToolkitKeysIntoCrossmem(cm, toolkitDir) {
 }
 
 /**
+ * Resolves AntiGravity's own effective CrossMem configuration (`profiles.agy` overlaid on global),
+ * keeping AntiGravity's provider / CLI routing / injectMode isolated from Codex & Claude profiles.
+ */
+function loadAgyEffectiveConfig(cm) {
+  const raw = cm.loadConfig();
+  return typeof cm.resolveEffectiveConfig === 'function'
+    ? cm.resolveEffectiveConfig(raw, 'agy')
+    : raw;
+}
+
+/**
  * In-process Smart Compact LLM thesis extraction (ZERO external browser/Web UI needed!).
  * Default = strictly 1 API request (`autoDescribeMedia: false`, `useDecisionTriage: false`).
  * Syncs the AntiGravity transcript tail first so the latest turns are always analyzed.
@@ -598,7 +609,7 @@ export async function runSmartCompactPlan(toolkitDir, params = {}) {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     try {
@@ -646,7 +657,7 @@ export async function runSmartCompactEnrichMedia(toolkitDir, sha256, lang = '') 
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     const item = cm.getMediaL1(db, sha256);
@@ -677,7 +688,7 @@ export async function runSmartCompactEnrichBatch(toolkitDir, shaList = [], lang 
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     const shas = (Array.isArray(shaList) ? shaList : []).map((s) => String(s || '').trim()).filter(Boolean).slice(0, 24);
@@ -737,7 +748,7 @@ export async function getCrossmemUsageReport(toolkitDir) {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   if (typeof cm.getGeminiUsageReport !== 'function') return { ok: false, error: 'Usage report unsupported.' };
   return cm.getGeminiUsageReport(cfg);
 }
@@ -748,10 +759,16 @@ export async function setCrossmemModel(toolkitDir, modelId) {
   const clean = String(modelId || 'auto').trim() || 'auto';
   const allowed = new Set(['auto', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it']);
   if (!allowed.has(clean)) return { ok: false, error: `Unsupported model: ${clean}` };
-  const cfg = cm.loadConfig();
-  cfg.chronicle = cfg.chronicle || {};
-  cfg.chronicle.model = clean;
-  cm.saveConfig(cfg);
+  let cfg;
+  if (typeof cm.patchIdeProfile === 'function') {
+    cm.patchIdeProfile('agy', { chronicle: { model: clean } });
+    cfg = loadAgyEffectiveConfig(cm);
+  } else {
+    cfg = cm.loadConfig();
+    cfg.chronicle = cfg.chronicle || {};
+    cfg.chronicle.model = clean;
+    cm.saveConfig(cfg);
+  }
   return {
     ok: true,
     model: clean,
@@ -762,7 +779,7 @@ export async function setCrossmemModel(toolkitDir, modelId) {
 export async function runSmartCompactSaveHandoff(toolkitDir, handoffDraft) {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     return cm.saveChronicleCard(db, cfg, { ...(handoffDraft || {}), actor: 'user:compact-popover' });
@@ -871,7 +888,7 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     return { ok: false, error: 'CrossMem Chronicle module unavailable.' };
   }
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     if (typeof cm.syncNativeProjectsAndAutoLinks === 'function' && (Date.now() - lastNativeProjectSyncAt) > 60_000) {
@@ -944,7 +961,7 @@ export async function runCrossmemChronicleAction(toolkitDir, params = {}) {
   if (!cm || typeof cm.saveChronicleCard !== 'function') {
     return { ok: false, error: 'CrossMem Chronicle module unavailable.' };
   }
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     const rawId = String(params.convId || params.sessionUid || '').trim();
@@ -1009,7 +1026,7 @@ export async function runCrossmemChronicleExtract(toolkitDir, params = {}) {
     return { ok: false, error: 'CrossMem Chronicle extractor unavailable.' };
   }
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     try { cm.indexAllSources(db, cfg, { sources: ['agy'], skipGit: true }); } catch {}
@@ -1039,7 +1056,7 @@ export async function getCrossmemProviderSettings(toolkitDir, opts = {}) {
     return { ok: false, error: 'CrossMem provider settings unavailable.' };
   }
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   return {
     ...cm.getCustomProviderSettings(cfg),
     cliTools: typeof cm.detectInstalledClis === 'function' ? cm.detectInstalledClis({ fetchModels: true, force: Boolean(opts && opts.refreshCli) }) : null,
@@ -1087,11 +1104,11 @@ export async function saveCrossmemProviderSettings(toolkitDir, payload = {}) {
   if (!cm || typeof cm.saveCustomProviderSettings !== 'function') {
     return { ok: false, error: 'CrossMem provider settings unavailable.' };
   }
-  const saved = cm.saveCustomProviderSettings(payload || {});
+  const saved = cm.saveCustomProviderSettings({ ...(payload || {}), hostIde: 'agy' });
   if (!saved || !saved.ok) return saved || { ok: false, error: 'Failed to save provider settings.' };
   let hookResult = null;
   if (payload && (typeof payload.injectMode === 'string' || typeof payload.recordEnabled === 'boolean') && typeof cm.configureAntigravityRadarHook === 'function') {
-    const freshCfg = typeof cm.loadConfig === 'function' ? cm.loadConfig() : null;
+    const freshCfg = loadAgyEffectiveConfig(cm);
     const effMode = String(freshCfg?.chronicle?.injectMode || saved.injectMode || payload.injectMode || 'on_demand');
     const effRecord = freshCfg?.chronicle?.recordEnabled !== false;
     hookResult = cm.configureAntigravityRadarHook(effMode, { recordEnabled: effRecord });
@@ -1102,12 +1119,22 @@ export async function saveCrossmemProviderSettings(toolkitDir, payload = {}) {
   };
 }
 
+export async function applyCrossmemProfileToAll(toolkitDir, sections = ['chronicle']) {
+  const cm = await loadCrossmemModule(toolkitDir);
+  if (!cm || typeof cm.applyProfileToAllIdes !== 'function') {
+    return { ok: false, error: 'CrossMem profile sync requires CrossMem v1.7.3+.' };
+  }
+  const secList = Array.isArray(sections) && sections.length ? sections : ['chronicle'];
+  const r = cm.applyProfileToAllIdes('agy', secList);
+  return { ok: Boolean(r?.ok), ...(r || {}) };
+}
+
 export async function testCrossmemProviderConnection(toolkitDir, payload = {}) {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm || typeof cm.testProviderConnection !== 'function') {
     return { ok: false, error: 'CrossMem provider test unavailable.' };
   }
-  return cm.testProviderConnection(cm.loadConfig(), payload || {});
+  return cm.testProviderConnection(loadAgyEffectiveConfig(cm), payload || {});
 }
 
 export async function listCrossmemOllamaModels(toolkitDir, customUrl = '') {
@@ -1318,7 +1345,7 @@ export async function setCrossmemProjectMemoryMaster(toolkitDir, enabled, opts =
     return { ok: false, error: 'CrossMem unavailable.' };
   }
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const cur = cm.getCustomProviderSettings(cfg);
   if (enabled) {
     if (!cur.hasAnyConfiguredProvider) {
@@ -1338,6 +1365,7 @@ export async function setCrossmemProjectMemoryMaster(toolkitDir, enabled, opts =
       ? opts.injectMode
       : 'every_turn';
     const saved = cm.saveCustomProviderSettings({
+      hostIde: 'agy',
       provider: nextProv,
       ...(nextConnId ? { activeConnectionId: nextConnId } : {}),
       recordEnabled: true,
@@ -1348,7 +1376,7 @@ export async function setCrossmemProjectMemoryMaster(toolkitDir, enabled, opts =
       : null;
     return { ok: true, enabled: true, settings: saved, hookStatus };
   }
-  const saved = cm.saveCustomProviderSettings({ recordEnabled: false, injectMode: 'on_demand' });
+  const saved = cm.saveCustomProviderSettings({ hostIde: 'agy', recordEnabled: false, injectMode: 'on_demand' });
   const hookStatus = typeof cm.configureAntigravityRadarHook === 'function'
     ? cm.configureAntigravityRadarHook('on_demand', { recordEnabled: false })
     : null;
@@ -1373,7 +1401,7 @@ export async function scanCrossmemHistorySync(toolkitDir, params = {}) {
     return { ok: false, error: 'History sync unavailable.' };
   }
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     try { cm.indexAllSources(db, cfg, { sources: ['agy', 'codex', 'claude'], skipGit: true }); } catch {}
@@ -1415,7 +1443,7 @@ export async function startCrossmemHistorySync(toolkitDir, params = {}) {
     return { ok: false, error: 'History sync unavailable.' };
   }
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   let projectKey = 'global-unassigned';
   try {
@@ -1475,7 +1503,7 @@ export async function getCrossmemChroniclePreview(toolkitDir, params = {}) {
   if (!cm || typeof cm.buildChronicleShowcase !== 'function') {
     return { ok: false, error: 'CrossMem preview unavailable.' };
   }
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
     const rawId = String(params.convId || params.sessionUid || '').trim();
@@ -1580,7 +1608,7 @@ export async function applyCrossmemHistorySync(toolkitDir, params = {}) {
   if (!cm || typeof cm.applyProjectHistorySyncDraft !== 'function') {
     return { ok: false, error: 'History sync unavailable.' };
   }
-  const cfg = cm.loadConfig();
+  const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   const rawId = String(params.convId || params.sessionUid || '').trim();
   const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
@@ -1606,7 +1634,7 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
     const cm = await loadCrossmemModule(toolkitDir);
     if (!cm) { chronicleWatcherState.lastOutcome = 'module_missing'; return; }
     syncToolkitKeysIntoCrossmem(cm, toolkitDir);
-    const cfg = cm.loadConfig();
+    const cfg = loadAgyEffectiveConfig(cm);
     if (cfg?.chronicle?.recordEnabled === false) {
       chronicleWatcherState.lastOutcome = 'record_disabled';
       return;

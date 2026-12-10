@@ -49,6 +49,7 @@ import {
   saveCrossmemChroniclePolicy,
   getCrossmemProviderSettings,
   saveCrossmemProviderSettings,
+  applyCrossmemProfileToAll,
   testCrossmemProviderConnection,
   listCrossmemOllamaModels,
   assignCrossmemSessionProject,
@@ -2781,6 +2782,20 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 32 * 1024);
       const result = await saveCrossmemProviderSettings(__dirname, body || {});
+      res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/crossmem/apply-profile-all' && req.method === 'POST') {
+    try {
+      const body = await readJsonBody(req, 8 * 1024);
+      const sections = Array.isArray(body?.sections) && body.sections.length ? body.sections : ['chronicle'];
+      const result = await applyCrossmemProfileToAll(__dirname, sections);
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {
