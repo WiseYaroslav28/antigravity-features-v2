@@ -100,8 +100,10 @@ const QUOTA_DISK_CACHE_MAX_AGE_MS = 15 * 60 * 1000;
 const QUOTA_BACKOFF_STEPS_MS = [60000, 120000, 240000, 480000];
 const ANTIGRAVITY_GLOBAL_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-memory");
 const LOCAL_MEMORY_SKILL_FILE = path.join(__dirname, "skills", "antigravity-memory", "SKILL.md");
+const LOCAL_MEMORY_REF_FILE = path.join(__dirname, "skills", "antigravity-memory", "references", "retrieval-strategies.md");
 const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "config", "skills", "antigravity-decisions");
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
+const LOCAL_DECISIONS_REF_FILE = path.join(__dirname, "skills", "antigravity-decisions", "references", "schemas-and-patterns.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const CLI_ARGS = process.argv.slice(2);
@@ -1926,16 +1928,16 @@ async function searchConversationsLocal(opts = {}) {
   return { ok: true, engine: 'transcript-fallback', matchMode: smartSearch ? 'smart-or' : 'exact', capabilities, elapsedMs: Date.now() - t0, total: fallbackResults.length, results: fallbackResults };
 }
 
-function syncSingleSkillFile(localPath, targetDir, label) {
+function syncSingleSkillFile(localPath, targetFilePath, label) {
   try {
     if (!fs.existsSync(localPath)) return false;
     const desired = fs.readFileSync(localPath, 'utf8');
-    const targetFile = path.join(targetDir, 'SKILL.md');
+    const targetFile = targetFilePath.endsWith('.md') ? targetFilePath : path.join(targetFilePath, 'SKILL.md');
     if (fs.existsSync(targetFile)) {
       const current = fs.readFileSync(targetFile, 'utf8');
       if (current === desired) return true;
     }
-    fs.mkdirSync(targetDir, { recursive: true });
+    fs.mkdirSync(path.dirname(targetFile), { recursive: true });
     fs.writeFileSync(targetFile, desired, 'utf8');
     log(`[SkillSync] Synced global skill (${label}) -> ${targetFile}`);
     return true;
@@ -1950,20 +1952,36 @@ const MANAGED_SKILLS = [
     rel: "skills/antigravity-memory/SKILL.md",
     localPath: LOCAL_MEMORY_SKILL_FILE,
     targetDir: ANTIGRAVITY_GLOBAL_SKILL_DIR,
+    targetFile: path.join(ANTIGRAVITY_GLOBAL_SKILL_DIR, "SKILL.md"),
     label: "antigravity-memory"
+  },
+  {
+    rel: "skills/antigravity-memory/references/retrieval-strategies.md",
+    localPath: LOCAL_MEMORY_REF_FILE,
+    targetDir: path.join(ANTIGRAVITY_GLOBAL_SKILL_DIR, "references"),
+    targetFile: path.join(ANTIGRAVITY_GLOBAL_SKILL_DIR, "references", "retrieval-strategies.md"),
+    label: "antigravity-memory/references/retrieval-strategies"
   },
   {
     rel: "skills/antigravity-decisions/SKILL.md",
     localPath: LOCAL_DECISIONS_SKILL_FILE,
     targetDir: ANTIGRAVITY_DECISIONS_SKILL_DIR,
+    targetFile: path.join(ANTIGRAVITY_DECISIONS_SKILL_DIR, "SKILL.md"),
     label: "antigravity-decisions"
+  },
+  {
+    rel: "skills/antigravity-decisions/references/schemas-and-patterns.md",
+    localPath: LOCAL_DECISIONS_REF_FILE,
+    targetDir: path.join(ANTIGRAVITY_DECISIONS_SKILL_DIR, "references"),
+    targetFile: path.join(ANTIGRAVITY_DECISIONS_SKILL_DIR, "references", "schemas-and-patterns.md"),
+    label: "antigravity-decisions/references/schemas-and-patterns"
   }
 ];
 
 function syncAntigravityMemorySkill() {
   let allOk = true;
   for (const sk of MANAGED_SKILLS) {
-    if (!syncSingleSkillFile(sk.localPath, sk.targetDir, sk.label)) {
+    if (!syncSingleSkillFile(sk.localPath, sk.targetFile || sk.targetDir, sk.label)) {
       allOk = false;
     }
   }
@@ -1972,9 +1990,10 @@ function syncAntigravityMemorySkill() {
 
 async function refreshAndSyncSkills(releaseTag, { onlyIfMissing = false } = {}) {
   for (const sk of MANAGED_SKILLS) {
+    const dest = sk.targetFile || sk.targetDir;
     try {
       if (onlyIfMissing && fs.existsSync(sk.localPath)) {
-        syncSingleSkillFile(sk.localPath, sk.targetDir, sk.label);
+        syncSingleSkillFile(sk.localPath, dest, sk.label);
         continue;
       }
       const tagUrl = releaseTag
@@ -1996,10 +2015,10 @@ async function refreshAndSyncSkills(releaseTag, { onlyIfMissing = false } = {}) 
         fs.mkdirSync(path.dirname(sk.localPath), { recursive: true });
         fs.writeFileSync(sk.localPath, content, 'utf8');
       }
-      syncSingleSkillFile(sk.localPath, sk.targetDir, sk.label);
+      syncSingleSkillFile(sk.localPath, dest, sk.label);
     } catch (e) {
       log(`[SkillSync] Warning refreshing ${sk.label} (${releaseTag || 'main'}): ${e.message}`);
-      syncSingleSkillFile(sk.localPath, sk.targetDir, sk.label);
+      syncSingleSkillFile(sk.localPath, dest, sk.label);
     }
   }
 }

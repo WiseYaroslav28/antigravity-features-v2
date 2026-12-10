@@ -87,11 +87,19 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
   // On local dev checkout where sibling ../crossmem repo exists with >= targetVersion and no bundle dir,
   // avoid duplicating it unless bundleDir already exists.
   if (!fs.existsSync(bundleDir) && fs.existsSync(path.join(siblingRepo, '.git')) && compareSemverBasic(readPkgVersionSafe(siblingRepo), cleanVer) >= 0) {
+    try {
+      const m = await loadCrossmemModule(toolkitDir);
+      if (m && typeof m.syncBundledCrossmemSkills === 'function') m.syncBundledCrossmemSkills();
+    } catch {}
     return { ok: true, skipped: true, reason: 'sibling_dev_repo', version: readPkgVersionSafe(siblingRepo) };
   }
 
   const currentVer = readPkgVersionSafe(bundleDir);
   if (currentVer && compareSemverBasic(currentVer, cleanVer) >= 0 && fs.existsSync(path.join(bundleDir, 'bin', 'crossmem.js'))) {
+    try {
+      const m = await loadCrossmemModule(toolkitDir);
+      if (m && typeof m.syncBundledCrossmemSkills === 'function') m.syncBundledCrossmemSkills();
+    } catch {}
     return { ok: true, skipped: true, reason: 'up_to_date', version: currentVer };
   }
 
@@ -182,7 +190,7 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
     cachedCrossmemMod = null;
     cachedCrossmemRoot = '';
 
-    // Refresh AntiGravity hooks (adds/updates Stop + PreInvocation + SessionStart cleanly if hook already active)
+    // Refresh AntiGravity hooks + bundled CrossMem skills (SKILL.md + lazy references/*.md)
     try {
       const freshMod = await loadCrossmemModule(toolkitDir);
       if (freshMod && typeof freshMod.getAntigravityRadarHookStatus === 'function' && typeof freshMod.configureAntigravityRadarHook === 'function') {
@@ -191,6 +199,9 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
           const recOn = st.mode !== 'on_demand' || Boolean(st.hasStop);
           freshMod.configureAntigravityRadarHook(st.mode, { binScript: path.join(bundleDir, 'bin', 'crossmem.js'), backup: false, recordEnabled: recOn });
         }
+      }
+      if (freshMod && typeof freshMod.syncBundledCrossmemSkills === 'function') {
+        freshMod.syncBundledCrossmemSkills();
       }
     } catch {}
 

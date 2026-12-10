@@ -1,10 +1,10 @@
 {
-  "version": "5.4.0-beta.8",
-  "crossmemVersion": "1.7.0-beta.6",
+  "version": "5.4.0-beta.9",
+  "crossmemVersion": "1.7.0-beta.11",
   "channel": "beta",
   "backendApiVersion": 14,
-  "releasedAt": "2026-12-10T03:45:00.000Z",
-  "changelog": "AntiGravity Features v5.4.0-beta.8 + CrossMem v1.7.0-beta.6: единый 1-в-1 интерфейс CrossMem с липкой шапкой AntiGravity Features для Codex/Claude/Sidecar/WebUI, жёсткая привязка активного чата в Codex и Claude (ноль утечек AntiGravity-сессий), подробные hover/focus подсказки (?) на каждой настройке Летописца, 12 языков везде, защита тумблера Beta от сброса при обновлении со старого бэкенда, новый Spotlight v5.4 + обновлённая документация со свежими скриншотами.",
+  "releasedAt": "2026-12-10T03:05:00.000Z",
+  "changelog": "AntiGravity Features v5.4.0-beta.9 + CrossMem v1.7.0-beta.11: полностью обновлённые ленивые скиллы (компактное ядро SKILL.md + подгружаемые по требованию references/*.md) с автосинхронизацией при каждом обновлении, жёсткая изоляция Codex/AntiGravity без утечек контекста и 99% на пустых чатах, чтение мультипапочных проектов Codex из .codex-global-state.sqlite, ephemeral-треды CLI и защита config.json от сброса настроек ИИ.",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",
