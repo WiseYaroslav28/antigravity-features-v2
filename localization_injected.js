@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.4.1";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.1 + CrossMem v1.7.1 (Stable): исправлена рассинхронизация BACKEND_API_VERSION в автообновлении (теперь все установки v5.0–v5.2 бесшовно обновляются до v5.4.1 + добавлена жёсткая проверка в build.cjs и CI); новый CrossMem Core Daemon по требованию с атомарным boot-lock, мульти-IDE leases (AntiGravity / Codex / Claude без конфликтов и автозапуска ОС), авто-восстановлением и чистым авто-выключением через 50 с после закрытия всех сред + авто-подхватом верхней панели Codex Desktop.";
+const AGY_BUILD_VERSION = "5.4.2";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.2 + CrossMem v1.7.2 (Stable): исправлено мгновенное переключение чатов в Codex Desktop (детекция активного треда через DOM вместо статичного MemoryRouter pathname + защита pinnedLiveRoute + 30x ускорение readSessionContextUsage до ~100 мс + выбор видимого контейнера при кэшированных <main>); исправлен расчёт недельной/5ч квоты Codex (отбор свежего активного rate_limits по timestamp события — старые переоткрытые чаты больше не подменяют живой остаток лимита и шкалу до сброса).";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
