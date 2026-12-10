@@ -103,16 +103,19 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 *(Alle folgenden Vorschauen wurden live in sauberen synthetischen Demo-Workspaces aufgenommen — keinerlei persönliche Daten.)*
 
 ### Projektspeicher «Chronicle» + ausführliche `?`-Hover-Tooltips für jede Einstellung
-![Chronicle-Speicher & ausführliche Tooltips](../assets/preview-chronicle-v54.png)
+![Chronicle-Speicher & ausführliche Tooltips](../assets/previews/de/chronicle.webp)
+
+### Flexible 4-Schichten-Suche (`Ctrl+Shift+F`: `Alle / Projekt / Dieser Chat` + `AGY · Codex · Claude`)
+![AntiGravity Features v5.6 Search (de)](../assets/previews/de/search.webp)
 
 ### Stufe 2: Chat-Branch-Merge & Konfliktlösung pro Karte
-![Branch-Merge & Konfliktlösung](../assets/preview-branch-merge-v54.png)
+![Branch-Merge & Konfliktlösung](../assets/previews/de/branch-merge.webp)
 
 ### Modelle-Hub, Live-CLI-Abos & Tandem-Aufgabenrouting
-![Modelle & CLI-Abos](../assets/preview-models-cli-v54.png)
+<table><tr><td width="50%"><img src="../assets/previews/de/search-settings.webp" alt="AntiGravity Features v5.6 Search Settings (de)" /></td><td width="50%"><img src="../assets/previews/de/models-cli.webp" alt="Modelle & CLI-Abos" /></td></tr></table>
 
 ### Einheitliche CrossMem-v1.8-UI 1-zu-1 in Codex & Claude (Sticky-Topbar)
-![CrossMem 1-zu-1 einheitliche UI](../assets/preview-crossmem-unified-v17.png)
+![CrossMem 1-zu-1 einheitliche UI](../assets/previews/de/crossmem-unified.webp)
 
 <details>
 <summary>✨ Spotlight «Neuigkeiten in v5.6 + CrossMem v1.8», mehrsprachige UI & Video-Walkthrough (12 Sprachen)</summary>

@@ -103,16 +103,19 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 *(Aşağıdaki tüm önizlemeler temiz sentetik demo çalışma alanlarında canlı olarak oluşturulmuştur — sıfır kişisel veri içerir.)*
 
 ### Proje Belleği «Chronicle» + Her Ayarda Zengin `?` İpuçları
-![Chronicle Belleği ve Zengin İpuçları](../assets/preview-chronicle-v54.png)
+![Chronicle Belleği ve Zengin İpuçları](../assets/previews/tr/chronicle.webp)
+
+### Esnek 4 Katmanlı Arama (`Ctrl+Shift+F`: `Tümü / Proje / Bu sohbet` + `AGY · Codex · Claude`)
+![AntiGravity Features v5.6 Search (tr)](../assets/previews/tr/search.webp)
 
 ### Aşama 2: Sohbet Dalı Birleştirme ve Çakışma Bazlı Çözümleme
-![Dal Birleştirme ve Çakışma Çözümleme](../assets/preview-branch-merge-v54.png)
+![Dal Birleştirme ve Çakışma Çözümleme](../assets/previews/tr/branch-merge.webp)
 
 ### Model Merkezi, Canlı CLI Abonelikleri ve Tandem Görev Yönlendirme
-![Modeller ve CLI Abonelikleri](../assets/preview-models-cli-v54.png)
+<table><tr><td width="50%"><img src="../assets/previews/tr/search-settings.webp" alt="AntiGravity Features v5.6 Search Settings (tr)" /></td><td width="50%"><img src="../assets/previews/tr/models-cli.webp" alt="Modeller ve CLI Abonelikleri" /></td></tr></table>
 
 ### Codex ve Claude İçinde 1'e 1 Ortak CrossMem v1.8 Arayüzü (Yapışkan Üst Çubuk)
-![CrossMem 1'e 1 Birleşik Arayüz](../assets/preview-crossmem-unified-v17.png)
+![CrossMem 1'e 1 Birleşik Arayüz](../assets/previews/tr/crossmem-unified.webp)
 
 <details>
 <summary>✨ Spotlight «v5.6 + CrossMem v1.8 Yenilikleri», Çoklu Dil Arayüzü ve Video İncelemesi (12 Dil)</summary>

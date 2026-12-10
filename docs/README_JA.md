@@ -103,16 +103,19 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 *（以下のプレビューはすべてクリーンなデモ用ワークスペースでリアルタイム描画したものです — 個人データは一切含みません。）*
 
 ### プロジェクトメモリ「クロニクル (Chronicle)」＋ 全設定に充実の `?` ホバーツールチップ
-![クロニクルメモリと充実のツールチップ](../assets/preview-chronicle-v54.png)
+![クロニクルメモリと充実のツールチップ](../assets/previews/ja/chronicle.webp)
+
+### 柔軟な 4 層ハイブリッド検索（`Ctrl+Shift+F`：`すべて / プロジェクト / このチャット` + `AGY · Codex · Claude`）
+![AntiGravity Features v5.6 Search (ja)](../assets/previews/ja/search.webp)
 
 ### ステージ 2：チャットブランチのマージとコンフリクト単位の解決
-![ブランチマージとコンフリクト解決](../assets/preview-branch-merge-v54.png)
+![ブランチマージとコンフリクト解決](../assets/previews/ja/branch-merge.webp)
 
 ### モデルハブ、ライブ CLI サブスクリプション＆タンデムタスクルーティング
-![モデルハブと CLI サブスクリプション](../assets/preview-models-cli-v54.png)
+<table><tr><td width="50%"><img src="../assets/previews/ja/search-settings.webp" alt="AntiGravity Features v5.6 Search Settings (ja)" /></td><td width="50%"><img src="../assets/previews/ja/models-cli.webp" alt="モデルハブと CLI サブスクリプション" /></td></tr></table>
 
 ### Codex・Claude 内の 1 対 1 統一 CrossMem v1.8 UI（スティッキートップバー）
-![CrossMem 1 対 1 統一 UI](../assets/preview-crossmem-unified-v17.png)
+![CrossMem 1 対 1 統一 UI](../assets/previews/ja/crossmem-unified.webp)
 
 <details>
 <summary>✨ スポットライト「v5.4 + CrossMem v1.7 の新機能」、多言語 UI ＆ デモ動画（12 言語対応）</summary>

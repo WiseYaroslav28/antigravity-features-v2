@@ -103,16 +103,19 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 *(Все скриншоты сняты в реальном Chromium на чистых демонстрационных проектах — без личных данных.)*
 
 ### Память проекта «Летописец» + объёмные подсказки `?` на каждой настройке
-![Память проекта и подсказки](../assets/preview-chronicle-v54.png)
+![Память проекта и подсказки](../assets/previews/ru/chronicle.webp)
+
+### Гибкий 4-слойный поиск (`Ctrl+Shift+F`: `Все / Проект / Текущий чат` + `AGY · Codex · Claude`)
+![AntiGravity Features v5.6 Search (ru)](../assets/previews/ru/search.webp)
 
 ### Этап 2: слияние ветки чата с разбором конфликтов
-![Слияние ветки чата](../assets/preview-branch-merge-v54.png)
+![Слияние ветки чата](../assets/previews/ru/branch-merge.webp)
 
 ### Центр моделей, живые подписки CLI и тандем задач
-![Модели и подписки CLI](../assets/preview-models-cli-v54.png)
+<table><tr><td width="50%"><img src="../assets/previews/ru/search-settings.webp" alt="AntiGravity Features v5.6 Search Settings (ru)" /></td><td width="50%"><img src="../assets/previews/ru/models-cli.webp" alt="Модели и подписки CLI" /></td></tr></table>
 
 ### Единый интерфейс CrossMem v1.8 1-в-1 внутри Codex и Claude (липкая шапка)
-![CrossMem 1-в-1 в Codex](../assets/preview-crossmem-unified-v17.png)
+![CrossMem 1-в-1 в Codex](../assets/previews/ru/crossmem-unified.webp)
 
 <details>
 <summary>✨ «Что нового в v5.4 + CrossMem v1.7», 12 языков интерфейса и видеообзор</summary>

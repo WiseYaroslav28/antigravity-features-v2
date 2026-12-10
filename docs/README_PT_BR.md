@@ -103,16 +103,19 @@ Abra o menu **`(i)` → Info → Desinstalar AntiGravity Features…**, ou execu
 *(Todas as prévias abaixo foram capturadas ao vivo em workspaces sintéticos de demonstração — zero dados pessoais.)*
 
 ### Memória de Projeto «Chronicle» + tooltips `?` detalhados em cada configuração
-![Memória Chronicle e tooltips detalhados](../assets/preview-chronicle-v54.png)
+![Memória Chronicle e tooltips detalhados](../assets/previews/pt-BR/chronicle.webp)
+
+### Busca híbrida flexível (`Ctrl+Shift+F`: `Todos / Projeto / Este chat` + `AGY · Codex · Claude`)
+![AntiGravity Features v5.6 Search (pt-BR)](../assets/previews/pt-BR/search.webp)
 
 ### Etapa 2: merge de branch de chat e resolução por conflito
-![Merge de branch e resolução de conflitos](../assets/preview-branch-merge-v54.png)
+![Merge de branch e resolução de conflitos](../assets/previews/pt-BR/branch-merge.webp)
 
 ### Central de Modelos, assinaturas CLI ao vivo e roteamento em tandem
-![Modelos e assinaturas CLI](../assets/preview-models-cli-v54.png)
+<table><tr><td width="50%"><img src="../assets/previews/pt-BR/search-settings.webp" alt="AntiGravity Features v5.6 Search Settings (pt-BR)" /></td><td width="50%"><img src="../assets/previews/pt-BR/models-cli.webp" alt="Modelos e assinaturas CLI" /></td></tr></table>
 
 ### Interface unificada CrossMem v1.8 1 para 1 dentro do Codex e do Claude (barra superior fixa)
-![Interface unificada CrossMem 1 para 1](../assets/preview-crossmem-unified-v17.png)
+![Interface unificada CrossMem 1 para 1](../assets/previews/pt-BR/crossmem-unified.webp)
 
 <details>
 <summary>✨ Spotlight «Novidades na v5.6 + CrossMem v1.8», interface multilíngue e vídeo demonstrativo (12 idiomas)</summary>

@@ -103,16 +103,19 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 *(아래의 모든 미리보기는 개인 데이터가 전혀 없는 깨끗한 합성 데모 워크스페이스에서 실시간으로 렌더링되었습니다.)*
 
 ### 프로젝트 메모리 「크로니클(Chronicle)」 + 모든 설정의 상세 `?` 호버 툴팁
-![크로니클 메모리 및 상세 툴팁](../assets/preview-chronicle-v54.png)
+![크로니클 메모리 및 상세 툴팁](../assets/previews/ko/chronicle.webp)
+
+### 유연한 4계층 하이브리드 검색 (`Ctrl+Shift+F`: `전체 / 프로젝트 / 현재 채팅` + `AGY · Codex · Claude`)
+![AntiGravity Features v5.6 Search (ko)](../assets/previews/ko/search.webp)
 
 ### 2단계: 채팅 브랜치 병합 및 충돌 항목별 해결
-![브랜치 병합 및 충돌 해결](../assets/preview-branch-merge-v54.png)
+![브랜치 병합 및 충돌 해결](../assets/previews/ko/branch-merge.webp)
 
 ### 모델 허브, 실시간 CLI 구독 및 탠덤 작업 라우팅
-![모델 및 CLI 구독](../assets/preview-models-cli-v54.png)
+<table><tr><td width="50%"><img src="../assets/previews/ko/search-settings.webp" alt="AntiGravity Features v5.6 Search Settings (ko)" /></td><td width="50%"><img src="../assets/previews/ko/models-cli.webp" alt="모델 및 CLI 구독" /></td></tr></table>
 
 ### Codex 및 Claude 내부의 1:1 통합 CrossMem v1.8 UI (고정 상단바)
-![CrossMem 1:1 통합 UI](../assets/preview-crossmem-unified-v17.png)
+![CrossMem 1:1 통합 UI](../assets/previews/ko/crossmem-unified.webp)
 
 <details>
 <summary>✨ 스포트라이트 「v5.4 + CrossMem v1.7 새로운 기능」, 다국어 UI 및 데모 영상 (12개 언어)</summary>

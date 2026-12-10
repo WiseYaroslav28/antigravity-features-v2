@@ -103,16 +103,19 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 *（以下所有截图均在纯净的合成演示工作区中实时渲染——不含任何个人数据。）*
 
 ### 项目记忆「编年史 (Chronicle)」+ 每项设置均配备详尽 `?` 悬停提示
-![编年史记忆与详尽提示](../assets/preview-chronicle-v54.png)
+![编年史记忆与详尽提示](../assets/previews/zh-CN/chronicle.webp)
+
+### 灵活 4 层混合搜索（`Ctrl+Shift+F`：`全部 / 当前项目 / 当前对话` + `AGY · Codex · Claude`）
+![AntiGravity Features v5.6 Search (zh-CN)](../assets/previews/zh-CN/search.webp)
 
 ### 第 2 阶段：聊天分支合并与逐条冲突解决
-![分支合并与冲突解决](../assets/preview-branch-merge-v54.png)
+![分支合并与冲突解决](../assets/previews/zh-CN/branch-merge.webp)
 
 ### 模型中心、实时订阅 CLI 与双引擎协同任务路由
-![模型中心与订阅 CLI](../assets/preview-models-cli-v54.png)
+<table><tr><td width="50%"><img src="../assets/previews/zh-CN/search-settings.webp" alt="AntiGravity Features v5.6 Search Settings (zh-CN)" /></td><td width="50%"><img src="../assets/previews/zh-CN/models-cli.webp" alt="模型中心与订阅 CLI" /></td></tr></table>
 
 ### Codex 与 Claude 内的 1:1 统一 CrossMem v1.8 界面（吸顶工具栏）
-![CrossMem 1:1 统一界面](../assets/preview-crossmem-unified-v17.png)
+![CrossMem 1:1 统一界面](../assets/previews/zh-CN/crossmem-unified.webp)
 
 <details>
 <summary>✨ 焦点介绍「v5.4 + CrossMem v1.7 新特性」、多语言界面与实机视频演示（12 种语言）</summary>

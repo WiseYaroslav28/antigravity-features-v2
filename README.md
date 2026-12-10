@@ -105,16 +105,19 @@ Open **`(i)` Menu → Info → Uninstall AntiGravity Features…**, or run:
 *(All previews below are rendered live on clean synthetic demo workspaces — zero personal data.)*
 
 ### Project Memory «Chronicle» + Rich `?` Hover Tooltips on Every Setting
-![Chronicle Memory & Rich Tooltips](assets/preview-chronicle-v54.png)
+![Chronicle Memory & Rich Tooltips](assets/previews/en/chronicle.webp)
+
+### Flexible 4-Layer Search (`Ctrl+Shift+F`: `All / Project / This chat` + `AGY · Codex · Claude`)
+![AntiGravity Features v5.6 Search (en)](assets/previews/en/search.webp)
 
 ### Stage 2: Chat Branch Merge & Per-Conflict Resolution
-![Branch Merge & Conflict Resolution](assets/preview-branch-merge-v54.png)
+![Branch Merge & Conflict Resolution](assets/previews/en/branch-merge.webp)
 
 ### Models Hub, Live CLI Subscriptions & Tandem Task Routing
-![Models & CLI Subscriptions](assets/preview-models-cli-v54.png)
+<table><tr><td width="50%"><img src="assets/previews/en/search-settings.webp" alt="AntiGravity Features v5.6 Search Settings (en)" /></td><td width="50%"><img src="assets/previews/en/models-cli.webp" alt="Models & CLI Subscriptions" /></td></tr></table>
 
 ### 1-in-1 Shared CrossMem v1.8 UI Inside Codex & Claude (Sticky Topbar)
-![CrossMem 1-in-1 Unified UI](assets/preview-crossmem-unified-v17.png)
+![CrossMem 1-in-1 Unified UI](assets/previews/en/crossmem-unified.webp)
 
 <details>
 <summary>✨ Spotlight «What's New in v5.4 + CrossMem v1.7», Multi-Language UI & Video Walkthrough (12 Languages)</summary>
