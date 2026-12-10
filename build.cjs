@@ -161,6 +161,17 @@ try {
     if (pkgMeta?.version && verMeta?.version && pkgMeta.version !== verMeta.version) {
         throw new Error(`Version mismatch: package.json (${pkgMeta.version}) !== version.json (${verMeta.version})`);
     }
+    // Cultural version policy guard: never release versions containing unlucky segments (4, 13, 17, 666)
+    const assertLuckyVersion = (label, vStr) => {
+        const nums = String(vStr || '').replace(/^v/i, '').match(/\d+/g) || [];
+        for (const n of nums) {
+            if (n.includes('4') || n === '13' || n === '17' || n === '666') {
+                throw new Error(`Forbidden unlucky version number in ${label}="${vStr}" (segment "${n}" — skip 4, 13, 17, 666!)`);
+            }
+        }
+    };
+    if (verMeta?.version) assertLuckyVersion('version.json.version', verMeta.version);
+    if (verMeta?.crossmemVersion) assertLuckyVersion('version.json.crossmemVersion', verMeta.crossmemVersion);
     const idxSrc = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
     const apiMatch = idxSrc.match(/const\s+BACKEND_API_VERSION\s*=\s*(\d+)/);
     const idxApiVer = apiMatch ? parseInt(apiMatch[1], 10) : 0;
@@ -169,7 +180,7 @@ try {
         throw new Error(`BACKEND_API_VERSION mismatch: index.js has ${idxApiVer}, but version.json requires >= ${expectedApiVer}`);
     }
 } catch (e) {
-    if (/mismatch/i.test(String(e?.message || ''))) throw e;
+    if (/mismatch|forbidden unlucky version/i.test(String(e?.message || ''))) throw e;
 }
 parts.push(`\nconst AGY_BUILD_VERSION = ${JSON.stringify(buildVersion)};`);
 parts.push(`const AGY_DEFAULT_CHANGELOG = ${JSON.stringify(buildChangelog)};`);

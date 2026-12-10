@@ -39,6 +39,13 @@ jobs:
             const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
             if (!v.crossmemVersion) throw new Error("version.json missing crossmemVersion");
             if (p.version !== v.version) throw new Error(`Version mismatch: package.json (${p.version}) !== version.json (${v.version})`);
+            for (const [lbl, vs] of [["version.json", v.version], ["crossmemVersion", v.crossmemVersion]]) {
+              for (const seg of String(vs || "").match(/\d+/g) || []) {
+                if (seg.includes("4") || seg === "13" || seg === "17" || seg === "666") {
+                  throw new Error(`Forbidden unlucky version number in ${lbl}=${vs} (segment ${seg})`);
+                }
+              }
+            }
             const idx = fs.readFileSync("index.js", "utf8");
             const m = idx.match(/const\s+BACKEND_API_VERSION\s*=\s*(\d+)/);
             const idxApi = m ? parseInt(m[1], 10) : 0;

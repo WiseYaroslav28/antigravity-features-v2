@@ -8,6 +8,70 @@ import { pathToFileURL } from 'url';
 const ANTIGRAVITY_SUMMARIES_DB = path.join(os.homedir(), '.gemini', 'antigravity', 'conversation_summaries.db');
 const VECTOR_SCHEMA_VERSION = 1;
 const IDLE_DISPOSE_MS = 3 * 60 * 1000;
+const ONNX_LOCK_STALE_MS = 30 * 60 * 1000;
+
+function isPidAliveSafe(pid) {
+  const n = Number(pid);
+  if (!Number.isInteger(n) || n <= 0) return false;
+  try {
+    process.kill(n, 0);
+    return true;
+  } catch (err) {
+    return Boolean(err && err.code === 'EPERM');
+  }
+}
+
+function getSharedOnnxLockPath() {
+  const cmHome = (process.env.CROSSMEM_HOME || '').trim() || path.join(os.homedir(), '.crossmem');
+  const locksDir = path.join(cmHome, 'locks');
+  try { fs.mkdirSync(locksDir, { recursive: true }); } catch {}
+  return path.join(locksDir, 'onnx-indexing.lock');
+}
+
+async function acquireSharedOnnxLock(modelProfile = '', waitMs = 90000) {
+  const lockPath = getSharedOnnxLockPath();
+  const token = `${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+  const deadline = Date.now() + Math.max(0, Number(waitMs) || 0);
+  while (true) {
+    if (runtimeState.abortRequested) return { acquired: false, aborted: true, lockPath };
+    const payload = JSON.stringify({ pid: process.pid, owner: 'antigravity-features', modelProfile, startedAt: Date.now(), token }) + '\n';
+    try {
+      const fd = fs.openSync(lockPath, 'wx', 0o600);
+      try { fs.writeFileSync(fd, payload, 'utf8'); } finally { fs.closeSync(fd); }
+      return { acquired: true, lockPath, token };
+    } catch (err) {
+      if (err?.code !== 'EEXIST') return { acquired: false, lockPath };
+      let stale = false;
+      let holderPid = 0;
+      try {
+        const raw = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+        holderPid = Number(raw?.pid || 0);
+        const ageMs = Date.now() - Number(raw?.startedAt || 0);
+        if (!isPidAliveSafe(holderPid) || ageMs > ONNX_LOCK_STALE_MS) stale = true;
+      } catch {
+        try {
+          if ((Date.now() - fs.statSync(lockPath).mtimeMs) > 10000) stale = true;
+        } catch {
+          stale = true;
+        }
+      }
+      if (stale) {
+        try { fs.unlinkSync(lockPath); } catch {}
+        continue;
+      }
+      if (Date.now() >= deadline) return { acquired: false, deferred: true, lockPath, lockedByPid: holderPid };
+      await new Promise((r) => setTimeout(r, 600));
+    }
+  }
+}
+
+function releaseSharedOnnxLock(handle) {
+  if (!handle || !handle.acquired || !handle.lockPath) return;
+  try {
+    const raw = JSON.parse(fs.readFileSync(handle.lockPath, 'utf8'));
+    if (raw?.token === handle.token) fs.unlinkSync(handle.lockPath);
+  } catch {}
+}
 
 export const VECTOR_PROFILES = {
   'e5-small': {
@@ -473,7 +537,20 @@ export async function syncVectorIndex(runtimeDir, dbPath, opts = {}) {
     const t0 = Date.now();
     let srcDb = null;
     let vDb = null;
+    let onnxLock = null;
     try {
+      onnxLock = await acquireSharedOnnxLock(pid, opts.lockWaitMs ?? 90000);
+      if (!onnxLock.acquired) {
+        runtimeState.phase = runtimeState.indexedDocs > 0 ? 'ready' : 'idle';
+        return {
+          ok: false,
+          deferred: Boolean(onnxLock.deferred),
+          aborted: Boolean(onnxLock.aborted),
+          lockedByPid: onnxLock.lockedByPid || 0,
+          reason: onnxLock.aborted ? 'aborted' : 'onnx_busy_in_other_ide',
+          elapsedMs: Date.now() - t0
+        };
+      }
       const extractor = await ensurePipelineLoaded(runtimeDir, pid);
       srcDb = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
       vDb = openVectorDb(sqlite, dbPath, false);
@@ -696,6 +773,7 @@ export async function syncVectorIndex(runtimeDir, dbPath, opts = {}) {
     } finally {
       if (srcDb) try { srcDb.close(); } catch (e) {}
       if (vDb) try { vDb.close(); } catch (e) {}
+      try { releaseSharedOnnxLock(onnxLock); } catch (e) {}
       __indexPromise = null;
     }
   })();

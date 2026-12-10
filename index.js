@@ -255,7 +255,54 @@ const ASAR_PATH = isMac
       : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity', 'resources', 'app.asar'));
 const HASH_FILE = path.join(__dirname, "backups", "patch-hash.json");
 const SETTINGS_FILE = path.join(__dirname, "backups", "settings.json");
+const CROSSMEM_CONFIG_FILE = path.join(os.homedir(), ".crossmem", "config.json");
 const BOOKMARKS_FILE = path.join(__dirname, "backups", "bookmarks.json");
+
+function readCrossmemGlobalSearchSync() {
+  try {
+    if (!fs.existsSync(CROSSMEM_CONFIG_FILE)) return null;
+    const raw = JSON.parse(fs.readFileSync(CROSSMEM_CONFIG_FILE, "utf8"));
+    const s = raw && typeof raw.search === "object" ? raw.search : null;
+    if (!s) return null;
+    return {
+      smartSearch: s.smartSearch !== false,
+      graphEnabled: s.graphEnabled !== false,
+      vectorEnabled: s.vectorEnabled === true,
+      vectorModel: normalizeVectorProfile(s.vectorModel),
+      decisionRerankEnabled: s.rerankEnabled === true,
+      syncedAt: Number(s.syncedAt) || 0
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeCrossmemGlobalSearchSync(tk, syncedAt) {
+  if (!tk || typeof tk !== "object") return;
+  try {
+    if (!fs.existsSync(path.dirname(CROSSMEM_CONFIG_FILE))) return;
+    let cur = {};
+    if (fs.existsSync(CROSSMEM_CONFIG_FILE)) {
+      cur = JSON.parse(fs.readFileSync(CROSSMEM_CONFIG_FILE, "utf8")) || {};
+    }
+    const prevSearch = (cur.search && typeof cur.search === "object") ? cur.search : {};
+    cur.search = {
+      ...prevSearch,
+      smartSearch: tk.smartSearch !== false,
+      graphEnabled: tk.graphEnabled !== false,
+      vectorEnabled: tk.vectorEnabled === true,
+      vectorModel: normalizeVectorProfile(tk.vectorModel),
+      rerankEnabled: tk.decisionRerankEnabled === true,
+      syncedAt: Number(syncedAt) || Date.now()
+    };
+    const tmp = `${CROSSMEM_CONFIG_FILE}.agy-${process.pid}-${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(cur, null, 2) + "\n", "utf8");
+    try { fs.renameSync(tmp, CROSSMEM_CONFIG_FILE); } catch (e) {
+      fs.writeFileSync(CROSSMEM_CONFIG_FILE, JSON.stringify(cur, null, 2) + "\n", "utf8");
+      try { fs.unlinkSync(tmp); } catch (e2) {}
+    }
+  } catch (e) {}
+}
 const UNINSTALL_LOCK_FILE = path.join(__dirname, "backups", "uninstalling.lock");
 
 const VALID_UI_LANGS = new Set(["en", "ru", "zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
@@ -328,6 +375,21 @@ function getSettings() {
         } else {
           delete out.toolkitSettings;
         }
+        // Two-way sync of GLOBAL search/ONNX settings with CrossMem (~/.crossmem/config.json)
+        // while keeping UI toggles, chatWidth, quotas, and Chronicle profiles strictly per-IDE!
+        const cmSearch = readCrossmemGlobalSearchSync();
+        const localSearchSyncedAt = Number(parsed.searchSyncedAt) || 0;
+        if (cmSearch && cmSearch.syncedAt > localSearchSyncedAt) {
+          out.toolkitSettings = sanitizeToolkitSettings({
+            ...(out.toolkitSettings || DEFAULT_TOOLKIT_SETTINGS),
+            smartSearch: cmSearch.smartSearch,
+            graphEnabled: cmSearch.graphEnabled,
+            vectorEnabled: cmSearch.vectorEnabled,
+            vectorModel: cmSearch.vectorModel,
+            decisionRerankEnabled: cmSearch.decisionRerankEnabled
+          });
+          out.searchSyncedAt = cmSearch.syncedAt;
+        }
         if (parsed.uiLang && VALID_UI_LANGS.has(parsed.uiLang)) {
           out.uiLang = parsed.uiLang;
         } else {
@@ -355,17 +417,26 @@ function saveSettings(patch) {
     if (patch.updateChannel === "stable" || patch.updateChannel === "beta") {
       next.updateChannel = patch.updateChannel;
     }
+    let searchChanged = false;
     if (patch.toolkitSettings && typeof patch.toolkitSettings === "object") {
+      const searchKeys = ["smartSearch", "graphEnabled", "vectorEnabled", "vectorModel", "decisionRerankEnabled"];
+      searchChanged = searchKeys.some((k) => patch.toolkitSettings[k] !== undefined);
       next.toolkitSettings = sanitizeToolkitSettings({
         ...(cur.toolkitSettings || DEFAULT_TOOLKIT_SETTINGS),
         ...patch.toolkitSettings
       });
+      if (searchChanged) {
+        next.searchSyncedAt = Date.now();
+      }
     }
     if (typeof patch.uiLang === "string" && VALID_UI_LANGS.has(patch.uiLang)) {
       next.uiLang = patch.uiLang;
     }
     if (typeof patch.preferredLocale === "string" && patch.preferredLocale !== "en" && VALID_UI_LANGS.has(patch.preferredLocale)) {
       next.preferredLocale = patch.preferredLocale;
+    }
+    if (searchChanged && next.toolkitSettings) {
+      writeCrossmemGlobalSearchSync(next.toolkitSettings, next.searchSyncedAt);
     }
   }
   try {

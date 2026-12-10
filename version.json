@@ -1,10 +1,10 @@
 {
-  "version": "5.4.4",
-  "crossmemVersion": "1.7.4",
+  "version": "5.5.0",
+  "crossmemVersion": "1.7.5",
   "channel": "stable",
   "backendApiVersion": 17,
-  "releasedAt": "2026-12-10T14:37:00.000Z",
-  "changelog": "AntiGravity Features v5.4.4 + CrossMem v1.7.4 (Stable): убрано 35-секундное ожидание и всплытие чёрных консольных окон при запуске ярлыка Codex (CrossMem) за счёт прямого MSIX AppExecutionAlias (chatgpt-desktop.exe, ~5 мс без PowerShell и cmd.exe); добавлен мгновенный статус подгрузки («…») при переключении чатов в Codex — старые цифры чужого чата больше не мелькают; убран дубль MCP-серверов в agy CLI-воркере (--include-default-customizations=false, экономия ~460 МБ RAM); ускорена автовыгрузка локальной ONNX-модели после простоя с 15 до 3 минут.",
+  "releasedAt": "2026-12-10T15:00:00.000Z",
+  "changelog": "AntiGravity Features v5.5.0 + CrossMem v1.7.5 (Stable): динамическое чтение AppExecutionAlias из AppxManifest.xml (плюс поддержка не-Store Windows .exe, macOS и Linux); двусторонняя синхронизация глобальных настроек ONNX/AI-поиска между AntiGravity Features и CrossMem + межпроцессный замок onnx-indexing.lock (исключает параллельный запуск двух нейросетей); самовосстанавливающийся watchdog в Core Daemon (телеметрия RAM/WAL, сброс давления >380 МБ, чистка %TEMP%/cm-cx-*, безопасный рипер сиротских воркеров); встроенный pre-release аудит утечек и защита нумерации версий (без 4, 13, 17, 666).",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",
