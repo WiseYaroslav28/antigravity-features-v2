@@ -1,10 +1,10 @@
 {
-  "version": "5.5.2",
-  "crossmemVersion": "1.7.7",
+  "version": "5.6.0",
+  "crossmemVersion": "1.8.0",
   "channel": "stable",
-  "backendApiVersion": 17,
-  "releasedAt": "2026-12-10T15:30:00.000Z",
-  "changelog": "AntiGravity Features v5.5.2 + CrossMem v1.7.7 (Stable): исправлен путь создания ярлыка Codex (CrossMem) для рабочих столов OneDrive и локализованных версий Windows (через SpecialFolder.Desktop); устранён race condition при переключении/открытии чата, из-за которого «Память проекта» могла на секунду показать «0 / Автономный чат / Без папки» до прихода ответа проекта — теперь на время подгрузки всегда показывается явный индикатор «⏳ Загружаю…» и «…» в шапке.",
+  "backendApiVersion": 18,
+  "releasedAt": "2026-12-10T23:25:00.000Z",
+  "changelog": "AntiGravity Features v5.6.0 + CrossMem v1.8.0 (Stable): единый гибкий 1-в-1 поиск (Все чаты / Проект / Текущий чат + мульти-выбор IDE AGY · Codex · Claude в любой комбинации + роли Все / Вы / ИИ + Субагенты); стратегия Narrow-First в SKILL.md для агентов; независимые per-IDE настройки поиска с общим на весь ПК векторным индексом и кнопкой «Применить ко всем IDE»; расширенные эмбеддинги (локальный ONNX CPU, локальный Ollama GPU bge-m3/qwen3-embedding/nomic-embed-text, Gemini API gemini-embedding-001) и переранжировщик Rerank (Gemini Decision ~0.3с, офлайн Ollama, API LLM без траты CLI-лимитов) на всех 12 языках; исправлена постоянная нагрузка CPU от WmiPrvSE.exe на Windows в exit_patcher.cjs (zero-WMI кэширование PID через Get-Process + process.kill(pid, 0), спасибо @BasimovIF-AI за #12).",
   "requiresRestart": false,
   "files": [
     "auto_patcher.cjs",

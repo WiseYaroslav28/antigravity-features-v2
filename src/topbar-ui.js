@@ -643,6 +643,10 @@ function initLanguageSwitcher() {
 
             <!-- TAB 2: SEARCH & MEMORY -->
             <div class="agy-tab-pane" id="agy-pane-search">
+                <div id="tk-search-profile-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:9px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.24);font-size:11px;margin-bottom:8px;">
+                    <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#e2e8f0;"><span style="width:6px;height:6px;border-radius:999px;background:#34d399;flex-shrink:0;"></span><span id="tk-search-profile-lbl">Profile: AntiGravity · independent per IDE</span></span>
+                    <button type="button" class="agy-mod-app-btn" id="tk-search-apply-all-btn" style="padding:3px 8px;font-size:10.5px;border-radius:7px;white-space:nowrap;">Apply to all IDEs</button>
+                </div>
                 <button type="button" class="agy-export-btn" id="tk-btn-open-search">
                     <span class="agy-export-left">${AGY_TOP_ICONS.search}<span id="tk-lbl-open-search">Search conversations</span></span>
                     <span class="agy-md-pill">${searchShortcutLabel}</span>
@@ -674,17 +678,32 @@ function initLanguageSwitcher() {
                     <div class="update-toggle-row agy-row-divider" id="tk-row-vector">
                         <div class="agy-row-text">
                             <span class="update-toggle-label" id="tk-lbl-vector">AI semantic search</span>
-                            <span class="agy-row-hint" id="tk-hint-vector">Finds chats by meaning &amp; synonyms (local ONNX)</span>
+                            <span class="agy-row-hint" id="tk-hint-vector">Finds chats by meaning &amp; synonyms (ONNX / Ollama / Gemini)</span>
                         </div>
                         <div class="update-toggle-switch" id="tk-sw-vector" role="switch" aria-checked="false">
                             <div class="update-toggle-knob"></div>
                         </div>
                     </div>
                     <div class="agy-vec-panel" id="tk-vec-panel" style="display:none;">
+                        <div class="agy-row-hint" id="tk-vec-global-note" style="font-size:10.5px;opacity:0.85;">Shared index across all IDEs on this PC (no duplicate models).</div>
+                        <div class="agy-seg-group agy-vec-seg" id="tk-seg-embed-prov">
+                            <button type="button" class="agy-seg-btn active" data-provider="onnx" id="tk-emb-p-onnx">ONNX · CPU</button>
+                            <button type="button" class="agy-seg-btn" data-provider="ollama" id="tk-emb-p-ollama">Ollama · GPU</button>
+                            <button type="button" class="agy-seg-btn" data-provider="gemini" id="tk-emb-p-gemini">Gemini API</button>
+                        </div>
                         <div class="agy-seg-group agy-vec-seg" id="tk-seg-vec-model">
                             <button type="button" class="agy-seg-btn active" data-model="e5-small" id="tk-vec-m-fast">Fast · 130 MB</button>
                             <button type="button" class="agy-seg-btn" data-model="gemma-300m" id="tk-vec-m-acc">Accurate · 210 MB</button>
                         </div>
+                        <div id="tk-vec-ollama-wrap" style="display:none;flex-direction:column;gap:6px;">
+                            <div style="display:flex;gap:4px;flex-wrap:wrap;" id="tk-vec-ollama-presets">
+                                <button type="button" class="agy-mod-app-btn" data-ollama-embed="bge-m3" style="padding:2px 7px;font-size:10.5px;border-radius:6px;">bge-m3</button>
+                                <button type="button" class="agy-mod-app-btn" data-ollama-embed="qwen3-embedding" style="padding:2px 7px;font-size:10.5px;border-radius:6px;">qwen3-embedding</button>
+                                <button type="button" class="agy-mod-app-btn" data-ollama-embed="nomic-embed-text" style="padding:2px 7px;font-size:10.5px;border-radius:6px;">nomic-embed-text</button>
+                            </div>
+                            <input type="text" id="tk-vec-ollama-inp" class="agy-byok-inp" value="bge-m3" placeholder="bge-m3, qwen3-embedding, nomic-embed-text…" style="width:100%;font-size:11.5px;padding:5px 8px;" />
+                        </div>
+                        <div class="agy-row-hint" id="tk-vec-gemini-note" style="display:none;font-size:10.5px;">Uses your saved Gemini API key (gemini-embedding-001 · 768d).</div>
                         <div class="agy-vec-status-row">
                             <span class="agy-vec-dot" id="tk-vec-dot"></span>
                             <span class="agy-vec-status-txt" id="tk-vec-status-txt">Optional · 0 MB until downloaded</span>
@@ -700,12 +719,20 @@ function initLanguageSwitcher() {
                     </div>
                     <div class="update-toggle-row agy-row-divider" id="tk-row-search-rerank">
                         <div class="agy-row-text">
-                            <span class="update-toggle-label" id="tk-lbl-search-rerank">Precision Rerank (Gemini)</span>
-                            <span class="agy-row-hint" id="tk-hint-search-rerank">Add a free API key in the AI tab to enable</span>
+                            <span class="update-toggle-label" id="tk-lbl-search-rerank">Precision Rerank</span>
+                            <span class="agy-row-hint" id="tk-hint-search-rerank">Re-orders top-12 hits via Gemini Decision, offline Ollama, or API LLM</span>
                         </div>
-                        <button type="button" class="agy-byok-goto-btn" id="tk-btn-goto-ai">Setup →</button>
-                        <div class="update-toggle-switch" id="tk-sw-search-rerank" role="switch" aria-checked="false" style="display:none;">
+                        <button type="button" class="agy-byok-goto-btn" id="tk-btn-goto-ai" style="display:none;">Setup →</button>
+                        <div class="update-toggle-switch" id="tk-sw-search-rerank" role="switch" aria-checked="false">
                             <div class="update-toggle-knob"></div>
+                        </div>
+                    </div>
+                    <div class="agy-vec-panel" id="tk-rerank-panel" style="display:none;">
+                        <div class="agy-row-hint" id="tk-rerank-engine-lbl" style="font-size:10.5px;">Rerank engine:</div>
+                        <div class="agy-seg-group agy-vec-seg" id="tk-seg-rerank-engine">
+                            <button type="button" class="agy-seg-btn active" data-engine="decision" id="tk-rr-e-decision">Decision · 0.3s</button>
+                            <button type="button" class="agy-seg-btn" data-engine="ollama" id="tk-rr-e-ollama">Ollama · offline</button>
+                            <button type="button" class="agy-seg-btn" data-engine="llm" id="tk-rr-e-llm">API LLM</button>
                         </div>
                     </div>
                 </div>
@@ -3300,20 +3327,21 @@ function initLanguageSwitcher() {
         const keys = (!byokUnavailable && st && Array.isArray(st.keys)) ? st.keys : [];
         if (tabAiDot) tabAiDot.classList.toggle('show', configured);
 
-        // Bridge row inside Search tab (Layer 4 Rerank)
+        // Bridge row inside Search tab (Layer 4 Rerank — supports Gemini Decision, offline Ollama, or API LLM)
+        const rerankPanel = document.getElementById('tk-rerank-panel');
         if (btnGotoAi && swSearchRerank && hintSearchRerank) {
-            if (configured) {
-                btnGotoAi.style.display = 'none';
-                swSearchRerank.style.display = '';
-                const rrOn = cfg.decisionRerankEnabled === true;
-                swSearchRerank.classList.toggle('active', rrOn);
-                swSearchRerank.setAttribute('aria-checked', String(rrOn));
-                hintSearchRerank.textContent = tk('byokRerankHint');
-            } else {
-                btnGotoAi.style.display = '';
-                swSearchRerank.style.display = 'none';
-                hintSearchRerank.textContent = tk('searchRerankNeedKey');
-            }
+            const rrOn = cfg.decisionRerankEnabled === true;
+            const rrEng = ['decision', 'ollama', 'llm'].includes(cfg.rerankEngine) ? cfg.rerankEngine : 'decision';
+            swSearchRerank.style.display = '';
+            swSearchRerank.classList.toggle('active', rrOn);
+            swSearchRerank.setAttribute('aria-checked', String(rrOn));
+            const needKeySetup = rrOn && rrEng === 'decision' && !configured;
+            btnGotoAi.style.display = needKeySetup ? '' : 'none';
+            hintSearchRerank.textContent = needKeySetup ? tk('searchRerankNeedKey') : tk('searchRerankSubMulti');
+            if (rerankPanel) rerankPanel.style.display = rrOn ? 'flex' : 'none';
+            document.querySelectorAll('#tk-seg-rerank-engine .agy-seg-btn').forEach((b) => {
+                b.classList.toggle('active', b.getAttribute('data-engine') === rrEng);
+            });
         }
 
         // Show Google Gemini stats card below Connected Models ONLY when a Gemini key is configured!
@@ -4546,13 +4574,32 @@ function initLanguageSwitcher() {
         const memBadge = document.getElementById('tk-mem-layers-badge');
 
         const vecOn = cfg.vectorEnabled === true;
+        const embProv = ['onnx', 'ollama', 'gemini'].includes(cfg.embeddingProvider) ? cfg.embeddingProvider : 'onnx';
         const selModel = cfg.vectorModel === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
+        const ollamaEmbModel = String(cfg.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
         const st = lastVectorStatus;
 
         if (swVec) {
             swVec.classList.toggle('active', vecOn);
             swVec.setAttribute('aria-checked', String(vecOn));
         }
+
+        document.querySelectorAll('#tk-seg-embed-prov .agy-seg-btn').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-provider') === embProv);
+        });
+        const segVecModel = document.getElementById('tk-seg-vec-model');
+        const ollamaWrap = document.getElementById('tk-vec-ollama-wrap');
+        const ollamaInp = document.getElementById('tk-vec-ollama-inp');
+        const geminiNote = document.getElementById('tk-vec-gemini-note');
+        if (segVecModel) segVecModel.style.display = embProv === 'onnx' ? '' : 'none';
+        if (ollamaWrap) ollamaWrap.style.display = embProv === 'ollama' ? 'flex' : 'none';
+        if (geminiNote) geminiNote.style.display = embProv === 'gemini' ? '' : 'none';
+        if (ollamaInp && document.activeElement !== ollamaInp) ollamaInp.value = ollamaEmbModel;
+        document.querySelectorAll('#tk-vec-ollama-presets [data-ollama-embed]').forEach((b) => {
+            const isMatch = b.getAttribute('data-ollama-embed') === ollamaEmbModel;
+            b.style.borderColor = isMatch ? 'rgba(52,211,153,0.65)' : '';
+            b.style.color = isMatch ? '#6ee7b7' : '';
+        });
 
         document.querySelectorAll('#tk-seg-vec-model .agy-seg-btn').forEach((b) => {
             b.classList.toggle('active', b.getAttribute('data-model') === selModel);
@@ -4564,7 +4611,8 @@ function initLanguageSwitcher() {
         if (memBadge) {
             const parts = [cfg.smartSearch !== false ? 'FTS5+' : 'FTS5'];
             if (cfg.graphEnabled !== false) parts.push('Graph');
-            if (vecOn && st && st.modelReady) parts.push('AI');
+            if (vecOn && st && st.modelReady) parts.push(embProv === 'ollama' ? 'Ollama' : (embProv === 'gemini' ? 'Gemini' : 'AI'));
+            if (cfg.decisionRerankEnabled === true) parts.push('Rerank');
             parts.push('MCP');
             memBadge.textContent = parts.join(' · ');
         }
@@ -4586,8 +4634,12 @@ function initLanguageSwitcher() {
         const selProfileInfo = (st && Array.isArray(st.profiles))
             ? st.profiles.find((p) => p.id === selModel)
             : null;
-        const selCached = !!(st && st.runtimeInstalled && (selProfileInfo ? selProfileInfo.cached : st.modelCached));
-        const selReady = !!(st && st.modelProfile === selModel && st.modelReady);
+        const selCached = embProv !== 'onnx'
+            ? true
+            : !!(st && st.runtimeInstalled && (selProfileInfo ? selProfileInfo.cached : st.modelCached));
+        const selReady = embProv !== 'onnx'
+            ? !!(st && st.embeddingProvider === embProv && st.modelReady)
+            : !!(st && (!st.embeddingProvider || st.embeddingProvider === 'onnx') && st.modelProfile === selModel && st.modelReady);
 
         if (dotEl) {
             dotEl.className = 'agy-vec-dot' + (isBusy ? ' busy' : (phase === 'error' ? ' err' : (selReady ? ' ready' : '')));
@@ -4626,7 +4678,7 @@ function initLanguageSwitcher() {
             const needDownloadOrIndex = !isBusy && (!selCached || !selReady);
             instBtn.style.display = needDownloadOrIndex ? '' : 'none';
             instBtn.disabled = isBusy;
-            instBtn.textContent = tk('vecDownloadBtn');
+            instBtn.textContent = embProv === 'onnx' ? tk('vecDownloadBtn') : tk('vecSyncBtn');
         }
         if (syncBtn) {
             const canSyncMore = !isBusy && selReady && st && Number(st.totalDocs || 0) > Number(st.indexedDocs || 0);
@@ -4635,7 +4687,7 @@ function initLanguageSwitcher() {
             syncBtn.textContent = tk('vecSyncBtn');
         }
         if (rmBtn) {
-            rmBtn.style.display = (!isBusy && st && st.runtimeInstalled) ? '' : 'none';
+            rmBtn.style.display = (embProv === 'onnx' && !isBusy && st && st.runtimeInstalled) ? '' : 'none';
             rmBtn.textContent = tk('vecRemoveBtn');
         }
     }
@@ -4644,8 +4696,11 @@ function initLanguageSwitcher() {
         try {
             const api = window.__agy_toolkit_api;
             const cfg = api ? api.getSettings() : {};
+            const embProv = ['onnx', 'ollama', 'gemini'].includes(cfg.embeddingProvider) ? cfg.embeddingProvider : 'onnx';
             const selModel = cfg.vectorModel === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
-            const resp = await fetch('http://127.0.0.1:39228/vector-status?model=' + encodeURIComponent(selModel), { cache: 'no-store' });
+            const ollamaM = encodeURIComponent(String(cfg.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3');
+            const geminiM = encodeURIComponent(String(cfg.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001');
+            const resp = await fetch('http://127.0.0.1:39228/vector-status?model=' + encodeURIComponent(selModel) + '&provider=' + encodeURIComponent(embProv) + '&ollamaModel=' + ollamaM + '&geminiModel=' + geminiM, { cache: 'no-store' });
             if (resp.status === 404) {
                 vectorStatusUnavailable = true;
                 stopVectorPoll();
@@ -4763,8 +4818,10 @@ function initLanguageSwitcher() {
         if (memBadge) {
             const parts = [cfg.smartSearch !== false ? 'FTS5+' : 'FTS5'];
             if (cfg.graphEnabled !== false) parts.push('Graph');
-            if (cfg.vectorEnabled === true && lastVectorStatus && lastVectorStatus.modelReady) parts.push('AI');
-            if (cfg.decisionRerankEnabled === true && lastByokStatus && lastByokStatus.configured) parts.push('Rerank');
+            if (cfg.vectorEnabled === true && lastVectorStatus && lastVectorStatus.modelReady) {
+                parts.push(cfg.embeddingProvider === 'ollama' ? 'Ollama' : (cfg.embeddingProvider === 'gemini' ? 'Gemini' : 'AI'));
+            }
+            if (cfg.decisionRerankEnabled === true) parts.push('Rerank');
             parts.push('MCP');
             memBadge.textContent = parts.join(' · ');
         }
@@ -4809,6 +4866,9 @@ function initLanguageSwitcher() {
         setTxt('tk-w-full', tk('wFull'));
         setTxt('tk-lbl-pnav', tk('promptNav'));
         setTxt('tk-lbl-quota', tk('quotaToggle'));
+        setTxt('tk-search-profile-lbl', tk('searchProfileBar'));
+        const searchApplyAllEl = document.getElementById('tk-search-apply-all-btn');
+        if (searchApplyAllEl && !searchApplyAllEl.dataset.busy) searchApplyAllEl.textContent = tk('searchApplyAllBtn');
         setTxt('tk-sec-mem', tk('memSection'));
         setTxt('tk-lbl-smart-search', tk('memSmartSearch'));
         setTxt('tk-hint-smart-search', tk('memSmartSearchHint'));
@@ -4816,9 +4876,20 @@ function initLanguageSwitcher() {
         setTxt('tk-hint-graph', tk('memGraphHint'));
         setTxt('tk-lbl-vector', tk('memVector'));
         setTxt('tk-hint-vector', tk('memVectorHint'));
+        setTxt('tk-vec-global-note', tk('searchEmbedGlobalNote'));
+        setTxt('tk-emb-p-onnx', tk('searchEmbedOnnx'));
+        setTxt('tk-emb-p-ollama', tk('searchEmbedOllama'));
+        setTxt('tk-emb-p-gemini', tk('searchEmbedGemini'));
+        const ollamaEmbInpI18n = document.getElementById('tk-vec-ollama-inp');
+        if (ollamaEmbInpI18n) ollamaEmbInpI18n.placeholder = tk('searchOllamaEmbedPh');
+        setTxt('tk-vec-gemini-note', tk('searchGeminiEmbedSub'));
         setTxt('tk-vec-m-fast', tk('vecFast'));
         setTxt('tk-vec-m-acc', tk('vecAccurate'));
-        setTxt('tk-lbl-search-rerank', tk('byokRerank'));
+        setTxt('tk-lbl-search-rerank', tk('searchRerankTitle'));
+        setTxt('tk-rerank-engine-lbl', tk('searchRerankEngineLbl'));
+        setTxt('tk-rr-e-decision', tk('searchRerankDecision'));
+        setTxt('tk-rr-e-ollama', tk('searchRerankOllama'));
+        setTxt('tk-rr-e-llm', tk('searchRerankLlm'));
         setTxt('tk-btn-goto-ai', tk('searchRerankSetupBtn'));
         setTxt('tk-sec-byok-restart', tk('byokSection'));
         setTxt('tk-hint-byok-restart', tk('searchRestartHint'));
@@ -5222,6 +5293,31 @@ function initLanguageSwitcher() {
             renderToolkitControls();
         });
     }
+    const searchApplyAllBtn = document.getElementById('tk-search-apply-all-btn');
+    if (searchApplyAllBtn) {
+        searchApplyAllBtn.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            searchApplyAllBtn.dataset.busy = '1';
+            searchApplyAllBtn.disabled = true;
+            try {
+                const r = await fetch('http://127.0.0.1:39228/api/crossmem/apply-profile-all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sections: ['search'] }),
+                });
+                const d = await r.json().catch(() => ({}));
+                searchApplyAllBtn.textContent = d?.ok ? tk('searchApplyAllDone') : tk('searchApplyAllErr');
+            } catch {
+                searchApplyAllBtn.textContent = tk('searchApplyAllErr');
+            } finally {
+                setTimeout(() => {
+                    delete searchApplyAllBtn.dataset.busy;
+                    searchApplyAllBtn.disabled = false;
+                    searchApplyAllBtn.textContent = tk('searchApplyAllBtn');
+                }, 1800);
+            }
+        });
+    }
     const rowVector = document.getElementById('tk-row-vector');
     if (rowVector) {
         rowVector.addEventListener('click', async (e) => {
@@ -5233,13 +5329,54 @@ function initLanguageSwitcher() {
             renderToolkitControls();
             if (nextEnabled) {
                 const st = await fetchVectorStatus(true);
-                if (st && st.runtimeInstalled && st.modelCached && !st.busy && Number(st.indexedDocs || 0) < Number(st.totalDocs || 0)) {
+                const prov = ['onnx', 'ollama', 'gemini'].includes(cur.embeddingProvider) ? cur.embeddingProvider : 'onnx';
+                if (st && (prov !== 'onnx' || (st.runtimeInstalled && st.modelCached)) && !st.busy && Number(st.indexedDocs || 0) < Number(st.totalDocs || 0)) {
                     try {
-                        await fetch('http://127.0.0.1:39228/vector-reindex?model=' + encodeURIComponent(cur.vectorModel || 'e5-small'));
+                        await fetch('http://127.0.0.1:39228/vector-reindex?model=' + encodeURIComponent(cur.vectorModel || 'e5-small') + '&provider=' + encodeURIComponent(prov) + '&ollamaModel=' + encodeURIComponent(cur.ollamaEmbedModel || 'bge-m3') + '&geminiModel=' + encodeURIComponent(cur.geminiEmbedModel || 'gemini-embedding-001'));
                         void fetchVectorStatus(true);
                     } catch (err) {}
                 }
             }
+        });
+    }
+    document.querySelectorAll('#tk-seg-embed-prov .agy-seg-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const nextProv = ['onnx', 'ollama', 'gemini'].includes(btn.getAttribute('data-provider')) ? btn.getAttribute('data-provider') : 'onnx';
+            window.__agy_toolkit_api.saveSettings({ embeddingProvider: nextProv });
+            renderToolkitControls();
+            void fetchVectorStatus(true);
+        });
+    });
+    document.querySelectorAll('#tk-vec-ollama-presets [data-ollama-embed]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const m = String(btn.getAttribute('data-ollama-embed') || '').trim();
+            if (!m) return;
+            const inp = document.getElementById('tk-vec-ollama-inp');
+            if (inp) inp.value = m;
+            window.__agy_toolkit_api.saveSettings({ ollamaEmbedModel: m });
+            renderToolkitControls();
+            void fetchVectorStatus(true);
+        });
+    });
+    const ollamaEmbedInp = document.getElementById('tk-vec-ollama-inp');
+    if (ollamaEmbedInp) {
+        const saveOllamaEmbed = () => {
+            if (!window.__agy_toolkit_api) return;
+            const v = String(ollamaEmbedInp.value || '').trim();
+            if (!v) return;
+            window.__agy_toolkit_api.saveSettings({ ollamaEmbedModel: v });
+            renderToolkitControls();
+            void fetchVectorStatus(true);
+        };
+        ollamaEmbedInp.addEventListener('click', (e) => e.stopPropagation());
+        ollamaEmbedInp.addEventListener('change', saveOllamaEmbed);
+        ollamaEmbedInp.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') saveOllamaEmbed();
         });
     }
     document.querySelectorAll('#tk-seg-vec-model .agy-seg-btn').forEach((btn) => {
@@ -5258,11 +5395,14 @@ function initLanguageSwitcher() {
             e.stopPropagation();
             if (!window.__agy_toolkit_api) return;
             const cur = window.__agy_toolkit_api.getSettings();
+            const prov = ['onnx', 'ollama', 'gemini'].includes(cur.embeddingProvider) ? cur.embeddingProvider : 'onnx';
             const model = cur.vectorModel === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
-            window.__agy_toolkit_api.saveSettings({ vectorEnabled: true, vectorModel: model });
+            const ollamaM = String(cur.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
+            const geminiM = String(cur.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001';
+            window.__agy_toolkit_api.saveSettings({ vectorEnabled: true, vectorModel: model, embeddingProvider: prov, ollamaEmbedModel: ollamaM, geminiEmbedModel: geminiM });
             vecInstallBtn.disabled = true;
             try {
-                const resp = await fetch('http://127.0.0.1:39228/vector-install?model=' + encodeURIComponent(model), { cache: 'no-store' });
+                const resp = await fetch('http://127.0.0.1:39228/vector-install?model=' + encodeURIComponent(model) + '&provider=' + encodeURIComponent(prov) + '&ollamaModel=' + encodeURIComponent(ollamaM) + '&geminiModel=' + encodeURIComponent(geminiM), { cache: 'no-store' });
                 if (resp.status === 404) {
                     vectorStatusUnavailable = true;
                     renderVectorPanel();
@@ -5284,10 +5424,13 @@ function initLanguageSwitcher() {
             e.stopPropagation();
             if (!window.__agy_toolkit_api) return;
             const cur = window.__agy_toolkit_api.getSettings();
+            const prov = ['onnx', 'ollama', 'gemini'].includes(cur.embeddingProvider) ? cur.embeddingProvider : 'onnx';
             const model = cur.vectorModel === 'gemma-300m' ? 'gemma-300m' : 'e5-small';
+            const ollamaM = String(cur.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
+            const geminiM = String(cur.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001';
             vecSyncBtn.disabled = true;
             try {
-                await fetch('http://127.0.0.1:39228/vector-reindex?model=' + encodeURIComponent(model), { cache: 'no-store' });
+                await fetch('http://127.0.0.1:39228/vector-reindex?model=' + encodeURIComponent(model) + '&provider=' + encodeURIComponent(prov) + '&ollamaModel=' + encodeURIComponent(ollamaM) + '&geminiModel=' + encodeURIComponent(geminiM), { cache: 'no-store' });
                 void fetchVectorStatus(true);
             } catch (err) {
                 vecSyncBtn.disabled = false;
@@ -5324,16 +5467,21 @@ function initLanguageSwitcher() {
     if (rowSearchRerank) {
         rowSearchRerank.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (!lastByokStatus || !lastByokStatus.configured) {
-                switchTab('ai');
-                return;
-            }
             if (!window.__agy_toolkit_api) return;
             const cur = window.__agy_toolkit_api.getSettings();
             window.__agy_toolkit_api.saveSettings({ decisionRerankEnabled: cur.decisionRerankEnabled !== true });
             renderToolkitControls();
         });
     }
+    document.querySelectorAll('#tk-seg-rerank-engine .agy-seg-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!window.__agy_toolkit_api) return;
+            const nextEng = ['decision', 'ollama', 'llm'].includes(btn.getAttribute('data-engine')) ? btn.getAttribute('data-engine') : 'decision';
+            window.__agy_toolkit_api.saveSettings({ rerankEngine: nextEng });
+            renderToolkitControls();
+        });
+    });
     const byokRestartBtn = document.getElementById('tk-byok-restart-btn');
     if (byokRestartBtn) {
         byokRestartBtn.addEventListener('click', async (e) => {

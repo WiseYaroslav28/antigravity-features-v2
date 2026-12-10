@@ -171,18 +171,80 @@ function log(msg) {
   } catch (e) {}
 }
 
+let trackedWinPids = null;
+
+function isPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    // EPERM means the process still exists under different privileges
+    return Boolean(e && e.code === 'EPERM');
+  }
+}
+
+function fetchWindowsAntigravityPids() {
+  // Primary: PowerShell Get-Process uses NtQuerySystemInformation directly — ZERO WMI / ZERO WmiPrvSE.exe CPU!
+  try {
+    const out = execFileSync(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        "(Get-Process -Name 'Antigravity' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id) -join ','"
+      ],
+      { encoding: 'utf8', windowsHide: true, timeout: 5000 }
+    );
+    const pids = String(out || '')
+      .trim()
+      .split(',')
+      .map((s) => parseInt(s.trim(), 10))
+      .filter((n) => Number.isInteger(n) && n > 0);
+    return { ok: true, pids };
+  } catch (psErr) {
+    // Fallback ONLY if powershell.exe is blocked by corporate policy: parse tasklist CSV once
+    try {
+      const output = execFileSync(
+        'tasklist',
+        ['/FI', 'IMAGENAME eq Antigravity.exe', '/FO', 'CSV', '/NH'],
+        { encoding: 'utf8', windowsHide: true, timeout: 4000 }
+      );
+      const pids = [];
+      for (const line of String(output || '').split(/\r?\n/)) {
+        const m = line.match(/^"Antigravity\.exe"\s*,\s*"(\d+)"/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (Number.isInteger(n) && n > 0) pids.push(n);
+        }
+      }
+      return { ok: true, pids };
+    } catch (tlErr) {
+      return { ok: false, pids: [] };
+    }
+  }
+}
+
 function isAntigravityRunning() {
   try {
     if (isMac || isLinux) {
       const out = execSync(`pgrep -f "${EXE_PATH}"`, { encoding: 'utf8' }).trim();
       return out.length > 0;
     } else {
-      const output = execFileSync('tasklist', ['/FI', 'IMAGENAME eq Antigravity.exe', '/NH'], { encoding: 'utf8', windowsHide: true, timeout: 4000 });
-      return output.includes('Antigravity.exe');
+      // Fast path (~0.01ms, 0 child processes, 0 WMI): check cached Antigravity.exe PIDs via process.kill(pid, 0)
+      if (Array.isArray(trackedWinPids) && trackedWinPids.length > 0) {
+        trackedWinPids = trackedWinPids.filter(isPidAlive);
+        if (trackedWinPids.length > 0) return true;
+      }
+      // Refresh PID list ONLY on first start or after all tracked PIDs exited (catches secondary windows)
+      const res = fetchWindowsAntigravityPids();
+      if (!res.ok) return true; // Fail safe: transient errors must never trigger false exit in silent mode
+      trackedWinPids = res.pids;
+      return trackedWinPids.length > 0;
     }
   } catch (e) {
-    // On POSIX, pgrep exits with code 1 when no process matches; on Windows, transient tasklist errors
-    // must fail safe (assume still running) so silent mode never triggers a false exit!
+    // On POSIX, pgrep exits with code 1 when no process matches; on Windows, transient errors fail safe.
     if ((isMac || isLinux) && e && e.status === 1) return false;
     return true;
   }
@@ -352,6 +414,8 @@ if (isRestartMode) {
       }
     } catch (e) {}
 
+    // Prime PID cache once after taskkill so subsequent ticks use 0.01ms process.kill(pid, 0)
+    trackedWinPids = null;
     let attempts = 0;
     const waitInterval = setInterval(() => {
       attempts++;
@@ -364,7 +428,7 @@ if (isRestartMode) {
     }, 400);
   }, 300);
 } else {
-  log("Silent exit-patcher armed. Waiting for AntiGravity to close normally...");
+  log("Silent exit-patcher armed (zero-WMI PID monitor). Waiting for AntiGravity to close normally...");
   let consecutiveStopped = 0;
   const checkInterval = setInterval(() => {
     try {
@@ -381,5 +445,5 @@ if (isRestartMode) {
         consecutiveStopped = 0;
       }
     } catch (e) {}
-  }, 1000);
+  }, 2000);
 }

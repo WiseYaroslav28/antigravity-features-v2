@@ -15,8 +15,12 @@ description: >-
 - **Local semantic ONNX search (`e5-small`) or AntiGravity-only graph lookup:** use **`search_conversations`**, **`read_conversation_turns`**, and **`get_related_conversations`** from `antigravity-features-v2` (works 100% offline with zero API keys, including RU↔EN concept matching when `vector=ON`).
 - **Never** shell-grep `~/.gemini/antigravity/brain/*/transcript.jsonl` when `search_conversations` is available — the SQLite index runs in ~15–40 ms and strips tool noise automatically.
 
-## 2. Progressive "Matryoshka" Retrieval (Keep Context Clean)
-1. **Narrow search (`search_conversations`):** start with `limit: 6` (up to `10` for broad topics), pass `workspace` (active project folder basename) when project-specific, pass `conversationId` when searching inside one thread, and keep `includeSubagents: false` unless inspecting subagent logs.
+## 2. Narrow-First "Matryoshka" Retrieval (Keep Context Clean)
+1. **Start narrow (`search_conversations` / `memory_search`), widen only if needed:**
+   - *Current chat only:* pass `conversationId` (or `sessionUid` in `crossmem`) — zero noise from neighbor chats.
+   - *Current project:* pass `workspace` (active project folder basename) + `scope: "project"` (and `sources: ["agy"]` / `["codex"]` / `["agy","codex"]` in `crossmem` to target any IDE combination).
+   - *All chats / global:* omit `workspace` or use `scope: "all"` only when narrow search misses or the user asks across projects.
+   - Start with `limit: 6` (up to `10` for broad topics), use `role: "user" | "agent"` when filtering speaker, and keep `includeSubagents: false` unless inspecting subagent logs.
 2. **Adapt to the `Capabilities:` header:**
    - `vector=ON`: send **1 natural-language semantic query** (RU↔EN cross-lingual supported); RRF merges `fts5`, `semantic`, and `hybrid` hits automatically.
    - `vector=OFF`: if the prompt uses abstract phrasing or synonyms, split into **2–3 short parallel keyword/root queries** (2–4 high-signal terms each).

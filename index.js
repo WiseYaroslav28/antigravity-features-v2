@@ -132,7 +132,7 @@ const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 17; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 18; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -258,19 +258,59 @@ const SETTINGS_FILE = path.join(__dirname, "backups", "settings.json");
 const CROSSMEM_CONFIG_FILE = path.join(os.homedir(), ".crossmem", "config.json");
 const BOOKMARKS_FILE = path.join(__dirname, "backups", "bookmarks.json");
 
+function normalizeEmbeddingProviderAgy(raw) {
+  const s = String(raw || "onnx").trim().toLowerCase();
+  return (s === "ollama" || s === "gemini") ? s : "onnx";
+}
+
+function normalizeRerankEngineAgy(raw) {
+  const s = String(raw || "decision").trim().toLowerCase();
+  return (s === "ollama" || s === "llm") ? s : "decision";
+}
+
+async function fetchCrossmemDaemonJson(reqPathWithQuery, opts = {}) {
+  const timeoutMs = Number(opts.timeoutMs) || 8000;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const resp = await fetch(`http://127.0.0.1:39229${reqPathWithQuery}`, {
+      method: opts.method || "GET",
+      headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      signal: ctrl.signal,
+      cache: "no-store"
+    });
+    if (!resp.ok) return null;
+    return await resp.json().catch(() => null);
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function readCrossmemGlobalSearchSync() {
   try {
     if (!fs.existsSync(CROSSMEM_CONFIG_FILE)) return null;
     const raw = JSON.parse(fs.readFileSync(CROSSMEM_CONFIG_FILE, "utf8"));
     const s = raw && typeof raw.search === "object" ? raw.search : null;
-    if (!s) return null;
+    const agyS = raw && raw.profiles && raw.profiles.agy && typeof raw.profiles.agy.search === "object"
+      ? raw.profiles.agy.search
+      : null;
+    if (!s && !agyS) return null;
+    const effPerIde = agyS || s || {};
+    const effGlobal = s || {};
     return {
-      smartSearch: s.smartSearch !== false,
-      graphEnabled: s.graphEnabled !== false,
-      vectorEnabled: s.vectorEnabled === true,
-      vectorModel: normalizeVectorProfile(s.vectorModel),
-      decisionRerankEnabled: s.rerankEnabled === true,
-      syncedAt: Number(s.syncedAt) || 0
+      smartSearch: effPerIde.smartSearch !== false,
+      graphEnabled: effPerIde.graphEnabled !== false,
+      vectorEnabled: effPerIde.vectorEnabled === true,
+      vectorModel: normalizeVectorProfile(effGlobal.vectorModel),
+      embeddingProvider: normalizeEmbeddingProviderAgy(effGlobal.embeddingProvider),
+      ollamaEmbedModel: typeof effGlobal.ollamaEmbedModel === "string" && effGlobal.ollamaEmbedModel.trim() ? effGlobal.ollamaEmbedModel.trim().slice(0, 120) : "bge-m3",
+      geminiEmbedModel: typeof effGlobal.geminiEmbedModel === "string" && effGlobal.geminiEmbedModel.trim() ? effGlobal.geminiEmbedModel.trim().slice(0, 120) : "gemini-embedding-001",
+      decisionRerankEnabled: effPerIde.rerankEnabled === true,
+      rerankEngine: normalizeRerankEngineAgy(effPerIde.rerankEngine),
+      syncedAt: Math.max(Number(effGlobal.syncedAt) || 0, Number(agyS?.syncedAt) || 0)
     };
   } catch (e) {
     return null;
@@ -285,15 +325,29 @@ function writeCrossmemGlobalSearchSync(tk, syncedAt) {
     if (fs.existsSync(CROSSMEM_CONFIG_FILE)) {
       cur = JSON.parse(fs.readFileSync(CROSSMEM_CONFIG_FILE, "utf8")) || {};
     }
+    const ts = Number(syncedAt) || Date.now();
     const prevSearch = (cur.search && typeof cur.search === "object") ? cur.search : {};
+    // Only GLOBAL physical embedding keys live in top-level `search` (shared across PC, no duplicate indexes).
     cur.search = {
       ...prevSearch,
+      vectorModel: normalizeVectorProfile(tk.vectorModel),
+      embeddingProvider: normalizeEmbeddingProviderAgy(tk.embeddingProvider),
+      ollamaEmbedModel: typeof tk.ollamaEmbedModel === "string" && tk.ollamaEmbedModel.trim() ? tk.ollamaEmbedModel.trim().slice(0, 120) : "bge-m3",
+      geminiEmbedModel: typeof tk.geminiEmbedModel === "string" && tk.geminiEmbedModel.trim() ? tk.geminiEmbedModel.trim().slice(0, 120) : "gemini-embedding-001",
+      syncedAt: ts
+    };
+    // Per-IDE search toggles belong strictly to `profiles.agy.search` (never clobbering Codex or Claude!).
+    if (!cur.profiles || typeof cur.profiles !== "object") cur.profiles = {};
+    if (!cur.profiles.agy || typeof cur.profiles.agy !== "object") cur.profiles.agy = {};
+    const prevAgySearch = (cur.profiles.agy.search && typeof cur.profiles.agy.search === "object") ? cur.profiles.agy.search : {};
+    cur.profiles.agy.search = {
+      ...prevAgySearch,
       smartSearch: tk.smartSearch !== false,
       graphEnabled: tk.graphEnabled !== false,
       vectorEnabled: tk.vectorEnabled === true,
-      vectorModel: normalizeVectorProfile(tk.vectorModel),
       rerankEnabled: tk.decisionRerankEnabled === true,
-      syncedAt: Number(syncedAt) || Date.now()
+      rerankEngine: normalizeRerankEngineAgy(tk.rerankEngine),
+      syncedAt: ts
     };
     const tmp = `${CROSSMEM_CONFIG_FILE}.agy-${process.pid}-${Date.now()}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(cur, null, 2) + "\n", "utf8");
@@ -320,7 +374,11 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   graphEnabled: true,
   vectorEnabled: false,
   vectorModel: "e5-small",
+  embeddingProvider: "onnx",
+  ollamaEmbedModel: "bge-m3",
+  geminiEmbedModel: "gemini-embedding-001",
   decisionRerankEnabled: false,
+  rerankEngine: "decision",
   projectMemoryEnabled: false,
   smartCompactEnabled: false,
   starPromptDone: false,
@@ -346,7 +404,11 @@ function sanitizeToolkitSettings(raw) {
     graphEnabled: merged.graphEnabled !== false,
     vectorEnabled: merged.vectorEnabled === true,
     vectorModel: normalizeVectorProfile(merged.vectorModel),
+    embeddingProvider: normalizeEmbeddingProviderAgy(merged.embeddingProvider),
+    ollamaEmbedModel: typeof merged.ollamaEmbedModel === "string" && merged.ollamaEmbedModel.trim() ? merged.ollamaEmbedModel.trim().slice(0, 120) : "bge-m3",
+    geminiEmbedModel: typeof merged.geminiEmbedModel === "string" && merged.geminiEmbedModel.trim() ? merged.geminiEmbedModel.trim().slice(0, 120) : "gemini-embedding-001",
     decisionRerankEnabled: merged.decisionRerankEnabled === true,
+    rerankEngine: normalizeRerankEngineAgy(merged.rerankEngine),
     projectMemoryEnabled: merged.projectMemoryEnabled === true,
     smartCompactEnabled: merged.smartCompactEnabled === true,
     modules: (merged.modules && typeof merged.modules === "object" && !Array.isArray(merged.modules))
@@ -386,7 +448,11 @@ function getSettings() {
             graphEnabled: cmSearch.graphEnabled,
             vectorEnabled: cmSearch.vectorEnabled,
             vectorModel: cmSearch.vectorModel,
-            decisionRerankEnabled: cmSearch.decisionRerankEnabled
+            embeddingProvider: cmSearch.embeddingProvider,
+            ollamaEmbedModel: cmSearch.ollamaEmbedModel,
+            geminiEmbedModel: cmSearch.geminiEmbedModel,
+            decisionRerankEnabled: cmSearch.decisionRerankEnabled,
+            rerankEngine: cmSearch.rerankEngine
           });
           out.searchSyncedAt = cmSearch.syncedAt;
         }
@@ -419,7 +485,7 @@ function saveSettings(patch) {
     }
     let searchChanged = false;
     if (patch.toolkitSettings && typeof patch.toolkitSettings === "object") {
-      const searchKeys = ["smartSearch", "graphEnabled", "vectorEnabled", "vectorModel", "decisionRerankEnabled"];
+      const searchKeys = ["smartSearch", "graphEnabled", "vectorEnabled", "vectorModel", "embeddingProvider", "ollamaEmbedModel", "geminiEmbedModel", "decisionRerankEnabled", "rerankEngine"];
       searchChanged = searchKeys.some((k) => patch.toolkitSettings[k] !== undefined);
       next.toolkitSettings = sanitizeToolkitSettings({
         ...(cur.toolkitSettings || DEFAULT_TOOLKIT_SETTINGS),
@@ -2477,6 +2543,11 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
       const savedTk = (getSettings().toolkitSettings || {});
+      const query = parsedUrl.searchParams.get('q') || '';
+      const scope = parsedUrl.searchParams.get('scope') || 'all';
+      const convId = parsedUrl.searchParams.get('convId') || '';
+      const role = parsedUrl.searchParams.get('role') || 'all';
+      const workspace = parsedUrl.searchParams.get('workspace') || '';
       const smartParam = parsedUrl.searchParams.get('smart');
       const smartEnabled = smartParam !== null ? (smartParam !== '0') : (savedTk.smartSearch !== false);
       const graphParam = parsedUrl.searchParams.get('graph');
@@ -2484,22 +2555,91 @@ const controlServer = http.createServer(async (req, res) => {
       const vecParam = parsedUrl.searchParams.get('vector');
       const vectorEnabled = vecParam !== null ? (vecParam === '1') : (savedTk.vectorEnabled === true);
       const vecModelParam = parsedUrl.searchParams.get('vectorModel') || savedTk.vectorModel || 'e5-small';
+      const embProvParam = normalizeEmbeddingProviderAgy(parsedUrl.searchParams.get('embeddingProvider') || savedTk.embeddingProvider);
       const rerankParam = parsedUrl.searchParams.get('rerank');
       const rerankEnabled = rerankParam !== null ? (rerankParam === '1') : (savedTk.decisionRerankEnabled === true);
-      const result = await searchConversationsLocal({
-        query: parsedUrl.searchParams.get('q') || '',
-        scope: parsedUrl.searchParams.get('scope') || 'all',
-        convId: parsedUrl.searchParams.get('convId') || '',
-        role: parsedUrl.searchParams.get('role') || 'all',
-        workspace: parsedUrl.searchParams.get('workspace') || '',
-        smart: smartEnabled,
-        graph: graphEnabled,
-        vector: vectorEnabled,
-        vectorModel: vecModelParam,
-        rerank: rerankEnabled,
-        includeSubagents: parsedUrl.searchParams.get('subagents') === '1',
-        limit: parsedUrl.searchParams.get('limit') || '25'
-      });
+      const rerankEngineParam = normalizeRerankEngineAgy(parsedUrl.searchParams.get('rerankEngine') || savedTk.rerankEngine);
+      const includeSubagents = parsedUrl.searchParams.get('subagents') === '1';
+      const limit = parsedUrl.searchParams.get('limit') || '25';
+      const rawSources = String(parsedUrl.searchParams.get('sources') || 'agy')
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter((s) => s === 'agy' || s === 'codex' || s === 'claude');
+      const sourcesList = rawSources.length ? Array.from(new Set(rawSources)) : ['agy'];
+      const hasExternalIde = sourcesList.some((s) => s !== 'agy') || !sourcesList.includes('agy');
+      const needsCrossmemEngine = hasExternalIde
+        || scope === 'project'
+        || (vectorEnabled && embProvParam !== 'onnx')
+        || (rerankEnabled && rerankEngineParam !== 'decision');
+
+      let result = null;
+      if (needsCrossmemEngine && query.trim()) {
+        const cmParams = new URLSearchParams({
+          q: query,
+          scope: scope === 'current' ? 'current' : (scope === 'project' ? 'project' : 'all'),
+          sources: sourcesList.join(','),
+          role: role === 'agent' ? 'assistant' : role,
+          subagents: includeSubagents ? '1' : '0',
+          rerank: rerankEnabled ? '1' : '0',
+          limit: String(limit),
+          hostSource: 'agy',
+          sessionUid: convId ? `agy:${convId}` : ''
+        });
+        if (workspace) cmParams.set('workspace', workspace);
+        const cmData = await fetchCrossmemDaemonJson(`/api/search?${cmParams.toString()}`, { timeoutMs: 9000 });
+        if (cmData && cmData.ok && Array.isArray(cmData.hits)) {
+          const engParts = [];
+          if (cmData.layers?.vector) engParts.push('hybrid');
+          if (cmData.layers?.rerank || cmData.rerank?.applied) engParts.push('rerank');
+          result = {
+            ok: true,
+            elapsedMs: Number(cmData.elapsedMs || 0),
+            engine: engParts.length ? engParts.join('+') : 'fts5',
+            results: cmData.hits.map((h) => {
+              const src = h.source || 'agy';
+              const uid = String(h.sessionUid || '');
+              const cid = src === 'agy' ? uid.replace(/^agy:/, '') : uid;
+              const rawSnip = String(h.snippet || '');
+              const normSnip = rawSnip.replace(/<mark>/gi, '[[').replace(/<\/mark>/gi, ']]');
+              return {
+                convId: cid,
+                sessionUid: uid,
+                source: src,
+                title: h.title || 'Untitled',
+                workspace: h.projectKey && h.projectKey !== 'global-unassigned' ? h.projectKey : (h.workspace || ''),
+                updatedAt: h.updatedAt || '',
+                role: h.role === 'assistant' ? 'agent' : (h.role || 'user'),
+                stepIndex: Number(h.turnIndex || 0),
+                snippet: normSnip,
+                matchAnchor: rawSnip.replace(/<\/?mark>/gi, '').slice(0, 80),
+                isCurrent: Boolean(convId && src === 'agy' && cid === convId),
+                matchSource: h.rerankScore !== undefined
+                  ? 'reranked'
+                  : (h.matchSource || (h.vectorScore ? 'hybrid' : 'fts')),
+                cosine: h.vectorScore || undefined,
+                rerankScore: h.rerankScore
+              };
+            })
+          };
+        }
+      }
+
+      if (!result) {
+        result = await searchConversationsLocal({
+          query,
+          scope: scope === 'project' ? 'all' : scope,
+          convId,
+          role,
+          workspace,
+          smart: smartEnabled,
+          graph: graphEnabled,
+          vector: vectorEnabled,
+          vectorModel: vecModelParam,
+          rerank: rerankEnabled,
+          includeSubagents,
+          limit
+        });
+      }
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store'
@@ -2515,11 +2655,37 @@ const controlServer = http.createServer(async (req, res) => {
   if (reqPath === '/chat-turn-context') {
     try {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
-      const result = await readConversationTurnsWindow({
-        convId: parsedUrl.searchParams.get('convId') || '',
-        aroundStep: parsedUrl.searchParams.get('step'),
-        limit: parsedUrl.searchParams.get('limit') || '6'
-      });
+      const convId = parsedUrl.searchParams.get('convId') || '';
+      const srcParam = String(parsedUrl.searchParams.get('source') || '').trim().toLowerCase();
+      const uidParam = parsedUrl.searchParams.get('sessionUid') || '';
+      const stepNum = Number(parsedUrl.searchParams.get('step') || 0);
+      const limitNum = Math.max(2, Math.min(20, Number(parsedUrl.searchParams.get('limit') || 6)));
+      const isExternal = srcParam === 'codex' || srcParam === 'claude' || convId.startsWith('codex:') || convId.startsWith('claude:') || uidParam.startsWith('codex:') || uidParam.startsWith('claude:');
+      let result = null;
+      if (isExternal) {
+        const uid = uidParam || (convId.includes(':') ? convId : `${srcParam}:${convId}`);
+        const from = Math.max(0, stepNum - Math.floor(limitNum / 2));
+        const to = from + limitNum - 1;
+        const cmTurns = await fetchCrossmemDaemonJson(`/api/turns?sessionUid=${encodeURIComponent(uid)}&turnFrom=${from}&turnTo=${to}`, { timeoutMs: 5000 });
+        if (cmTurns && cmTurns.ok && Array.isArray(cmTurns.turns)) {
+          result = {
+            ok: true,
+            turns: cmTurns.turns.map((t) => ({
+              role: t.role === 'assistant' ? 'agent' : 'user',
+              stepIndex: Number(t.turnIndex || 0),
+              text: String(t.text || ''),
+              time: t.createdAt || ''
+            }))
+          };
+        }
+      }
+      if (!result) {
+        result = await readConversationTurnsWindow({
+          convId,
+          aroundStep: parsedUrl.searchParams.get('step'),
+          limit: String(limitNum)
+        });
+      }
       res.writeHead(result.ok ? 200 : 404, {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store'
@@ -2866,6 +3032,10 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 8 * 1024);
       const sections = Array.isArray(body?.sections) && body.sections.length ? body.sections : ['chronicle'];
+      if (sections.includes('search')) {
+        const curTk = (getSettings().toolkitSettings || DEFAULT_TOOLKIT_SETTINGS);
+        writeCrossmemGlobalSearchSync(curTk, Date.now());
+      }
       const result = await applyCrossmemProfileToAll(__dirname, sections);
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
@@ -3339,10 +3509,23 @@ const controlServer = http.createServer(async (req, res) => {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
       const savedTk = (getSettings().toolkitSettings || {});
       const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
-      const status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
+      const provider = normalizeEmbeddingProviderAgy(parsedUrl.searchParams.get('provider') || savedTk.embeddingProvider);
+      const ollamaModel = String(parsedUrl.searchParams.get('ollamaModel') || savedTk.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
+      const geminiModel = String(parsedUrl.searchParams.get('geminiModel') || savedTk.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001';
+      let status = null;
+      if (provider !== 'onnx') {
+        const qStr = new URLSearchParams({ model, provider, ollamaModel, geminiModel }).toString();
+        status = await fetchCrossmemDaemonJson(`/api/vectors/status?${qStr}`, { timeoutMs: 4000 });
+        if (!status) {
+          status = { ok: true, embeddingProvider: provider, modelProfile: model, modelReady: false, busy: false, phase: 'error', lastError: 'CrossMem Core Daemon offline (port 39229)' };
+        }
+      } else {
+        status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
+      }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         ...status,
+        embeddingProvider: provider,
         vectorEnabled: savedTk.vectorEnabled === true,
         savedModel: normalizeVectorProfile(savedTk.vectorModel)
       }));
@@ -3358,7 +3541,22 @@ const controlServer = http.createServer(async (req, res) => {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
       const savedTk = (getSettings().toolkitSettings || {});
       const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
-      saveSettings({ toolkitSettings: { vectorEnabled: true, vectorModel: model } });
+      const provider = normalizeEmbeddingProviderAgy(parsedUrl.searchParams.get('provider') || savedTk.embeddingProvider);
+      const ollamaModel = String(parsedUrl.searchParams.get('ollamaModel') || savedTk.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
+      const geminiModel = String(parsedUrl.searchParams.get('geminiModel') || savedTk.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001';
+      saveSettings({ toolkitSettings: { vectorEnabled: true, vectorModel: model, embeddingProvider: provider, ollamaEmbedModel: ollamaModel, geminiEmbedModel: geminiModel } });
+      if (provider !== 'onnx') {
+        log(`[Vector] Triggering CrossMem ${provider} embedding sync (ollama=${ollamaModel}, gemini=${geminiModel})...`);
+        const syncRes = await fetchCrossmemDaemonJson('/api/vectors/sync', {
+          method: 'POST',
+          body: { embeddingProvider: provider, modelProfile: model, ollamaEmbedModel: ollamaModel, geminiEmbedModel: geminiModel },
+          timeoutMs: 6000
+        });
+        const unwrapped = (syncRes && syncRes.status && typeof syncRes.status === 'object') ? syncRes.status : (syncRes || { ok: false, phase: 'error', lastError: 'CrossMem Core Daemon offline' });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ...unwrapped, embeddingProvider: provider, started: true, vectorEnabled: true, savedModel: model }));
+        return;
+      }
       log(`[Vector] Starting on-demand ONNX runtime/model setup & indexing (profile=${model})...`);
       void startVectorInstallAndIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, { modelProfile: model }).then((r) => {
         if (r && r.ok) log(`[Vector] Setup & indexing finished cleanly (profile=${model}).`);
@@ -3366,7 +3564,7 @@ const controlServer = http.createServer(async (req, res) => {
       });
       const status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ ...status, started: true, vectorEnabled: true, savedModel: model }));
+      res.end(JSON.stringify({ ...status, embeddingProvider: 'onnx', started: true, vectorEnabled: true, savedModel: model }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
@@ -3379,10 +3577,24 @@ const controlServer = http.createServer(async (req, res) => {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
       const savedTk = (getSettings().toolkitSettings || {});
       const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
+      const provider = normalizeEmbeddingProviderAgy(parsedUrl.searchParams.get('provider') || savedTk.embeddingProvider);
+      const ollamaModel = String(parsedUrl.searchParams.get('ollamaModel') || savedTk.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
+      const geminiModel = String(parsedUrl.searchParams.get('geminiModel') || savedTk.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001';
+      if (provider !== 'onnx') {
+        const syncRes = await fetchCrossmemDaemonJson('/api/vectors/sync', {
+          method: 'POST',
+          body: { embeddingProvider: provider, modelProfile: model, ollamaEmbedModel: ollamaModel, geminiEmbedModel: geminiModel },
+          timeoutMs: 6000
+        });
+        const unwrapped = (syncRes && syncRes.status && typeof syncRes.status === 'object') ? syncRes.status : (syncRes || { ok: false, phase: 'error', lastError: 'CrossMem Core Daemon offline' });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ...unwrapped, embeddingProvider: provider, started: true, vectorEnabled: savedTk.vectorEnabled === true }));
+        return;
+      }
       void syncVectorIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, { modelProfile: model });
       const status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ ...status, started: true, vectorEnabled: savedTk.vectorEnabled === true }));
+      res.end(JSON.stringify({ ...status, embeddingProvider: 'onnx', started: true, vectorEnabled: savedTk.vectorEnabled === true }));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
@@ -3428,7 +3640,11 @@ const controlServer = http.createServer(async (req, res) => {
           body.graphEnabled !== undefined ||
           body.vectorEnabled !== undefined ||
           body.vectorModel !== undefined ||
+          body.embeddingProvider !== undefined ||
+          body.ollamaEmbedModel !== undefined ||
+          body.geminiEmbedModel !== undefined ||
           body.decisionRerankEnabled !== undefined ||
+          body.rerankEngine !== undefined ||
           body.projectMemoryEnabled !== undefined ||
           body.smartCompactEnabled !== undefined ||
           body.starPromptDone !== undefined ||
@@ -3482,7 +3698,11 @@ const controlServer = http.createServer(async (req, res) => {
             body.graphEnabled !== undefined ||
             body.vectorEnabled !== undefined ||
             body.vectorModel !== undefined ||
+            body.embeddingProvider !== undefined ||
+            body.ollamaEmbedModel !== undefined ||
+            body.geminiEmbedModel !== undefined ||
             body.decisionRerankEnabled !== undefined ||
+            body.rerankEngine !== undefined ||
             body.projectMemoryEnabled !== undefined ||
             body.smartCompactEnabled !== undefined ||
             body.starPromptDone !== undefined ||
