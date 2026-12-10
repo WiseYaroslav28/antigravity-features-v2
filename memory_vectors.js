@@ -7,7 +7,7 @@ import { pathToFileURL } from 'url';
 
 const ANTIGRAVITY_SUMMARIES_DB = path.join(os.homedir(), '.gemini', 'antigravity', 'conversation_summaries.db');
 const VECTOR_SCHEMA_VERSION = 1;
-const IDLE_DISPOSE_MS = 15 * 60 * 1000;
+const IDLE_DISPOSE_MS = 3 * 60 * 1000;
 
 export const VECTOR_PROFILES = {
   'e5-small': {

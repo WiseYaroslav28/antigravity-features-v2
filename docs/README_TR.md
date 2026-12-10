@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v5.4.3-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Sürüm](https://img.shields.io/badge/version-v5.4.4-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.7.4-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-hızlı-kurulum-tek-satır)
 [![Diller](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-12-dil-7-adımlı-tur-kota-çubuğu-ve-wrapped-2026)

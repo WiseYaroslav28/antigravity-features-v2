@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.4.3";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.3 + CrossMem v1.7.3 (Stable): независимые Per-IDE профили настроек (AntiGravity, Codex и Claude могут использовать разные модели, CLI-подписки, режимы Летописца и интерфейс чата без взаимных помех, при общих ключах/поиске/базе + кнопка «Применить ко всем IDE»); в 4–5x ускорен запуск ярлыка Codex (CrossMem) за счёт кэша поиска MSIX, tasklist.exe и параллельного старта Codex + Core Daemon; добавлен интерактивный сквозной аудит всех 7 модулей Codex Desktop.";
+const AGY_BUILD_VERSION = "5.4.4";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.4 + CrossMem v1.7.4 (Stable): убрано 35-секундное ожидание и всплытие чёрных консольных окон при запуске ярлыка Codex (CrossMem) за счёт прямого MSIX AppExecutionAlias (chatgpt-desktop.exe, ~5 мс без PowerShell и cmd.exe); добавлен мгновенный статус подгрузки («…») при переключении чатов в Codex — старые цифры чужого чата больше не мелькают; убран дубль MCP-серверов в agy CLI-воркере (--include-default-customizations=false, экономия ~460 МБ RAM); ускорена автовыгрузка локальной ONNX-модели после простоя с 15 до 3 минут.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
