@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.4.0-beta.12";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0-beta.12 + CrossMem v1.7.0-beta.15: во вкладке «Модули» добавлена 1-клик установка CrossMem в Codex (MCP + скилл $crossmem + отдельный ярлык «Codex (CrossMem)» с шапкой 1-в-1 и нижней шкалой квот 5h/1w + поддержка Codex++) и Claude (/crossmem), интерактивная инструкция на 12 языках с копированием команды и кнопка «⭐ Звезда CrossMem» напротив CrossMem.";
+const AGY_BUILD_VERSION = "5.4.0";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.4.0 + CrossMem v1.7.0 (Stable): единый CrossMem Core Daemon (127.0.0.1:39229) для AntiGravity, Codex и Claude; установка CrossMem в Codex и Claude в 1 клик прямо из «(i) → Модули» (отдельный ярлык Codex (CrossMem) без патча app.asar); полный 1-в-1 5-вкладочный UI CrossMem в Codex (Чат, Поиск с BM25+/Графом/ONNX/Rerank, Модели, Модули, Инфо), нижняя шкала квот 5h/1w, инлайн-закладки на сообщениях, живое «Умное сжатие /compact», нативные проекты + слияние веток, Hot Backend Handoff без перезапуска IDE, SSE heartbeat без таймаутов, живой выбор CLI-моделей и переключение каналов Stable/Beta.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -35925,7 +35925,7 @@ function initToolkitFeatures() {
     // AND the user has already used the plugin for >= 24h (never nags on patches, betas, or Day-0 installs!).
     const AGY_WHATS_NEW_MILESTONE = '5.4.0';
     const AGY_SPOTLIGHT_ID = '2026-12-crossmem-v54';
-    const AGY_SPOTLIGHT_AUTO_POPUP = false;
+    const AGY_SPOTLIGHT_AUTO_POPUP = true;
     const AGY_SPOTLIGHT_MIN_INSTALL_AGE_MS = 24 * 60 * 60 * 1000;
     const AGY_WHATS_NEW_I18N = {
         en: {

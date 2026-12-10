@@ -8832,7 +8832,7 @@ function initToolkitFeatures() {
     // AND the user has already used the plugin for >= 24h (never nags on patches, betas, or Day-0 installs!).
     const AGY_WHATS_NEW_MILESTONE = '5.4.0';
     const AGY_SPOTLIGHT_ID = '2026-12-crossmem-v54';
-    const AGY_SPOTLIGHT_AUTO_POPUP = false;
+    const AGY_SPOTLIGHT_AUTO_POPUP = true;
     const AGY_SPOTLIGHT_MIN_INSTALL_AGE_MS = 24 * 60 * 60 * 1000;
     const AGY_WHATS_NEW_I18N = {
         en: {
