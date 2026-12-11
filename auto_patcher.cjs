@@ -1619,14 +1619,47 @@ function buildContextMenuTemplate(items, onSelect) {`;
 
             if (applied && isMac && appBundlePath && fs.existsSync(appBundlePath)) {
                 try {
-                    console.log('[AutoPatcher-v2] Updating macOS code signature...');
+                    // Поиск постоянного локального сертификата Code Signing в Keychain (сохраняет TCC-доступы macOS)
+                    const resolveMacCodesignIdentity = () => {
+                        const preferred = (process.env.AGY_CODESIGN_IDENTITY || '').trim();
+                        const candidates = [
+                            ...(preferred ? [preferred] : []),
+                            'Antigravity Local',
+                            'Antigravity Patcher',
+                            'Antigravity Code Signing'
+                        ];
+                        try {
+                            const out = execSync('security find-identity -v -p codesigning 2>/dev/null || true', { encoding: 'utf8', timeout: 5000 });
+                            for (const name of candidates) {
+                                const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                                if (new RegExp(`"${escaped}"`).test(out)) return name;
+                            }
+                        } catch (e) {}
+                        return '-';
+                    };
                     const fwDir = path.join(appBundlePath, 'Contents', 'Frameworks');
                     const elFwDir = path.join(fwDir, 'Electron Framework.framework', 'Versions', 'A');
-                    try { execSync(`trap '' TERM HUP INT; codesign --force --sign - "${path.join(elFwDir, 'Libraries')}"/*.dylib 2>/dev/null || true`, { stdio: 'ignore' }); } catch(e) {}
-                    try { execSync(`trap '' TERM HUP INT; codesign --force --sign - "${path.join(elFwDir, 'Helpers')}"/* 2>/dev/null || true`, { stdio: 'ignore' }); } catch(e) {}
-                    try { execSync(`trap '' TERM HUP INT; find "${fwDir}" -name "*.framework" -exec codesign --force --sign - {} \\; 2>/dev/null || true`, { stdio: 'ignore' }); } catch(e) {}
-                    try { execSync(`trap '' TERM HUP INT; find "${fwDir}" -name "*.app" -exec codesign --force --sign - {} \\; 2>/dev/null || true`, { stdio: 'ignore' }); } catch(e) {}
-                    execSync(`trap '' TERM HUP INT; codesign --force --sign - "${appBundlePath}"`, { stdio: 'ignore' });
+                    const signBundleWithIdentity = (identity) => {
+                        const signArg = identity === '-' ? '-' : `'${identity.replace(/'/g, "'\\''")}'`;
+                        const tsFlag = identity === '-' ? '' : ' --timestamp=none';
+                        try { execSync(`trap '' TERM HUP INT; codesign --force${tsFlag} --sign ${signArg} "${path.join(elFwDir, 'Libraries')}"/*.dylib 2>/dev/null || true`, { stdio: 'ignore' }); } catch(e) {}
+                        try { execSync(`trap '' TERM HUP INT; codesign --force${tsFlag} --sign ${signArg} "${path.join(elFwDir, 'Helpers')}"/* 2>/dev/null || true`, { stdio: 'ignore' }); } catch(e) {}
+                        try { execSync(`trap '' TERM HUP INT; find "${fwDir}" -name "*.framework" -exec codesign --force${tsFlag} --sign ${signArg} {} \\; 2>/dev/null || true`, { stdio: 'ignore' }); } catch(e) {}
+                        try { execSync(`trap '' TERM HUP INT; find "${fwDir}" -name "*.app" -exec codesign --force${tsFlag} --sign ${signArg} {} \\; 2>/dev/null || true`, { stdio: 'ignore' }); } catch(e) {}
+                        execSync(`trap '' TERM HUP INT; codesign --force${tsFlag} --sign ${signArg} "${appBundlePath}"`, { stdio: 'ignore' });
+                    };
+                    const signIdentity = resolveMacCodesignIdentity();
+                    console.log(`[AutoPatcher-v2] Updating macOS code signature (${signIdentity === '-' ? 'ad-hoc' : `Keychain: "${signIdentity}"`})...`);
+                    try {
+                        signBundleWithIdentity(signIdentity);
+                    } catch (idErr) {
+                        if (signIdentity !== '-') {
+                            console.warn(`[AutoPatcher-v2] Signing with "${signIdentity}" failed (${idErr.message}), falling back to ad-hoc...`);
+                            signBundleWithIdentity('-');
+                        } else {
+                            throw idErr;
+                        }
+                    }
                     try { execSync(`trap '' TERM HUP INT; xattr -cr "${appBundlePath}"`, { stdio: 'ignore' }); } catch(e) {}
                     console.log('[AutoPatcher-v2] macOS code signature updated and verified successfully!');
                 } catch (csErr) {
