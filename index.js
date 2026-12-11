@@ -133,7 +133,7 @@ const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 18; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 19; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -796,6 +796,101 @@ function inferContextCeiling(modelName, currentUsed) {
 }
 
 const __contextUsageCache = new Map();
+const __sideChatTitleCache = new Map();
+
+function readSideChatSnippet(tPath, convId, st) {
+  const key = `${convId}:${st.size}:${Math.floor(st.mtimeMs)}`;
+  const cached = __sideChatTitleCache.get(key);
+  if (cached !== undefined) return cached;
+  let title = '';
+  try {
+    const headBytes = Math.min(st.size, 32768);
+    const fd = fs.openSync(tPath, 'r');
+    const buf = Buffer.alloc(headBytes);
+    try {
+      fs.readSync(fd, buf, 0, headBytes, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+    const lines = buf.toString('utf8').split('\n');
+    for (const line of lines) {
+      if (!line || !line.includes('"USER_INPUT"')) continue;
+      let obj = null;
+      try { obj = JSON.parse(line); } catch {}
+      if (!obj || obj.type !== 'USER_INPUT') continue;
+      const raw = typeof obj.content === 'string' ? obj.content : '';
+      const cleaned = cleanExportUserText(raw).replace(/\s+/g, ' ').trim();
+      if (cleaned) {
+        title = cleaned.slice(0, 72);
+        break;
+      }
+    }
+  } catch {}
+  if (__sideChatTitleCache.size > 200) __sideChatTitleCache.clear();
+  __sideChatTitleCache.set(key, title);
+  return title;
+}
+
+async function listSideChatsForParent(parentId) {
+  if (!parentId || !UUID_V4_RE.test(parentId)) {
+    return { ok: true, parentId: '', sideChats: [] };
+  }
+  const sqlite = await getNodeSqliteModule();
+  if (!sqlite || !fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) {
+    return { ok: true, parentId, sideChats: [] };
+  }
+  let db = null;
+  let childIds = [];
+  try {
+    db = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
+    let rows = [];
+    try {
+      rows = db.prepare(`
+        SELECT cp.conversation_id
+        FROM conversation_parents cp
+        LEFT JOIN conversation_summaries cs ON cs.conversation_id = cp.conversation_id
+        WHERE cp.parent_id = ?
+          AND COALESCE(cs.agent_name, '') = ''
+          AND COALESCE(cs.nesting_depth, 0) = 0
+      `).all(parentId);
+    } catch {
+      try {
+        rows = db.prepare('SELECT conversation_id FROM conversation_parents WHERE parent_id = ?').all(parentId);
+      } catch {
+        rows = [];
+      }
+    }
+    childIds = rows
+      .map((r) => String(r.conversation_id || '').trim())
+      .filter((id) => UUID_V4_RE.test(id) && id !== parentId);
+  } catch {
+    childIds = [];
+  } finally {
+    try { if (db) db.close(); } catch {}
+  }
+
+  const sideChats = [];
+  for (const cid of childIds) {
+    const tPath = path.join(ANTIGRAVITY_BRAIN_DIR, cid, '.system_generated', 'logs', 'transcript.jsonl');
+    if (!fs.existsSync(tPath)) continue;
+    let st = null;
+    try { st = fs.statSync(tPath); } catch {}
+    if (!st || !st.size) continue;
+    const ctx = readConversationContextUsage(cid);
+    const title = readSideChatSnippet(tPath, cid, st) || `/btw ${cid.slice(0, 6)}`;
+    sideChats.push({
+      convId: cid,
+      title,
+      updatedAtMs: Math.round(st.mtimeMs),
+      percent: ctx && ctx.available ? Number(ctx.percent || 0) : null,
+      contextUsed: ctx && ctx.available ? Number(ctx.contextUsed || 0) : 0,
+      contextLimit: ctx && ctx.available ? Number(ctx.contextLimit || 0) : 0,
+      model: ctx && ctx.available ? String(ctx.model || '') : '',
+    });
+  }
+  sideChats.sort((a, b) => b.updatedAtMs - a.updatedAtMs);
+  return { ok: true, parentId, sideChats: sideChats.slice(0, 8) };
+}
 
 function readConversationContextUsage(convId) {
   try {
@@ -2517,6 +2612,23 @@ const controlServer = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ available: false, error: err.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/side-chats') {
+    try {
+      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const parentId = String(parsedUrl.searchParams.get('parentId') || '').trim();
+      const data = await listSideChatsForParent(parentId);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store'
+      });
+      res.end(JSON.stringify(data));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, sideChats: [], error: err.message }));
     }
     return;
   }

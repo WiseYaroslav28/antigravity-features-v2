@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.2-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.1-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.6.3-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-підтримка-платформ-та-ide-чесний-статус)
 [![Languages](https://img.shields.io/badge/мови-12%20(автовизначення%20ОС)-8b5cf6.svg)](#-4-12-мов-квоти-5h1w-закладки-чату-та-щоденний-комфорт)

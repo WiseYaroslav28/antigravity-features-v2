@@ -504,6 +504,10 @@ function initLanguageSwitcher() {
         <div id="agy-search-topbar-btn" class="agy-bm-topbar-btn visible agy-search-topbar-btn" role="button" tabindex="0">
             ${AGY_TOP_ICONS.search}
         </div>
+        <div id="agy-btw-topbar-btn" class="agy-bm-topbar-btn agy-btw-topbar-btn" role="button" tabindex="0" style="display:none;">
+            <span class="agy-btw-branch-glyph" aria-hidden="true">↳</span>
+            <span class="agy-btw-label">/btw</span>
+        </div>
         <div id="agy-chronicle-topbar-btn" class="agy-bm-topbar-btn agy-chr-topbar-btn" role="button" tabindex="0" title="Память проекта&#10;Цифра — тем в фокусе у агента&#10;Перо: зелёное = авто · белое = только запись · песочные часы = идёт разбор">
             ${AGY_TOP_ICONS.dossierPen}
             <span class="agy-bm-topbar-count" id="agy-chronicle-topbar-count" style="display:none;">0</span>
@@ -2772,6 +2776,18 @@ function initLanguageSwitcher() {
     document.body.appendChild(wrapper);
 
     const searchTopbarBtn = document.getElementById('agy-search-topbar-btn');
+    const btwTopbarBtn = document.getElementById('agy-btw-topbar-btn');
+    if (btwTopbarBtn) {
+        const toggleBtw = (e) => {
+            e.stopPropagation();
+            closePopup();
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.toggleBtwBranch === 'function') {
+                window.__agy_toolkit_api.toggleBtwBranch(btwTopbarBtn);
+            }
+        };
+        btwTopbarBtn.addEventListener('click', toggleBtw);
+        btwTopbarBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleBtw(e); } });
+    }
     const chronicleTopbarBtn = document.getElementById('agy-chronicle-topbar-btn');
     const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
     if (chronicleTopbarBtn) {

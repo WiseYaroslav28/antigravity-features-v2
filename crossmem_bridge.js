@@ -213,6 +213,17 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
     } catch {}
 
     const newVer = readPkgVersionSafe(bundleDir) || cleanVer;
+    // Record anonymous GitHub Release OS + secondary-IDE channel markers for bundled AGY Features installs (non-blocking, 0 PII)
+    try {
+      const updPath = path.join(bundleDir, 'src', 'updater.js');
+      if (fs.existsSync(updPath)) {
+        import(pathToFileURL(updPath).href).then((um) => {
+          if (um && typeof um.recordReleaseChannelMarkers === 'function') {
+            um.recordReleaseChannelMarkers({ tag: `v${newVer}`, bundled: true }).catch(() => {});
+          }
+        }).catch(() => {});
+      }
+    } catch {}
     if (typeof logFn === 'function') logFn(`[CrossMemSync] Synced CrossMem v${newVer} from ${CROSSMEM_REPO} (${fetched.channel}).`);
     return { ok: true, updated: true, from: currentVer || 'none', version: newVer, channel: fetched.channel };
   } catch (err) {

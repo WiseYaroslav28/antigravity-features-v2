@@ -479,7 +479,7 @@ function formatLocalResetTime(resetIso) {
     }
 }
 
-function getActiveConversationId() {
+function getUrlConversationId() {
     try {
         const href = String(window.location.pathname || '') + ' ' + String(window.location.href || '');
         const m = href.match(/\/c\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})/i);
@@ -487,6 +487,23 @@ function getActiveConversationId() {
     } catch (e) {
         return null;
     }
+}
+
+const __agySideChatsByParent = new Map();
+const __agySelectedBtwByParent = new Map();
+
+function getActiveConversationId() {
+    const mainId = getUrlConversationId();
+    if (!mainId) return null;
+    const selBtw = __agySelectedBtwByParent.get(mainId);
+    return selBtw || mainId;
+}
+
+function isViewingBtwBranch() {
+    const mainId = getUrlConversationId();
+    if (!mainId) return false;
+    const selBtw = __agySelectedBtwByParent.get(mainId);
+    return Boolean(selBtw && selBtw !== mainId);
 }
 
 function applyToolkitLayoutCss() {
@@ -591,6 +608,70 @@ function initToolkitFeatures() {
     const featStyle = document.createElement('style');
     featStyle.id = 'agy-toolkit-features-style';
     featStyle.textContent = `
+        /* /btw Side Branch Switcher Pill & Popover Strip */
+        .agy-btw-topbar-btn {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            height: 28px;
+            padding: 0 8px;
+            border-radius: 9999px;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+        .agy-btw-topbar-btn.visible {
+            display: inline-flex !important;
+        }
+        .agy-btw-topbar-btn.is-active {
+            color: #c4b5fd !important;
+            border-color: rgba(167, 139, 250, 0.55) !important;
+            background: rgba(139, 92, 246, 0.18) !important;
+        }
+        .agy-ctx-mini-bar.is-btw-mode {
+            border-color: rgba(167, 139, 250, 0.5) !important;
+            box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.18);
+        }
+        .agy-btw-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 8px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(167, 139, 250, 0.25);
+            background: rgba(139, 92, 246, 0.08);
+            font-size: 11px;
+        }
+        .agy-btw-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            max-width: 195px;
+            padding: 3px 8px;
+            border-radius: 9999px;
+            border: 1px solid var(--border, rgba(128, 128, 128, 0.28));
+            background: transparent;
+            color: var(--muted-foreground, #9aa0a6);
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: all 0.14s ease;
+        }
+        .agy-btw-chip:hover {
+            color: var(--foreground, #e8eaed);
+            border-color: rgba(167, 139, 250, 0.5);
+        }
+        .agy-btw-chip.active {
+            color: #ede9fe;
+            background: rgba(139, 92, 246, 0.28);
+            border-color: rgba(167, 139, 250, 0.65);
+        }
         /* Context Miniature Bar right before Language Switcher */
         .agy-ctx-mini-bar {
             display: none;
@@ -3772,12 +3853,180 @@ function initToolkitFeatures() {
         if (pct >= cfg.contextThreshold) miniEl.classList.add('level-danger');
         else if (pct >= Math.max(40, cfg.contextThreshold - 15)) miniEl.classList.add('level-warn');
 
-        miniEl.title = `${tk('ctxTitle')}: ${pct}% (${formatCompactTokens(lastContextData.contextUsed)} / ${formatCompactTokens(lastContextData.contextLimit)})`;
+        miniEl.classList.toggle('is-btw-mode', isViewingBtwBranch());
+        const btwPrefix = isViewingBtwBranch() ? '[/btw] ' : '';
+        miniEl.title = `${btwPrefix}${tk('ctxTitle')}: ${pct}% (${formatCompactTokens(lastContextData.contextUsed)} / ${formatCompactTokens(lastContextData.contextLimit)})`;
         miniEl.classList.add('visible');
         if (typeof window.__agy_sync_topbar === 'function') {
             window.__agy_sync_topbar();
         }
     }
+
+    let lastSideChatsPollTs = 0;
+    let sideChatsPollInFlight = false;
+
+    function renderBtwTopbarPill() {
+        const btn = document.getElementById('agy-btw-topbar-btn');
+        if (!btn) return;
+        const mainId = getUrlConversationId();
+        const list = mainId ? (__agySideChatsByParent.get(mainId) || []) : [];
+        if (!mainId || !list.length) {
+            btn.classList.remove('visible', 'is-active');
+            btn.style.display = 'none';
+            return;
+        }
+        const activeBtwId = __agySelectedBtwByParent.get(mainId) || null;
+        const activeItem = activeBtwId ? (list.find((x) => x.convId === activeBtwId) || list[0]) : list[0];
+        const ru = isRuLocale();
+        const lblEl = btn.querySelector('.agy-btw-label');
+        if (lblEl) {
+            lblEl.textContent = list.length > 1 && !activeBtwId ? `/btw · ${list.length}` : '/btw';
+        }
+        btn.classList.add('visible');
+        btn.classList.toggle('is-active', Boolean(activeBtwId));
+        btn.style.display = 'inline-flex';
+        const pctPart = activeItem && activeItem.percent !== null ? ` · ${activeItem.percent}%` : '';
+        const titlePart = activeItem && activeItem.title ? ` (${activeItem.title.slice(0, 48)})` : '';
+        btn.title = activeBtwId
+            ? (ru
+                ? `Сейчас шапка показывает боковую ветку /btw${titlePart}${pctPart}. Нажмите, чтобы вернуться к основному чату`
+                : `Topbar is showing /btw branch${titlePart}${pctPart}. Click to switch back to main chat`)
+            : (ru
+                ? `Найдена боковая ветка /btw${titlePart}${pctPart}. Нажмите, чтобы переключить контекст и память шапки на /btw`
+                : `Side branch /btw available${titlePart}${pctPart}. Click to view its context % and memory in the topbar`);
+        if (typeof window.__agy_sync_topbar === 'function') window.__agy_sync_topbar();
+    }
+
+    function setSelectedBtwBranch(nextSideConvId) {
+        const mainId = getUrlConversationId();
+        if (!mainId) return;
+        const normalized = (nextSideConvId && nextSideConvId !== mainId) ? String(nextSideConvId) : null;
+        const prev = __agySelectedBtwByParent.get(mainId) || null;
+        if (prev === normalized) return;
+        if (normalized) __agySelectedBtwByParent.set(mainId, normalized);
+        else __agySelectedBtwByParent.delete(mainId);
+        renderBtwTopbarPill();
+        handleConversationRouteChange();
+        if (ctxChronicleMode && ctxPopover.classList.contains('open')) {
+            void loadChronicleData(false);
+        }
+    }
+
+    function toggleBtwBranch() {
+        const mainId = getUrlConversationId();
+        if (!mainId) return;
+        const list = __agySideChatsByParent.get(mainId) || [];
+        if (!list.length) return;
+        const cur = __agySelectedBtwByParent.get(mainId) || null;
+        if (!cur) {
+            setSelectedBtwBranch(list[0].convId);
+        } else {
+            setSelectedBtwBranch(null);
+        }
+    }
+
+    function buildBtwBranchStripEl() {
+        const mainId = getUrlConversationId();
+        const list = mainId ? (__agySideChatsByParent.get(mainId) || []) : [];
+        if (!mainId || !list.length) return null;
+        const activeBtwId = __agySelectedBtwByParent.get(mainId) || null;
+        const ru = isRuLocale();
+        const strip = document.createElement('div');
+        strip.className = 'agy-btw-strip';
+
+        const mainBtn = document.createElement('button');
+        mainBtn.type = 'button';
+        mainBtn.className = 'agy-btw-chip' + (!activeBtwId ? ' active' : '');
+        mainBtn.textContent = ru ? 'Основной чат' : 'Main chat';
+        mainBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setSelectedBtwBranch(null);
+        });
+        strip.appendChild(mainBtn);
+
+        list.slice(0, 3).forEach((sc, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'agy-btw-chip' + (activeBtwId === sc.convId ? ' active' : '');
+            const pctStr = sc.percent !== null ? ` · ${sc.percent}%` : '';
+            const shortT = sc.title ? sc.title.slice(0, 22) + (sc.title.length > 22 ? '…' : '') : `#${idx + 1}`;
+            b.textContent = `↳ /btw${list.length > 1 ? ` ${idx + 1}` : ''}: ${shortT}${pctStr}`;
+            b.title = `${sc.title || '/btw'}${pctStr}`;
+            b.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setSelectedBtwBranch(sc.convId);
+            });
+            strip.appendChild(b);
+        });
+        return strip;
+    }
+
+    async function pollSideChatsForParent(force) {
+        const mainId = getUrlConversationId();
+        if (!mainId) {
+            renderBtwTopbarPill();
+            return;
+        }
+        const now = Date.now();
+        if (!force && (sideChatsPollInFlight || (now - lastSideChatsPollTs) < 6000)) return;
+        sideChatsPollInFlight = true;
+        lastSideChatsPollTs = now;
+        try {
+            const r = await fetch('http://127.0.0.1:39228/api/side-chats?parentId=' + encodeURIComponent(mainId), { cache: 'no-store' });
+            if (!r.ok) return;
+            const data = await r.json();
+            if (getUrlConversationId() !== mainId) return;
+            const list = Array.isArray(data?.sideChats) ? data.sideChats : [];
+            __agySideChatsByParent.set(mainId, list);
+            const curSel = __agySelectedBtwByParent.get(mainId);
+            if (curSel && !list.some((x) => x.convId === curSel)) {
+                __agySelectedBtwByParent.delete(mainId);
+                handleConversationRouteChange();
+            }
+            renderBtwTopbarPill();
+        } catch (e) {
+            // Silent on legacy backend (< v19)
+        } finally {
+            sideChatsPollInFlight = false;
+        }
+    }
+
+    // Smart Auto-Follow: when a `/btw` side pane is open side-by-side in the DOM,
+    // clicking or focusing inside the right-hand `/btw` pane automatically switches the topbar
+    // context % and Chronicle memory focus to that `/btw` branch (and back on main chat click).
+    const onBtwPaneFocusCapture = (e) => {
+        try {
+            const target = e && e.target;
+            if (!target || typeof target.closest !== 'function') return;
+            if (target.closest('#antigravity-topbar-controls, #agy-ctx-popover, #agy-bm-popover, #agy-quota-popover, #agy-chat-search-backdrop')) return;
+            const mainId = getUrlConversationId();
+            if (!mainId) return;
+            const list = __agySideChatsByParent.get(mainId) || [];
+            if (!list.length) return;
+            const vps = Array.from(document.querySelectorAll('[data-testid="autoscroll-viewport"]'))
+                .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+                .filter((x) => x.rect.width > 180 && x.rect.height > 120)
+                .sort((a, b) => a.rect.left - b.rect.left);
+            if (vps.length < 2) return;
+            const mainVp = vps[0];
+            const sideVp = vps[vps.length - 1];
+            const splitX = (mainVp.rect.right + sideVp.rect.left) / 2;
+            const targetRect = target.getBoundingClientRect ? target.getBoundingClientRect() : null;
+            const ptX = (typeof e.clientX === 'number' && e.clientX > 0)
+                ? e.clientX
+                : (targetRect && targetRect.width > 0 ? targetRect.left + targetRect.width / 2 : -1);
+            if (ptX < 0) return;
+            const inSidePane = sideVp.el.contains(target) || (ptX >= splitX && ptX >= sideVp.rect.left - 24);
+            const inMainPane = mainVp.el.contains(target) || (ptX < splitX && ptX <= mainVp.rect.right + 24 && ptX >= mainVp.rect.left - 24);
+            if (inSidePane && !__agySelectedBtwByParent.get(mainId)) {
+                setSelectedBtwBranch(list[0].convId);
+            } else if (inMainPane && __agySelectedBtwByParent.get(mainId)) {
+                setSelectedBtwBranch(null);
+            }
+        } catch (err) {}
+    };
+    document.addEventListener('focusin', onBtwPaneFocusCapture, true);
+    document.addEventListener('pointerdown', onBtwPaneFocusCapture, true);
 
     let ctxXrayExpanded = false;
 
@@ -7454,6 +7703,9 @@ function initToolkitFeatures() {
             return;
         }
 
+        const btwChrStrip = buildBtwBranchStripEl();
+        if (btwChrStrip) ctxPopover.append(btwChrStrip);
+
         if (ctxChrData?.browsingProject) {
             const brStrip = mk('div', 'agy-pm-status-strip');
             const brLbl = (!ctxChrData.activeProjectLabel || ctxChrData.activeProjectLabel === 'Global / No Workspace')
@@ -8522,6 +8774,11 @@ function initToolkitFeatures() {
 
         const closeBtn = ctxPopover.querySelector('#agy-ctx-pop-close');
         if (closeBtn) closeBtn.addEventListener('click', () => ctxPopover.classList.remove('open'));
+        const btwCtxStrip = buildBtwBranchStripEl();
+        const ctxHeadEl = ctxPopover.querySelector('.agy-ctx-pop-head');
+        if (btwCtxStrip && ctxHeadEl && ctxHeadEl.parentNode) {
+            ctxHeadEl.parentNode.insertBefore(btwCtxStrip, ctxHeadEl.nextSibling);
+        }
         const scaleToggleBtn = ctxPopover.querySelector('#agy-ctx-scale-toggle');
         if (scaleToggleBtn) {
             scaleToggleBtn.addEventListener('click', (e) => {
@@ -9425,6 +9682,7 @@ function initToolkitFeatures() {
     function handleConversationRouteChange() {
         const nextConvId = getActiveConversationId();
         if (nextConvId === activeConvId) return;
+        void pollSideChatsForParent(true);
         commitActiveNoteEditor(false);
         commitInlinePopover(false);
         activeConvId = nextConvId;
@@ -11471,6 +11729,7 @@ function initToolkitFeatures() {
             }
         },
         refreshI18n: () => {
+            renderBtwTopbarPill();
             renderContextMiniBar();
             renderContextPopover();
             renderQuotaPill();
@@ -11494,6 +11753,8 @@ function initToolkitFeatures() {
         openContextPopover: openContextPopoverNearMiniBar,
         openSmartCompact: openSmartCompactPopover,
         openChronicle: openChroniclePopover,
+        toggleBtwBranch: toggleBtwBranch,
+        setBtwBranch: setSelectedBtwBranch,
         openLangPopover: openLangPopover,
         closeLangPopover: () => {
             if (ctxLangMode) {
@@ -11647,7 +11908,12 @@ function initToolkitFeatures() {
         handleConversationRouteChange();
         syncQuotaOnModelLabelChange();
     }, 350);
-    const ctxPollTimer = setInterval(() => pollContextUsage(0), 4000);
+    let ctxPollTick = 0;
+    const ctxPollTimer = setInterval(() => {
+        pollContextUsage(0);
+        if ((++ctxPollTick % 2) === 0) void pollSideChatsForParent(false);
+    }, 4000);
+    void pollSideChatsForParent(true);
     const quotaPollTimer = setInterval(() => {
         if (!document.hidden && getToolkitSettings().quotaEnabled !== false) {
             void pollQuotaUsage(false);
@@ -11717,6 +11983,8 @@ function initToolkitFeatures() {
                 if (history.replaceState === wrappedReplaceState) history.replaceState = origReplaceState;
             } catch (e) {}
             try { document.removeEventListener('pointerdown', onOutsideClick, true); } catch (e) {}
+            try { document.removeEventListener('focusin', onBtwPaneFocusCapture, true); } catch (e) {}
+            try { document.removeEventListener('pointerdown', onBtwPaneFocusCapture, true); } catch (e) {}
             try { document.removeEventListener('pointerdown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onChatSearchGlobalKeydown, true); } catch (e) {}
