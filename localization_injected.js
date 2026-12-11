@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.6.0";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.6.0 + CrossMem v1.8.0 (Stable): единый гибкий 1-в-1 поиск (Все чаты / Проект / Текущий чат + мульти-выбор IDE AGY · Codex · Claude в любой комбинации + роли Все / Вы / ИИ + Субагенты); стратегия Narrow-First в SKILL.md для агентов; независимые per-IDE настройки поиска с общим на весь ПК векторным индексом и кнопкой «Применить ко всем IDE»; расширенные эмбеддинги (локальный ONNX CPU, локальный Ollama GPU bge-m3/qwen3-embedding/nomic-embed-text, Gemini API gemini-embedding-001) и переранжировщик Rerank (Gemini Decision ~0.3с, офлайн Ollama, API LLM без траты CLI-лимитов) на всех 12 языках; исправлена постоянная нагрузка CPU от WmiPrvSE.exe на Windows в exit_patcher.cjs (zero-WMI кэширование PID через Get-Process + process.kill(pid, 0), спасибо @BasimovIF-AI за #12).";
+const AGY_BUILD_VERSION = "5.6.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.6.1 (Stable): +461 новый перевод Settings, разрешений (Computer Use / UAC / Sandbox), браузера, голоса, квот, автоматизаций и плагинов (таблицы EGM, Invideo, Modern Web Guidance, Chrome DevTools, Data Agent Kit + 10 новых партнёрских плагинов) на всех 12 языках; +51 динамическое regex-правило для счётчиков и квот; исправлен пропуск одиночного «You» и связок The/For/Set/Context внутри HTML-тегов плагинов; поддержка постоянного локального сертификата codesign в Keychain на macOS (macOS TCC больше не переспрашивает права после обновлений) и единый цвет кнопок «Установить» CrossMem (спасибо @MrRay57 за PR #16).";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -9513,7 +9513,354 @@ const dictUi = {
     "downloads,": "Загрузки,",
     "downloads, in progress": "Загрузки (выполняется)",
     "pushed to": "Отправлено в",
-    "shortcut": "Горячая клавиша"
+    "shortcut": "Горячая клавиша",
+
+    // Audit v5.6.1: Fresh Settings, Permissions, Browser, Plugins, Voice, Quotas & Automations UI
+    "type to search settings": "Введите запрос для поиска по настройкам",
+    "settings search results": "Результаты поиска по настройкам",
+    "no settings match": "Подходящие настройки не найдены",
+    "settings → browser → browser subagent": "Настройки → Браузер → Браузерный субагент",
+    "settings → general → permissions": "Настройки → Основные → Разрешения",
+    "type to search file contents": "Введите текст для поиска по файлам",
+    "search messages…": "Поиск сообщений…",
+    "search shortcuts": "Поиск сочетаний клавиш",
+    "search sites...": "Поиск сайтов...",
+    "search hosts…": "Поиск хостов…",
+    "search repositories…": "Поиск репозиториев…",
+    "search by name or identity…": "Поиск по имени или аккаунту…",
+    "search identities": "Поиск аккаунтов",
+    "search languages to add (e.g. english, spanish, 中文, yue)...": "Поиск языков для добавления (например, русский, English, 中文)...",
+    "previous (older) match (shift+enter)": "Предыдущее совпадение (Shift+Enter)",
+    "next (newer) match (enter)": "Следующее совпадение (Enter)",
+    "close search (esc)": "Закрыть поиск (Esc)",
+    "copy text": "Копировать текст",
+    "copy workspace name": "Копировать имя рабочей области",
+    "trust folders in": "Доверять папкам в",
+    "trust folders in this project?": "Доверять папкам в этом проекте?",
+    "trusting a folder also allows customizations in its parent folders, up to the root of its repository.": "Доверие папке также разрешает расширения и настройки в её родительских папках вплоть до корня репозитория.",
+    "untrusted folders": "Недоверенные папки",
+    "control which apps the agent can use without asking. terminals, code editors, password managers, and system settings are always blocked.": "Управляйте приложениями, которые агент может использовать без запроса. Терминалы, редакторы кода, менеджеры паролей и системные настройки всегда заблокированы.",
+    "administrator access (uac)": "Права администратора (UAC)",
+    "allow a one-time administrator (uac) elevation?": "Разрешить разовое повышение прав администратора (UAC)?",
+    "allow access to this resource?": "Разрешить доступ к этому ресурсу?",
+    "allow executing actions on this url?": "Разрешить выполнение действий на этом URL?",
+    "allow reading this url?": "Разрешить чтение этого URL?",
+    "allow running this command outside the sandbox?": "Разрешить запуск этой команды вне песочницы?",
+    "allow stays disabled until": "Кнопка «Разрешить» неактивна, пока",
+    "allow stays disabled until the host verifies this app. you can wait, retry, or deny.": "Кнопка «Разрешить» неактивна, пока хост не проверит это приложение. Вы можете подождать, повторить проверку или отклонить.",
+    "couldn’t verify this app with the host. allow stays disabled — deny this request.": "Не удалось проверить это приложение на хосте. Кнопка «Разрешить» заблокирована — отклоните этот запрос.",
+    "couldn’t verify this app with the host. allow stays disabled — retry or deny.": "Не удалось проверить это приложение на хосте. Кнопка «Разрешить» заблокирована — повторите попытку или отклоните.",
+    "the app needs both permissions to use your computer.": "Приложению требуются оба разрешения для управления компьютером.",
+    "add the app in system settings and enable it.": "Добавьте приложение в системных настройках и включите его.",
+    "add the app in system settings and enable it. already enabled? remove and re-add the app.": "Добавьте приложение в системных настройках и включите его. Уже включено? Удалите и добавьте его заново.",
+    "enable the app in system settings, or drag it in.": "Включите приложение в системных настройках или перетащите его туда.",
+    "enable the app in system settings, or drag it in. already enabled? remove and re-add the app.": "Включите приложение в системных настройках или перетащите его туда. Уже включено? Удалите и добавьте заново.",
+    "relaunch the app to apply screen recording.": "Перезапустите приложение, чтобы применить разрешение записи экрана.",
+    "waiting for computer app access approval": "Ожидание разрешения на доступ к приложению",
+    "waiting for you to approve computer app access": "Ожидание вашего разрешения на доступ к приложению",
+    "waiting for you to confirm a sensitive action": "Ожидание вашего подтверждения важного действия",
+    "waiting to confirm a sensitive action": "Ожидание подтверждения важного действия",
+    "waiting for your input:": "Ожидание вашего ввода:",
+    "input required": "Требуется ввод",
+    "needs permission to continue.": "Требуется разрешение для продолжения.",
+    "only this conversation uses this preset.": "Этот пресет применяется только к текущему диалогу.",
+    "agent permissions preset:": "Пресет разрешений агента:",
+    "approve & proceed": "Разрешить и продолжить",
+    "approve & run": "Разрешить и выполнить",
+    "confirm action": "Подтвердить действие",
+    "cancel questionnaire and stop the agent (": "Отменить опрос и остановить агента (",
+    "allow, ask, or block websites the agent can visit in the browser or read directly (same list as general → permissions). browser subagent requires google chrome.": "Разрешайте, запрашивайте подтверждение или блокируйте сайты, которые агент может открывать в браузере или читать напрямую (тот же список, что и в Основные → Разрешения). Для браузерного субагента требуется Google Chrome.",
+    "allow, ask, or block websites the agent can visit in the browser or read directly (same list as general → permissions). browser subagent runs in the built-in browser, so no separate browser install is needed.": "Разрешайте, запрашивайте подтверждение или блокируйте сайты, которые агент может открывать в браузере или читать напрямую (тот же список, что и в Основные → Разрешения). Браузерный субагент работает во встроенном браузере, установка отдельного браузера не требуется.",
+    "allow, ask, or block websites the agent can visit in the browser or read directly (same list as general → permissions). browser subagent requires": "Разрешайте, запрашивайте подтверждение или блокируйте сайты, которые агент может открывать в браузере или читать напрямую (тот же список, что и в Основные → Разрешения). Браузерному субагенту требуется",
+    "configure allowed and denied urls for the browser subagent (invoked with /browser). requires google chrome.": "Настройте разрешённые и запрещённые URL для браузерного субагента (вызывается через /browser). Требуется Google Chrome.",
+    "clear browsing data?": "Очистить данные браузера?",
+    "clear cookies and site data": "Очистить cookie и данные сайтов",
+    "choose sites to sign into using your chrome sessions. nothing is selected until you choose it.": "Выберите сайты для входа через ваши сессии Chrome. Ничего не выбрано, пока вы сами не отметите.",
+    "no local chrome profile available. managed and work profiles are excluded.": "Локальные профили Chrome не найдены. Управляемые и рабочие профили исключены.",
+    "no sites have cookies in this chrome profile.": "В этом профиле Chrome нет сайтов с файлами cookie.",
+    "signed in here · available in chrome": "Выполнен вход здесь · Доступно в Chrome",
+    "signed in in chrome": "Выполнен вход в Chrome",
+    "loading cookies…": "Загрузка cookie…",
+    "chrome blocked cookie access while running. open": "Chrome заблокировал доступ к cookie во время работы. Откройте",
+    "wildcard (*) sites are not supported. enter a specific site like example.com.": "Шаблоны со звёздочкой (*) не поддерживаются. Укажите конкретный сайт, например example.com.",
+    "you're viewing a blank page": "Открыта пустая страница",
+    "you're viewing a local or shared file": "Вы просматриваете локальный или общий файл",
+    "your connection to this site is not fully secure": "Подключение к этому сайту не полностью защищено",
+    "connection is secure": "Подключение защищено",
+    "connection security information is not available for this page": "Сведения о безопасности подключения недоступны для этой страницы",
+    "this site refused to connect.": "Сайт отклонил запрос на подключение.",
+    "this site’s server ip address could not be found.": "Не удалось найти IP-адрес сервера этого сайта.",
+    "the server could not find the requested page.": "Сервер не смог найти запрошенную страницу.",
+    "the server is currently unable to handle this request.": "Сервер сейчас не может обработать этот запрос.",
+    "the browser session restarted; earlier tabs were closed.": "Сессия браузера перезапущена; предыдущие вкладки закрыты.",
+    "this page is taking longer than expected to load, or it may be blocking embedded views (via x-frame-options or csp). we'll keep waiting, or you can open it directly in a new tab.": "Страница загружается дольше обычного или блокирует встраивание (X-Frame-Options / CSP). Продолжаем ждать, либо вы можете открыть её напрямую в новой вкладке.",
+    "check if there is a typo in the address, or open the page in your external browser.": "Проверьте адрес на опечатки или откройте страницу во внешнем браузере.",
+    "back to browser": "Назад в браузер",
+    "browser agents": "Браузерные агенты",
+    "browser task": "Задача в браузере",
+    "browser screenshot": "Скриншот браузера",
+    "browser: you took over": "Браузер: управление у вас",
+    "browser tools are disabled in the gemini app.": "Инструменты браузера отключены в приложении Gemini.",
+    "browser tools are not available in the gemini app.": "Инструменты браузера недоступны в приложении Gemini.",
+    "browser tools run on": "Инструменты браузера запускаются на",
+    "browser tools run on the ssh host this window is connected to, and chrome there isn't accepting remote debugging. complete these steps on the ssh host, not on this computer:": "Инструменты браузера работают на SSH-хосте, к которому подключено это окно, но Chrome там не принимает удалённую отладку. Выполните эти шаги на SSH-хосте, а не на этом компьютере:",
+    "open google chrome on": "Откройте Google Chrome на",
+    "open google chrome on the ssh host.": "Откройте Google Chrome на SSH-хосте.",
+    "starting browser…": "Запуск браузера…",
+    "starting the browser…": "Запуск браузера…",
+    "opened browser": "Браузер открыт",
+    "using browser": "Используется браузер",
+    "streamed browser viewport": "Трансляция окна браузера",
+    "add & apply": "Добавить и применить",
+    "enable & apply": "Включить и применить",
+    "a customization failed to load": "Не удалось загрузить расширение",
+    "added customizations are available in new conversations": "Добавленные расширения станут доступны в новых диалогах",
+    "available in new conversations": "Доступно в новых диалогах",
+    "failed to load plugins. please try again.": "Не удалось загрузить плагины. Попробуйте ещё раз.",
+    "failed to load your customizations. please try again.": "Не удалось загрузить ваши настройки расширений. Попробуйте ещё раз.",
+    "failed to open mcp config file": "Не удалось открыть файл конфигурации MCP",
+    "failed to upload skill.": "Не удалось загрузить навык.",
+    "failed to upload skills.": "Не удалось загрузить навыки.",
+    "local skill upload is not available.": "Локальная загрузка навыков недоступна.",
+    "remote skill deletion is not available.": "Удаление удалённых навыков недоступно.",
+    "skill folder name cannot be empty.": "Имя папки навыка не может быть пустым.",
+    "skill upload is not available.": "Загрузка навыков недоступна.",
+    "plugin installation is not available.": "Установка плагинов недоступна.",
+    "plugin panel is unavailable.": "Панель плагина недоступна.",
+    "plugin removal is not available.": "Удаление плагинов недоступно.",
+    "plugins are disabled by your organization.": "Плагины отключены политикой вашей организации.",
+    "plugins are unavailable until your organization's policy loads.": "Плагины недоступны, пока не загрузится политика вашей организации.",
+    "the plugin marketplace is disabled by your organization.": "Каталог плагинов отключён вашей организацией.",
+    "plugins are packaged collections of skills and mcps to help the agent work with google developer products. you can always change your choices in settings.": "Плагины — это готовые наборы навыков и MCP-серверов для работы агента с инструментами разработчика Google. Выбор всегда можно изменить в Настройках.",
+    "account this mcp server uses:": "Аккаунт этого MCP-сервера:",
+    "add your api key or configuration to use this plugin.": "Добавьте API-ключ или конфигурацию для использования этого плагина.",
+    "api key saved.": "API-ключ сохранён.",
+    "this deletes the server from your plugins and signs you out of it.": "Это удалит сервер из ваших плагинов и выполнит выход из его аккаунта.",
+    "couldn't load plugin configuration.": "Не удалось загрузить конфигурацию плагина.",
+    "managed by a plugin": "Управляется плагином",
+    "managed by an automation": "Управляется автоматизацией",
+    "filter skills and rules:": "Фильтр навыков и правил:",
+    "credentials are only sent to the domains listed.": "Учётные данные отправляются только на указанные домены.",
+    "server url": "URL сервера",
+    "header prefix (optional)": "Префикс заголовка (необязательно)",
+    "username (optional)": "Имя пользователя (необязательно)",
+    "environment url": "URL окружения",
+    "platform token": "Токен платформы",
+    "arize api key": "API-ключ Arize",
+    "api key for arize ax": "API-ключ для Arize AX",
+    "your dynatrace environment url": "URL вашего окружения Dynatrace",
+    "dynatrace api token": "API-токен Dynatrace",
+    "meshy api key": "API-ключ Meshy",
+    "api key for meshy 3d generation": "API-ключ для 3D-генерации Meshy",
+    "make default: this account": "Сделать основным: этот аккаунт",
+    "github: not signed in": "GitHub: вход не выполнен",
+    "continue to sign in": "Перейти ко входу",
+    "open sign-in page": "Открыть страницу входа",
+    "sign in from the": "Войдите через",
+    "these plugins in": "Эти плагины в",
+    "this plugin in": "Этот плагин в",
+    "this plugin's source is in": "Исходники этого плагина находятся в",
+    "this skill's source is in": "Исходники этого навыка находятся в",
+    "agents created by this automation run in a dedicated project with its own permissions. you can change the permissions in the project settings page.": "Агенты этой автоматизации работают в отдельном проекте со своими разрешениями. Их можно изменить на странице настроек проекта.",
+    "agents created by this automation run in a dedicated workspace with its own permissions. you can change the permissions in the workspace settings page.": "Агенты этой автоматизации работают в отдельной рабочей области со своими разрешениями. Их можно изменить на странице настроек рабочей области.",
+    "describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Опишите, что и когда должно запускаться — агент задаст уточняющие вопросы и сам настроит расписание.",
+    "each run continues this automation’s latest unarchived conversation, or starts one if there is none.": "Каждый запуск продолжает последний неархивный диалог этой автоматизации или начинает новый, если его нет.",
+    "cloud automation credentials expire soon — renew to keep runs going.": "Срок действия учётных данных облачной автоматизации скоро истекает — обновите их, чтобы запуски не остановились.",
+    "cloud automation credentials expired — re-authorize to resume scheduled runs.": "Срок действия учётных данных облачной автоматизации истёк — авторизуйтесь заново для возобновления запусков по расписанию.",
+    "connect an account so the agent can run automations while you're offline.": "Подключите аккаунт, чтобы агент мог запускать автоматизации, пока вы офлайн.",
+    "scheduled automation": "Запланированная автоматизация",
+    "scheduled run is waiting for your input.": "Запуск по расписанию ожидает вашего ввода.",
+    "automation backlog": "Очередь автоматизаций",
+    "set up remote automation in chat": "Настроить удалённую автоматизацию в чате",
+    "honors standard vs code shortcuts without collisions (e.g. ctrl+l focus input, ctrl+shift+l new conversation, ctrl+shift+a picker, ctrl+shift+, settings).": "Сохраняет стандартные сочетания VS Code без конфликтов (Ctrl+L — фокус ввода, Ctrl+Shift+L — новый диалог, Ctrl+Shift+A — выбор, Ctrl+Shift+, — настройки).",
+    "honors standard vs code shortcuts without collisions (e.g. ⌘l focus input, ⌘⇧l new conversation, ⌘⇧a picker, ⌘⇧, settings).": "Сохраняет стандартные сочетания VS Code без конфликтов (⌘L — фокус ввода, ⌘⇧L — новый диалог, ⌘⇧A — выбор, ⌘⇧, — настройки).",
+    "press key": "Нажмите клавишу",
+    "disable word wrap": "Отключить перенос строк",
+    "enable word wrap": "Включить перенос строк",
+    "hide link previews": "Скрыть предпросмотр ссылок",
+    "show link previews": "Показать предпросмотр ссылок",
+    "hide matching messages list": "Скрыть список совпадений",
+    "show matching messages list": "Показать список совпадений",
+    "dark preview": "Тёмный предпросмотр",
+    "light preview": "Светлый предпросмотр",
+    "edit project name": "Изменить имя проекта",
+    "edit workspace name": "Изменить имя рабочей области",
+    "set project name": "Задать имя проекта",
+    "move to project": "Переместить в проект",
+    "move to workspace": "Переместить в рабочую область",
+    "new project...": "Новый проект...",
+    "new workspace...": "Новая рабочая область...",
+    "pin project": "Закрепить проект",
+    "pin workspace": "Закрепить рабочую область",
+    "pin entire workspace": "Закрепить всю рабочую область",
+    "unpin project": "Открепить проект",
+    "unpin workspace": "Открепить рабочую область",
+    "hide from sidebar": "Скрыть из боковой панели",
+    "remote agents": "Удалённые агенты",
+    "remote conversations": "Удалённые диалоги",
+    "remote project": "Удалённый проект",
+    "the selected project can't be found. pick another project from the project selector to send.": "Выбранный проект не найден. Выберите другой проект в списке, чтобы отправить сообщение.",
+    "the selected workspace can't be found. pick another workspace from the workspace selector to send.": "Выбранная рабочая область не найдена. Выберите другую рабочую область, чтобы отправить сообщение.",
+    "side question conversation log": "Журнал бокового вопроса",
+    "clone from": "Клонировать из",
+    "build with": "Сборка с",
+    "permanently delete your": "Безвозвратно удалить ваш",
+    "the folder “": "Папка «",
+    "you have exhausted your quota on this model.": "Вы исчерпали квоту для этой модели.",
+    "your quota for this model has been reached.": "Лимит квоты для этой модели достигнут.",
+    "your quota for this model resets at": "Квота для этой модели обновится в",
+    "your quota for this model will reset on": "Квота для этой модели обновится",
+    "starter quota": "Стартовая квота",
+    "gemini quota reset": "Сброс квоты Gemini",
+    "1 banked reset": "1 накопленный сброс",
+    "not available on your plan": "Недоступно на вашем тарифе",
+    "upgrade for access": "Повысить тариф для доступа",
+    "free tier conversations may be used to improve google products and ai models, and may be reviewed by people. avoid sharing confidential information.": "Диалоги бесплатного тарифа могут использоваться для улучшения продуктов и ИИ-моделей Google и просматриваться специалистами. Не передавайте конфиденциальные данные.",
+    "pay-as-you-go usage is not enabled for your organization. turn on pay-as-you-go billing or ask your admin to continue.": "Оплата по мере использования не включена для вашей организации. Включите её или обратитесь к администратору.",
+    "your organization is out of prepaid credits. add credits or ask your admin to continue.": "У вашей организации закончились предоплаченные кредиты. Пополните баланс или обратитесь к администратору.",
+    "disabled by organization policy": "Отключено политикой организации",
+    "disabled by your organization": "Отключено вашей организацией",
+    "required by your organization": "Обязательно по политике организации",
+    "org required": "Требуется организацией",
+    "org recommended": "Рекомендовано организацией",
+    "keep track of your current ai credits in the": "Отслеживайте текущий баланс ИИ-кредитов в разделе",
+    "you're all caught up": "Всё просмотрено",
+    "nothing needs your attention right now. new deliverables, docs, and agent updates will appear here.": "Сейчас ничего не требует вашего внимания. Новые результаты, документы и обновления агентов появятся здесь.",
+    "everything here is handled. switch back to all to see the rest of your stream.": "Здесь всё обработано. Переключитесь на «Все», чтобы увидеть остальную ленту.",
+    "your sign-in needs an update.": "Необходимо обновить вход в аккаунт.",
+    "your sign-in session expired. sign in again to use voice dictation.": "Сессия входа истекла. Войдите снова, чтобы использовать голосовой ввод.",
+    "you cannot sign out from remote control. please sign out on your local application.": "Нельзя выйти из аккаунта через удалённое управление. Выйдите в локальном приложении.",
+    "you are logged in using application default credentials (adc). to log out, undo any changes to ~/.gemini/config/config.json (or unset agy_adc_auth if launched from terminal) and restart the application.": "Вы вошли через Application Default Credentials (ADC). Чтобы выйти, отмените изменения в ~/.gemini/config/config.json (или сбросьте AGY_ADC_AUTH при запуске из терминала) и перезапустите приложение.",
+    "you're signing in on": "Вы выполняете вход на",
+    "transcribing audio…": "Распознавание речи…",
+    "using system default microphone.": "Используется системный микрофон по умолчанию.",
+    "no microphone was found. connect or enable an audio input device and try again.": "Микрофон не найден. Подключите или включите устройство записи звука и попробуйте снова.",
+    "permission was denied. allow microphone access in your browser or system settings and try again.": "Доступ запрещён. Разрешите использование микрофона в браузере или системных настройках и попробуйте снова.",
+    "voice dictation is temporarily busy or another session is active. close other dictation sessions or try again in a moment.": "Голосовой ввод временно занят или активна другая сессия. Закройте другие сессии диктовки или попробуйте чуть позже.",
+    "voice dictation is unavailable right now. check your permissions or try again later.": "Голосовой ввод сейчас недоступен. Проверьте разрешения или попробуйте позже.",
+    "voice dictation timed out. please try again.": "Время ожидания голосового ввода истекло. Попробуйте ещё раз.",
+    "microphone blocked. allow in": "Микрофон заблокирован. Разрешите в",
+    "good voice call": "Хороший голосовой звонок",
+    "bad voice call": "Плохой голосовой звонок",
+    "additional voice call feedback": "Дополнительный отзыв о голосовом звонке",
+    "open live transcript,": "Открыть живую расшифровку,",
+    "open voice transcript,": "Открыть голосовую расшифровку,",
+    "started voice chat ·": "Голосовой чат начат ·",
+    "stopped voice chat ·": "Голосовой чат завершён ·",
+    "amend staged changes into the current commit. this commit is already pushed; amending will require a force push.": "Добавить индексированные изменения в текущий коммит. Этот коммит уже отправлен; изменение потребует force push.",
+    "stage and amend all changes into the current commit. this commit is already pushed; amending will require a force push.": "Индексировать и добавить все изменения в текущий коммит. Этот коммит уже отправлен; изменение потребует force push.",
+    "describe your changes, or leave empty to auto-generate": "Опишите изменения или оставьте пустым для автогенерации",
+    "no commit to amend": "Нет коммита для изменения",
+    "not on a branch": "Не на ветке",
+    "no remote configured": "Удалённый репозиторий не настроен",
+    "resume it to see its git changes.": "Возобновите его, чтобы увидеть изменения Git.",
+    "(no file changes detected)": "(изменений в файлах не обнаружено)",
+    "updating will restart the server and apply the latest changes.": "Обновление перезапустит сервер и применит последние изменения.",
+    "open desktop hub window required": "Требуется открытое окно Desktop Hub",
+    "open a desktop hub window on your host machine to stream and control built-in browser tabs.": "Откройте окно Desktop Hub на хост-машине, чтобы транслировать и управлять вкладками встроенного браузера.",
+    "open the desktop app to review and allow this action.": "Откройте десктопное приложение, чтобы проверить и разрешить это действие.",
+    "loading remote control qr code…": "Загрузка QR-кода удалённого управления…",
+    "loading models…": "Загрузка моделей…",
+    "the models of this machine are still loading.": "Модели на этом компьютере ещё загружаются.",
+    "conversation details unavailable": "Сведения о диалоге недоступны",
+    "conversation input": "Поле ввода диалога",
+    "conversation snoozed": "Диалог отложен",
+    "deliverable ready to review.": "Результат готов к проверке.",
+    "document created and ready to review.": "Документ создан и готов к проверке.",
+    "ready for your review and sign-off.": "Готово к вашей проверке и утверждению.",
+    "ready for your review.": "Готово к вашей проверке.",
+    "ready to review": "Готово к проверке",
+    "review details": "Подробности проверки",
+    "view logs": "Открыть логи",
+    "view comments": "Показать комментарии",
+    "view plan": "Открыть план",
+    "close details": "Закрыть подробности",
+    "clear category": "Сбросить категорию",
+    "clear filter": "Сбросить фильтр",
+    "filter agents…": "Фильтр агентов…",
+    "filter feed": "Фильтр ленты",
+    "add files": "Добавить файлы",
+    "remove file": "Удалить файл",
+    "remove bookmark": "Удалить закладку",
+    "removing bookmark": "Удаление закладки",
+    "remove bundle": "Удалить набор",
+    "remove attachments before sending": "Удалите вложения перед отправкой",
+    "remove your reaction": "Убрать вашу реакцию",
+    "upload failed": "Ошибка загрузки",
+    "upload to remote": "Загрузить на удалённый хост",
+    "download failed · retry": "Ошибка скачивания · Повторить",
+    "file is empty": "Файл пуст",
+    "exceeds 2 mib text file limit": "Превышен лимит 2 МиБ для текстового файла",
+    "failed to load media": "Не удалось загрузить медиафайл",
+    "failed to send queued message": "Не удалось отправить сообщение из очереди",
+    "sending is currently disabled": "Отправка сейчас отключена",
+    "unread message": "Непрочитанное сообщение",
+    "everyone in this project sees this": "Это видят все участники проекта",
+    "i’ll enter it": "Я введу сам",
+    "enter credentials directly in": "Введите учётные данные напрямую в",
+    "enter credentials directly in the app, then reply in chat.": "Введите учётные данные напрямую в приложении, затем ответьте в чате.",
+    "enter value": "Введите значение",
+    "couldn't save this change. try again.": "Не удалось сохранить изменение. Попробуйте снова.",
+    "couldn't save this choice. choose an option below instead.": "Не удалось сохранить выбор. Выберите вариант ниже.",
+    "1 earlier update": "1 более раннее обновление",
+    "1 new agent available": "Доступен 1 новый агент",
+    "1 new team agent available": "Доступен 1 новый агент команды",
+    "added 1 team agent to sidebar": "1 агент команды добавлен на боковую панель",
+    "hidden 1 team agent from sidebar": "1 агент команды скрыт с боковой панели",
+    "close new agents popover": "Закрыть окно новых агентов",
+    "team agents options": "Параметры агентов команды",
+    "subagent is blocked and needs your decision.": "Субагент заблокирован и ждёт вашего решения.",
+    "subagent needs approval": "Субагенту требуется подтверждение",
+    "subagent stopped with an error before finishing.": "Субагент остановился с ошибкой до завершения.",
+    "agent finished": "Агент завершил работу",
+    "agent default": "По умолчанию агента",
+    "agent: unnamed": "Агент: без имени",
+    "invoked subagent": "Запущен субагент",
+    "used mcp tool": "Использован инструмент MCP",
+    "searched files": "Выполнен поиск файлов",
+    "searched for files": "Выполнен поиск файлов",
+    "show 1 more linked artifact": "Показать ещё 1 связанный артефакт",
+    "show fewer linked artifacts": "Скрыть часть связанных артефактов",
+    "open app": "Открыть приложение",
+    "open browser screenshot": "Открыть скриншот браузера",
+    "open computer screenshot": "Открыть скриншот экрана",
+    "open doc": "Открыть документ",
+    "open linked conversation": "Открыть связанный диалог",
+    "open parent": "Открыть родительский",
+    "open parent conversation": "Открыть родительский диалог",
+    "open thread": "Открыть ветку",
+    "possible matches in open threads · click to jump directly": "Возможные совпадения в открытых ветках · нажмите для перехода",
+    "choose matching thread": "Выберите подходящую ветку",
+    "checking open threads...": "Проверка открытых веток...",
+    "analyzing open threads...": "Анализ открытых веток...",
+    "loading open threads and recent activity...": "Загрузка открытых веток и последней активности...",
+    "checking active workstreams and references...": "Проверка активных рабочих потоков и ссылок...",
+    "(opens in external browser)": "(откроется во внешнем браузере)",
+    "(opens in your browser)": "(откроется в вашем браузере)",
+    "click to load": "Нажмите для загрузки",
+    "click to learn more about sources": "Нажмите, чтобы узнать подробнее об источниках",
+    "why did you choose this response?": "Почему вы выбрали этот ответ?",
+    "code block": "Блок кода",
+    "run error": "Ошибка запуска",
+    "worker execution error": "Ошибка выполнения воркера",
+    "error during tool execution": "Ошибка во время выполнения инструмента",
+    "error editing file": "Ошибка редактирования файла",
+    "error editing notebook": "Ошибка редактирования ноутбука",
+    "error viewing file": "Ошибка просмотра файла",
+    "error sending input to command": "Ошибка отправки ввода команде",
+    "error sending termination request to command": "Ошибка отправки запроса на завершение команды",
+    "failed to execute notebook": "Не удалось выполнить ноутбук",
+    "failed to execute notebook cells": "Не удалось выполнить ячейки ноутбука",
+    "this file type is not currently supported in remote mode": "Этот тип файлов сейчас не поддерживается в удалённом режиме",
+    "validation failed. please verify requirements and try again.": "Проверка не пройдена. Проверьте требования и повторите попытку.",
+    "enter [user@]host[:port], or pick a host from your ssh config. then create the project in its window.": "Введите [user@]host[:port] или выберите хост из вашего SSH-конфига, затем создайте проект в его окне.",
+    "its conversations appear when it reconnects.": "Его диалоги появятся после повторного подключения.",
+    "click again in the app.": "Нажмите ещё раз в приложении.",
+    "click again in": "Нажмите ещё раз в",
+    "add network secret:": "Добавить сетевой секрет:",
+    "account error:": "Ошибка аккаунта:",
+    "delete side question:": "Удалить боковой вопрос:",
+    "eval dashboard": "Панель бенчмарков (Eval Dashboard)"
 };
 
 // ===== [MODULE: src/dict-plugins.js] =====
@@ -13545,7 +13892,74 @@ const dictPlugins = {
 
     // Databricks (0.2.57) & Lawve (curly apostrophe prompt)
     "databricks skills for the cli, apps, lakebase, model serving, lakeflow jobs, spark declarative pipelines, declarative automation bundles (dabs), and classic-to-serverless migration. on cli v1.27.0+, the skills tag cli requests with loaded skill names in the user-agent, sent to your databricks workspace or account and, for some auth types, the token provider. opt out with databricks_cli_disable_telemetry=1.": "Навыки Databricks для CLI, Apps, Lakebase, Model Serving, Lakeflow Jobs, Spark Declarative Pipelines, DABs и миграции с classic на serverless. Начиная с CLI v1.27.0+, навыки добавляют имена загруженных навыков в User-Agent запросов CLI, отправляемых в ваше рабочее пространство или аккаунт Databricks (и при некоторых типах аутентификации — провайдеру токенов). Отключить можно через DATABRICKS_CLI_DISABLE_TELEMETRY=1.",
-    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Найди навык в Lawve, чтобы проверить этот юридический аргумент с позиции оппонента и выявить слабые места, которые стоит усилить."
+    "find a skill on lawve to review this legal argument from opposing counsel’s perspective, then identify weaknesses i should address.": "Найди навык в Lawve, чтобы проверить этот юридический аргумент с позиции оппонента и выявить слабые места, которые стоит усилить.",
+
+    // Audit v5.6.1: EGM tables, Invideo, Modern Web Guidance, Partner Marketplace (Legal/Expo/etc.) & Skills
+    "legal": "Юриспруденция",
+    "general guidance for licensed professionals facing licensing-board complaints, investigations, ce audits, deadlines and next steps. not legal advice.": "Общие рекомендации для лицензированных специалистов при жалобах в лицензионные комиссии, проверках, аудитах и сроках. Не является юридической консультацией.",
+    "legal research over national and eu law for lawyers: legislation, case law and regulatory decisions, every result linked to its source.": "Правовой поиск по национальному праву и праву ЕС для юристов: законы, судебная практика и решения регуляторов со ссылкой на первоисточник в каждом результате.",
+    "develop, verify, deploy, and monitor mobile apps with expo and react native, from expo docs to eas builds, testflight, and app stores.": "Разработка, проверка, публикация и мониторинг мобильных приложений на Expo и React Native: от документации Expo до сборок EAS, TestFlight и магазинов приложений.",
+    "work with your ideals virtual data rooms: find and read documents, manage rooms, folders, users and permissions, and handle q&a for due diligence.": "Работа с виртуальными комнатами данных Ideals: поиск и чтение документов, управление комнатами, папками, пользователями, правами и Q&A для due diligence.",
+    "research and note up new zealand case law and legislation, read judgment text, and search persuasive england & wales authority. a res ipsa account is required.": "Поиск по судебной практике и законодательству Новой Зеландии, чтение текстов решений и поиск прецедентов Англии и Уэльса. Требуется аккаунт Res Ipsa.",
+    "draft client-ready legal documents through natural conversation. every document is generated deterministically from your firm's approved precedents in smarter drafter.": "Подготовка готовых юридических документов для клиентов в формате диалога. Каждый документ детерминированно собирается из утверждённых шаблонов вашей фирмы в Smarter Drafter.",
+    "ask questions across your contracts and get answers quoted from the clause text, find provisions, and redline documents in your syntheia workspace.": "Задавайте вопросы по договорам с цитатами из текста пунктов, находите положения и вносите правки в документы в рабочем пространстве Syntheia.",
+    "reliable polish, lithuanian and eu legal sources – legal acts and court rulings, including ecj rulings, plus echr case law. every result has a link your agent can cite.": "Проверенные правовые источники Польши, Литвы и ЕС: нормативные акты, судебные решения (включая Суд ЕС) и практика ЕСПЧ со ссылками для цитирования.",
+    "build and manage whenever workflow automations from antigravity: write and save workflows, turn them on, and read the results of past runs.": "Создание и управление автоматизациями Whenever из Antigravity: написание и сохранение сценариев, их включение и просмотр результатов прошлых запусков.",
+    "design with an elephant. review with a goldfish.": "Проектируйте со Слоном. Проверяйте с Золотой рыбкой.",
+    "quickstart": "Быстрый старт",
+    "role": "Роль",
+    "responsibility": "Ответственность",
+    "elephant": "Слон (Elephant)",
+    "goldfish": "Золотая рыбка (Goldfish)",
+    "your project, requirements, and earlier decisions": "Ваш проект, требования и ранее принятые решения",
+    "explore the problem and draft the specification.": "Изучает задачу и готовит черновик спецификации.",
+    "the document and its referenced source material, without the earlier conversation": "Документ и упомянутые исходники, без истории предыдущего обсуждения",
+    "find missing assumptions, unclear requirements, and implementation risks.": "Находит скрытые допущения, неясные требования и риски реализации.",
+    "the goals and constraints that matter": "Ключевые цели и ограничения",
+    "resolve trade-offs, approve the design, and decide what to build.": "Разрешаете компромиссы, утверждаете дизайн и решаете, что реализовывать.",
+    "use it to…": "Для чего нужен…",
+    "brainstorm": "Мозговой штурм",
+    "test an idea and write a concept brief.": "Проверить идею и составить концептуальный бриф.",
+    "draft": "Черновик",
+    "turn a brief or existing notes into a design document.": "Превратить бриф или заметки в проектный документ.",
+    "resolve": "Разбор замечаний",
+    "work through review findings and agree on changes.": "Проработать замечания ревью и согласовать правки.",
+    "bootstrap": "Инициализация",
+    "create or update documentation for an existing codebase.": "Создать или обновить документацию для существующей кодовой базы.",
+    "review a design with fresh agents across five stages.": "Провести ревью дизайна со свежими агентами в пять этапов.",
+    "review loop": "Цикл ревью",
+    "run a configured group of reviewers for a specific review task.": "Запустить настроенную группу ревьюеров под конкретную задачу проверки.",
+    "drift report": "Отчёт о расхождениях",
+    "compare checked-in documents with the current source code.": "Сравнить документацию в репозитории с текущим исходным кодом.",
+    "explore the idea": "Проработать идею",
+    "draft the specification": "Подготовить спецификацию",
+    "review the draft": "Проверить черновик",
+    "dave rensin’s original essay": "оригинальное эссе Дейва Ренсина",
+    "contribute": "Участие в разработке",
+    "architecture": "Архитектура",
+    "testing": "Тестирование",
+    ". nothing to install: the plugin connects invideo's mcp server.": ". Ничего устанавливать не нужно: плагин напрямую подключает MCP-сервер invideo.",
+    "on your first video request, antigravity asks you to sign in to invideo. a browser tab opens: sign in, choose the workspaces the agent may use, and come back to antigravity. you can also sign in ahead of time from customizations, under the invideo plugin.": "При первом запросе на создание видео Antigravity попросит войти в invideo. Откроется вкладка браузера: войдите, выберите рабочие пространства для агента и вернитесь в Antigravity. Также можно войти заранее в разделе «Настройки расширений» в карточке плагина invideo.",
+    "the agent never asks for your password. in the antigravity app the project opens beside the chat, where you watch the agent's edits land on the timeline, play them back and edit by hand; in the": "Агент никогда не запрашивает ваш пароль. В приложении Antigravity проект открывается рядом с чатом: вы видите правки агента на таймлайне в реальном времени, можете воспроизводить и редактировать вручную; в",
+    "cli every result comes with a link that opens it in invideo.": "CLI каждый результат сопровождается ссылкой для открытия в invideo.",
+    "use this skill to connect to the chrome devtools ui for interactive debugging, ui/ux review, q&a, showing elements/network requests/panels to the user, inspecting the user's current devtools selection, and addressing or watching for devtools ui comment threads.": "Подключение к интерфейсу Chrome DevTools для интерактивной отладки, UI/UX-ревью, показа элементов/сетевых запросов/панелей пользователю, инспекции текущего выделения и работы с комментариями в DevTools.",
+    "swarm plugin": "Плагин Swarm (Рой агентов)",
+    "browser automation for ai agents: navigate, extract, screenshot, and interact with real web pages via a single cli.": "Автоматизация браузера для ИИ-агентов: навигация, извлечение данных, скриншоты и взаимодействие с реальными веб-страницами через единый CLI.",
+    "transcribe meetings, podcasts and videos with scriptivox, then write minutes, show notes and subtitles from them.": "Расшифровка встреч, подкастов и видео через Scriptivox с последующей подготовкой протоколов, заметок к выпуску и субтитров.",
+    "core skills library: tdd, debugging, collaboration patterns, and proven techniques": "Базовая библиотека инженерных навыков: TDD, систематическая отладка, паттерны совместной работы и проверенные практики.",
+    "terms": "Условия использования",
+    "280 modern web features": "280 современных веб-возможностей",
+    "210 real-world developer use cases": "210 практических сценариев разработки",
+    "css & layout (147 features)": "CSS и вёрстка (147 возможностей)",
+    ": build skeleton placeholders from existing semantic content using one loading hook and border-shape, so loading states reserve space and reduce layout shifts.": ": создание скелетонов загрузки из существующей семантической разметки с помощью одного хука загрузки и border-shape для резервирования места и снижения сдвигов макета (CLS).",
+    "baseline": "Baseline (совместимость)",
+    "effect": "Эффект",
+    "in the project": "в проекте",
+    "(both are checked) to opt out of usage telemetry (see": "(проверяются оба варианта), чтобы отключить телеметрию использования (см.",
+    "evals to prove this works well": "Бенчмарки, подтверждающие эффективность",
+    "use any one of these options. telemetry stays off if any of them is set: - pass": "используйте любой из этих вариантов (телеметрия остаётся выключенной, если задан хотя бы один): — передайте",
+    "to a command. this works in every shell, including powershell and": "в команду. Работает в любой оболочке, включая PowerShell и",
+    "google cloud cli (`gcloud`)": "Google Cloud CLI (`gcloud`)"
 };
 
 const translationDictionary = Object.assign({}, dictUi, dictPlugins);
@@ -23896,6 +24310,212 @@ const regexTranslations = [
     {
         pattern: /^Search\s+(Remote|Cloud)(…|\.\.\.)$/i,
         replace: (m) => `Поиск в ${m[1]}${m[2]}`
+    },
+
+    // Audit v5.6.1: Dynamic Settings, Quotas, Plugins & Modern Web Guidance counters
+    {
+        pattern: /^(\d+)\s+modern\s+web\s+features$/i,
+        replace: (m) => `${m[1]} современных веб-возможностей`
+    },
+    {
+        pattern: /^(\d+)\s+real-world\s+developer\s+use\s+cases$/i,
+        replace: (m) => `${m[1]} практических сценариев разработки`
+    },
+    {
+        pattern: /^CSS\s*&\s*Layout\s*\((\d+)\s+features?\)$/i,
+        replace: (m) => `CSS и вёрстка (${m[1]} возможностей)`
+    },
+    {
+        pattern: /^(\d+)\s+banked\s+resets?$/i,
+        replace: (m) => `${m[1]} ${pluralizeRuCount(Number(m[1]), 'накопленный сброс', 'накопленных сброса', 'накопленных сбросов')}`
+    },
+    {
+        pattern: /^(\d+)\s+earlier\s+updates?$/i,
+        replace: (m) => `${m[1]} ${pluralizeRuCount(Number(m[1]), 'более раннее обновление', 'более ранних обновления', 'более ранних обновлений')}`
+    },
+    {
+        pattern: /^(\d+)\s+new\s+team\s+agents?\s+available$/i,
+        replace: (m) => `Доступно ${m[1]} ${pluralizeRuCount(Number(m[1]), 'новый агент', 'новых агента', 'новых агентов')} команды`
+    },
+    {
+        pattern: /^(\d+)\s+new\s+agents?\s+available$/i,
+        replace: (m) => `Доступно ${m[1]} ${pluralizeRuCount(Number(m[1]), 'новый агент', 'новых агента', 'новых агентов')}`
+    },
+    {
+        pattern: /^Added\s+(\d+)\s+team\s+agents?\s+to\s+sidebar$/i,
+        replace: (m) => `Добавлено на боковую панель: ${m[1]} ${pluralizeRuCount(Number(m[1]), 'агент', 'агента', 'агентов')} команды`
+    },
+    {
+        pattern: /^Hidden\s+(\d+)\s+team\s+agents?\s+from\s+sidebar$/i,
+        replace: (m) => `Скрыто с боковой панели: ${m[1]} ${pluralizeRuCount(Number(m[1]), 'агент', 'агента', 'агентов')} команды`
+    },
+    {
+        pattern: /^Show\s+(\d+)\s+more\s+linked\s+artifacts?$/i,
+        replace: (m) => `Показать ещё ${m[1]} ${pluralizeRuCount(Number(m[1]), 'связанный артефакт', 'связанных артефакта', 'связанных артефактов')}`
+    },
+    {
+        pattern: /^Credentials\s+expire\s+in\s+(.+)$/i,
+        replace: (m) => `Срок действия учётных данных истекает через ${m[1].trim()}`
+    },
+    {
+        pattern: /^Your\s+quota\s+for\s+this\s+model\s+(?:resets\s+at|will\s+reset\s+on)\s+(.+)$/i,
+        replace: (m) => `Квота для этой модели обновится ${m[1].trim()}`
+    },
+    {
+        pattern: /^Your\s+quota\s+for\s+(.+?)\s+(?:resets\s+at|will\s+reset\s+on|has\s+been\s+reached)(.*)$/i,
+        replace: (m) => m[2] ? `Квота для ${m[1].trim()} обновится ${m[2].trim()}` : `Лимит квоты для ${m[1].trim()} достигнут`
+    },
+    {
+        pattern: /^Enabled\s+"(.+)"$/i,
+        replace: (m) => `Включено: «${m[1]}»`
+    },
+    {
+        pattern: /^Deleted\s+"(.+)"$/i,
+        replace: (m) => `Удалено: «${m[1]}»`
+    },
+    {
+        pattern: /^Added\s+MCP\s+server\s+"(.+)"$/i,
+        replace: (m) => `Добавлен MCP-сервер «${m[1]}»`
+    },
+    {
+        pattern: /^No\s+automations\s+match\s+[“"](.+)[”"]$/i,
+        replace: (m) => `Нет автоматизаций по запросу «${m[1]}»`
+    },
+    {
+        pattern: /^No\s+settings\s+match\s+[“"](.+)[”"]$/i,
+        replace: (m) => `Нет настроек по запросу «${m[1]}»`
+    },
+    {
+        pattern: /^Always\s+open\s+(.+?)\s+links\s+without\s+asking$/i,
+        replace: (m) => `Всегда открывать ссылки ${m[1]} без подтверждения`
+    },
+    {
+        pattern: /^Connect\s+an\s+account\s+for\s+(.+)$/i,
+        replace: (m) => `Подключить аккаунт для ${m[1].trim()}`
+    },
+    {
+        pattern: /^Review\s+permissions\s+for\s+(.+)$/i,
+        replace: (m) => `Проверить разрешения для ${m[1].trim()}`
+    },
+    {
+        pattern: /^Import\s+cookies\s+for\s+(.+)$/i,
+        replace: (m) => `Импортировать cookie для ${m[1].trim()}`
+    },
+    {
+        pattern: /^Copy\s+link\s+to\s+(.+)$/i,
+        replace: (m) => `Скопировать ссылку на ${m[1].trim()}`
+    },
+    {
+        pattern: /^Delete\s+side\s+question:\s*(.+)$/i,
+        replace: (m) => `Удалить боковой вопрос: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Search\s+Google\s+for\s+"(.+)"$/i,
+        replace: (m) => `Найти в Google: «${m[1]}»`
+    },
+    {
+        pattern: /^Search\s+for\s+"(.+)"$/i,
+        replace: (m) => `Найти: «${m[1]}»`
+    },
+    {
+        pattern: /^Skill\s+installed:\s*(.+)$/i,
+        replace: (m) => `Навык установлен: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Open\s+Subagent:\s*(.+)$/i,
+        replace: (m) => `Открыть субагента: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Open\s+thread:\s*(.+)$/i,
+        replace: (m) => `Открыть ветку: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Read(?:ing)?\s+terminal:\s*(.+)$/i,
+        replace: (m) => `Чтение терминала: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Recording\s+shortcut\s+for\s+(.+)$/i,
+        replace: (m) => `Запись сочетания клавиш для ${m[1].trim()}`
+    },
+    {
+        pattern: /^App\s+view\s+for\s+(.+)$/i,
+        replace: (m) => `Окно приложения для ${m[1].trim()}`
+    },
+    {
+        pattern: /^Branch,\s*current:\s*(.+)$/i,
+        replace: (m) => `Ветка (текущая): ${m[1].trim()}`
+    },
+    {
+        pattern: /^Signed\s+in:\s*(.+)$/i,
+        replace: (m) => `Вход выполнен: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Account\s+Error:\s*(.+)$/i,
+        replace: (m) => `Ошибка аккаунта: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Automation\s+error:\s*(.+)$/i,
+        replace: (m) => `Ошибка автоматизации: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Run\s+failed:\s*(.+)$/i,
+        replace: (m) => `Сбой запуска: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Running\s+for\s+(.+)$/i,
+        replace: (m) => `Выполняется ${m[1].trim()}`
+    },
+    {
+        pattern: /^Error\s+installing\s+MCP\s+server:\s*(.+)$/i,
+        replace: (m) => `Ошибка установки MCP-сервера: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Couldn't\s+load\s+plugin\s+configuration:\s*(.+)$/i,
+        replace: (m) => `Не удалось загрузить конфигурацию плагина: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Allow\s+this\s+plugin\s+to\s+(.+)$/i,
+        replace: (m) => `Разрешить этому плагину ${m[1].trim()}`
+    },
+    {
+        pattern: /^Save\s+rule\s+to\s+always\s+allow\s+(.+)$/i,
+        replace: (m) => `Сохранить правило: всегда разрешать ${m[1].trim()}`
+    },
+    {
+        pattern: /^Fix\s+with\s+Agent:\s*(.+)$/i,
+        replace: (m) => `Исправить с агентом: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Make\s+default:\s*(.+)$/i,
+        replace: (m) => `Сделать основным: ${m[1].trim()}`
+    },
+    {
+        pattern: /^System\s+default\s*\((.+)\)$/i,
+        replace: (m) => `Системный по умолчанию (${m[1].trim()})`
+    },
+    {
+        pattern: /^Agent\s+default\s*\((.+)\)$/i,
+        replace: (m) => `По умолчанию агента (${m[1].trim()})`
+    },
+    {
+        pattern: /^Disable\s+Word\s+Wrap\s*\((.+)\)$/i,
+        replace: (m) => `Отключить перенос строк (${m[1].trim()})`
+    },
+    {
+        pattern: /^Enable\s+Word\s+Wrap\s*\((.+)\)$/i,
+        replace: (m) => `Включить перенос строк (${m[1].trim()})`
+    },
+    {
+        pattern: /^Show\s+all\s*\((\d+)\)$/i,
+        replace: (m) => `Показать все (${m[1]})`
+    },
+    {
+        pattern: /^Automation\s+backlog\s*\((\d+)\)$/i,
+        replace: (m) => `Очередь автоматизаций (${m[1]})`
+    },
+    {
+        pattern: /^Project\s+(.+?)\s+already\s+exists\s+for\s+this\s+(combination\s+of\s+folders|folder)\.\s*Would\s+you\s+like\s+to\s+continue\s+using\s+it\s+or\s+make\s+a\s+new\s+one\?$/i,
+        replace: (m) => `Проект ${m[1].trim()} уже существует для ${/combination/i.test(m[2]) ? 'этой комбинации папок' : 'этой папки'}. Продолжить использовать его или создать новый?`
     }
 ];
 
@@ -26444,6 +27064,45 @@ function translateTextNode(node) {
         const isRuLang = (activeLang === 'ru');
         const activeDict = getActiveDictionary();
 
+        // Context-aware 12-language translation for standalone inline "You" inside plugin pages / tables (e.g. EGM: <strong>You</strong> make the architectural trade-offs...)
+        if (!translated && lowerText === 'you' && pEl) {
+            const isPluginCtxYou = !!(typeof window !== 'undefined' && window.location && (
+                (window.location.pathname && window.location.pathname.startsWith('/customizations')) ||
+                (window.location.search && window.location.search.includes('marketplace='))
+            ));
+            const rowOrPara = (typeof pEl.closest === 'function') ? pEl.closest('p, tr, li, td') : pEl;
+            const nearTxt = normalizeText((rowOrPara && rowOrPara.textContent) || fullContext).toLowerCase();
+            const isEgmOrLocalizedCtx = (
+                nearTxt.includes('elephant') ||
+                nearTxt.includes('goldfish') ||
+                nearTxt.includes('архитектурн') ||
+                nearTxt.includes('trade-offs') ||
+                nearTxt.includes('goals and constraints') ||
+                nearTxt.includes('цели и ограничения') ||
+                nearTxt.includes('компромисс') ||
+                nearTxt.includes('спецификац') ||
+                (isPluginCtxYou && (pEl.tagName === 'STRONG' || pEl.tagName === 'B' || pEl.tagName === 'TD')) ||
+                (isRuLang && /[а-яА-ЯёЁ]{3,}/.test(nearTxt) && (pEl.tagName === 'STRONG' || pEl.tagName === 'B' || pEl.tagName === 'SPAN' || pEl.tagName === 'TD'))
+            );
+            if (isEgmOrLocalizedCtx) {
+                const isCap = normalized[0] === 'Y';
+                const youPack = {
+                    ru:      isCap ? 'Вы' : 'вы',
+                    uk:      isCap ? 'Ви' : 'ви',
+                    de:      isCap ? 'Sie' : 'Sie',
+                    fr:      isCap ? 'Vous' : 'vous',
+                    es:      isCap ? 'Tú' : 'tú',
+                    'pt-BR': isCap ? 'Você' : 'você',
+                    tr:      isCap ? 'Siz' : 'siz',
+                    'zh-CN': '您',
+                    'zh-TW': '您',
+                    ja:      'あなた',
+                    ko:      '사용자'
+                }[activeLang];
+                if (youPack) translated = youPack;
+            }
+        }
+
         // Context-aware 12-language translation for native AntiGravity Context Window popup
         // (avoids translating "Free" [available tokens] as "Бесплатно" [free of charge] and handles split text nodes)
         if (!translated && pEl && typeof pEl.closest === 'function' && pEl.closest('[data-testid="context-usage-panel"]')) {
@@ -26689,9 +27348,23 @@ function translateTextNode(node) {
                     translated = 'Репозиторий';
                 } else if (pText.includes('navigation-drawer')) {
                     translated = 'руководство';
+                } else if (pText.includes('resolve-library-id') || pText.includes('query-docs')) {
+                    translated = 'Инструмент';
                 } else if (pText.includes('context7')) {
                     translated = 'Плагин';
                 }
+            } else if (lowerText === 'for') {
+                const pText = node.parentElement ? normalizeText(node.parentElement.textContent).toLowerCase() : '';
+                if (pText.includes('invideo') || pText.includes('docs.invideo.io')) {
+                    translated = 'Подробнее:';
+                }
+            } else if (lowerText === 'set') {
+                const pText = node.parentElement ? normalizeText(node.parentElement.textContent).toLowerCase() : '';
+                if (pText.includes('telemetry') || pText.includes('телеметр') || pText.includes('mwgrc') || pText.includes('disable_telemetry')) {
+                    translated = 'Задайте';
+                }
+            } else if (lowerText === 'context' && pEl && (pEl.tagName === 'TH' || pEl.tagName === 'H2' || pEl.tagName === 'H3')) {
+                translated = 'Контекст';
             } else if (lowerText === 'yet' && /^(?:no|нет|пока нет)\s+/i.test(parentText.trim())) {
                 translated = ' ';
                 if (false) {

@@ -9113,5 +9113,211 @@ const regexTranslations = [
     {
         pattern: /^Search\s+(Remote|Cloud)(…|\.\.\.)$/i,
         replace: (m) => `Поиск в ${m[1]}${m[2]}`
+    },
+
+    // Audit v5.6.1: Dynamic Settings, Quotas, Plugins & Modern Web Guidance counters
+    {
+        pattern: /^(\d+)\s+modern\s+web\s+features$/i,
+        replace: (m) => `${m[1]} современных веб-возможностей`
+    },
+    {
+        pattern: /^(\d+)\s+real-world\s+developer\s+use\s+cases$/i,
+        replace: (m) => `${m[1]} практических сценариев разработки`
+    },
+    {
+        pattern: /^CSS\s*&\s*Layout\s*\((\d+)\s+features?\)$/i,
+        replace: (m) => `CSS и вёрстка (${m[1]} возможностей)`
+    },
+    {
+        pattern: /^(\d+)\s+banked\s+resets?$/i,
+        replace: (m) => `${m[1]} ${pluralizeRuCount(Number(m[1]), 'накопленный сброс', 'накопленных сброса', 'накопленных сбросов')}`
+    },
+    {
+        pattern: /^(\d+)\s+earlier\s+updates?$/i,
+        replace: (m) => `${m[1]} ${pluralizeRuCount(Number(m[1]), 'более раннее обновление', 'более ранних обновления', 'более ранних обновлений')}`
+    },
+    {
+        pattern: /^(\d+)\s+new\s+team\s+agents?\s+available$/i,
+        replace: (m) => `Доступно ${m[1]} ${pluralizeRuCount(Number(m[1]), 'новый агент', 'новых агента', 'новых агентов')} команды`
+    },
+    {
+        pattern: /^(\d+)\s+new\s+agents?\s+available$/i,
+        replace: (m) => `Доступно ${m[1]} ${pluralizeRuCount(Number(m[1]), 'новый агент', 'новых агента', 'новых агентов')}`
+    },
+    {
+        pattern: /^Added\s+(\d+)\s+team\s+agents?\s+to\s+sidebar$/i,
+        replace: (m) => `Добавлено на боковую панель: ${m[1]} ${pluralizeRuCount(Number(m[1]), 'агент', 'агента', 'агентов')} команды`
+    },
+    {
+        pattern: /^Hidden\s+(\d+)\s+team\s+agents?\s+from\s+sidebar$/i,
+        replace: (m) => `Скрыто с боковой панели: ${m[1]} ${pluralizeRuCount(Number(m[1]), 'агент', 'агента', 'агентов')} команды`
+    },
+    {
+        pattern: /^Show\s+(\d+)\s+more\s+linked\s+artifacts?$/i,
+        replace: (m) => `Показать ещё ${m[1]} ${pluralizeRuCount(Number(m[1]), 'связанный артефакт', 'связанных артефакта', 'связанных артефактов')}`
+    },
+    {
+        pattern: /^Credentials\s+expire\s+in\s+(.+)$/i,
+        replace: (m) => `Срок действия учётных данных истекает через ${m[1].trim()}`
+    },
+    {
+        pattern: /^Your\s+quota\s+for\s+this\s+model\s+(?:resets\s+at|will\s+reset\s+on)\s+(.+)$/i,
+        replace: (m) => `Квота для этой модели обновится ${m[1].trim()}`
+    },
+    {
+        pattern: /^Your\s+quota\s+for\s+(.+?)\s+(?:resets\s+at|will\s+reset\s+on|has\s+been\s+reached)(.*)$/i,
+        replace: (m) => m[2] ? `Квота для ${m[1].trim()} обновится ${m[2].trim()}` : `Лимит квоты для ${m[1].trim()} достигнут`
+    },
+    {
+        pattern: /^Enabled\s+"(.+)"$/i,
+        replace: (m) => `Включено: «${m[1]}»`
+    },
+    {
+        pattern: /^Deleted\s+"(.+)"$/i,
+        replace: (m) => `Удалено: «${m[1]}»`
+    },
+    {
+        pattern: /^Added\s+MCP\s+server\s+"(.+)"$/i,
+        replace: (m) => `Добавлен MCP-сервер «${m[1]}»`
+    },
+    {
+        pattern: /^No\s+automations\s+match\s+[“"](.+)[”"]$/i,
+        replace: (m) => `Нет автоматизаций по запросу «${m[1]}»`
+    },
+    {
+        pattern: /^No\s+settings\s+match\s+[“"](.+)[”"]$/i,
+        replace: (m) => `Нет настроек по запросу «${m[1]}»`
+    },
+    {
+        pattern: /^Always\s+open\s+(.+?)\s+links\s+without\s+asking$/i,
+        replace: (m) => `Всегда открывать ссылки ${m[1]} без подтверждения`
+    },
+    {
+        pattern: /^Connect\s+an\s+account\s+for\s+(.+)$/i,
+        replace: (m) => `Подключить аккаунт для ${m[1].trim()}`
+    },
+    {
+        pattern: /^Review\s+permissions\s+for\s+(.+)$/i,
+        replace: (m) => `Проверить разрешения для ${m[1].trim()}`
+    },
+    {
+        pattern: /^Import\s+cookies\s+for\s+(.+)$/i,
+        replace: (m) => `Импортировать cookie для ${m[1].trim()}`
+    },
+    {
+        pattern: /^Copy\s+link\s+to\s+(.+)$/i,
+        replace: (m) => `Скопировать ссылку на ${m[1].trim()}`
+    },
+    {
+        pattern: /^Delete\s+side\s+question:\s*(.+)$/i,
+        replace: (m) => `Удалить боковой вопрос: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Search\s+Google\s+for\s+"(.+)"$/i,
+        replace: (m) => `Найти в Google: «${m[1]}»`
+    },
+    {
+        pattern: /^Search\s+for\s+"(.+)"$/i,
+        replace: (m) => `Найти: «${m[1]}»`
+    },
+    {
+        pattern: /^Skill\s+installed:\s*(.+)$/i,
+        replace: (m) => `Навык установлен: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Open\s+Subagent:\s*(.+)$/i,
+        replace: (m) => `Открыть субагента: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Open\s+thread:\s*(.+)$/i,
+        replace: (m) => `Открыть ветку: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Read(?:ing)?\s+terminal:\s*(.+)$/i,
+        replace: (m) => `Чтение терминала: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Recording\s+shortcut\s+for\s+(.+)$/i,
+        replace: (m) => `Запись сочетания клавиш для ${m[1].trim()}`
+    },
+    {
+        pattern: /^App\s+view\s+for\s+(.+)$/i,
+        replace: (m) => `Окно приложения для ${m[1].trim()}`
+    },
+    {
+        pattern: /^Branch,\s*current:\s*(.+)$/i,
+        replace: (m) => `Ветка (текущая): ${m[1].trim()}`
+    },
+    {
+        pattern: /^Signed\s+in:\s*(.+)$/i,
+        replace: (m) => `Вход выполнен: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Account\s+Error:\s*(.+)$/i,
+        replace: (m) => `Ошибка аккаунта: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Automation\s+error:\s*(.+)$/i,
+        replace: (m) => `Ошибка автоматизации: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Run\s+failed:\s*(.+)$/i,
+        replace: (m) => `Сбой запуска: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Running\s+for\s+(.+)$/i,
+        replace: (m) => `Выполняется ${m[1].trim()}`
+    },
+    {
+        pattern: /^Error\s+installing\s+MCP\s+server:\s*(.+)$/i,
+        replace: (m) => `Ошибка установки MCP-сервера: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Couldn't\s+load\s+plugin\s+configuration:\s*(.+)$/i,
+        replace: (m) => `Не удалось загрузить конфигурацию плагина: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Allow\s+this\s+plugin\s+to\s+(.+)$/i,
+        replace: (m) => `Разрешить этому плагину ${m[1].trim()}`
+    },
+    {
+        pattern: /^Save\s+rule\s+to\s+always\s+allow\s+(.+)$/i,
+        replace: (m) => `Сохранить правило: всегда разрешать ${m[1].trim()}`
+    },
+    {
+        pattern: /^Fix\s+with\s+Agent:\s*(.+)$/i,
+        replace: (m) => `Исправить с агентом: ${m[1].trim()}`
+    },
+    {
+        pattern: /^Make\s+default:\s*(.+)$/i,
+        replace: (m) => `Сделать основным: ${m[1].trim()}`
+    },
+    {
+        pattern: /^System\s+default\s*\((.+)\)$/i,
+        replace: (m) => `Системный по умолчанию (${m[1].trim()})`
+    },
+    {
+        pattern: /^Agent\s+default\s*\((.+)\)$/i,
+        replace: (m) => `По умолчанию агента (${m[1].trim()})`
+    },
+    {
+        pattern: /^Disable\s+Word\s+Wrap\s*\((.+)\)$/i,
+        replace: (m) => `Отключить перенос строк (${m[1].trim()})`
+    },
+    {
+        pattern: /^Enable\s+Word\s+Wrap\s*\((.+)\)$/i,
+        replace: (m) => `Включить перенос строк (${m[1].trim()})`
+    },
+    {
+        pattern: /^Show\s+all\s*\((\d+)\)$/i,
+        replace: (m) => `Показать все (${m[1]})`
+    },
+    {
+        pattern: /^Automation\s+backlog\s*\((\d+)\)$/i,
+        replace: (m) => `Очередь автоматизаций (${m[1]})`
+    },
+    {
+        pattern: /^Project\s+(.+?)\s+already\s+exists\s+for\s+this\s+(combination\s+of\s+folders|folder)\.\s*Would\s+you\s+like\s+to\s+continue\s+using\s+it\s+or\s+make\s+a\s+new\s+one\?$/i,
+        replace: (m) => `Проект ${m[1].trim()} уже существует для ${/combination/i.test(m[2]) ? 'этой комбинации папок' : 'этой папки'}. Продолжить использовать его или создать новый?`
     }
 ];

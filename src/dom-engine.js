@@ -2542,6 +2542,45 @@ function translateTextNode(node) {
         const isRuLang = (activeLang === 'ru');
         const activeDict = getActiveDictionary();
 
+        // Context-aware 12-language translation for standalone inline "You" inside plugin pages / tables (e.g. EGM: <strong>You</strong> make the architectural trade-offs...)
+        if (!translated && lowerText === 'you' && pEl) {
+            const isPluginCtxYou = !!(typeof window !== 'undefined' && window.location && (
+                (window.location.pathname && window.location.pathname.startsWith('/customizations')) ||
+                (window.location.search && window.location.search.includes('marketplace='))
+            ));
+            const rowOrPara = (typeof pEl.closest === 'function') ? pEl.closest('p, tr, li, td') : pEl;
+            const nearTxt = normalizeText((rowOrPara && rowOrPara.textContent) || fullContext).toLowerCase();
+            const isEgmOrLocalizedCtx = (
+                nearTxt.includes('elephant') ||
+                nearTxt.includes('goldfish') ||
+                nearTxt.includes('архитектурн') ||
+                nearTxt.includes('trade-offs') ||
+                nearTxt.includes('goals and constraints') ||
+                nearTxt.includes('цели и ограничения') ||
+                nearTxt.includes('компромисс') ||
+                nearTxt.includes('спецификац') ||
+                (isPluginCtxYou && (pEl.tagName === 'STRONG' || pEl.tagName === 'B' || pEl.tagName === 'TD')) ||
+                (isRuLang && /[а-яА-ЯёЁ]{3,}/.test(nearTxt) && (pEl.tagName === 'STRONG' || pEl.tagName === 'B' || pEl.tagName === 'SPAN' || pEl.tagName === 'TD'))
+            );
+            if (isEgmOrLocalizedCtx) {
+                const isCap = normalized[0] === 'Y';
+                const youPack = {
+                    ru:      isCap ? 'Вы' : 'вы',
+                    uk:      isCap ? 'Ви' : 'ви',
+                    de:      isCap ? 'Sie' : 'Sie',
+                    fr:      isCap ? 'Vous' : 'vous',
+                    es:      isCap ? 'Tú' : 'tú',
+                    'pt-BR': isCap ? 'Você' : 'você',
+                    tr:      isCap ? 'Siz' : 'siz',
+                    'zh-CN': '您',
+                    'zh-TW': '您',
+                    ja:      'あなた',
+                    ko:      '사용자'
+                }[activeLang];
+                if (youPack) translated = youPack;
+            }
+        }
+
         // Context-aware 12-language translation for native AntiGravity Context Window popup
         // (avoids translating "Free" [available tokens] as "Бесплатно" [free of charge] and handles split text nodes)
         if (!translated && pEl && typeof pEl.closest === 'function' && pEl.closest('[data-testid="context-usage-panel"]')) {
@@ -2787,9 +2826,23 @@ function translateTextNode(node) {
                     translated = 'Репозиторий';
                 } else if (pText.includes('navigation-drawer')) {
                     translated = 'руководство';
+                } else if (pText.includes('resolve-library-id') || pText.includes('query-docs')) {
+                    translated = 'Инструмент';
                 } else if (pText.includes('context7')) {
                     translated = 'Плагин';
                 }
+            } else if (lowerText === 'for') {
+                const pText = node.parentElement ? normalizeText(node.parentElement.textContent).toLowerCase() : '';
+                if (pText.includes('invideo') || pText.includes('docs.invideo.io')) {
+                    translated = 'Подробнее:';
+                }
+            } else if (lowerText === 'set') {
+                const pText = node.parentElement ? normalizeText(node.parentElement.textContent).toLowerCase() : '';
+                if (pText.includes('telemetry') || pText.includes('телеметр') || pText.includes('mwgrc') || pText.includes('disable_telemetry')) {
+                    translated = 'Задайте';
+                }
+            } else if (lowerText === 'context' && pEl && (pEl.tagName === 'TH' || pEl.tagName === 'H2' || pEl.tagName === 'H3')) {
+                translated = 'Контекст';
             } else if (lowerText === 'yet' && /^(?:no|нет|пока нет)\s+/i.test(parentText.trim())) {
                 translated = ' ';
                 if (false) {

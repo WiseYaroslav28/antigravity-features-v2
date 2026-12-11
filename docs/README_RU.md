@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.0-blue.svg)](../version.json)
+[![Version](https://img.shields.io/badge/version-v5.6.1-blue.svg)](../version.json)
 [![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.0-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-поддержка-платформ-и-ide-честный-статус)
@@ -72,6 +72,18 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 **Удаление в 1 клик:** Откройте **`(i)` → Инфо → Удалить AntiGravity Features…**, или выполните:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
 - **macOS / Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+</details>
+
+<details>
+<summary>🍎 Совет для macOS: чтобы система не переспрашивала доступ к папкам после обновлений (сертификат Keychain)</summary>
+
+Начиная с `v5.6.1` ([PR #16](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/16) от [@MrRay57](https://github.com/MrRay57)), `auto_patcher.cjs` и `exit_patcher.cjs` автоматически подхватывают локальный сертификат подписи кода (`Antigravity Local`, `Antigravity Patcher`, `Antigravity Code Signing` или `AGY_CODESIGN_IDENTITY`) из Связки ключей, благодаря чему macOS TCC сохраняет доступы к «Документам», «Рабочему столу» и «Загрузкам» между патчами (с безопасным fallback на ad-hoc `-`):
+
+1. Откройте **Связка ключей** (`Keychain Access`) через Spotlight (`Cmd + Space`). *(На macOS 27+, если система предложит «Пароли», нажмите **Открыть Связку ключей**.)*
+2. В верхнем меню выберите: **Связка ключей → Ассистент сертификации → Создать сертификат…**
+3. Заполните 3 поля: Имя = **`Antigravity Local`**, Тип удостоверения = **Самоподписанный корневой**, Тип сертификата = **Подпись кода** → **Создать → Продолжить → Готово**.
+4. В связке **Вход (login)** → вкладка **Мои сертификаты** дважды кликните по **Antigravity Local** → раскройте **Доверие (Trust)** → в строке **Подпись кода** выберите **Всегда доверять**, закройте окно и подтвердите паролем / Touch ID.
 
 </details>
 
@@ -222,7 +234,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 Автор: **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
-- **Арсений ([@MrRay57](https://github.com/MrRay57))** — адаптация под macOS, переподпись `codesign`, [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), идея Wrapped 2026 и фикс кэша CDN.
+- **Арсений ([@MrRay57](https://github.com/MrRay57))** — адаптация под macOS, постоянная подпись Keychain `codesign`, [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8), [#16](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/16)), идея Wrapped 2026 и фикс кэша CDN.
 - **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — индикатор 5-часовой и недельной квот моделей `5h / 1w` через `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)) и zero-WMI фикс нагрузки CPU `WmiPrvSE.exe` в `exit_patcher.cjs` на Windows ([Issue #12](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/12)).
 
 Лицензия: [MIT License](../LICENSE).

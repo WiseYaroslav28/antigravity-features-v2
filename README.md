@@ -2,7 +2,7 @@
 
 ![AntiGravity Features (Toolkit)](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.0-blue.svg)](version.json)
+[![Version](https://img.shields.io/badge/version-v5.6.1-blue.svg)](version.json)
 [![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.0-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform--ide-support-honest-status)
@@ -74,6 +74,18 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 **Clean 1-Click Uninstall:** Open **`(i)` Menu → Info → Uninstall AntiGravity Features…**, or run:
 - **Windows:** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
 - **macOS / Linux:** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+</details>
+
+<details>
+<summary>🍎 macOS Tip: Stop repeated TCC folder permission prompts after updates (persistent Keychain certificate)</summary>
+
+Starting in `v5.6.1` ([PR #16](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/16) by [@MrRay57](https://github.com/MrRay57)), `auto_patcher.cjs` and `exit_patcher.cjs` automatically detect a local Code Signing certificate (`Antigravity Local`, `Antigravity Patcher`, `Antigravity Code Signing`, or `AGY_CODESIGN_IDENTITY`) in Keychain so macOS preserves Documents/Desktop/Downloads permissions across updates (with safe fallback to ad-hoc `-`):
+
+1. Open **Keychain Access** via Spotlight (`Cmd + Space`). *(On macOS 27+, if prompted to open Passwords, choose **Open Keychain Access**.)*
+2. Top menu: **Keychain Access → Certificate Assistant → Create a Certificate…**
+3. Fill in: Name = **`Antigravity Local`**, Identity Type = **Self Signed Root**, Certificate Type = **Code Signing** → **Create → Continue → Done**.
+4. In the **login** keychain (**My Certificates**), double-click **Antigravity Local** → expand **Trust** → set **Code Signing** to **Always Trust**, then close and confirm with Touch ID / password.
 
 </details>
 
@@ -224,7 +236,7 @@ If **AntiGravity Features (Toolkit)** saves you time every day, please leave a �
 
 Created by **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
-- **Arseniy ([@MrRay57](https://github.com/MrRay57))** — macOS support, `codesign` re-signing, [`mac_updater.cjs`](mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), Wrapped 2026 spark & CDN cache fix.
+- **Arseniy ([@MrRay57](https://github.com/MrRay57))** — macOS support, persistent Keychain `codesign` & [`mac_updater.cjs`](mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8), [#16](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/16)), Wrapped 2026 spark & CDN cache fix.
 - **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — Always-visible `5h / 1w` **Model Quota Indicator** via `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)) & Windows zero-WMI `exit_patcher.cjs` CPU fix ([Issue #12](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/12)).
 
 Licensed under the [MIT License](LICENSE).
