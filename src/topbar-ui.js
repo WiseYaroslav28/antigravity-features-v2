@@ -477,6 +477,7 @@ function initLanguageSwitcher() {
     const AGY_TOP_ICONS = {
         layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
         sliders: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+        sliders2: '<svg class="agy-settings-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><line x1="4" y1="8.5" x2="7.1" y2="8.5"/><circle cx="9.5" cy="8.5" r="2.4"/><line x1="11.9" y1="8.5" x2="20" y2="8.5"/><line x1="4" y1="15.5" x2="12.1" y2="15.5"/><circle cx="14.5" cy="15.5" r="2.4"/><line x1="16.9" y1="15.5" x2="20" y2="15.5"/></svg>',
         refresh: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
         download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
         power: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>',
@@ -504,10 +505,6 @@ function initLanguageSwitcher() {
         <div id="agy-search-topbar-btn" class="agy-bm-topbar-btn visible agy-search-topbar-btn" role="button" tabindex="0">
             ${AGY_TOP_ICONS.search}
         </div>
-        <div id="agy-btw-topbar-btn" class="agy-bm-topbar-btn agy-btw-topbar-btn" role="button" tabindex="0" style="display:none;">
-            <span class="agy-btw-branch-glyph" aria-hidden="true">↳</span>
-            <span class="agy-btw-label">/btw</span>
-        </div>
         <div id="agy-chronicle-topbar-btn" class="agy-bm-topbar-btn agy-chr-topbar-btn" role="button" tabindex="0" title="Память проекта&#10;Цифра — тем в фокусе у агента&#10;Перо: зелёное = авто · белое = только запись · песочные часы = идёт разбор">
             ${AGY_TOP_ICONS.dossierPen}
             <span class="agy-bm-topbar-count" id="agy-chronicle-topbar-count" style="display:none;">0</span>
@@ -518,14 +515,13 @@ function initLanguageSwitcher() {
             <span class="agy-bm-topbar-count" style="display:none;">0</span>
         </div>
         <div id="agy-ctx-mini-bar" class="agy-ctx-mini-bar" role="button" tabindex="0">
+            <span id="agy-ctx-split-glyph" class="agy-ctx-split-glyph" aria-hidden="true" style="display:none;"></span>
             <div class="agy-ctx-mini-track"><div class="agy-ctx-mini-fill"></div></div>
             <span class="agy-ctx-mini-pct">0%</span>
         </div>
         <div id="antigravity-version-btn" class="version-status-btn state-ok" role="button" tabindex="0">
-            <span class="agy-info-glyph" aria-hidden="true">
-                <span class="agy-info-dot" id="version-btn-dot"></span>
-                <span class="agy-info-stem"></span>
-            </span>
+            ${AGY_TOP_ICONS.sliders2}
+            <span class="agy-info-dot" id="version-btn-dot" aria-hidden="true"></span>
         </div>
         <div id="antigravity-lang-switcher" class="lang-switcher">
             <div class="lang-btn" id="lang-btn-en" role="button" tabindex="0"><span>EN</span></div>
@@ -1223,7 +1219,7 @@ function initLanguageSwitcher() {
             font-weight: 600;
         }
 
-        /* Minimalist "i" Status Icon */
+        /* Settings Sliders Button (2-line Control Center style, 1-in-1 with CrossMem) */
         .version-status-btn {
             position: relative;
             display: inline-flex;
@@ -1231,70 +1227,59 @@ function initLanguageSwitcher() {
             justify-content: center;
             width: 28px;
             height: 28px;
-            background: transparent;
-            border: none;
-            border-radius: 8px;
+            background: var(--secondary, rgba(128, 128, 128, 0.09));
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.30)));
+            border-radius: 9999px;
+            color: var(--secondary-foreground, var(--foreground, #64748b));
             cursor: pointer;
-            transition: background-color 0.15s ease, opacity 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
             padding: 0;
             box-sizing: border-box;
-            opacity: 0.85;
+            flex-shrink: 0;
         }
         .version-status-btn:hover {
-            opacity: 1;
-            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            border-color: var(--glass-border, var(--border, rgba(128, 128, 128, 0.45)));
+            background: var(--secondary, rgba(128, 128, 128, 0.18));
+            color: var(--foreground, #e8eaed);
         }
-        .agy-info-glyph {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2.5px;
+        .topbar-controls-wrapper.show-popup .version-status-btn {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(52, 211, 153, 0.48);
+            color: #34d399;
+        }
+        .version-status-btn .agy-settings-svg {
             pointer-events: none;
+            display: block;
         }
         .agy-info-dot {
-            width: 2.5px;
-            height: 2.5px;
+            display: none;
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
+            pointer-events: none;
             transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
-        .agy-info-stem {
-            width: 2px;
-            height: 7px;
-            border-radius: 1px;
-            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        .version-status-btn.state-attention {
+            border-color: rgba(251, 191, 36, 0.48);
         }
-        .version-status-btn.state-ok .agy-info-dot,
-        .version-status-btn.state-ok .agy-info-stem {
-            background-color: var(--secondary-foreground, var(--muted-foreground, #80868b));
-        }
-        .version-status-btn.state-ok:hover .agy-info-dot {
-            background-color: #34d399;
-            box-shadow: 0 0 4px rgba(52, 211, 153, 0.7);
-        }
-        .version-status-btn.state-ok:hover .agy-info-stem {
-            background-color: var(--foreground, #e8eaed);
-        }
-        .version-status-btn.state-attention { opacity: 1; }
         .version-status-btn.state-attention .agy-info-dot {
+            display: block;
             background-color: #fbbf24;
             box-shadow: 0 0 6px rgba(251, 191, 36, 0.95);
             animation: agy-dot-blink 1.2s infinite alternate;
         }
-        .version-status-btn.state-attention .agy-info-stem {
-            background-color: #f59e0b;
-            box-shadow: 0 0 5px rgba(245, 158, 11, 0.55);
-        }
-        .version-status-btn.state-checking { opacity: 1; }
         .version-status-btn.state-checking .agy-info-dot {
+            display: block;
             background-color: #60a5fa;
             box-shadow: 0 0 6px #60a5fa;
             animation: agy-dot-blink 0.5s infinite alternate;
         }
-        .version-status-btn.state-checking .agy-info-stem { background-color: #3b82f6; }
         @keyframes agy-dot-blink {
-            0% { transform: scale(0.7); opacity: 0.5; }
-            100% { transform: scale(1.25); opacity: 1; }
+            0% { transform: scale(0.75); opacity: 0.55; }
+            100% { transform: scale(1.18); opacity: 1; }
         }
 
         /* Unified 4-Tab Toolkit Popup (v3.8.0 Compact Native Design System) */
@@ -2776,18 +2761,6 @@ function initLanguageSwitcher() {
     document.body.appendChild(wrapper);
 
     const searchTopbarBtn = document.getElementById('agy-search-topbar-btn');
-    const btwTopbarBtn = document.getElementById('agy-btw-topbar-btn');
-    if (btwTopbarBtn) {
-        const toggleBtw = (e) => {
-            e.stopPropagation();
-            closePopup();
-            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.toggleBtwBranch === 'function') {
-                window.__agy_toolkit_api.toggleBtwBranch(btwTopbarBtn);
-            }
-        };
-        btwTopbarBtn.addEventListener('click', toggleBtw);
-        btwTopbarBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleBtw(e); } });
-    }
     const chronicleTopbarBtn = document.getElementById('agy-chronicle-topbar-btn');
     const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
     if (chronicleTopbarBtn) {

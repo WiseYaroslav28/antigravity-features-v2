@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.6.3";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.6.3 (Stable): полная поддержка боковых веток /btw в шапке и поповерах (переключатель ↳ /btw, автоследование за фокусом, живой % контекста, память, умное сжатие и экспорт боковой ветки через /api/side-chats), автоматическое наследование проекта родительского чата для /btw и раздельный фокус Plane 1 в CrossMem v1.8.2, плюс чистый анонимный учёт каналов, ОС и IDE без телеметрии.";
+const AGY_BUILD_VERSION = "5.6.5";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.6.5 (Stable): компактный сплит-индикатор ◧ внутри капсулы контекста (автоадаптация под вертикальный и горизонтальный сплит /btw), независимые живые квоты 5h/1w в каждом открытом чате без перевода меток, кнопка настроек с 2 ползунками и угловой точкой обновления, более компактные полоски прогресса, умное размещение закладок без перекрытия текста и встроенный CrossMem v1.8.3 с полным визуальным паритетом в Codex/Web UI и автонастройкой Claude Code CLI.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -25663,7 +25663,7 @@ function shouldIgnore(node) {
     const isSpecialUiText = isMatchSpecial(textVal) || isMatchSpecial(ariaVal) || isMatchSpecial(titleVal) || isMatchSpecial(tooltipVal) || isMatchSpecial(placeholderVal);
 
     if (checkEl && typeof checkEl.closest === 'function') {
-        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-quota-popover, #agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, #agy-tour-backdrop, #agy-tour-card, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+        if (checkEl.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-bm-popover, #agy-bm-stage, #agy-bm-inline-popover, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, #agy-tour-backdrop, #agy-tour-card, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
             return true;
         }
         // Защита терминальных команд внутри карточек run-command / terminal-card (не затрагивая кнопки и тултипы)
@@ -27000,7 +27000,7 @@ function translateTextNode(node) {
         if (node.nodeType !== Node.TEXT_NODE) return;
         const pElFast = node.parentElement;
         if (pElFast && typeof pElFast.closest === 'function') {
-            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
                 return;
             }
             if (
@@ -28391,12 +28391,42 @@ function normalizeQuotaMatchText(str) {
     return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-function getActiveModelLabelFromDom() {
+function getModelLabelFromTrigger(btn) {
     try {
-        if (typeof document === 'undefined') return '';
-        const btn = document.querySelector('button[data-testid="model-selector-trigger"]');
         if (!btn) return '';
         return String(btn.innerText || btn.textContent || '').replace(/\s+/g, ' ').trim();
+    } catch (e) {
+        return '';
+    }
+}
+
+function getAllVisibleModelTriggers() {
+    try {
+        if (typeof document === 'undefined') return [];
+        return Array.from(document.querySelectorAll('button[data-testid="model-selector-trigger"]'))
+            .filter((el) => {
+                if (!el || !el.isConnected || !el.parentElement) return false;
+                const r = el.getBoundingClientRect();
+                return r.width > 10 && r.height > 10;
+            })
+            .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    } catch (e) {
+        return [];
+    }
+}
+
+function getActiveModelLabelFromDom(preferredTrigger) {
+    try {
+        if (preferredTrigger && preferredTrigger.isConnected) {
+            return getModelLabelFromTrigger(preferredTrigger);
+        }
+        const triggers = getAllVisibleModelTriggers();
+        if (!triggers.length) {
+            const btn = document.querySelector('button[data-testid="model-selector-trigger"]');
+            return getModelLabelFromTrigger(btn);
+        }
+        const picked = (triggers.length >= 2 && isViewingBtwBranch()) ? triggers[triggers.length - 1] : triggers[0];
+        return getModelLabelFromTrigger(picked);
     } catch (e) {
         return '';
     }
@@ -28542,6 +28572,42 @@ function isViewingBtwBranch() {
     return Boolean(selBtw && selBtw !== mainId);
 }
 
+function getSplitLayoutInfo() {
+    try {
+        if (typeof document === 'undefined') return { isSplit: false, orientation: 'vertical', panes: [] };
+        const raw = Array.from(document.querySelectorAll('[data-testid="autoscroll-viewport"]'))
+            .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+            .filter((x) => x.el && x.el.isConnected && x.rect.width > 120 && x.rect.height > 120);
+        if (raw.length < 2) {
+            return { isSplit: false, orientation: 'vertical', panes: raw };
+        }
+        const first = raw[0];
+        const last = raw[raw.length - 1];
+        const dx = Math.abs((last.rect.left + last.rect.width / 2) - (first.rect.left + first.rect.width / 2));
+        const dy = Math.abs((last.rect.top + last.rect.height / 2) - (first.rect.top + first.rect.height / 2));
+        const horizontal = dy > dx;
+        const panes = [...raw].sort((a, b) => (horizontal ? (a.rect.top - b.rect.top) : (a.rect.left - b.rect.left)));
+        return { isSplit: true, orientation: horizontal ? 'horizontal' : 'vertical', panes };
+    } catch (e) {
+        return { isSplit: false, orientation: 'vertical', panes: [] };
+    }
+}
+
+function getVisibleChatViewportsSorted() {
+    return getSplitLayoutInfo().panes;
+}
+
+function getActiveChatViewport() {
+    const info = getSplitLayoutInfo();
+    if (!info.panes.length) {
+        return typeof document !== 'undefined' ? document.querySelector('[data-testid="autoscroll-viewport"]') : null;
+    }
+    if (info.isSplit && isViewingBtwBranch()) {
+        return info.panes[info.panes.length - 1].el;
+    }
+    return info.panes[0].el;
+}
+
 function applyToolkitLayoutCss() {
     if (!document.head) return;
     const cfg = getToolkitSettings();
@@ -28586,7 +28652,7 @@ async function exportActiveChatMarkdown() {
 
     // Fallback: extract cleanly from currently rendered conversation DOM
     if (!md) {
-        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        const viewport = getActiveChatViewport();
         if (viewport) {
             const blocks = viewport.querySelectorAll('[data-testid="user-message-content"], [data-testid="agent-response"]');
             const lines = [
@@ -28640,35 +28706,25 @@ function initToolkitFeatures() {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
+    document.querySelectorAll('.agy-model-quota-wrap').forEach((el) => { try { el.remove(); } catch (e) {} });
 
     const featStyle = document.createElement('style');
     featStyle.id = 'agy-toolkit-features-style';
     featStyle.textContent = `
-        /* /btw Side Branch Switcher Pill & Popover Strip */
-        .agy-btw-topbar-btn {
+        /* Compact 12x12 Split-Pane Indicator inside Context Capsule (0 extra topbar buttons!) */
+        .agy-ctx-split-glyph {
             display: none;
             align-items: center;
-            gap: 4px;
-            height: 28px;
-            padding: 0 8px;
-            border-radius: 9999px;
-            font-size: 10.5px;
-            font-weight: 600;
-            letter-spacing: 0.01em;
-            white-space: nowrap;
+            justify-content: center;
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+            margin-right: 1px;
         }
-        .agy-btw-topbar-btn.visible {
+        .agy-ctx-split-glyph.visible {
             display: inline-flex !important;
         }
-        .agy-btw-topbar-btn.is-active {
-            color: #c4b5fd !important;
-            border-color: rgba(167, 139, 250, 0.55) !important;
-            background: rgba(139, 92, 246, 0.18) !important;
-        }
-        .agy-ctx-mini-bar.is-btw-mode {
-            border-color: rgba(167, 139, 250, 0.5) !important;
-            box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.18);
-        }
+        /* /btw Popover Branch Strip (quietly inside Context & Memory popovers only) */
         .agy-btw-strip {
             display: flex;
             flex-wrap: wrap;
@@ -28712,10 +28768,10 @@ function initToolkitFeatures() {
         .agy-ctx-mini-bar {
             display: none;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             height: 28px;
             box-sizing: border-box;
-            padding: 0 8px;
+            padding: 0 7px;
             border-radius: 9999px;
             border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
             background: transparent;
@@ -28736,7 +28792,7 @@ function initToolkitFeatures() {
             color: var(--foreground, #e8eaed);
         }
         .agy-ctx-mini-track {
-            width: 34px;
+            width: 24px;
             height: 5px;
             border-radius: 9999px;
             background: var(--secondary, rgba(128, 128, 128, 0.24));
@@ -31098,7 +31154,7 @@ function initToolkitFeatures() {
             flex-direction: column;
             justify-content: center;
             gap: 1px;
-            width: 38px;
+            width: 26px;
             height: 7px;
             background: transparent;
             flex-shrink: 0;
@@ -31889,7 +31945,7 @@ function initToolkitFeatures() {
         if (pct >= cfg.contextThreshold) miniEl.classList.add('level-danger');
         else if (pct >= Math.max(40, cfg.contextThreshold - 15)) miniEl.classList.add('level-warn');
 
-        miniEl.classList.toggle('is-btw-mode', isViewingBtwBranch());
+        miniEl.classList.remove('is-btw-mode');
         const btwPrefix = isViewingBtwBranch() ? '[/btw] ' : '';
         miniEl.title = `${btwPrefix}${tk('ctxTitle')}: ${pct}% (${formatCompactTokens(lastContextData.contextUsed)} / ${formatCompactTokens(lastContextData.contextLimit)})`;
         miniEl.classList.add('visible');
@@ -31901,36 +31957,44 @@ function initToolkitFeatures() {
     let lastSideChatsPollTs = 0;
     let sideChatsPollInFlight = false;
 
+    let lastSplitBtnSig = '';
+
     function renderBtwTopbarPill() {
-        const btn = document.getElementById('agy-btw-topbar-btn');
-        if (!btn) return;
+        const glyph = document.getElementById('agy-ctx-split-glyph');
+        if (!glyph) return;
         const mainId = getUrlConversationId();
         const list = mainId ? (__agySideChatsByParent.get(mainId) || []) : [];
-        if (!mainId || !list.length) {
-            btn.classList.remove('visible', 'is-active');
-            btn.style.display = 'none';
+        const splitInfo = getSplitLayoutInfo();
+        // Pure visual indicator inside Context capsule ONLY when 2 chat panes are actually open!
+        if (!mainId || !list.length || !splitInfo.isSplit) {
+            if (lastSplitBtnSig !== 'hidden') {
+                lastSplitBtnSig = 'hidden';
+                glyph.classList.remove('visible');
+                glyph.style.display = 'none';
+                glyph.innerHTML = '';
+            }
             return;
         }
-        const activeBtwId = __agySelectedBtwByParent.get(mainId) || null;
-        const activeItem = activeBtwId ? (list.find((x) => x.convId === activeBtwId) || list[0]) : list[0];
-        const ru = isRuLocale();
-        const lblEl = btn.querySelector('.agy-btw-label');
-        if (lblEl) {
-            lblEl.textContent = list.length > 1 && !activeBtwId ? `/btw · ${list.length}` : '/btw';
+        const isSecondary = isViewingBtwBranch();
+        const orient = splitInfo.orientation; // 'vertical' (left/right) | 'horizontal' (top/bottom)
+        const sig = `${orient}:${isSecondary ? 'sec' : 'pri'}`;
+        if (sig === lastSplitBtnSig) return;
+        lastSplitBtnSig = sig;
+
+        const priColor = '#34d399';
+        const secColor = '#a78bfa';
+        const dimStroke = 'currentColor';
+        if (orient === 'horizontal') {
+            glyph.innerHTML = isSecondary
+                ? `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.75" y="1.75" width="12.5" height="5" rx="1.6" stroke="${dimStroke}" stroke-width="1.3" opacity="0.45"/><rect x="1.5" y="8.75" width="13" height="5.75" rx="1.8" fill="${secColor}"/></svg>`
+                : `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="5.75" rx="1.8" fill="${priColor}"/><rect x="1.75" y="9.25" width="12.5" height="5" rx="1.6" stroke="${dimStroke}" stroke-width="1.3" opacity="0.45"/></svg>`;
+        } else {
+            glyph.innerHTML = isSecondary
+                ? `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.75" y="1.75" width="5" height="12.5" rx="1.6" stroke="${dimStroke}" stroke-width="1.3" opacity="0.45"/><rect x="8.75" y="1.5" width="5.75" height="13" rx="1.8" fill="${secColor}"/></svg>`
+                : `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="5.75" height="13" rx="1.8" fill="${priColor}"/><rect x="9.25" y="1.75" width="5" height="12.5" rx="1.6" stroke="${dimStroke}" stroke-width="1.3" opacity="0.45"/></svg>`;
         }
-        btn.classList.add('visible');
-        btn.classList.toggle('is-active', Boolean(activeBtwId));
-        btn.style.display = 'inline-flex';
-        const pctPart = activeItem && activeItem.percent !== null ? ` · ${activeItem.percent}%` : '';
-        const titlePart = activeItem && activeItem.title ? ` (${activeItem.title.slice(0, 48)})` : '';
-        btn.title = activeBtwId
-            ? (ru
-                ? `Сейчас шапка показывает боковую ветку /btw${titlePart}${pctPart}. Нажмите, чтобы вернуться к основному чату`
-                : `Topbar is showing /btw branch${titlePart}${pctPart}. Click to switch back to main chat`)
-            : (ru
-                ? `Найдена боковая ветка /btw${titlePart}${pctPart}. Нажмите, чтобы переключить контекст и память шапки на /btw`
-                : `Side branch /btw available${titlePart}${pctPart}. Click to view its context % and memory in the topbar`);
-        if (typeof window.__agy_sync_topbar === 'function') window.__agy_sync_topbar();
+        glyph.classList.add('visible');
+        glyph.style.display = 'inline-flex';
     }
 
     function setSelectedBtwBranch(nextSideConvId) {
@@ -31941,8 +32005,15 @@ function initToolkitFeatures() {
         if (prev === normalized) return;
         if (normalized) __agySelectedBtwByParent.set(mainId, normalized);
         else __agySelectedBtwByParent.delete(mainId);
+        // Reset bookmark overlay binding so hover/badges immediately re-attach to the newly focused viewport
+        hoveredMsgItem = null;
+        if (attachedViewport && attachedViewport !== getActiveChatViewport()) {
+            try { attachedViewport.removeEventListener('scroll', onChatScrollSync); } catch (e) {}
+            attachedViewport = null;
+        }
         renderBtwTopbarPill();
         handleConversationRouteChange();
+        renderQuotaPill();
         if (ctxChronicleMode && ctxPopover.classList.contains('open')) {
             void loadChronicleData(false);
         }
@@ -32027,9 +32098,7 @@ function initToolkitFeatures() {
         }
     }
 
-    // Smart Auto-Follow: when a `/btw` side pane is open side-by-side in the DOM,
-    // clicking or focusing inside the right-hand `/btw` pane automatically switches the topbar
-    // context % and Chronicle memory focus to that `/btw` branch (and back on main chat click).
+    // Smart Auto-Follow: supports BOTH vertical (left/right) and horizontal (top/bottom) split layouts!
     const onBtwPaneFocusCapture = (e) => {
         try {
             const target = e && e.target;
@@ -32039,21 +32108,34 @@ function initToolkitFeatures() {
             if (!mainId) return;
             const list = __agySideChatsByParent.get(mainId) || [];
             if (!list.length) return;
-            const vps = Array.from(document.querySelectorAll('[data-testid="autoscroll-viewport"]'))
-                .map((el) => ({ el, rect: el.getBoundingClientRect() }))
-                .filter((x) => x.rect.width > 180 && x.rect.height > 120)
-                .sort((a, b) => a.rect.left - b.rect.left);
-            if (vps.length < 2) return;
-            const mainVp = vps[0];
-            const sideVp = vps[vps.length - 1];
-            const splitX = (mainVp.rect.right + sideVp.rect.left) / 2;
+            const splitInfo = getSplitLayoutInfo();
+            if (!splitInfo.isSplit) return;
+            const mainVp = splitInfo.panes[0];
+            const sideVp = splitInfo.panes[splitInfo.panes.length - 1];
             const targetRect = target.getBoundingClientRect ? target.getBoundingClientRect() : null;
-            const ptX = (typeof e.clientX === 'number' && e.clientX > 0)
-                ? e.clientX
-                : (targetRect && targetRect.width > 0 ? targetRect.left + targetRect.width / 2 : -1);
-            if (ptX < 0) return;
-            const inSidePane = sideVp.el.contains(target) || (ptX >= splitX && ptX >= sideVp.rect.left - 24);
-            const inMainPane = mainVp.el.contains(target) || (ptX < splitX && ptX <= mainVp.rect.right + 24 && ptX >= mainVp.rect.left - 24);
+            let inSidePane = sideVp.el.contains(target);
+            let inMainPane = mainVp.el.contains(target);
+            if (!inSidePane && !inMainPane) {
+                if (splitInfo.orientation === 'horizontal') {
+                    const splitY = (mainVp.rect.bottom + sideVp.rect.top) / 2;
+                    const ptY = (typeof e.clientY === 'number' && e.clientY > 0)
+                        ? e.clientY
+                        : (targetRect && targetRect.height > 0 ? targetRect.top + targetRect.height / 2 : -1);
+                    if (ptY >= 0) {
+                        inSidePane = ptY >= splitY;
+                        inMainPane = ptY < splitY;
+                    }
+                } else {
+                    const splitX = (mainVp.rect.right + sideVp.rect.left) / 2;
+                    const ptX = (typeof e.clientX === 'number' && e.clientX > 0)
+                        ? e.clientX
+                        : (targetRect && targetRect.width > 0 ? targetRect.left + targetRect.width / 2 : -1);
+                    if (ptX >= 0) {
+                        inSidePane = ptX >= splitX && ptX >= sideVp.rect.left - 24;
+                        inMainPane = ptX < splitX && ptX <= mainVp.rect.right + 24 && ptX >= mainVp.rect.left - 24;
+                    }
+                }
+            }
             if (inSidePane && !__agySelectedBtwByParent.get(mainId)) {
                 setSelectedBtwBranch(list[0].convId);
             } else if (inMainPane && __agySelectedBtwByParent.get(mainId)) {
@@ -32093,34 +32175,35 @@ function initToolkitFeatures() {
     let quotaPollPromise = null;
     let quotaDebounceTimer = null;
     let quotaModelSwitchTimer = null;
-    let quotaModelLabelMo = null;
-    let quotaObservedTriggerEl = null;
-    let lastRenderedQuotaModelLabel = '';
+    const quotaObservedTriggers = new Map(); // triggerEl -> { mo, lastLabel }
+    const quotaPillByTrigger = new WeakMap(); // triggerEl -> button.agy-model-quota-wrap
+    let lastActiveQuotaPopoverTrigger = null;
+    let lastQuotaPopoverAnchorEl = null;
     const lastQuotaCtxUsedByConv = new Map();
 
     function disconnectQuotaModelLabelObserver() {
-        if (quotaModelLabelMo) {
-            try { quotaModelLabelMo.disconnect(); } catch (e) {}
-            quotaModelLabelMo = null;
+        for (const entry of quotaObservedTriggers.values()) {
+            try { if (entry && entry.mo) entry.mo.disconnect(); } catch (e) {}
         }
-        quotaObservedTriggerEl = null;
+        quotaObservedTriggers.clear();
     }
 
     function bindQuotaModelLabelObserver(trigger) {
         if (!trigger || typeof MutationObserver === 'undefined') return;
-        if (quotaObservedTriggerEl === trigger && quotaModelLabelMo) return;
-        disconnectQuotaModelLabelObserver();
-        quotaObservedTriggerEl = trigger;
+        if (quotaObservedTriggers.has(trigger)) return;
+        const rec = { mo: null, lastLabel: getModelLabelFromTrigger(trigger) };
         try {
-            quotaModelLabelMo = new MutationObserver(() => {
-                const cur = getActiveModelLabelFromDom();
-                if (cur !== lastRenderedQuotaModelLabel) {
+            rec.mo = new MutationObserver(() => {
+                const cur = getModelLabelFromTrigger(trigger);
+                if (cur !== rec.lastLabel) {
+                    rec.lastLabel = cur;
                     renderQuotaPill();
                     if (quotaPopover.classList.contains('open')) renderQuotaPopover();
                 }
             });
-            quotaModelLabelMo.observe(trigger, { characterData: true, childList: true, subtree: true });
+            rec.mo.observe(trigger, { characterData: true, childList: true, subtree: true });
         } catch (e) {}
+        quotaObservedTriggers.set(trigger, rec);
     }
 
     function syncQuotaOnModelLabelChange() {
@@ -32128,25 +32211,36 @@ function initToolkitFeatures() {
             disconnectQuotaModelLabelObserver();
             return;
         }
-        const trigger = document.querySelector('button[data-testid="model-selector-trigger"]');
-        if (!trigger) {
+        const triggers = getAllVisibleModelTriggers();
+        if (!triggers.length) {
             disconnectQuotaModelLabelObserver();
             return;
         }
-        const replaced = trigger !== quotaObservedTriggerEl;
-        if (replaced || !quotaModelLabelMo) {
-            bindQuotaModelLabelObserver(trigger);
-            if (lastQuotaData && lastQuotaData.available) {
-                renderQuotaPill();
-                if (quotaPopover.classList.contains('open')) renderQuotaPopover();
+        // Prune observers for unmounted triggers (e.g., when a /btw side pane is closed)
+        const triggerSet = new Set(triggers);
+        let changed = false;
+        for (const [el, entry] of quotaObservedTriggers.entries()) {
+            if (!el.isConnected || !triggerSet.has(el)) {
+                try { if (entry && entry.mo) entry.mo.disconnect(); } catch (e) {}
+                quotaObservedTriggers.delete(el);
+                changed = true;
             }
+        }
+        for (let i = 0; i < triggers.length; i++) {
+            const tr = triggers[i];
+            if (!quotaObservedTriggers.has(tr)) {
+                bindQuotaModelLabelObserver(tr);
+                changed = true;
+            }
+        }
+        if (changed && lastQuotaData && lastQuotaData.available) {
+            renderQuotaPill();
+            if (quotaPopover.classList.contains('open')) renderQuotaPopover();
             return;
         }
-        // Only check for missing/empty pill without triggering innerText layout reflow every 350ms
-        // (live label changes on the observed trigger are already pushed immediately by quotaModelLabelMo).
         if (lastQuotaData && lastQuotaData.available) {
-            const existingWrap = document.getElementById('agy-model-quota-wrap');
-            if (!existingWrap || !existingWrap.hasChildNodes()) {
+            const pills = document.querySelectorAll('.agy-model-quota-wrap');
+            if (pills.length < triggers.length || Array.from(pills).some((p) => !p.hasChildNodes())) {
                 renderQuotaPill();
             }
         }
@@ -32160,19 +32254,22 @@ function initToolkitFeatures() {
     }
 
     function removeQuotaPillEl() {
-        const el = document.getElementById('agy-model-quota-wrap');
-        if (el) el.remove();
+        document.querySelectorAll('.agy-model-quota-wrap').forEach((el) => {
+            try { el.remove(); } catch (e) {}
+        });
     }
 
     function closeQuotaPopover() {
         quotaPopover.classList.remove('open');
-        const wrap = document.getElementById('agy-model-quota-wrap');
-        if (wrap) wrap.setAttribute('aria-expanded', 'false');
+        lastQuotaPopoverAnchorEl = null;
+        document.querySelectorAll('.agy-model-quota-wrap').forEach((wrap) => {
+            wrap.setAttribute('aria-expanded', 'false');
+        });
     }
 
     function positionQuotaPopover(anchorEl) {
-        const anchor = anchorEl || document.getElementById('agy-model-quota-wrap');
-        if (!anchor) return;
+        const anchor = anchorEl || lastQuotaPopoverAnchorEl || document.getElementById('agy-model-quota-wrap') || document.querySelector('.agy-model-quota-wrap');
+        if (!anchor || !anchor.isConnected) return;
         const rect = anchor.getBoundingClientRect();
         if (!rect || (rect.width === 0 && rect.height === 0)) return;
         const popW = 316;
@@ -32186,31 +32283,29 @@ function initToolkitFeatures() {
         quotaPopover.style.top = top + 'px';
     }
 
-    function ensureQuotaPillMounted() {
-        const cfg = getToolkitSettings();
-        if (cfg.quotaEnabled === false || window.__agy_quota_available === false) {
-            removeQuotaPillEl();
-            return null;
-        }
-        const trigger = document.querySelector('button[data-testid="model-selector-trigger"]');
+    function mountQuotaPillForTrigger(trigger, isPrimary) {
         if (!trigger || !trigger.parentElement) return null;
         bindQuotaModelLabelObserver(trigger);
 
-        let wrap = document.getElementById('agy-model-quota-wrap');
+        let wrap = quotaPillByTrigger.get(trigger) || null;
         if (!wrap) {
             wrap = document.createElement('button');
             wrap.type = 'button';
-            wrap.id = 'agy-model-quota-wrap';
             wrap.className = 'agy-model-quota-wrap';
-            wrap.setAttribute('aria-expanded', quotaPopover.classList.contains('open') ? 'true' : 'false');
+            wrap.setAttribute('aria-expanded', 'false');
             wrap.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                lastActiveQuotaPopoverTrigger = trigger;
                 openQuotaPopover(wrap);
             });
+            quotaPillByTrigger.set(trigger, wrap);
         }
+        if (isPrimary) wrap.id = 'agy-model-quota-wrap';
+        else if (wrap.id === 'agy-model-quota-wrap') wrap.removeAttribute('id');
+
         // Mount inside the nearest horizontal flex row so the pill ALWAYS sits RIGHT NEXT TO
-        // the model selector on a single line (never stacked below it inside a block wrapper!).
+        // THIS composer's model selector on a single line (main chat AND /btw side chat!).
         let mountRef = trigger;
         let host = trigger.parentElement;
         let foundHorizFlex = false;
@@ -32246,38 +32341,48 @@ function initToolkitFeatures() {
         return wrap;
     }
 
-    function renderQuotaPill() {
+    function ensureQuotaPillMounted() {
         const cfg = getToolkitSettings();
         if (cfg.quotaEnabled === false || window.__agy_quota_available === false) {
             removeQuotaPillEl();
-            return;
+            return [];
         }
-        if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
-            if (!isQuotaLoading) {
-                removeQuotaPillEl();
-                return;
+        const triggers = getAllVisibleModelTriggers();
+        if (!triggers.length) {
+            removeQuotaPillEl();
+            return [];
+        }
+        const activeWraps = new Set();
+        const pairs = [];
+        for (let i = 0; i < triggers.length; i++) {
+            const wrap = mountQuotaPillForTrigger(triggers[i], i === 0);
+            if (wrap) {
+                activeWraps.add(wrap);
+                pairs.push({ trigger: triggers[i], wrap });
             }
         }
-        const wrap = ensureQuotaPillMounted();
-        if (!wrap) return;
+        // Remove any orphaned pills belonging to closed panes
+        document.querySelectorAll('.agy-model-quota-wrap').forEach((el) => {
+            if (!activeWraps.has(el)) {
+                try { el.remove(); } catch (e) {}
+            }
+        });
+        return pairs;
+    }
 
+    function renderSingleQuotaPill(wrap, modelLabel) {
         wrap.classList.toggle('is-loading', isQuotaLoading);
-        wrap.setAttribute('aria-expanded', quotaPopover.classList.contains('open') ? 'true' : 'false');
+        wrap.setAttribute('aria-expanded', (quotaPopover.classList.contains('open') && lastQuotaPopoverAnchorEl === wrap) ? 'true' : 'false');
 
         if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
             wrap.title = tk('quotaLoading');
             wrap.innerHTML = `<div class="agy-quota-dual" aria-hidden="true"><div class="agy-quota-line"><span class="agy-quota-tag">5h</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:45%;background:rgba(156,163,175,0.45);"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:60%;opacity:0.4;"></span></span></span><span class="agy-quota-pct" style="opacity:0.6;">…</span></div><div class="agy-quota-line"><span class="agy-quota-tag">1w</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:45%;background:rgba(156,163,175,0.45);"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:60%;opacity:0.4;"></span></span></span><span class="agy-quota-pct" style="opacity:0.6;">…</span></div></div>`;
-            return;
+            return true;
         }
 
         const nowMs = Date.now();
-        const activeModel = getActiveModelLabelFromDom();
-        lastRenderedQuotaModelLabel = activeModel;
-        const activeGroup = selectActiveQuotaGroup(lastQuotaData.groups, activeModel);
-        if (!activeGroup) {
-            removeQuotaPillEl();
-            return;
-        }
+        const activeGroup = selectActiveQuotaGroup(lastQuotaData.groups, modelLabel);
+        if (!activeGroup) return false;
 
         const toSafeQuotaPct = (bucket) => {
             if (!bucket || bucket.remaining_fraction === null || bucket.remaining_fraction === undefined || bucket.remaining_fraction === '') return null;
@@ -32288,10 +32393,8 @@ function initToolkitFeatures() {
         const { b5h, b7d } = findQuotaBuckets(activeGroup);
         const pct5h = toSafeQuotaPct(b5h);
         const pct7d = toSafeQuotaPct(b7d);
-        if (pct5h === null && pct7d === null) {
-            removeQuotaPillEl();
-            return;
-        }
+        if (pct5h === null && pct7d === null) return false;
+
         const color5h = getQuotaRemainColor(pct5h !== null ? pct5h : 100);
         const color7d = getQuotaRemainColor(pct7d !== null ? pct7d : 100);
         const t5h = b5h ? compute5hTimerInfo(b5h, nowMs) : { unstarted: true, ratio: 1, label: '5:00' };
@@ -32319,6 +32422,33 @@ function initToolkitFeatures() {
             return `<div class="agy-quota-line" data-quota-win="${tag}"><span class="agy-quota-tag">${tag}</span><span class="agy-quota-capsule"><span class="agy-quota-cap-rem"><span class="agy-quota-cap-rem-fill" style="display:block;width:${safeW}%;background:${color};"></span></span><span class="agy-quota-cap-time"><span class="agy-quota-cap-time-fill" style="display:block;width:${timePct}%;opacity:${timeOpacity};"></span></span></span><span class="agy-quota-pct">${pct}%</span></div>`;
         };
         wrap.innerHTML = `<div class="agy-quota-dual" aria-hidden="true">${buildDualLine('5h', pct5h, color5h, t5h)}${buildDualLine('1w', pct7d, color7d, t7d)}</div>`;
+        return true;
+    }
+
+    function renderQuotaPill() {
+        const cfg = getToolkitSettings();
+        if (cfg.quotaEnabled === false || window.__agy_quota_available === false) {
+            removeQuotaPillEl();
+            return;
+        }
+        if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
+            if (!isQuotaLoading) {
+                removeQuotaPillEl();
+                return;
+            }
+        }
+        const pairs = ensureQuotaPillMounted();
+        if (!pairs.length) return;
+        for (let i = 0; i < pairs.length; i++) {
+            const { trigger, wrap } = pairs[i];
+            const modelLabel = getModelLabelFromTrigger(trigger);
+            const rec = quotaObservedTriggers.get(trigger);
+            if (rec) rec.lastLabel = modelLabel;
+            const ok = renderSingleQuotaPill(wrap, modelLabel);
+            if (!ok) {
+                try { wrap.remove(); } catch (e) {}
+            }
+        }
     }
 
     function renderQuotaBucketRowHtml(bucket, label, nowMs) {
@@ -32376,7 +32506,7 @@ function initToolkitFeatures() {
         }
 
         const nowMs = Date.now();
-        const activeGroup = selectActiveQuotaGroup(lastQuotaData.groups, getActiveModelLabelFromDom());
+        const activeGroup = selectActiveQuotaGroup(lastQuotaData.groups, getActiveModelLabelFromDom(lastActiveQuotaPopoverTrigger));
         const showMultiHighlight = lastQuotaData.groups.length > 1;
 
         const groupsHtml = lastQuotaData.groups.map((g) => {
@@ -32402,20 +32532,23 @@ function initToolkitFeatures() {
             : '';
 
         quotaPopover.innerHTML = `${headHtml}${groupsHtml}${footHtml}`;
-        requestAnimationFrame(() => positionQuotaPopover());
+        requestAnimationFrame(() => positionQuotaPopover(lastQuotaPopoverAnchorEl));
     }
 
     function openQuotaPopover(anchorEl) {
         ctxPopover.classList.remove('open');
         closePromptDrawer();
         commitInlinePopover(false);
-        if (quotaPopover.classList.contains('open')) {
+        const wrap = anchorEl || document.getElementById('agy-model-quota-wrap') || document.querySelector('.agy-model-quota-wrap');
+        if (quotaPopover.classList.contains('open') && (!wrap || lastQuotaPopoverAnchorEl === wrap)) {
             closeQuotaPopover();
             return;
         }
+        lastQuotaPopoverAnchorEl = wrap || null;
         quotaPopover.classList.add('open');
-        const wrap = anchorEl || document.getElementById('agy-model-quota-wrap');
-        if (wrap) wrap.setAttribute('aria-expanded', 'true');
+        document.querySelectorAll('.agy-model-quota-wrap').forEach((el) => {
+            el.setAttribute('aria-expanded', el === wrap ? 'true' : 'false');
+        });
         renderQuotaPopover();
         positionQuotaPopover(wrap);
         ensureNativePortalBridge().catch(() => {});
@@ -32595,13 +32728,22 @@ function initToolkitFeatures() {
 
     function findActiveComposerEl() {
         try {
+            const splitInfo = getSplitLayoutInfo();
+            const isHoriz = splitInfo.isSplit && splitInfo.orientation === 'horizontal';
             const candidates = Array.from(document.querySelectorAll('textarea, [contenteditable="true"][role="textbox"], [contenteditable="true"]'))
                 .filter((el) => {
                     if (!el || el.closest('#agy-ctx-popover, #antigravity-topbar-controls, #agy-search-modal, #agy-bm-popover')) return false;
                     const r = el.getBoundingClientRect();
-                    return r.width > 120 && r.height >= 18 && r.bottom > window.innerHeight * 0.45;
-                });
-            return candidates[candidates.length - 1] || null;
+                    return r.width > 120 && r.height >= 18 && (isHoriz ? r.bottom > 100 : r.bottom > window.innerHeight * 0.45);
+                })
+                .sort((a, b) => (isHoriz
+                    ? (a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+                    : (a.getBoundingClientRect().left - b.getBoundingClientRect().left)));
+            if (!candidates.length) return null;
+            if (candidates.length >= 2) {
+                return isViewingBtwBranch() ? candidates[candidates.length - 1] : candidates[0];
+            }
+            return candidates[0];
         } catch (e) {
             return null;
         }
@@ -37990,7 +38132,7 @@ function initToolkitFeatures() {
         const convId = getActiveConversationId();
         const viewport = (isScrollSync && attachedViewport && attachedViewport.isConnected)
             ? attachedViewport
-            : document.querySelector('[data-testid="autoscroll-viewport"]');
+            : getActiveChatViewport();
         const hasOpenModal = hasVisibleBlockingModal();
 
         if (!cfg.promptNavEnabled || !convId || !viewport || hasOpenModal) {
@@ -38108,20 +38250,25 @@ function initToolkitFeatures() {
 
         const computeAnchorPos = (r, btnW, btnH) => {
             const anchorRight = Math.max(r.right, colRight || r.right);
-            const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 10, vpRect.width - btnW - 14));
-            let absY;
-            if (r.height <= btnH + 14) {
-                // Single-line / compact bubble: rigidly vertically centered on the message
-                absY = (r.top + r.bottom) / 2 - btnH / 2;
-            } else if (r.height <= 320) {
-                // Normal multi-line message: 100% rigidly locked 1:1 to top-right of the message
-                absY = r.top + 6;
-            } else {
-                // Tall message (>320px): C0-continuous CSS-sticky behavior at top:8px — zero jumps, zero 0.5x drift
-                absY = Math.max(r.top + 6, Math.min(vpRect.top + 8, r.bottom - btnH - 6));
+            const rightGutter = vpRect.right - anchorRight;
+            // Mirror 1-in-1 with CrossMem: if the right margin has room, place outside text in the gutter;
+            // if narrow (split pane / full-width chat), tuck cleanly below the message in the footer action row (never over text!).
+            if (rightGutter >= btnW + 14) {
+                const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 8, vpRect.width - btnW - 10));
+                let absY;
+                if (r.height <= btnH + 14) {
+                    absY = (r.top + r.bottom) / 2 - btnH / 2;
+                } else if (r.height <= 320) {
+                    absY = r.top + 6;
+                } else {
+                    absY = Math.max(r.top + 6, Math.min(vpRect.top + 8, r.bottom - btnH - 6));
+                }
+                return { x: snap(relX), y: snap(absY - vpRect.top) };
             }
-            const relY = absY - vpRect.top;
-            return { x: snap(relX), y: snap(relY) };
+            // Narrow pane fallback: bottom-right just below message text (aligned with copy/action row)
+            const relX = Math.max(6, Math.min(r.right - vpRect.left - btnW, vpRect.width - btnW - 12));
+            const absY = Math.min(vpRect.bottom - btnH - 4, r.bottom + 2);
+            return { x: snap(relX), y: snap(absY - vpRect.top) };
         };
 
         let inlinePopAnchorRect = null;
@@ -38220,7 +38367,7 @@ function initToolkitFeatures() {
             if (hoverHideTimer) { clearTimeout(hoverHideTimer); hoverHideTimer = null; }
             return;
         }
-        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        const viewport = getActiveChatViewport();
         if (!viewport || !viewport.contains(t)) {
             if (hoveredMsgItem && !hoverHideTimer) {
                 hoverHideTimer = setTimeout(() => {
@@ -38287,7 +38434,7 @@ function initToolkitFeatures() {
         applyToolkitLayoutCss();
         const cfg = getToolkitSettings();
         const convId = getActiveConversationId();
-        const viewport = document.querySelector('[data-testid="autoscroll-viewport"]');
+        const viewport = getActiveChatViewport();
         const bmTopBtn = document.getElementById('agy-bm-topbar-btn');
 
         if (!cfg.promptNavEnabled || !convId) {
@@ -38557,8 +38704,8 @@ function initToolkitFeatures() {
             }
         }
         if (quotaPopover.classList.contains('open')) {
-            const qWrap = document.getElementById('agy-model-quota-wrap');
-            if (!quotaPopover.contains(e.target) && (!qWrap || !qWrap.contains(e.target))) {
+            const clickedQuotaPill = (e.target && typeof e.target.closest === 'function') ? e.target.closest('.agy-model-quota-wrap') : null;
+            if (!quotaPopover.contains(e.target) && !clickedQuotaPill) {
                 closeQuotaPopover();
             }
         }
@@ -38593,7 +38740,7 @@ function initToolkitFeatures() {
     const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+тариф|улучшить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
     const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|upgrade\s+to\s+(?:google\s+)?ai\s+(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?ai\s+(?:ultra|pro))/i;
     const UPGRADE_EXPLICIT_BANNER_TEXT_RE = /(?:higher\s+limits\s+(?:on|in)\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro)(?:\s*[↗→›»>])?$)/i;
-    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, #agy-lang-dropdown, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
+    const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, #agy-lang-dropdown, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
     const UPGRADE_STOP_RE = /gemini\s*\d|claude\s+opus|claude\s+sonnet|gpt-\d|new\s+chat|новый\s+чат|settings|настройки/i;
     // Protect quota / limits / View usage blocks from ever being hidden
     const QUOTA_LIMITS_RE = /(?:\b\d{1,3}\s*%|\b\d+\s*\/\s*\d+\b|view\s+usage|просмотр\s+использования|использовани[еяю]|перегляд\s+використання|ver\s+uso|voir\s+l['’]utilisation|nutzung\s+anzeigen|使用状況|사용량|查看使用|kullanımı\s+görüntüle|ai\s+credits|кредит(?:ов|ы|а)?|quota|квот[аыу]|remaining|осталось|использовано|usage|resets?\s+in|refreshes?\s+in|обнов(?:ится|ление)\s+через|сброс\s+через|weekly\s+limit|недельн(?:ый|ого)\s+лимит|daily\s+limit|дневн(?:ой|ого)\s+лимит|rate\s+limit|model\s+limits?|лимиты\s+модел)/i;
@@ -38659,7 +38806,7 @@ function initToolkitFeatures() {
         let target = startEl;
         let cur = startEl.parentElement;
         for (let d = 0; d < 6 && cur && cur !== document.body && cur !== document.documentElement; d++) {
-            if (cur.closest('#antigravity-topbar-controls, #agy-lang-dropdown, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, #update-popover')) break;
+            if (cur.closest('#antigravity-topbar-controls, #agy-lang-dropdown, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #update-popover')) break;
             const cTxt = (cur.textContent || '').replace(/\s+/g, ' ').trim();
             // Stop before absorbing model list, quota/limits block, or sidebar navigation
             if (!cTxt || cTxt.length > 280 || UPGRADE_STOP_RE.test(cTxt) || hasQuotaOrLimitsIndicator(cur, cTxt)) break;
@@ -39943,6 +40090,7 @@ function initToolkitFeatures() {
         if (document.hidden) return;
         handleConversationRouteChange();
         syncQuotaOnModelLabelChange();
+        renderBtwTopbarPill();
     }, 350);
     let ctxPollTick = 0;
     const ctxPollTimer = setInterval(() => {
@@ -40530,6 +40678,7 @@ function initLanguageSwitcher() {
     const AGY_TOP_ICONS = {
         layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
         sliders: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+        sliders2: '<svg class="agy-settings-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><line x1="4" y1="8.5" x2="7.1" y2="8.5"/><circle cx="9.5" cy="8.5" r="2.4"/><line x1="11.9" y1="8.5" x2="20" y2="8.5"/><line x1="4" y1="15.5" x2="12.1" y2="15.5"/><circle cx="14.5" cy="15.5" r="2.4"/><line x1="16.9" y1="15.5" x2="20" y2="15.5"/></svg>',
         refresh: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
         download: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
         power: '<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>',
@@ -40557,10 +40706,6 @@ function initLanguageSwitcher() {
         <div id="agy-search-topbar-btn" class="agy-bm-topbar-btn visible agy-search-topbar-btn" role="button" tabindex="0">
             ${AGY_TOP_ICONS.search}
         </div>
-        <div id="agy-btw-topbar-btn" class="agy-bm-topbar-btn agy-btw-topbar-btn" role="button" tabindex="0" style="display:none;">
-            <span class="agy-btw-branch-glyph" aria-hidden="true">↳</span>
-            <span class="agy-btw-label">/btw</span>
-        </div>
         <div id="agy-chronicle-topbar-btn" class="agy-bm-topbar-btn agy-chr-topbar-btn" role="button" tabindex="0" title="Память проекта&#10;Цифра — тем в фокусе у агента&#10;Перо: зелёное = авто · белое = только запись · песочные часы = идёт разбор">
             ${AGY_TOP_ICONS.dossierPen}
             <span class="agy-bm-topbar-count" id="agy-chronicle-topbar-count" style="display:none;">0</span>
@@ -40571,14 +40716,13 @@ function initLanguageSwitcher() {
             <span class="agy-bm-topbar-count" style="display:none;">0</span>
         </div>
         <div id="agy-ctx-mini-bar" class="agy-ctx-mini-bar" role="button" tabindex="0">
+            <span id="agy-ctx-split-glyph" class="agy-ctx-split-glyph" aria-hidden="true" style="display:none;"></span>
             <div class="agy-ctx-mini-track"><div class="agy-ctx-mini-fill"></div></div>
             <span class="agy-ctx-mini-pct">0%</span>
         </div>
         <div id="antigravity-version-btn" class="version-status-btn state-ok" role="button" tabindex="0">
-            <span class="agy-info-glyph" aria-hidden="true">
-                <span class="agy-info-dot" id="version-btn-dot"></span>
-                <span class="agy-info-stem"></span>
-            </span>
+            ${AGY_TOP_ICONS.sliders2}
+            <span class="agy-info-dot" id="version-btn-dot" aria-hidden="true"></span>
         </div>
         <div id="antigravity-lang-switcher" class="lang-switcher">
             <div class="lang-btn" id="lang-btn-en" role="button" tabindex="0"><span>EN</span></div>
@@ -41276,7 +41420,7 @@ function initLanguageSwitcher() {
             font-weight: 600;
         }
 
-        /* Minimalist "i" Status Icon */
+        /* Settings Sliders Button (2-line Control Center style, 1-in-1 with CrossMem) */
         .version-status-btn {
             position: relative;
             display: inline-flex;
@@ -41284,70 +41428,59 @@ function initLanguageSwitcher() {
             justify-content: center;
             width: 28px;
             height: 28px;
-            background: transparent;
-            border: none;
-            border-radius: 8px;
+            background: var(--secondary, rgba(128, 128, 128, 0.09));
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.30)));
+            border-radius: 9999px;
+            color: var(--secondary-foreground, var(--foreground, #64748b));
             cursor: pointer;
-            transition: background-color 0.15s ease, opacity 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
             padding: 0;
             box-sizing: border-box;
-            opacity: 0.85;
+            flex-shrink: 0;
         }
         .version-status-btn:hover {
-            opacity: 1;
-            background: var(--secondary, rgba(128, 128, 128, 0.14));
+            border-color: var(--glass-border, var(--border, rgba(128, 128, 128, 0.45)));
+            background: var(--secondary, rgba(128, 128, 128, 0.18));
+            color: var(--foreground, #e8eaed);
         }
-        .agy-info-glyph {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2.5px;
+        .topbar-controls-wrapper.show-popup .version-status-btn {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(52, 211, 153, 0.48);
+            color: #34d399;
+        }
+        .version-status-btn .agy-settings-svg {
             pointer-events: none;
+            display: block;
         }
         .agy-info-dot {
-            width: 2.5px;
-            height: 2.5px;
+            display: none;
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
+            pointer-events: none;
             transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
-        .agy-info-stem {
-            width: 2px;
-            height: 7px;
-            border-radius: 1px;
-            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        .version-status-btn.state-attention {
+            border-color: rgba(251, 191, 36, 0.48);
         }
-        .version-status-btn.state-ok .agy-info-dot,
-        .version-status-btn.state-ok .agy-info-stem {
-            background-color: var(--secondary-foreground, var(--muted-foreground, #80868b));
-        }
-        .version-status-btn.state-ok:hover .agy-info-dot {
-            background-color: #34d399;
-            box-shadow: 0 0 4px rgba(52, 211, 153, 0.7);
-        }
-        .version-status-btn.state-ok:hover .agy-info-stem {
-            background-color: var(--foreground, #e8eaed);
-        }
-        .version-status-btn.state-attention { opacity: 1; }
         .version-status-btn.state-attention .agy-info-dot {
+            display: block;
             background-color: #fbbf24;
             box-shadow: 0 0 6px rgba(251, 191, 36, 0.95);
             animation: agy-dot-blink 1.2s infinite alternate;
         }
-        .version-status-btn.state-attention .agy-info-stem {
-            background-color: #f59e0b;
-            box-shadow: 0 0 5px rgba(245, 158, 11, 0.55);
-        }
-        .version-status-btn.state-checking { opacity: 1; }
         .version-status-btn.state-checking .agy-info-dot {
+            display: block;
             background-color: #60a5fa;
             box-shadow: 0 0 6px #60a5fa;
             animation: agy-dot-blink 0.5s infinite alternate;
         }
-        .version-status-btn.state-checking .agy-info-stem { background-color: #3b82f6; }
         @keyframes agy-dot-blink {
-            0% { transform: scale(0.7); opacity: 0.5; }
-            100% { transform: scale(1.25); opacity: 1; }
+            0% { transform: scale(0.75); opacity: 0.55; }
+            100% { transform: scale(1.18); opacity: 1; }
         }
 
         /* Unified 4-Tab Toolkit Popup (v3.8.0 Compact Native Design System) */
@@ -42829,18 +42962,6 @@ function initLanguageSwitcher() {
     document.body.appendChild(wrapper);
 
     const searchTopbarBtn = document.getElementById('agy-search-topbar-btn');
-    const btwTopbarBtn = document.getElementById('agy-btw-topbar-btn');
-    if (btwTopbarBtn) {
-        const toggleBtw = (e) => {
-            e.stopPropagation();
-            closePopup();
-            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.toggleBtwBranch === 'function') {
-                window.__agy_toolkit_api.toggleBtwBranch(btwTopbarBtn);
-            }
-        };
-        btwTopbarBtn.addEventListener('click', toggleBtw);
-        btwTopbarBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleBtw(e); } });
-    }
     const chronicleTopbarBtn = document.getElementById('agy-chronicle-topbar-btn');
     const bmTopbarBtn = document.getElementById('agy-bm-topbar-btn');
     if (chronicleTopbarBtn) {
