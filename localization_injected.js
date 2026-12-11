@@ -42199,7 +42199,8 @@ function initLanguageSwitcher() {
 
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'agy-mod-app-btn' + (!cfgd && found && (key === 'codex' || key === 'claude') ? ' primary' : '');
+                    // Единый акцентный стиль для всех кнопок «Установить» (независимо от детекта на ПК)
+                    btn.className = 'agy-mod-app-btn' + (!cfgd && (key === 'codex' || key === 'claude') ? ' primary' : '');
                     btn.textContent = cfgd ? cmIdeText('resync') : ((key === 'codex' || key === 'claude') ? cmIdeText('install') : cmIdeText('connect'));
                     btn.addEventListener('click', async (ev) => {
                         ev.stopPropagation();
