@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.0-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.0-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.6.2-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.1-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-平台與-ide-支援真實狀態)
 [![Languages](https://img.shields.io/badge/語言-12%20種%20(自動偵測系統)-8b5cf6.svg)](#-4-12-種語言5h1w-配額對話書籤與日常體驗)

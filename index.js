@@ -7,7 +7,7 @@ import path from "path";
 import http from "http";
 import https from "https";
 import os from "os";
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { exec, execFile, execFileSync, execSync, spawn } from 'child_process';
 import crypto from "crypto";
 import { startBackupLoop, runBackupCycle } from "./backup_manager.js";
@@ -31,6 +31,7 @@ import {
 } from "./byok_decisions.js";
 import {
   loadModulesRegistry,
+  resolveCrossmemRoot,
   getCrossmemDetailedStatus,
   ensureCrossmemWebUi,
   runCrossmemDesktopSetup,
@@ -145,9 +146,29 @@ const __primaryTimers = [];
 let __daemonWatchdogTimer = null;
 
 let __wrappedModulePromise = null;
+function resolveCrossmemWrappedFiles() {
+  const roots = [];
+  try {
+    const found = resolveCrossmemRoot(__dirname);
+    if (found && found.root) roots.push(found.root);
+  } catch {}
+  roots.push(path.join(os.homedir(), '.crossmem', 'app'));
+  for (const r of roots) {
+    const jsPath = path.join(r, 'src', 'wrapped.js');
+    const htmlPath = path.join(r, 'src', 'wrapped_ui.html');
+    if (fs.existsSync(jsPath)) {
+      return { jsPath, htmlPath: fs.existsSync(htmlPath) ? htmlPath : '' };
+    }
+  }
+  return null;
+}
+
 function loadWrappedModule() {
   if (!__wrappedModulePromise) {
-    __wrappedModulePromise = import('./wrapped_stats.js');
+    const cm = resolveCrossmemWrappedFiles();
+    __wrappedModulePromise = cm
+      ? import(pathToFileURL(cm.jsPath).href).catch(() => import('./wrapped_stats.js'))
+      : import('./wrapped_stats.js');
   }
   return __wrappedModulePromise;
 }
@@ -3876,7 +3897,10 @@ const controlServer = http.createServer(async (req, res) => {
   }
 
   if (req.url && (req.url === '/wrapped' || req.url.startsWith('/wrapped?'))) {
-    const htmlPath = path.join(__dirname, 'wrapped_ui.html');
+    const cm = resolveCrossmemWrappedFiles();
+    const htmlPath = (cm && cm.htmlPath && fs.existsSync(cm.htmlPath))
+      ? cm.htmlPath
+      : path.join(__dirname, 'wrapped_ui.html');
     if (fs.existsSync(htmlPath)) {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
@@ -3992,12 +4016,14 @@ const controlServer = http.createServer(async (req, res) => {
       const parsed = new URL(req.url, 'http://127.0.0.1:39228');
       const query = (parsed.searchParams.get('q') || '').trim();
       const project = (parsed.searchParams.get('project') || '').trim();
+      const sources = (parsed.searchParams.get('sources') || 'all').trim();
       const limit = parseInt(parsed.searchParams.get('limit') || '160', 10) || 160;
       const mod = await loadWrappedModule();
       const data = await mod.listWrappedChats({
         backupsDir: path.join(__dirname, 'backups'),
         query,
         project,
+        sources,
         limit
       });
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -4018,6 +4044,7 @@ const controlServer = http.createServer(async (req, res) => {
       const to = (parsed.searchParams.get('to') || '').trim();
       const scope = (parsed.searchParams.get('scope') || 'all').trim().toLowerCase();
       const project = (parsed.searchParams.get('project') || '').trim();
+      const sources = (parsed.searchParams.get('sources') || 'all').trim();
       const chatsRaw = (parsed.searchParams.get('chats') || '').trim();
       const convIds = chatsRaw ? chatsRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
       const tzRaw = parsed.searchParams.get('tz');
@@ -4033,6 +4060,7 @@ const controlServer = http.createServer(async (req, res) => {
         to,
         scope,
         project,
+        sources,
         convIds,
         tzOffsetMin,
         forceRefresh

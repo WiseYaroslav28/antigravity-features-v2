@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<title>AntiGravity Wrapped 2026</title>
+<title>CrossMem Wrapped</title>
 <style>
   :root {
     --bg-a: #090b12;
@@ -345,6 +345,95 @@
     background: rgba(56, 189, 248, 0.2);
     border-color: rgba(56, 189, 248, 0.62);
     color: #bae6fd;
+  }
+  .ide-pill-btn {
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.3);
+    max-width: 118px;
+  }
+  .ide-pill-btn.is-filtered {
+    background: rgba(52, 211, 153, 0.22);
+    border-color: rgba(52, 211, 153, 0.65);
+    color: #d1fae5;
+  }
+  .ide-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .ide-chip {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.88);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 140ms ease, border-color 140ms ease, opacity 140ms ease;
+  }
+  .ide-chip:hover { background: rgba(255,255,255,0.14); }
+  .ide-chip.active {
+    background: rgba(52, 211, 153, 0.2);
+    border-color: rgba(52, 211, 153, 0.65);
+    color: #ecfdf5;
+  }
+  .ide-chip.empty { opacity: 0.44; }
+  .ide-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .ide-cnt {
+    font-size: 9.5px;
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+  }
+  .ide-badge-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.2px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 99px;
+    letter-spacing: 0.03em;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .ide-badge-sm.agy { border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.16); color: #bae6fd; }
+  .ide-badge-sm.codex { border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.16); color: #a7f3d0; }
+  .ide-badge-sm.claude { border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.16); color: #fde68a; }
+  .ide-split-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .ide-split-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ide-split-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
   }
   .scope-tabs {
     display: grid;
@@ -1149,9 +1238,10 @@
             <path d="M12 2.5L21 20.5H16.6L14.5 16.1H9.5L7.4 20.5H3L12 2.5ZM12 9.4L10.7 12.8H13.3L12 9.4Z" fill="url(#agG)"/>
             <defs><linearGradient id="agG" x1="3" y1="2.5" x2="21" y2="20.5" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="0.5" stop-color="#a855f7"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs>
           </svg>
-          <span>AntiGravity</span>
+          <span id="hud-brand-name">CrossMem</span>
           <button type="button" class="brand-year-pill" id="hud-year" aria-haspopup="dialog" aria-expanded="false">2026 ▾</button>
           <button type="button" class="brand-year-pill scope-pill-btn" id="hud-scope" aria-haspopup="dialog" aria-expanded="false">All ▾</button>
+          <button type="button" class="brand-year-pill ide-pill-btn" id="hud-ide" aria-haspopup="dialog" aria-expanded="false">IDEs ▾</button>
         </div>
         <div class="hud-controls">
           <button type="button" class="icon-btn" id="btn-pause" title="Pause / Play (P)">⏸</button>
@@ -1175,6 +1265,7 @@
       </div>
       <div class="period-popover" id="period-popover" role="dialog" aria-label="Select period"></div>
       <div class="period-popover" id="scope-popover" role="dialog" aria-label="Select scope"></div>
+      <div class="period-popover" id="ide-popover" role="dialog" aria-label="Select IDEs"></div>
     </header>
 
     <section class="slide-viewport" id="slide-viewport">
@@ -1511,6 +1602,18 @@
 
   const VALID_PERIODS = new Set(['year', '7d', '30d', '90d', 'all', 'custom']);
   const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const ALL_IDE_IDS = ['agy', 'codex', 'claude'];
+  const IDE_UI_META = {
+    agy: { id: 'agy', label: 'AntiGravity', short: 'AGY', color: '#38bdf8' },
+    codex: { id: 'codex', label: 'Codex', short: 'Codex', color: '#34d399' },
+    claude: { id: 'claude', label: 'Claude', short: 'Claude', color: '#fbbf24' }
+  };
+  const SESSION_ID_RE = /^(?:(?:agy|codex|claude):)?[a-z0-9._-]{6,96}$/i;
+  const parseSourcesParam = (raw) => {
+    if (!raw || String(raw).trim().toLowerCase() === 'all') return [...ALL_IDE_IDS];
+    const list = String(raw).split(',').map((x) => x.trim().toLowerCase()).filter((x) => ALL_IDE_IDS.includes(x));
+    return list.length ? Array.from(new Set(list)) : [...ALL_IDE_IDS];
+  };
   const rawPeriodParam = (params.get('period') || 'year').toLowerCase();
   const state = {
     lang: guessLang(),
@@ -1519,9 +1622,11 @@
     from: ISO_DATE_RE.test(params.get('from') || '') ? params.get('from') : '',
     to: ISO_DATE_RE.test(params.get('to') || '') ? params.get('to') : '',
     periodPopOpen: false,
+    sources: parseSourcesParam(params.get('sources')),
+    idePopOpen: false,
     scope: (['all', 'project', 'chats'].includes((params.get('scope') || '').toLowerCase()) ? (params.get('scope') || '').toLowerCase() : 'all'),
     scopeProject: (params.get('project') || '').trim(),
-    scopeChats: (params.get('chats') || '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x)).slice(0, 100),
+    scopeChats: (params.get('chats') || '').split(',').map((x) => x.trim().toLowerCase()).filter((x) => SESSION_ID_RE.test(x)).slice(0, 100),
     scopeCustomTitle: (params.get('title') || '').trim().slice(0, 64),
     initialSlide: (params.get('slide') || '').trim().toLowerCase(),
     scopePopOpen: false,
@@ -1657,6 +1762,72 @@
     return s;
   }
 
+  // Native 12-language multi-IDE labels & IDE Split slide copy
+  const IDE_I18N = {
+    en: { title: 'Environments (IDEs)', all: 'All IDEs', allBtn: 'Sum all IDEs', hint: 'Choose one IDE or combine any subset to sum them together.', kicker: 'IDE SPLIT', slideTitle: '{n} IDEs, one brain', peakLbl: 'Peak', onlyBtn: 'Only {ide} →' },
+    ru: { title: 'Среды (IDE)', all: 'Все IDE', allBtn: 'Суммировать все IDE', hint: 'Выберите одну IDE или отметьте несколько, чтобы сложить статистику.', kicker: 'СРЕДЫ РАЗРАБОТКИ', slideTitle: '{n} среды, одна память', peakLbl: 'Пик', onlyBtn: 'Только {ide} →' },
+    uk: { title: 'Середовища (IDE)', all: 'Усі IDE', allBtn: 'Підсумувати всі IDE', hint: 'Оберіть одну IDE або поєднайте кілька, щоб скласти статистику.', kicker: 'СЕРЕДОВИЩА', slideTitle: '{n} середовища, одна памʼять', peakLbl: 'Пік', onlyBtn: 'Лише {ide} →' },
+    'zh-CN': { title: '开发环境 (IDE)', all: '全部 IDE', allBtn: '汇总全部 IDE', hint: '选择单个 IDE，或自由组合多个 IDE 进行合并统计。', kicker: '多 IDE 分布', slideTitle: '{n} 个 IDE，同一大脑', peakLbl: '高峰', onlyBtn: '仅看 {ide} →' },
+    'zh-TW': { title: '開發環境 (IDE)', all: '全部 IDE', allBtn: '彙總全部 IDE', hint: '選擇單一 IDE，或自由組合多個 IDE 進行合併統計。', kicker: '多 IDE 分佈', slideTitle: '{n} 個 IDE，同一大腦', peakLbl: '高峰', onlyBtn: '僅看 {ide} →' },
+    es: { title: 'Entornos (IDEs)', all: 'Todos IDE', allBtn: 'Sumar todos los IDE', hint: 'Elige un IDE o combina varios para sumar sus estadísticas.', kicker: 'REPARTO POR IDE', slideTitle: '{n} IDEs, un solo cerebro', peakLbl: 'Pico', onlyBtn: 'Solo {ide} →' },
+    'pt-BR': { title: 'Ambientes (IDEs)', all: 'Todos IDE', allBtn: 'Somar todos os IDEs', hint: 'Escolha um IDE ou combine vários para somar as estatísticas.', kicker: 'DIVISÃO POR IDE', slideTitle: '{n} IDEs, um só cérebro', peakLbl: 'Pico', onlyBtn: 'Só {ide} →' },
+    ja: { title: '開発環境 (IDE)', all: '全 IDE', allBtn: '全 IDE を合算', hint: '1 つの IDE だけ見るか、複数の IDE を組み合わせて合算できます。', kicker: 'IDE 内訳', slideTitle: '{n} つの IDE、1 つの頭脳', peakLbl: 'ピーク', onlyBtn: '{ide} のみ →' },
+    ko: { title: '개발 환경 (IDE)', all: '전체 IDE', allBtn: '전체 IDE 합산', hint: '하나의 IDE만 보거나 여러 IDE를 자유롭게 조합해 합산하세요.', kicker: 'IDE 분포', slideTitle: '{n}개 IDE, 하나의 두뇌', peakLbl: '피크', onlyBtn: '{ide}만 보기 →' },
+    de: { title: 'Umgebungen (IDEs)', all: 'Alle IDEs', allBtn: 'Alle IDEs summieren', hint: 'Wähle eine IDE oder kombiniere mehrere für eine Gesamtstatistik.', kicker: 'IDE-AUFTEILUNG', slideTitle: '{n} IDEs, ein Gehirn', peakLbl: 'Spitze', onlyBtn: 'Nur {ide} →' },
+    fr: { title: 'Environnements (IDE)', all: 'Tous IDE', allBtn: 'Cumuler tous les IDE', hint: 'Choisissez un IDE ou combinez-en plusieurs pour les cumuler.', kicker: 'RÉPARTITION IDE', slideTitle: '{n} IDE, un seul cerveau', peakLbl: 'Pic', onlyBtn: 'Uniquement {ide} →' },
+    tr: { title: 'Ortamlar (IDE)', all: 'Tüm IDE', allBtn: 'Tüm IDE’leri topla', hint: 'Tek bir IDE seçin veya istatistikleri toplamak için birden fazlasını birleştirin.', kicker: 'IDE DAĞILIMI', slideTitle: '{n} IDE, tek beyin', peakLbl: 'Zirve', onlyBtn: 'Yalnızca {ide} →' }
+  };
+
+  function it(key, vars) {
+    const dict = IDE_I18N[state.lang] || IDE_I18N.en;
+    let s = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : (IDE_I18N.en[key] || key);
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+    }
+    return s;
+  }
+
+  function isAllIdesSelected() {
+    return state.sources.length >= ALL_IDE_IDS.length;
+  }
+
+  function getActiveSourceIds(stats) {
+    const split = Array.isArray(stats?.ideSplit) ? stats.ideSplit.map((x) => x.id) : [];
+    if (split.length) return split;
+    return state.sources.length ? state.sources : ALL_IDE_IDS;
+  }
+
+  function getBrandInfo(stats) {
+    const isCrossmemEngine = Boolean(stats && stats.engine === 'crossmem');
+    const selected = state.sources || ALL_IDE_IDS;
+    const active = getActiveSourceIds(stats);
+    const solo = selected.length === 1 ? selected[0] : (active.length === 1 && !isCrossmemEngine ? active[0] : '');
+    if (solo === 'codex') {
+      return { name: 'Codex', upper: 'CODEX', repo: 'github.com/WiseYaroslav28/crossmem', filePrefix: 'crossmem-codex', footer: 'CrossMem · Codex Desktop' };
+    }
+    if (solo === 'claude') {
+      return { name: 'Claude', upper: 'CLAUDE', repo: 'github.com/WiseYaroslav28/crossmem', filePrefix: 'crossmem-claude', footer: 'CrossMem · Claude Code' };
+    }
+    if (solo === 'agy') {
+      return { name: 'AntiGravity', upper: 'ANTIGRAVITY', repo: 'github.com/WiseYaroslav28/antigravity-features-v2', filePrefix: 'antigravity', footer: 'AntiGravity Features Toolkit' };
+    }
+    if (isCrossmemEngine || active.length >= 2) {
+      const tag = active.map((id) => (IDE_UI_META[id]?.short || id.toUpperCase())).join(' · ');
+      return { name: 'CrossMem', upper: 'CROSSMEM', repo: 'github.com/WiseYaroslav28/crossmem', filePrefix: 'crossmem', footer: `CrossMem · ${tag || 'AGY · Codex · Claude'}` };
+    }
+    return { name: 'AntiGravity', upper: 'ANTIGRAVITY', repo: 'github.com/WiseYaroslav28/antigravity-features-v2', filePrefix: 'antigravity', footer: 'AntiGravity Features Toolkit' };
+  }
+
+  function getIdeHudBadge() {
+    if (isAllIdesSelected()) return it('all');
+    return state.sources.map((id) => IDE_UI_META[id]?.short || id.toUpperCase()).join(' + ');
+  }
+
+  function makeIdeMiniBadge(src) {
+    const meta = IDE_UI_META[src] || { short: String(src || '').toUpperCase() };
+    return el('span', { class: `ide-badge-sm ${src || ''}`, text: meta.short });
+  }
+
   function isScoped(stats) {
     const m = (stats && stats.scope && stats.scope.mode) || state.scope;
     return m === 'project' || m === 'chats';
@@ -1689,13 +1860,14 @@
   }
 
   function getScopeFilePrefix(stats) {
+    const brand = getBrandInfo(stats);
     const sc = (stats && stats.scope) || {};
     const mode = sc.mode || state.scope;
-    if (mode === 'all') return 'antigravity-wrapped';
+    if (mode === 'all') return `${brand.filePrefix}-wrapped`;
     const rawName = (state.scopeCustomTitle || (mode === 'project' ? sc.project : '') || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28);
-    if (rawName) return `antigravity-receipt-${rawName}`;
-    if (mode === 'chats') return `antigravity-receipt-${(sc.convIds || []).length || 1}chat`;
-    return 'antigravity-receipt';
+    if (rawName) return `${brand.filePrefix}-receipt-${rawName}`;
+    if (mode === 'chats') return `${brand.filePrefix}-receipt-${(sc.convIds || []).length || 1}chat`;
+    return `${brand.filePrefix}-receipt`;
   }
 
   function syncUrlParams() {
@@ -1703,6 +1875,8 @@
       const u = new URL(window.location.href);
       u.searchParams.set('lang', state.lang);
       u.searchParams.set('year', String(state.year));
+      if (isAllIdesSelected()) u.searchParams.delete('sources');
+      else u.searchParams.set('sources', state.sources.join(','));
       if (state.period === 'year') {
         u.searchParams.delete('period');
         u.searchParams.delete('from');
@@ -1761,6 +1935,7 @@
   const PALETTES = {
     cover:    ['#070913', '#1a1142', '#a3e635', '#38bdf8', '#a855f7'],
     time:     ['#06140f', '#0f2f22', '#bef264', '#34d399', '#10b981'],
+    ideSplit: ['#07131e', '#0d2930', '#34d399', '#38bdf8', '#fbbf24'],
     first:    ['#190d08', '#33190f', '#fbbf24', '#fb923c', '#f43f5e'],
     calendar: ['#051314', '#0b292b', '#34d399', '#2dd4bf', '#a3e635'],
     clock:    ['#060d1e', '#101f4a', '#38bdf8', '#818cf8', '#6366f1'],
@@ -1914,10 +2089,13 @@
   const slideInnerEl = document.getElementById('slide-inner');
   const viewportEl = document.getElementById('slide-viewport');
   const counterEl = document.getElementById('slide-counter');
+  const hudBrandNameEl = document.getElementById('hud-brand-name');
   const hudYearEl = document.getElementById('hud-year');
   const periodPopoverEl = document.getElementById('period-popover');
   const hudScopeEl = document.getElementById('hud-scope');
   const scopePopoverEl = document.getElementById('scope-popover');
+  const hudIdeEl = document.getElementById('hud-ide');
+  const idePopoverEl = document.getElementById('ide-popover');
   const btnPause = document.getElementById('btn-pause');
   const btnSound = document.getElementById('btn-sound');
   const btnPrivacy = document.getElementById('btn-privacy');
@@ -1978,6 +2156,129 @@
     hudScopeEl.classList.toggle('open', state.scopePopOpen);
     hudScopeEl.classList.toggle('is-scoped', scoped);
     hudScopeEl.setAttribute('aria-expanded', String(state.scopePopOpen));
+    const brand = getBrandInfo(state.stats);
+    if (hudBrandNameEl) hudBrandNameEl.textContent = brand.name;
+    document.title = `${brand.name} Wrapped`;
+    if (hudIdeEl) {
+      const hasMultiSources = Boolean(state.stats && state.stats.sources && Array.isArray(state.stats.sources.available));
+      hudIdeEl.style.display = hasMultiSources ? '' : 'none';
+      hudIdeEl.textContent = `${getIdeHudBadge()} ▾`;
+      hudIdeEl.title = `${it('title')}: ${getIdeHudBadge()}`;
+      hudIdeEl.classList.toggle('open', state.idePopOpen);
+      hudIdeEl.classList.toggle('is-filtered', !isAllIdesSelected());
+      hudIdeEl.setAttribute('aria-expanded', String(state.idePopOpen));
+    }
+  }
+
+  function applySourcesSelection(nextList) {
+    const clean = Array.from(new Set((nextList || []).filter((id) => ALL_IDE_IDS.includes(id))));
+    state.sources = clean.length ? clean : [...ALL_IDE_IDS];
+    state.scopeChatCache = null;
+    setIdePopoverOpen(false);
+    syncUrlParams();
+    loadData(false);
+  }
+
+  function toggleSingleIde(id) {
+    if (!ALL_IDE_IDS.includes(id)) return;
+    if (isAllIdesSelected()) {
+      applySourcesSelection([id]);
+      return;
+    }
+    const cur = new Set(state.sources);
+    if (cur.has(id)) {
+      if (cur.size === 1) {
+        applySourcesSelection([...ALL_IDE_IDS]);
+        return;
+      }
+      cur.delete(id);
+    } else {
+      cur.add(id);
+    }
+    applySourcesSelection(ALL_IDE_IDS.filter((x) => cur.has(x)));
+  }
+
+  function renderIdePopover() {
+    if (!idePopoverEl) return;
+    const avail = (state.stats && state.stats.sources && Array.isArray(state.stats.sources.available))
+      ? state.stats.sources.available
+      : ALL_IDE_IDS.map((id) => ({ ...IDE_UI_META[id], chats: 0 }));
+
+    const chips = [
+      el('button', {
+        type: 'button',
+        class: 'ide-chip' + (isAllIdesSelected() ? ' active' : ''),
+        text: it('all'),
+        onClick: () => applySourcesSelection([...ALL_IDE_IDS])
+      }),
+      ...avail.map((item) => {
+        const isOn = !isAllIdesSelected() && state.sources.includes(item.id);
+        const isEmpty = (item.chats || 0) === 0;
+        return el('button', {
+          type: 'button',
+          class: 'ide-chip' + (isOn ? ' active' : '') + (isEmpty ? ' empty' : ''),
+          onClick: () => toggleSingleIde(item.id)
+        }, [
+          el('span', { class: 'ide-dot', style: { background: item.color || '#34d399' } }),
+          el('span', { text: item.label || item.short }),
+          el('span', { class: 'ide-cnt', text: String(item.chats || 0) })
+        ]);
+      })
+    ];
+
+    idePopoverEl.replaceChildren(
+      el('div', { class: 'period-pop-head' }, [
+        el('span', { text: '💻 ' + it('title') }),
+        el('button', {
+          type: 'button',
+          class: 'period-chip',
+          style: { height: '22px', padding: '0 7px', fontSize: '10px' },
+          text: '✕',
+          'aria-label': 'Close',
+          onClick: () => setIdePopoverOpen(false)
+        })
+      ]),
+      el('div', { class: 'ide-chip-row' }, chips),
+      el('p', { class: 'sub-sm', style: { fontSize: '11px', opacity: '0.82' }, text: it('hint') })
+    );
+  }
+
+  function setIdePopoverOpen(open) {
+    state.idePopOpen = !!open;
+    if (state.idePopOpen) {
+      if (state.periodPopOpen) { state.periodPopOpen = false; periodPopoverEl.classList.remove('open'); }
+      if (state.scopePopOpen) { state.scopePopOpen = false; scopePopoverEl.classList.remove('open'); }
+      state.paused = true;
+      renderIdePopover();
+    }
+    if (idePopoverEl) idePopoverEl.classList.toggle('open', state.idePopOpen);
+    syncHud();
+  }
+
+  function buildCoverIdeBar(stats) {
+    const avail = (stats && stats.sources && Array.isArray(stats.sources.available)) ? stats.sources.available : [];
+    if (!avail.length) return null;
+    return el('div', { class: 'ide-chip-row' }, [
+      el('button', {
+        type: 'button',
+        class: 'ide-chip' + (isAllIdesSelected() ? ' active' : ''),
+        text: `✦ ${it('all')}`,
+        onClick: () => applySourcesSelection([...ALL_IDE_IDS])
+      }),
+      ...avail.map((item) => {
+        const isOn = !isAllIdesSelected() && state.sources.includes(item.id);
+        const isEmpty = (item.chats || 0) === 0;
+        return el('button', {
+          type: 'button',
+          class: 'ide-chip' + (isOn ? ' active' : '') + (isEmpty ? ' empty' : ''),
+          onClick: () => toggleSingleIde(item.id)
+        }, [
+          el('span', { class: 'ide-dot', style: { background: item.color || '#34d399' } }),
+          el('span', { text: item.short || item.label }),
+          el('span', { class: 'ide-cnt', text: String(item.chats || 0) })
+        ]);
+      })
+    ]);
   }
 
   async function ensureScopeChatsLoaded() {
@@ -1985,7 +2286,8 @@
     state.scopeChatLoading = true;
     renderScopePopover();
     try {
-      const resp = await fetch('/api/wrapped/chats?limit=250', { cache: 'no-store' });
+      const srcQ = isAllIdesSelected() ? 'all' : state.sources.join(',');
+      const resp = await fetch(`/api/wrapped/chats?limit=250&sources=${encodeURIComponent(srcQ)}`, { cache: 'no-store' });
       if (resp.ok) {
         const j = await resp.json();
         state.scopeChatCache = Array.isArray(j.chats) ? j.chats : [];
@@ -2066,7 +2368,10 @@
       }, [
         el('span', { text: '📁' }),
         el('div', { class: 'scope-item-body' }, [
-          el('span', { class: 'scope-item-title', text: p.name }),
+          el('div', { style: { display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' } }, [
+            el('span', { class: 'scope-item-title', text: p.name }),
+            ...(Array.isArray(p.sources) ? p.sources.map((sr) => makeIdeMiniBadge(sr)) : [])
+          ]),
           el('span', { class: 'scope-item-meta', text: `${fmtInt(p.chats)} ${t('stChats').toLowerCase()} · ${fmtInt(p.prompts)} ${t('stPrompts').toLowerCase()}` })
         ])
       ]);
@@ -2115,7 +2420,10 @@
           }, [
             cb,
             el('div', { class: 'scope-item-body' }, [
-              el('span', { class: 'scope-item-title', text: c.title }),
+              el('div', { style: { display: 'flex', alignItems: 'center', gap: '5px' } }, [
+                c.source ? makeIdeMiniBadge(c.source) : null,
+                el('span', { class: 'scope-item-title', text: c.title })
+              ]),
               el('span', { class: 'scope-item-meta', text: [c.workspace || null, c.lastDate || null, `${c.prompts}p`, `${fmtCompact(c.tokens)} tok`].filter(Boolean).join(' · ') })
             ])
           ]);
@@ -2206,6 +2514,10 @@
         state.periodPopOpen = false;
         periodPopoverEl.classList.remove('open');
       }
+      if (state.idePopOpen) {
+        state.idePopOpen = false;
+        if (idePopoverEl) idePopoverEl.classList.remove('open');
+      }
       state.paused = true;
       state.scopeTab = preferredTab || state.scope || 'project';
       state.scopeDraftChats = new Set(state.scopeChats || []);
@@ -2293,6 +2605,10 @@
       if (state.scopePopOpen) {
         state.scopePopOpen = false;
         scopePopoverEl.classList.remove('open');
+      }
+      if (state.idePopOpen) {
+        state.idePopOpen = false;
+        if (idePopoverEl) idePopoverEl.classList.remove('open');
       }
       state.paused = true;
       renderPeriodPopover();
@@ -2441,12 +2757,13 @@
       ctx.fill();
       ctx.restore();
 
+      const brandSq = getBrandInfo(s);
       const sqSubTag = scoped
         ? (scMode === 'project' ? st('projTag') : ((s.scope.convIds || []).length > 1 ? st('featTag') : st('receiptTag')))
         : (yrMode ? `WRAPPED ${s.year}` : `WRAPPED · ${pLabel.toUpperCase()}`);
       ctx.fillStyle = th.ink;
       ctx.font = '800 28px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText('ANTIGRAVITY', 160, 110);
+      ctx.fillText(brandSq.upper, 160, 110);
       ctx.fillStyle = th.accent;
       ctx.font = '800 21px "Segoe UI", system-ui, sans-serif';
       ctx.fillText(sqSubTag, 160, 138, 520);
@@ -2538,7 +2855,7 @@
       ctx.fillRect(80, H - 128, W - 160, 2);
       ctx.fillStyle = th.muted;
       ctx.font = '700 22px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText('github.com/WiseYaroslav28/antigravity-features-v2', 80, H - 84, 660);
+      ctx.fillText(brandSq.repo, 80, H - 84, 660);
       ctx.textAlign = 'right';
       ctx.fillStyle = th.accent;
       ctx.fillText('🔒 ' + t('cardLocalTag'), W - 80, H - 84);
@@ -2592,9 +2909,10 @@
     ctx.fill();
     ctx.restore();
 
+    const brand916 = getBrandInfo(s);
     ctx.fillStyle = th.ink;
     ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('ANTIGRAVITY', 190, 152);
+    ctx.fillText(brand916.upper, 190, 152);
     ctx.fillStyle = th.accent;
     ctx.font = '800 26px "Segoe UI", system-ui, sans-serif';
     const subTag916 = scoped
@@ -2720,16 +3038,17 @@
     ctx.fillRect(96, 1712, W - 192, 2);
     ctx.fillStyle = th.ink;
     ctx.font = '800 30px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(`AntiGravity Features Toolkit · ${t('cardLocalTag')}`, 96, 1770);
+    ctx.fillText(`${brand916.footer} · ${t('cardLocalTag')}`, 96, 1770);
     ctx.fillStyle = th.accent;
     ctx.font = '700 25px Consolas, monospace';
-    ctx.fillText('github.com/WiseYaroslav28/antigravity-features-v2', 96, 1814);
+    ctx.fillText(brand916.repo, 96, 1814);
   }
 
   // ---------------- Slide Definitions ----------------
   function computeActiveSlides(s) {
     if (!s || !s.hasData) return ['empty'];
     const list = ['cover', 'time'];
+    if (Array.isArray(s.ideSplit) && s.ideSplit.length >= 2) list.push('ideSplit');
     if (s.firstPrompt && s.firstPrompt.text) list.push('first');
     if (s.calendar.activeDays > 0) list.push('calendar');
     list.push('clock');
@@ -2752,6 +3071,7 @@
         el('div', { class: 'cover-logo' }, [makeLogoSvg(44)]),
         el('h1', { class: 'h-hero', text: yrMode ? t('noDataTitle', { year: state.year }) : pt('emptyTitle', { p: pLabel }) }),
         el('p', { class: 'sub', text: yrMode ? t('noDataSub') : pt('emptySub') }),
+        buildCoverIdeBar(s),
         buildCoverPeriodBar(s),
         el('button', { type: 'button', class: 'btn-primary', text: t('refreshBtn'), onClick: () => loadData(true) })
       ];
@@ -2786,6 +3106,7 @@
           el('span', { text: `🎯 ${getScopeDisplayName(s, state.privacy)}` }),
           el('button', { type: 'button', style: { background: 'none', border: 'none', color: '#bae6fd', cursor: 'pointer', fontWeight: '900', fontSize: '12px', padding: '0 2px' }, text: '✕', title: st('allBtn'), onClick: () => applyScopeSelection('all') })
         ]) : null,
+        buildCoverIdeBar(s),
         buildCoverPeriodBar(s),
         el('div', { class: 'name-input-row' }, [
           el('label', { for: 'card-name-inp', text: t('nameLabel') + ':' }),
@@ -2812,10 +3133,13 @@
     }
 
     if (id === 'time') {
+      const brandName = getBrandInfo(s).name;
       if (state.quizPicked === null) {
+        const rawQuizT = yrMode ? t('quizTitle', { year: s.year }) : pt('quizTitle', { p: pLabel });
+        const dynQuizT = brandName !== 'AntiGravity' ? rawQuizT.replace(/AntiGravity/g, brandName) : rawQuizT;
         return [
           el('span', { class: 'kicker', text: '⏱ ' + t('quizKicker') }),
-          el('h2', { class: 'h-title', text: yrMode ? t('quizTitle', { year: s.year }) : pt('quizTitle', { p: pLabel }) }),
+          el('h2', { class: 'h-title', text: dynQuizT }),
           el('div', { class: 'quiz-stack' }, s.overview.quizChoices.map((ch) =>
             el('button', {
               type: 'button',
@@ -2855,6 +3179,50 @@
           el('div', { class: 'stat-tile' }, [el('span', { class: 'stat-val', text: fmtInt(s.overview.responses) }), el('span', { class: 'stat-lbl', text: t('stResponses') })]),
           el('div', { class: 'stat-tile' }, [el('span', { class: 'stat-val', text: fmtInt(s.overview.subagentChats) }), el('span', { class: 'stat-lbl', text: t('stSubagents') })])
         ])
+      ];
+    }
+
+    if (id === 'ideSplit') {
+      const items = Array.isArray(s.ideSplit) ? s.ideSplit : [];
+      const stackBar = el('div', { class: 'lang-stack' }, items.map((ide) =>
+        el('div', {
+          class: 'lang-seg',
+          style: { flex: String(Math.max(4, ide.sharePct)), background: ide.color || '#34d399' },
+          title: `${ide.label} ${ide.sharePct}%`
+        })
+      ));
+      const cards = items.map((ide) => el('div', { class: 'ide-split-card', style: { borderColor: (ide.color || '#34d399') + '55' } }, [
+        el('div', { class: 'ide-split-head' }, [
+          el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, [
+            el('span', { class: 'ide-dot', style: { width: '10px', height: '10px', background: ide.color || '#34d399' } }),
+            el('strong', { style: { fontSize: '16px', fontWeight: '900' }, text: ide.label }),
+            el('span', { class: 'ide-badge-sm ' + ide.id, text: `${ide.sharePct}%` })
+          ]),
+          el('button', {
+            type: 'button',
+            class: 'period-chip',
+            style: { height: '22px', padding: '0 8px', fontSize: '10px' },
+            text: it('onlyBtn', { ide: ide.short }),
+            onClick: () => applySourcesSelection([ide.id])
+          })
+        ]),
+        el('div', { class: 'ide-split-meta' }, [
+          el('span', { text: `⏱ ${ide.hours}${t('hourShort')}` }),
+          el('span', { text: `💬 ${fmtInt(ide.prompts)} ${t('stPrompts').toLowerCase()}` }),
+          el('span', { text: `⚡ ${fmtCompact(ide.tokens)}` }),
+          ide.totalUsd > 0 ? el('span', { text: `💵 ${fmtUsd(ide.totalUsd)}` }) : null
+        ]),
+        el('div', { class: 'ide-split-meta', style: { fontSize: '11px', opacity: '0.8' } }, [
+          ide.topModel ? el('span', { text: `👑 ${ide.topModel}` }) : null,
+          el('span', { text: `🌙 ${it('peakLbl')}: ${String(ide.peakHour).padStart(2, '0')}:00` }),
+          el('span', { text: `${fmtInt(ide.chats)} ${t('stChats').toLowerCase()}` })
+        ])
+      ]));
+      return [
+        el('span', { class: 'kicker', text: '💻 ' + it('kicker') }),
+        el('h2', { class: 'h-title', text: it('slideTitle', { n: items.length }) }),
+        stackBar,
+        ...cards
       ];
     }
 
@@ -3010,7 +3378,12 @@
           el('div', { class: 'proj-card-body' }, [
             el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, [
               el('span', { style: { fontSize: '13px', fontWeight: '900', color: accent }, text: `#${idx + 1}` }),
-              el('span', { style: { fontSize: '10px', fontWeight: '700', color: 'var(--ink-soft)' }, text: 'ANTIGRAVITY' })
+              el('span', {
+                style: { fontSize: '10px', fontWeight: '700', color: 'var(--ink-soft)' },
+                text: Array.isArray(p.sources) && p.sources.length
+                  ? p.sources.map((sr) => (IDE_UI_META[sr]?.short || sr).toUpperCase()).join(' · ')
+                  : getBrandInfo(s).upper
+              })
             ]),
             el('div', { class: 'proj-mono', text: mono }),
             el('div', { class: 'proj-name', text: label }),
@@ -3265,17 +3638,18 @@
       };
 
       const doCopy = async () => {
+        const brandCopy = getBrandInfo(s);
         const archPair = t('arch_' + s.vibe.archetype);
         const archTitle = Array.isArray(archPair) ? archPair[0] : s.vibe.archetype;
         const lines = [
           isScoped(s)
-            ? `🧾 AntiGravity Receipt · ${getScopeDisplayName(s, state.privacy || state.sharePrivacy)} (${pLabel})`
-            : `✨ AntiGravity Wrapped ${yrMode ? s.year : '· ' + pLabel} — ${archTitle}`,
+            ? `🧾 ${brandCopy.name} Receipt · ${getScopeDisplayName(s, state.privacy || state.sharePrivacy)} (${pLabel})`
+            : `✨ ${brandCopy.name} Wrapped ${yrMode ? s.year : '· ' + pLabel} — ${archTitle}`,
           `⏱ ${fmtInt(s.overview.totalHours)}h · ${fmtInt(s.overview.totalChats)} chats · ${fmtInt(s.overview.prompts)} prompts`,
           `⚡ ${fmtCompact(s.tokens.total)} tokens (${s.tokens.cacheHitPct}% cache hit)`,
           `🔥 ${s.calendar.longestStreak}${t('daysShort')} streak · 🌙 ${s.clock.nightPct}% night · 🧠 age ${s.vibe.promptAge}`,
           s.models.top[0] ? `👑 #1 model: ${s.models.top[0].name} (${s.models.top[0].sharePct}%)` : '',
-          `🔗 github.com/WiseYaroslav28/antigravity-features-v2`
+          `🔗 ${brandCopy.repo}`
         ].filter(Boolean).join('\n');
         try {
           await navigator.clipboard.writeText(lines);
@@ -3412,6 +3786,7 @@
     try {
       const tz = new Date().getTimezoneOffset();
       const q = new URLSearchParams({ year: String(state.year), period: state.period, tz: String(tz) });
+      if (!isAllIdesSelected()) q.set('sources', state.sources.join(','));
       if (state.period === 'custom' && state.from) q.set('from', state.from);
       if (state.period === 'custom' && state.to) q.set('to', state.to);
       if (state.scope === 'project' && state.scopeProject) {
@@ -3488,12 +3863,22 @@
     setScopePopoverOpen(!state.scopePopOpen);
   });
   scopePopoverEl.addEventListener('click', (e) => e.stopPropagation());
+  if (hudIdeEl) {
+    hudIdeEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setIdePopoverOpen(!state.idePopOpen);
+    });
+  }
+  if (idePopoverEl) idePopoverEl.addEventListener('click', (e) => e.stopPropagation());
   document.addEventListener('click', (e) => {
     if (state.periodPopOpen && !periodPopoverEl.contains(e.target) && e.target !== hudYearEl) {
       setPeriodPopoverOpen(false);
     }
     if (state.scopePopOpen && !scopePopoverEl.contains(e.target) && e.target !== hudScopeEl) {
       setScopePopoverOpen(false);
+    }
+    if (state.idePopOpen && idePopoverEl && !idePopoverEl.contains(e.target) && e.target !== hudIdeEl) {
+      setIdePopoverOpen(false);
     }
   });
   langSelect.addEventListener('change', () => {
@@ -3503,6 +3888,7 @@
     syncUrlParams();
     if (state.periodPopOpen) renderPeriodPopover();
     if (state.scopePopOpen) renderScopePopover();
+    if (state.idePopOpen) renderIdePopover();
     if (state.stats) renderCurrent(false);
     else showLoading();
   });
@@ -3514,7 +3900,7 @@
 
   // Keyboard shortcuts (ignore while typing in name input or scrolling card deck!)
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && (state.periodPopOpen || state.scopePopOpen)) { setPeriodPopoverOpen(false); setScopePopoverOpen(false); return; }
+    if (e.key === 'Escape' && (state.periodPopOpen || state.scopePopOpen || state.idePopOpen)) { setPeriodPopoverOpen(false); setScopePopoverOpen(false); setIdePopoverOpen(false); return; }
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (e.target && e.target.classList && e.target.classList.contains('proj-scroller')) return;

@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.6.1";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.6.1 (Stable): +461 новый перевод Settings, разрешений (Computer Use / UAC / Sandbox), браузера, голоса, квот, автоматизаций и плагинов (таблицы EGM, Invideo, Modern Web Guidance, Chrome DevTools, Data Agent Kit + 10 новых партнёрских плагинов) на всех 12 языках; +51 динамическое regex-правило для счётчиков и квот; исправлен пропуск одиночного «You» и связок The/For/Set/Context внутри HTML-тегов плагинов; поддержка постоянного локального сертификата codesign в Keychain на macOS (macOS TCC больше не переспрашивает права после обновлений) и единый цвет кнопок «Установить» CrossMem (спасибо @MrRay57 за PR #16).";
+const AGY_BUILD_VERSION = "5.6.2";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.6.2 (Stable): единый мульти-IDE Wrapped на базе CrossMem v1.8.1 с поддержкой AntiGravity, Codex и Claude Code, выбором сред (AGY / Codex / Claude) и новым слайдом IDE Split (разбивка часов, промптов, токенов и стоимости по IDE), плюс одноразовое ненавязчивое уведомление GitHub Star через 72 часа в CrossMem.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
