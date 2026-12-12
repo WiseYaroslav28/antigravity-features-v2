@@ -536,21 +536,64 @@ function isViewingBtwBranch() {
     return Boolean(selBtw && selBtw !== mainId);
 }
 
+const AGY_SPLIT_MSG_PROBE_SEL = '[data-testid="user-message-content"], [data-testid="voice-user-message"], [data-testid="agent-response"], [data-bubble-side="agent"], [data-bubble-side="user"], [data-testid="voice-agent-message"]';
+
 function getSplitLayoutInfo() {
     try {
         if (typeof document === 'undefined') return { isSplit: false, orientation: 'vertical', panes: [] };
-        const raw = Array.from(document.querySelectorAll('[data-testid="autoscroll-viewport"]'))
-            .map((el) => ({ el, rect: el.getBoundingClientRect() }))
-            .filter((x) => x.el && x.el.isConnected && x.rect.width > 120 && x.rect.height > 120);
-        if (raw.length < 2) {
-            return { isSplit: false, orientation: 'vertical', panes: raw };
+        const seenEls = new Set();
+        const raw = [];
+        const tryAddViewport = (el) => {
+            if (!el || !el.isConnected || seenEls.has(el)) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.width <= 120 || rect.height <= 120) return;
+            seenEls.add(el);
+            raw.push({ el, rect });
+        };
+
+        // 1. Primary: official autoscroll-viewport containers
+        const vpNodes = document.querySelectorAll('[data-testid="autoscroll-viewport"]');
+        for (let i = 0; i < vpNodes.length; i++) tryAddViewport(vpNodes[i]);
+
+        // 2. Fallback for /btw side chat panes that may not carry data-testid="autoscroll-viewport":
+        //    walk up from any visible chat message not inside an existing viewport to its scrollable container!
+        const msgNodes = document.querySelectorAll(AGY_SPLIT_MSG_PROBE_SEL);
+        for (let i = 0; i < msgNodes.length; i++) {
+            const mEl = msgNodes[i];
+            if (!mEl || !mEl.isConnected) continue;
+            let alreadyCovered = false;
+            for (let j = 0; j < raw.length; j++) {
+                if (raw[j].el.contains(mEl)) { alreadyCovered = true; break; }
+            }
+            if (alreadyCovered) continue;
+            let cur = mEl.parentElement;
+            let foundScroll = null;
+            for (let d = 0; d < 14 && cur && cur !== document.body && cur !== document.documentElement; d++) {
+                const cs = getComputedStyle(cur);
+                const oy = cs && cs.overflowY;
+                if (oy === 'auto' || oy === 'scroll' || oy === 'overlay') {
+                    const r = cur.getBoundingClientRect();
+                    if (r.width > 120 && r.height > 120) {
+                        foundScroll = cur;
+                        break;
+                    }
+                }
+                cur = cur.parentElement;
+            }
+            if (foundScroll) tryAddViewport(foundScroll);
         }
-        const first = raw[0];
-        const last = raw[raw.length - 1];
+
+        // Deduplicate nested scrollables (keep innermost chat viewport so outer wrappers never count as a fake split)
+        const deduped = raw.filter((cand, idx) => !raw.some((other, j) => j !== idx && cand.el.contains(other.el)));
+        if (deduped.length < 2) {
+            return { isSplit: false, orientation: 'vertical', panes: deduped };
+        }
+        const first = deduped[0];
+        const last = deduped[deduped.length - 1];
         const dx = Math.abs((last.rect.left + last.rect.width / 2) - (first.rect.left + first.rect.width / 2));
         const dy = Math.abs((last.rect.top + last.rect.height / 2) - (first.rect.top + first.rect.height / 2));
         const horizontal = dy > dx;
-        const panes = [...raw].sort((a, b) => (horizontal ? (a.rect.top - b.rect.top) : (a.rect.left - b.rect.left)));
+        const panes = [...deduped].sort((a, b) => (horizontal ? (a.rect.top - b.rect.top) : (a.rect.left - b.rect.left)));
         return { isSplit: true, orientation: horizontal ? 'horizontal' : 'vertical', panes };
     } catch (e) {
         return { isSplit: false, orientation: 'vertical', panes: [] };
@@ -2487,7 +2530,7 @@ function initToolkitFeatures() {
             overflow: hidden;
             contain: layout style paint;
             pointer-events: none;
-            z-index: 45;
+            z-index: 6400;
             font-family: inherit;
             user-select: none;
         }
@@ -2570,7 +2613,7 @@ function initToolkitFeatures() {
             color: var(--foreground, #e8eaed);
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
             backdrop-filter: blur(14px);
-            z-index: 58;
+            z-index: 6500;
             display: none;
             flex-direction: column;
             gap: 7px;
@@ -3822,7 +3865,7 @@ function initToolkitFeatures() {
     whatsNewToast.className = 'agy-ctx-alert-toast agy-wn-toast';
     document.body.appendChild(whatsNewToast);
 
-    // React-safe On-Message Bookmark Overlay Stage & Inline Note Popover
+    // React-safe On-Message Bookmark Overlay Stages (Main Pane + Side /btw Pane) & Inline Note Popover
     const bmStage = document.createElement('div');
     bmStage.id = 'agy-bm-stage';
     bmStage.className = 'agy-bm-stage';
@@ -3835,6 +3878,13 @@ function initToolkitFeatures() {
     bmHoverBtn.innerHTML = AGY_BM_SVG_OUTLINE;
     bmStage.appendChild(bmHoverBtn);
     document.body.appendChild(bmStage);
+
+    const bmStageSide = document.createElement('div');
+    bmStageSide.id = 'agy-bm-stage-side';
+    bmStageSide.className = 'agy-bm-stage';
+    const bmBadgesLayerSide = document.createElement('div');
+    bmStageSide.appendChild(bmBadgesLayerSide);
+    document.body.appendChild(bmStageSide);
 
     const bmInlinePop = document.createElement('div');
     bmInlinePop.id = 'agy-bm-inline-popover';
@@ -4067,7 +4117,7 @@ function initToolkitFeatures() {
         try {
             const target = e && e.target;
             if (!target || typeof target.closest !== 'function') return;
-            if (target.closest('#antigravity-topbar-controls, #agy-ctx-popover, #agy-bm-popover, #agy-quota-popover, #agy-chat-search-backdrop')) return;
+            if (target.closest('#antigravity-topbar-controls, #agy-ctx-popover, #agy-bm-popover, #agy-quota-popover, #agy-chat-search-backdrop, .agy-bm-stage, #agy-msg-bm-hover, .agy-msg-bm-badge, #agy-bm-inline-popover')) return;
             const mainId = getUrlConversationId();
             if (!mainId) return;
             const list = __agySideChatsByParent.get(mainId) || [];
@@ -9949,7 +9999,7 @@ function initToolkitFeatures() {
         return true;
     }
 
-    const AGY_MSG_SELECTOR = '[data-testid="user-message-content"], [data-testid="voice-user-message"], [data-testid="agent-response"], [data-bubble-side="agent"], [data-testid="voice-agent-message"]';
+    const AGY_MSG_SELECTOR = '[data-testid="user-message-content"], [data-testid="voice-user-message"], [data-testid="agent-response"], [data-bubble-side="agent"], [data-bubble-side="user"], [data-testid="voice-agent-message"]';
 
     function toggleBookmarksPopover(anchorEl) {
         ctxPopover.classList.remove('open');
@@ -9980,7 +10030,8 @@ function initToolkitFeatures() {
                 continue;
             }
             const tid = el.getAttribute('data-testid') || '';
-            const role = (tid === 'user-message-content' || tid === 'voice-user-message') ? 'user' : 'agent';
+            const bSide = el.getAttribute('data-bubble-side') || '';
+            const role = (tid === 'user-message-content' || tid === 'voice-user-message' || bSide === 'user') ? 'user' : 'agent';
             const text = extractMessagePreview(el, role);
             const prefix = role === 'agent' ? 'a:' : '';
             const normKey = prefix + hashPromptKey(text.slice(0, 180) || ('__' + role + '_' + i));
@@ -10013,38 +10064,44 @@ function initToolkitFeatures() {
         return false;
     }
 
-    let lastStageBox = { visible: false, top: -1, left: -1, width: -1, height: -1 };
+    const paneStageSlots = [
+        { stage: bmStage, badgesLayer: bmBadgesLayer, badgeMap: badgeNodeMap, lastBox: { visible: false, top: -1, left: -1, width: -1, height: -1 }, msgs: [], convId: '', viewport: null },
+        { stage: bmStageSide, badgesLayer: bmBadgesLayerSide, badgeMap: new Map(), lastBox: { visible: false, top: -1, left: -1, width: -1, height: -1 }, msgs: [], convId: '', viewport: null }
+    ];
+    const attachedViewportsSet = new Set();
     let hoverLastTx = NaN;
     let hoverLastTy = NaN;
+    let hoverStageSlot = null;
 
-    function syncStageBox(visible, top, left, width, height) {
+    function resolvePaneConvId(paneIndex) {
+        const mainId = getUrlConversationId();
+        if (!mainId) return null;
+        if (paneIndex <= 0) return mainId;
+        const sel = __agySelectedBtwByParent.get(mainId);
+        if (sel && sel !== mainId) return sel;
+        const list = __agySideChatsByParent.get(mainId) || [];
+        if (list.length > 0 && list[0].convId) return list[0].convId;
+        void pollSideChatsForParent(true);
+        return mainId + '__btw';
+    }
+
+    function syncSlotBox(slot, visible, top, left, width, height) {
+        const lb = slot.lastBox;
         if (!visible) {
-            if (lastStageBox.visible) {
-                lastStageBox.visible = false;
-                bmStage.style.display = 'none';
+            if (lb.visible) {
+                lb.visible = false;
+                slot.stage.style.display = 'none';
             }
             return;
         }
-        if (!lastStageBox.visible) {
-            lastStageBox.visible = true;
-            bmStage.style.display = 'block';
+        if (!lb.visible) {
+            lb.visible = true;
+            slot.stage.style.display = 'block';
         }
-        if (lastStageBox.top !== top) {
-            lastStageBox.top = top;
-            bmStage.style.top = top + 'px';
-        }
-        if (lastStageBox.left !== left) {
-            lastStageBox.left = left;
-            bmStage.style.left = left + 'px';
-        }
-        if (lastStageBox.width !== width) {
-            lastStageBox.width = width;
-            bmStage.style.width = width + 'px';
-        }
-        if (lastStageBox.height !== height) {
-            lastStageBox.height = height;
-            bmStage.style.height = height + 'px';
-        }
+        if (lb.top !== top) { lb.top = top; slot.stage.style.top = top + 'px'; }
+        if (lb.left !== left) { lb.left = left; slot.stage.style.left = left + 'px'; }
+        if (lb.width !== width) { lb.width = width; slot.stage.style.width = width + 'px'; }
+        if (lb.height !== height) { lb.height = height; slot.stage.style.height = height + 'px'; }
     }
 
     function onChatScrollSync() {
@@ -10056,236 +10113,285 @@ function initToolkitFeatures() {
     }
 
     function onDocumentScrollCapture(e) {
-        if (!attachedViewport || !attachedViewport.isConnected) return;
         const target = e && e.target;
-        if (!target || target === attachedViewport) return;
-        if (
-            target === document ||
-            (typeof target.contains === 'function' && target.contains(attachedViewport)) ||
-            (typeof attachedViewport.contains === 'function' && attachedViewport.contains(target))
-        ) {
-            onChatScrollSync();
+        if (!target) return;
+        for (const vp of attachedViewportsSet) {
+            if (!vp || !vp.isConnected || target === vp) continue;
+            if (
+                target === document ||
+                (typeof target.contains === 'function' && target.contains(vp)) ||
+                (typeof vp.contains === 'function' && vp.contains(target))
+            ) {
+                onChatScrollSync();
+                return;
+            }
         }
     }
 
     function bindViewportListeners(viewport) {
-        if (attachedViewport === viewport) return;
-        if (attachedViewport) {
-            try { attachedViewport.removeEventListener('scroll', onChatScrollSync); } catch (e) {}
-        }
-        if (vpResizeObserver) {
-            try { vpResizeObserver.disconnect(); } catch (e) {}
-            vpResizeObserver = null;
-        }
+        if (!viewport) return;
         attachedViewport = viewport;
-        if (viewport) {
-            // Synchronous scroll handler commits transform updates in the same frame (zero rAF lag)
-            viewport.addEventListener('scroll', onChatScrollSync, { passive: true });
-            try {
-                if (typeof ResizeObserver !== 'undefined') {
-                    vpResizeObserver = new ResizeObserver(scheduleOverlayUpdate);
-                    vpResizeObserver.observe(viewport);
-                }
-            } catch (e) {}
+        if (attachedViewportsSet.has(viewport)) return;
+        // Prune disconnected viewports
+        for (const vp of Array.from(attachedViewportsSet)) {
+            if (!vp || !vp.isConnected) {
+                try { vp.removeEventListener('scroll', onChatScrollSync); } catch (e) {}
+                attachedViewportsSet.delete(vp);
+            }
         }
+        attachedViewportsSet.add(viewport);
+        viewport.addEventListener('scroll', onChatScrollSync, { passive: true });
+        try {
+            if (typeof ResizeObserver !== 'undefined') {
+                if (!vpResizeObserver) {
+                    vpResizeObserver = new ResizeObserver(scheduleOverlayUpdate);
+                }
+                vpResizeObserver.observe(viewport);
+            }
+        } catch (e) {}
     }
 
     function updateMessageBookmarkOverlays(isScrollSync) {
         if (!isScrollSync) overlayRafId = 0;
         const cfg = getToolkitSettings();
-        const convId = getActiveConversationId();
-        const viewport = (isScrollSync && attachedViewport && attachedViewport.isConnected)
-            ? attachedViewport
-            : getActiveChatViewport();
+        const mainId = getUrlConversationId();
         const hasOpenModal = hasVisibleBlockingModal();
 
-        if (!cfg.promptNavEnabled || !convId || !viewport || hasOpenModal) {
-            syncStageBox(false, 0, 0, 0, 0);
+        if (!cfg.promptNavEnabled || !mainId || hasOpenModal) {
+            for (let s = 0; s < paneStageSlots.length; s++) {
+                syncSlotBox(paneStageSlots[s], false, 0, 0, 0, 0);
+            }
             bmHoverBtn.classList.remove('visible');
             return;
         }
 
-        // ---- PHASE 1: PURE DOM READS (zero style writes to prevent layout thrashing) ----
-        const vpRect = viewport.getBoundingClientRect();
-        if (vpRect.width < 120 || vpRect.height < 120) {
-            syncStageBox(false, 0, 0, 0, 0);
-            bmHoverBtn.classList.remove('visible');
-            return;
-        }
-
-        const colEl = viewport.querySelector(':scope > div.mx-auto.w-full') || viewport.firstElementChild;
-        const colRect = colEl ? colEl.getBoundingClientRect() : null;
-        const colRight = (colRect && colRect.width > 120) ? colRect.right : 0;
-
-        const convBms = getConvBookmarks(convId);
-        const visiblePlan = [];
-        const seenKeys = new Set();
-
-        for (let i = 0; i < cachedAllMsgs.length; i++) {
-            const it = cachedAllMsgs[i];
-            const bm = convBms[it.key];
-            if (!bm || !it.el || !it.el.isConnected) continue;
-
-            const r = it.el.getBoundingClientRect();
-            // Render slightly past viewport edges so .agy-bm-stage overflow:hidden clips smoothly pixel-by-pixel
-            if (r.height <= 0 || r.bottom <= vpRect.top - 48 || r.top >= vpRect.bottom + 48) continue;
-
-            seenKeys.add(it.key);
-            visiblePlan.push({
-                item: it,
-                noteText: String(bm.note || '').trim(),
-                rect: r,
-                badge: badgeNodeMap.get(it.key) || null
-            });
-        }
-
-        let hoverRect = null;
-        if (hoveredMsgItem && hoveredMsgItem.el && hoveredMsgItem.el.isConnected && !Object.prototype.hasOwnProperty.call(convBms, hoveredMsgItem.key)) {
-            const hr = hoveredMsgItem.el.getBoundingClientRect();
-            if (hr.height > 0 && hr.bottom > vpRect.top - 48 && hr.top < vpRect.bottom + 48) {
-                hoverRect = hr;
+        const splitInfo = getSplitLayoutInfo();
+        const activePanes = [];
+        if (splitInfo.panes.length >= 2) {
+            activePanes.push({ el: splitInfo.panes[0].el, rect: splitInfo.panes[0].rect, paneIndex: 0, convId: resolvePaneConvId(0) });
+            const sidePane = splitInfo.panes[splitInfo.panes.length - 1];
+            activePanes.push({ el: sidePane.el, rect: sidePane.rect, paneIndex: 1, convId: resolvePaneConvId(1) });
+        } else if (splitInfo.panes.length === 1) {
+            activePanes.push({ el: splitInfo.panes[0].el, rect: splitInfo.panes[0].rect, paneIndex: 0, convId: resolvePaneConvId(0) });
+        } else {
+            const fallbackVp = document.querySelector('[data-testid="autoscroll-viewport"]');
+            if (fallbackVp && fallbackVp.isConnected) {
+                activePanes.push({ el: fallbackVp, rect: fallbackVp.getBoundingClientRect(), paneIndex: 0, convId: resolvePaneConvId(0) });
             }
         }
 
-        // ---- PHASE 2: CREATE / UPDATE BADGE CONTENT ONLY WHEN NEEDED ----
-        bindViewportListeners(viewport);
-        const stageTop = Math.round(vpRect.top);
-        const stageLeft = Math.round(vpRect.left);
-        const stageWidth = Math.round(vpRect.width);
-        const stageHeight = Math.round(vpRect.height);
-        syncStageBox(true, stageTop, stageLeft, stageWidth, stageHeight);
-
-        const dirtyBadges = [];
-        for (let i = 0; i < visiblePlan.length; i++) {
-            const entry = visiblePlan[i];
-            let badge = entry.badge;
-            if (!badge) {
-                badge = document.createElement('button');
-                badge.type = 'button';
-                badge.className = 'agy-msg-bm-badge';
-                badge._lastTx = NaN;
-                badge._lastTy = NaN;
-                badge.addEventListener('click', (ev) => {
-                    ev.stopPropagation();
-                    const curConvId = getActiveConversationId();
-                    if (!curConvId) return;
-                    const itemRef = cachedAllMsgs.find((m) => m.key === badge.dataset.bmKey);
-                    if (itemRef) {
-                        openInlineBookmarkPopover(curConvId, itemRef, badge.getBoundingClientRect());
-                    }
-                });
-                bmBadgesLayer.appendChild(badge);
-                badgeNodeMap.set(entry.item.key, badge);
-                entry.badge = badge;
-            }
-            badge.dataset.bmKey = entry.item.key;
-            const prevNote = badge.dataset.noteVal || '';
-            if (prevNote !== entry.noteText || !badge.innerHTML) {
-                badge.dataset.noteVal = entry.noteText;
-                if (entry.noteText) {
-                    badge.classList.remove('icon-only');
-                    badge.innerHTML = `${AGY_BM_SVG_SM}<span class="agy-msg-bm-badge-text"></span>`;
-                    badge.querySelector('.agy-msg-bm-badge-text').textContent = entry.noteText;
-                    badge.title = `${entry.noteText} — ${tk('navBmEditNote')}`;
-                } else {
-                    badge.classList.add('icon-only');
-                    badge.innerHTML = AGY_BM_SVG_FILLED;
-                    badge.title = tk('navBmEditNote');
-                }
-                badge._cachedW = 0;
-                badge._cachedH = 0;
-                dirtyBadges.push(entry);
-            } else if (!badge._cachedW || !badge._cachedH) {
-                dirtyBadges.push(entry);
-            }
-        }
-
-        // Batch-measure ONLY newly created or note-updated badges (zero layout reads during pure scroll)
-        for (let i = 0; i < dirtyBadges.length; i++) {
-            const entry = dirtyBadges[i];
-            const b = entry.badge;
-            b._cachedW = b.offsetWidth || (entry.noteText ? Math.min(168, 34 + entry.noteText.length * 6.5) : 26);
-            b._cachedH = b.offsetHeight || (entry.noteText ? 24 : 26);
-        }
-
-        // ---- PHASE 3: PURE TRANSFORM WRITES (zero reads) ----
         const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;
         const snap = (v) => Math.round(v * dpr) / dpr;
+        let hoverRendered = false;
 
-        const computeAnchorPos = (r, btnW, btnH) => {
-            const anchorRight = Math.max(r.right, colRight || r.right);
-            const rightGutter = vpRect.right - anchorRight;
-            // Mirror 1-in-1 with CrossMem: if the right margin has room, place outside text in the gutter;
-            // if narrow (split pane / full-width chat), tuck cleanly below the message in the footer action row (never over text!).
-            if (rightGutter >= btnW + 14) {
-                const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 8, vpRect.width - btnW - 10));
-                let absY;
-                if (r.height <= btnH + 14) {
-                    absY = (r.top + r.bottom) / 2 - btnH / 2;
-                } else if (r.height <= 320) {
-                    absY = r.top + 6;
-                } else {
-                    absY = Math.max(r.top + 6, Math.min(vpRect.top + 8, r.bottom - btnH - 6));
+        for (let s = 0; s < paneStageSlots.length; s++) {
+            const slot = paneStageSlots[s];
+            const pane = activePanes[s];
+            if (!pane || !pane.el || !pane.el.isConnected || !pane.convId) {
+                syncSlotBox(slot, false, 0, 0, 0, 0);
+                slot.viewport = null;
+                slot.convId = '';
+                slot.msgs = [];
+                continue;
+            }
+
+            const viewport = pane.el;
+            const vpRect = isScrollSync ? viewport.getBoundingClientRect() : pane.rect;
+            if (vpRect.width < 120 || vpRect.height < 120) {
+                syncSlotBox(slot, false, 0, 0, 0, 0);
+                continue;
+            }
+
+            const paneChanged = slot.viewport !== viewport || slot.convId !== pane.convId;
+            if (!isScrollSync || paneChanged || slot.msgs.length === 0) {
+                slot.msgs = collectAllChatMessages(viewport).allItems;
+            }
+            slot.viewport = viewport;
+            slot.convId = pane.convId;
+            if (viewport === getActiveChatViewport()) {
+                cachedAllMsgs = slot.msgs;
+            }
+
+            const colEl = viewport.querySelector(':scope > div.mx-auto.w-full') || viewport.firstElementChild;
+            const colRect = colEl ? colEl.getBoundingClientRect() : null;
+            const colRight = (colRect && colRect.width > 120) ? colRect.right : 0;
+
+            const convBms = getConvBookmarks(pane.convId);
+            const visiblePlan = [];
+            const seenKeys = new Set();
+
+            for (let i = 0; i < slot.msgs.length; i++) {
+                const it = slot.msgs[i];
+                const bm = convBms[it.key];
+                if (!bm || !it.el || !it.el.isConnected) continue;
+                const r = it.el.getBoundingClientRect();
+                if (r.height <= 0 || r.bottom <= vpRect.top - 48 || r.top >= vpRect.bottom + 48) continue;
+                seenKeys.add(it.key);
+                visiblePlan.push({
+                    item: it,
+                    noteText: String(bm.note || '').trim(),
+                    rect: r,
+                    badge: slot.badgeMap.get(it.key) || null
+                });
+            }
+
+            let hoverRect = null;
+            const isHoverInThisPane = Boolean(
+                hoveredMsgItem &&
+                hoveredMsgItem.el &&
+                hoveredMsgItem.el.isConnected &&
+                (hoveredMsgItem.viewport === viewport || viewport.contains(hoveredMsgItem.el)) &&
+                !Object.prototype.hasOwnProperty.call(convBms, hoveredMsgItem.key)
+            );
+            if (isHoverInThisPane) {
+                const hr = hoveredMsgItem.el.getBoundingClientRect();
+                if (hr.height > 0 && hr.bottom > vpRect.top - 48 && hr.top < vpRect.bottom + 48) {
+                    hoverRect = hr;
                 }
+            }
+
+            bindViewportListeners(viewport);
+            syncSlotBox(slot, true, Math.round(vpRect.top), Math.round(vpRect.left), Math.round(vpRect.width), Math.round(vpRect.height));
+
+            const dirtyBadges = [];
+            for (let i = 0; i < visiblePlan.length; i++) {
+                const entry = visiblePlan[i];
+                let badge = entry.badge;
+                if (!badge) {
+                    badge = document.createElement('button');
+                    badge.type = 'button';
+                    badge.className = 'agy-msg-bm-badge';
+                    badge._lastTx = NaN;
+                    badge._lastTy = NaN;
+                    const boundSlot = slot;
+                    badge.addEventListener('pointerdown', (ev) => {
+                        ev.stopPropagation();
+                    });
+                    badge.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        const targetConvId = boundSlot.convId || getActiveConversationId();
+                        if (!targetConvId) return;
+                        const itemRef = boundSlot.msgs.find((m) => m.key === badge.dataset.bmKey);
+                        const anchorRect = badge.getBoundingClientRect();
+                        if (boundSlot === paneStageSlots[1] && !targetConvId.endsWith('__btw')) {
+                            setSelectedBtwBranch(targetConvId);
+                        } else if (boundSlot === paneStageSlots[0] && isViewingBtwBranch()) {
+                            setSelectedBtwBranch(null);
+                        }
+                        if (itemRef) {
+                            openInlineBookmarkPopover(targetConvId, itemRef, anchorRect);
+                        }
+                    });
+                    slot.badgesLayer.appendChild(badge);
+                    slot.badgeMap.set(entry.item.key, badge);
+                    entry.badge = badge;
+                }
+                badge.dataset.bmKey = entry.item.key;
+                const prevNote = badge.dataset.noteVal || '';
+                if (prevNote !== entry.noteText || !badge.innerHTML) {
+                    badge.dataset.noteVal = entry.noteText;
+                    if (entry.noteText) {
+                        badge.classList.remove('icon-only');
+                        badge.innerHTML = `${AGY_BM_SVG_SM}<span class="agy-msg-bm-badge-text"></span>`;
+                        badge.querySelector('.agy-msg-bm-badge-text').textContent = entry.noteText;
+                        badge.title = `${entry.noteText} — ${tk('navBmEditNote')}`;
+                    } else {
+                        badge.classList.add('icon-only');
+                        badge.innerHTML = AGY_BM_SVG_FILLED;
+                        badge.title = tk('navBmEditNote');
+                    }
+                    badge._cachedW = 0;
+                    badge._cachedH = 0;
+                    dirtyBadges.push(entry);
+                } else if (!badge._cachedW || !badge._cachedH) {
+                    dirtyBadges.push(entry);
+                }
+            }
+
+            for (let i = 0; i < dirtyBadges.length; i++) {
+                const entry = dirtyBadges[i];
+                const b = entry.badge;
+                b._cachedW = b.offsetWidth || (entry.noteText ? Math.min(168, 34 + entry.noteText.length * 6.5) : 26);
+                b._cachedH = b.offsetHeight || (entry.noteText ? 24 : 26);
+            }
+
+            const computeAnchorPos = (r, btnW, btnH) => {
+                const anchorRight = Math.max(r.right, colRight || r.right);
+                const rightGutter = vpRect.right - anchorRight;
+                // Place outside text in right gutter when room exists; in narrow split panes tuck cleanly below message text
+                if (rightGutter >= btnW + 14) {
+                    const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 8, vpRect.width - btnW - 10));
+                    let absY;
+                    if (r.height <= btnH + 14) {
+                        absY = (r.top + r.bottom) / 2 - btnH / 2;
+                    } else if (r.height <= 320) {
+                        absY = r.top + 6;
+                    } else {
+                        absY = Math.max(r.top + 6, Math.min(vpRect.top + 8, r.bottom - btnH - 6));
+                    }
+                    return { x: snap(relX), y: snap(absY - vpRect.top) };
+                }
+                const relX = Math.max(6, Math.min(r.right - vpRect.left - btnW, vpRect.width - btnW - 12));
+                const absY = Math.min(vpRect.bottom - btnH - 4, r.bottom + 2);
                 return { x: snap(relX), y: snap(absY - vpRect.top) };
-            }
-            // Narrow pane fallback: bottom-right just below message text (aligned with copy/action row)
-            const relX = Math.max(6, Math.min(r.right - vpRect.left - btnW, vpRect.width - btnW - 12));
-            const absY = Math.min(vpRect.bottom - btnH - 4, r.bottom + 2);
-            return { x: snap(relX), y: snap(absY - vpRect.top) };
-        };
+            };
 
-        let inlinePopAnchorRect = null;
-        for (let i = 0; i < visiblePlan.length; i++) {
-            const entry = visiblePlan[i];
-            const badge = entry.badge;
-            const badgeW = badge._cachedW || (entry.noteText ? 68 : 26);
-            const badgeH = badge._cachedH || (entry.noteText ? 24 : 26);
-            const pos = computeAnchorPos(entry.rect, badgeW, badgeH);
-            if (pos.x !== badge._lastTx || pos.y !== badge._lastTy) {
-                badge._lastTx = pos.x;
-                badge._lastTy = pos.y;
-                badge.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
-            }
-            if (inlinePopState && inlinePopState.key === entry.item.key && bmInlinePop.classList.contains('open')) {
-                inlinePopAnchorRect = {
-                    left: vpRect.left + pos.x,
-                    right: vpRect.left + pos.x + badgeW,
-                    top: vpRect.top + pos.y,
-                    bottom: vpRect.top + pos.y + badgeH
-                };
-            }
-        }
-
-        // Remove stale badges not currently visible or deleted
-        badgeNodeMap.forEach((node, key) => {
-            if (!seenKeys.has(key)) {
-                try { node.remove(); } catch (e) {}
-                badgeNodeMap.delete(key);
-            }
-        });
-
-        // Keep open inline note editor smoothly tethered to its scrolled badge
-        if (inlinePopAnchorRect) {
-            positionInlinePopoverNearRect(inlinePopAnchorRect);
-        }
-
-        // Position hover button for unbookmarked hovered message
-        if (hoverRect) {
-            const pos = computeAnchorPos(hoverRect, 28, 28);
-            const hoverVisibleInStage = pos.y > -28 && pos.y < vpRect.height;
-            if (hoverVisibleInStage) {
-                bmHoverBtn.title = tk('navBmAdd');
-                if (pos.x !== hoverLastTx || pos.y !== hoverLastTy) {
-                    hoverLastTx = pos.x;
-                    hoverLastTy = pos.y;
-                    bmHoverBtn.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+            let inlinePopAnchorRect = null;
+            for (let i = 0; i < visiblePlan.length; i++) {
+                const entry = visiblePlan[i];
+                const badge = entry.badge;
+                const badgeW = badge._cachedW || (entry.noteText ? 68 : 26);
+                const badgeH = badge._cachedH || (entry.noteText ? 24 : 26);
+                const pos = computeAnchorPos(entry.rect, badgeW, badgeH);
+                if (pos.x !== badge._lastTx || pos.y !== badge._lastTy) {
+                    badge._lastTx = pos.x;
+                    badge._lastTy = pos.y;
+                    badge.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
                 }
-                bmHoverBtn.classList.add('visible');
-            } else {
-                bmHoverBtn.classList.remove('visible');
+                if (inlinePopState && inlinePopState.convId === pane.convId && inlinePopState.key === entry.item.key && bmInlinePop.classList.contains('open')) {
+                    inlinePopAnchorRect = {
+                        left: vpRect.left + pos.x,
+                        right: vpRect.left + pos.x + badgeW,
+                        top: vpRect.top + pos.y,
+                        bottom: vpRect.top + pos.y + badgeH
+                    };
+                }
             }
-        } else {
+
+            slot.badgeMap.forEach((node, key) => {
+                if (!seenKeys.has(key)) {
+                    try { node.remove(); } catch (e) {}
+                    slot.badgeMap.delete(key);
+                }
+            });
+
+            if (inlinePopAnchorRect) {
+                positionInlinePopoverNearRect(inlinePopAnchorRect);
+            }
+
+            if (hoverRect) {
+                const pos = computeAnchorPos(hoverRect, 28, 28);
+                const hoverVisibleInStage = pos.y > -28 && pos.y < vpRect.height;
+                if (hoverVisibleInStage) {
+                    if (bmHoverBtn.parentElement !== slot.stage) {
+                        slot.stage.appendChild(bmHoverBtn);
+                        hoverStageSlot = slot;
+                        hoverLastTx = NaN;
+                        hoverLastTy = NaN;
+                    }
+                    bmHoverBtn.title = tk('navBmAdd');
+                    if (pos.x !== hoverLastTx || pos.y !== hoverLastTy) {
+                        hoverLastTx = pos.x;
+                        hoverLastTy = pos.y;
+                        bmHoverBtn.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+                    }
+                    bmHoverBtn.classList.add('visible');
+                    hoverRendered = true;
+                }
+            }
+        }
+
+        if (!hoverRendered) {
             bmHoverBtn.classList.remove('visible');
         }
     }
@@ -10305,12 +10411,23 @@ function initToolkitFeatures() {
             scheduleOverlayUpdate();
         }, 260);
     });
+    bmHoverBtn.addEventListener('pointerdown', (ev) => {
+        ev.stopPropagation();
+        if (hoverHideTimer) { clearTimeout(hoverHideTimer); hoverHideTimer = null; }
+    });
     bmHoverBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        const convId = getActiveConversationId();
-        if (!convId || !hoveredMsgItem) return;
+        if (!hoveredMsgItem) return;
         const targetItem = hoveredMsgItem;
+        const convId = targetItem.convId || getActiveConversationId();
+        if (!convId) return;
         const anchorRect = bmHoverBtn.getBoundingClientRect();
+        // Keep topbar active branch synced when bookmarking inside an inactive pane (main or /btw)
+        if (targetItem.paneIndex > 0 && !convId.endsWith('__btw')) {
+            setSelectedBtwBranch(convId);
+        } else if (targetItem.paneIndex === 0 && isViewingBtwBranch()) {
+            setSelectedBtwBranch(null);
+        }
         setConvBookmark(convId, targetItem.key, {
             note: '',
             preview: (targetItem.text || '').slice(0, 120),
@@ -10331,8 +10448,23 @@ function initToolkitFeatures() {
             if (hoverHideTimer) { clearTimeout(hoverHideTimer); hoverHideTimer = null; }
             return;
         }
-        const viewport = getActiveChatViewport();
-        if (!viewport || !viewport.contains(t)) {
+        const splitInfo = getSplitLayoutInfo();
+        const cx = e.clientX;
+        const cy = e.clientY;
+        let hitPane = null;
+        let hitPaneIndex = 0;
+        const paneList = splitInfo.panes.length >= 2
+            ? [splitInfo.panes[0], splitInfo.panes[splitInfo.panes.length - 1]]
+            : splitInfo.panes;
+        for (let i = 0; i < paneList.length; i++) {
+            const p = paneList[i];
+            if (p.el.contains(t) || (cx >= p.rect.left && cx <= p.rect.right && cy >= p.rect.top && cy <= p.rect.bottom)) {
+                hitPane = p;
+                hitPaneIndex = i;
+                break;
+            }
+        }
+        if (!hitPane) {
             if (hoveredMsgItem && !hoverHideTimer) {
                 hoverHideTimer = setTimeout(() => {
                     hoveredMsgItem = null;
@@ -10343,26 +10475,28 @@ function initToolkitFeatures() {
             return;
         }
 
+        const viewport = hitPane.el;
+        const slot = paneStageSlots[hitPaneIndex] || paneStageSlots[0];
+        if (!slot.msgs.length || slot.viewport !== viewport) {
+            slot.msgs = collectAllChatMessages(viewport).allItems;
+            slot.viewport = viewport;
+        }
+        const paneMsgs = slot.msgs;
         let msgEl = t.closest(AGY_MSG_SELECTOR);
         let found = null;
-        if (msgEl) {
-            found = cachedAllMsgs.find((m) => m.el === msgEl) || null;
+        if (msgEl && viewport.contains(msgEl)) {
+            found = paneMsgs.find((m) => m.el === msgEl) || null;
             if (!found) {
-                cachedAllMsgs = collectAllChatMessages(viewport).allItems;
-                found = cachedAllMsgs.find((m) => m.el === msgEl) || null;
+                slot.msgs = collectAllChatMessages(viewport).allItems;
+                found = slot.msgs.find((m) => m.el === msgEl) || null;
             }
         }
-        // Margin-friendly fallback: hovering right next to a message inside the chat viewport
+        // Margin-friendly fallback: hovering right next to a message inside THIS chat pane
         if (!found) {
-            if (cachedAllMsgs.length === 0) {
-                cachedAllMsgs = collectAllChatMessages(viewport).allItems;
-            }
             const colEl = viewport.querySelector(':scope > div.mx-auto.w-full') || viewport.firstElementChild;
             const colRight = colEl ? colEl.getBoundingClientRect().right : 0;
-            const cy = e.clientY;
-            const cx = e.clientX;
-            for (let i = 0; i < cachedAllMsgs.length; i++) {
-                const m = cachedAllMsgs[i];
+            for (let i = 0; i < slot.msgs.length; i++) {
+                const m = slot.msgs[i];
                 if (!m.el || !m.el.isConnected) continue;
                 const r = m.el.getBoundingClientRect();
                 const rightEdge = Math.max(r.right, colRight || r.right);
@@ -10375,8 +10509,9 @@ function initToolkitFeatures() {
 
         if (found) {
             if (hoverHideTimer) { clearTimeout(hoverHideTimer); hoverHideTimer = null; }
-            if (!hoveredMsgItem || hoveredMsgItem.key !== found.key) {
-                hoveredMsgItem = found;
+            const paneConvId = resolvePaneConvId(hitPaneIndex);
+            if (!hoveredMsgItem || hoveredMsgItem.key !== found.key || hoveredMsgItem.viewport !== viewport) {
+                hoveredMsgItem = { ...found, viewport, convId: paneConvId, paneIndex: hitPaneIndex };
                 scheduleOverlayUpdate();
             }
         } else if (hoveredMsgItem && !hoverHideTimer) {
@@ -10679,7 +10814,7 @@ function initToolkitFeatures() {
                 closePromptDrawer();
             }
         }
-        if (bmInlinePop.classList.contains('open') && !bmInlinePop.contains(e.target) && !bmStage.contains(e.target)) {
+        if (bmInlinePop.classList.contains('open') && !bmInlinePop.contains(e.target) && !bmStage.contains(e.target) && !bmStageSide.contains(e.target)) {
             commitInlinePopover(false);
             syncPromptNavigator(true, false);
         }
@@ -11101,6 +11236,15 @@ function initToolkitFeatures() {
         if (typeof window.__agy_apply_hydrated_lang === 'function' && (items.agy_ui_lang || items.agy_pref_locale)) {
             try {
                 window.__agy_apply_hydrated_lang(items.agy_ui_lang || null, items.agy_pref_locale || null);
+            } catch (e) {}
+        }
+        // 4) Hydrate auto-update & update-channel preferences across Electron dynamic-port restarts
+        if (typeof window.__agy_apply_hydrated_update_prefs === 'function' && (items.agy_auto_update != null || items.agy_update_channel != null)) {
+            try {
+                window.__agy_apply_hydrated_update_prefs(
+                    items.agy_auto_update != null ? String(items.agy_auto_update) : null,
+                    items.agy_update_channel != null ? String(items.agy_update_channel) : null
+                );
             } catch (e) {}
         }
     }
@@ -12115,6 +12259,10 @@ function initToolkitFeatures() {
             }
             if (hoverHideTimer) clearTimeout(hoverHideTimer);
             if (overlayRafId) cancelAnimationFrame(overlayRafId);
+            for (const vp of attachedViewportsSet) {
+                try { vp.removeEventListener('scroll', onChatScrollSync); } catch (e) {}
+            }
+            attachedViewportsSet.clear();
             if (attachedViewport) {
                 try { attachedViewport.removeEventListener('scroll', onChatScrollSync); } catch (e) {}
             }
@@ -12156,6 +12304,7 @@ function initToolkitFeatures() {
             try { starToast.remove(); } catch (e) {}
             try { bmPopover.remove(); } catch (e) {}
             try { bmStage.remove(); } catch (e) {}
+            try { bmStageSide.remove(); } catch (e) {}
             try { bmInlinePop.remove(); } catch (e) {}
             try { searchBackdrop.remove(); } catch (e) {}
         });

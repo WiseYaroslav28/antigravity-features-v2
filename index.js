@@ -8,6 +8,7 @@ import http from "http";
 import https from "https";
 import os from "os";
 import { fileURLToPath, pathToFileURL } from 'url';
+import { createRequire } from 'module';
 import { exec, execFile, execFileSync, execSync, spawn } from 'child_process';
 import crypto from "crypto";
 import { startBackupLoop, runBackupCycle } from "./backup_manager.js";
@@ -133,7 +134,7 @@ const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 19; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 20; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -276,8 +277,95 @@ const ASAR_PATH = isMac
       : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity', 'resources', 'app.asar'));
 const HASH_FILE = path.join(__dirname, "backups", "patch-hash.json");
 const SETTINGS_FILE = path.join(__dirname, "backups", "settings.json");
-const CROSSMEM_CONFIG_FILE = path.join(os.homedir(), ".crossmem", "config.json");
+const CROSSMEM_HOME_DIR = (process.env.CROSSMEM_HOME || "").trim()
+  ? path.resolve(process.env.CROSSMEM_HOME.trim())
+  : path.join(os.homedir(), ".crossmem");
+const CROSSMEM_CONFIG_FILE = path.join(CROSSMEM_HOME_DIR, "config.json");
+const CROSSMEM_DB_FILE = path.join(CROSSMEM_HOME_DIR, "memory.db");
 const BOOKMARKS_FILE = path.join(__dirname, "backups", "bookmarks.json");
+
+let _cachedSqliteCtor = undefined;
+function getNodeSqliteCtor() {
+  if (_cachedSqliteCtor !== undefined) return _cachedSqliteCtor;
+  try {
+    const req = createRequire(import.meta.url);
+    const mod = req("node:sqlite");
+    _cachedSqliteCtor = (mod && typeof mod.DatabaseSync === "function") ? mod.DatabaseSync : null;
+  } catch (e) {
+    _cachedSqliteCtor = null;
+  }
+  return _cachedSqliteCtor;
+}
+
+const AGY_SETTINGS_TABLE_SQL = `
+CREATE TABLE IF NOT EXISTS settings (
+  scope TEXT NOT NULL,
+  key TEXT NOT NULL,
+  value_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (scope, key)
+);
+CREATE INDEX IF NOT EXISTS idx_settings_scope ON settings(scope, updated_at DESC);
+`;
+
+function withCrossmemSettingsDb(fn, opts = {}) {
+  const DatabaseSync = getNodeSqliteCtor();
+  if (!DatabaseSync) return null;
+  try {
+    if (opts.requireExists && !fs.existsSync(CROSSMEM_DB_FILE)) return null;
+    fs.mkdirSync(path.dirname(CROSSMEM_DB_FILE), { recursive: true });
+    const db = new DatabaseSync(CROSSMEM_DB_FILE);
+    try {
+      try { db.exec("PRAGMA journal_mode = WAL;"); } catch (e) {}
+      try { db.exec("PRAGMA synchronous = NORMAL;"); } catch (e) {}
+      try { db.exec("PRAGMA busy_timeout = 5000;"); } catch (e) {}
+      db.exec(AGY_SETTINGS_TABLE_SQL);
+      return fn(db);
+    } finally {
+      try { db.close(); } catch (e) {}
+    }
+  } catch (e) {
+    return null;
+  }
+}
+
+function readCrossmemSettingsScope(scope) {
+  return withCrossmemSettingsDb((db) => {
+    const rows = db.prepare("SELECT key, value_json FROM settings WHERE scope = ?").all(scope);
+    const out = {};
+    for (const r of rows) {
+      try { out[r.key] = JSON.parse(r.value_json); } catch (e) {}
+    }
+    return out;
+  }, { requireExists: true });
+}
+
+function writeCrossmemSettingsBatch(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) return false;
+  const res = withCrossmemSettingsDb((db) => {
+    const now = new Date().toISOString();
+    const stmt = db.prepare(`
+      INSERT INTO settings(scope, key, value_json, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(scope, key) DO UPDATE SET
+        value_json = excluded.value_json,
+        updated_at = excluded.updated_at
+    `);
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      for (const [scope, key, val] of entries) {
+        if (!scope || !key || val === undefined) continue;
+        stmt.run(scope, key, JSON.stringify(val), now);
+      }
+      db.exec("COMMIT");
+      return true;
+    } catch (e) {
+      try { db.exec("ROLLBACK"); } catch (e2) {}
+      return false;
+    }
+  });
+  return res === true;
+}
 
 function normalizeEmbeddingProviderAgy(raw) {
   const s = String(raw || "onnx").trim().toLowerCase();
@@ -312,8 +400,14 @@ async function fetchCrossmemDaemonJson(reqPathWithQuery, opts = {}) {
 
 function readCrossmemGlobalSearchSync() {
   try {
-    if (!fs.existsSync(CROSSMEM_CONFIG_FILE)) return null;
-    const raw = JSON.parse(fs.readFileSync(CROSSMEM_CONFIG_FILE, "utf8"));
+    let raw = null;
+    const dbGlobal = readCrossmemSettingsScope("global");
+    if (dbGlobal && dbGlobal.crossmem_config && typeof dbGlobal.crossmem_config === "object") {
+      raw = dbGlobal.crossmem_config;
+    } else if (fs.existsSync(CROSSMEM_CONFIG_FILE)) {
+      raw = JSON.parse(fs.readFileSync(CROSSMEM_CONFIG_FILE, "utf8"));
+    }
+    if (!raw || typeof raw !== "object") return null;
     const s = raw && typeof raw.search === "object" ? raw.search : null;
     const agyS = raw && raw.profiles && raw.profiles.agy && typeof raw.profiles.agy.search === "object"
       ? raw.profiles.agy.search
@@ -341,9 +435,12 @@ function readCrossmemGlobalSearchSync() {
 function writeCrossmemGlobalSearchSync(tk, syncedAt) {
   if (!tk || typeof tk !== "object") return;
   try {
-    if (!fs.existsSync(path.dirname(CROSSMEM_CONFIG_FILE))) return;
+    fs.mkdirSync(path.dirname(CROSSMEM_CONFIG_FILE), { recursive: true });
     let cur = {};
-    if (fs.existsSync(CROSSMEM_CONFIG_FILE)) {
+    const dbGlobal = readCrossmemSettingsScope("global");
+    if (dbGlobal && dbGlobal.crossmem_config && typeof dbGlobal.crossmem_config === "object") {
+      cur = { ...dbGlobal.crossmem_config };
+    } else if (fs.existsSync(CROSSMEM_CONFIG_FILE)) {
       cur = JSON.parse(fs.readFileSync(CROSSMEM_CONFIG_FILE, "utf8")) || {};
     }
     const ts = Number(syncedAt) || Date.now();
@@ -357,7 +454,7 @@ function writeCrossmemGlobalSearchSync(tk, syncedAt) {
       geminiEmbedModel: typeof tk.geminiEmbedModel === "string" && tk.geminiEmbedModel.trim() ? tk.geminiEmbedModel.trim().slice(0, 120) : "gemini-embedding-001",
       syncedAt: ts
     };
-    // Per-IDE search toggles belong strictly to `profiles.agy.search` (never clobbering Codex or Claude!).
+    // Per-IDE search toggles belong strictly to `profiles.agy.search` (never clobbering Codex, Claude, or OpenCode!).
     if (!cur.profiles || typeof cur.profiles !== "object") cur.profiles = {};
     if (!cur.profiles.agy || typeof cur.profiles.agy !== "object") cur.profiles.agy = {};
     const prevAgySearch = (cur.profiles.agy.search && typeof cur.profiles.agy.search === "object") ? cur.profiles.agy.search : {};
@@ -370,6 +467,11 @@ function writeCrossmemGlobalSearchSync(tk, syncedAt) {
       rerankEngine: normalizeRerankEngineAgy(tk.rerankEngine),
       syncedAt: ts
     };
+    writeCrossmemSettingsBatch([
+      ["global", "crossmem_config", cur],
+      ["global", "search", cur.search],
+      ["ide:antigravity", "profile", cur.profiles.agy]
+    ]);
     const tmp = `${CROSSMEM_CONFIG_FILE}.agy-${process.pid}-${Date.now()}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(cur, null, 2) + "\n", "utf8");
     try { fs.renameSync(tmp, CROSSMEM_CONFIG_FILE); } catch (e) {
@@ -442,53 +544,132 @@ function sanitizeToolkitSettings(raw) {
   };
 }
 
+function readSettingsFromCrossmemDb() {
+  const dbGlobal = readCrossmemSettingsScope("global");
+  const dbAgy = readCrossmemSettingsScope("ide:antigravity");
+  const hasAgy = Boolean(dbAgy && (dbAgy.toolkitSettings || dbAgy.uiLang || dbAgy.preferredLocale || dbAgy.agySettingsMigrated));
+  const hasGlobal = Boolean(dbGlobal && (typeof dbGlobal.autoUpdate === "boolean" || dbGlobal.updateChannel === "beta" || dbGlobal.updateChannel === "stable"));
+  if (!hasAgy && !hasGlobal) return null;
+  const out = {};
+  if (hasGlobal) {
+    if (typeof dbGlobal.autoUpdate === "boolean") out.autoUpdate = dbGlobal.autoUpdate;
+    if (dbGlobal.updateChannel === "beta" || dbGlobal.updateChannel === "stable") {
+      out.updateChannel = dbGlobal.updateChannel;
+      out.updateChannelExplicit = true;
+    }
+  }
+  if (dbAgy) {
+    if (dbAgy.toolkitSettings && typeof dbAgy.toolkitSettings === "object") out.toolkitSettings = dbAgy.toolkitSettings;
+    if (typeof dbAgy.uiLang === "string") out.uiLang = dbAgy.uiLang;
+    if (typeof dbAgy.preferredLocale === "string") out.preferredLocale = dbAgy.preferredLocale;
+    if (Number.isFinite(Number(dbAgy.searchSyncedAt))) out.searchSyncedAt = Number(dbAgy.searchSyncedAt);
+  }
+  return out;
+}
+
+function writeSettingsToCrossmemDb(settingsObj) {
+  if (!settingsObj || typeof settingsObj !== "object") return false;
+  const batch = [
+    ["global", "autoUpdate", settingsObj.autoUpdate !== false],
+    ["global", "updateChannel", settingsObj.updateChannel === "beta" ? "beta" : "stable"],
+    ["ide:antigravity", "agySettingsMigrated", true]
+  ];
+  if (settingsObj.toolkitSettings && typeof settingsObj.toolkitSettings === "object") {
+    batch.push(["ide:antigravity", "toolkitSettings", settingsObj.toolkitSettings]);
+  }
+  if (settingsObj.uiLang && VALID_UI_LANGS.has(settingsObj.uiLang)) {
+    batch.push(["ide:antigravity", "uiLang", settingsObj.uiLang]);
+  }
+  if (settingsObj.preferredLocale && settingsObj.preferredLocale !== "en" && VALID_UI_LANGS.has(settingsObj.preferredLocale)) {
+    batch.push(["ide:antigravity", "preferredLocale", settingsObj.preferredLocale]);
+  }
+  if (Number.isFinite(Number(settingsObj.searchSyncedAt)) && Number(settingsObj.searchSyncedAt) > 0) {
+    batch.push(["ide:antigravity", "searchSyncedAt", Number(settingsObj.searchSyncedAt)]);
+  }
+  // Keep CrossMem's canonical config snapshot ui.autoUpdate/ui.updateChannel aligned in memory.db
+  try {
+    const dbGlobal = readCrossmemSettingsScope("global");
+    if (dbGlobal && dbGlobal.crossmem_config && typeof dbGlobal.crossmem_config === "object") {
+      const cfgCopy = { ...dbGlobal.crossmem_config };
+      cfgCopy.ui = {
+        ...(cfgCopy.ui || {}),
+        autoUpdate: settingsObj.autoUpdate !== false,
+        updateChannel: settingsObj.updateChannel === "beta" ? "beta" : "stable"
+      };
+      batch.push(["global", "crossmem_config", cfgCopy]);
+    }
+  } catch (e) {}
+  return writeCrossmemSettingsBatch(batch);
+}
+
 function getSettings() {
   try {
+    let parsed = null;
+    const fromDb = readSettingsFromCrossmemDb();
+    let legacyJson = null;
     if (fs.existsSync(SETTINGS_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
-      if (parsed && typeof parsed === "object") {
-        const out = {
-          ...parsed,
-          autoUpdate: parsed.autoUpdate !== false,
-          updateChannel: parsed.updateChannel === "beta" ? "beta" : "stable",
-          updateChannelExplicit: parsed.updateChannel === "beta" || parsed.updateChannel === "stable"
-        };
-        if (parsed.toolkitSettings && typeof parsed.toolkitSettings === "object") {
-          out.toolkitSettings = sanitizeToolkitSettings(parsed.toolkitSettings);
-        } else {
-          delete out.toolkitSettings;
-        }
-        // Two-way sync of GLOBAL search/ONNX settings with CrossMem (~/.crossmem/config.json)
-        // while keeping UI toggles, chatWidth, quotas, and Chronicle profiles strictly per-IDE!
-        const cmSearch = readCrossmemGlobalSearchSync();
-        const localSearchSyncedAt = Number(parsed.searchSyncedAt) || 0;
-        if (cmSearch && cmSearch.syncedAt > localSearchSyncedAt) {
-          out.toolkitSettings = sanitizeToolkitSettings({
-            ...(out.toolkitSettings || DEFAULT_TOOLKIT_SETTINGS),
-            smartSearch: cmSearch.smartSearch,
-            graphEnabled: cmSearch.graphEnabled,
-            vectorEnabled: cmSearch.vectorEnabled,
-            vectorModel: cmSearch.vectorModel,
-            embeddingProvider: cmSearch.embeddingProvider,
-            ollamaEmbedModel: cmSearch.ollamaEmbedModel,
-            geminiEmbedModel: cmSearch.geminiEmbedModel,
-            decisionRerankEnabled: cmSearch.decisionRerankEnabled,
-            rerankEngine: cmSearch.rerankEngine
-          });
-          out.searchSyncedAt = cmSearch.syncedAt;
-        }
-        if (parsed.uiLang && VALID_UI_LANGS.has(parsed.uiLang)) {
-          out.uiLang = parsed.uiLang;
-        } else {
-          delete out.uiLang;
-        }
-        if (parsed.preferredLocale && parsed.preferredLocale !== "en" && VALID_UI_LANGS.has(parsed.preferredLocale)) {
-          out.preferredLocale = parsed.preferredLocale;
-        } else {
-          delete out.preferredLocale;
-        }
-        return out;
+      try {
+        const rawFile = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+        if (rawFile && typeof rawFile === "object") legacyJson = rawFile;
+      } catch (e) {}
+    }
+
+    if (fromDb && (fromDb.toolkitSettings || fromDb.uiLang || fromDb.updateChannelExplicit)) {
+      // Single source of truth: CrossMem memory.db `settings` table!
+      // Fill any unmigrated AGY-only fields from legacy JSON if needed, then persist into memory.db.
+      parsed = { ...(legacyJson || {}), ...fromDb };
+      if (!fromDb.toolkitSettings && legacyJson && legacyJson.toolkitSettings) {
+        parsed.toolkitSettings = legacyJson.toolkitSettings;
+        writeSettingsToCrossmemDb(parsed);
       }
+    } else if (legacyJson) {
+      // One-time automatic migration from backups/settings.json -> ~/.crossmem/memory.db
+      parsed = legacyJson;
+      writeSettingsToCrossmemDb(parsed);
+    }
+
+    if (parsed && typeof parsed === "object") {
+      const out = {
+        ...parsed,
+        autoUpdate: parsed.autoUpdate !== false,
+        updateChannel: parsed.updateChannel === "beta" ? "beta" : "stable",
+        updateChannelExplicit: Boolean(parsed.updateChannelExplicit || parsed.updateChannel === "beta" || parsed.updateChannel === "stable")
+      };
+      if (parsed.toolkitSettings && typeof parsed.toolkitSettings === "object") {
+        out.toolkitSettings = sanitizeToolkitSettings(parsed.toolkitSettings);
+      } else {
+        delete out.toolkitSettings;
+      }
+      // Two-way sync of GLOBAL search/ONNX settings with CrossMem (~/.crossmem/memory.db)
+      // while keeping UI toggles, chatWidth, quotas, and Chronicle profiles strictly per-IDE!
+      const cmSearch = readCrossmemGlobalSearchSync();
+      const localSearchSyncedAt = Number(parsed.searchSyncedAt) || 0;
+      if (cmSearch && cmSearch.syncedAt > localSearchSyncedAt) {
+        out.toolkitSettings = sanitizeToolkitSettings({
+          ...(out.toolkitSettings || DEFAULT_TOOLKIT_SETTINGS),
+          smartSearch: cmSearch.smartSearch,
+          graphEnabled: cmSearch.graphEnabled,
+          vectorEnabled: cmSearch.vectorEnabled,
+          vectorModel: cmSearch.vectorModel,
+          embeddingProvider: cmSearch.embeddingProvider,
+          ollamaEmbedModel: cmSearch.ollamaEmbedModel,
+          geminiEmbedModel: cmSearch.geminiEmbedModel,
+          decisionRerankEnabled: cmSearch.decisionRerankEnabled,
+          rerankEngine: cmSearch.rerankEngine
+        });
+        out.searchSyncedAt = cmSearch.syncedAt;
+      }
+      if (parsed.uiLang && VALID_UI_LANGS.has(parsed.uiLang)) {
+        out.uiLang = parsed.uiLang;
+      } else {
+        delete out.uiLang;
+      }
+      if (parsed.preferredLocale && parsed.preferredLocale !== "en" && VALID_UI_LANGS.has(parsed.preferredLocale)) {
+        out.preferredLocale = parsed.preferredLocale;
+      } else {
+        delete out.preferredLocale;
+      }
+      return out;
     }
   } catch (e) {}
   return { autoUpdate: true, updateChannel: "stable", updateChannelExplicit: false };
@@ -503,6 +684,7 @@ function saveSettings(patch) {
     }
     if (patch.updateChannel === "stable" || patch.updateChannel === "beta") {
       next.updateChannel = patch.updateChannel;
+      next.updateChannelExplicit = true;
     }
     let searchChanged = false;
     if (patch.toolkitSettings && typeof patch.toolkitSettings === "object") {
@@ -526,6 +708,9 @@ function saveSettings(patch) {
       writeCrossmemGlobalSearchSync(next.toolkitSettings, next.searchSyncedAt);
     }
   }
+  // Authoritative unified store: ~/.crossmem/memory.db (`settings` table)
+  writeSettingsToCrossmemDb(next);
+  // Mirror to backups/settings.json for backward compatibility & safe rollback
   try {
     fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true });
     fs.writeFileSync(SETTINGS_FILE, JSON.stringify(next, null, 2) + "\n", "utf8");
@@ -535,9 +720,14 @@ function saveSettings(patch) {
 
 function getBookmarksStore() {
   try {
+    const dbAgy = readCrossmemSettingsScope("ide:antigravity");
+    if (dbAgy && dbAgy.bookmarks && typeof dbAgy.bookmarks === "object" && !Array.isArray(dbAgy.bookmarks)) {
+      return dbAgy.bookmarks;
+    }
     if (fs.existsSync(BOOKMARKS_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(BOOKMARKS_FILE, "utf8"));
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        writeCrossmemSettingsBatch([["ide:antigravity", "bookmarks", parsed]]);
         return parsed;
       }
     }
@@ -564,6 +754,7 @@ function saveBookmarksStore(rawStore) {
       items: rec.items
     };
   }
+  writeCrossmemSettingsBatch([["ide:antigravity", "bookmarks", clean]]);
   try {
     fs.mkdirSync(path.dirname(BOOKMARKS_FILE), { recursive: true });
     fs.writeFileSync(BOOKMARKS_FILE, JSON.stringify(clean, null, 2) + "\n", "utf8");

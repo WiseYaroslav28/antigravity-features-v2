@@ -106,7 +106,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     if (window.nativeStorage &&
         typeof window.nativeStorage.getItems === 'function' &&
         typeof window.nativeStorage.updateItems === 'function') {
-        const AGY_NATIVE_KEYS = ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale', 'agy_bookmarks_v1'];
+        const AGY_NATIVE_KEYS = ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale', 'agy_bookmarks_v1', 'agy_auto_update', 'agy_update_channel'];
         const publishNativeSnapshot = () => {
             try {
                 const p = window.nativeStorage.getItems();

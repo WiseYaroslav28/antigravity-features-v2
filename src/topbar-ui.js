@@ -43,15 +43,88 @@ function initLanguageSwitcher() {
     let isBusyUpdating = false;
     let lastCheckedTimeStr = '';
     let activeTab = 'chat'; // 'chat' | 'search' | 'ai' | 'updates'
+    let autoUpdateEditedInSession = false;
+    let updateChannelEditedInSession = false;
+    const readPersistedUpdatePref = (lsKey, nativeCookieKey) => {
+        try {
+            const v = localStorage.getItem(lsKey);
+            if (v != null && v !== '') return v;
+        } catch (e) {}
+        try {
+            if (typeof readAgyNativeStorageKey === 'function') {
+                const nv = readAgyNativeStorageKey(nativeCookieKey);
+                if (nv != null && nv !== '') {
+                    try { localStorage.setItem(lsKey, nv); } catch (e) {}
+                    return nv;
+                }
+            }
+        } catch (e) {}
+        try {
+            if (typeof readAgyCookie === 'function') {
+                const cv = readAgyCookie(nativeCookieKey);
+                if (cv != null && cv !== '') {
+                    try { localStorage.setItem(lsKey, cv); } catch (e) {}
+                    return cv;
+                }
+            }
+        } catch (e) {}
+        return null;
+    };
+    const persistAutoUpdateLocal = (enabled, opts) => {
+        const val = enabled ? 'true' : 'false';
+        try { localStorage.setItem('antigravity_auto_update', val); } catch (e) {}
+        try { if (typeof writeAgyCookie === 'function') writeAgyCookie('agy_auto_update', val); } catch (e) {}
+        if (!(opts && opts.skipNativeSync)) {
+            try { if (typeof writeAgyNativeStorage === 'function') writeAgyNativeStorage({ agy_auto_update: val }); } catch (e) {}
+        }
+    };
+    const persistUpdateChannelLocal = (ch, opts) => {
+        const val = ch === 'beta' ? 'beta' : 'stable';
+        try { localStorage.setItem('antigravity_update_channel', val); } catch (e) {}
+        try { if (typeof writeAgyCookie === 'function') writeAgyCookie('agy_update_channel', val); } catch (e) {}
+        if (!(opts && opts.skipNativeSync)) {
+            try { if (typeof writeAgyNativeStorage === 'function') writeAgyNativeStorage({ agy_update_channel: val }); } catch (e) {}
+        }
+    };
     let autoUpdateEnabled = true;
-    try {
-        const savedAutoUpd = localStorage.getItem('antigravity_auto_update');
+    {
+        const savedAutoUpd = readPersistedUpdatePref('antigravity_auto_update', 'agy_auto_update');
         if (savedAutoUpd === 'false' || savedAutoUpd === '0') autoUpdateEnabled = false;
-    } catch (e) {}
+    }
     let updateChannel = 'stable';
-    try {
-        if (localStorage.getItem('antigravity_update_channel') === 'beta') updateChannel = 'beta';
-    } catch (e) {}
+    {
+        if (readPersistedUpdatePref('antigravity_update_channel', 'agy_update_channel') === 'beta') updateChannel = 'beta';
+    }
+    window.__agy_apply_hydrated_update_prefs = (nativeAutoUpd, nativeCh) => {
+        let changed = false;
+        if (!autoUpdateEditedInSession && (nativeAutoUpd === 'true' || nativeAutoUpd === 'false' || nativeAutoUpd === '1' || nativeAutoUpd === '0')) {
+            let pending = false;
+            try { pending = localStorage.getItem('antigravity_auto_update_pending_sync') === '1'; } catch (e) {}
+            if (!pending) {
+                const nextAuto = !(nativeAutoUpd === 'false' || nativeAutoUpd === '0');
+                if (autoUpdateEnabled !== nextAuto) {
+                    autoUpdateEnabled = nextAuto;
+                    changed = true;
+                }
+                persistAutoUpdateLocal(autoUpdateEnabled, { skipNativeSync: true });
+            }
+        }
+        if (!updateChannelEditedInSession && (nativeCh === 'beta' || nativeCh === 'stable')) {
+            let pending = false;
+            try { pending = localStorage.getItem('antigravity_update_channel_pending_sync') === '1'; } catch (e) {}
+            if (!pending) {
+                if (updateChannel !== nativeCh) {
+                    updateChannel = nativeCh;
+                    changed = true;
+                }
+                persistUpdateChannelLocal(updateChannel, { skipNativeSync: true });
+            }
+        }
+        if (changed) {
+            try { renderAutoUpdateToggle(); } catch (e) {}
+            try { renderVersionState(); } catch (e) {}
+        }
+    };
 
     const AGY_BETA_CH_I18N = {
         en: { lbl: 'Beta updates (early access)', hint: 'Off = stable releases only · On = intermediate beta builds' },
@@ -7001,10 +7074,12 @@ function initLanguageSwitcher() {
                         fetch('http://127.0.0.1:39228/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'))
                             .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (e) {} } })
                             .catch(() => {});
-                    } else if (autoUpdateEnabled !== data.autoUpdate) {
-                        autoUpdateEnabled = data.autoUpdate;
-                        try { localStorage.setItem('antigravity_auto_update', autoUpdateEnabled ? 'true' : 'false'); } catch (e) {}
-                        renderAutoUpdateToggle();
+                    } else {
+                        if (autoUpdateEnabled !== data.autoUpdate) {
+                            autoUpdateEnabled = data.autoUpdate;
+                            renderAutoUpdateToggle();
+                        }
+                        persistAutoUpdateLocal(autoUpdateEnabled);
                     }
                 }
                 if (data.updateChannel === 'beta' || data.updateChannel === 'stable') {
@@ -7016,10 +7091,12 @@ function initLanguageSwitcher() {
                         fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel))
                             .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (e) {} } })
                             .catch(() => {});
-                    } else if (updateChannel !== data.updateChannel) {
-                        updateChannel = data.updateChannel;
-                        try { localStorage.setItem('antigravity_update_channel', updateChannel); } catch (e) {}
-                        renderAutoUpdateToggle();
+                    } else {
+                        if (updateChannel !== data.updateChannel) {
+                            updateChannel = data.updateChannel;
+                            renderAutoUpdateToggle();
+                        }
+                        persistUpdateChannelLocal(updateChannel);
                     }
                 }
                 if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.syncFromServerStatus === 'function') {
@@ -7196,9 +7273,10 @@ function initLanguageSwitcher() {
     if (autoUpdateRow) {
         autoUpdateRow.addEventListener('click', async (e) => {
             e.stopPropagation();
+            autoUpdateEditedInSession = true;
             autoUpdateEnabled = !autoUpdateEnabled;
+            persistAutoUpdateLocal(autoUpdateEnabled);
             try {
-                localStorage.setItem('antigravity_auto_update', autoUpdateEnabled ? 'true' : 'false');
                 localStorage.setItem('antigravity_auto_update_pending_sync', '1');
             } catch (err) {}
             renderAutoUpdateToggle();
@@ -7213,9 +7291,10 @@ function initLanguageSwitcher() {
     if (betaChannelRow) {
         betaChannelRow.addEventListener('click', async (e) => {
             e.stopPropagation();
+            updateChannelEditedInSession = true;
             updateChannel = updateChannel === 'beta' ? 'stable' : 'beta';
+            persistUpdateChannelLocal(updateChannel);
             try {
-                localStorage.setItem('antigravity_update_channel', updateChannel);
                 localStorage.setItem('antigravity_update_channel_pending_sync', '1');
             } catch (err) {}
             renderAutoUpdateToggle();
@@ -7260,16 +7339,18 @@ function initLanguageSwitcher() {
                     const data = await resp.json();
                     if (data && data.success) {
                         try {
-                            ['antigravity_ui_lang', 'antigravity_lang', 'antigravity_preferred_locale', 'antigravity_auto_update', 'antigravity_auto_update_pending_sync', 'antigravity_toolkit_settings', 'agy_toolkit_settings_pending_sync', 'antigravity_prompt_bookmarks_v1', 'agy_bookmarks_pending_sync'].forEach(k => localStorage.removeItem(k));
+                            ['antigravity_ui_lang', 'antigravity_lang', 'antigravity_preferred_locale', 'antigravity_auto_update', 'antigravity_auto_update_pending_sync', 'antigravity_update_channel', 'antigravity_update_channel_pending_sync', 'antigravity_toolkit_settings', 'agy_toolkit_settings_pending_sync', 'antigravity_prompt_bookmarks_v1', 'agy_bookmarks_pending_sync'].forEach(k => localStorage.removeItem(k));
                             if (typeof deleteAgyCookie === 'function') {
-                                ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale'].forEach(c => deleteAgyCookie(c));
+                                ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale', 'agy_auto_update', 'agy_update_channel'].forEach(c => deleteAgyCookie(c));
                             }
                             if (typeof writeAgyNativeStorage === 'function') {
                                 writeAgyNativeStorage({
                                     agy_toolkit_settings: null,
                                     agy_ui_lang: null,
                                     agy_pref_locale: null,
-                                    agy_bookmarks_v1: null
+                                    agy_bookmarks_v1: null,
+                                    agy_auto_update: null,
+                                    agy_update_channel: null
                                 });
                             }
                         } catch (lsErr) {}
