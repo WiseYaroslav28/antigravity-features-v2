@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.1-blue.svg)](version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.1-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.2-blue.svg)](version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform--ide-support-honest-status)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-languages-5h1w-quotas-chat-bookmarks--daily-ux)
@@ -39,7 +39,7 @@
 - **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.7** right here — [**CrossMem v1.12.1**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and you can launch CrossMem setup for Codex / Claude / OpenCode / Kiro right from the settings menu.
 - **Only using OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.12.1**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
 
-### ✨ What's New in v5.7.1 + CrossMem v1.12.1
+### ✨ What's New in v5.7.2 + CrossMem v1.12.2
 - **Built-In Self-Diagnostics & 1-Click Bug Reports:** Inspect all 6 subsystems live (daemons, SQLite DB, hooks, models, vectors, sanitized logs), run 1-click Auto-Repair, or send double-redacted diagnostic reports directly to GitHub Issues without needing a GitHub account.
 - **12-Language UI & Plugin Translation Polish:** Fixed inline single-word skips in `dom-engine.js` and filled all missing plugin/skill descriptions across 12 languages (`10,069` keys, `0` gaps).
 - **5-IDE Parity & Codex Trust Verification:** Bundled CrossMem v1.12.1 unifies `AntiGravity`, `Codex`, `Claude`, `OpenCode`, and `Kiro` (upgraded to full MCP + hooks), adds live 4-state Codex Desktop `hooks/list` Trust checks in the Setup Wizard, fixes Smart Compact active routed model display, and keeps settings persistently in `~/.crossmem/memory.db`.

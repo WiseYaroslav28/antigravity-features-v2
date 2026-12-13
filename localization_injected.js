@@ -117,8 +117,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.7.1";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.7.1 + CrossMem v1.12.1 (Stable): встроенная самодиагностика 6 подсистем с автопочинкой в 1 клик и анонимной отправкой баг-репортов прямо в GitHub Issues (даже без GitHub-аккаунта), доперевод плагинов и одиночных inline-тегов на 12 языков без пропусков, единый паритет 5 сред (AntiGravity, Codex, Claude, OpenCode, Kiro с MCP и хуками), живая 4-статусная проверка доверия хуков Codex Desktop в Мастере, исправление отображения активной модели роутинга в Умном сжатии и надёжная посадка закладок в узких чатах и ветках /btw.";
+const AGY_BUILD_VERSION = "5.7.2";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.7.2 + CrossMem v1.12.2 (Stable): исправлено залипание 0% и «Умного сжатия» в новых чатах Codex Desktop (`local:client-new-thread:` + мульти-`<main>`), переведена проверка хуков Codex на строгое JSON-RPC рукопожатие, прямой нативный `codex.exe` и 0-мс fast-path, добавлен заметный янтарный индикатор и 12-язычный баннер Trust в шапке/поповере Codex, автоматическое включение `every_turn` при первом подключении AI-провайдера и убран ложный красный сигнал от штатного мультиоконного `port 39228 notice: EADDRINUSE` в самодиагностике.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------

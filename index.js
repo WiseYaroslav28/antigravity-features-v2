@@ -4488,7 +4488,7 @@ const controlServer = http.createServer(async (req, res) => {
       if (fs.existsSync(LOG_FILE)) {
         const lines = fs.readFileSync(LOG_FILE, 'utf8').split(/\r?\n/).slice(-120);
         recentErrs = lines
-          .filter((l) => /\b(?:error|fail|exception|eaddrinuse|sqlite_busy|sqlite_corrupt|fatal|401|403|429|timeout)\b/i.test(l))
+          .filter((l) => /\b(?:error|fail|exception|eaddrinuse|sqlite_busy|sqlite_corrupt|fatal|401|403|429|timeout)\b/i.test(l) && !/port\s+\d+\s+notice:\s*listen\s+EADDRINUSE/i.test(l))
           .slice(-25)
           .map((l) => `[agy] ${sanitizeAgyDiagText(l, 240)}`);
       }
