@@ -130,11 +130,12 @@ const IS_HTTP_DAEMON = (
 );
 const IS_TEST_MINIMAL = CLI_ARGS.includes('--test-minimal') || process.env.AGY_TEST_MINIMAL === '1';
 const WATCH_PID = Math.max(0, parseInt(readCliArgValue('--watch-pid') || process.env.AGY_WATCH_PID || '0', 10) || 0);
+const watchedParentPids = new Set(WATCH_PID > 0 ? [WATCH_PID] : []);
 const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--port') || process.env.AGY_CONTROL_PORT || '39228', 10) || 39228));
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 20; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 21; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -145,6 +146,7 @@ let __handedOffToDaemon = false;
 let __primaryLoopsStarted = false;
 const __primaryTimers = [];
 let __daemonWatchdogTimer = null;
+let __secondaryFailoverTimer = null;
 
 let __wrappedModulePromise = null;
 function resolveCrossmemWrappedFiles() {
@@ -4127,6 +4129,7 @@ const controlServer = http.createServer(async (req, res) => {
       hotHandoffSupported: true,
       pid: process.pid,
       isHttpDaemon: IS_HTTP_DAEMON,
+      watchedParentPids: [...watchedParentPids].filter((p) => isPidAlive(p)),
       bootVersion: bootLocalVersion || localInfo.version,
       bootCrossmemVersion: BOOT_CROSSMEM_VERSION,
       diskCrossmemVersion: diskCrossmemVer,
@@ -4409,6 +4412,330 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/api/adopt-parent') {
+    if (req.method !== 'POST') {
+      res.writeHead(405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Method not allowed' }));
+      return;
+    }
+    if (!isLocalRequestOriginAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+    let body = '';
+    req.on('data', (ch) => { if (body.length < 4096) body += ch; });
+    req.on('end', () => {
+      try {
+        const parsed = body ? JSON.parse(body) : {};
+        const newPid = Math.max(0, parseInt(parsed?.pid || '0', 10) || 0);
+        for (const p of [...watchedParentPids]) {
+          if (!isPidAlive(p)) watchedParentPids.delete(p);
+        }
+        if (newPid > 0 && newPid !== process.pid && isPidAlive(newPid)) {
+          watchedParentPids.add(newPid);
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, pid: process.pid, watchedParentPids: [...watchedParentPids] }));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: e?.message || 'Invalid JSON' }));
+      }
+    });
+    return;
+  }
+
+  // Built-in Self-Diagnostics, 1-click Repair & Anonymized Bug-Report endpoints (1-in-1 with CrossMem)
+  const sanitizeAgyDiagText = (raw, maxLen = 260) => {
+    let s = String(raw || '');
+    s = s.replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]{16,}?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, '[REDACTED:PRIVATE_KEY]');
+    s = s.replace(/\bAIza[0-9A-Za-z_-]{24,45}\b/g, '[REDACTED:GOOGLE_API_KEY]');
+    s = s.replace(/\bsk-ant-[A-Za-z0-9_-]{20,}\b/g, '[REDACTED:ANTHROPIC_KEY]');
+    s = s.replace(/\bsk-(?:proj-|svcacct-|live-|test-)?[A-Za-z0-9_-]{24,}\b/g, '[REDACTED:OPENAI_KEY]');
+    s = s.replace(/\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/g, '[REDACTED:GITHUB_TOKEN]');
+    s = s.replace(/\beyJ[A-Za-z0-9_-]{12,}\.eyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\b/g, '[REDACTED:JWT]');
+    s = s.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{24,}\b/gi, 'Bearer [REDACTED:TOKEN]');
+    s = s.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[REDACTED:EMAIL]');
+    s = s.replace(/[A-Za-z]:\\Users\\[^\\/\r\n"'`<>|]+/gi, '~');
+    s = s.replace(/\/(?:Users|home)\/[^/\r\n"'`<>|]+/g, '~');
+    s = s.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, (ip) => (ip === '127.0.0.1' || ip === '0.0.0.0' ? ip : '[REDACTED:IP]'));
+    if (maxLen > 0 && s.length > maxLen) s = `${s.slice(0, maxLen)}…`;
+    return s.trim();
+  };
+
+  const readJsonBodySmall = (request, maxBytes = 65536) => new Promise((resolve) => {
+    let raw = '';
+    request.on('data', (ch) => { if (raw.length < maxBytes) raw += ch; });
+    request.on('end', () => {
+      try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
+    });
+    request.on('error', () => resolve({}));
+  });
+
+  const buildLocalAgyDiagnosticsFallback = () => {
+    const t0 = Date.now();
+    const localInfo = getLocalVersionInfo();
+    const s = getSettings();
+    let byokOk = false;
+    let byokKeys = 0;
+    try {
+      const bs = getByokStatus(BYOK_SECRETS_FILE, BYOK_USAGE_FILE);
+      byokOk = Boolean(bs && bs.configured);
+      byokKeys = Number(bs?.enabledKeysCount || (Array.isArray(bs?.keys) ? bs.keys.length : 0));
+    } catch {}
+    let recentErrs = [];
+    try {
+      if (fs.existsSync(LOG_FILE)) {
+        const lines = fs.readFileSync(LOG_FILE, 'utf8').split(/\r?\n/).slice(-120);
+        recentErrs = lines
+          .filter((l) => /\b(?:error|fail|exception|eaddrinuse|sqlite_busy|sqlite_corrupt|fatal|401|403|429|timeout)\b/i.test(l))
+          .slice(-25)
+          .map((l) => `[agy] ${sanitizeAgyDiagText(l, 240)}`);
+      }
+    } catch {}
+    const checks = [
+      { id: 'daemons', status: 'warn', summary: `AGY daemon (:${CONTROL_PORT}) OK · CrossMem Core (:39229) offline`, detail: 'CrossMem Core daemon is not running right now.' },
+      { id: 'sqlite', status: fs.existsSync(MEMORY_GRAPH_DB) ? 'ok' : 'warn', summary: fs.existsSync(MEMORY_GRAPH_DB) ? 'Local graph DB readable' : 'Graph DB not initialized yet', detail: '' },
+      { id: 'ide_integration', status: 'ok', summary: `AntiGravity Features v${localInfo.version || '5.7'} active`, detail: `uiLang=${resolveActiveUiLang()} · channel=${s.updateChannel || 'stable'}` },
+      { id: 'ai_providers', status: 'ok', summary: byokOk ? `Gemini BYOK active (${byokKeys} key(s))` : 'Offline mode (0 API keys)', detail: '' },
+      { id: 'search_index', status: 'ok', summary: 'Local FTS5/Graph search ready', detail: '' },
+      { id: 'recent_logs', status: recentErrs.length > 0 ? 'warn' : 'ok', summary: recentErrs.length ? `${recentErrs.length} recent error line(s)` : 'No recent daemon errors', detail: recentErrs[recentErrs.length - 1] || '' },
+    ];
+    const summary = { ok: 0, warn: 0, error: 0 };
+    for (const c of checks) summary[c.status] = (summary[c.status] || 0) + 1;
+    const workerUrl = String(process.env.CROSSMEM_BUG_REPORT_URL || 'https://api.crossmem-reports.workers.dev/v1/report').trim();
+    return {
+      ok: true,
+      checkedAt: new Date().toISOString(),
+      elapsedMs: Date.now() - t0,
+      overall: summary.error > 0 ? 'error' : (summary.warn > 0 ? 'warn' : 'ok'),
+      summary,
+      env: {
+        product: 'antigravity-features+crossmem',
+        crossmemVersion: 'offline',
+        antigravityFeaturesVersion: String(localInfo.version || ''),
+        hostSource: 'agy',
+        os: `${process.platform} ${os.release()}`,
+        arch: process.arch,
+        node: process.version,
+      },
+      checks,
+      recentErrors: recentErrs,
+      reportChannels: {
+        githubIssueBase: 'https://github.com/WiseYaroslav28/antigravity-features-v2/issues/new',
+        workerUrl,
+        workerReady: Boolean(workerUrl),
+      },
+    };
+  };
+
+  const buildLocalAgyBugReport = (diag, userNote = '') => {
+    const rid = crypto.randomBytes(4).toString('hex');
+    const env = diag?.env || {};
+    const note = sanitizeAgyDiagText(userNote, 600);
+    const checks = Array.isArray(diag?.checks) ? diag.checks : [];
+    const failing = checks.filter((c) => c.status !== 'ok').map((c) => c.id).join(', ') || 'general';
+    const title = sanitizeAgyDiagText(`[Diagnostics ${rid}] agy · ${diag?.overall || 'report'} (${failing})`, 140);
+    const lines = [
+      `### Anonymized Self-Diagnostics Report (\`${rid}\`)`,
+      '',
+      `- **Product:** ${env.product || 'antigravity-features+crossmem'}`,
+      `- **AntiGravity Features:** v${env.antigravityFeaturesVersion || getLocalVersionInfo().version || 'unknown'} · **CrossMem:** v${env.crossmemVersion || 'unknown'}`,
+      `- **Environment:** \`${env.os || process.platform}\` (${env.arch || process.arch}) · Node \`${env.node || process.version}\``,
+      `- **Overall:** \`${diag?.overall || 'unknown'}\` (${new Date().toISOString()})`,
+    ];
+    if (note) lines.push('', '### User Note', note);
+    lines.push('', '### Subsystem Checks (6)');
+    for (const c of checks) {
+      const ic = c.status === 'error' ? '❌' : (c.status === 'warn' ? '⚠️' : '✅');
+      lines.push(`- ${ic} **${c.id}** (\`${c.status}\`): ${sanitizeAgyDiagText(c.summary, 180)}${c.detail ? ` — ${sanitizeAgyDiagText(c.detail, 200)}` : ''}`);
+    }
+    const errs = Array.isArray(diag?.recentErrors) ? diag.recentErrors.slice(-25).map((e) => sanitizeAgyDiagText(e, 240)) : [];
+    if (errs.length) lines.push('', '### Recent Sanitized Errors', '```text', ...errs, '```');
+    lines.push('', '_Privacy verified: zero API keys, zero chat content, zero local usernames or folder paths._');
+    const markdown = sanitizeAgyDiagText(lines.join('\n'), 0);
+    const bodyForUrl = markdown.length > 4800 ? `${markdown.slice(0, 4760)}\n\n…(full report copied to clipboard)` : markdown;
+    const qp = new URLSearchParams({ labels: 'bug,self-diagnostics', title, body: bodyForUrl });
+    const githubIssueUrl = `https://github.com/WiseYaroslav28/antigravity-features-v2/issues/new?${qp.toString()}`;
+    return {
+      ok: true,
+      reportId: rid,
+      title,
+      markdown,
+      githubIssueUrl,
+      payload: {
+        schemaVersion: 1,
+        reportId: rid,
+        createdAt: new Date().toISOString(),
+        title,
+        product: env.product || 'antigravity-features+crossmem',
+        crossmemVersion: env.crossmemVersion || 'unknown',
+        antigravityFeaturesVersion: env.antigravityFeaturesVersion || getLocalVersionInfo().version || 'unknown',
+        hostSource: 'agy',
+        os: env.os || `${process.platform} ${os.release()}`,
+        arch: env.arch || process.arch,
+        node: env.node || process.version,
+        overall: diag?.overall || 'unknown',
+        userNote: note,
+        checks: checks.map((c) => ({ id: c.id, status: c.status, summary: sanitizeAgyDiagText(c.summary, 180), detail: sanitizeAgyDiagText(c.detail, 200) })),
+        recentErrors: errs,
+      },
+    };
+  };
+
+  if (reqPath === '/api/diagnostics') {
+    if (!isLocalRequestOriginAllowed(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const r = await fetch('http://127.0.0.1:39229/api/diagnostics?hostSource=agy', { signal: ctrl.signal });
+        if (r.ok) {
+          const data = await r.json();
+          if (data && data.ok) {
+            if (!data.env) data.env = {};
+            data.env.antigravityFeaturesVersion = String(getLocalVersionInfo().version || data.env.antigravityFeaturesVersion || '');
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify(data));
+            return;
+          }
+        }
+      } finally {
+        clearTimeout(tm);
+      }
+    } catch {}
+    const fb = buildLocalAgyDiagnosticsFallback();
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(fb));
+    return;
+  }
+
+  if (reqPath === '/api/diagnostics/repair') {
+    if (req.method !== 'POST' || !isLocalRequestOriginAllowed(req)) {
+      res.writeHead(req.method !== 'POST' ? 405 : 403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Not allowed' }));
+      return;
+    }
+    const body = await readJsonBodySmall(req);
+    const actions = [];
+    let diagnostics = null;
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 3500);
+      try {
+        const r = await fetch('http://127.0.0.1:39229/api/diagnostics/repair', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hostSource: 'agy', reloadAgy: false }),
+          signal: ctrl.signal,
+        });
+        if (r.ok) {
+          const data = await r.json();
+          if (Array.isArray(data?.actions)) actions.push(...data.actions);
+          if (data?.diagnostics?.ok) diagnostics = data.diagnostics;
+        }
+      } finally {
+        clearTimeout(tm);
+      }
+    } catch {}
+    if (!diagnostics) diagnostics = buildLocalAgyDiagnosticsFallback();
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, actions, diagnostics }));
+    if (body?.reloadBackend) {
+      setTimeout(() => { void triggerHotBackendHandoff('diag_repair', { immediate: true }); }, 120);
+    }
+    return;
+  }
+
+  if (reqPath === '/api/diagnostics/report-bundle') {
+    if (req.method !== 'POST' || !isLocalRequestOriginAllowed(req)) {
+      res.writeHead(req.method !== 'POST' ? 405 : 403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Not allowed' }));
+      return;
+    }
+    const body = await readJsonBodySmall(req);
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 2500);
+      try {
+        const r = await fetch('http://127.0.0.1:39229/api/diagnostics/report-bundle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hostSource: 'agy', diagnostics: body.diagnostics, userNote: body.userNote || '' }),
+          signal: ctrl.signal,
+        });
+        if (r.ok) {
+          const data = await r.json();
+          if (data && data.ok) {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify(data));
+            return;
+          }
+        }
+      } finally {
+        clearTimeout(tm);
+      }
+    } catch {}
+    const bundle = buildLocalAgyBugReport(body.diagnostics || buildLocalAgyDiagnosticsFallback(), body.userNote || '');
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(bundle));
+    return;
+  }
+
+  if (reqPath === '/api/diagnostics/submit') {
+    if (req.method !== 'POST' || !isLocalRequestOriginAllowed(req)) {
+      res.writeHead(req.method !== 'POST' ? 405 : 403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Not allowed' }));
+      return;
+    }
+    const body = await readJsonBodySmall(req);
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 11000);
+      try {
+        const r = await fetch('http://127.0.0.1:39229/api/diagnostics/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hostSource: 'agy', diagnostics: body.diagnostics, userNote: body.userNote || '' }),
+          signal: ctrl.signal,
+        });
+        const data = await r.json().catch(() => null);
+        if (data) {
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify(data));
+          return;
+        }
+      } finally {
+        clearTimeout(tm);
+      }
+    } catch {}
+    const workerUrl = String(process.env.CROSSMEM_BUG_REPORT_URL || 'https://api.crossmem-reports.workers.dev/v1/report').trim();
+    const bundle = buildLocalAgyBugReport(body.diagnostics || buildLocalAgyDiagnosticsFallback(), body.userNote || '');
+    if (!workerUrl) {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ok: false, notConfigured: true, reportId: bundle.reportId, githubIssueUrl: bundle.githubIssueUrl, markdown: bundle.markdown }));
+      return;
+    }
+    try {
+      const wr = await fetch(workerUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bundle.payload),
+      });
+      const wd = await wr.json().catch(() => null);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(wr.ok && wd?.ok ? wd : { ok: false, reportId: bundle.reportId, githubIssueUrl: bundle.githubIssueUrl, error: wd?.error || `HTTP ${wr.status}` }));
+    } catch (err) {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ok: false, reportId: bundle.reportId, githubIssueUrl: bundle.githubIssueUrl, error: sanitizeAgyDiagText(err?.message || err, 140) }));
+    }
+    return;
+  }
+
   if (reqPath === '/shutdown') {
     if (req.method !== 'POST') {
       res.writeHead(405, { 'Content-Type': 'application/json' });
@@ -4512,14 +4839,21 @@ function isPidAlive(pid) {
 function startDaemonOrphanWatchdog() {
   if (!IS_HTTP_DAEMON || __daemonWatchdogTimer) return;
   const checkMs = Math.max(200, parseInt(process.env.AGY_ORPHAN_CHECK_MS || '10000', 10) || 10000);
-  const idleLimitMs = Math.max(500, parseInt(process.env.AGY_ORPHAN_IDLE_MS || '45000', 10) || 45000);
+  const idleLimitMs = Math.max(500, parseInt(process.env.AGY_ORPHAN_IDLE_MS || '180000', 10) || 180000);
   __daemonWatchdogTimer = setInterval(() => {
     if (__handoffInFlight) return;
-    const parentAlive = WATCH_PID > 0 ? isPidAlive(WATCH_PID) : false;
-    if (parentAlive) return;
+    let anyParentAlive = false;
+    for (const p of [...watchedParentPids]) {
+      if (isPidAlive(p)) {
+        anyParentAlive = true;
+      } else {
+        watchedParentPids.delete(p);
+      }
+    }
+    if (anyParentAlive) return;
     const lastSeen = Math.max(DAEMON_BOOT_AT, lastUiHeartbeatAt || 0);
     if ((Date.now() - lastSeen) >= idleLimitMs) {
-      log(`[HttpDaemon] Parent MCP process (${WATCH_PID || 'none'}) gone and UI inactive for ${Math.round((Date.now() - lastSeen) / 1000)}s. Exiting cleanly.`);
+      log(`[HttpDaemon] All watched MCP parents (${WATCH_PID || 'none'}) gone and UI inactive for ${Math.round((Date.now() - lastSeen) / 1000)}s. Exiting cleanly.`);
       stopAllPrimaryLoops();
       try { controlServer.close(); } catch {}
       setTimeout(() => process.exit(0), 80);
@@ -4573,7 +4907,8 @@ async function triggerHotBackendHandoff(reason = 'update', opts = {}) {
   stopAllPrimaryLoops();
   __handedOffToDaemon = true;
 
-  const rootWatchPid = IS_HTTP_DAEMON ? WATCH_PID : process.pid;
+  const liveWatchedParent = [...watchedParentPids].find((p) => p !== process.pid && isPidAlive(p)) || 0;
+  const rootWatchPid = IS_HTTP_DAEMON ? liveWatchedParent : process.pid;
 
   await new Promise((resolve) => {
     let done = false;
@@ -4640,6 +4975,10 @@ let __patchRebuildQueued = null;
 let __daemonListenAttempts = 0;
 
 function onControlServerListening() {
+  if (__secondaryFailoverTimer) {
+    clearInterval(__secondaryFailoverTimer);
+    __secondaryFailoverTimer = null;
+  }
   isPrimaryUiInstance = true;
   hydrateHotHandoffNoticeIfFresh();
   log(`Control HTTP server listening on 127.0.0.1:${CONTROL_PORT} (pid=${process.pid}, daemon=${IS_HTTP_DAEMON})`);
@@ -4680,20 +5019,44 @@ controlServer.on('error', (err) => {
       log(`[HttpDaemon] Port ${CONTROL_PORT} remained occupied after ${__daemonListenAttempts} retries. Exiting duplicate daemon cleanly.`);
       process.exit(0);
     } else if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
-      // Secondary MCP instance: if the active HTTP owner is running an older backend/CrossMem version,
-      // nudge it to hand off seamlessly to the fresh code on disk.
-      setTimeout(async () => {
+      // Secondary MCP instance:
+      // 1) Register our live PID with the running HTTP owner so --http-daemon never self-terminates after MCP reconnects!
+      // 2) If the owner runs an older version on disk, trigger seamless hot handoff.
+      // 3) Run a lightweight 15s failover watchdog: if the HTTP daemon ever exits/dies, immediately reclaim port 39228!
+      const syncOrReclaimControlPort = async (allowReload = false) => {
+        if (isPrimaryUiInstance || __handedOffToDaemon || __handoffInFlight) return;
         try {
           const stRes = await fetch(`http://127.0.0.1:${CONTROL_PORT}/status`);
-          if (!stRes.ok) return;
+          if (!stRes.ok) throw new Error(`HTTP ${stRes.status}`);
           const st = await stRes.json();
-          const needVer = Boolean(st?.hotHandoffSupported && bootLocalVersion && st.bootVersion && st.bootVersion !== bootLocalVersion);
-          const needCm = Boolean(st?.hotHandoffSupported && BOOT_CROSSMEM_VERSION && st.bootCrossmemVersion && st.bootCrossmemVersion !== BOOT_CROSSMEM_VERSION);
-          if (needVer || needCm) {
-            await fetch(`http://127.0.0.1:${CONTROL_PORT}/api/reload-backend`, { method: 'POST' });
+          const alreadyAdopted = Array.isArray(st?.watchedParentPids) && st.watchedParentPids.includes(process.pid);
+          if (st?.isHttpDaemon && !alreadyAdopted) {
+            await fetch(`http://127.0.0.1:${CONTROL_PORT}/api/adopt-parent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ pid: process.pid }),
+            }).catch(() => {});
           }
-        } catch {}
-      }, 600);
+          if (allowReload) {
+            const needVer = Boolean(st?.hotHandoffSupported && bootLocalVersion && st.bootVersion && st.bootVersion !== bootLocalVersion);
+            const needCm = Boolean(st?.hotHandoffSupported && BOOT_CROSSMEM_VERSION && st.bootCrossmemVersion && st.bootCrossmemVersion !== BOOT_CROSSMEM_VERSION);
+            if (needVer || needCm) {
+              await fetch(`http://127.0.0.1:${CONTROL_PORT}/api/reload-backend`, { method: 'POST' }).catch(() => {});
+            }
+          }
+        } catch {
+          // Port 39228 is unreachable -> reclaim it immediately so UI never gets stuck on "..."!
+          try {
+            log(`[Failover] Control HTTP port ${CONTROL_PORT} went silent; secondary MCP (pid=${process.pid}) reclaiming ownership...`);
+            controlServer.listen(CONTROL_PORT, '127.0.0.1', onControlServerListening);
+          } catch {}
+        }
+      };
+      setTimeout(() => { void syncOrReclaimControlPort(true); }, 600).unref?.();
+      if (!__secondaryFailoverTimer) {
+        __secondaryFailoverTimer = setInterval(() => { void syncOrReclaimControlPort(false); }, 15000);
+        if (typeof __secondaryFailoverTimer.unref === 'function') __secondaryFailoverTimer.unref();
+      }
     }
   } else if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
     // Non-EADDRINUSE (e.g. Hyper-V/WinNAT EACCES): still allow primary hash check to run

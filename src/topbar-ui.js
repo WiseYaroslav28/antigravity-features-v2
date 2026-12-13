@@ -146,6 +146,217 @@ function initLanguageSwitcher() {
         return d[key] || AGY_BETA_CH_I18N.en[key] || '';
     }
 
+    const AGY_DIAG_I18N = {
+        en: {
+            title: 'Self-Diagnostics',
+            sub: '6 live checks · 1-click repair & anonymized bug report',
+            ok: 'All systems healthy',
+            warn: 'Warnings found',
+            err: 'Issue detected',
+            run: 'Check now',
+            running: 'Checking…',
+            repair: 'Fix / Restart',
+            repairing: 'Repairing…',
+            repairDone: '✓ Repair finished',
+            report: 'Report bug',
+            privacy: 'Anonymized: 0 API keys, 0 chat content, 0 local usernames or paths.',
+            notePh: 'Optional: what stopped working…',
+            sendDirect: 'Send directly',
+            sending: 'Sending…',
+            sentOk: '✓ Report #{id} sent — thank you!',
+            workerNotReady: 'Direct server not connected yet — use GitHub Issue or Copy.',
+            openGithub: 'GitHub Issue ↗',
+            copyReport: 'Copy report',
+            copied: '✓ Anonymized report copied',
+            topbarErrTip: '⚠ Subsystem error detected — click for Self-Diagnostics',
+            offlineSum: 'Local daemon (:39228) is not responding',
+            offlineDet: 'Try reloading the window (Ctrl+R) or clicking Fix / Restart.',
+            chk_daemons: 'Background daemons',
+            chk_sqlite: 'Memory database (SQLite)',
+            chk_ide_integration: 'IDE hooks & integration',
+            chk_ai_providers: 'AI models, keys & limits',
+            chk_search_index: 'Search & vector index',
+            chk_recent_logs: 'Recent error logs',
+        },
+        ru: {
+            title: 'Самодиагностика',
+            sub: '6 проверок систем · починка в 1 клик и обезличенный отчёт',
+            ok: 'Всё работает штатно',
+            warn: 'Есть предупреждения',
+            err: 'Обнаружен сбой',
+            run: 'Проверить',
+            running: 'Проверяю…',
+            repair: 'Починить / Перезапустить',
+            repairing: 'Чиню…',
+            repairDone: '✓ Починка выполнена',
+            report: 'Сообщить об ошибке',
+            privacy: 'Обезличенный отчёт: 0 ключей API, 0 текстов чатов, 0 имён папок и логинов.',
+            notePh: 'Необязательно: что именно перестало работать…',
+            sendDirect: 'Отправить напрямую',
+            sending: 'Отправляю…',
+            sentOk: '✓ Отчёт #{id} отправлен — спасибо!',
+            workerNotReady: 'Прямой сервер пока не подключён — откройте GitHub Issue или скопируйте отчёт.',
+            openGithub: 'GitHub Issue ↗',
+            copyReport: 'Копировать отчёт',
+            copied: '✓ Обезличенный отчёт скопирован',
+            topbarErrTip: '⚠ Обнаружен сбой — нажмите для самодиагностики',
+            offlineSum: 'Локальная служба (:39228) не отвечает',
+            offlineDet: 'Попробуйте Ctrl+R или нажмите «Починить / Перезапустить».',
+            chk_daemons: 'Фоновые службы',
+            chk_sqlite: 'База памяти (SQLite)',
+            chk_ide_integration: 'Интеграция и хуки IDE',
+            chk_ai_providers: 'Модели ИИ, ключи и лимиты',
+            chk_search_index: 'Индекс поиска',
+            chk_recent_logs: 'Журнал последних ошибок',
+        },
+        uk: {
+            title: 'Самодіагностика', sub: '6 перевірок · лагодження в 1 клік і знеособлений звіт',
+            ok: 'Усе працює штатно', warn: 'Є попередження', err: 'Виявлено збій',
+            run: 'Перевірити', running: 'Перевіряю…', repair: 'Полагодити / Перезапустити', repairing: 'Лагоджу…', repairDone: '✓ Лагодження завершено',
+            report: 'Повідомити про помилку', privacy: 'Знеособлено: 0 API-ключів, 0 текстів чатів, 0 шляхів і логінів.',
+            notePh: 'Необов’язково: що саме перестало працювати…', sendDirect: 'Надіслати напряму', sending: 'Надсилаю…',
+            sentOk: '✓ Звіт #{id} надіслано!', workerNotReady: 'Прямий сервер ще не підключено — використайте GitHub Issue або Копіювати.',
+            openGithub: 'GitHub Issue ↗', copyReport: 'Копіювати звіт', copied: '✓ Звіт скопійовано',
+            topbarErrTip: '⚠ Виявлено збій — натисніть для діагностики',
+            offlineSum: 'Локальна служба (:39228) не відповідає', offlineDet: 'Натисніть Ctrl+R або «Полагодити».',
+            chk_daemons: 'Фонові служби', chk_sqlite: 'База пам’яті (SQLite)', chk_ide_integration: 'Інтеграція та хуки IDE',
+            chk_ai_providers: 'Моделі ШІ, ключі та ліміти', chk_search_index: 'Індекс пошуку', chk_recent_logs: 'Журнал останніх помилок',
+        },
+        de: {
+            title: 'Selbstdiagnose', sub: '6 Live-Checks · 1-Klick-Reparatur & anonymer Bericht',
+            ok: 'Alle Systeme OK', warn: 'Warnungen', err: 'Problem erkannt',
+            run: 'Prüfen', running: 'Prüfe…', repair: 'Reparieren / Neustarten', repairing: 'Repariere…', repairDone: '✓ Reparatur fertig',
+            report: 'Fehler melden', privacy: 'Anonymisiert: 0 API-Keys, 0 Chat-Texte, 0 lokale Pfade.',
+            notePh: 'Optional: Was funktioniert nicht…', sendDirect: 'Direkt senden', sending: 'Sende…',
+            sentOk: '✓ Bericht #{id} gesendet!', workerNotReady: 'Direktserver nicht verbunden — GitHub Issue oder Kopieren nutzen.',
+            openGithub: 'GitHub Issue ↗', copyReport: 'Kopieren', copied: '✓ Bericht kopiert',
+            topbarErrTip: '⚠ Problem erkannt — für Selbstdiagnose klicken',
+            offlineSum: 'Lokaler Dienst (:39228) antwortet nicht', offlineDet: 'Strg+R drücken oder Reparieren klicken.',
+            chk_daemons: 'Hintergrunddienste', chk_sqlite: 'Datenbank (SQLite)', chk_ide_integration: 'IDE-Hooks & Integration',
+            chk_ai_providers: 'KI-Modelle & Keys', chk_search_index: 'Suchindex', chk_recent_logs: 'Fehlerprotokolle',
+        },
+        es: {
+            title: 'Autodiagnóstico', sub: '6 comprobaciones · reparación en 1 clic e informe anónimo',
+            ok: 'Todo funciona bien', warn: 'Advertencias', err: 'Problema detectado',
+            run: 'Comprobar', running: 'Comprobando…', repair: 'Reparar / Reiniciar', repairing: 'Reparando…', repairDone: '✓ Reparación lista',
+            report: 'Reportar error', privacy: 'Anónimo: 0 claves API, 0 textos de chat, 0 rutas locales.',
+            notePh: 'Opcional: qué dejó de funcionar…', sendDirect: 'Enviar directo', sending: 'Enviando…',
+            sentOk: '✓ Informe #{id} enviado', workerNotReady: 'Servidor directo no conectado — usa GitHub Issue o Copiar.',
+            openGithub: 'GitHub Issue ↗', copyReport: 'Copiar informe', copied: '✓ Informe copiado',
+            topbarErrTip: '⚠ Error detectado — clic para Autodiagnóstico',
+            offlineSum: 'Servicio local (:39228) sin respuesta', offlineDet: 'Pulsa Ctrl+R o Reparar.',
+            chk_daemons: 'Servicios en segundo plano', chk_sqlite: 'Base de datos (SQLite)', chk_ide_integration: 'Hooks e integración IDE',
+            chk_ai_providers: 'Modelos IA y claves', chk_search_index: 'Índice de búsqueda', chk_recent_logs: 'Errores recientes',
+        },
+        fr: {
+            title: 'Autodiagnostic', sub: '6 vérifications · réparation en 1 clic et rapport anonyme',
+            ok: 'Tout fonctionne', warn: 'Avertissements', err: 'Problème détecté',
+            run: 'Vérifier', running: 'Vérification…', repair: 'Réparer / Redémarrer', repairing: 'Réparation…', repairDone: '✓ Réparation terminée',
+            report: 'Signaler un bug', privacy: 'Anonyme : 0 clé API, 0 texte de chat, 0 chemin local.',
+            notePh: 'Optionnel : décrivez le problème…', sendDirect: 'Envoyer direct', sending: 'Envoi…',
+            sentOk: '✓ Rapport #{id} envoyé', workerNotReady: 'Serveur direct non connecté — utilisez GitHub Issue ou Copier.',
+            openGithub: 'GitHub Issue ↗', copyReport: 'Copier le rapport', copied: '✓ Rapport copié',
+            topbarErrTip: '⚠ Problème détecté — cliquez pour l’autodiagnostic',
+            offlineSum: 'Service local (:39228) inaccessible', offlineDet: 'Essayez Ctrl+R ou Réparer.',
+            chk_daemons: 'Services locaux', chk_sqlite: 'Base mémoire (SQLite)', chk_ide_integration: 'Hooks et intégration IDE',
+            chk_ai_providers: 'Modèles IA et clés', chk_search_index: 'Index de recherche', chk_recent_logs: 'Erreurs récentes',
+        },
+        'pt-BR': {
+            title: 'Autodiagnóstico', sub: '6 verificações · reparo em 1 clique e relatório anônimo',
+            ok: 'Tudo funcionando', warn: 'Avisos', err: 'Problema detectado',
+            run: 'Verificar', running: 'Verificando…', repair: 'Corrigir / Reiniciar', repairing: 'Corrigindo…', repairDone: '✓ Reparo concluído',
+            report: 'Relatar erro', privacy: 'Anônimo: 0 chaves API, 0 conversas, 0 caminhos locais.',
+            notePh: 'Opcional: o que parou de funcionar…', sendDirect: 'Enviar direto', sending: 'Enviando…',
+            sentOk: '✓ Relatório #{id} enviado', workerNotReady: 'Servidor direto não conectado — use GitHub Issue ou Copiar.',
+            openGithub: 'GitHub Issue ↗', copyReport: 'Copiar relatório', copied: '✓ Relatório copiado',
+            topbarErrTip: '⚠ Problema detectado — clique para Autodiagnóstico',
+            offlineSum: 'Serviço local (:39228) sem resposta', offlineDet: 'Pressione Ctrl+R ou clique em Corrigir.',
+            chk_daemons: 'Serviços locais', chk_sqlite: 'Banco de memória (SQLite)', chk_ide_integration: 'Hooks e integração IDE',
+            chk_ai_providers: 'Modelos IA e chaves', chk_search_index: 'Índice de busca', chk_recent_logs: 'Erros recentes',
+        },
+        tr: {
+            title: 'Öz Tanılama', sub: '6 kontrol · tek tıkla onarım ve anonim hata raporu',
+            ok: 'Her şey yolunda', warn: 'Uyarılar', err: 'Sorun algılandı',
+            run: 'Kontrol et', running: 'Kontrol…', repair: 'Onar / Yeniden başlat', repairing: 'Onarılıyor…', repairDone: '✓ Onarım tamamlandı',
+            report: 'Hata bildir', privacy: 'Anonim: 0 API anahtarı, 0 sohbet metni, 0 yerel yol.',
+            notePh: 'İsteğe bağlı: ne çalışmıyor…', sendDirect: 'Doğrudan gönder', sending: 'Gönderiliyor…',
+            sentOk: '✓ Rapor #{id} gönderildi', workerNotReady: 'Doğrudan sunucu bağlı değil — GitHub Issue veya Kopyala kullanın.',
+            openGithub: 'GitHub Issue ↗', copyReport: 'Raporu kopyala', copied: '✓ Rapor kopyalandı',
+            topbarErrTip: '⚠ Sorun algılandı — Öz Tanılama için tıklayın',
+            offlineSum: 'Yerel servis (:39228) yanıt vermiyor', offlineDet: 'Ctrl+R yapın veya Onar’a tıklayın.',
+            chk_daemons: 'Arka plan servisleri', chk_sqlite: 'Bellek veritabanı (SQLite)', chk_ide_integration: 'IDE kancaları',
+            chk_ai_providers: 'YZ modelleri ve anahtarlar', chk_search_index: 'Arama dizini', chk_recent_logs: 'Son hatalar',
+        },
+        'zh-CN': {
+            title: '自检诊断', sub: '6 项实时检查 · 一键修复与匿名错误报告',
+            ok: '全部运行正常', warn: '发现警告', err: '检测到异常',
+            run: '立即检查', running: '检查中…', repair: '修复 / 重启', repairing: '修复中…', repairDone: '✓ 修复完成',
+            report: '报告错误', privacy: '匿名报告：0 API 密钥、0 聊天内容、0 本地路径。',
+            notePh: '可选：描述哪里停止工作…', sendDirect: '直接发送', sending: '发送中…',
+            sentOk: '✓ 报告 #{id} 已发送', workerNotReady: '直连服务器未连接，请用 GitHub Issue 或复制。',
+            openGithub: 'GitHub Issue ↗', copyReport: '复制报告', copied: '✓ 已复制匿名报告',
+            topbarErrTip: '⚠ 检测到异常 — 点击打开自检诊断',
+            offlineSum: '本地服务 (:39228) 无响应', offlineDet: '请按 Ctrl+R 或点击修复。',
+            chk_daemons: '后台服务', chk_sqlite: '记忆数据库 (SQLite)', chk_ide_integration: 'IDE 钩子与集成',
+            chk_ai_providers: 'AI 模型与密钥', chk_search_index: '搜索索引', chk_recent_logs: '近期错误日志',
+        },
+        'zh-TW': {
+            title: '自我診斷', sub: '6 項即時檢查 · 一鍵修復與匿名回報',
+            ok: '全部運作正常', warn: '發現警告', err: '偵測到異常',
+            run: '立即檢查', running: '檢查中…', repair: '修復 / 重啟', repairing: '修復中…', repairDone: '✓ 修復完成',
+            report: '回報錯誤', privacy: '匿名報告：0 API 金鑰、0 對話內容、0 本機路徑。',
+            notePh: '選填：描述哪裡無法運作…', sendDirect: '直接傳送', sending: '傳送中…',
+            sentOk: '✓ 報告 #{id} 已傳送', workerNotReady: '直連伺服器尚未連線，請用 GitHub Issue 或複製。',
+            openGithub: 'GitHub Issue ↗', copyReport: '複製報告', copied: '✓ 已複製報告',
+            topbarErrTip: '⚠ 偵測到異常 — 點擊開啟自我診斷',
+            offlineSum: '本機服務 (:39228) 無回應', offlineDet: '請按 Ctrl+R 或點擊修復。',
+            chk_daemons: '背景服務', chk_sqlite: '記憶資料庫 (SQLite)', chk_ide_integration: 'IDE 掛鉤與整合',
+            chk_ai_providers: 'AI 模型與金鑰', chk_search_index: '搜尋索引', chk_recent_logs: '近期錯誤日誌',
+        },
+        ja: {
+            title: '自己診断', sub: '6 項目の状態チェック・ワンクリック修復・匿名報告',
+            ok: 'すべて正常', warn: '警告あり', err: '問題を検出',
+            run: '再チェック', running: '診断中…', repair: '修復 / 再起動', repairing: '修復中…', repairDone: '✓ 修復完了',
+            report: 'エラー報告', privacy: '匿名：APIキー0件、チャット本文0件、ローカルパス0件。',
+            notePh: '任意：何が動かなくなったか…', sendDirect: '直接送信', sending: '送信中…',
+            sentOk: '✓ レポート #{id} を送信しました', workerNotReady: '直接送信サーバー未接続のため GitHub Issue またはコピーをご利用ください。',
+            openGithub: 'GitHub Issue ↗', copyReport: 'コピー', copied: '✓ レポートをコピーしました',
+            topbarErrTip: '⚠ 問題を検出 — クリックして自己診断を開く',
+            offlineSum: 'ローカルサービス (:39228) が応答しません', offlineDet: 'Ctrl+R または修復をお試しください。',
+            chk_daemons: 'バックグラウンドサービス', chk_sqlite: 'メモリDB (SQLite)', chk_ide_integration: 'IDE フック連携',
+            chk_ai_providers: 'AI モデル・キー', chk_search_index: '検索インデックス', chk_recent_logs: '最近のエラーログ',
+        },
+        ko: {
+            title: '자가 진단', sub: '6개 항목 점검 · 원클릭 복구 및 익명 오류 제보',
+            ok: '모두 정상', warn: '경고 발견', err: '오류 감지',
+            run: '지금 검사', running: '검사 중…', repair: '복구 / 재시작', repairing: '복구 중…', repairDone: '✓ 복구 완료',
+            report: '오류 제보', privacy: '익명: API 키 0개, 채팅 내용 0개, 로컬 경로 0개.',
+            notePh: '선택 사항: 멈춘 기능을 적어주세요…', sendDirect: '바로 전송', sending: '전송 중…',
+            sentOk: '✓ 리포트 #{id} 전송 완료', workerNotReady: '직접 서버가 아직 연결되지 않았습니다 — GitHub Issue 또는 복사 사용.',
+            openGithub: 'GitHub Issue ↗', copyReport: '리포트 복사', copied: '✓ 리포트 복사됨',
+            topbarErrTip: '⚠ 오류 감지됨 — 클릭하여 자가 진단 열기',
+            offlineSum: '로컬 데몬 (:39228) 응답 없음', offlineDet: 'Ctrl+R 또는 복구를 시도해 주세요.',
+            chk_daemons: '백그라운드 데몬', chk_sqlite: '메모리 DB (SQLite)', chk_ide_integration: 'IDE 훅 연동',
+            chk_ai_providers: 'AI 모델 및 키', chk_search_index: '검색 인덱스', chk_recent_logs: '최근 오류 로그',
+        },
+    };
+    function diagText(key, vars) {
+        const raw = (typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en') || 'en';
+        const d = AGY_DIAG_I18N[raw] || AGY_DIAG_I18N[raw.split('-')[0]] || AGY_DIAG_I18N.en;
+        let s = d[key] || AGY_DIAG_I18N.en[key] || key;
+        if (vars && typeof vars === 'object') {
+            for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v ?? ''));
+        }
+        return s;
+    }
+    let diagData = null;
+    let diagOverall = 'ok';
+    let diagExpanded = false;
+    let diagReportOpen = false;
+    let diagBusy = false;
+    let diagReportBundle = null;
+    let statusFailStreak = 0;
+
     const AGY_CM_IDE_I18N = {
         en: {
             secTitle: 'CrossMem in Codex & Claude',
@@ -1021,6 +1232,36 @@ function initLanguageSwitcher() {
                     </div>
                 </div>
 
+                <div class="agy-section-card agy-diag-card" id="agy-diag-card">
+                    <div class="agy-diag-head">
+                        <span class="agy-diag-title-wrap">
+                            <span class="agy-diag-ico" id="agy-diag-ico" aria-hidden="true">🩺</span>
+                            <span class="agy-section-title" id="agy-diag-title" style="margin-bottom:0;">${diagText('title')}</span>
+                        </span>
+                        <button type="button" class="agy-diag-badge ok" id="agy-diag-badge-btn">
+                            <span id="agy-diag-badge-lbl">${diagText('ok')}</span><span>▾</span>
+                        </button>
+                    </div>
+                    <div class="agy-row-hint" id="agy-diag-sub" style="margin-bottom:7px;">${diagText('sub')}</div>
+                    <div class="agy-diag-list" id="agy-diag-list" style="display:none;"></div>
+                    <div class="agy-diag-actions">
+                        <button type="button" class="update-action-btn secondary agy-diag-btn" id="agy-diag-run-btn">${diagText('run')}</button>
+                        <button type="button" class="update-action-btn secondary agy-diag-btn" id="agy-diag-repair-btn">${diagText('repair')}</button>
+                        <button type="button" class="update-action-btn secondary agy-diag-btn" id="agy-diag-report-btn">${diagText('report')}</button>
+                    </div>
+                    <div class="agy-diag-status-msg" id="agy-diag-status-msg" style="display:none;"></div>
+                    <div class="agy-diag-report-box" id="agy-diag-report-box" style="display:none;">
+                        <div class="agy-diag-privacy" id="agy-diag-privacy">🔒 ${diagText('privacy')}</div>
+                        <input type="text" class="agy-diag-note-inp" id="agy-diag-note-inp" placeholder="${diagText('notePh')}" />
+                        <div class="agy-diag-preview" id="agy-diag-preview"></div>
+                        <div class="agy-diag-actions">
+                            <button type="button" class="update-action-btn primary agy-diag-btn" id="agy-diag-send-btn">${diagText('sendDirect')}</button>
+                            <button type="button" class="update-action-btn secondary agy-diag-btn" id="agy-diag-gh-btn">${diagText('openGithub')}</button>
+                            <button type="button" class="update-action-btn secondary agy-diag-btn" id="agy-diag-copy-btn">${diagText('copyReport')}</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="agy-community-block">
                     <button type="button" class="agy-wrapped-btn" id="update-wrapped-action-btn">
                         <span class="agy-wrapped-left">
@@ -1343,6 +1584,56 @@ function initLanguageSwitcher() {
             background-color: #fbbf24;
             box-shadow: 0 0 6px rgba(251, 191, 36, 0.95);
             animation: agy-dot-blink 1.2s infinite alternate;
+        }
+        .version-status-btn.state-error {
+            border-color: rgba(248, 113, 113, 0.72);
+            color: #fca5a5;
+        }
+        .version-status-btn.state-error .agy-info-dot {
+            display: block;
+            background-color: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.95);
+            animation: agy-dot-blink 0.85s infinite alternate;
+        }
+        .agy-diag-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+        .agy-diag-title-wrap { display: inline-flex; align-items: center; gap: 5px; }
+        .agy-diag-ico { font-size: 13px; line-height: 1; }
+        .agy-diag-badge {
+            appearance: none; display: inline-flex; align-items: center; gap: 5px;
+            padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+            border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(148, 163, 184, 0.10); color: inherit;
+        }
+        .agy-diag-badge.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.42); background: rgba(16, 185, 129, 0.14); }
+        .agy-diag-badge.warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.13); }
+        .agy-diag-badge.error { color: #f87171; border-color: rgba(248, 113, 113, 0.50); background: rgba(248, 113, 113, 0.16); }
+        .agy-diag-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+        .agy-diag-item {
+            display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.18); background: rgba(148, 163, 184, 0.06);
+            font-size: 11px; line-height: 1.35;
+        }
+        .agy-diag-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; margin-top: 4px; background: #94a3b8; }
+        .agy-diag-dot.ok { background: #34d399; }
+        .agy-diag-dot.warn { background: #fbbf24; }
+        .agy-diag-dot.error { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.8); }
+        .agy-diag-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .agy-diag-btn { flex: 1 1 auto; padding: 5px 8px !important; font-size: 11px !important; min-width: 0; }
+        .agy-diag-status-msg { margin-top: 6px; font-size: 11px; line-height: 1.35; color: #34d399; }
+        .agy-diag-report-box {
+            margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.18);
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .agy-diag-privacy { font-size: 10.6px; color: #34d399; line-height: 1.35; }
+        .agy-diag-note-inp {
+            width: 100%; box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: 7px;
+            border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(0, 0, 0, 0.22);
+            color: inherit; font: 500 11.2px/1 inherit; outline: none;
+        }
+        .agy-diag-preview {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 10px; line-height: 1.36; max-height: 130px; overflow-y: auto;
+            padding: 6px 7px; border-radius: 7px; white-space: pre-wrap; word-break: break-word;
+            border: 1px solid rgba(148, 163, 184, 0.20); background: rgba(0, 0, 0, 0.26);
         }
         .version-status-btn.state-checking .agy-info-dot {
             display: block;
@@ -2913,6 +3204,10 @@ function initLanguageSwitcher() {
         if (paneUpdates) paneUpdates.classList.toggle('active', activeTab === 'updates');
         if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${getActiveTabSubtitle()}`;
         if (activeTab === 'modules') void refreshModulesPane();
+        if (activeTab === 'updates') {
+            renderAgyDiagnostics();
+            if (!diagData && !diagBusy) void loadAgyDiagnostics(true);
+        }
     }
     if (tabChatBtn) tabChatBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('chat'); });
     if (tabSearchBtn) tabSearchBtn.addEventListener('click', (e) => { e.stopPropagation(); switchTab('search'); });
@@ -4788,6 +5083,7 @@ function initLanguageSwitcher() {
     }
 
     function renderToolkitControls() {
+        try { if (typeof renderAgyDiagnostics === 'function') renderAgyDiagnostics(); } catch (e) {}
         const api = window.__agy_toolkit_api;
         if (!api) return;
         const cfg = api.getSettings();
@@ -6932,16 +7228,31 @@ function initLanguageSwitcher() {
     function renderVersionState(extraStatusText) {
         if (isBusyUpdating) return;
         hasRemoteUpdate = compareSemverClient(latestGithubVersion, currentLocalVersion) > 0;
-        versionBtn.classList.remove('state-ok', 'state-attention', 'state-checking');
+        const hasDiagErr = diagOverall === 'error' || statusFailStreak >= 2;
+        versionBtn.classList.remove('state-ok', 'state-attention', 'state-checking', 'state-error');
         popupCard.classList.remove('warn-mode', 'checking-mode');
-        if (tabUpdatesDot) tabUpdatesDot.classList.toggle('show', hasRemoteUpdate || isUpdatePending);
+        if (tabUpdatesDot) {
+            tabUpdatesDot.classList.toggle('show', hasDiagErr || hasRemoteUpdate || isUpdatePending);
+            tabUpdatesDot.style.background = hasDiagErr ? '#ef4444' : '';
+        }
         if (brandSub) brandSub.textContent = `v${currentLocalVersion} · ${getActiveTabSubtitle()}`;
         if (restartLbl) restartLbl.textContent = tk('btnRestartShort');
         if (restartBtn) restartBtn.title = tk('btnRestart');
 
         const checkedPart = lastCheckedTimeStr ? (' · ' + tk('checkedAt', { time: lastCheckedTimeStr })) : '';
 
-        if (hasRemoteUpdate) {
+        if (hasDiagErr) {
+            versionBtn.classList.add('state-error');
+            popupCard.classList.add('warn-mode');
+            versionBtn.title = diagText('topbarErrTip');
+            popupTitle.textContent = hasRemoteUpdate ? tk('updAvailable', { ver: latestGithubVersion }) : tk('updLatest');
+            if (popupMeta) popupMeta.textContent = `v${currentLocalVersion}${checkedPart}`;
+            popupVersionBadge.textContent = `v${currentLocalVersion}`;
+            popupDesc.textContent = latestGithubChangelog || '';
+            checkInstallBtn.classList.remove('primary');
+            checkInstallBtn.classList.add('secondary');
+            if (checkInstallLbl) checkInstallLbl.textContent = tk('btnCheckShort');
+        } else if (hasRemoteUpdate) {
             versionBtn.classList.add('state-attention');
             popupCard.classList.add('warn-mode');
             versionBtn.title = tk('updAvailable', { ver: latestGithubVersion });
@@ -7055,6 +7366,7 @@ function initLanguageSwitcher() {
         try {
             const resp = await fetch('http://127.0.0.1:39228/status?ver=' + encodeURIComponent(currentLocalVersion), { cache: 'no-store' });
             if (resp.ok) {
+                statusFailStreak = 0;
                 const data = await resp.json();
                 if (data.latestRemoteVersion && compareSemverClient(data.latestRemoteVersion, latestGithubVersion) > 0) {
                     latestGithubVersion = data.latestRemoteVersion;
@@ -7130,6 +7442,17 @@ function initLanguageSwitcher() {
                 renderVersionState();
             }
         } catch (e) {
+            statusFailStreak++;
+            if (statusFailStreak >= 2) {
+                diagOverall = 'error';
+                diagData = {
+                    ok: true,
+                    overall: 'error',
+                    checks: [{ id: 'daemons', status: 'error', summary: diagText('offlineSum'), detail: diagText('offlineDet') }],
+                    recentErrors: ['[agy] HTTP daemon 127.0.0.1:39228 unreachable'],
+                };
+                renderAgyDiagnostics();
+            }
             renderVersionState();
         }
     }
@@ -7260,7 +7583,9 @@ function initLanguageSwitcher() {
             closePopup();
             return;
         }
-        switchTab((hasRemoteUpdate || isUpdatePending) ? 'updates' : activeTab);
+        const openUpdatesOnAlert = diagOverall === 'error' || statusFailStreak >= 2;
+        if (openUpdatesOnAlert) diagExpanded = true;
+        switchTab((openUpdatesOnAlert || hasRemoteUpdate || isUpdatePending) ? 'updates' : activeTab);
         setPopupPinned(true);
         checkGithubRemoteVersion();
     });
@@ -7376,6 +7701,246 @@ function initLanguageSwitcher() {
     if (starBtn) starBtn.addEventListener('click', (e) => { e.stopPropagation(); openExternalUrl(`https://github.com/${AGY_GITHUB_REPO}`); });
     if (supportBtn) supportBtn.addEventListener('click', (e) => { e.stopPropagation(); openExternalUrl(AGY_TRIBUTE_URL); });
     if (feedbackBtn) feedbackBtn.addEventListener('click', (e) => { e.stopPropagation(); openExternalUrl(`https://github.com/${AGY_GITHUB_REPO}/issues/new/choose`); });
+
+    // Built-in Self-Diagnostics UI wiring (1-in-1 with CrossMem)
+    const diagTitleEl = document.getElementById('agy-diag-title');
+    const diagSubEl = document.getElementById('agy-diag-sub');
+    const diagBadgeBtn = document.getElementById('agy-diag-badge-btn');
+    const diagBadgeLbl = document.getElementById('agy-diag-badge-lbl');
+    const diagListEl = document.getElementById('agy-diag-list');
+    const diagRunBtn = document.getElementById('agy-diag-run-btn');
+    const diagRepairBtn = document.getElementById('agy-diag-repair-btn');
+    const diagReportBtn = document.getElementById('agy-diag-report-btn');
+    const diagStatusMsg = document.getElementById('agy-diag-status-msg');
+    const diagReportBox = document.getElementById('agy-diag-report-box');
+    const diagPrivacyEl = document.getElementById('agy-diag-privacy');
+    const diagNoteInp = document.getElementById('agy-diag-note-inp');
+    const diagPreviewEl = document.getElementById('agy-diag-preview');
+    const diagSendBtn = document.getElementById('agy-diag-send-btn');
+    const diagGhBtn = document.getElementById('agy-diag-gh-btn');
+    const diagCopyBtn = document.getElementById('agy-diag-copy-btn');
+
+    function setDiagMsg(txt, isErr) {
+        if (!diagStatusMsg) return;
+        if (!txt) { diagStatusMsg.style.display = 'none'; return; }
+        diagStatusMsg.style.display = 'block';
+        diagStatusMsg.style.color = isErr ? '#fbbf24' : '#34d399';
+        diagStatusMsg.textContent = txt;
+    }
+
+    function renderAgyDiagnostics() {
+        if (diagTitleEl) diagTitleEl.textContent = diagText('title');
+        if (diagSubEl) diagSubEl.textContent = diagText('sub');
+        if (diagRunBtn) diagRunBtn.textContent = diagBusy ? diagText('running') : diagText('run');
+        if (diagRepairBtn) diagRepairBtn.textContent = diagText('repair');
+        if (diagReportBtn) diagReportBtn.textContent = diagText('report');
+        if (diagPrivacyEl) diagPrivacyEl.textContent = '🔒 ' + diagText('privacy');
+        if (diagNoteInp) diagNoteInp.placeholder = diagText('notePh');
+        if (diagSendBtn) diagSendBtn.textContent = diagText('sendDirect');
+        if (diagGhBtn) diagGhBtn.textContent = diagText('openGithub');
+        if (diagCopyBtn) diagCopyBtn.textContent = diagText('copyReport');
+
+        const ov = diagData?.overall || (statusFailStreak >= 2 ? 'error' : 'ok');
+        diagOverall = ov;
+        if (diagBadgeBtn) {
+            diagBadgeBtn.className = 'agy-diag-badge ' + ov;
+            const arrow = diagBadgeBtn.querySelector('span:last-child');
+            if (arrow) arrow.textContent = diagExpanded ? '▴' : '▾';
+        }
+        if (diagBadgeLbl) {
+            diagBadgeLbl.textContent = diagBusy
+                ? diagText('running')
+                : (ov === 'error' ? diagText('err') : (ov === 'warn' ? diagText('warn') : diagText('ok')));
+        }
+        if (diagListEl) {
+            const checks = Array.isArray(diagData?.checks) ? diagData.checks : [];
+            if (diagExpanded && checks.length) {
+                diagListEl.style.display = 'flex';
+                diagListEl.textContent = '';
+                for (const c of checks) {
+                    const row = document.createElement('div');
+                    row.className = 'agy-diag-item';
+                    const dot = document.createElement('span');
+                    dot.className = 'agy-diag-dot ' + (c.status || 'ok');
+                    const body = document.createElement('div');
+                    body.style.cssText = 'flex:1;min-width:0;';
+                    const ttl = document.createElement('div');
+                    ttl.style.cssText = 'font-weight:600;';
+                    ttl.textContent = diagText('chk_' + c.id) || c.id;
+                    const sum = document.createElement('div');
+                    sum.style.cssText = 'opacity:0.82;word-break:break-word;';
+                    sum.textContent = String(c.summary || '');
+                    body.append(ttl, sum);
+                    if (c.detail && c.status !== 'ok') {
+                        const det = document.createElement('div');
+                        det.style.cssText = 'opacity:0.65;font-size:10px;word-break:break-word;';
+                        det.textContent = String(c.detail);
+                        body.append(det);
+                    }
+                    row.append(dot, body);
+                    diagListEl.append(row);
+                }
+            } else {
+                diagListEl.style.display = 'none';
+            }
+        }
+        if (diagReportBox) diagReportBox.style.display = diagReportOpen ? 'flex' : 'none';
+        if (diagPreviewEl) diagPreviewEl.textContent = diagReportBundle?.markdown || '';
+    }
+
+    async function loadAgyDiagnostics(silent) {
+        if (diagBusy) return diagData;
+        diagBusy = true;
+        if (!silent) renderAgyDiagnostics();
+        try {
+            const r = await fetch('http://127.0.0.1:39228/api/diagnostics', { cache: 'no-store' });
+            if (r.ok) {
+                const d = await r.json();
+                if (d && d.ok) {
+                    diagData = d;
+                    diagOverall = d.overall || 'ok';
+                    if (diagOverall === 'error') diagExpanded = true;
+                }
+            }
+        } catch (err) {
+            diagOverall = 'error';
+            diagData = {
+                ok: true,
+                overall: 'error',
+                checks: [{ id: 'daemons', status: 'error', summary: diagText('offlineSum'), detail: diagText('offlineDet') }],
+                recentErrors: ['[agy] HTTP daemon 127.0.0.1:39228 unreachable'],
+            };
+        } finally {
+            diagBusy = false;
+            renderAgyDiagnostics();
+            renderVersionState();
+        }
+        return diagData;
+    }
+
+    async function prepareAgyBugReport() {
+        const note = diagNoteInp ? diagNoteInp.value.trim() : '';
+        try {
+            const r = await fetch('http://127.0.0.1:39228/api/diagnostics/report-bundle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ diagnostics: diagData, userNote: note }),
+            });
+            if (r.ok) {
+                const b = await r.json();
+                if (b && b.ok) { diagReportBundle = b; renderAgyDiagnostics(); return b; }
+            }
+        } catch {}
+        const md = `### AntiGravity Features Offline Diagnostics\n- Version: v${currentLocalVersion}\n- Status: ${diagOverall}\n- Note: ${note || '(none)'}\n- Detail: 127.0.0.1:39228 unreachable`;
+        diagReportBundle = {
+            ok: true,
+            reportId: 'offline',
+            markdown: md,
+            githubIssueUrl: `https://github.com/${AGY_GITHUB_REPO}/issues/new?labels=bug,self-diagnostics&title=${encodeURIComponent('[Diagnostics] Daemon unreachable')}&body=${encodeURIComponent(md)}`,
+        };
+        renderAgyDiagnostics();
+        return diagReportBundle;
+    }
+
+    if (diagBadgeBtn) {
+        diagBadgeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            diagExpanded = !diagExpanded;
+            if (!diagData && !diagBusy) void loadAgyDiagnostics(false);
+            else renderAgyDiagnostics();
+        });
+    }
+    if (diagRunBtn) {
+        diagRunBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            diagExpanded = true;
+            setDiagMsg('');
+            void loadAgyDiagnostics(false);
+        });
+    }
+    if (diagRepairBtn) {
+        diagRepairBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            diagExpanded = true;
+            diagRepairBtn.disabled = true;
+            diagRepairBtn.textContent = diagText('repairing');
+            setDiagMsg('');
+            try {
+                const r = await fetch('http://127.0.0.1:39228/api/diagnostics/repair', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reloadBackend: diagOverall === 'error' }),
+                });
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d?.diagnostics?.ok) diagData = d.diagnostics;
+                    setDiagMsg(diagText('repairDone'), false);
+                } else {
+                    await fetch('http://127.0.0.1:39228/api/reload-backend', { method: 'POST' }).catch(() => {});
+                    setDiagMsg(diagText('repairDone'), false);
+                }
+            } catch {
+                setDiagMsg(diagText('offlineDet'), true);
+            } finally {
+                diagRepairBtn.disabled = false;
+                renderAgyDiagnostics();
+                renderVersionState();
+            }
+        });
+    }
+    if (diagReportBtn) {
+        diagReportBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            diagReportOpen = !diagReportOpen;
+            setDiagMsg('');
+            if (diagReportOpen) {
+                if (!diagData) await loadAgyDiagnostics(false);
+                await prepareAgyBugReport();
+            }
+            renderAgyDiagnostics();
+        });
+    }
+    if (diagSendBtn) {
+        diagSendBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            diagSendBtn.disabled = true;
+            diagSendBtn.textContent = diagText('sending');
+            try {
+                const r = await fetch('http://127.0.0.1:39228/api/diagnostics/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ diagnostics: diagData, userNote: diagNoteInp ? diagNoteInp.value.trim() : '' }),
+                });
+                const d = await r.json().catch(() => null);
+                if (d?.ok) setDiagMsg(diagText('sentOk', { id: d.reportId || 'ok' }), false);
+                else if (d?.notConfigured) setDiagMsg(diagText('workerNotReady'), true);
+                else setDiagMsg(d?.error || diagText('workerNotReady'), true);
+            } catch {
+                setDiagMsg(diagText('workerNotReady'), true);
+            } finally {
+                diagSendBtn.disabled = false;
+                renderAgyDiagnostics();
+            }
+        });
+    }
+    if (diagGhBtn) {
+        diagGhBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const b = await prepareAgyBugReport();
+            try { if (b?.markdown) await navigator.clipboard?.writeText?.(b.markdown); } catch {}
+            if (b?.githubIssueUrl) openExternalUrl(b.githubIssueUrl);
+            setDiagMsg(diagText('copied'), false);
+        });
+    }
+    if (diagCopyBtn) {
+        diagCopyBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const b = await prepareAgyBugReport();
+            try { if (b?.markdown) await navigator.clipboard?.writeText?.(b.markdown); } catch {}
+            setDiagMsg(diagText('copied'), false);
+        });
+    }
+    setTimeout(() => { if (!diagData && !diagBusy) void loadAgyDiagnostics(true); }, 3500);
 
     const localStatusInterval = setInterval(() => {
         if (!document.hidden) checkUpdateStatus();

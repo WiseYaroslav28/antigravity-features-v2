@@ -10316,11 +10316,13 @@ function initToolkitFeatures() {
             }
 
             const computeAnchorPos = (r, btnW, btnH) => {
+                const SCROLLBAR_PAD = 14;
                 const anchorRight = Math.max(r.right, colRight || r.right);
-                const rightGutter = vpRect.right - anchorRight;
-                // Place outside text in right gutter when room exists; in narrow split panes tuck cleanly below message text
+                const rightGutter = (vpRect.right - SCROLLBAR_PAD) - anchorRight;
+                // Place outside text in right gutter when room exists (clear of scrollbar);
+                // in narrow split panes tuck cleanly below (or above) message text without ever clamping onto text.
                 if (rightGutter >= btnW + 14) {
-                    const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 8, vpRect.width - btnW - 10));
+                    const relX = Math.max(6, Math.min(anchorRight - vpRect.left + 8, vpRect.width - SCROLLBAR_PAD - btnW - 6));
                     let absY;
                     if (r.height <= btnH + 14) {
                         absY = (r.top + r.bottom) / 2 - btnH / 2;
@@ -10329,11 +10331,18 @@ function initToolkitFeatures() {
                     } else {
                         absY = Math.max(r.top + 6, Math.min(vpRect.top + 8, r.bottom - btnH - 6));
                     }
-                    return { x: snap(relX), y: snap(absY - vpRect.top) };
+                    return { x: snap(relX), y: snap(absY - vpRect.top), hidden: false };
                 }
-                const relX = Math.max(6, Math.min(r.right - vpRect.left - btnW, vpRect.width - btnW - 12));
-                const absY = Math.min(vpRect.bottom - btnH - 4, r.bottom + 2);
-                return { x: snap(relX), y: snap(absY - vpRect.top) };
+                const relX = Math.max(6, Math.min(r.right - vpRect.left - btnW, vpRect.width - SCROLLBAR_PAD - btnW - 6));
+                const belowY = r.bottom + 2;
+                if (belowY >= vpRect.top + 4 && belowY <= vpRect.bottom - btnH - 2) {
+                    return { x: snap(relX), y: snap(belowY - vpRect.top), hidden: false };
+                }
+                const aboveY = r.top - btnH - 4;
+                if (aboveY >= vpRect.top + 4 && aboveY <= vpRect.bottom - btnH - 2) {
+                    return { x: snap(relX), y: snap(aboveY - vpRect.top), hidden: false };
+                }
+                return { x: snap(relX), y: -9999, hidden: true };
             };
 
             let inlinePopAnchorRect = null;
@@ -10343,6 +10352,11 @@ function initToolkitFeatures() {
                 const badgeW = badge._cachedW || (entry.noteText ? 68 : 26);
                 const badgeH = badge._cachedH || (entry.noteText ? 24 : 26);
                 const pos = computeAnchorPos(entry.rect, badgeW, badgeH);
+                if (pos.hidden) {
+                    if (badge.style.visibility !== 'hidden') badge.style.visibility = 'hidden';
+                    continue;
+                }
+                if (badge.style.visibility === 'hidden') badge.style.visibility = '';
                 if (pos.x !== badge._lastTx || pos.y !== badge._lastTy) {
                     badge._lastTx = pos.x;
                     badge._lastTy = pos.y;

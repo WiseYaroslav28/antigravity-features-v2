@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.6 — Multi-Language, Cross-IDE Memory & AI Suite for Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.7 — Multi-Language, Cross-IDE Memory & AI Suite for Google AntiGravity 2.0
 
 ![AntiGravity Features (Toolkit)](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.5-blue.svg)](version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.1-blue.svg)](version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.1-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform--ide-support-honest-status)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-languages-5h1w-quotas-chat-bookmarks--daily-ux)
@@ -27,8 +27,8 @@
   <a href="docs/README_KO.md">한국어</a>
 </p>
 
-> **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem v1.8.**
-> Get instant `<50 ms` cross-IDE search, 12-language UI translation, dual `5h/1w` model quota bars, Context X-Ray, and local Bookmarks out of the box (`0` API keys) — and add **AI Project Memory («Chronicle»)**, **Chat Branches & Merge**, and **interactive Smart `/compact`** whenever you connect a free Gemini API key, local Ollama, or Subscription CLI.
+> **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem v1.12.1.**
+> Get instant `<50 ms` cross-IDE search across 5 IDEs, 12-language UI & plugin translation, dual `5h/1w` model quota bars, Context X-Ray, local Bookmarks (main chat & `/btw` branches), and built-in Self-Diagnostics out of the box (`0` API keys) — and add **AI Project Memory («Chronicle»)**, **Chat Branches & Merge**, and **interactive Smart `/compact`** whenever you connect a free Gemini API key, local Ollama, or Subscription CLI.
 >
 > **🇷🇺 Ищете русификатор, память проекта и инструменты для Google AntiGravity 2.0?** 👉 [**Читать полное руководство на русском**](docs/README_RU.md)
 
@@ -36,19 +36,26 @@
 
 ## 🧭 AntiGravity Features vs CrossMem — Which One Should You Install?
 
-- **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.6** right here — [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and you can launch CrossMem setup for Codex / Claude right from the `(i)` menu.
-- **Only using OpenAI Codex Desktop / CLI, Claude Code / Desktop, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
+- **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.7** right here — [**CrossMem v1.12.1**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and you can launch CrossMem setup for Codex / Claude / OpenCode / Kiro right from the settings menu.
+- **Only using OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.12.1**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
+
+### ✨ What's New in v5.7.1 + CrossMem v1.12.1
+- **Built-In Self-Diagnostics & 1-Click Bug Reports:** Inspect all 6 subsystems live (daemons, SQLite DB, hooks, models, vectors, sanitized logs), run 1-click Auto-Repair, or send double-redacted diagnostic reports directly to GitHub Issues without needing a GitHub account.
+- **12-Language UI & Plugin Translation Polish:** Fixed inline single-word skips in `dom-engine.js` and filled all missing plugin/skill descriptions across 12 languages (`10,069` keys, `0` gaps).
+- **5-IDE Parity & Codex Trust Verification:** Bundled CrossMem v1.12.1 unifies `AntiGravity`, `Codex`, `Claude`, `OpenCode`, and `Kiro` (upgraded to full MCP + hooks), adds live 4-state Codex Desktop `hooks/list` Trust checks in the Setup Wizard, fixes Smart Compact active routed model display, and keeps settings persistently in `~/.crossmem/memory.db`.
 
 ## 🖥️ Platform & IDE Support (Honest Status)
 
 | Target | Status | Details |
 | :--- | :---: | :--- |
-| **Windows 10 / 11** | ✅ **Verified** | Live-tested daily: full AntiGravity UI, Hot Backend Handoff, Tray Restore, zero-WMI `exit_patcher`, plus Codex Zero-Patch Topbar. |
+| **Windows 10 / 11** | ✅ **Verified** | Live-tested daily: full AntiGravity UI, Hot Backend Handoff, Tray Restore, zero-WMI `exit_patcher`, plus Codex Zero-Patch Topbar & OpenCode Beta widget. |
 | **macOS** | ✅ **Verified** | Live-verified by 60+ active Macs (`codesign` re-signing & `mac_updater.cjs` by [@MrRay57](https://github.com/MrRay57)). *(CrossMem Codex topbar launches via `crossmem launch codex` CLI.)* |
 | **Linux** | 🧪 **CI-Tested** | Install script & CrossMem core verified on `ubuntu-latest` *(Codex Desktop app is Win/macOS only)*. |
-| **Google AntiGravity 2.0** | ✅ **Verified** | Primary host IDE — full native integration. |
-| **OpenAI Codex Desktop & CLI** | ✅ **Verified** | Bundled CrossMem v1.8 provides identical 1-in-1 UI, Zero-Patch Topbar & shared project memory. |
-| **Claude Desktop / Claude Code** | 🧪 **Beta — Testers Welcome!** | JSONL parser, MCP & `/crossmem` skill are implemented and unit-tested, **but not yet live-tested on a paid Claude subscription**. Claude users: please share feedback in [Issues](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)! |
+| **Google AntiGravity 2.0** | ✅ **Verified** | Primary host IDE — full native integration, 12-language DOM/plugin translation, `/btw` branch bookmarks & Self-Diagnostics. |
+| **OpenAI Codex Desktop & CLI** | ✅ **Verified** | Bundled CrossMem v1.12.1 provides 1-in-1 UI, Zero-Patch Topbar, `.turn-action-controls` bookmarks & live 4-state `hooks/list` Trust verification. |
+| **OpenCode Desktop & CLI** | 🧪 **Beta (Live-Verified)** | Native `opencode.db` parser, MCP + plugin hook, live widget & zero vendor lock across 75+ providers. |
+| **Claude Desktop / Claude Code** | ✅ **Community-Verified (Beta)** | JSONL parser, MCP, `/crossmem` commands & live-verified `UserPromptSubmit` / `Stop` hooks *(fixed by [@Vldmrkh](https://github.com/Vldmrkh) in [PR #1](https://github.com/WiseYaroslav28/crossmem/pull/1))*. |
+| **Kiro IDE** | ✅ **MCP + Hooks + Search** | Incremental `~/.kiro/sessions/` parser *(contributed by [@Vldmrkh](https://github.com/Vldmrkh) in [PR #2](https://github.com/WiseYaroslav28/crossmem/pull/2))* plus unified MCP & hooks setup. |
 
 ---
 

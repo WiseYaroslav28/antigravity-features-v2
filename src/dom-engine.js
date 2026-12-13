@@ -2507,21 +2507,25 @@ function translateTextNode(node) {
         if (pTag === 'A' && /^LICENSE(?:\.[A-Z]+)?$/i.test(normalized) && (normalized === 'LICENSE' || (pEl.getAttribute && (pEl.getAttribute('href') || '').toUpperCase().includes('LICENSE')))) {
             return;
         }
-        if ((pTag === 'A' || pTag === 'STRONG' || pTag === 'B' || pTag === 'EM' || pTag === 'SPAN') && typeof pEl.closest === 'function') {
+        const isPluginPageCtx = !!(typeof window !== 'undefined' && window.location && (
+            window.location.protocol === 'plugin:' ||
+            (window.location.pathname && window.location.pathname.startsWith('/customizations')) ||
+            (window.location.search && window.location.search.includes('marketplace='))
+        ));
+        const isCommonInlineWord = /^(?:you|your|note:?|tip:?|warning:?|important:?|to opt-out:?)$/.test(lowerText);
+        if ((pTag === 'A' || pTag === 'STRONG' || pTag === 'B' || pTag === 'EM' || pTag === 'I' || pTag === 'SPAN') && typeof pEl.closest === 'function') {
             const proseContainer = pEl.closest('p, li');
             if (proseContainer && proseContainer !== pEl) {
                 const encText = (proseContainer.textContent || '').trim();
                 const isProse = proseContainer.tagName === 'P' || /[a-z][.!?]$/.test(encText);
                 const wordCount = normalized.split(/\s+/).length;
                 const encWordCount = encText.split(/\s+/).length;
-                if (isRussianMode() && isProse && !/[а-яА-ЯёЁ]/.test(encText) && wordCount <= 2 && encWordCount >= 5) {
+                // Do NOT skip short inline words on plugin/marketplace/customizations pages or common inline words ("You", "Your", "Note:") —
+                // otherwise Pass 1 skips <strong>You</strong> before its sibling text node is translated, leaving "You принимаете..."!
+                if (!isPluginPageCtx && !isCommonInlineWord && isRussianMode() && isProse && !/[а-яА-ЯёЁ]/.test(encText) && wordCount <= 2 && encWordCount >= 5) {
                     return;
                 }
                 // Защита одиночного <span>-слова (например, пословного рендера Gkc) внутри смешанного русско-английского предложения вне страниц плагинов
-                const isPluginPageCtx = !!(typeof window !== 'undefined' && window.location && (
-                    (window.location.pathname && window.location.pathname.startsWith('/customizations')) ||
-                    (window.location.search && window.location.search.includes('marketplace='))
-                ));
                 if (!isPluginPageCtx && pTag === 'SPAN' && !(pEl.className && String(pEl.className).trim()) && wordCount === 1 && encWordCount >= 4) {
                     return;
                 }
@@ -2542,15 +2546,16 @@ function translateTextNode(node) {
         const isRuLang = (activeLang === 'ru');
         const activeDict = getActiveDictionary();
 
-        // Context-aware 12-language translation for standalone inline "You" inside plugin pages / tables (e.g. EGM: <strong>You</strong> make the architectural trade-offs...)
-        if (!translated && lowerText === 'you' && pEl) {
-            const isPluginCtxYou = !!(typeof window !== 'undefined' && window.location && (
-                (window.location.pathname && window.location.pathname.startsWith('/customizations')) ||
-                (window.location.search && window.location.search.includes('marketplace='))
-            ));
-            const rowOrPara = (typeof pEl.closest === 'function') ? pEl.closest('p, tr, li, td') : pEl;
+        // Context-aware 12-language translation for standalone inline words ("You", "Your", "Note:", "Tip:", "Warning:", "Important:", "To Opt-Out:")
+        // inside plugin pages, tables, or localized prose (e.g. EGM: <strong>You</strong> make the architectural trade-offs...)
+        if (!translated && isCommonInlineWord && pEl) {
+            const rowOrPara = (typeof pEl.closest === 'function') ? pEl.closest('p, tr, li, td, th, blockquote') : pEl;
             const nearTxt = normalizeText((rowOrPara && rowOrPara.textContent) || fullContext).toLowerCase();
-            const isEgmOrLocalizedCtx = (
+            const hasLocalizedProse = (
+                (isRuLang && /[а-яА-ЯёЁ]{3,}/.test(nearTxt)) ||
+                (!isRuLang && /[^\x00-\x7F]{2,}/.test(nearTxt))
+            );
+            const isInlineWordCtx = (
                 nearTxt.includes('elephant') ||
                 nearTxt.includes('goldfish') ||
                 nearTxt.includes('архитектурн') ||
@@ -2559,25 +2564,49 @@ function translateTextNode(node) {
                 nearTxt.includes('цели и ограничения') ||
                 nearTxt.includes('компромисс') ||
                 nearTxt.includes('спецификац') ||
-                (isPluginCtxYou && (pEl.tagName === 'STRONG' || pEl.tagName === 'B' || pEl.tagName === 'TD')) ||
-                (isRuLang && /[а-яА-ЯёЁ]{3,}/.test(nearTxt) && (pEl.tagName === 'STRONG' || pEl.tagName === 'B' || pEl.tagName === 'SPAN' || pEl.tagName === 'TD'))
+                nearTxt.includes('telemetry') ||
+                nearTxt.includes('телеметр') ||
+                (isPluginPageCtx && (pEl.tagName === 'STRONG' || pEl.tagName === 'B' || pEl.tagName === 'EM' || pEl.tagName === 'I' || pEl.tagName === 'TD' || pEl.tagName === 'SPAN')) ||
+                (hasLocalizedProse && (pEl.tagName === 'STRONG' || pEl.tagName === 'B' || pEl.tagName === 'EM' || pEl.tagName === 'I' || pEl.tagName === 'SPAN' || pEl.tagName === 'TD' || pEl.tagName === 'P' || pEl.tagName === 'LI'))
             );
-            if (isEgmOrLocalizedCtx) {
-                const isCap = normalized[0] === 'Y';
-                const youPack = {
-                    ru:      isCap ? 'Вы' : 'вы',
-                    uk:      isCap ? 'Ви' : 'ви',
-                    de:      isCap ? 'Sie' : 'Sie',
-                    fr:      isCap ? 'Vous' : 'vous',
-                    es:      isCap ? 'Tú' : 'tú',
-                    'pt-BR': isCap ? 'Você' : 'você',
-                    tr:      isCap ? 'Siz' : 'siz',
-                    'zh-CN': '您',
-                    'zh-TW': '您',
-                    ja:      'あなた',
-                    ko:      '사용자'
-                }[activeLang];
-                if (youPack) translated = youPack;
+            if (isInlineWordCtx) {
+                const isCap = /^[A-Z]/.test(normalized);
+                const hasColon = normalized.endsWith(':');
+                const baseWord = lowerText.replace(/:$/, '');
+                const inlinePacks = {
+                    you: {
+                        ru: isCap ? 'Вы' : 'вы', uk: isCap ? 'Ви' : 'ви', de: 'Sie',
+                        fr: isCap ? 'Vous' : 'vous', es: isCap ? 'Tú' : 'tú', 'pt-BR': isCap ? 'Você' : 'você',
+                        tr: isCap ? 'Siz' : 'siz', 'zh-CN': '您', 'zh-TW': '您', ja: 'あなた', ko: '사용자'
+                    },
+                    your: {
+                        ru: isCap ? 'Ваш' : 'ваш', uk: isCap ? 'Ваш' : 'ваш', de: isCap ? 'Ihr' : 'Ihr',
+                        fr: isCap ? 'Votre' : 'votre', es: isCap ? 'Tu' : 'tu', 'pt-BR': isCap ? 'Seu' : 'seu',
+                        tr: isCap ? 'Sizin' : 'sizin', 'zh-CN': '您的', 'zh-TW': '您的', ja: 'あなたの', ko: '귀하의'
+                    },
+                    note: {
+                        ru: 'Примечание', uk: 'Примітка', de: 'Hinweis', fr: 'Remarque', es: 'Nota',
+                        'pt-BR': 'Nota', tr: 'Not', 'zh-CN': '注意', 'zh-TW': '注意', ja: '注記', ko: '참고'
+                    },
+                    tip: {
+                        ru: 'Совет', uk: 'Порада', de: 'Tipp', fr: 'Conseil', es: 'Consejo',
+                        'pt-BR': 'Dica', tr: 'İpucu', 'zh-CN': '提示', 'zh-TW': '提示', ja: 'ヒント', ko: '팁'
+                    },
+                    warning: {
+                        ru: 'Предупреждение', uk: 'Попередження', de: 'Warnung', fr: 'Avertissement', es: 'Advertencia',
+                        'pt-BR': 'Aviso', tr: 'Uyarı', 'zh-CN': '警告', 'zh-TW': '警告', ja: '警告', ko: '경고'
+                    },
+                    important: {
+                        ru: 'Важно', uk: 'Важливо', de: 'Wichtig', fr: 'Important', es: 'Importante',
+                        'pt-BR': 'Importante', tr: 'Önemli', 'zh-CN': '重要', 'zh-TW': '重要', ja: '重要', ko: '중요'
+                    },
+                    'to opt-out': {
+                        ru: 'Чтобы отказаться', uk: 'Щоб відмовитися', de: 'Zum Abmelden', fr: 'Pour désactiver', es: 'Para desactivar',
+                        'pt-BR': 'Para desativar', tr: 'Devre dışı bırakmak için', 'zh-CN': '关闭方法', 'zh-TW': '關閉方法', ja: 'オプトアウト方法', ko: '수신 거부 방법'
+                    }
+                };
+                const hitWord = inlinePacks[baseWord] && inlinePacks[baseWord][activeLang];
+                if (hitWord) translated = hasColon ? `${hitWord}:` : hitWord;
             }
         }
 
@@ -3098,6 +3127,30 @@ function translateTextNode(node) {
                 node.nodeValue = leadingSpaces + translated + trailingSpaces;
             } else {
                 node.nodeValue = translated;
+            }
+
+            // One-shot sibling inline re-pass: if we just translated a sentence fragment inside <p>/<li>/<td>,
+            // re-check earlier inline siblings (<strong>You</strong>, <em>...</em>, <a>...</a>, <span>...</span>)
+            // that might have been skipped on Pass 1 before localized text existed in this container.
+            if (parent && typeof parent.closest === 'function') {
+                const proseBox = parent.closest('p, li, td, th, blockquote, summary');
+                if (proseBox && !proseBox._agyInlineSiblingRepassed) {
+                    proseBox._agyInlineSiblingRepassed = true;
+                    const inlines = proseBox.querySelectorAll('strong, b, em, i, span, a');
+                    for (let idx = 0; idx < inlines.length; idx++) {
+                        const inl = inlines[idx];
+                        if (!inl || inl.closest('code, pre')) continue;
+                        for (let ci = 0; ci < inl.childNodes.length; ci++) {
+                            const cn = inl.childNodes[ci];
+                            if (cn && cn.nodeType === Node.TEXT_NODE && cn !== node) {
+                                const cv = (cn.nodeValue || '').trim();
+                                if (cv && /[a-zA-Z]/.test(cv) && (!isRuLang || !/[а-яА-ЯёЁ]/.test(cv))) {
+                                    translateTextNode(cn);
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     } catch (e) {
