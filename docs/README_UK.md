@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-підтримка-платформ-та-ide-чесний-статус)
 [![Languages](https://img.shields.io/badge/мови-12%20(автовизначення%20ОС)-8b5cf6.svg)](#-4-12-мов-квоти-5h1w-закладки-чату-та-щоденний-комфорт)
 [![Hot Backend Handoff](https://img.shields.io/badge/Оновлення-Hot%20Backend%20Handoff%20(без%20перезапуску)-10b981.svg)](#-безшовні-оновлення-hot-backend-handoff-і-канали-stable--beta)
-[![Donate Tribute](https://img.shields.io/badge/💜_Підтримати-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![Donate Tribute](https://img.shields.io/badge/💜_Підтримати-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-Огляд%20(12%20мов)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
@@ -209,11 +209,11 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 Якщо **AntiGravity Features (Toolkit)** щодня економить ваш час, поставте ⭐ **зірку на GitHub** або підтримайте розробку:
 
-[![Підтримати через Tribute Web](https://img.shields.io/badge/💳_Банківські_картки_(Світ_та_СНД)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![Підтримати через Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_та_картки-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+[![Підтримати через Tribute Web](https://img.shields.io/badge/💳_Банківські_картки_(Світ_та_СНД)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/Wiv)
+[![Підтримати через Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_та_картки-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dWiv)
 
-- **💳 Банківські картки (Web):** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
-- **✈️ Telegram (картки та Telegram Stars):** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💳 Банківські картки (Web):** [https://web.tribute.tg/d/Wiv](https://web.tribute.tg/d/Wiv)
+- **✈️ Telegram (картки та Telegram Stars):** [https://t.me/tribute/app?startapp=dWiv](https://t.me/tribute/app?startapp=dWiv)
 - **💎 Крипто (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`):** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---

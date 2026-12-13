@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-soporte-de-plataformas-e-ides-estado-honesto)
 [![Languages](https://img.shields.io/badge/idiomas-12%20(autodetección%20del%20SO)-8b5cf6.svg)](#-4-12-idiomas-cuotas-5h1w-marcadores-de-chat-y-ux-diaria)
 [![Hot Backend Handoff](https://img.shields.io/badge/Actualizaciones-Hot%20Backend%20Handoff%20(sin%20reinicio)-10b981.svg)](#-actualizaciones-sin-reinicio-hot-backend-handoff-y-canales-stable--beta)
-[![Donate Tribute](https://img.shields.io/badge/💜_Apoyar-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![Donate Tribute](https://img.shields.io/badge/💜_Apoyar-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20idiomas)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
@@ -209,11 +209,11 @@ Abre **`(i) → Modelos`** para combinar motores libremente (todas las claves AP
 
 Si **AntiGravity Features (Toolkit)** te ahorra tiempo cada día, deja una ⭐ **estrella en GitHub** o apoya su desarrollo:
 
-[![Donar vía Tribute Web](https://img.shields.io/badge/💳_Tarjetas_bancarias_(Global_%26_CEI)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![Donar vía Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Tarjetas-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+[![Donar vía Tribute Web](https://img.shields.io/badge/💳_Tarjetas_bancarias_(Global_%26_CEI)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/Wiv)
+[![Donar vía Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Tarjetas-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dWiv)
 
-- **💳 Tarjetas bancarias (Web):** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
-- **✈️ Telegram (Tarjetas y Telegram Stars):** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💳 Tarjetas bancarias (Web):** [https://web.tribute.tg/d/Wiv](https://web.tribute.tg/d/Wiv)
+- **✈️ Telegram (Tarjetas y Telegram Stars):** [https://t.me/tribute/app?startapp=dWiv](https://t.me/tribute/app?startapp=dWiv)
 - **💎 Cripto (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`):** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---

@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-플랫폼-및-ide-지원-솔직한-현황)
 [![Languages](https://img.shields.io/badge/언어-12개%20(OS%20자동%20감지)-8b5cf6.svg)](#-4-12개-언어-5h1w-할당량-채팅-북마크-및-데일리-ux)
 [![Hot Backend Handoff](https://img.shields.io/badge/업데이트-Hot%20Backend%20Handoff%20(재시작%20없음)-10b981.svg)](#-무중단-업데이트-hot-backend-handoff-및-stable--beta-채널)
-[![Donate Tribute](https://img.shields.io/badge/💜_후원하기-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![Donate Tribute](https://img.shields.io/badge/💜_후원하기-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-데모%20영상%20(12개%20언어)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
@@ -209,11 +209,11 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 **AntiGravity Features (Toolkit)**가 매일 시간을 아껴주고 있다면 ⭐ **GitHub Star**를 눌러주시거나 개발을 후원해 주세요:
 
-[![Tribute Web으로 후원](https://img.shields.io/badge/💳_은행_카드_(글로벌_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![Telegram으로 후원](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_카드-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+[![Tribute Web으로 후원](https://img.shields.io/badge/💳_은행_카드_(글로벌_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/Wiv)
+[![Telegram으로 후원](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_카드-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dWiv)
 
-- **💳 은행 카드 (Web):** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
-- **✈️ Telegram (카드 및 Telegram Stars):** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💳 은행 카드 (Web):** [https://web.tribute.tg/d/Wiv](https://web.tribute.tg/d/Wiv)
+- **✈️ Telegram (카드 및 Telegram Stars):** [https://t.me/tribute/app?startapp=dWiv](https://t.me/tribute/app?startapp=dWiv)
 - **💎 암호화폐 (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`):** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---

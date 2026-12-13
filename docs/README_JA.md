@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-プラットフォームと-ide-のサポート正直な対応状況)
 [![Languages](https://img.shields.io/badge/言語-12%20言語%20(OS%20自動検出)-8b5cf6.svg)](#-4-12-言語5h1w-クォータチャットブックマーク日常-ux)
 [![Hot Backend Handoff](https://img.shields.io/badge/更新-Hot%20Backend%20Handoff%20(再起動不要)-10b981.svg)](#-シームレス更新hot-backend-handoffと-stable--beta-チャンネル)
-[![Donate Tribute](https://img.shields.io/badge/💜_支援する-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![Donate Tribute](https://img.shields.io/badge/💜_支援する-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-デモ動画%20(12%20言語)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
@@ -209,11 +209,11 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 **AntiGravity Features (Toolkit)** が日々の開発時間を節約できているなら、ぜひ ⭐ **GitHub Star** や開発支援をお願いします：
 
-[![Tribute Web で支援](https://img.shields.io/badge/💳_クレジットカード_(グローバル対応)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![Telegram で支援](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_カード-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+[![Tribute Web で支援](https://img.shields.io/badge/💳_クレジットカード_(グローバル対応)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/Wiv)
+[![Telegram で支援](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_カード-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dWiv)
 
-- **💳 銀行カード（Web）：** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
-- **✈️ Telegram（カード＆Telegram Stars）：** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💳 銀行カード（Web）：** [https://web.tribute.tg/d/Wiv](https://web.tribute.tg/d/Wiv)
+- **✈️ Telegram（カード＆Telegram Stars）：** [https://t.me/tribute/app?startapp=dWiv](https://t.me/tribute/app?startapp=dWiv)
 - **💎 暗号資産（Ethereum `ETH` / `ERC-20` `USDT`, `USDC`）：** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---

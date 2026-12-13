@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-平台與-ide-支援真實狀態)
 [![Languages](https://img.shields.io/badge/語言-12%20種%20(自動偵測系統)-8b5cf6.svg)](#-4-12-種語言5h1w-配額對話書籤與日常體驗)
 [![Hot Backend Handoff](https://img.shields.io/badge/更新-Hot%20Backend%20Handoff%20(免重啟)-10b981.svg)](#-無縫更新hot-backend-handoff與-stable--beta-通道)
-[![Donate Tribute](https://img.shields.io/badge/💜_贊助支持-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![Donate Tribute](https://img.shields.io/badge/💜_贊助支持-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-操作示範%20(12%20種語言)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
@@ -209,11 +209,11 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 如果 **AntiGravity Features (Toolkit)** 每天都為你省下寶貴時間，請給專案一顆 ⭐ **GitHub Star** 或贊助支持開發：
 
-[![透過 Tribute Web 贊助](https://img.shields.io/badge/💳_銀行卡_(全球與獨聯體)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![透過 Telegram 贊助](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_與銀行卡-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+[![透過 Tribute Web 贊助](https://img.shields.io/badge/💳_銀行卡_(全球與獨聯體)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/Wiv)
+[![透過 Telegram 贊助](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_與銀行卡-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dWiv)
 
-- **💳 銀行卡（Web）：** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
-- **✈️ Telegram（銀行卡與 Telegram Stars）：** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💳 銀行卡（Web）：** [https://web.tribute.tg/d/Wiv](https://web.tribute.tg/d/Wiv)
+- **✈️ Telegram（銀行卡與 Telegram Stars）：** [https://t.me/tribute/app?startapp=dWiv](https://t.me/tribute/app?startapp=dWiv)
 - **💎 加密貨幣（Ethereum `ETH` / `ERC-20` `USDT`、`USDC`）：** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---

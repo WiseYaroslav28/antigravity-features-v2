@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform-ve-ide-desteği-gerçekçi-durum)
 [![Diller](https://img.shields.io/badge/diller-12%20(OS%20Otomatik%20Algılama)-8b5cf6.svg)](#-4-12-dil-5h1w-kotaları-sohbet-yer-imleri-ve-günlük-deneyim)
 [![Hot Backend Handoff](https://img.shields.io/badge/Güncellemeler-Hot%20Backend%20Handoff%20(Yeniden%20Başlatmasız)-10b981.svg)](#-kesintisiz-güncellemeler-hot-backend-handoff-ve-stable--beta-kanalları)
-[![Tribute ile Destekle](https://img.shields.io/badge/💜_Destekle-Tribute-a855f7.svg)](https://web.tribute.tg/d/SGR)
+[![Tribute ile Destekle](https://img.shields.io/badge/💜_Destekle-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
 [![YouTube Demo](https://img.shields.io/badge/YouTube-Tanıtım%20(12%20Dil)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
@@ -209,11 +209,11 @@ Motorları özgürce karıştırıp eşleştirmek için **`(i) → Modeller`** m
 
 **AntiGravity Features (Toolkit)** size her gün zaman kazandırıyorsa, lütfen bir ⭐ **GitHub Yıldızı** bırakın veya geliştirmeyi destekleyin:
 
-[![Tribute Web ile Bağış Yap](https://img.shields.io/badge/💳_Banka_Kartları_(Global_%26_BDT)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/SGR)
-[![Telegram ile Bağış Yap](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Kartlar-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dSGR)
+[![Tribute Web ile Bağış Yap](https://img.shields.io/badge/💳_Banka_Kartları_(Global_%26_BDT)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/Wiv)
+[![Telegram ile Bağış Yap](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Kartlar-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dWiv)
 
-- **💳 Banka Kartları (Web):** [https://web.tribute.tg/d/SGR](https://web.tribute.tg/d/SGR)
-- **✈️ Telegram (Kartlar ve Telegram Stars):** [https://t.me/tribute/app?startapp=dSGR](https://t.me/tribute/app?startapp=dSGR)
+- **💳 Banka Kartları (Web):** [https://web.tribute.tg/d/Wiv](https://web.tribute.tg/d/Wiv)
+- **✈️ Telegram (Kartlar ve Telegram Stars):** [https://t.me/tribute/app?startapp=dWiv](https://t.me/tribute/app?startapp=dWiv)
 - **💎 Kripto (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`):** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---
