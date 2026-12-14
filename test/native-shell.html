@@ -64,7 +64,7 @@ const api = {
         buckets:[{window:'5h',remaining_fraction:0.9},{window:'weekly',remaining_fraction:0.6}] }] },
     '/api/compact/plan': { headline:'Demo', theses: Array.from({length:60}, (_,i)=>({
         id:'m'+i,title:'Topic '+i, detail:'A test decision', recommendedMode:'keep' })) },
-    '/api/compact/compile': { compactPrompt:'/compact demo', handoffDraft:{title:'Demo', projectKey:'demo', kind:'handoff', fullText:'long'}, handoffMarkdown:'long',mcpRelayPrompt:'short',stats:{} },
+    '/api/compact/compile': { compactPrompt:'/compact demo', compactDirectPrompt:'/compact concise-direct', handoffDraft:{title:'Demo', projectKey:'demo', kind:'handoff', fullText:'long'}, handoffMarkdown:'long',mcpRelayPrompt:'short',stats:{} },
 };
 let bookmarkPostStatus;
 window.fetch = async (url, opts={}) => {
@@ -368,6 +368,37 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     await finishDismissed();
     check('escape stays dismissed', panel.hidden && !busy());
+    {
+        const draftEl = $('#draft');
+        draftEl.value = '/sma';
+        draftEl.dispatchEvent(new Event('input', { bubbles: true }));
+        await wait(30);
+        const slashMenu = $('#agy-cm-slash-menu');
+        check('/sma immediately opens CrossMem /smartcompact autocomplete menu',
+            slashMenu && slashMenu.style.display === 'flex' && slashMenu.querySelectorAll('[role="option"]').length === 2);
+        const enterEv = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
+        draftEl.dispatchEvent(enterEv);
+        await wait(60);
+        check('/sma + Enter selects /smartcompact, clears composer, hides slash menu, and opens Smart Compact',
+            enterEv.defaultPrevented && draftEl.value === '' && slashMenu.style.display === 'none' && !panel.hidden && panel.dataset.view === 'compact');
+        let autoSendClicks = 0;
+        const onSendClick = () => { autoSendClicks++; };
+        composerControl.addEventListener('click', onSendClick);
+        await click(compactAction());
+        await wait(240);
+        check('1-click button inside Smart Compact saves checkpoint, sends concise /compact, and auto-submits',
+            draftEl.value.includes('/compact concise-direct') && panel.hidden && autoSendClicks === 1);
+        draftEl.value = '';
+        autoSendClicks = 0;
+        draftEl.value = '/smartcompact auto';
+        const clickEv = new MouseEvent('click', { bubbles: true, cancelable: true });
+        composerControl.dispatchEvent(clickEv);
+        await wait(240);
+        composerControl.removeEventListener('click', onSendClick);
+        check('/smartcompact auto intercepts send button, inserts concise /compact, and auto-submits',
+            clickEv.defaultPrevented && draftEl.value.includes('/compact concise-direct') && panel.hidden && autoSendClicks === 1);
+        draftEl.value = 'unfinished draft';
+    }
     toolkit.setBtwBranch(side);
     const finishOldChat = await startPending(true);
     await click(ui('[data-action="compact-background"]'));

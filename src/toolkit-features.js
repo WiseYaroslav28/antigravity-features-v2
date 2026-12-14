@@ -1851,12 +1851,126 @@ function initToolkitFeatures() {
         return '[/compact](slashCommand;compact) \n' + raw;
     }
 
+    const SMART_COMPACT_CMD_RE = /^\/smart-?compact(?:\s+(auto|now|fast|авто))?\s*$/i;
+
+    function clearActiveComposerEl(box) {
+        if (!box) return false;
+        try {
+            box.focus();
+            if (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT') {
+                const proto = Object.getOwnPropertyDescriptor(
+                    box.tagName === 'INPUT' ? window.HTMLInputElement.prototype : window.HTMLTextAreaElement.prototype,
+                    'value'
+                );
+                if (proto && proto.set) proto.set.call(box, '');
+                else box.value = '';
+                box.dispatchEvent(new Event('input', { bubbles: true }));
+                return true;
+            }
+            const cur = String(box.innerText || box.textContent || '').replace(/\u200B/g, '').trim();
+            if (!cur) return true;
+            let deleted = false;
+            try {
+                const sel = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(box);
+                sel.removeAllRanges();
+                sel.addRange(range);
+                if (document.execCommand) {
+                    document.execCommand('selectAll', false);
+                    deleted = Boolean(document.execCommand('delete', false));
+                }
+            } catch (e) {}
+            if (!deleted || String(box.innerText || box.textContent || '').replace(/\u200B/g, '').trim()) {
+                try {
+                    const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+                    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', code: 'KeyA', ctrlKey: !isMac, metaKey: isMac, bubbles: true, cancelable: true }));
+                    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', code: 'Backspace', bubbles: true, cancelable: true }));
+                } catch (e) {}
+                if (String(box.innerText || box.textContent || '').replace(/\u200B/g, '').trim()) {
+                    box.textContent = '';
+                    box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+                }
+            }
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function findActiveComposerSendButton(box) {
+        if (!box) return null;
+        const visible = el => el.getClientRects().length && !el.closest('[hidden], [aria-hidden="true"]')
+            && getComputedStyle(el).visibility !== 'hidden';
+        const matchesSend = s => s && /^(?:send(?: (?:message|prompt))?|submit(?: message)?|отправить(?: (?:сообщение|запрос|немедленно))?)(?:$|\s*(?:[(⌘⌃⏎↵]|enter\b|ctrl\b|cmd\b))/i.test(s);
+        for (let root = box.parentElement; root && root !== document.body; root = root.parentElement) {
+            if (Array.from(root.querySelectorAll('textarea, [contenteditable="true"]'))
+                .some(el => el !== box && !box.contains(el) && !el.contains(box) && visible(el))) return null;
+            for (const button of root.querySelectorAll('button, [role="button"]')) {
+                if (!visible(button) || button.disabled || button.getAttribute('aria-disabled') === 'true'
+                    || button.closest('[data-testid="autoscroll-viewport"], #antigravity-topbar-controls')) continue;
+                const tag = button.getAttribute('data-testid') || '';
+                const rawLabel = (button.getAttribute('aria-label') || button.title || '').trim();
+                const origLabel = (button.getAttribute('data-agy-orig-aria-label') || button.getAttribute('data-agy-orig-title') || '').trim();
+                if (/voice|audio|record|dictat|mic\b|запис|диктов|голос|микрофон|cancel|stop|останов|отмен/i.test(tag + ' ' + rawLabel + ' ' + origLabel)) continue;
+                if (/^(?:(?:composer-|input-|chat-)?(?:send|submit)(?:-message)?(?:-button)?)$/i.test(tag)
+                    || (button.classList?.contains('agy-send-button') && !/^send-button-loading$/i.test(tag))
+                    || button.getAttribute('type') === 'submit'
+                    || /^(?:send|submit|отправить)\b/i.test(rawLabel)
+                    || /^(?:send|submit|отправить)\b/i.test(origLabel)
+                    || matchesSend(rawLabel) || matchesSend(origLabel)) {
+                    return button;
+                }
+            }
+            if (root.matches('form, [data-testid="chat-composer"], [data-testid="composer"], [data-testid="agent-input-box"]')) break;
+        }
+        return null;
+    }
+
+    function composerHasAttachments(box) {
+        if (!box) return false;
+        for (let root = box.parentElement; root && root !== document.body; root = root.parentElement) {
+            if (root.querySelector('[data-attachment-id], [data-composer-attachment-pill], [data-testid*="attachment" i]')) return true;
+            if (root.matches('form, [data-testid="chat-composer"], [data-testid="composer"], [data-testid="agent-input-box"]')) break;
+        }
+        return false;
+    }
+
     function insertTextIntoActiveComposer(text, opts = {}) {
         try {
             const box = findActiveComposerEl();
             if (!box) return false;
             const rawText = String(text || '');
             const isSlashCompact = opts.raw !== true && (opts.asSlashCompact === true || /^\/compact(?:\s|$)/i.test(rawText.trim()));
+            const scheduleAutoSendIfRequested = () => {
+                if (!opts.autoSend) return;
+                const attempt = (retry) => {
+                    setTimeout(() => {
+                        try {
+                            if (contextDisposed || !box.isConnected || isChatBusy() === true) return;
+                            const curTxt = (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
+                                ? String(box.value || '')
+                                : String(box.innerText || box.textContent || '');
+                            if (!curTxt.trim() || curTxt.includes('(slashCommand;compact)')) {
+                                if (retry < 2) attempt(retry + 1);
+                                return;
+                            }
+                            const sendBtn = findActiveComposerSendButton(box);
+                            if (sendBtn) {
+                                sendBtn.click();
+                                return;
+                            }
+                            if (retry < 2) {
+                                attempt(retry + 1);
+                                return;
+                            }
+                            box.focus();
+                            box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+                        } catch (err) {}
+                    }, retry === 0 ? 90 : 120);
+                };
+                attempt(0);
+            };
             // Always guarantee a real space right after `/compact` so editors never fuse `/compact\nContext`
             const safePlainText = rawText.replace(/^\/compact\r?\n(?! )/i, '/compact \n');
             // AntiGravity 2.0's Lexical composer only executes `/compact` when the message contains a native
@@ -1869,31 +1983,10 @@ function initToolkitFeatures() {
                 if (proto && proto.set) proto.set.call(box, safePlainText);
                 else box.value = safePlainText;
                 box.dispatchEvent(new Event('input', { bubbles: true }));
+                scheduleAutoSendIfRequested();
                 return true;
             }
-            const clearComposerBeforePaste = () => {
-                const cur = String(box.innerText || box.textContent || '').replace(/\u200B/g, '').trim();
-                if (!cur) return;
-                let deleted = false;
-                try {
-                    const sel = window.getSelection();
-                    const range = document.createRange();
-                    range.selectNodeContents(box);
-                    sel.removeAllRanges();
-                    sel.addRange(range);
-                    if (document.execCommand) {
-                        document.execCommand('selectAll', false);
-                        deleted = Boolean(document.execCommand('delete', false));
-                    }
-                } catch (e) {}
-                if (!deleted) {
-                    try {
-                        const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
-                        box.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', code: 'KeyA', ctrlKey: !isMac, metaKey: isMac, bubbles: true, cancelable: true }));
-                        box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', code: 'Backspace', bubbles: true, cancelable: true }));
-                    } catch (e) {}
-                }
-            };
+            const clearComposerBeforePaste = () => clearActiveComposerEl(box);
             clearComposerBeforePaste();
             try {
                 const sel = window.getSelection();
@@ -1931,7 +2024,7 @@ function initToolkitFeatures() {
                                 } catch (err) {}
                             }, 60);
                         }
-                        return true;
+                        return (scheduleAutoSendIfRequested(), true);
                     }
                 } catch (err) {}
             }
@@ -1939,18 +2032,19 @@ function initToolkitFeatures() {
             if (document.execCommand) {
                 const lines = safePlainText.split(/\r?\n/);
                 if (lines.length === 1) {
-                    if (document.execCommand('insertText', false, lines[0])) return true;
+                    if (document.execCommand('insertText', false, lines[0])) { scheduleAutoSendIfRequested(); return true; }
                 } else {
                     let anyOk = false;
                     for (let i = 0; i < lines.length; i++) {
                         if (i > 0) document.execCommand('insertLineBreak', false);
                         if (lines[i] && document.execCommand('insertText', false, lines[i])) anyOk = true;
                     }
-                    if (anyOk) return true;
+                    if (anyOk) { scheduleAutoSendIfRequested(); return true; }
                 }
             }
             box.innerText = safePlainText;
             box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: safePlainText }));
+            scheduleAutoSendIfRequested();
             return true;
         } catch (e) {
             return false;
@@ -4084,6 +4178,270 @@ function initToolkitFeatures() {
         return true;
     }
 
+    function matchSmartCompactSlashPrefix(rawText) {
+        const s = String(rawText || '').replace(/\u200B/g, '').trim();
+        if (!s.startsWith('/') || s.length < 3 || /\r|\n/.test(s)) return null;
+        const parts = s.slice(1).split(/\s+/);
+        if (parts.length > 2) return null;
+        const cmd = parts[0].toLowerCase().replace(/-/g, '');
+        if (!cmd.startsWith('sm') || !'smartcompact'.startsWith(cmd)) return null;
+        if (parts.length === 1) {
+            return { exact: cmd === 'smartcompact', defaultIdx: 0 };
+        }
+        const arg = parts[1].toLowerCase();
+        const autoWords = ['auto', 'авто', 'now', 'fast'];
+        if (!autoWords.some((w) => w.startsWith(arg))) return null;
+        return { exact: cmd === 'smartcompact' && autoWords.includes(arg), defaultIdx: 1 };
+    }
+
+    const slashMenuEl = document.createElement('div');
+    slashMenuEl.id = 'agy-cm-slash-menu';
+    slashMenuEl.setAttribute('role', 'listbox');
+    slashMenuEl.setAttribute('translate', 'no');
+    slashMenuEl.style.cssText = [
+        'position:fixed', 'z-index:2147483647', 'display:none', 'flex-direction:column', 'gap:3px',
+        'padding:6px', 'border-radius:12px', 'background:#141822', 'color:#e6edf3',
+        'border:1px solid rgba(52,211,153,0.42)', 'box-shadow:0 16px 40px rgba(0,0,0,0.55)',
+        'font:12.5px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
+        'box-sizing:border-box', 'pointer-events:auto', 'user-select:none'
+    ].join(';');
+    if (document.body) document.body.appendChild(slashMenuEl);
+    let slashMenuVisible = false;
+    let slashMenuIdx = 0;
+    let slashDismissedRaw = '';
+    let slashLastRaw = '';
+
+    function hideSmartCompactSlashMenu() {
+        if (!slashMenuVisible && slashMenuEl.style.display === 'none') return;
+        slashMenuVisible = false;
+        slashMenuEl.style.display = 'none';
+    }
+
+    function executeSmartCompactFromSlash(box, autoMode) {
+        hideSmartCompactSlashMenu();
+        slashDismissedRaw = '';
+        if (box) clearActiveComposerEl(box);
+        const trigger = document.getElementById('agy-ctx-mini-bar') || document.getElementById('antigravity-version-btn');
+        void window.__agy_crossmem_panel?.open('compact', trigger, {
+            forceOpen: true,
+            fromSlashCommand: true,
+            autoSubmit: Boolean(autoMode),
+        });
+    }
+
+    function renderSmartCompactSlashMenu(box) {
+        const ru = isRuLocale();
+        const items = [
+            {
+                icon: '✂',
+                cmd: '/smartcompact',
+                desc: ru ? 'Умное сжатие чата CrossMem (выбор тезисов и сжатие в 1 клик)' : 'CrossMem Smart Compact (review theses & compact in 1 click)',
+                auto: false,
+            },
+            {
+                icon: '⚡',
+                cmd: '/smartcompact auto',
+                desc: ru ? 'Проанализировать и сразу автоматически сжать чат' : 'Analyze and automatically compact this chat immediately',
+                auto: true,
+            },
+        ];
+        slashMenuEl.replaceChildren();
+        items.forEach((it, idx) => {
+            const active = idx === slashMenuIdx;
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.setAttribute('role', 'option');
+            row.setAttribute('aria-selected', String(active));
+            row.setAttribute('data-cm-slash-opt', it.auto ? 'auto' : 'review');
+            row.style.cssText = [
+                'display:flex', 'align-items:center', 'justify-content:space-between', 'gap:10px',
+                'width:100%', 'padding:7px 10px', 'border-radius:8px', 'border:none', 'cursor:pointer',
+                'text-align:left', 'font:inherit', 'color:#e6edf3',
+                active ? 'background:rgba(16,185,129,0.18);outline:1px solid rgba(52,211,153,0.42)' : 'background:transparent'
+            ].join(';');
+            const left = document.createElement('span');
+            left.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;';
+            const badge = document.createElement('span');
+            badge.textContent = it.icon;
+            badge.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:rgba(16,185,129,0.16);color:#34d399;font-size:11.5px;flex-shrink:0;';
+            const title = document.createElement('strong');
+            title.textContent = it.cmd;
+            title.style.cssText = 'color:#ecfdf5;font-weight:600;white-space:nowrap;flex-shrink:0;';
+            const desc = document.createElement('span');
+            desc.textContent = it.desc;
+            desc.style.cssText = 'color:#94a3b8;font-size:11.8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+            left.append(badge, title, desc);
+            const kbd = document.createElement('span');
+            kbd.textContent = active ? '↵' : '';
+            kbd.style.cssText = 'color:#34d399;font-size:11.5px;font-weight:700;flex-shrink:0;';
+            row.append(left, kbd);
+            row.addEventListener('pointerenter', () => {
+                if (slashMenuIdx !== idx) {
+                    slashMenuIdx = idx;
+                    renderSmartCompactSlashMenu(box);
+                }
+            });
+            row.addEventListener('pointerdown', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+            });
+            row.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                executeSmartCompactFromSlash(box, it.auto);
+            });
+            slashMenuEl.appendChild(row);
+        });
+
+        let anchorRect = box.getBoundingClientRect();
+        for (let p = box.parentElement; p && p !== document.body; p = p.parentElement) {
+            if (p.matches('form, [data-testid="chat-composer"], [data-testid="composer"], [data-testid="agent-input-box"]')) {
+                anchorRect = p.getBoundingClientRect();
+                break;
+            }
+        }
+        // If AntiGravity's native `/` popup is visible right above the composer, stack cleanly right above it
+        let topEdge = anchorRect.top;
+        for (const pop of document.querySelectorAll('[role="listbox"], [role="menu"]')) {
+            if (pop === slashMenuEl || pop.closest('#agy-crossmem-panel, #agy-ctx-popover, #agy-bm-popover')) continue;
+            const r = pop.getBoundingClientRect();
+            if (r.width > 180 && r.height > 24 && r.bottom <= anchorRect.top + 18 && r.bottom >= anchorRect.top - 48) {
+                topEdge = Math.min(topEdge, r.top);
+            }
+        }
+        const width = Math.min(540, Math.max(300, Math.round(anchorRect.width)));
+        const leftPx = Math.max(10, Math.min(Math.round(anchorRect.left), window.innerWidth - width - 10));
+        const bottomPx = Math.max(12, Math.round(window.innerHeight - topEdge + 6));
+        slashMenuEl.style.width = width + 'px';
+        slashMenuEl.style.left = leftPx + 'px';
+        slashMenuEl.style.bottom = bottomPx + 'px';
+        slashMenuEl.style.top = 'auto';
+        slashMenuEl.style.display = 'flex';
+        slashMenuVisible = true;
+    }
+
+    function syncSmartCompactSlashMenu() {
+        if (window.self !== window.top || !window.__agy_crossmem_panel?.open) {
+            hideSmartCompactSlashMenu();
+            return;
+        }
+        const box = findActiveComposerEl();
+        if (!box || composerHasAttachments(box)) {
+            hideSmartCompactSlashMenu();
+            return;
+        }
+        const raw = ((box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
+            ? String(box.value || '')
+            : String(box.innerText || box.textContent || '')).replace(/\u200B/g, '');
+        if (slashDismissedRaw && raw.trim() !== slashDismissedRaw) slashDismissedRaw = '';
+        if (slashDismissedRaw && raw.trim() === slashDismissedRaw) {
+            hideSmartCompactSlashMenu();
+            return;
+        }
+        const hit = matchSmartCompactSlashPrefix(raw);
+        if (!hit) {
+            slashLastRaw = '';
+            hideSmartCompactSlashMenu();
+            return;
+        }
+        if (raw.trim() !== slashLastRaw) {
+            slashLastRaw = raw.trim();
+            slashMenuIdx = hit.defaultIdx;
+        }
+        if (document.body && !slashMenuEl.isConnected) document.body.appendChild(slashMenuEl);
+        renderSmartCompactSlashMenu(box);
+    }
+
+    function tryInterceptSmartCompactSubmission(e, box) {
+        if (!box || !window.__agy_crossmem_panel?.open || composerHasAttachments(box)) return false;
+        const raw = (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
+            ? String(box.value || '')
+            : String(box.innerText || box.textContent || '');
+        const match = raw.replace(/\u200B/g, '').trim().match(SMART_COMPACT_CMD_RE);
+        if (!match && !slashMenuVisible) return false;
+        const autoMode = match ? Boolean(match[1]) : (slashMenuIdx === 1);
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        executeSmartCompactFromSlash(box, autoMode);
+        return true;
+    }
+
+    const onSmartCompactComposerInput = () => {
+        syncSmartCompactSlashMenu();
+    };
+
+    const onSmartCompactComposerKeydown = (e) => {
+        if (window.self !== window.top || !e || e.isComposing || e.keyCode === 229) return;
+        if (slashMenuVisible) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+                slashMenuIdx = slashMenuIdx === 0 ? 1 : 0;
+                const box = findActiveComposerEl();
+                if (box) renderSmartCompactSlashMenu(box);
+                return;
+            }
+            if (e.key === 'Escape') {
+                const box = findActiveComposerEl();
+                if (box) {
+                    const raw = (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT') ? box.value : (box.innerText || box.textContent || '');
+                    slashDismissedRaw = String(raw || '').replace(/\u200B/g, '').trim();
+                }
+                hideSmartCompactSlashMenu();
+                return;
+            }
+            if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
+                const box = findActiveComposerEl();
+                if (box && (e.target === box || box.contains(e.target))) {
+                    tryInterceptSmartCompactSubmission(e, box);
+                    return;
+                }
+            }
+        }
+        if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+        const box = findActiveComposerEl();
+        if (!box || (e.target !== box && !box.contains(e.target))) return;
+        tryInterceptSmartCompactSubmission(e, box);
+    };
+
+    const onSmartCompactComposerSendClick = (e) => {
+        if (window.self !== window.top || !e || !e.target?.closest) return;
+        if (slashMenuEl.contains(e.target)) return;
+        // Intercept clicking the native `smartcompact` skill item inside AntiGravity's `/` popup menu
+        const nativeOpt = e.target.closest('[role="option"], [role="menuitem"]');
+        if (nativeOpt && !nativeOpt.closest('#agy-crossmem-panel, #agy-ctx-popover, #agy-bm-popover')) {
+            const txt = String(nativeOpt.textContent || '').trim();
+            if (/^smartcompact\b/i.test(txt)) {
+                const box = findActiveComposerEl();
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+                executeSmartCompactFromSlash(box, false);
+                return;
+            }
+        }
+        const clickedBtn = e.target.closest('button, [role="button"]');
+        if (!clickedBtn || clickedBtn.closest('#agy-crossmem-panel, #antigravity-topbar-controls, #agy-ctx-popover, #agy-bm-popover')) {
+            if (slashMenuVisible) {
+                const box = findActiveComposerEl();
+                if (!box || (e.target !== box && !box.contains(e.target))) hideSmartCompactSlashMenu();
+            }
+            return;
+        }
+        const box = findActiveComposerEl();
+        if (!box) return;
+        const sendBtn = findActiveComposerSendButton(box);
+        if (sendBtn && (clickedBtn === sendBtn || sendBtn.contains(clickedBtn))) {
+            tryInterceptSmartCompactSubmission(e, box);
+        }
+    };
+    window.addEventListener('input', onSmartCompactComposerInput, true);
+    window.addEventListener('keyup', onSmartCompactComposerInput, true);
+    window.addEventListener('keydown', onSmartCompactComposerKeydown, true);
+    window.addEventListener('click', onSmartCompactComposerSendClick, true);
+
     const onChatSearchGlobalKeydown = (e) => {
         if (window.self !== window.top) return;
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.code === 'KeyF' || String(e.key || '').toLowerCase() === 'f')) {
@@ -4442,6 +4800,11 @@ function initToolkitFeatures() {
             try { document.removeEventListener('pointerdown', onBtwPaneFocusCapture, true); } catch (e) {}
             try { document.removeEventListener('pointerdown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onStarUserActivity, true); } catch (e) {}
+            try { window.removeEventListener('input', onSmartCompactComposerInput, true); } catch (e) {}
+            try { window.removeEventListener('keyup', onSmartCompactComposerInput, true); } catch (e) {}
+            try { window.removeEventListener('keydown', onSmartCompactComposerKeydown, true); } catch (e) {}
+            try { window.removeEventListener('click', onSmartCompactComposerSendClick, true); } catch (e) {}
+            try { slashMenuEl.remove(); } catch (e) {}
             try { document.removeEventListener('keydown', onChatSearchGlobalKeydown, true); } catch (e) {}
             try { document.removeEventListener('click', onQuotaDocClick, true); } catch (e) {}
             try { document.removeEventListener('keydown', onQuotaComposerKeydown, true); } catch (e) {}

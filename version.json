@@ -1,10 +1,10 @@
 {
-  "version": "5.7.5",
-  "crossmemVersion": "1.12.5",
+  "version": "5.7.6",
+  "crossmemVersion": "1.12.6",
   "channel": "stable",
   "backendApiVersion": 23,
-  "releasedAt": "2026-12-14T06:49:11.040Z",
-  "changelog": "AntiGravity Features v5.7.5 + CrossMem v1.12.5. Восстановлена автоматическая вставка /compact из Умного сжатия в пустое поле чата AntiGravity 2.0, исправлена передача закреплённых правил проекта в контекст модели, убраны повторные срабатывания хука внутри одного хода и сохранены вклинивающиеся сообщения пользователя при кристаллизации памяти. После обновления перезапустите приложение.",
+  "releasedAt": "2026-12-14T16:12:31.249Z",
+  "changelog": "AntiGravity Features v5.7.6 + CrossMem v1.12.6. Добавлено живое слэш-меню /smartcompact (и /smartcompact auto) со сжатием в один клик и коротким /compact, исправлена группировка окон AntiGravity и постоянная иконка ярлыка Codex в Windows 11, подключён семантический поиск по карточкам Летописца, добавлена поддержка Ollama GPU в векторный Радар с отсевом короткого шума qwen3-embedding и кнопка очистки старых векторных моделей (Issue #8).",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

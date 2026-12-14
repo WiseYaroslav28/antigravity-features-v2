@@ -338,7 +338,9 @@ setTimeout(() => {
         const c = spawn('open', ['-a', cfg.appDir], { detached: true, stdio: 'ignore' });
         c.unref();
       } else if (fs.existsSync(cfg.exePath)) {
-        const c = spawn(cfg.exePath, [], { detached: true, stdio: 'ignore', windowsHide: false });
+        const c = !cfg.isLinux
+          ? spawn('explorer.exe', [cfg.exePath], { detached: true, stdio: 'ignore', windowsHide: false })
+          : spawn(cfg.exePath, [], { detached: true, stdio: 'ignore', windowsHide: false });
         c.unref();
       }
     } catch (e) {}

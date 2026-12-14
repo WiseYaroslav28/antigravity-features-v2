@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.5-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.5-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.6-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.6-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-поддержка-платформ-и-ide-честный-статус)
 [![Languages](https://img.shields.io/badge/языки-12%20(автоопределение%20ОС)-8b5cf6.svg)](#-4-12-языков-квоты-5h1w-закладки-и-комфорт-чата)
@@ -27,20 +27,22 @@
   <a href="README_KO.md">한국어</a>
 </p>
 
-> **100% локальный модульный набор для Google AntiGravity 2.0 (Windows, macOS и Linux) со встроенным CrossMem v1.12.5.**
+> **100% локальный модульный набор для Google AntiGravity 2.0 (Windows, macOS и Linux) со встроенным CrossMem v1.12.6.**
 > Сразу после установки (`0` API-ключей) вы получаете поиск `<50 мс` по 5 IDE, перевод интерфейса и плагинов на 12 языков, двойные шкалы квот `5h/1w`, Рентген контекста, локальные Закладки (основной чат и ветки `/btw`) и встроенную Самодиагностику — а при подключении бесплатного Gemini API, локальной Ollama или подписочного CLI открываются **Память проекта «Летописец»**, **ветки чатов со слиянием** и **интерактивное Умное сжатие `/compact`**.
 
 ---
 
 ## 🧭 AntiGravity Features или CrossMem — что ставить именно вам?
 
-- **Работаете в Google AntiGravity 2.0?** Ставьте **AntiGravity Features v5.7** прямо здесь — [**CrossMem v1.12.5**](https://github.com/WiseYaroslav28/crossmem) **уже встроен внутри**, а установку CrossMem для Codex / Claude / OpenCode / Kiro можно запустить прямо из меню настроек.
-- **Пользуетесь только OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE или Cursor** (без AntiGravity)? Ставьте отдельный [**CrossMem v1.12.5**](https://github.com/WiseYaroslav28/crossmem) — та же база `~/.crossmem/memory.db` и интерфейс 1-в-1, без привязки к AntiGravity.
+- **Работаете в Google AntiGravity 2.0?** Ставьте **AntiGravity Features v5.7** прямо здесь — [**CrossMem v1.12.6**](https://github.com/WiseYaroslav28/crossmem) **уже встроен внутри**, а установку CrossMem для Codex / Claude / OpenCode / Kiro можно запустить прямо из меню настроек.
+- **Пользуетесь только OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE или Cursor** (без AntiGravity)? Ставьте отдельный [**CrossMem v1.12.6**](https://github.com/WiseYaroslav28/crossmem) — та же база `~/.crossmem/memory.db` и интерфейс 1-в-1, без привязки к AntiGravity.
 
-### ✨ Новое в v5.7.5 + CrossMem v1.12.5
+### ✨ Новое в v5.7.6 + CrossMem v1.12.6
+- **Живое слэш-меню `/smartcompact`, сжатие в один клик и разделение окон Windows 11 (`v5.7.6`):** по вводу `/sm` или `/sma` открывается локальное меню `/smartcompact` и `/smartcompact auto`, кнопка «Сжать этот чат» сохраняет полный конспект в `memory.db` и автоматически отправляет короткий `/compact`, а окна AntiGravity теперь выставляют свой `AppUserModelID` (`com.google.antigravity`) и перезапускаются через проводник Windows без склейки с иконкой ChatGPT в панели задач.
+- **Семантический поиск карточек, Ollama GPU в Радаре и очистка старых векторов (`CrossMem v1.12.6`, [crossmem#8](https://github.com/WiseYaroslav28/crossmem/issues/8) от [@Vldmrkh](https://github.com/Vldmrkh)):** встроенный CrossMem ищет по смыслу и синонимам как по чатам, так и по карточкам Летописца, поддерживает **Ollama (GPU)** в локальном Радаре, добавляет правильный префикс запросов `qwen3-embedding` с отсевом короткого шума (`/clear`, `"ddd"`), обновляет подпись движка в настройках и добавляет кнопку очистки старых векторных моделей.
 - **Встроенная самодиагностика и баг-репорты в 1 клик:** живая проверка 6 подсистем (демоны, база SQLite, хуки, модели, векторы, очищенные ошибки), автопочинка в 1 клик и отправка дважды очищенного отчёта прямо в GitHub Issues даже без аккаунта на GitHub.
 - **Полный доперевод плагинов и UI на 12 языков:** исправлен пропуск одиночных inline-слов в `dom-engine.js` и закрыты пропуски описаний плагинов и навыков по всем 12 языкам (`10 069` ключей, `0` пропусков).
-- **Единый паритет 5 сред и проверка хуков Codex:** встроенный CrossMem v1.12.5 объединяет `AntiGravity`, `Codex`, `Claude`, `OpenCode` и `Kiro` (с полными MCP и хуками), добавляет в Мастер живую 4-статусную проверку доверия хуков Codex (`hooks/list`), исправляет плашку активной модели в Умном сжатии и хранит все настройки в `~/.crossmem/memory.db`.
+- **Единый паритет 5 сред и проверка хуков Codex:** встроенный CrossMem v1.12.6 объединяет `AntiGravity`, `Codex`, `Claude`, `OpenCode` и `Kiro` (с полными MCP и хуками), добавляет в Мастер живую 4-статусную проверку доверия хуков Codex (`hooks/list`), исправляет плашку активной модели в Умном сжатии и хранит все настройки в `~/.crossmem/memory.db`.
 
 ## 🖥️ Поддержка платформ и IDE (честный статус)
 
@@ -50,7 +52,7 @@
 | **macOS** | ✅ **Проверено вживую** | Работает на 60+ реальных Mac (`codesign` и `mac_updater.cjs` от [@MrRay57](https://github.com/MrRay57)). *(Шапка CrossMem для Codex на macOS запускается через `crossmem launch codex`.)* |
 | **Linux** | 🧪 **Проверено в CI** | Установщик и ядро CrossMem проверены на `ubuntu-latest` *(приложение Codex Desktop есть только под Win/macOS)*. |
 | **Google AntiGravity 2.0** | ✅ **Проверено вживую** | Основная IDE — полная нативная интеграция, перевод DOM и плагинов на 12 языков, закладки в ветках `/btw` и самодиагностика. |
-| **OpenAI Codex Desktop и CLI** | ✅ **Проверено вживую** | Встроенный CrossMem v1.12.5 даёт интерфейс 1-в-1, Zero-Patch шапку, закладки в `.turn-action-controls` и живую 4-статусную проверку `hooks/list`. |
+| **OpenAI Codex Desktop и CLI** | ✅ **Проверено вживую** | Встроенный CrossMem v1.12.6 даёт интерфейс 1-в-1, Zero-Patch шапку, закладки в `.turn-action-controls` и живую 4-статусную проверку `hooks/list`. |
 | **OpenCode Desktop и CLI** | 🧪 **Бета (проверено вживую)** | Нативный парсер `opencode.db`, MCP и плагин-хук, живой виджет и отсутствие вендор-лока на 75+ провайдерах. |
 
 ---

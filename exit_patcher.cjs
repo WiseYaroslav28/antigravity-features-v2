@@ -259,6 +259,19 @@ function relaunchAntigravity() {
     });
     child.unref();
   } else if (fs.existsSync(EXE_PATH)) {
+    if (!isLinux) {
+      // Activate via Windows Shell (`explorer.exe`) so Antigravity.exe never inherits
+      // a foreign MSIX ProcessAUMID (such as OpenAI.Codex_2p2nqsd0c76g0!App) onto the taskbar.
+      try {
+        const child = spawn('explorer.exe', [EXE_PATH], {
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: false
+        });
+        child.unref();
+        return;
+      } catch (e) {}
+    }
     const child = spawn(EXE_PATH, [], {
       detached: true,
       stdio: 'ignore',

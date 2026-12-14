@@ -2945,6 +2945,9 @@ const controlServer = http.createServer(async (req, res) => {
       return;
     }
     lastUiHeartbeatAt = Date.now();
+    if (isWin && isPrimaryUiInstance) {
+      setTimeout(() => repairInheritedWindowsTaskbarAumid(), 1200).unref?.();
+    }
     res.writeHead(200, {
       'Content-Type': 'application/javascript; charset=utf-8',
       'Cache-Control': 'no-store, no-cache, must-revalidate',
@@ -6367,6 +6370,115 @@ function startPrimaryLoops() {
       }
     } catch {}
   }, 15_000));
+
+  if (isWin) {
+    trackTimer(setTimeout(() => {
+      if (isPrimaryUiInstance) repairInheritedWindowsTaskbarAumid(true);
+    }, 1500));
+  }
+}
+
+const ANTIGRAVITY_WIN_AUMID = "com.google.antigravity";
+let __winAumidRepairRunning = false;
+let __lastWinAumidRepairAt = 0;
+
+/**
+ * Prevents Windows 11 Taskbar from grouping AntiGravity windows under a foreign MSIX icon
+ * (such as `OpenAI.Codex_2p2nqsd0c76g0!App` / ChatGPT) when `Antigravity.exe` was spawned
+ * from inside Codex Desktop's terminal or "Open in Editor".
+ * Stamps window-level `PKEY_AppUserModel_ID = "com.google.antigravity"` onto affected top-level HWNDs.
+ */
+function repairInheritedWindowsTaskbarAumid(force = false) {
+  if (!isWin || IS_TEST_MINIMAL || IS_HEADLESS_SUBAGENT_CALL || __winAumidRepairRunning) return;
+  const now = Date.now();
+  if (!force && (now - __lastWinAumidRepairAt) < 60_000) return;
+  __winAumidRepairRunning = true;
+  __lastWinAumidRepairAt = now;
+
+  const psLines = [
+    '$procs = @(Get-Process Antigravity -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 })',
+    'if ($procs.Count -eq 0) { exit 0 }',
+    'Add-Type -TypeDefinition @"',
+    'using System;',
+    'using System.Text;',
+    'using System.Runtime.InteropServices;',
+    'public static class AgyTaskbarAumidGuard {',
+    '  [StructLayout(LayoutKind.Sequential, Pack = 4)]',
+    '  public struct PROPERTYKEY { public Guid fmtid; public uint pid; }',
+    '  [StructLayout(LayoutKind.Explicit, Size = 24)]',
+    '  public struct PROPVARIANT {',
+    '    [FieldOffset(0)] public ushort vt;',
+    '    [FieldOffset(8)] public IntPtr pszVal;',
+    '  }',
+    '  [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]',
+    '  public interface IPropertyStore {',
+    '    int GetCount(out uint cProps);',
+    '    int GetAt(uint iProp, out PROPERTYKEY pkey);',
+    '    int GetValue(ref PROPERTYKEY key, out PROPVARIANT pv);',
+    '    int SetValue(ref PROPERTYKEY key, ref PROPVARIANT pv);',
+    '    int Commit();',
+    '  }',
+    '  [DllImport("kernel32.dll")]',
+    '  public static extern IntPtr OpenProcess(uint access, bool inherit, int pid);',
+    '  [DllImport("kernel32.dll")]',
+    '  public static extern bool CloseHandle(IntPtr h);',
+    '  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]',
+    '  public static extern int GetApplicationUserModelId(IntPtr hProcess, ref uint len, StringBuilder sb);',
+    '  [DllImport("shell32.dll")]',
+    '  public static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid iid, out IPropertyStore store);',
+    '  [DllImport("ole32.dll")]',
+    '  public static extern int PropVariantClear(ref PROPVARIANT pvar);',
+    '  public static string GetProcAumid(int pid) {',
+    '    IntPtr h = OpenProcess(0x1000, false, pid);',
+    '    if (h == IntPtr.Zero) return "";',
+    '    try {',
+    '      uint len = 260;',
+    '      StringBuilder sb = new StringBuilder((int)len);',
+    '      int rc = GetApplicationUserModelId(h, ref len, sb);',
+    '      return rc == 0 ? sb.ToString() : "";',
+    '    } finally { CloseHandle(h); }',
+    '  }',
+    '  public static bool EnsureWindowAumid(IntPtr hwnd, string expected) {',
+    '    Guid iid = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99");',
+    '    IPropertyStore store;',
+    '    if (SHGetPropertyStoreForWindow(hwnd, ref iid, out store) != 0 || store == null) return false;',
+    '    PROPERTYKEY pk = new PROPERTYKEY { fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), pid = 5 };',
+    '    PROPVARIANT cur;',
+    '    if (store.GetValue(ref pk, out cur) == 0 && cur.vt == 31 && cur.pszVal != IntPtr.Zero) {',
+    '      string curStr = Marshal.PtrToStringUni(cur.pszVal);',
+    '      PropVariantClear(ref cur);',
+    '      if (string.Equals(curStr, expected, StringComparison.OrdinalIgnoreCase)) return false;',
+    '    } else { PropVariantClear(ref cur); }',
+    '    PROPVARIANT pv = new PROPVARIANT { vt = 31, pszVal = Marshal.StringToCoTaskMemUni(expected) };',
+    '    int hr = store.SetValue(ref pk, ref pv);',
+    '    if (hr == 0) hr = store.Commit();',
+    '    PropVariantClear(ref pv);',
+    '    return hr == 0;',
+    '  }',
+    '}',
+    '"@ -ErrorAction Stop',
+    '$fixed = @()',
+    'foreach ($p in $procs) {',
+    '  $pa = [AgyTaskbarAumidGuard]::GetProcAumid($p.Id)',
+    `  if ($pa -and ($pa -ne '${ANTIGRAVITY_WIN_AUMID}')) {`,
+    `    if ([AgyTaskbarAumidGuard]::EnsureWindowAumid($p.MainWindowHandle, '${ANTIGRAVITY_WIN_AUMID}')) {`,
+    '      $fixed += "$($p.Id):$pa"',
+    '    }',
+    '  }',
+    '}',
+    'if ($fixed.Count -gt 0) { Write-Output ($fixed -join ",") }',
+  ];
+  const encoded = Buffer.from(psLines.join('\n'), 'utf16le').toString('base64');
+  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], {
+    windowsHide: true,
+    timeout: 8000
+  }, (err, stdout) => {
+    __winAumidRepairRunning = false;
+    const repaired = String(stdout || '').trim();
+    if (!err && repaired) {
+      log(`[TaskbarAUMID] Ungrouped AntiGravity window(s) from inherited MSIX AUMID (${repaired}) -> ${ANTIGRAVITY_WIN_AUMID}`);
+    }
+  });
 }
 
 if (isPrimaryUiInstance && controlServer.listening) {
