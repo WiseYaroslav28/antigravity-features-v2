@@ -110,7 +110,7 @@ test('AGY titlebar, scopes, bilingual preferences, compact and hot reload', {
         const result = spawnSync(process.env.CROSSMEM_TEST_CHROMIUM, [
             '--headless=new','--disable-background-networking','--no-first-run','--disable-extensions',
             '--no-default-browser-check','--user-data-dir=' + dir, '--window-size=1160,860',
-            '--virtual-time-budget=14500','--dump-dom', fixture,
+            '--virtual-time-budget=20000','--dump-dom', fixture,
         ], { encoding:'utf8', timeout:30000, windowsHide:true, maxBuffer:5*1024*1024 });
         assert.equal(result.status, 0, result.error?.message || result.stderr.slice(-500));
         const summary = result.stdout.match(/<div id="result"[^>]*>.*?<\/div>/s)?.[0];

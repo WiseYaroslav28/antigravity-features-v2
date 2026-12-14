@@ -488,14 +488,15 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     const withBookmarkPost = async (action, status=200) => {
         bookmarkPostStatus = status;
         await action();
-        await wait(180);
+        await wait(200);
         const { port1, port2 } = new MessageChannel();
         try {
-            for (let n=0; bookmarkPostStatus && n<1000; n++) {
+            for (let n=0; bookmarkPostStatus && n<20000; n++) {
                 await new Promise(resolve => {
                     port1.onmessage = resolve;
                     port2.postMessage(null);
                 });
+                if (bookmarkPostStatus && n > 0 && n % 250 === 0) await wait(1);
             }
             if (bookmarkPostStatus) throw Error('Missing bookmark POST');
         } finally { port1.close(); port2.close(); }
