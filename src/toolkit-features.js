@@ -1804,23 +1804,26 @@ function initToolkitFeatures() {
             if (Array.from(root.querySelectorAll('textarea, [contenteditable="true"]'))
                 .some(el => el !== input && !input.contains(el) && !el.contains(input) && visible(el))) return undefined;
             let idle = false;
-            for (const button of root.querySelectorAll('button, [role="button"]')) {
+            for (const button of root.querySelectorAll('button, [role="button"], [role="status"][data-testid]')) {
                 if (!visible(button) || button.closest('[data-testid="autoscroll-viewport"], #antigravity-topbar-controls')) continue;
                 const tag = button.getAttribute('data-testid') || '';
                 const rawLabel = (button.getAttribute('aria-label') || button.title || '').trim();
                 const origLabel = (button.getAttribute('data-agy-orig-aria-label') || button.getAttribute('data-agy-orig-title') || '').trim();
                 const combined = tag + ' ' + rawLabel + ' ' + origLabel;
-                if (/voice|audio|record|dictat|запис|диктов|голос/i.test(combined)) continue;
-                const matchesStop = s => s && /^(?:stop (?:generating|generation|response)|cancel (?:response|generation)|остановить (?:генерацию|ответ)|отменить (?:ответ|генерацию))(?:$|\s*(?:[(⌘⏎↵]|esc\b))/i.test(s);
-                if (/^(?:stop-button|stop-generation|stop-generating|stop-response|cancel-generation)(?:-button)?$/i.test(tag)
+                if (/^(?:voice-end-button|voice-call-end)$/i.test(tag)) return true;
+                if (/^voice-start-button$/i.test(tag)) { idle = true; continue; }
+                if (/voice|audio|record|dictat|mic\b|запис|диктов|голос|микрофон/i.test(combined)) continue;
+                const matchesStop = s => s && (/(?:^(?:stop(?: (?:generating|generation|response))?|stopping(?:\.{3}|…)?|cancel (?:response|generation)|остановить(?: (?:генерацию|ответ))?|остановка(?:\.{3}|…)?|отменить (?:ответ|генерацию))(?:$|\s*(?:[(⌘⌃⏎↵]|esc\b|ctrl\b)))|(?:^(?:cancel|отменить|отмена)\s*[(⌘⌃])/i.test(s));
+                if (/^(?:input-cancel-button|chat-composer-stop|send-button-loading|send-button-pending|(?:stop-button|stop-generation|stop-generating|stop-response|cancel-generation)(?:-button)?)$/i.test(tag)
                     || matchesStop(rawLabel) || matchesStop(origLabel)) return true;
-                const matchesSend = s => s && /^(?:send(?: (?:message|prompt))?|submit(?: message)?|отправить(?: (?:сообщение|запрос|немедленно))?)(?:$|\s*(?:[(⌘⏎↵]|enter\b|ctrl\b|cmd\b))/i.test(s);
+                const matchesSend = s => s && /^(?:send(?: (?:message|prompt))?|submit(?: message)?|отправить(?: (?:сообщение|запрос|немедленно))?)(?:$|\s*(?:[(⌘⌃⏎↵]|enter\b|ctrl\b|cmd\b))/i.test(s);
                 if (/^(?:send|send-message|submit)(?:-button)?$/i.test(tag)
+                    || (button.classList?.contains('agy-send-button') && !/^send-button-loading$/i.test(tag))
                     || button.getAttribute('type') === 'submit'
                     || matchesSend(rawLabel) || matchesSend(origLabel)) idle = true;
             }
             if (idle) return false;
-            if (root.matches('form, [data-testid="chat-composer"], [data-testid="composer"]')) break;
+            if (root.matches('form, [data-testid="chat-composer"], [data-testid="composer"], [data-testid="agent-input-box"]')) break;
         }
         return undefined;
     }

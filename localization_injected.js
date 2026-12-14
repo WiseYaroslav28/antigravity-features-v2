@@ -116,8 +116,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.7.3";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.7.3 + CrossMem v1.12.3. Автоматическая починка подключения MCP CrossMem при обновлении, полноценный онбординг Claude Code и обновлённые скиллы, единый дизайн всех всплывающих окон, ускоренное Умное сжатие длинных чатов, перевод контекстного меню CP1251, точная диагностика окон Remote SSH и выбор локальных серверов OpenAI / Ollama для каждой задачи. Спасибо @DiMaSta16, @Soodoqie, @kuko21061-prog, Varim и Nilesh Sharma за диагностику и идеи! После обновления перезапустите приложение.";
+const AGY_BUILD_VERSION = "5.7.5";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.7.5 + CrossMem v1.12.5. Восстановлена автоматическая вставка /compact из Умного сжатия в пустое поле чата AntiGravity 2.0, исправлена передача закреплённых правил проекта в контекст модели, убраны повторные срабатывания хука внутри одного хода и сохранены вклинивающиеся сообщения пользователя при кристаллизации памяти. После обновления перезапустите приложение.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -25472,7 +25472,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "d2293d1e9bc448c0bfa6eb6b233147c4a6896edee624520c991d2ef62b41ad3c";
+window.__agy_crossmem_panel_hash = "43cfa0dca299ff125d14d7dfaa2df71d88ccacfcd92951ae053f3ceffaa6b1d6";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -37449,9 +37449,18 @@ function mountAgyCrossmemPanel(native) {
             const busy = native.isChatBusy?.();
             if (busy === true) return { ok: false, busy: true };
             // Never replace an unsent draft or send a message automatically.
-            if (busy === false && !toolkit.getActiveComposerText() && toolkit.insertTextIntoActiveComposer(text, { asSlashCompact: true })) {
-                close();
-                return { ok: true, inserted: true };
+            if (busy === false && !toolkit.getActiveComposerText()) {
+                const wasOpen = !host.hidden;
+                if (wasOpen) close();
+                if (toolkit.insertTextIntoActiveComposer(text, { asSlashCompact: true })) {
+                    return { ok: true, inserted: true };
+                }
+                if (wasOpen) {
+                    host.hidden = false;
+                    if (anchor?.id === 'agy-ctx-mini-bar') anchor.setAttribute('aria-expanded', 'true');
+                    position();
+                    window.__agy_sync_portal_overlay?.();
+                }
             }
             await navigator.clipboard.writeText(toolkit.formatAgySlashCompactPaste(text));
             return { ok: true, message: strings().copied };
@@ -39387,23 +39396,26 @@ function initToolkitFeatures() {
             if (Array.from(root.querySelectorAll('textarea, [contenteditable="true"]'))
                 .some(el => el !== input && !input.contains(el) && !el.contains(input) && visible(el))) return undefined;
             let idle = false;
-            for (const button of root.querySelectorAll('button, [role="button"]')) {
+            for (const button of root.querySelectorAll('button, [role="button"], [role="status"][data-testid]')) {
                 if (!visible(button) || button.closest('[data-testid="autoscroll-viewport"], #antigravity-topbar-controls')) continue;
                 const tag = button.getAttribute('data-testid') || '';
                 const rawLabel = (button.getAttribute('aria-label') || button.title || '').trim();
                 const origLabel = (button.getAttribute('data-agy-orig-aria-label') || button.getAttribute('data-agy-orig-title') || '').trim();
                 const combined = tag + ' ' + rawLabel + ' ' + origLabel;
-                if (/voice|audio|record|dictat|запис|диктов|голос/i.test(combined)) continue;
-                const matchesStop = s => s && /^(?:stop (?:generating|generation|response)|cancel (?:response|generation)|остановить (?:генерацию|ответ)|отменить (?:ответ|генерацию))(?:$|\s*(?:[(⌘⏎↵]|esc\b))/i.test(s);
-                if (/^(?:stop-button|stop-generation|stop-generating|stop-response|cancel-generation)(?:-button)?$/i.test(tag)
+                if (/^(?:voice-end-button|voice-call-end)$/i.test(tag)) return true;
+                if (/^voice-start-button$/i.test(tag)) { idle = true; continue; }
+                if (/voice|audio|record|dictat|mic\b|запис|диктов|голос|микрофон/i.test(combined)) continue;
+                const matchesStop = s => s && (/(?:^(?:stop(?: (?:generating|generation|response))?|stopping(?:\.{3}|…)?|cancel (?:response|generation)|остановить(?: (?:генерацию|ответ))?|остановка(?:\.{3}|…)?|отменить (?:ответ|генерацию))(?:$|\s*(?:[(⌘⌃⏎↵]|esc\b|ctrl\b)))|(?:^(?:cancel|отменить|отмена)\s*[(⌘⌃])/i.test(s));
+                if (/^(?:input-cancel-button|chat-composer-stop|send-button-loading|send-button-pending|(?:stop-button|stop-generation|stop-generating|stop-response|cancel-generation)(?:-button)?)$/i.test(tag)
                     || matchesStop(rawLabel) || matchesStop(origLabel)) return true;
-                const matchesSend = s => s && /^(?:send(?: (?:message|prompt))?|submit(?: message)?|отправить(?: (?:сообщение|запрос|немедленно))?)(?:$|\s*(?:[(⌘⏎↵]|enter\b|ctrl\b|cmd\b))/i.test(s);
+                const matchesSend = s => s && /^(?:send(?: (?:message|prompt))?|submit(?: message)?|отправить(?: (?:сообщение|запрос|немедленно))?)(?:$|\s*(?:[(⌘⌃⏎↵]|enter\b|ctrl\b|cmd\b))/i.test(s);
                 if (/^(?:send|send-message|submit)(?:-button)?$/i.test(tag)
+                    || (button.classList?.contains('agy-send-button') && !/^send-button-loading$/i.test(tag))
                     || button.getAttribute('type') === 'submit'
                     || matchesSend(rawLabel) || matchesSend(origLabel)) idle = true;
             }
             if (idle) return false;
-            if (root.matches('form, [data-testid="chat-composer"], [data-testid="composer"]')) break;
+            if (root.matches('form, [data-testid="chat-composer"], [data-testid="composer"], [data-testid="agent-input-box"]')) break;
         }
         return undefined;
     }

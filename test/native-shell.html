@@ -304,6 +304,18 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     check('reply ended', !compactAction().disabled);
     await click(compactAction());
     check('preserved unsent draft', $('#draft').value==='unfinished draft' && clipboard.includes('slashCommand;compact'));
+    $('#draft').value = '';
+    composerControl.dataset.testid = 'voice-start-button';
+    composerControl.setAttribute('aria-label', 'Start Voice mode');
+    await wait(80);
+    check('empty AntiGravity 2.0 composer with voice-start-button is idle', !compactAction().disabled);
+    await click(compactAction());
+    check('empty composer auto-inserts /compact and closes panel', $('#draft').value.length > 0 && panel.hidden);
+    $('#draft').value = 'unfinished draft';
+    composerControl.dataset.testid = 'send-button';
+    composerControl.removeAttribute('aria-label');
+    await click(ctxBtn);
+    await click(ui('[data-action="context-compact"]'));
     await click(ui('[data-action="context-back"]'));
     check('back to monitor', !!context() && panel.offsetWidth<=460);
     await click(ui('[data-action="context-compact"]'));
