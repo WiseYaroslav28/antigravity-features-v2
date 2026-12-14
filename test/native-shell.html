@@ -64,7 +64,7 @@ const api = {
         buckets:[{window:'5h',remaining_fraction:0.9},{window:'weekly',remaining_fraction:0.6}] }] },
     '/api/compact/plan': { headline:'Demo', theses: Array.from({length:60}, (_,i)=>({
         id:'m'+i,title:'Topic '+i, detail:'A test decision', recommendedMode:'keep' })) },
-    '/api/compact/compile': { compactPrompt:'/compact demo', compactDirectPrompt:'/compact concise-direct', handoffDraft:{title:'Demo', projectKey:'demo', kind:'handoff', fullText:'long'}, handoffMarkdown:'long',mcpRelayPrompt:'short',stats:{} },
+    '/api/compact/compile': { compactPrompt:'/compact demo', handoffDraft:{title:'Demo', projectKey:'demo', kind:'handoff', fullText:'long'}, handoffMarkdown:'long',mcpRelayPrompt:'short',stats:{} },
 };
 let bookmarkPostStatus;
 window.fetch = async (url, opts={}) => {
@@ -386,8 +386,8 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
         composerControl.addEventListener('click', onSendClick);
         await click(compactAction());
         await wait(240);
-        check('1-click button inside Smart Compact saves checkpoint, sends concise /compact, and auto-submits',
-            draftEl.value.includes('/compact concise-direct') && panel.hidden && autoSendClicks === 1);
+        check('1-click button inside Smart Compact saves checkpoint, sends full /compact, and auto-submits',
+            draftEl.value.includes('/compact demo') && panel.hidden && autoSendClicks === 1);
         draftEl.value = '';
         autoSendClicks = 0;
         draftEl.value = '/smartcompact auto';
@@ -395,8 +395,36 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
         composerControl.dispatchEvent(clickEv);
         await wait(240);
         composerControl.removeEventListener('click', onSendClick);
-        check('/smartcompact auto intercepts send button, inserts concise /compact, and auto-submits',
-            clickEv.defaultPrevented && draftEl.value.includes('/compact concise-direct') && panel.hidden && autoSendClicks === 1);
+        check('/smartcompact auto intercepts send button, sends full /compact, and auto-submits',
+            clickEv.defaultPrevented && draftEl.value.includes('/compact demo') && panel.hidden && autoSendClicks === 1);
+        // Native AntiGravity `/` popup row (clickable div without role="option") must be intercepted at pointerdown
+        draftEl.value = '/cro';
+        draftEl.dispatchEvent(new Event('input', { bubbles: true }));
+        const nativeMenu = document.createElement('div');
+        const nativeRow = document.createElement('div');
+        nativeRow.style.cssText = 'width:420px;height:36px;display:flex;align-items:center;';
+        const nativeLabel = document.createElement('span');
+        nativeLabel.textContent = 'mcp:crossmem:crossmem-compact Smart /compact thesis builder';
+        nativeRow.appendChild(nativeLabel);
+        nativeMenu.appendChild(nativeRow);
+        document.body.appendChild(nativeMenu);
+        let nativeRowHandled = 0;
+        const onNativeRow = () => { nativeRowHandled++; };
+        nativeRow.addEventListener('pointerdown', onNativeRow);
+        nativeRow.addEventListener('mousedown', onNativeRow);
+        nativeRow.addEventListener('click', onNativeRow);
+        const pdEv = new PointerEvent('pointerdown', { bubbles: true, cancelable: true });
+        const mdEv = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+        const clEv = new MouseEvent('click', { bubbles: true, cancelable: true });
+        nativeLabel.dispatchEvent(pdEv);
+        nativeLabel.dispatchEvent(mdEv);
+        nativeLabel.dispatchEvent(clEv);
+        await wait(60);
+        check('native mcp:crossmem:crossmem-compact div row is intercepted on pointerdown and opens built-in Smart Compact',
+            pdEv.defaultPrevented && mdEv.defaultPrevented && clEv.defaultPrevented && nativeRowHandled === 0 && draftEl.value === '' && !panel.hidden && panel.dataset.view === 'compact');
+        nativeMenu.remove();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await wait(40);
         draftEl.value = 'unfinished draft';
     }
     toolkit.setBtwBranch(side);

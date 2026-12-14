@@ -4406,21 +4406,72 @@ function initToolkitFeatures() {
         tryInterceptSmartCompactSubmission(e, box);
     };
 
-    const onSmartCompactComposerSendClick = (e) => {
+    const NATIVE_SMART_COMPACT_OPT_RE = /^(?:smartcompact|mcp:crossmem:crossmem-compact|crossmem-compact)(?:\s|$)/i;
+    let lastNativeSmartCompactInterceptAt = 0;
+    let lastNativeSmartCompactTarget = null;
+
+    function findNativeSmartCompactMenuOption(target, box) {
+        if (!target || typeof target.closest !== 'function' || !box) return null;
+        if (slashMenuEl.contains(target) || box.contains(target)) return null;
+        if (target.closest('#agy-crossmem-panel, #agy-ctx-popover, #agy-bm-popover, #antigravity-topbar-controls')) return null;
+        const directOpt = target.closest('[role="option"], [role="menuitem"], button, li');
+        if (directOpt && !directOpt.contains(slashMenuEl) && !directOpt.contains(box)) {
+            const txt = String(directOpt.textContent || '').replace(/\s+/g, ' ').trim();
+            if (txt && txt.length <= 320 && NATIVE_SMART_COMPACT_OPT_RE.test(txt)) return directOpt;
+        }
+        // AntiGravity 2.x slash popup rows can be clickable <div>s without role="option"
+        let el = target.nodeType === 1 ? target : target.parentElement;
+        for (let depth = 0; el && el !== document.body && depth < 6; depth++, el = el.parentElement) {
+            if (el.contains(box) || el.contains(slashMenuEl)) break;
+            const txt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!txt || txt.length > 320 || !NATIVE_SMART_COMPACT_OPT_RE.test(txt)) continue;
+            const r = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+            if (!r || (r.height > 14 && r.height < 96 && r.width > 80) || (r.width === 0 && r.height === 0)) return el;
+        }
+        return null;
+    }
+
+    const onNativeSmartCompactOptionEvent = (e) => {
         if (window.self !== window.top || !e || !e.target?.closest) return;
         if (slashMenuEl.contains(e.target)) return;
-        // Intercept clicking the native `smartcompact` skill item inside AntiGravity's `/` popup menu
-        const nativeOpt = e.target.closest('[role="option"], [role="menuitem"]');
-        if (nativeOpt && !nativeOpt.closest('#agy-crossmem-panel, #agy-ctx-popover, #agy-bm-popover')) {
-            const txt = String(nativeOpt.textContent || '').trim();
-            if (/^smartcompact\b/i.test(txt)) {
-                const box = findActiveComposerEl();
+        const now = Date.now();
+        if (now - lastNativeSmartCompactInterceptAt < 450 && e.type !== 'pointerdown') {
+            const sameTarget = lastNativeSmartCompactTarget
+                && (e.target === lastNativeSmartCompactTarget || lastNativeSmartCompactTarget.contains?.(e.target));
+            if (sameTarget) {
                 e.preventDefault();
                 e.stopPropagation();
                 if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-                executeSmartCompactFromSlash(box, false);
                 return;
             }
+        }
+        const box = findActiveComposerEl();
+        if (!box || !window.__agy_crossmem_panel?.open) return;
+        const raw = ((box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
+            ? String(box.value || '')
+            : String(box.innerText || box.textContent || '')).replace(/\u200B/g, '').trim();
+        if (!raw.startsWith('/')) return;
+        const nativeOpt = findNativeSmartCompactMenuOption(e.target, box);
+        if (!nativeOpt) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        lastNativeSmartCompactTarget = nativeOpt;
+        if (now - lastNativeSmartCompactInterceptAt >= 450) {
+            lastNativeSmartCompactInterceptAt = now;
+            executeSmartCompactFromSlash(box, false);
+        }
+    };
+
+    const onSmartCompactComposerSendClick = (e) => {
+        if (window.self !== window.top || !e || !e.target?.closest) return;
+        if (slashMenuEl.contains(e.target)) return;
+        if (Date.now() - lastNativeSmartCompactInterceptAt < 450 && lastNativeSmartCompactTarget
+            && (e.target === lastNativeSmartCompactTarget || lastNativeSmartCompactTarget.contains?.(e.target))) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            return;
         }
         const clickedBtn = e.target.closest('button, [role="button"]');
         if (!clickedBtn || clickedBtn.closest('#agy-crossmem-panel, #antigravity-topbar-controls, #agy-ctx-popover, #agy-bm-popover')) {
@@ -4440,6 +4491,9 @@ function initToolkitFeatures() {
     window.addEventListener('input', onSmartCompactComposerInput, true);
     window.addEventListener('keyup', onSmartCompactComposerInput, true);
     window.addEventListener('keydown', onSmartCompactComposerKeydown, true);
+    window.addEventListener('pointerdown', onNativeSmartCompactOptionEvent, true);
+    window.addEventListener('mousedown', onNativeSmartCompactOptionEvent, true);
+    window.addEventListener('click', onNativeSmartCompactOptionEvent, true);
     window.addEventListener('click', onSmartCompactComposerSendClick, true);
 
     const onChatSearchGlobalKeydown = (e) => {
