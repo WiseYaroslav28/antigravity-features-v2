@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; connect-src 'none'">
+<title>CrossMem AntiGravity regression</title>
+</head>
+<body>
+<div data-testid="pane-titlebar-toolbar"><button>Tools</button></div>
+<nav><a href="/c/11111111-1111-4111-8111-111111111113">Unrelated conversation</a>
+<a id="main-link" href="/c/11111111-1111-4111-8111-111111111111" aria-label="Conversation: Primary name">Primary name</a></nav>
+<button aria-label="Edit side question title: Wrong question" data-conversation-id="11111111-1111-4111-8111-111111111113">Other</button>
+<button id="side-heading" aria-label="Edit side question title: Side name">Question</button>
+<main style="display:flex">
+<article data-testid="autoscroll-viewport" style="width:48%;height:320px"><p data-testid="user-message-content">Primary</p></article>
+<article data-testid="autoscroll-viewport" style="width:48%;height:320px"><p data-testid="user-message-content">Side</p></article>
+</main>
+<div><button data-testid="model-selector-trigger">Example model</button></div>
+<form data-testid="chat-composer" style="position:absolute;left:20px;bottom:24px">
+<textarea id="draft" style="width:280px">unfinished draft</textarea>
+<button type="button" data-testid="send-button" id="composer-control">Send</button></form>
+<div id="result"></div>
+<script>
+const id = '11111111-1111-4111-8111-111111111111';
+const side = '11111111-1111-4111-8111-111111111112';
+const errors = [], requests = [], passed = [];
+const out = document.getElementById('result');
+const report = () => out.textContent = JSON.stringify({ passed, errors });
+const fail = e => { errors.push(String(e?.stack || e)); report(); };
+window.addEventListener('error', e => fail(e.error || e.message));
+window.addEventListener('unhandledrejection', e => fail(e.reason));
+console.error = (...s) => fail(s.join(' '));
+window.__antigravity_force_shell = true;
+location.hash = '/c/' + id;
+const activeContextStreams = new Set();
+window.EventSource = class {
+    constructor(url) {
+        this.url = new URL(url, location.href);
+        if (this.url.pathname === '/api/context-events') {
+            activeContextStreams.add(this);
+            queueMicrotask(() => this.onopen?.());
+        }
+    }
+    addEventListener() {}
+    close() { activeContextStreams.delete(this); }
+    emit(change) { this.onmessage?.({ data: JSON.stringify(change) }); }
+};
+let clipboard, offline = false, wrongBranch = false, pendingPlan;
+function pausePlan() {
+    let finish;
+    pendingPlan = new Promise(resolve => { finish = resolve; });
+    return async () => { pendingPlan = null; finish(); await wait(60); };
+}
+Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { clipboard = text; } } });
+const api = {
+    '/status': { backendRestartPending: true },
+    '/api/status': { features: { compactApi: 1 }, activeSession: { sessionUid: 'agy:' + id, source: 'agy', projectKey: 'demo', title: 'Primary message', displayTitle: 'Indexed primary' },
+        hookStatus:{ injectEnabled:true }, config: { modules: {}, chronicle: { provider:'mock', injectMode:'every_turn' } }, provider:{ mode:'mock' }, uiPrefs:{ wizardCompleted:true } },
+    '/api/side-chats': { sideChats: [{convId:side, title:'Question message', percent:23}] },
+    '/api/chronicle/planes': { plane1: [], plane2: [], plane3: [], counts: {} },
+    '/context-usage': { available:true, convId:id, contextUsed:1000, contextLimit:10000, percent:10,
+        model:'Primary model', cacheHitRate:60, inputTokens:400, outputTokens:90,
+        xray:{ baseTokens:400, chatTokens:350, toolsTokens:200, mediaTokens:50, userMsgs:1, toolSteps:2, totalImages:1 } },
+    '/quota-usage': { available:true, agyFound:true, groups:[{ name:'Example model',
+        buckets:[{window:'5h',remaining_fraction:0.9},{window:'weekly',remaining_fraction:0.6}] }] },
+    '/api/compact/plan': { headline:'Demo', theses: Array.from({length:60}, (_,i)=>({
+        id:'m'+i,title:'Topic '+i, detail:'A test decision', recommendedMode:'keep' })) },
+    '/api/compact/compile': { compactPrompt:'/compact demo', handoffDraft:{title:'Demo', projectKey:'demo', kind:'handoff', fullText:'long'}, handoffMarkdown:'long',mcpRelayPrompt:'short',stats:{} },
+};
+let bookmarkPostStatus;
+window.fetch = async (url, opts={}) => {
+    const path = new URL(url,location.href).pathname;
+    const req = new URL(url,location.href);
+    requests.push({ path, origin:req.origin, query:req.searchParams, body:opts.body && JSON.parse(opts.body) });
+    if (path==='/bookmarks' && opts.method==='POST' && bookmarkPostStatus) {
+        const status = bookmarkPostStatus;
+        bookmarkPostStatus = null;
+        return new Response(JSON.stringify({ success:status===200 }), { status });
+    }
+    if (req.port==='39229' && offline) throw Error('Core offline');
+    if (path==='/api/compact/plan' && pendingPlan) await pendingPlan;
+    if (path==='/context-usage' && req.searchParams.get('convId')===side && !wrongBranch) {
+        return new Response(JSON.stringify({ available:true, convId:side, contextUsed:2300, contextLimit:10000,
+            percent:23, model:'Side model' }));
+    }
+    return new Response(JSON.stringify({ok:true,...api[path]}));
+};
+const wait = n => new Promise(r => setTimeout(r,n));
+const check = (name, val) => { if (!val) throw Error(name); passed.push(name); report(); };
+</script>
+<script src="../localization_injected.js"></script>
+<script>
+(async () => {
+    await wait(1600);
+    const $ = query => document.querySelector(query);
+    const panel = $('#agy-crossmem-panel');
+    check('native shell', !!panel?.shadowRoot && !!$('#antigravity-version-btn'));
+    const ui = query => panel.shadowRoot.querySelector(query);
+    const click = async target => { if (!target) throw Error('Missing target: ' + panel.shadowRoot.textContent.slice(-260)); target.click(); await wait(100); };
+    check('i18n', Object.keys(window.CROSSMEM_I18N.strings).length === 12);
+    check('main and side bookmark overlays', !!$('#agy-bm-stage') && !!$('#agy-bm-stage-side'));
+    check('native quotas', document.querySelectorAll('.agy-model-quota-wrap .cm-cq-line').length === 2);
+    check('pending update', $('#antigravity-version-btn').classList.contains('state-attention'));
+    check('split indicator', !!$('#agy-ctx-split-glyph.visible'));
+    const toolkit = window.__agy_toolkit_api;
+    // Both layers are independent. A disabled memory module cannot be
+    // re-enabled by its visibility preference.
+    toolkit.saveSettings({ projectMemoryEnabled: false }, { mirrorOnly: true });
+    check('disabled memory module stays hidden', getComputedStyle($('#agy-chronicle-topbar-btn')).display==='none');
+    toolkit.saveSettings({ projectMemoryEnabled: true }, { mirrorOnly: true });
+    const ctxBtn = $('#agy-ctx-mini-bar');
+    const context = () => ui('[data-view="context"]');
+    const chatButton = () => ui('[data-action="context-title"]');
+    const chatName = () => ui('.cm-usage-chat-name')?.textContent;
+    offline = true;
+    ctxBtn.click();
+    check('instant native context without Core', !!context() && !panel.hidden &&
+        ui('[data-ctx-category="chat"]')?.dataset.tokens==='350');
+    check('offline title from exact link', chatName()==='Primary name' && !ui('.agy-btw-strip'));
+    await click(ctxBtn);
+    check('context toggle', panel.hidden);
+    offline = false;
+    await click($('#lang-btn-menu'));
+    check('native languages', document.querySelectorAll('.agy-ctx-popover.is-lang-menu.open .agy-lang-option').length===12);
+    await click($('#lang-btn-menu'));
+    await click($('#antigravity-version-btn'));
+    check('settings', !!ui('[data-view="settings"]') && !panel.hidden);
+    check('keyboard ready controls', ['#agy-search-topbar-btn','#agy-chronicle-topbar-btn','#agy-bm-topbar-btn','#agy-ctx-mini-bar','#antigravity-version-btn'].every(s => $(s).getAttribute('aria-label')));
+    check('preferences when an update is pending', !!ui('[data-settings-tab="preferences"]') &&
+        !!ui('[data-page="chat"]') && !!ui('[data-page="models"]'));
+    await click(ui('[data-page="tools"]'));
+    for (const [key, selector] of Object.entries({
+        showSearchButton: '#agy-search-topbar-btn', showMemoryButton: '#agy-chronicle-topbar-btn',
+        showBookmarksButton: '#agy-bm-topbar-btn', showContextButton: '#agy-ctx-mini-bar',
+    })) {
+        const toggle = () => ui('[data-pref="' + key + '"]');
+        check(key+' initially enabled', !toggle().disabled && toggle().checked && getComputedStyle($(selector)).display!=='none');
+        await click(toggle());
+        check(key+' hides only the selected button', getComputedStyle($(selector)).display==='none'
+            && getComputedStyle($('#antigravity-version-btn')).display!=='none');
+        await click(toggle());
+        check(key+' restores the button', getComputedStyle($(selector)).display!=='none');
+    }
+    await click(ui('.cm-brand-hdr-left button'));
+    await click(ui('[data-page="connections"]'));
+    await click(ui('[data-page="memory"]'));
+    check('scoped status', requests.some(r=>r.path==='/api/status' && r.query.get('host')==='agy' &&
+        r.query.get('session')==='agy:'+id && r.origin==='http://127.0.0.1:39229'));
+    window.__agy_apply_hydrated_lang('ru','ru');
+    await wait(100);
+    check('language switch', ui('[data-settings-tab="memory"] .cm-brand-hdr').textContent.includes(window.CROSSMEM_I18N.strings.ru.menuMemory));
+    const memory = ui('[data-action="enable-auto-memory"]');
+    check('enabled memory', memory.disabled && memory.dataset.memoryState==='enabled' &&
+        memory.textContent===window.CROSSMEM_I18N.strings.ru.autoWorking);
+    check('no Codex approval in AGY', !requests.some(r=>r.path.includes('hooks/codex')));
+    window.__agy_apply_hydrated_lang('en','ru');
+    await wait(100);
+    await click(ui('.cm-brand-hdr-left button'));
+    await click(ui('.cm-brand-hdr-left button'));
+    await click(ui('[data-page="chat"]'));
+    check('native settings', !!ui('[data-ide-settings="agy"]'));
+    check('branch selector', ui('.agy-btw-chip.active') && ui('.agy-btw-chip:not(.active)'));
+    await click(ui('[data-pref="hideUpgradeBanner"]'));
+    check('native promo toggle', window.__agy_toolkit_api.getSettings().hideUpgradeBanner);
+    await click(ui('[data-chat-width="wide"]'));
+    check('chat width', window.__agy_toolkit_api.getSettings().chatWidth==='wide' &&
+        requests.some(r=>r.path==='/api/ui-prefs' && r.body.chatWidth==='wide' && r.body.targetIde==='agy'));
+    check('native keyboard button', $('#agy-search-topbar-btn') instanceof HTMLButtonElement);
+    $('#agy-search-topbar-btn').click();
+    await wait(100);
+    check('search', !!ui('[data-view="search"]'));
+    await click($('#agy-chronicle-topbar-btn'));
+    check('memory', !!ui('[data-view="chronicle"]'));
+    await click(ctxBtn);
+    check('chat memory', !!context() && panel.offsetWidth>=380 && panel.offsetWidth<=460 &&
+        !!ui('[data-threshold="80"]') && context().querySelectorAll('[data-metric]').length===3);
+    check('only active title', chatName()==='Primary name' && chatButton().getAttribute('aria-expanded')==='false' &&
+        chatButton().dataset.side==='false' && !ui('.agy-btw-strip'));
+    $('#main-link').hidden = true;
+    await toolkit.refreshChatContext();
+    check('trusted name before message', chatName()==='Indexed primary');
+    $('#main-link').hidden = false;
+    await toolkit.refreshChatContext();
+    const sameTitle = chatButton();
+    await toolkit.refreshChatContext();
+    check('unchanged collapsed title keeps focus target', chatButton()===sameTitle);
+    await click(ui('[data-action="context-expand"]'));
+    check('expanded breakdown', ui('[data-ctx-category="chat"]').textContent.includes('35%'));
+    const statusCount = () => requests.filter(r=>r.path==='/api/status').length;
+    const reads = statusCount();
+    api['/context-usage'].model = 'Updated model';
+    const [mainStream] = activeContextStreams;
+    check('one active context stream', activeContextStreams.size===1 && mainStream.url.searchParams.get('convId')===id);
+    const contextCount = () => requests.filter(r=>r.path==='/context-usage').length;
+    const branchCount = () => requests.filter(r=>r.path==='/api/side-chats').length;
+    const oldBranches = branchCount();
+    const shellReads = () => requests.filter(r=>r.path==='/status').length;
+    const initialShellReads = shellReads();
+    mainStream.emit({ status:true });
+    mainStream.emit({ status:true });
+    await wait(160);
+    check('one shell refresh per change burst', shellReads()===initialShellReads+1);
+    check('no release polling from shell', !requests.some(r=>r.origin.includes('githubusercontent.com')));
+    mainStream.emit({ context:true });
+    await wait(5);
+    check('context event reuses native data', context().textContent.includes('Updated model') &&
+        statusCount()===reads && branchCount()===oldBranches);
+    const oldContext = contextCount();
+    mainStream.emit({ branches:true });
+    await wait(5);
+    check('branch event reuses active context', contextCount()===oldContext && branchCount()===oldBranches+1);
+    await click(chatButton());
+    check('title opens branch list', chatButton().getAttribute('aria-expanded')==='true' &&
+        ui('.agy-btw-chip:not(.active)').textContent.includes('Side name'));
+    await click(chatButton());
+    check('title collapses branch list', !ui('.agy-btw-strip'));
+    await click(chatButton());
+    const sameBranchButton = ui('.agy-btw-chip:not(.active)');
+    await toolkit.refreshChatContext();
+    check('unchanged poll keeps click target', sameBranchButton === ui('.agy-btw-chip:not(.active)'));
+    await click(ui('.agy-btw-chip:not(.active)'));
+    await wait(200);
+    const [sideStream] = activeContextStreams;
+    check('watch follows /btw', activeContextStreams.size===1 && sideStream!==mainStream &&
+        sideStream.url.searchParams.get('convId')===side && sideStream.url.searchParams.get('parentId')===id);
+    const sideReads = contextCount();
+    mainStream.emit({ context:true });
+    await wait(5);
+    check('late main event ignored', contextCount()===sideReads);
+    check('side branch monitor', !panel.hidden && context().textContent.includes('Side model') &&
+        !context().textContent.includes('Updated model') && !ui('[data-ctx-category="chat"]'));
+    check('side title and no parent leakage', chatName()==='Side name' && chatButton().dataset.side==='true' &&
+        !ui('.agy-btw-strip') && !context().textContent.includes('Primary name'));
+    $('#side-heading').setAttribute('aria-label', '\u0418\u0437\u043c\u0435\u043d\u0438\u0442\u044c \u0437\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a \u0431\u044b\u0441\u0442\u0440\u043e\u0433\u043e \u0432\u043e\u043f\u0440\u043e\u0441\u0430: Renamed');
+    await toolkit.refreshChatContext();
+    check('translated title updates', chatName()==='Renamed');
+    wrongBranch = true;
+    await toolkit.refreshChatContext();
+    check('wrong session discarded', !context().textContent.includes('Updated model') && !!ui('[data-action="context-retry"]'));
+    wrongBranch = false;
+    await click(ui('[data-action="context-retry"]'));
+    check('retry current session', context().textContent.includes('Side model'));
+    $('#main-link').hidden = true;
+    await click(chatButton());
+    check('return uses the verified parent title', ui('.agy-btw-chip:not(.active)').textContent === 'Primary name');
+    await click(ui('.agy-btw-chip.active'));
+    check('selecting same branch folds picker', !ui('.agy-btw-strip'));
+    $('#main-link').hidden = false;
+    await click(chatButton());
+    await click(ui('.agy-btw-chip:not(.active)'));
+    await wait(200);
+    check('primary branch monitor', !panel.hidden && context().textContent.includes('Updated model'));
+    check('no analysis on open', !requests.some(r=>r.path==='/api/compact/plan'));
+    const completePlan = pausePlan();
+    await click(ui('[data-action="context-compact"]'));
+    const busy = () => ctxBtn.getAttribute('aria-busy')==='true';
+    const pct = ctxBtn.querySelector('.agy-ctx-mini-pct');
+    const timer = () => ui('.cm-sc-elapsed')?.textContent;
+    const firstTime = timer();
+    check('progress visible', !!ui('.cm-sc-progress [role="progressbar"]') && !!firstTime && busy());
+    await wait(1050);
+    await toolkit.refreshChatContext();
+    check('timer and native percent', timer()!==firstTime && pct.textContent==='10%' &&
+        ctxBtn.classList.contains('is-analyzing') && getComputedStyle(ctxBtn,'::before').content !== 'none' &&
+        parseFloat(getComputedStyle(ctxBtn,'::before').width) > 0);
+    $('#lang-btn-menu').dispatchEvent(new PointerEvent('pointerdown', { bubbles:true, composed:true }));
+    check('outside pointer during analysis', !panel.hidden);
+    await click(ui('[data-action="compact-background"]'));
+    check('background analysis', panel.hidden && busy());
+    await completePlan();
+    check('background result reopened', !panel.hidden && !busy() && !!ui('.cm-sc-scroll'));
+    check('explicit compact', panel.offsetWidth>=550 && requests.filter(r=>r.path==='/api/compact/plan').length===1);
+    const feed = ui('.cm-sc-scroll');
+    check('compact', !!feed && feed.scrollHeight > feed.clientHeight && feed.clientHeight>0);
+    const rects = () => [ui('.cm-sticky-hdr'),ui('.cm-sc-dock')].map(n=>n.getBoundingClientRect().top).join('/');
+    const start = rects();
+    feed.scrollTop = feed.scrollHeight;
+    check('only feed scrolls', feed.scrollTop > 0 && start===rects() && ui('.cm-sc-dock').getBoundingClientRect().bottom<=innerHeight);
+    const relay = ui('.cm-sc-dock input[type="checkbox"]');
+    if (!relay.checked) await click(relay);
+    const beforeMove = clipboard;
+    api['/api/chronicle/save'] = { card: { layer3: { fullText: 'incomplete' } } };
+    await click(ui('[data-action="move-new-chat"]'));
+    check('no relay without full checkpoint', clipboard===beforeMove);
+    api['/api/chronicle/save'] = { card: { layer3: { fullText: 'long' } } };
+    await click(ui('[data-action="move-new-chat"]'));
+    const core = 'http://127.0.0.1:39229';
+    const host = 'http://127.0.0.1:39228';
+    check('one scoped Core analysis', requests.some(r => r.origin===core && r.path==='/api/compact/plan' &&
+        r.body.sessionUid==='agy:'+id && r.body.hostSource==='agy') &&
+        requests.some(r => r.origin===core && r.path==='/api/compact/compile'));
+    check('short handoff', clipboard==='short' && requests.some(r=>r.origin===core &&
+        r.path==='/api/chronicle/save' && r.body.title==='Demo' && r.body.fullText==='long' && r.body.checkpoint && r.body.sessionUid==='agy:'+id) &&
+        !requests.some(r=>r.path==='/api/compact/save-handoff'));
+    const composerControl = $('#composer-control');
+    const compactAction = () => ui('[data-action="compact-this-chat"]');
+    composerControl.dataset.testid = 'stop-generation-button';
+    await wait(80);
+    const reqCount = requests.filter(r => r.path==='/api/compact/compile').length;
+    check('busy disables compact in the open panel', compactAction().disabled);
+    await click(compactAction());
+    check('busy did not submit', clipboard==='short' && reqCount===requests.filter(r => r.path==='/api/compact/compile').length);
+    composerControl.dataset.testid = 'send-button';
+    await wait(80);
+    check('reply ended', !compactAction().disabled);
+    await click(compactAction());
+    check('preserved unsent draft', $('#draft').value==='unfinished draft' && clipboard.includes('slashCommand;compact'));
+    await click(ui('[data-action="context-back"]'));
+    check('back to monitor', !!context() && panel.offsetWidth<=460);
+    await click(ui('[data-action="context-compact"]'));
+    check('reuse compact plan', !!ui('.cm-sc-scroll') && requests.filter(r=>r.path==='/api/compact/plan').length===1);
+    api['/api/status'].features = {}; // older Core requires the native compact bridge
+    toolkit.setBtwBranch(side);
+    await wait(50);
+    check('branch isolation', panel.hidden);
+    const startPending = async (reuse = false) => {
+        const before = requests.filter(r => r.path === '/api/compact/plan').length;
+        const finish = pausePlan();
+        toolkit.openSmartCompact(ctxBtn);
+        await wait(100);
+        if (reuse) {
+            check('restored plan without a duplicate request ' + before, !!ui('.cm-sc-scroll') && !panel.hidden &&
+                !busy() && requests.filter(r => r.path === '/api/compact/plan').length === before);
+            await click(ui('[data-action="compact-refresh"]'));
+        }
+        if (!busy() || !ui('.cm-sc-progress') || panel.hidden) throw Error('no progress after branch switch');
+        check('one request for explicit analysis ' + before,
+            requests.filter(r => r.path === '/api/compact/plan').length === before + 1);
+        return finish;
+    };
+    const finishWithMenu = await startPending();
+    check('legacy plan scoped to side chat', requests.some(r=>r.path==='/api/compact/plan' && r.origin===host && r.body.sessionUid==='agy:'+side));
+    await click(ui('[data-action="compact-background"]'));
+    const menu = document.createElement('div');
+    menu.setAttribute('role','menu');
+    menu.textContent = 'Tools';
+    document.body.appendChild(menu);
+    await finishWithMenu();
+    check('foreground menu preserved', panel.hidden && !busy());
+    check('legacy compile uses native bridge', requests.some(r=>r.path==='/api/compact/compile' && r.origin===host));
+    menu.remove();
+    toolkit.setBtwBranch(null);
+    const finishDismissed = await startPending(true);
+    const planCount = () => requests.filter(r=>r.path==='/api/compact/plan').length;
+    const pendingCount = planCount();
+    await click(ui('[data-action="context-back"]'));
+    check('back during analysis', busy() && !panel.hidden && !ui('.cm-sc-progress'));
+    toolkit.openSmartCompact(ctxBtn);
+    await wait(60);
+    const header = ui('.cm-sticky-hdr');
+    const closeButton = [...header.querySelectorAll('button')].find(b=>b.textContent.trim()==='\u2715');
+    await click(closeButton);
+    check('close during analysis', panel.hidden && busy());
+    toolkit.openSmartCompact(ctxBtn);
+    await wait(60);
+    check('resume same pending job', !panel.hidden && !!ui('.cm-sc-progress') && planCount()===pendingCount);
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    await finishDismissed();
+    check('escape stays dismissed', panel.hidden && !busy());
+    toolkit.setBtwBranch(side);
+    const finishOldChat = await startPending(true);
+    await click(ui('[data-action="compact-background"]'));
+    toolkit.setBtwBranch(null);
+    await finishOldChat();
+    check('previous branch cannot reopen', panel.hidden && !busy());
+    toolkit.setBtwBranch(side);
+    offline = true;
+    await click($('#antigravity-version-btn'));
+    check('offline preferences', !!ui('[data-settings-tab="preferences"]'));
+    await click(ui('[data-page="chat"]'));
+    await click(ui('[data-chat-width="wider"]'));
+    check('offline native settings', window.__agy_toolkit_api.getSettings().chatWidth==='wider');
+    toolkit.setBtwBranch(null);
+    await wait(300);
+    api['/context-usage'].percent = 85;
+    toolkit.saveSettings({contextShowMiniBar:false,contextThreshold:75,contextAutoPopup:true});
+    await wait(100);
+    check('native threshold toast', !!$('#agy-ctx-alert-toast.visible #agy-toast-dismiss'));
+    await click($('#agy-toast-dismiss'));
+    await toolkit.refreshChatContext();
+    check('toast dismissal', !$('#agy-ctx-alert-toast.visible'));
+    const changes = requests.filter(r=>r.path==='/set-toolkit-settings')
+        .map(r=>JSON.parse(r.query.get('data')).toolkitSettings);
+    check('settings change only edited fields', changes.some(p=>p.contextThreshold===75 && !('chatWidth' in p)));
+    // Simulate a Core edit from another client. Never trim the authoritative
+    // store to the legacy limit, or replay a stale snapshot after a deletion.
+    const mirror = () => JSON.parse(localStorage.getItem('antigravity_prompt_bookmarks_v1'));
+    const status = {toolkitSettings:{...toolkit.getSettings(),chatWidth:'wide'},
+        toolkitSettingsAuthoritative:true, bookmarkRevision:'210/first'};
+    const records = Object.fromEntries(Array.from({length:209},(_,i)=>['other-'+i,
+        {updatedAt:1,items:{bookmark:{preview:'Other'}}}]));
+    records[id] = {updatedAt:1,items:{'u:demo':{preview:'Example',note:'Old'}}};
+    api['/bookmarks'] = {authoritative:true,bookmarks:records};
+    toolkit.syncFromServerStatus(status);
+    await wait(50);
+    check('Core preferences and complete bookmark mirror', toolkit.getSettings().chatWidth==='wide' &&
+        Object.keys(mirror()).length===210);
+    const pressBm = async selector => {
+        const button = $(selector);
+        if (!button || button.disabled) throw Error('Unavailable bookmark action: ' + selector);
+        button.click();
+        await wait(12);
+    };
+    const saveNote = async text => {
+        const input = $('body > [data-cm-bm-surface] input[data-bm-note]');
+        if (!input || input.maxLength !== 80) throw Error('Shared AGY note editor missing');
+        input.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true}));
+        input.value = text;
+        input.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter',bubbles:true}));
+        await wait(12);
+    };
+    await pressBm('#agy-bm-topbar-btn');
+    check('orphan can still be edited', $('#agy-bm-popover [data-bm-jump]')?.disabled &&
+        $('#agy-bm-popover').textContent.includes('Example'));
+    await pressBm('#agy-bm-popover [data-bm-edit]');
+    // --virtual-time-budget can advance timers before Chrome grants the Web Lock.
+    // Let the debounce expire, then yield to browser tasks until fetch sees the POST.
+    const withBookmarkPost = async (action, status=200) => {
+        bookmarkPostStatus = status;
+        await action();
+        await wait(180);
+        const { port1, port2 } = new MessageChannel();
+        try {
+            for (let n=0; bookmarkPostStatus && n<1000; n++) {
+                await new Promise(resolve => {
+                    port1.onmessage = resolve;
+                    port2.postMessage(null);
+                });
+            }
+            if (bookmarkPostStatus) throw Error('Missing bookmark POST');
+        } finally { port1.close(); port2.close(); }
+        await wait(0);
+    };
+    await withBookmarkPost(() => saveNote('Edited'));
+    const lastWrite = () => requests.filter(r=>r.path==='/bookmarks' && r.body).at(-1)?.body;
+    check('only edited bookmark sent', lastWrite()?.changed?.join()===id+'::u:demo' &&
+        Object.keys(lastWrite().bookmarks).length===1 && lastWrite().bookmarks[id].items['u:demo'].note==='Edited');
+    check('editor keeps list open', !!$('#agy-bm-popover.open'));
+    await withBookmarkPost(() => pressBm('#agy-bm-popover [data-bm-delete]'));
+    check('only deleted bookmark sent', lastWrite()?.deleted?.join()===id+'::u:demo' &&
+        !lastWrite().changed.length && !Object.keys(lastWrite().bookmarks).length);
+    api['/bookmarks'].bookmarks = {};
+    toolkit.syncFromServerStatus({...status,bookmarkRevision:'0/'});
+    await wait(40);
+    check('deleted bookmarks stay deleted', !Object.keys(mirror()).length);
+    await pressBm('#agy-bm-popover [data-bm-close]');
+    const mainMessage = $('main article:first-child [data-testid="user-message-content"]');
+    const sideMessage = $('main article:last-child [data-testid="user-message-content"]');
+    const marker = async message => {
+        const r = message.getBoundingClientRect();
+        message.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:r.left+8,clientY:r.top+4}));
+        await wait(24);
+        message.parentElement.dispatchEvent(new Event('scroll'));
+        await pressBm('#agy-msg-bm-hover.visible');
+        message.parentElement.dispatchEvent(new Event('scroll'));
+    };
+    const only = uid => Object.values(mirror()?.[uid]?.items || {})[0];
+    await marker(mainMessage);
+    check('flag saves without opening editor', only(id)?.preview==='Primary' && !only(side) &&
+        !$('[data-bm-note]') && !!$('[data-bm-add-note]'));
+    await pressBm('[data-bm-add-note]');
+    await saveNote('Keep');
+    const original = only(id);
+    mainMessage.parentElement.dispatchEvent(new Event('scroll'));
+    const pendingBookmarks = () => JSON.parse(localStorage.getItem('antigravity_bookmarks_pending_sync'));
+    await withBookmarkPost(() => pressBm('#agy-bm-stage .agy-msg-bm-badge'), 503);
+    check('second click removes', !only(id) && !!$('[data-bm-undo]'));
+    const pendingLabel = window.CROSSMEM_I18N.strings[$('#agy-bm-popover [lang]').lang].bmUi_syncPending;
+    const removal = lastWrite();
+    check('HTTP 503 keeps the pending deletion and undo', pendingBookmarks()?.deleted?.length===1 &&
+        pendingBookmarks().deleted[0]===removal.deleted[0] &&
+        $('body > [data-cm-bm-surface] > span')?.textContent===pendingLabel);
+    await withBookmarkPost(() => toolkit.syncFromServerStatus({ ...status, bookmarkRevision:'0/' }));
+    check('reconnected mirror retries exactly the pending deletion', !pendingBookmarks() &&
+        JSON.stringify(lastWrite())===JSON.stringify(removal) && !!$('[data-bm-undo]'));
+    await pressBm('[data-bm-undo]');
+    check('undo restores original note and timestamp', only(id)?.note==='Keep' && only(id).createdAt===original.createdAt);
+    await pressBm('#agy-bm-topbar-btn');
+    await pressBm('#agy-bm-popover [data-bm-add]');
+    check('visible bookmark keeps existing note', only(id)?.note==='Keep' && Object.keys(mirror()[id].items).length===1);
+    await pressBm('#agy-bm-popover [data-bm-jump]');
+    check('jump to live row', mainMessage.classList.contains('agy-prompt-flash') && !$('#agy-bm-popover.open'));
+    await marker(sideMessage);
+    check('independent side pane bookmark', only(side)?.preview==='Side' && only(id)?.note==='Keep');
+    await pressBm('[data-bm-add-note]');
+    toolkit.setBtwBranch(null);
+    check('switch clears pending editor', !$('[data-cm-bm-surface]') && !only(side)?.note);
+    window.__antigravity_dispose_current();
+    check('stream cleanup', activeContextStreams.size===0);
+    check('handoff cleanup', !$('#agy-crossmem-panel') && !$('#agy-bm-popover') && !$('[data-cm-bm-surface]'));
+    await wait(75);
+    if (!errors.length) out.dataset.test='passed';
+})().catch(fail);
+</script>
+</body></html>

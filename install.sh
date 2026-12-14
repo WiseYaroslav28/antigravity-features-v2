@@ -40,16 +40,18 @@ if [ -s "$TARGET_HOME/.nvm/nvm.sh" ]; then
     . "$TARGET_HOME/.nvm/nvm.sh" >/dev/null 2>&1 || true
 fi
 
-if ! command -v node >/dev/null 2>&1; then
-    if [ "$IS_LINUX" -eq 1 ]; then
-        echo "[ОШИБКА] Node.js не найден в системе! Установите Node.js (например: sudo apt install nodejs npm или https://nodejs.org) и повторите запуск."
-    else
-        echo "[ОШИБКА] Node.js не найден в системе! Установите Node.js (https://nodejs.org или brew install node) и повторите запуск."
-    fi
+# @electron/asar 4 is an ES module required by auto_patcher.cjs.
+NODE_BIN="$(command -v node || true)"
+NODE_VERSION=""
+if [ -n "$NODE_BIN" ]; then
+    NODE_VERSION="$("$NODE_BIN" --version 2>/dev/null || true)"
+fi
+if [[ ! "$NODE_VERSION" =~ ^v([0-9]+)\.([0-9]+)\.[0-9]+$ ]] ||
+   (( BASH_REMATCH[1] < 22 || (BASH_REMATCH[1] == 22 && BASH_REMATCH[2] < 12) )); then
+    echo "[ОШИБКА] Требуется Node.js 22.12.0 или новее (сейчас ${NODE_VERSION:-не найден}). Установите Node.js LTS с https://nodejs.org/ и повторите запуск в новом терминале." >&2
     exit 1
 fi
 
-NODE_BIN=$(command -v node)
 REPO_URL="https://github.com/WiseYaroslav28/antigravity-features-v2.git"
 TARBALL_URL="https://codeload.github.com/WiseYaroslav28/antigravity-features-v2/tar.gz/refs/heads/main"
 
@@ -74,7 +76,9 @@ if [ ! -f "$INSTALL_DIR/auto_patcher.cjs" ]; then
     fi
 elif [ -z "$SCRIPT_DIR" ] && [ -d "$INSTALL_DIR/.git" ] && command -v git >/dev/null 2>&1; then
     echo "[0/3] Обновление существующей копии в $INSTALL_DIR..."
-    git -C "$INSTALL_DIR" pull --ff-only >/dev/null 2>&1 || true
+    git -C "$INSTALL_DIR" pull --ff-only
+elif [ -z "$SCRIPT_DIR" ]; then
+    curl -fsSL "$TARBALL_URL" | tar -xz -C "$INSTALL_DIR" --strip-components=1
 fi
 
 cd "$INSTALL_DIR"
@@ -85,33 +89,12 @@ if [ ! -d "$INSTALL_DIR/node_modules" ]; then
 else
     echo "[1/3] Зависимости npm уже установлены."
 fi
-"$NODE_BIN" --input-type=module -e "import fs from 'fs'; import { syncCrossmemFromRelease } from './crossmem_bridge.js'; const v = JSON.parse(fs.readFileSync('version.json','utf8')).crossmemVersion; if (v) await syncCrossmemFromRelease(process.cwd(), v, console.log);" || true
-
-echo "[2/3] Регистрация MCP-сервера автообновления (antigravity-features-v2)..."
-register_mcp_config() {
-    local cfg_path="$1"
-    mkdir -p "$(dirname "$cfg_path")"
-    "$NODE_BIN" -e '
-const fs = require("fs");
-const p = process.argv[1];
-const nodeBin = process.argv[2];
-const indexJs = process.argv[3];
-let cfg = { mcpServers: {} };
-if (fs.existsSync(p)) {
-  try { cfg = JSON.parse(fs.readFileSync(p, "utf8")); if (!cfg.mcpServers) cfg.mcpServers = {}; } catch (e) {}
-}
-cfg.mcpServers["antigravity-features-v2"] = {
-  command: nodeBin,
-  args: [indexJs]
-};
-fs.writeFileSync(p, JSON.stringify(cfg, null, 2), "utf8");
-' "$cfg_path" "$NODE_BIN" "$INSTALL_DIR/index.js"
-}
-
-register_mcp_config "$TARGET_HOME/.gemini/config/mcp_config.json"
+echo "[2/3] Подключение CrossMem и регистрация AntiGravity Features..."
+MCP_FILES=("$TARGET_HOME/.gemini/config/mcp_config.json")
 if [ -d "$TARGET_HOME/.gemini/antigravity" ]; then
-    register_mcp_config "$TARGET_HOME/.gemini/antigravity/mcp_config.json"
+    MCP_FILES+=("$TARGET_HOME/.gemini/antigravity/mcp_config.json")
 fi
+"$NODE_BIN" --input-type=module -e "import { installFeaturesIntegration } from './crossmem_bridge.js'; await installFeaturesIntegration(process.cwd(), process.argv.slice(1));" "${MCP_FILES[@]}"
 
 # Keep user ownership if installer was launched via sudo
 if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then

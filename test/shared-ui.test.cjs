@@ -1,0 +1,111 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+test('busy state only trusts the active composer and distinguishes dictation', () => {
+    const src = read('src/toolkit-features.js');
+    const body = src.slice(src.indexOf('    function isChatBusy()'), src.indexOf('    function getActiveComposerText()'));
+    const buttons = [];
+    const editor = { parentElement: { matches: () => true,
+        querySelectorAll: selector => selector.startsWith('button') ? buttons : [editor] } };
+    const detect = require('node:vm').runInNewContext(body + '\nisChatBusy', {
+        findActiveComposerEl: () => editor, document: {}, getComputedStyle: () => ({visibility:'visible'}),
+    });
+    const add = (name, tag='', hidden=false) => buttons.push({
+        getAttribute: attr => attr === 'aria-label' ? name : tag,
+        closest: () => null, getClientRects: () => hidden ? [] : [1],
+    });
+    assert.equal(detect(), undefined);
+    add('Stop dictation', 'stop-button');
+    add('Stop generating', '', true);
+    assert.equal(detect(), undefined);
+    add('Отправить сообщение');
+    assert.equal(detect(), false);
+    buttons.splice(0);
+    add('Отправить сообщение Enter');
+    assert.equal(detect(), false);
+    buttons.splice(0);
+    add('Send message ⏎');
+    assert.equal(detect(), false);
+    add('Остановить генерацию');
+    assert.equal(detect(), true);
+    buttons.splice(0);
+    add('', 'stop-generation-button');
+    assert.equal(detect(), true);
+    const bridge = read('crossmem_bridge.js');
+    assert.match(bridge, /params\.badge \? \{ viewScope: 'all', limit: 1 \}/);
+    assert.ok(src.includes('d.viewTotals?.focus ?? d.counts?.plane1'));
+});
+
+test('the bundle has one renderer and no legacy modals', () => {
+    const bundle = read('localization_injected.js');
+    const shared = path.join(root, '../crossmem/src/ui_bundle.cjs');
+    if (fs.existsSync(shared)) {
+        const ui = require(shared);
+        const live = ui.createAgyDelivery()(bundle);
+        assert.ok(live.content.includes(ui.unifiedSource()));
+        assert.equal(live.hash, ui.agyPanel().hash);
+    }
+    for (const fn of ['renderContextView','renderCompactView','renderChronicleView','renderSearchView','renderSettingsView']) {
+        assert.equal(bundle.split('function ' + fn + '(').length, 2, fn);
+    }
+    for (const legacy of ['renderContextPopover','renderSmartCompactInsidePopover','renderChronicleInsidePopover','renderChatSearchResults','renderByokPanel']) {
+        assert.ok(!bundle.includes('function ' + legacy + '('), legacy);
+    }
+    assert.match(bundle, /hostSource: 'agy', styleRoot: shadow/);
+    assert.match(bundle, /createCrossmemHttpAdapter/);
+    assert.ok(!fs.readFileSync(path.join(root, 'install.sh')).includes(13));
+    assert.ok(read('index.js').includes('const BACKEND_API_VERSION = ' + JSON.parse(read('version.json')).backendApiVersion + ';'));
+});
+
+// Optional Chromium smoke test. All API calls are in-memory fakes. CSP also
+// denies real connections. A fresh private profile keeps browser data isolated.
+test('AGY titlebar, scopes, bilingual preferences, compact and hot reload', {
+    skip: !process.env.CROSSMEM_TEST_CHROMIUM,
+}, async () => {
+    const tools = path.join(root, '../crossmem/dev/ui-tools/package.json');
+    if (fs.existsSync(path.join(path.dirname(tools), 'node_modules/playwright/package.json'))) {
+        // Real browser time keeps Web Locks and the bookmark debounce on
+        // the same clock. Virtual time in --dump-dom can outrun lock delivery.
+        const { chromium } = require('node:module').createRequire(tools)('playwright');
+        const browser = await chromium.launch({executablePath:process.env.CROSSMEM_TEST_CHROMIUM,
+            headless:true, args:['--disable-background-networking']});
+        try {
+            const page = await browser.newPage({viewport:{width:1160,height:860}});
+            await page.goto(pathToFileURL(path.join(__dirname,'native-shell.html')).href);
+            await page.waitForFunction(() => {
+                const el = document.getElementById('result');
+                return el?.dataset.test==='passed' || (el?.textContent && JSON.parse(el.textContent).errors.length);
+            }, null, {timeout:30000});
+            const report = JSON.parse(await page.locator('#result').textContent());
+            assert.deepEqual(report.errors, []);
+            assert.equal(await page.locator('#result').getAttribute('data-test'), 'passed');
+        } finally { await browser.close(); }
+        return;
+    }
+    const base = fs.realpathSync(os.tmpdir());
+    const prefix = path.join(base, 'agy-ui-test-');
+    const dir = fs.mkdtempSync(prefix);
+    try {
+        const fixture = pathToFileURL(path.join(__dirname,'native-shell.html')).href;
+        const result = spawnSync(process.env.CROSSMEM_TEST_CHROMIUM, [
+            '--headless=new','--disable-background-networking','--no-first-run','--disable-extensions',
+            '--no-default-browser-check','--user-data-dir=' + dir, '--window-size=1160,860',
+            '--virtual-time-budget=14500','--dump-dom', fixture,
+        ], { encoding:'utf8', timeout:30000, windowsHide:true, maxBuffer:5*1024*1024 });
+        assert.equal(result.status, 0, result.error?.message || result.stderr.slice(-500));
+        const summary = result.stdout.match(/<div id="result"[^>]*>.*?<\/div>/s)?.[0];
+        console.log(summary?.slice(-1500));
+        assert.match(summary || '', /data-test="passed"/);
+    } finally {
+        if (fs.realpathSync(dir)===dir && path.dirname(dir)===base && dir.startsWith(prefix)) {
+            fs.rmSync(dir, { recursive:true, force:true, maxRetries:4 });
+        }
+    }
+});

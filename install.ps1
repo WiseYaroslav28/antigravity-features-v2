@@ -13,11 +13,14 @@ Write-Host "     12 Languages (OS Auto-Detect) + Context Monitor + Chat UX  " -F
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# 1. Проверка наличия Node.js
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-    Write-Host "[ОШИБКА] Node.js не найден в системе!" -ForegroundColor Red
-    Write-Host "Скачайте и установите Node.js LTS: https://nodejs.org/" -ForegroundColor Yellow
-    exit 1
+# @electron/asar 4 is an ES module required by auto_patcher.cjs.
+$MinimumNodeVersion = [version]'22.12.0'
+$NodeVersion = 'не найден'
+if (Get-Command node -ErrorAction SilentlyContinue) {
+    $NodeVersion = & node --version
+}
+if ($NodeVersion -notmatch '^v(\d+\.\d+\.\d+)$' -or [version]($Matches[1]) -lt $MinimumNodeVersion) {
+    throw "Требуется Node.js $MinimumNodeVersion или новее (сейчас $NodeVersion). Установите Node.js LTS с https://nodejs.org/ и повторите запуск в новом окне PowerShell."
 }
 
 $InstallDir = Join-Path $env:USERPROFILE ".antigravity-features-v2"
@@ -35,16 +38,15 @@ $TempZip = Join-Path $env:TEMP "antigravity-features-v2-main.zip"
 $TempExtract = Join-Path $env:TEMP "antigravity-features-v2-extract"
 
 if ($InstallDir -ne "C:\Antigravity projects\antigravity-features-v2") {
-    if (Get-Command git -ErrorAction SilentlyContinue) {
-        if (Test-Path (Join-Path $InstallDir ".git")) {
-            Push-Location $InstallDir
-            git pull origin main --ff-only
-            Pop-Location
-        } else {
-            Remove-Item -Path $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
-            git clone https://github.com/WiseYaroslav28/antigravity-features-v2.git $InstallDir
-        }
+    $GitAvailable = Get-Command git -ErrorAction SilentlyContinue
+    if ($GitAvailable -and (Test-Path (Join-Path $InstallDir ".git"))) {
+        git -C $InstallDir pull origin main --ff-only
+        if ($LASTEXITCODE) { throw "Не удалось обновить AntiGravity Features через Git." }
+    } elseif ($GitAvailable -and -not (Get-ChildItem -LiteralPath $InstallDir -Force | Select-Object -First 1)) {
+        git clone https://github.com/WiseYaroslav28/antigravity-features-v2.git $InstallDir
+        if ($LASTEXITCODE) { throw "Не удалось загрузить AntiGravity Features." }
     } else {
+        # Сохраняем настройки и существующую установку без .git.
         Invoke-WebRequest -Uri $ZipUrl -OutFile $TempZip -UseBasicParsing
         if (Test-Path $TempExtract) { Remove-Item $TempExtract -Recurse -Force }
         Expand-Archive -Path $TempZip -DestinationPath $TempExtract -Force
@@ -56,36 +58,18 @@ if ($InstallDir -ne "C:\Antigravity projects\antigravity-features-v2") {
 
 Write-Host "[2/4] Установка npm-зависимостей..." -ForegroundColor Green
 Push-Location $InstallDir
+try {
 if (-not (Test-Path (Join-Path $InstallDir "node_modules"))) {
     npm install --no-audit --no-fund
+    if ($LASTEXITCODE) { throw "Не удалось установить зависимости AntiGravity Features." }
 }
-# Загружаем актуальный CrossMem напрямую из релизов WiseYaroslav28/crossmem (единый первоисточник, без git)
-node --input-type=module -e "import fs from 'fs'; import { syncCrossmemFromRelease } from './crossmem_bridge.js'; const v = JSON.parse(fs.readFileSync('version.json','utf8')).crossmemVersion; if (v) await syncCrossmemFromRelease(process.cwd(), v, console.log);"
-
-Write-Host "[3/4] Регистрация MCP-сервера автообновления (antigravity-features-v2)..." -ForegroundColor Green
+Write-Host "[3/4] Подключение CrossMem и регистрация AntiGravity Features" -ForegroundColor Green
 $ConfigPaths = @(
     (Join-Path $env:USERPROFILE ".gemini\config\mcp_config.json"),
     (Join-Path $env:USERPROFILE ".gemini\antigravity\mcp_config.json")
 )
-
-foreach ($CfgPath in $ConfigPaths) {
-    $CfgDir = Split-Path $CfgPath -Parent
-    if (-not (Test-Path $CfgDir)) {
-        New-Item -ItemType Directory -Path $CfgDir -Force | Out-Null
-    }
-    $IndexJs = (Join-Path $InstallDir "index.js").Replace('\', '/')
-    node -e "
-      const fs = require('fs');
-      const p = process.argv[1];
-      const idx = process.argv[2];
-      let cfg = { mcpServers: {} };
-      if (fs.existsSync(p)) {
-        try { cfg = JSON.parse(fs.readFileSync(p, 'utf8')); if (!cfg.mcpServers) cfg.mcpServers = {}; } catch (e) {}
-      }
-      cfg.mcpServers['antigravity-features-v2'] = { command: 'node', args: [idx] };
-      fs.writeFileSync(p, JSON.stringify(cfg, null, 2), 'utf8');
-    " "$CfgPath" "$IndexJs"
-}
+node --input-type=module -e "import { installFeaturesIntegration } from './crossmem_bridge.js'; await installFeaturesIntegration(process.cwd(), process.argv.slice(1));" @ConfigPaths
+if ($LASTEXITCODE) { throw "Установка не завершена. Проверьте загрузку CrossMem и файл mcp_config.json." }
 
 Write-Host "[4/4] Сборка и применение патча локализации app.asar..." -ForegroundColor Green
 node (Join-Path $InstallDir "auto_patcher.cjs") --once
@@ -134,7 +118,9 @@ node -e "
   }).on('error', () => process.exit(0));
 " (Join-Path $InstallDir "localization_injected.js")
 
-Pop-Location
+} finally {
+    Pop-Location
+}
 
 Write-Host ""
 Write-Host "================================================================" -ForegroundColor Cyan

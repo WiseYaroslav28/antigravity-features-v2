@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.3-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.3-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-plattform--und-ide-unterstützung-ehrlicher-status)
 [![Languages](https://img.shields.io/badge/Sprachen-12%20(OS--Auto--Erkennung)-8b5cf6.svg)](#-4-12-sprachen-5h1w-kontingente-chat-lesezeichen--alltags-ux)
@@ -142,6 +142,8 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 - **Native IDE-Übersetzung in 12 Sprachen (`0` Keys):** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`9.270+` UI- & Plugin-Begriffe pro Sprache, OS-Auto-Erkennung, Lazy-Loading in IndexedDB).
 - **Stets sichtbare `5h / 1w`-Modellkontingentbalken** (von [@BasimovIF-AI](https://github.com/BasimovIF-AI)): Smaragdgrüne (`5h`) + indigofarbene (`1w`) Live-Balken via `agy usage --json` direkt neben der Modellauswahl — sofortige Synchronisierung beim Modellwechsel.
+- **[@Vldmrkh](https://github.com/Vldmrkh)** — Claude-Code-`Stop`-Hook-Fix ([crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)) & inkrementeller **Kiro-IDE**-Parser ([crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)).
+- **Community-Diagnosen & Ideen:** **[@DiMaSta16](https://github.com/DiMaSta16)** (Remote-SSH `remoteWindowSecurity.js`-Analyse, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)), **[@Soodoqie](https://github.com/Soodoqie)** ([Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)), **[@kuko21061-prog](https://github.com/kuko21061-prog)** ([Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)) & **Nilesh Sharma** (`maxChars`).
 - **Lokale Chat-Lesezeichen (`🔖`):** Pinne jede Nachricht mit einer Inline-Beschriftung direkt neben deinem Cursor an, um mit 1 Klick zu wichtigen Entscheidungen zurückzuspringen (strikt pro Chat, ohne Ballast).
 - **Komfort für den Alltag:** Chatbreite-Presets (`Std / 960px / 1200px / Full`), 1-Klick-Markdown-`.md`-Export, **interaktive 7-Schritte-UI-Tour** + lokales `/guide` in 12 Sprachen, **AntiGravity Wrapped 2026** (13 lokale Story-Slides + datenschutzfreundliche PNG-Karte), Multi-Monitor-Fenstergeometrie, Windows-Tray-Wiederherstellung sowie macOS-`codesign` & `mac_updater.cjs`.
 

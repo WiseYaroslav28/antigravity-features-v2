@@ -14,6 +14,34 @@ const ROOT = __dirname;
 const SRC_DIR = path.join(ROOT, 'src');
 const OUT_FILE = path.join(ROOT, 'localization_injected.js');
 
+// This snapshot also boots offline. The local server substitutes the active
+// CrossMem installation's compatible panel without rebuilding Features.
+const PANEL_ROOT = path.resolve(ROOT, '..', 'crossmem', 'src');
+function sharedCrossmemUi() {
+    const renderer = path.join(PANEL_ROOT, 'ui_bundle.cjs');
+    if (!process.argv.includes('--offline') && fs.existsSync(renderer)) {
+        const shared = require(renderer);
+        if (shared.api !== 1 || shared.capabilities?.bookmarks !== 1 || shared.capabilities?.desktop !== 1) throw Error('CrossMem with the shared bookmark panel is required');
+        return shared.agyPanel().code;
+    }
+    const old = fs.existsSync(OUT_FILE) ? fs.readFileSync(OUT_FILE, 'utf8').replace(/\r\n/g, '\n') : '';
+    const from = '// ===== [CrossMem shared UI start v1] =====';
+    const to = '// ===== [CrossMem shared UI end v1] =====';
+    const begin = old.indexOf(from), end = old.indexOf(to);
+    if (begin < 0 || end <= begin || begin !== old.lastIndexOf(from) || end !== old.lastIndexOf(to)) throw Error('Place the CrossMem checkout next to this repository before building.');
+    console.warn('[build.cjs] Preserving the compatible offline panel.');
+    const snapshot = old.slice(begin, end + to.length);
+    if (!['createCrossmemBookmarks','createCrossmemBookmarkStore','createCrossmemBookmarkMirror','createButtons','contextAlert','quotaPanel'].every(fn => snapshot.includes('function ' + fn + '('))) throw Error('Rebuild the bookmark panel with a compatible CrossMem checkout');
+    if (!['data-pm-coverage', 'data-pm-compare', 'refreshCompactAction'].every(key => snapshot.includes(key))) {
+        throw Error('Rebuild the shared memory panel from CrossMem before packaging offline.');
+    }
+    if (process.argv.includes('--check') && fs.existsSync(renderer) &&
+        require(renderer).agyPanel().code.replace(/\r\n/g, '\n').trim() !== snapshot.trim()) {
+        throw Error('Shared panel differs from the paired CrossMem checkout. Run node build.cjs.');
+    }
+    return snapshot;
+}
+
 const MODULES = [
     'i18n-core.js',
     'helpers.js',
@@ -43,25 +71,24 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     if (window.electronNative && window.electronNative.wcvBrowser &&
         typeof window.electronNative.wcvBrowser.setPortalOverlayOpen === 'function') {
         const isAnyAgyPopupOpenInDom = () => {
-            const tw = document.getElementById('antigravity-topbar-controls');
             const ld = document.getElementById('agy-lang-dropdown');
             const cp = document.getElementById('agy-ctx-popover');
             const bp = document.getElementById('agy-bm-popover');
             const ct = document.getElementById('agy-ctx-alert-toast');
             const st = document.getElementById('agy-star-toast');
             const wn = document.getElementById('agy-wn-toast');
-            const bi = document.getElementById('agy-bm-inline-popover');
+            const bi = document.querySelector('[data-cm-bm-surface]:not([hidden])');
             const qp = document.getElementById('agy-quota-popover');
             const tb = document.getElementById('agy-tour-backdrop');
             return !!(
-                (tw && tw.classList.contains('show-popup')) ||
+                document.querySelector('#agy-crossmem-panel:not([hidden])') ||
                 (ld && ld.classList.contains('open')) ||
                 (cp && cp.classList.contains('open')) ||
                 (bp && bp.classList.contains('open')) ||
                 (ct && ct.classList.contains('visible')) ||
                 (st && st.classList.contains('visible')) ||
                 (wn && wn.classList.contains('visible')) ||
-                (bi && bi.classList.contains('open')) ||
+                !!bi ||
                 (qp && qp.classList.contains('open')) ||
                 (tb && tb.classList.contains('open'))
             );
@@ -193,6 +220,7 @@ for (const mod of MODULES) {
     const content = fs.readFileSync(modPath, 'utf8').replace(/\r\n/g, '\n').trim();
     parts.push(`\n// ===== [MODULE: src/${mod}] =====`);
     parts.push(content);
+    if (mod === 'dom-engine.js') parts.push(sharedCrossmemUi());
     if (mod === 'dict-plugins.js') {
         parts.push('\nconst translationDictionary = Object.assign({}, dictUi, dictPlugins);');
     }
@@ -206,7 +234,14 @@ const bundle = parts.join('\n').replace(/\n/g, eol);
 // Validate syntax in memory before touching localization_injected.js
 new vm.Script(bundle, { filename: 'localization_injected.js' });
 
-fs.writeFileSync(OUT_FILE, bundle, 'utf8');
+if (process.argv.includes('--check')) {
+    const existing = fs.readFileSync(OUT_FILE, 'utf8');
+    if (existing.replace(/\r\n/g, '\n') !== parts.join('\n')) {
+        throw Error('Stale AntiGravity bundle. Rebuild with node build.cjs');
+    }
+} else {
+    fs.writeFileSync(OUT_FILE, bundle, 'utf8');
+}
 
 const sizeKb = (Buffer.byteLength(bundle, 'utf8') / 1024).toFixed(1);
 const lineCount = bundle.split(/\r?\n/).length;

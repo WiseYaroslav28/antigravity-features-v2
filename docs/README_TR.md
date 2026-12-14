@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v5.6.3-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Sürüm](https://img.shields.io/badge/version-v5.7.3-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform-ve-ide-desteği-gerçekçi-durum)
 [![Diller](https://img.shields.io/badge/diller-12%20(OS%20Otomatik%20Algılama)-8b5cf6.svg)](#-4-12-dil-5h1w-kotaları-sohbet-yer-imleri-ve-günlük-deneyim)
@@ -142,6 +142,8 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 - **12 Dilde Yerel IDE Çevirisi (`0` anahtar):** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (dil başına `9.270+` arayüz ve eklenti terimi, işletim sistemi otomatik algılama, IndexedDB'ye tembel yükleme).
 - **Her Zaman Görünür `5h / 1w` Model Kota Çubukları** ([@BasimovIF-AI](https://github.com/BasimovIF-AI) katkısıyla): Model seçicinin hemen yanında `agy usage --json` üzerinden canlı zümrüt yeşili (`5h`) + çivit mavisi (`1w`) kota çubukları — model değiştirildiğinde anında senkronizasyon.
+- **[@Vldmrkh](https://github.com/Vldmrkh)** — Claude Code `Stop` kancası düzeltmesi ([crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)) ve artımlı **Kiro IDE** ayrıştırıcısı ([crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)).
+- **Topluluk teşhisleri ve fikirleri:** **[@DiMaSta16](https://github.com/DiMaSta16)** (Remote-SSH `remoteWindowSecurity.js` analizi, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)), **[@Soodoqie](https://github.com/Soodoqie)** ([Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)), **[@kuko21061-prog](https://github.com/kuko21061-prog)** ([Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)) ve **Nilesh Sharma** (`maxChars`).
 - **Yerel Sohbet Yer İmleri (`🔖`):** Önemli kararlara tek tıkla geri dönmek için imlecinizin hemen yanında satır içi bir etiketle istediğiniz mesajı sabitleyin (tamamen sohbet bazlı, sıfır karmaşa).
 - **Günlük Kullanım İncelikleri:** Sohbet genişliği ön ayarları (`Std / 960px / 1200px / Full`), tek tıkla Markdown `.md` dışa aktarımı, **7 Adımlı Etkileşimli Arayüz Turu** + 12 dilde yerel `/guide`, **AntiGravity Wrapped 2026** (13 yerel hikâye slaytı + gizlilik dostu PNG kartı), çoklu monitör pencere geometrisi kalıcılığı, Windows sistem tepsisinden geri yükleme ve macOS `codesign` ile `mac_updater.cjs`.
 

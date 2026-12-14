@@ -220,6 +220,57 @@ function serializeAsciiJsObject(obj) {
     });
 }
 
+// The renderer or a cached older preload may send a damaged Russian
+// label instead of the English key (#7). Match only known edit commands,
+// never reinterpret arbitrary text or user-provided names as encoded bytes.
+// Build these aliases once here; both injected maps stay ASCII-only.
+function contextMenuRuMap() {
+    const map = { ...CONTEXT_MENU_RU_ASCII };
+    const decoders = [];
+    for (const encoding of ['windows-1251', 'windows-1252']) {
+        try { decoders.push(new TextDecoder(encoding)); }
+        catch {
+            // Windows builds without full ICU still need to recognize the
+            // exact CP1251 aliases. This table is used at patch time only.
+            if (encoding !== 'windows-1251') continue;
+            const upper =
+                '\u0402\u0403\u201a\u0453\u201e\u2026\u2020\u2021\u20ac\u2030\u0409\u2039\u040a\u040c\u040b\u040f' +
+                '\u0452\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u0098\u2122\u0459\u203a\u045a\u045c\u045b\u045f' +
+                '\u00a0\u040e\u045e\u0408\u00a4\u0490\u00a6\u00a7\u0401\u00a9\u0404\u00ab\u00ac\u00ad\u00ae\u0407' +
+                '\u00b0\u00b1\u0406\u0456\u0491\u00b5\u00b6\u00b7\u0451\u2116\u0454\u00bb\u0458\u0405\u0455\u0457' +
+                '\u0410\u0411\u0412\u0413\u0414\u0415\u0416\u0417\u0418\u0419\u041a\u041b\u041c\u041d\u041e\u041f' +
+                '\u0420\u0421\u0422\u0423\u0424\u0425\u0426\u0427\u0428\u0429\u042a\u042b\u042c\u042d\u042e\u042f' +
+                '\u0430\u0431\u0432\u0433\u0434\u0435\u0436\u0437\u0438\u0439\u043a\u043b\u043c\u043d\u043e\u043f' +
+                '\u0440\u0441\u0442\u0443\u0444\u0445\u0446\u0447\u0448\u0449\u044a\u044b\u044c\u044d\u044e\u044f';
+            decoders.push({ decode: bytes => Array.from(bytes, b => b < 128 ? String.fromCharCode(b) : upper[b - 128]).join('') });
+        }
+    }
+    for (const key of ['cut', 'copy', 'paste', 'select all', 'undo', 'redo', 'delete']) {
+        const label = map[key];
+        const variants = key === 'select all' ? [label, label.replace('\u0451', '\u0435')] : [label];
+        for (const text of variants) {
+            const bytes = Buffer.from(text, 'utf8');
+            for (const alias of [text, bytes.toString('latin1'), ...decoders.map(d => d.decode(bytes))]) {
+                map[alias.trim().toLowerCase()] = label;
+            }
+        }
+    }
+    return map;
+}
+
+const CONTEXT_MENU_RU_JS = serializeAsciiJsObject(contextMenuRuMap());
+
+// Keep native mnemonic and accelerator markup. Never match a substring
+// of an arbitrary chat name, or a property inherited from Object.prototype.
+function lookupContextMenuCommand(map, label) {
+    const tab = label.indexOf('\t');
+    const title = (tab < 0 ? label : label.slice(0, tab)).trim();
+    const mnemonic = title.startsWith('&') ? '&' : '';
+    const key = title.slice(mnemonic.length).toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(map, key)) return '';
+    return mnemonic + map[key] + (tab < 0 ? '' : label.slice(tab));
+}
+
 function isAntigravityRunning() {
     try {
         if (isMac) {
@@ -640,16 +691,17 @@ async function runPatch() {
             if (preloadContent.includes(beginMarker)) {
                 preloadContent = preloadContent.substring(0, preloadContent.indexOf(beginMarker)).trim();
             }
-            const ctxMapCode = `const ctxMap = ${serializeAsciiJsObject(CONTEXT_MENU_RU_ASCII)};`;
+            const ctxMapCode = `const ctxMap = ${CONTEXT_MENU_RU_JS};`;
             const showContextMenuPatchedBlock = `showContextMenu: (items) => {
         // ANTIGRAVITY PRELOAD CONTEXT MENU TRANSLATE
         ${ctxMapCode}
+        ${lookupContextMenuCommand}
         const activeLang = (typeof window !== 'undefined' && typeof window.__antigravity_get_lang === 'function')
             ? window.__antigravity_get_lang()
             : ((typeof localStorage !== 'undefined' && (localStorage.getItem('antigravity_ui_lang') || localStorage.getItem('antigravity_lang'))) || '');
         const mapItems = (arr) => Array.isArray(arr) ? arr.map(i => {
             const c = Object.assign({}, i);
-            if (c.label && typeof c.label === 'string') {
+            if (!c.__agNoRuFallback && c.label && typeof c.label === 'string') {
                 if (activeLang === 'en') {
                     c.__agNoRuFallback = true;
                 } else if (activeLang && activeLang !== 'ru') {
@@ -658,8 +710,8 @@ async function runPatch() {
                         c.label = window.__antigravity_translate_string(c.label);
                     }
                 } else {
-                    const k = c.label.trim().toLowerCase();
-                    c.label = ctxMap[k] || (typeof window !== 'undefined' && typeof window.__antigravity_translate_string === 'function' ? window.__antigravity_translate_string(c.label) : c.label);
+                    const translated = lookupContextMenuCommand(ctxMap, c.label);
+                    c.label = translated || (typeof window !== 'undefined' && typeof window.__antigravity_translate_string === 'function' ? window.__antigravity_translate_string(c.label) : c.label);
                 }
             }
             if (Array.isArray(c.submenu)) c.submenu = mapItems(c.submenu);
@@ -1345,12 +1397,13 @@ __agMacInitHook();
         const ipcHandlersExtracted = path.join(tempDir, 'dist', 'ipcHandlers.js');
         if (fs.existsSync(ipcHandlersExtracted)) {
             let ipcContent = fs.readFileSync(ipcHandlersExtracted, 'utf8');
-            const ipcMapCode = `const CONTEXT_MENU_RU_MAP = ${serializeAsciiJsObject(CONTEXT_MENU_RU_ASCII)};`;
+            const ipcMapCode = `const CONTEXT_MENU_RU_MAP = ${CONTEXT_MENU_RU_JS};`;
             const ipcPatchHeader = `// ANTIGRAVITY CONTEXT MENU LOCALIZATION PATCH
 ${ipcMapCode}
+${lookupContextMenuCommand}
 function translateContextMenuLabel(lbl, noRuFallback) {
     if (noRuFallback || !lbl || typeof lbl !== 'string') return lbl;
-    return CONTEXT_MENU_RU_MAP[lbl.trim().toLowerCase()] || lbl;
+    return lookupContextMenuCommand(CONTEXT_MENU_RU_MAP, lbl) || lbl;
 }
 function buildContextMenuTemplate(items, onSelect) {`;
             if (!ipcContent.includes('ANTIGRAVITY CONTEXT MENU LOCALIZATION PATCH')) {

@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.3-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.3-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-플랫폼-및-ide-지원-솔직한-현황)
 [![Languages](https://img.shields.io/badge/언어-12개%20(OS%20자동%20감지)-8b5cf6.svg)](#-4-12개-언어-5h1w-할당량-채팅-북마크-및-데일리-ux)
@@ -142,6 +142,8 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 - **12개 언어 네이티브 IDE 번역 (`0` 키):** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO`(로케일당 `9,270+` UI 및 플러그인 용어, OS 자동 감지, IndexedDB 지연 로딩).
 - **항상 보이는 `5h / 1w` 모델 할당량 바** (제공: [@BasimovIF-AI](https://github.com/BasimovIF-AI)): 모델 선택기 바로 옆에 `agy usage --json` 기반 실시간 에메랄드(`5h`) + 인디고(`1w`) 할당량 바를 표시하며, 모델 전환 시 즉시 동기화됩니다.
+- **[@Vldmrkh](https://github.com/Vldmrkh)** — Claude Code `Stop` 훅 수정([crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)) 및 **Kiro IDE** 증분 파서([crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)).
+- **커뮤니티 진단 및 아이디어:** **[@DiMaSta16](https://github.com/DiMaSta16)**(Remote-SSH `remoteWindowSecurity.js` 분석, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)), **[@Soodoqie](https://github.com/Soodoqie)**([Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)), **[@kuko21061-prog](https://github.com/kuko21061-prog)**([Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)), **Nilesh Sharma**(`maxChars`).
 - **로컬 채팅 북마크 (`🔖`):** 커서 옆에서 어떤 메시지든 인라인 라벨과 함께 고정해 원클릭으로 핵심 결정으로 점프할 수 있습니다(채팅별 완전 분리, 시각적 잡음 제로).
 - **매일 쓰기 좋은 디테일:** 채팅 너비 프리셋(`Std / 960px / 1200px / Full`), 원클릭 Markdown `.md` 내보내기, **7단계 대화형 UI 투어** + 12개 언어 로컬 `/guide`, **AntiGravity Wrapped 2026**(13개 로컬 스토리 슬라이드 + 프라이버시 안전 PNG 카드), 멀티 모니터 창 위치 기억, Windows 트레이 복원, macOS `codesign` 및 `mac_updater.cjs`.
 

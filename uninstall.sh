@@ -125,13 +125,15 @@ for CFG_PATH in "$TARGET_HOME/.gemini/config/mcp_config.json" "$TARGET_HOME/.gem
 const fs = require("fs");
 const p = process.argv[1];
 try {
-  const cfg = JSON.parse(fs.readFileSync(p, "utf8"));
-  if (cfg && cfg.mcpServers && cfg.mcpServers["antigravity-features-v2"]) {
+  const cfg = JSON.parse(fs.readFileSync(p, "utf8").replace(/^\uFEFF/, ""));
+  const bundled = cfg?.mcpServers?.crossmem?.args?.[0] === require("path").join(process.argv[2], "crossmem-bundle", "bin", "crossmem.js");
+  if (bundled || cfg?.mcpServers?.["antigravity-features-v2"]) {
     delete cfg.mcpServers["antigravity-features-v2"];
+    if (bundled) delete cfg.mcpServers.crossmem;
     fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n", "utf8");
   }
 } catch (e) {}
-' "$CFG_PATH"
+' "$CFG_PATH" "$INSTALL_DIR"
     fi
 done
 

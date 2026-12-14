@@ -1,11 +1,11 @@
 {
-  "version": "5.7.2",
-  "crossmemVersion": "1.12.2",
+  "version": "5.7.3",
+  "crossmemVersion": "1.12.3",
   "channel": "stable",
-  "backendApiVersion": 21,
-  "releasedAt": "2026-12-13T02:06:00.000Z",
-  "changelog": "AntiGravity Features v5.7.2 + CrossMem v1.12.2 (Stable): исправлено залипание 0% и «Умного сжатия» в новых чатах Codex Desktop (`local:client-new-thread:` + мульти-`<main>`), переведена проверка хуков Codex на строгое JSON-RPC рукопожатие, прямой нативный `codex.exe` и 0-мс fast-path, добавлен заметный янтарный индикатор и 12-язычный баннер Trust в шапке/поповере Codex, автоматическое включение `every_turn` при первом подключении AI-провайдера и убран ложный красный сигнал от штатного мультиоконного `port 39228 notice: EADDRINUSE` в самодиагностике.",
-  "requiresRestart": false,
+  "backendApiVersion": 23,
+  "releasedAt": "2026-12-14T05:35:00.000Z",
+  "changelog": "AntiGravity Features v5.7.3 + CrossMem v1.12.3. Автоматическая починка подключения MCP CrossMem при обновлении, полноценный онбординг Claude Code и обновлённые скиллы, единый дизайн всех всплывающих окон, ускоренное Умное сжатие длинных чатов, перевод контекстного меню CP1251, точная диагностика окон Remote SSH и выбор локальных серверов OpenAI / Ollama для каждой задачи. Спасибо @DiMaSta16, @Soodoqie, @kuko21061-prog, Varim и Nilesh Sharma за диагностику и идеи! После обновления перезапустите приложение.",
+  "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",
     "index.js",

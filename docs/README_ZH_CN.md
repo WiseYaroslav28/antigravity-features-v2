@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.3-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.3-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-平台与-ide-支持真实状态)
 [![Languages](https://img.shields.io/badge/语言-12%20种%20(自动检测系统)-8b5cf6.svg)](#-4-12-种语言5h1w-配额聊天书签与日常体验)
@@ -142,6 +142,8 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 - **12 种语言原生 IDE 翻译（`0` 密钥）：** `EN`、`RU`、`UK`、`DE`、`ES`、`FR`、`PT-BR`、`TR`、`ZH-CN`、`ZH-TW`、`JA`、`KO`（每种语言 `9,270+` 条界面与插件词条，自动检测系统语言，按需懒加载至 IndexedDB）。
 - **常驻可见的 `5h / 1w` 模型配额条**（由 [@BasimovIF-AI](https://github.com/BasimovIF-AI) 贡献）：通过 `agy usage --json` 在模型选择器旁实时显示翠绿（`5h`）+ 靛蓝（`1w`）双配额条，切换模型即时同步。
+- **[@Vldmrkh](https://github.com/Vldmrkh)** — Claude Code `Stop` 钩子修复（[crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)）与 **Kiro IDE** 增量解析器（[crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)）。
+- **社区诊断与建议：** **[@DiMaSta16](https://github.com/DiMaSta16)**（AntiGravity 2.40+ Remote-SSH `remoteWindowSecurity.js` 根因分析，[Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)）、**[@Soodoqie](https://github.com/Soodoqie)**（[Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)）、**[@kuko21061-prog](https://github.com/kuko21061-prog)**（[Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)）与 **Nilesh Sharma**（`maxChars`）。
 - **本地聊天书签（`🔖`）：** 在光标旁即可为任意消息添加行内标签，一键跳回关键结论（严格按单对话隔离，界面清爽无干扰）。
 - **日常体验打磨：** 聊天宽度预设（`Std / 960px / 1200px / Full`）、一键导出 Markdown `.md`、**7 步交互式 UI 引导** + 12 种语言本地 `/guide`、**AntiGravity Wrapped 2026**（13 页本地年度回顾卡片 + 隐私安全 PNG 分享图）、多显示器窗口位置记忆、Windows 托盘恢复，以及 macOS `codesign` 与 `mac_updater.cjs`。
 

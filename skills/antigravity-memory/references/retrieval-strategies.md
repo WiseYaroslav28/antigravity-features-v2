@@ -24,6 +24,6 @@ Every `search_conversations` response begins with a live capabilities summary:
 - Inspect `↳ Related:` lines on top hits or call `get_related_conversations({ conversationId })`.
 - Graph edges connect chats via shared edited file paths, code symbols, explicit `conversation://` links, and adjacent same-project sessions — ideal when a bug fix was split across 2–3 follow-up threads.
 
-## 3. Pairing with CrossMem (`v5.x`)
-- Found an old AntiGravity chat via ONNX semantic search (`vector=ON`) that contains an enduring architectural rule? Record or update the canonical rule in CrossMem via `memory_save` so Codex and Claude sessions in the same project also see it.
-- Need to search **Codex Desktop** or **Claude** chats, view **3-plane Chronicle cards**, or locate indexed **screenshots/PDFs**? Switch to the `crossmem` skill (`memory_pipeline` / `memory_media`).
+## 3. Pairing with CrossMem (`v5.x` / `CrossMem v1.12+`)
+- Found an old AntiGravity chat via ONNX semantic search (`vector=ON`) that contains an enduring architectural rule? Record or surgically update (`factOperations`) the canonical rule in CrossMem via `memory_save` so Codex, Claude, OpenCode, and Kiro sessions in the same project also see it.
+- Need to search **Codex**, **Claude**, **OpenCode**, **Kiro**, or local **Markdown/Obsidian (`knowledge`)** docs, batch-expand **3-plane Chronicle pointers** (`focusItemIds`), or locate indexed **screenshots/PDFs**? Switch to the `crossmem` skill (`memory_pipeline` / `memory_showcase` / `memory_media`).

@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.3-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.3-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-プラットフォームと-ide-のサポート正直な対応状況)
 [![Languages](https://img.shields.io/badge/言語-12%20言語%20(OS%20自動検出)-8b5cf6.svg)](#-4-12-言語5h1w-クォータチャットブックマーク日常-ux)
@@ -142,6 +142,8 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 - **12 言語ネイティブ IDE 翻訳（キー `0` 個）：** `EN`、`RU`、`UK`、`DE`、`ES`、`FR`、`PT-BR`、`TR`、`ZH-CN`、`ZH-TW`、`JA`、`KO`（各言語 `9,270+` の UI＆プラグイン用語、OS 自動検出、IndexedDB への遅延読み込み）。
 - **常時表示の `5h / 1w` モデルクォータバー**（[@BasimovIF-AI](https://github.com/BasimovIF-AI) 氏による提供）：`agy usage --json` によるライブのエメラルド（`5h`）＋ インディゴ（`1w`）クォータバーをモデル選択のすぐ横に常時表示し、モデル切替時に即座に同期。
+- **[@Vldmrkh](https://github.com/Vldmrkh)** — Claude Code `Stop` フック修正（[crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)）および **Kiro IDE** パーサー（[crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)）。
+- **コミュニティの診断とアイデア：** **[@DiMaSta16](https://github.com/DiMaSta16)**（Remote-SSH `remoteWindowSecurity.js` 解析、[Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)）、**[@Soodoqie](https://github.com/Soodoqie)**（[Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)）、**[@kuko21061-prog](https://github.com/kuko21061-prog)**（[Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)）、**Nilesh Sharma**（`maxChars`）。
 - **ローカルチャットブックマーク（`🔖`）：** カーソル横から任意のメッセージにインラインラベル付きでピン留めし、重要な意思決定へ 1 クリックでジャンプ（チャット単位で完全独立、画面を散らかしません）。
 - **日常の使い勝手：** チャット幅プリセット（`Std / 960px / 1200px / Full`）、1 クリック Markdown `.md` エクスポート、**7 ステップ対話型 UI ツアー** ＋ 12 言語ローカル `/guide`、**AntiGravity Wrapped 2026**（13 枚のローカルストーリースライド ＋ プライバシー配慮 PNG カード）、マルチモニターのウィンドウ配置記憶、Windows トレイ復元、macOS `codesign` ＆ `mac_updater.cjs`。
 

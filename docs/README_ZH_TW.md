@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.6.3-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.8.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.3-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-平台與-ide-支援真實狀態)
 [![Languages](https://img.shields.io/badge/語言-12%20種%20(自動偵測系統)-8b5cf6.svg)](#-4-12-種語言5h1w-配額對話書籤與日常體驗)
@@ -142,6 +142,8 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 - **12 種語言原生 IDE 翻譯（`0` 金鑰）：** `EN`、`RU`、`UK`、`DE`、`ES`、`FR`、`PT-BR`、`TR`、`ZH-CN`、`ZH-TW`、`JA`、`KO`（每種語系 `9,270+` 筆 UI 與外掛詞條、自動偵測作業系統語言、延遲載入至 IndexedDB）。
 - **常駐顯示的 `5h / 1w` 模型配額條**（由 [@BasimovIF-AI](https://github.com/BasimovIF-AI) 貢獻）：透過 `agy usage --json` 在模型選擇器旁即時顯示翠綠（`5h`）+ 靛藍（`1w`）雙配額條，切換模型瞬間同步。
+- **[@Vldmrkh](https://github.com/Vldmrkh)** — Claude Code `Stop` 鉤子修正（[crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)）與 **Kiro IDE** 增量解析器（[crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)）。
+- **社群診斷與建議：** **[@DiMaSta16](https://github.com/DiMaSta16)**（AntiGravity 2.40+ Remote-SSH `remoteWindowSecurity.js` 根因分析，[Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)）、**[@Soodoqie](https://github.com/Soodoqie)**（[Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)）、**[@kuko21061-prog](https://github.com/kuko21061-prog)**（[Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)）與 **Nilesh Sharma**（`maxChars`）。
 - **本機對話書籤（`🔖`）：** 在游標旁即可為任一訊息加上行內標籤，一鍵跳回關鍵決策（嚴格逐對話隔離，零雜亂干擾）。
 - **日常細節打磨：** 對話寬度預設（`Std / 960px / 1200px / Full`）、一鍵匯出 Markdown `.md`、**7 步驟互動式 UI 導覽** + 12 語言本機 `/guide`、**AntiGravity Wrapped 2026**（13 頁本機年度故事卡片 + 保護隱私的 PNG 圖片）、多螢幕視窗幾何記憶、Windows 系統匣還原，以及 macOS `codesign` 與 `mac_updater.cjs`。
 

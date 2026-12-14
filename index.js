@@ -9,18 +9,9 @@ import https from "https";
 import os from "os";
 import { fileURLToPath, pathToFileURL } from 'url';
 import { createRequire } from 'module';
-import { exec, execFile, execFileSync, execSync, spawn } from 'child_process';
+import { execFile, execFileSync, execSync, spawn } from 'child_process';
 import crypto from "crypto";
 import { startBackupLoop, runBackupCycle } from "./backup_manager.js";
-import { syncMemoryGraph, getMemoryGraphStats, getRelatedConversations, getGraphBoostMap } from "./memory_graph.js";
-import {
-  getVectorStatus,
-  startVectorInstallAndIndex,
-  syncVectorIndex,
-  searchVectorsLocal,
-  uninstallVectorRuntime,
-  normalizeVectorProfile
-} from "./memory_vectors.js";
 import {
   getByokStatus,
   addByokKey,
@@ -33,11 +24,15 @@ import {
 import {
   loadModulesRegistry,
   resolveCrossmemRoot,
+  connectAgyMemory,
+  watchAgyContext,
+  watchAgyStatus,
   getCrossmemDetailedStatus,
   ensureCrossmemWebUi,
   runCrossmemDesktopSetup,
   createCrossmemCodexShortcut,
   runSmartCompactPlan,
+  runSmartCompactStream,
   runSmartCompactCompile,
   runSmartCompactEnrichMedia,
   runSmartCompactEnrichBatch,
@@ -77,6 +72,7 @@ import {
   stopCrossmemChronicleWatcher,
   startCrossmemHotCliBroker,
   syncCrossmemFromRelease,
+  autoHealBundledCrossmemMcpOnce,
   runSmartCompactSaveHandoff,
   ensureCrossmemCoreDaemon,
   startCrossmemCoreDaemonLease,
@@ -135,7 +131,7 @@ const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 21; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 23; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -285,6 +281,20 @@ const CROSSMEM_HOME_DIR = (process.env.CROSSMEM_HOME || "").trim()
 const CROSSMEM_CONFIG_FILE = path.join(CROSSMEM_HOME_DIR, "config.json");
 const CROSSMEM_DB_FILE = path.join(CROSSMEM_HOME_DIR, "memory.db");
 const BOOKMARKS_FILE = path.join(__dirname, "backups", "bookmarks.json");
+
+// Older, standalone AGY installations retain the original stores and indexes.
+// Modern installations always go through CrossMem, even before its HTTP daemon is ready.
+const sharedMemory = await connectAgyMemory(__dirname, { settingsFile: SETTINGS_FILE, bookmarksFile: BOOKMARKS_FILE });
+if (sharedMemory) process.once('exit', () => { try { sharedMemory.close(); } catch {} });
+// Only standalone / pre-shared-Core installations need AGY's old graph and
+// vector engines. Keep these out of the normal import graph and out of status,
+// diagnostics and MCP as long as the shared backend is authoritative.
+const legacyGraph = sharedMemory ? null : await import('./memory_graph.js');
+const legacyVectors = sharedMemory?.normalizeVectorProfile ? null : await import('./memory_vectors.js');
+const normalizeVectorProfile = sharedMemory?.normalizeVectorProfile || legacyVectors.normalizeVectorProfile;
+const searchSourceIds = sharedMemory?.sourceIds || ['agy', 'codex', 'claude'];
+const graphSummary = () => sharedMemory ? sharedMemory.graphStats() : legacyGraph.getMemoryGraphStats(MEMORY_GRAPH_DB);
+
 
 let _cachedSqliteCtor = undefined;
 function getNodeSqliteCtor() {
@@ -491,6 +501,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   contextAutoPopup: true,
   contextThreshold: 80,
   chatWidth: "default",
+  showSearchButton: true, showMemoryButton: true, showBookmarksButton: true, showContextButton: true,
   promptNavEnabled: true,
   quotaEnabled: true,
   hideUpgradeBanner: false,
@@ -521,6 +532,10 @@ function sanitizeToolkitSettings(raw) {
     contextAutoPopup: merged.contextAutoPopup !== false,
     contextThreshold: Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80,
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
+    showSearchButton: merged.showSearchButton !== false,
+    showMemoryButton: merged.showMemoryButton !== false,
+    showBookmarksButton: merged.showBookmarksButton !== false,
+    showContextButton: merged.showContextButton !== false,
     promptNavEnabled: merged.promptNavEnabled !== false,
     quotaEnabled: merged.quotaEnabled !== false,
     hideUpgradeBanner: merged.hideUpgradeBanner === true,
@@ -606,6 +621,13 @@ function writeSettingsToCrossmemDb(settingsObj) {
 
 function getSettings() {
   try {
+    if (sharedMemory) {
+      const current = sharedMemory.getStore().getSettings();
+      current.toolkitSettings = sanitizeToolkitSettings(current.toolkitSettings);
+      if (!VALID_UI_LANGS.has(current.uiLang)) delete current.uiLang;
+      if (!VALID_UI_LANGS.has(current.preferredLocale) || current.preferredLocale === 'en') delete current.preferredLocale;
+      return { ...current, authoritative: true };
+    }
     let parsed = null;
     const fromDb = readSettingsFromCrossmemDb();
     let legacyJson = null;
@@ -706,11 +728,24 @@ function saveSettings(patch) {
     if (typeof patch.preferredLocale === "string" && patch.preferredLocale !== "en" && VALID_UI_LANGS.has(patch.preferredLocale)) {
       next.preferredLocale = patch.preferredLocale;
     }
+    if (sharedMemory) {
+      const delta = {};
+      for (const key of ['uiLang', 'preferredLocale', 'autoUpdate', 'updateChannel']) {
+        if (patch[key] !== undefined && next[key] !== undefined) delta[key] = next[key];
+      }
+      if (patch.toolkitSettings && next.toolkitSettings) {
+        delta.toolkitSettings = Object.fromEntries(Object.entries(next.toolkitSettings)
+          .filter(([key, value]) => value !== undefined && Object.hasOwn(patch.toolkitSettings, key)));
+      }
+      sharedMemory.getStore().saveSettings(delta);
+      return getSettings();
+    }
     if (searchChanged && next.toolkitSettings) {
       writeCrossmemGlobalSearchSync(next.toolkitSettings, next.searchSyncedAt);
     }
   }
-  // Authoritative unified store: ~/.crossmem/memory.db (`settings` table)
+  if (sharedMemory) return cur;
+  // Legacy CrossMem versions store an independent AGY snapshot.
   writeSettingsToCrossmemDb(next);
   // Mirror to backups/settings.json for backward compatibility & safe rollback
   try {
@@ -721,6 +756,7 @@ function saveSettings(patch) {
 }
 
 function getBookmarksStore() {
+  if (sharedMemory) return sharedMemory.getStore().getBookmarks();
   try {
     const dbAgy = readCrossmemSettingsScope("ide:antigravity");
     if (dbAgy && dbAgy.bookmarks && typeof dbAgy.bookmarks === "object" && !Array.isArray(dbAgy.bookmarks)) {
@@ -737,7 +773,8 @@ function getBookmarksStore() {
   return {};
 }
 
-function saveBookmarksStore(rawStore) {
+function saveBookmarksStore(rawStore, changes) {
+  if (sharedMemory) return sharedMemory.getStore().saveBookmarks(rawStore, changes);
   const src = (rawStore && typeof rawStore === "object" && !Array.isArray(rawStore)) ? rawStore : {};
   const keys = Object.keys(src);
   if (keys.length > 200) {
@@ -810,26 +847,49 @@ let versionTransition = null;
 let hotUpdateNotice = null;
 let lastUiHeartbeatAt = 0;
 let lastUiVersion = null;
-let cachedLocMeta = { mtimeMs: 0, size: 0, hash: null, content: null };
+const requirePanel = createRequire(import.meta.url);
+let cachedLocMeta = null;
+let panelProvider = null;
 
 function getLocalizationFileMeta(includeContent = false) {
   try {
-    if (!fs.existsSync(LOCALIZATION_FILE)) return null;
-    const st = fs.statSync(LOCALIZATION_FILE);
-    if (
-      cachedLocMeta.mtimeMs !== st.mtimeMs ||
-      cachedLocMeta.size !== st.size ||
-      !cachedLocMeta.hash ||
-      (includeContent && cachedLocMeta.content === null)
-    ) {
-      const content = fs.readFileSync(LOCALIZATION_FILE, 'utf8');
-      const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 16);
-      cachedLocMeta = { mtimeMs: st.mtimeMs, size: st.size, hash, content };
+    const stat = fs.statSync(LOCALIZATION_FILE);
+    const revision = [stat.mtimeMs, stat.ctimeMs, stat.size].join(':');
+    const sameShell = cachedLocMeta?.revision === revision;
+    const shell = sameShell ? cachedLocMeta.shell : fs.readFileSync(LOCALIZATION_FILE, 'utf8').replace(/\r\n/g, '\n');
+    let content = shell, panelHash = null, provider = 'snapshot';
+    try {
+      const root = resolveCrossmemRoot(__dirname)?.root;
+      if (!root) throw Error('No installed CrossMem');
+      const filename = path.join(root, 'src', 'ui_bundle.cjs');
+      const moduleStat = fs.statSync(filename);
+      const key = [filename, moduleStat.mtimeMs, moduleStat.ctimeMs, moduleStat.size].join(':');
+      if (panelProvider?.key !== key) {
+        delete requirePanel.cache[requirePanel.resolve(filename)];
+        const shared = requirePanel(filename);
+        if (shared.api !== 1 || shared.capabilities?.bookmarks !== 1 || shared.capabilities?.desktop !== 1) throw Error('Unsupported panel API');
+        panelProvider = { key, deliver: shared.createAgyDelivery() };
+      }
+      const panel = panelProvider.deliver(shell);
+      content = panel.content;
+      panelHash = panel.hash;
+      provider = 'crossmem';
+    } catch {
+      if (sameShell && cachedLocMeta.panelHash) {
+        content = cachedLocMeta.content;
+        panelHash = cachedLocMeta.panelHash;
+        provider = 'last-good';
+      }
     }
-    return includeContent
-      ? cachedLocMeta
-      : { mtimeMs: cachedLocMeta.mtimeMs, size: cachedLocMeta.size, hash: cachedLocMeta.hash };
-  } catch (e) {
+    if (!sameShell || cachedLocMeta.panelHash !== panelHash) {
+      const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 16);
+      cachedLocMeta = { revision, shell, hash, content, panelHash };
+    }
+    return {
+      hash: cachedLocMeta.hash, panelHash, provider, mtimeMs: stat.mtimeMs, size: stat.size,
+      ...(includeContent ? { content } : {}),
+    };
+  } catch {
     return null;
   }
 }
@@ -992,7 +1052,7 @@ const __contextUsageCache = new Map();
 const __sideChatTitleCache = new Map();
 
 function readSideChatSnippet(tPath, convId, st) {
-  const key = `${convId}:${st.size}:${Math.floor(st.mtimeMs)}`;
+  const key = [convId, st.ino, st.size, st.mtimeMs, st.ctimeMs].join(':');
   const cached = __sideChatTitleCache.get(key);
   if (cached !== undefined) return cached;
   let title = '';
@@ -1024,16 +1084,11 @@ function readSideChatSnippet(tPath, convId, st) {
   return title;
 }
 
-async function listSideChatsForParent(parentId) {
-  if (!parentId || !UUID_V4_RE.test(parentId)) {
-    return { ok: true, parentId: '', sideChats: [] };
-  }
+async function readSideChatIds(parentId) {
+  if (!UUID_V4_RE.test(parentId)) return [];
   const sqlite = await getNodeSqliteModule();
-  if (!sqlite || !fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) {
-    return { ok: true, parentId, sideChats: [] };
-  }
+  if (!sqlite || !fs.existsSync(ANTIGRAVITY_SUMMARIES_DB)) return [];
   let db = null;
-  let childIds = [];
   try {
     db = new sqlite.DatabaseSync(ANTIGRAVITY_SUMMARIES_DB, { readOnly: true });
     let rows = [];
@@ -1053,15 +1108,17 @@ async function listSideChatsForParent(parentId) {
         rows = [];
       }
     }
-    childIds = rows
+    return rows
       .map((r) => String(r.conversation_id || '').trim())
       .filter((id) => UUID_V4_RE.test(id) && id !== parentId);
-  } catch {
-    childIds = [];
   } finally {
     try { if (db) db.close(); } catch {}
   }
+}
 
+async function listSideChatsForParent(parentId) {
+  if (!UUID_V4_RE.test(parentId)) return { ok: true, parentId: '', sideChats: [] };
+  const childIds = await readSideChatIds(parentId);
   const sideChats = [];
   for (const cid of childIds) {
     const tPath = path.join(ANTIGRAVITY_BRAIN_DIR, cid, '.system_generated', 'logs', 'transcript.jsonl');
@@ -1093,7 +1150,7 @@ function readConversationContextUsage(convId) {
     const st = fs.statSync(tPath);
     if (!st.size) return { available: false, reason: 'empty_transcript' };
 
-    const cacheKey = `${convId}:${st.size}:${Math.floor(st.mtimeMs)}`;
+    const cacheKey = [convId, st.ino, st.size, st.mtimeMs, st.ctimeMs].join(':');
     const cached = __contextUsageCache.get(cacheKey);
     if (cached) return cached;
 
@@ -2017,10 +2074,37 @@ function fuseFtsAndVectorRrf(ftsItems, vecItems, opts = {}) {
   return fused.slice(0, limit).map((x) => x.item);
 }
 
+async function searchConversationMemory(opts) {
+  const scope = opts.scope || 'all';
+  const id = (opts.convId || '').replace(/^agy:/, '');
+  if (!['project', 'all', 'current'].includes(scope)) return { ok: false, error: 'invalid_scope', results: [] };
+  if (scope === 'current' && !id) return { ok: false, error: 'conversation_required', results: [] };
+  if (sharedMemory) return sharedMemory.search(opts);
+  // The old local FTS index has no project boundary. Never retry a scoped
+  // request with a wider filter, even when the Core endpoint is offline.
+  if (scope === 'project' || (scope === 'current' && !UUID_V4_RE.test(id)) ||
+      (opts.sources && !opts.sources.includes('agy'))) {
+    return { ok: false, error: 'scope_requires_crossmem', results: [] };
+  }
+  return searchConversationsLocal({ ...opts, convId: id });
+}
+
+async function relatedConversationMemory(convId, opts) {
+  if (sharedMemory) return sharedMemory.related(convId, opts);
+  if (!fs.existsSync(MEMORY_GRAPH_DB)) await legacyGraph.syncMemoryGraph(MEMORY_GRAPH_DB);
+  return legacyGraph.getRelatedConversations(MEMORY_GRAPH_DB, convId, opts);
+}
+
+async function readConversationMemory(opts) {
+  if (sharedMemory) return sharedMemory.turns(opts);
+  return readConversationTurnsWindow(opts);
+}
+
 async function searchConversationsLocal(opts = {}) {
   const t0 = Date.now();
   const rawQuery = String(opts.query || '').trim();
-  const scope = opts.scope === 'current' ? 'current' : 'all';
+  const scope = opts.scope || 'all';
+  if (!['all', 'current'].includes(scope)) return { ok: false, error: 'invalid_scope', results: [] };
   const convId = (opts.convId && UUID_V4_RE.test(opts.convId)) ? opts.convId : '';
   const role = (opts.role === 'user' || opts.role === 'agent') ? opts.role : 'all';
   const includeSubagents = !!opts.includeSubagents;
@@ -2034,7 +2118,7 @@ async function searchConversationsLocal(opts = {}) {
   const candidatePoolCap = (rerankRequested && scope === 'all') ? Math.max(limit, 12) : limit;
   let capabilities = getSearchCapabilitiesSnapshot(smartSearch, graphEnabled, null, false);
   const graphBoostMap = (scope === 'all' && graphEnabled && convId)
-    ? await getGraphBoostMap(MEMORY_GRAPH_DB, convId)
+    ? await legacyGraph.getGraphBoostMap(MEMORY_GRAPH_DB, convId)
     : null;
 
   const { rawTerms, stemmedTerms } = extractSearchTerms(rawQuery, smartSearch);
@@ -2044,7 +2128,7 @@ async function searchConversationsLocal(opts = {}) {
   }
 
   const vecPromise = (vectorRequested && rawQuery.length >= 2)
-    ? searchVectorsLocal(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, {
+    ? legacyVectors.searchVectorsLocal(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, {
         query: rawQuery,
         modelProfile: vectorModel,
         scope,
@@ -2672,6 +2756,170 @@ async function readConversationTurnsWindow(opts = {}) {
   };
 }
 
+// The four pre-panel HTTP routes are aliases for the same Core operations.
+function vectorOptions(settings, params = new URLSearchParams()) {
+  return {
+    model: normalizeVectorProfile(params.get('model') || settings.vectorModel),
+    provider: normalizeEmbeddingProviderAgy(params.get('provider') || settings.embeddingProvider),
+    ollamaModel: String(params.get('ollamaModel') || settings.ollamaEmbedModel || '').trim() || 'bge-m3',
+    geminiModel: String(params.get('geminiModel') || settings.geminiEmbedModel || '').trim() || 'gemini-embedding-001',
+  };
+}
+
+async function vectorStatusForHost(options) {
+  if (!sharedMemory && options.provider === 'onnx') {
+    return legacyVectors.getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, options.model);
+  }
+  const status = await fetchCrossmemDaemonJson('/api/vectors/status?' + new URLSearchParams(options), { timeoutMs: 4000 });
+  return status || { ok: false, embeddingProvider: options.provider, modelProfile: options.model,
+    modelReady: false, busy: false, phase: 'error', lastError: 'CrossMem Core Daemon offline (port 39229)' };
+}
+
+async function vectorAction(action, settings, params) {
+  if (action === 'uninstall') {
+    const result = sharedMemory
+      ? await fetchCrossmemDaemonJson('/api/vectors/uninstall', { method: 'POST', body: { targetIde: 'agy' } })
+      : await legacyVectors.uninstallVectorRuntime(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB);
+    if (!result?.ok) throw new Error(result?.error || 'CrossMem vector runtime unavailable');
+    if (!sharedMemory) saveSettings({ toolkitSettings: { vectorEnabled: false } });
+    return { ...result, vectorEnabled: false };
+  }
+  const options = vectorOptions(settings, params);
+  const { model, provider, ollamaModel, geminiModel } = options;
+  const enabled = settings.vectorEnabled === true;
+  if (action === 'status') {
+    return { ...await vectorStatusForHost(options), embeddingProvider: provider,
+      vectorEnabled: enabled, savedModel: normalizeVectorProfile(settings.vectorModel) };
+  }
+  const install = action === 'install';
+  const profile = { embeddingProvider: provider, ollamaEmbedModel: ollamaModel, geminiEmbedModel: geminiModel };
+  if (install && !sharedMemory) saveSettings({ toolkitSettings: { ...profile, vectorEnabled: true, vectorModel: model } });
+  let status, started;
+  if (sharedMemory || provider !== 'onnx') {
+    const endpoint = install && (sharedMemory || provider === 'onnx') ? 'install' : 'sync';
+    const result = await fetchCrossmemDaemonJson('/api/vectors/' + endpoint, {
+      method: 'POST', body: { targetIde: 'agy', modelProfile: model, ...profile }, timeoutMs: 6000,
+    });
+    status = result?.status || result || { ok: false, phase: 'error', lastError: 'CrossMem Core Daemon offline' };
+    started = Boolean(result?.ok);
+  } else {
+    const run = install ? legacyVectors.startVectorInstallAndIndex : legacyVectors.syncVectorIndex;
+    void Promise.resolve(run(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, { modelProfile: model }))
+      .catch(err => log('[Vector] ' + err.message));
+    started = true;
+    status = await vectorStatusForHost(options);
+  }
+  return { ...status, embeddingProvider: provider, started, vectorEnabled: enabled || (install && started),
+    ...(install && started ? { savedModel: model } : {}) };
+}
+
+let stopStatusObserver = null, statusRetry;
+function signalHostStatus() {
+  // Do not expose a mixed shell/panel while a release is being applied.
+  if (isCheckingUpdate) return;
+  for (const client of contextStreams) client.statusChanged();
+}
+
+function observeHostStatus() {
+  if (stopStatusObserver || !contextStreams.size) return;
+  const files = [VERSION_FILE, LOCALIZATION_FILE, SETTINGS_FILE, BOOKMARKS_FILE, CROSSMEM_CONFIG_FILE];
+  const root = resolveCrossmemRoot(__dirname)?.root;
+  if (root) {
+    const manifest = path.join(root, 'src', 'ui_bundle.cjs');
+    files.push(manifest, path.join(root, 'package.json'));
+    try {
+      for (const file of requirePanel(manifest).agyFiles) files.push(path.join(root, 'src', file));
+    } catch { /* Embedded snapshot remains available. */ }
+  }
+  let failed = false;
+  function recover() {
+    failed = true;
+    stopStatusObserver = null;
+    if (!contextStreams.size) return;
+    signalHostStatus();
+    // Directory replacement, unsupported fs.watch, or a temporary SQLite lock.
+    clearTimeout(statusRetry);
+    statusRetry = setTimeout(() => {
+      statusRetry = null;
+      observeHostStatus();
+      if (stopStatusObserver) signalHostStatus();
+    }, 30000);
+    statusRetry.unref?.();
+  }
+  const stop = watchAgyStatus({
+    files, database: CROSSMEM_DB_FILE,
+    revision: () => sharedMemory
+      ? JSON.stringify([getSettings(), sharedMemory.getStore().bookmarkRevision()]) : '',
+    notify: signalHostStatus, onError: recover,
+  });
+  if (!failed) stopStatusObserver = stop;
+}
+function stopObservingHostStatus() {
+  clearTimeout(statusRetry);
+  statusRetry = null;
+  stopStatusObserver?.();
+  stopStatusObserver = null;
+}
+
+// Only invalidation hints cross the stream. Snapshot reads keep using the
+// native endpoints and the client's current-conversation checks.
+const contextStreams = new Set();
+function closeContextStreams() {
+  for (const close of contextStreams) close();
+}
+function serveContextEvents(req, res) {
+  const params = new URL(req.url, 'http://127.0.0.1:39228').searchParams;
+  const parentId = params.get('parentId') || '';
+  const convId = params.get('convId') || '';
+  const origin = req.headers.origin || '';
+  if (req.method !== 'GET' || !(isLocalRequestOriginAllowed(req) || origin === 'vscode-file://vscode-app')) {
+    res.writeHead(403).end(); return;
+  }
+  const shellOnly = !parentId && !convId && params.get('host') === 'agy';
+  if (!shellOnly && (!UUID_V4_RE.test(parentId) || !UUID_V4_RE.test(convId))) {
+    res.writeHead(400).end(); return;
+  }
+  if (contextStreams.size >= 32) { res.writeHead(503).end(); return; }
+  const now = Date.now();
+  const since = Math.max(now - 60000, Math.min(now, Number(params.get('since')) || now));
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache, no-transform',
+    'X-Accel-Buffering': 'no',
+  });
+  let stop, heartbeat;
+  function close() {
+    if (!contextStreams.delete(close)) return;
+    if (!contextStreams.size) stopObservingHostStatus();
+    lastUiHeartbeatAt = Date.now();
+    clearInterval(heartbeat);
+    stop?.();
+    if (!res.destroyed && !res.writableEnded) res.end();
+  }
+  close.statusChanged = () => send('data: {"status":true}\n\n');
+  contextStreams.add(close);
+  lastUiHeartbeatAt = Date.now();
+  res.once('close', close);
+  res.once('error', close);
+  function send(text) {
+    if (res.destroyed || res.writableEnded || !res.write(text)) close();
+  }
+  if (!shellOnly) stop = watchAgyContext({
+    brainDir: ANTIGRAVITY_BRAIN_DIR, summariesFile: ANTIGRAVITY_SUMMARIES_DB,
+    parentId, convId, since, readChildren: readSideChatIds,
+    notify: data => send('data: ' + JSON.stringify(data) + '\n\n'), onError: close,
+  });
+  if (contextStreams.has(close)) {
+    if (!statusRetry) observeHostStatus();
+    heartbeat = setInterval(() => {
+      lastUiHeartbeatAt = Date.now();
+      send(': keepalive\n\n');
+    }, 45000);
+    heartbeat.unref?.();
+    send(': connected\n\n');
+  }
+}
+
 // Tiny Local HTTP Control Server for 1-Click UI Restarts, Live Status, Locales & Context Monitor
 const controlServer = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -2792,6 +3040,8 @@ const controlServer = http.createServer(async (req, res) => {
     }
   }
 
+  if (reqPath === '/api/context-events') return serveContextEvents(req, res);
+
   if (reqPath === '/context-usage') {
     try {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
@@ -2887,11 +3137,14 @@ const controlServer = http.createServer(async (req, res) => {
       const rerankEngineParam = normalizeRerankEngineAgy(parsedUrl.searchParams.get('rerankEngine') || savedTk.rerankEngine);
       const includeSubagents = parsedUrl.searchParams.get('subagents') === '1';
       const limit = parsedUrl.searchParams.get('limit') || '25';
-      const rawSources = String(parsedUrl.searchParams.get('sources') || 'agy')
-        .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .filter((s) => s === 'agy' || s === 'codex' || s === 'claude');
-      const sourcesList = rawSources.length ? Array.from(new Set(rawSources)) : ['agy'];
+      const rawSources = (parsedUrl.searchParams.get('sources') ?? 'agy')
+        .split(',').map(value => value.trim().toLowerCase());
+      const sourcesList = [...new Set(rawSources.filter(source => searchSourceIds.includes(source)))];
+      if (!sourcesList.length) {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, results: [] }));
+        return;
+      }
       const hasExternalIde = sourcesList.some((s) => s !== 'agy') || !sourcesList.includes('agy');
       const needsCrossmemEngine = hasExternalIde
         || scope === 'project'
@@ -2899,7 +3152,8 @@ const controlServer = http.createServer(async (req, res) => {
         || (rerankEnabled && rerankEngineParam !== 'decision');
 
       let result = null;
-      if (needsCrossmemEngine && query.trim()) {
+      if (!sharedMemory && needsCrossmemEngine && query.trim() &&
+          (scope === 'all' || (scope === 'current' && convId) || (scope === 'project' && workspace.trim()))) {
         const cmParams = new URLSearchParams({
           q: query,
           scope: scope === 'current' ? 'current' : (scope === 'project' ? 'project' : 'all'),
@@ -2909,7 +3163,7 @@ const controlServer = http.createServer(async (req, res) => {
           rerank: rerankEnabled ? '1' : '0',
           limit: String(limit),
           hostSource: 'agy',
-          sessionUid: convId ? `agy:${convId}` : ''
+          sessionUid: scope === 'current' && convId ? `agy:${convId}` : ''
         });
         if (workspace) cmParams.set('workspace', workspace);
         const cmData = await fetchCrossmemDaemonJson(`/api/search?${cmParams.toString()}`, { timeoutMs: 9000 });
@@ -2921,7 +3175,10 @@ const controlServer = http.createServer(async (req, res) => {
             ok: true,
             elapsedMs: Number(cmData.elapsedMs || 0),
             engine: engParts.length ? engParts.join('+') : 'fts5',
-            results: cmData.hits.map((h) => {
+            results: cmData.hits.filter((h) => sourcesList.includes(h.source)
+              && (scope !== 'project' || (h.projectKey && h.projectKey !== 'global-unassigned' &&
+                [h.projectKey, h.projectLabel].includes(workspace.trim())))
+              && (scope !== 'current' || h.sessionUid === `agy:${convId}`)).map((h) => {
               const src = h.source || 'agy';
               const uid = String(h.sessionUid || '');
               const cid = src === 'agy' ? uid.replace(/^agy:/, '') : uid;
@@ -2951,9 +3208,8 @@ const controlServer = http.createServer(async (req, res) => {
       }
 
       if (!result) {
-        result = await searchConversationsLocal({
-          query,
-          scope: scope === 'project' ? 'all' : scope,
+        result = await searchConversationMemory({
+          query, scope, sources: sourcesList, embeddingProvider: embProvParam, rerankEngine: rerankEngineParam,
           convId,
           role,
           workspace,
@@ -2986,9 +3242,13 @@ const controlServer = http.createServer(async (req, res) => {
       const uidParam = parsedUrl.searchParams.get('sessionUid') || '';
       const stepNum = Number(parsedUrl.searchParams.get('step') || 0);
       const limitNum = Math.max(2, Math.min(20, Number(parsedUrl.searchParams.get('limit') || 6)));
-      const isExternal = srcParam === 'codex' || srcParam === 'claude' || convId.startsWith('codex:') || convId.startsWith('claude:') || uidParam.startsWith('codex:') || uidParam.startsWith('claude:');
+      const source = srcParam || ((uidParam || convId).includes(':') ? (uidParam || convId).split(':')[0] : 'agy');
+      const isExternal = source !== 'agy';
       let result = null;
-      if (isExternal) {
+      if (sharedMemory) {
+        result = await readConversationMemory({ convId, source, sessionUid: uidParam,
+          aroundStep: parsedUrl.searchParams.get('step'), limit: limitNum });
+      } else if (isExternal) {
         const uid = uidParam || (convId.includes(':') ? convId : `${srcParam}:${convId}`);
         const from = Math.max(0, stepNum - Math.floor(limitNum / 2));
         const to = from + limitNum - 1;
@@ -3005,8 +3265,9 @@ const controlServer = http.createServer(async (req, res) => {
           };
         }
       }
+      if (!result && isExternal) result = { ok: false, error: 'crossmem_unavailable', turns: [] };
       if (!result) {
-        result = await readConversationTurnsWindow({
+        result = await readConversationMemory({
           convId,
           aroundStep: parsedUrl.searchParams.get('step'),
           limit: String(limitNum)
@@ -3035,10 +3296,7 @@ const controlServer = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ ok: true, available: false, disabled: true, related: [] }));
         return;
       }
-      if (!fs.existsSync(MEMORY_GRAPH_DB)) {
-        await syncMemoryGraph(MEMORY_GRAPH_DB);
-      }
-      const result = await getRelatedConversations(MEMORY_GRAPH_DB, convId, { limit });
+      const result = await relatedConversationMemory(convId, { limit });
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
     } catch (err) {
@@ -3051,9 +3309,10 @@ const controlServer = http.createServer(async (req, res) => {
   if (reqPath === '/memory-status') {
     try {
       const savedTk = (getSettings().toolkitSettings || {});
-      const graphStats = await getMemoryGraphStats(MEMORY_GRAPH_DB);
-      const vectorModel = normalizeVectorProfile(savedTk.vectorModel);
-      const vectorStatus = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, vectorModel);
+      const graphStats = await graphSummary();
+      const options = vectorOptions(savedTk);
+      const vectorModel = options.model;
+      const vectorStatus = await vectorStatusForHost(options);
       const byokStatus = getByokStatus(BYOK_SECRETS_FILE, BYOK_USAGE_FILE);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
@@ -3145,6 +3404,7 @@ const controlServer = http.createServer(async (req, res) => {
   if (reqPath === '/api/compact/plan' && req.method === 'POST') {
     try {
       const body = await readJsonBody(req, 64 * 1024);
+      if (req.headers.accept === 'application/x-ndjson' && await runSmartCompactStream(__dirname, body || {}, res)) return;
       const result = await runSmartCompactPlan(__dirname, body || {});
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
@@ -3277,6 +3537,7 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const pu = new URL(req.url, 'http://127.0.0.1:39228');
       const result = await getCrossmemChronicle(__dirname, {
+        badge: pu.searchParams.get('badge') === '1',
         convId: pu.searchParams.get('convId') || '',
         projectKey: pu.searchParams.get('projectKey') || 'current',
       });
@@ -3358,7 +3619,7 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req, 8 * 1024);
       const sections = Array.isArray(body?.sections) && body.sections.length ? body.sections : ['chronicle'];
-      if (sections.includes('search')) {
+      if (!sharedMemory && sections.includes('search')) {
         const curTk = (getSettings().toolkitSettings || DEFAULT_TOOLKIT_SETTINGS);
         writeCrossmemGlobalSearchSync(curTk, Date.now());
       }
@@ -3830,111 +4091,13 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
-  if (reqPath === '/vector-status') {
+  const vectorRoute = /^\/vector-(status|install|reindex|uninstall)$/.exec(reqPath);
+  if (vectorRoute) {
     try {
-      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
-      const savedTk = (getSettings().toolkitSettings || {});
-      const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
-      const provider = normalizeEmbeddingProviderAgy(parsedUrl.searchParams.get('provider') || savedTk.embeddingProvider);
-      const ollamaModel = String(parsedUrl.searchParams.get('ollamaModel') || savedTk.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
-      const geminiModel = String(parsedUrl.searchParams.get('geminiModel') || savedTk.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001';
-      let status = null;
-      if (provider !== 'onnx') {
-        const qStr = new URLSearchParams({ model, provider, ollamaModel, geminiModel }).toString();
-        status = await fetchCrossmemDaemonJson(`/api/vectors/status?${qStr}`, { timeoutMs: 4000 });
-        if (!status) {
-          status = { ok: true, embeddingProvider: provider, modelProfile: model, modelReady: false, busy: false, phase: 'error', lastError: 'CrossMem Core Daemon offline (port 39229)' };
-        }
-      } else {
-        status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
-      }
+      const params = new URL(req.url, 'http://127.0.0.1:39228').searchParams;
+      const result = await vectorAction(vectorRoute[1], getSettings().toolkitSettings || {}, params);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({
-        ...status,
-        embeddingProvider: provider,
-        vectorEnabled: savedTk.vectorEnabled === true,
-        savedModel: normalizeVectorProfile(savedTk.vectorModel)
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: false, error: err.message }));
-    }
-    return;
-  }
-
-  if (reqPath === '/vector-install') {
-    try {
-      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
-      const savedTk = (getSettings().toolkitSettings || {});
-      const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
-      const provider = normalizeEmbeddingProviderAgy(parsedUrl.searchParams.get('provider') || savedTk.embeddingProvider);
-      const ollamaModel = String(parsedUrl.searchParams.get('ollamaModel') || savedTk.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
-      const geminiModel = String(parsedUrl.searchParams.get('geminiModel') || savedTk.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001';
-      saveSettings({ toolkitSettings: { vectorEnabled: true, vectorModel: model, embeddingProvider: provider, ollamaEmbedModel: ollamaModel, geminiEmbedModel: geminiModel } });
-      if (provider !== 'onnx') {
-        log(`[Vector] Triggering CrossMem ${provider} embedding sync (ollama=${ollamaModel}, gemini=${geminiModel})...`);
-        const syncRes = await fetchCrossmemDaemonJson('/api/vectors/sync', {
-          method: 'POST',
-          body: { embeddingProvider: provider, modelProfile: model, ollamaEmbedModel: ollamaModel, geminiEmbedModel: geminiModel },
-          timeoutMs: 6000
-        });
-        const unwrapped = (syncRes && syncRes.status && typeof syncRes.status === 'object') ? syncRes.status : (syncRes || { ok: false, phase: 'error', lastError: 'CrossMem Core Daemon offline' });
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-        res.end(JSON.stringify({ ...unwrapped, embeddingProvider: provider, started: true, vectorEnabled: true, savedModel: model }));
-        return;
-      }
-      log(`[Vector] Starting on-demand ONNX runtime/model setup & indexing (profile=${model})...`);
-      void startVectorInstallAndIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, { modelProfile: model }).then((r) => {
-        if (r && r.ok) log(`[Vector] Setup & indexing finished cleanly (profile=${model}).`);
-        else if (r && r.error) log(`[Vector] Setup warning (profile=${model}): ${r.error}`);
-      });
-      const status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ ...status, embeddingProvider: 'onnx', started: true, vectorEnabled: true, savedModel: model }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: false, error: err.message }));
-    }
-    return;
-  }
-
-  if (reqPath === '/vector-reindex') {
-    try {
-      const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
-      const savedTk = (getSettings().toolkitSettings || {});
-      const model = normalizeVectorProfile(parsedUrl.searchParams.get('model') || savedTk.vectorModel);
-      const provider = normalizeEmbeddingProviderAgy(parsedUrl.searchParams.get('provider') || savedTk.embeddingProvider);
-      const ollamaModel = String(parsedUrl.searchParams.get('ollamaModel') || savedTk.ollamaEmbedModel || 'bge-m3').trim() || 'bge-m3';
-      const geminiModel = String(parsedUrl.searchParams.get('geminiModel') || savedTk.geminiEmbedModel || 'gemini-embedding-001').trim() || 'gemini-embedding-001';
-      if (provider !== 'onnx') {
-        const syncRes = await fetchCrossmemDaemonJson('/api/vectors/sync', {
-          method: 'POST',
-          body: { embeddingProvider: provider, modelProfile: model, ollamaEmbedModel: ollamaModel, geminiEmbedModel: geminiModel },
-          timeoutMs: 6000
-        });
-        const unwrapped = (syncRes && syncRes.status && typeof syncRes.status === 'object') ? syncRes.status : (syncRes || { ok: false, phase: 'error', lastError: 'CrossMem Core Daemon offline' });
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-        res.end(JSON.stringify({ ...unwrapped, embeddingProvider: provider, started: true, vectorEnabled: savedTk.vectorEnabled === true }));
-        return;
-      }
-      void syncVectorIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, { modelProfile: model });
-      const status = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ ...status, embeddingProvider: 'onnx', started: true, vectorEnabled: savedTk.vectorEnabled === true }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: false, error: err.message }));
-    }
-    return;
-  }
-
-  if (reqPath === '/vector-uninstall') {
-    try {
-      log(`[Vector] Uninstalling optional ONNX runtime and vector index...`);
-      saveSettings({ toolkitSettings: { vectorEnabled: false } });
-      const result = await uninstallVectorRuntime(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB);
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ ...result, vectorEnabled: false }));
+      res.end(JSON.stringify(result));
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
@@ -3958,6 +4121,7 @@ const controlServer = http.createServer(async (req, res) => {
           body.contextShowMiniBar !== undefined ||
           body.contextAutoPopup !== undefined ||
           body.contextThreshold !== undefined ||
+          body.showSearchButton !== undefined || body.showMemoryButton !== undefined || body.showBookmarksButton !== undefined || body.showContextButton !== undefined ||
           body.promptNavEnabled !== undefined ||
           body.quotaEnabled !== undefined ||
           body.hideUpgradeBanner !== undefined ||
@@ -4016,6 +4180,7 @@ const controlServer = http.createServer(async (req, res) => {
             body.contextShowMiniBar !== undefined ||
             body.contextAutoPopup !== undefined ||
             body.contextThreshold !== undefined ||
+            body.showSearchButton !== undefined || body.showMemoryButton !== undefined || body.showBookmarksButton !== undefined || body.showContextButton !== undefined ||
             body.promptNavEnabled !== undefined ||
             body.quotaEnabled !== undefined ||
             body.hideUpgradeBanner !== undefined ||
@@ -4065,6 +4230,7 @@ const controlServer = http.createServer(async (req, res) => {
       'Cache-Control': 'no-store'
     });
     res.end(JSON.stringify({
+      authoritative: Boolean(cur.authoritative),
       hasSaved: Boolean(cur.toolkitSettings),
       toolkitSettings: cur.toolkitSettings || null,
       uiLang: cur.uiLang || null,
@@ -4080,8 +4246,8 @@ const controlServer = http.createServer(async (req, res) => {
         const incoming = (body && typeof body === 'object' && body.bookmarks && typeof body.bookmarks === 'object')
           ? body.bookmarks
           : body;
-        const saved = saveBookmarksStore(incoming);
-        void mirrorBookmarksStoreToCrossmem(__dirname, saved).catch(() => {});
+        const saved = saveBookmarksStore(incoming, { changed: body?.changed, deleted: body?.deleted });
+        if (!sharedMemory) void mirrorBookmarksStoreToCrossmem(__dirname, saved).catch(() => {});
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'no-store'
@@ -4093,12 +4259,21 @@ const controlServer = http.createServer(async (req, res) => {
       }
       return;
     }
-    const store = getBookmarksStore();
+    let store;
+    let authoritative = false;
+    try {
+      store = getBookmarksStore();
+      authoritative = sharedMemory?.getStore().bookmarksAuthoritative() || false;
+    } catch (err) {
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+      return;
+    }
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store'
     });
-    res.end(JSON.stringify({ bookmarks: store }));
+    res.end(JSON.stringify({ bookmarks: store, authoritative }));
     return;
   }
 
@@ -4123,6 +4298,7 @@ const controlServer = http.createServer(async (req, res) => {
       'Cache-Control': 'no-store, no-cache, must-revalidate'
     });
     res.end(JSON.stringify({
+      statusEvents: 1,
       updatePending: pendingPatchToApply || isBackendRestartNeeded,
       asarUnpatched: pendingPatchToApply,
       backendRestartPending: isBackendRestartNeeded,
@@ -4147,9 +4323,14 @@ const controlServer = http.createServer(async (req, res) => {
       updateChannelExplicit: Boolean(settings.updateChannelExplicit),
       quotaAvailable: Boolean(resolveAgyBinary(false)),
       toolkitSettings: settings.toolkitSettings || null,
+      toolkitSettingsAuthoritative: Boolean(settings.authoritative),
+      bookmarkRevision: settings.authoritative ? sharedMemory.getStore().bookmarkRevision() : null,
       uiLang: settings.uiLang || null,
       preferredLocale: settings.preferredLocale || null,
       localizationHash: locMeta ? locMeta.hash : null,
+      crossmemPanelHash: locMeta?.panelHash || null,
+      crossmemPanelProvider: locMeta?.provider || null,
+      contextEventClients: contextStreams.size,
       hotReloadTransport: 'http',
       httpHotReloadUrl: 'http://127.0.0.1:39228/localization.js'
     }));
@@ -4178,11 +4359,12 @@ const controlServer = http.createServer(async (req, res) => {
     log("1-Click Uninstall requested from UI widget! Launching uninstaller.cjs --from-ui...");
     try {
       const uninstallerPath = path.join(__dirname, 'uninstaller.cjs');
-      execSync(`"${process.execPath}" "${uninstallerPath}" --from-ui`, { windowsHide: true, stdio: 'ignore' });
+      execFileSync(process.execPath, [uninstallerPath, '--from-ui'], { windowsHide: true, stdio: 'ignore' });
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, message: "Uninstalling localization and restarting clean AntiGravity..." }));
       // Release port 39228 & SQLite locks promptly so uninstaller can clean installDir without taskkill /T
       setTimeout(() => {
+        closeContextStreams();
         try { controlServer.close(); } catch (e) {}
         process.exit(0);
       }, 150);
@@ -4197,6 +4379,7 @@ const controlServer = http.createServer(async (req, res) => {
   if (req.url === '/dismiss-notice') {
     hotUpdateNotice = null;
     pendingPatchToApply = false;
+    signalHostStatus();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true }));
     return;
@@ -4208,13 +4391,22 @@ const controlServer = http.createServer(async (req, res) => {
       ? cm.htmlPath
       : path.join(__dirname, 'wrapped_ui.html');
     if (fs.existsSync(htmlPath)) {
+      let html = fs.readFileSync(htmlPath, 'utf8');
+      const marker = '/*__WRAPPED_IDES__*/null';
+      if (html.includes(marker)) {
+        const { IDE_META } = await loadWrappedModule();
+        if (IDE_META) {
+          const catalog = JSON.stringify(IDE_META).replace(/</g, '\\u003c');
+          html = html.replace(marker, () => catalog);
+        }
+      }
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store, no-cache, must-revalidate',
         'X-Content-Type-Options': 'nosniff',
         'Content-Security-Policy': "default-src 'self' 'unsafe-inline' blob: data:; connect-src 'self'; img-src 'self' blob: data:; frame-ancestors 'none';"
       });
-      res.end(fs.readFileSync(htmlPath, 'utf8'));
+      res.end(html);
     } else {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('wrapped_ui.html not found. Click Check for updates in (i) -> Info.');
@@ -4264,7 +4456,7 @@ const controlServer = http.createServer(async (req, res) => {
       const tk = sanitizeToolkitSettings(s.toolkitSettings || {});
       let graphStats = { indexedChats: 0, entityEdges: 0 };
       try {
-        const gs = getMemoryGraphStats(MEMORY_GRAPH_DB);
+        const gs = await graphSummary();
         if (gs && typeof gs === 'object') {
           graphStats = {
             indexedChats: Number(gs.indexedChats || gs.totalChats || 0),
@@ -4274,7 +4466,7 @@ const controlServer = http.createServer(async (req, res) => {
       } catch {}
       let vectorReady = false;
       try {
-        const vs = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, tk.vectorModel);
+        const vs = await vectorStatusForHost(vectorOptions(tk));
         vectorReady = Boolean(vs && vs.runtimeInstalled && vs.modelCached);
       } catch {}
       let byokConfigured = false;
@@ -4779,7 +4971,13 @@ const controlServer = http.createServer(async (req, res) => {
 function isLocalRequestOriginAllowed(req) {
   const origin = String(req?.headers?.origin || '').trim();
   if (!origin) return true;
-  return /^(https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?|file:\/\/|vscode-webview:\/\/|plugin:\/\/|app:\/\/|null)/i.test(origin);
+  if (origin === 'null' || origin === 'file://') return true;
+  try {
+    const parsed = new URL(origin);
+    if (['app:', 'vscode-webview:', 'plugin:'].includes(parsed.protocol)) return true;
+    return ['http:', 'https:'].includes(parsed.protocol) &&
+      ['127.0.0.1', 'localhost', '[::1]'].includes(parsed.hostname);
+  } catch { return false; }
 }
 
 function persistHotHandoffNotice(transition) {
@@ -4807,6 +5005,7 @@ function hydrateHotHandoffNoticeIfFresh() {
 }
 
 function stopAllPrimaryLoops() {
+  closeContextStreams();
   isPrimaryUiInstance = false;
   __primaryLoopsStarted = false;
   while (__primaryTimers.length > 0) {
@@ -4851,6 +5050,7 @@ function startDaemonOrphanWatchdog() {
       }
     }
     if (anyParentAlive) return;
+    if (contextStreams.size) return;
     const lastSeen = Math.max(DAEMON_BOOT_AT, lastUiHeartbeatAt || 0);
     if ((Date.now() - lastSeen) >= idleLimitMs) {
       log(`[HttpDaemon] All watched MCP parents (${WATCH_PID || 'none'}) gone and UI inactive for ${Math.round((Date.now() - lastSeen) / 1000)}s. Exiting cleanly.`);
@@ -4897,6 +5097,7 @@ async function triggerHotBackendHandoff(reason = 'update', opts = {}) {
   } catch (syntaxErr) {
     __handoffInFlight = false;
     backendRestartPending = true;
+    signalHostStatus();
     log(`[HotHandoff] Aborted (${reason}): index.js syntax check failed: ${syntaxErr.message}`);
     return { ok: false, error: 'syntax_check_failed' };
   }
@@ -4965,6 +5166,7 @@ async function triggerHotBackendHandoff(reason = 'update', opts = {}) {
   } catch (spawnErr) {
     __handoffInFlight = false;
     backendRestartPending = true;
+    signalHostStatus();
     log(`[HotHandoff] Failed to spawn fresh daemon: ${spawnErr.message}`);
     return { ok: false, error: spawnErr.message };
   }
@@ -4987,17 +5189,20 @@ function onControlServerListening() {
   }
   if (!IS_TEST_MINIMAL) {
     try { startCrossmemChronicleWatcher(__dirname, log); } catch (e) {}
-    try { startCrossmemHotCliBroker(__dirname, log).catch(() => {}); } catch (e) {}
-    // Hold a live Multi-IDE lease against the single external CrossMem Core Daemon (127.0.0.1:39229)
-    // so AntiGravity Features, Codex Desktop, Codex++, and Claude share ONE SQLite/updater engine
-    // with automatic self-healing respawn and zero-zombie auto-shutdown when all IDEs close!
+    // Hold a live Multi-IDE lease against the single external CrossMem Core Daemon (127.0.0.1:39229) FIRST
+    // so Core Daemon owns the shared Hot CLI Broker and survives closing individual AntiGravity windows!
     setTimeout(() => {
       if (isPrimaryUiInstance) {
         void startCrossmemCoreDaemonLease(__dirname, log, {
           clientKind: IS_HTTP_DAEMON ? 'antigravity-features-daemon' : 'antigravity-features-mcp',
         }).catch(() => {});
       }
-    }, 3500).unref?.();
+    }, 800).unref?.();
+    setTimeout(() => {
+      if (isPrimaryUiInstance) {
+        try { startCrossmemHotCliBroker(__dirname, log).catch(() => {}); } catch (e) {}
+      }
+    }, 3800).unref?.();
     // Only the single primary UI instance (port owner) checks/rebuilds app.asar.patched,
     // preventing secondary short-lived MCP stdio connections from racing on app.asar.patched!
     try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
@@ -5113,6 +5318,7 @@ function checkAsarHashAndAutoBuildPatch() {
 
     // Hash mismatch AND app.asar is unpatched: new Google version detected!
     pendingPatchToApply = true;
+    signalHostStatus();
     log(`AntiGravity update / clean install detected via SHA-256 mismatch! Rebuilding patch in background (100% hidden)...`);
     rebuildPatchedAsarInBackground(true, true);
   } catch(err) {
@@ -5226,7 +5432,7 @@ function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartI
             }
           } catch (e) {}
 
-          const uiHeartbeatConnected = (Date.now() - lastUiHeartbeatAt) < 15000;
+          const uiHeartbeatConnected = contextStreams.size > 0 || (Date.now() - lastUiHeartbeatAt) < 15000;
           const cdpOpen = uiHeartbeatConnected ? false : await checkCdpPortOpen();
           const uiConnected = uiHeartbeatConnected || cdpOpen;
           if (directlyPatched && uiConnected) {
@@ -5234,6 +5440,7 @@ function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartI
           } else if (markPendingRestart) {
             pendingPatchToApply = true;
           }
+          signalHostStatus();
 
           log(`Auto-patcher built app.asar.patched safely (--build-only, activeAsarPatched=${directlyPatched}, uiConnected=${uiConnected})! Arming silent exit-patcher...`);
 
@@ -5260,6 +5467,7 @@ function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartI
               __patchRebuildQueued = null;
               spawnExitPatcher(['--restart']);
               setTimeout(() => {
+                closeContextStreams();
                 try { controlServer.close(); } catch (e) {}
                 process.exit(0);
               }, 150);
@@ -5467,7 +5675,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       // Validate JS/CJS syntax before accepting
       if (safeRel.endsWith(".js") || safeRel.endsWith(".cjs")) {
         try {
-          execSync(`"${process.execPath}" --check "${tmpPath}"`, { stdio: "ignore", windowsHide: true });
+          execFileSync(process.execPath, ['--check', tmpPath], { stdio: 'ignore', windowsHide: true });
         } catch (syntaxErr) {
           try { fs.unlinkSync(tmpPath); } catch (e) {}
           throw new Error(`Syntax validation failed for downloaded file ${safeRel}: ${syntaxErr.message}`);
@@ -5510,6 +5718,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     if (remoteMeta.crossmemVersion) {
       const cmSyncRes = await syncCrossmemFromRelease(__dirname, remoteMeta.crossmemVersion, log);
       if (cmSyncRes?.updated) crossmemUpdated = true;
+      autoHealBundledCrossmemMcpOnce(__dirname, log, { crossmemVersion: remoteMeta.crossmemVersion });
     }
 
     // Non-fatal zero-telemetry active locale refresh/marker (strictly paired 1:1 with real version upgrades cmp > 0)
@@ -5588,6 +5797,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     return { status: "error", error: err.message };
   } finally {
     isCheckingUpdate = false;
+    signalHostStatus();
   }
 }
 
@@ -5644,7 +5854,7 @@ server.tool(
               hotReloadTransport: "http",
               httpHotReloadUrl: `http://127.0.0.1:${CONTROL_PORT}/localization.js`,
               localizationHash: daemonStatus?.localizationHash || (locMeta ? locMeta.hash : null),
-              uiHeartbeatConnected: daemonStatus ? true : ((Date.now() - lastUiHeartbeatAt) < 15000),
+              uiHeartbeatConnected: !!daemonStatus || contextStreams.size > 0 || (Date.now() - lastUiHeartbeatAt) < 15000,
               lastUiVersion,
               cdpConnected,
               injectedTargetsCount: injectedTargets.size,
@@ -5732,7 +5942,7 @@ server.tool(
   {},
   async () => {
     try {
-      execSync(`node "${path.join(__dirname, 'auto_patcher.cjs')}"`, { stdio: 'ignore', windowsHide: true });
+      execFileSync(process.execPath, [path.join(__dirname, 'auto_patcher.cjs')], { stdio: 'ignore', windowsHide: true });
       pendingPatchToApply = true;
       return {
         content: [{ type: "text", text: "Patch successfully built and verified for the new AntiGravity version!" }]
@@ -5752,21 +5962,22 @@ server.tool(
   {
     query: z.string().min(1).describe("Search keywords or natural phrase"),
     conversationId: z.string().optional().describe("Optional UUID to search strictly inside one conversation"),
+    scope: z.enum(["all", "current", "project"]).optional().describe("Use project with an exact workspace label, path or project key"),
     workspace: z.string().optional().describe("Optional project folder basename to boost matching workspace chats"),
     role: z.enum(["all", "user", "agent"]).optional().describe("Filter by speaker role (default: all)"),
     includeSubagents: z.boolean().optional().describe("Include background subagent transcripts (default: false)"),
     limit: z.number().int().min(1).max(30).optional().describe("Max hits to return (default: 8)")
   },
-  async ({ query, conversationId, workspace, role, includeSubagents, limit }) => {
+  async ({ query, conversationId, workspace, role, includeSubagents, limit, scope }) => {
     const savedTk = (getSettings().toolkitSettings || {});
     const smartEnabled = savedTk.smartSearch !== false;
     const graphEnabled = savedTk.graphEnabled !== false;
     const vectorEnabled = savedTk.vectorEnabled === true;
     const vectorModel = normalizeVectorProfile(savedTk.vectorModel);
     const rerankEnabled = savedTk.decisionRerankEnabled === true;
-    const res = await searchConversationsLocal({
+    const res = await searchConversationMemory({
       query,
-      scope: conversationId ? 'current' : 'all',
+      scope: conversationId ? 'current' : (scope || 'all'),
       convId: conversationId || '',
       workspace: workspace || '',
       smart: smartEnabled,
@@ -5778,15 +5989,16 @@ server.tool(
       includeSubagents: !!includeSubagents,
       limit: limit || 8
     });
+    if (!res.ok) return { isError: true, content: [{ type: 'text', text: res.error || 'Search unavailable' }] };
     const cap = res.capabilities || getSearchCapabilitiesSnapshot(smartEnabled, graphEnabled, null, false);
-    const graphStats = graphEnabled ? await getMemoryGraphStats(MEMORY_GRAPH_DB) : null;
+    const graphStats = graphEnabled ? await graphSummary() : null;
     const graphTag = cap.graph
       ? `ON${graphStats && graphStats.indexedChats ? ` (${graphStats.indexedChats} chats)` : ''}`
       : 'OFF';
     const vectorTag = cap.vector
       ? `ON (${cap.vectorModel || vectorModel}, ${cap.vectorIndexedDocs || 0} chunks)`
       : (vectorEnabled ? `PENDING (${vectorModel})` : 'OFF');
-    const rerankTag = cap.rerank ? 'ON (gemini-decision-1)' : (rerankEnabled ? 'STANDBY' : 'OFF');
+    const rerankTag = cap.rerank ? 'ON (' + (cap.rerankEngine || 'decision') + ')' : (rerankEnabled ? 'STANDBY' : 'OFF');
     const capLine = `Capabilities: fts5=${cap.fts5 ? 'ON' : 'OFF'}${cap.smartStemAndFallback ? ' (BM25+stemming+AND->OR)' : ' (strict)'}, vector=${vectorTag}, graph=${graphTag}, rerank=${rerankTag} | Mode: ${res.matchMode || 'exact'} | ${res.elapsedMs}ms`;
     if (!res.results.length) {
       return { content: [{ type: "text", text: `${capLine}\nNo matches for "${query}".` }] };
@@ -5804,8 +6016,8 @@ server.tool(
       const snip = String(r.snippet || '').replace(/\[\[/g, '**').replace(/\]\]/g, '**');
       lines.push(`- [${r.title}](conversation://${r.convId}) (step ~${r.stepIndex}, ${r.role}${dateStr ? ', ' + dateStr : ''}${ws}${semTag})`);
       lines.push(`  > ${snip}`);
-      if (graphEnabled && !conversationId && i < 3) {
-        const rel = await getRelatedConversations(MEMORY_GRAPH_DB, r.convId, { limit: 2 });
+      if (graphEnabled && !conversationId && scope !== 'project' && i < 3) {
+        const rel = await relatedConversationMemory(r.convId, { limit: 2 });
         if (rel.ok && rel.related && rel.related.length) {
           const relParts = rel.related.map((x) => {
             const why = x.reasons && x.reasons[0]
@@ -5834,10 +6046,7 @@ server.tool(
     if (savedTk.graphEnabled === false) {
       return { content: [{ type: "text", text: "Memory Graph layer is currently disabled in AntiGravity Features settings." }] };
     }
-    if (!fs.existsSync(MEMORY_GRAPH_DB)) {
-      await syncMemoryGraph(MEMORY_GRAPH_DB);
-    }
-    const res = await getRelatedConversations(MEMORY_GRAPH_DB, conversationId, { limit: limit || 5 });
+    const res = await relatedConversationMemory(conversationId, { limit: limit || 5 });
     if (!res.ok) {
       return { content: [{ type: "text", text: `Error querying Memory Graph: ${res.error}` }] };
     }
@@ -5862,27 +6071,52 @@ server.tool(
 );
 
 // MCP Tool: Read Clean Conversation Turns around a stepIndex
+export function formatConversationTurnsResponse(conversationId, res, maxChars) {
+  const cap = maxChars !== undefined ? Math.max(500, Math.min(48000, Math.trunc(Number(maxChars)) || 12000)) : 12000;
+  let used = 0;
+  let truncated = false;
+  const shown = [];
+  for (const t of res.turns || []) {
+    const budget = cap - used;
+    if (budget <= 80) {
+      truncated = true;
+      break;
+    }
+    let text = String(t.text || '');
+    if (text.length > budget) {
+      text = `${text.slice(0, budget)}… [clipped]`;
+      truncated = true;
+    }
+    used += text.length;
+    shown.push({ ...t, text });
+  }
+  const truncSuffix = truncated ? ` (truncated at maxChars=${cap})` : '';
+  const out = [`Conversation [${res.title || conversationId}](conversation://${conversationId}) — showing ${shown.length} of ${res.totalTurns} turns${truncSuffix}:`, ''];
+  for (const t of shown) {
+    const dt = t.time ? t.time.slice(0, 16).replace('T', ' ') : '';
+    out.push(`### ${t.role === 'user' ? 'User' : 'Assistant'} (step ${t.stepIndex}${dt ? ', ' + dt : ''})`);
+    out.push(t.text);
+    out.push('');
+  }
+  return { text: out.join('\n'), truncated, returnedTurns: shown.length };
+}
+
 server.tool(
   "read_conversation_turns",
   "Read clean user/assistant messages from a local AntiGravity conversation around a given stepIndex (strips raw tool logs & system prompts).",
   {
     conversationId: z.string().describe("Conversation UUID (from search_conversations)"),
     aroundStep: z.number().int().optional().describe("Center step_index to read around; omit to read the latest turns"),
-    limit: z.number().int().min(1).max(20).optional().describe("Number of clean turns to return (default: 6)")
+    limit: z.number().int().min(1).max(20).optional().describe("Number of clean turns to return (default: 6)"),
+    maxChars: z.number().int().min(500).max(48000).optional().describe("Response character budget across returned turns (default: 12000)")
   },
-  async ({ conversationId, aroundStep, limit }) => {
-    const res = await readConversationTurnsWindow({ convId: conversationId, aroundStep, limit: limit || 6 });
+  async ({ conversationId, aroundStep, limit, maxChars }) => {
+    const res = await readConversationMemory({ convId: conversationId, aroundStep, limit: limit || 6, maxChars });
     if (!res.ok) {
       return { content: [{ type: "text", text: `Unable to read conversation ${conversationId}: ${res.error}` }] };
     }
-    const out = [`Conversation [${res.title || conversationId}](conversation://${conversationId}) — showing ${res.turns.length} of ${res.totalTurns} turns:`, ''];
-    for (const t of res.turns) {
-      const dt = t.time ? t.time.slice(0, 16).replace('T', ' ') : '';
-      out.push(`### ${t.role === 'user' ? 'User' : 'Assistant'} (step ${t.stepIndex}${dt ? ', ' + dt : ''})`);
-      out.push(t.text);
-      out.push('');
-    }
-    return { content: [{ type: "text", text: out.join('\n') }] };
+    const formatted = formatConversationTurnsResponse(conversationId, res, maxChars);
+    return { content: [{ type: "text", text: formatted.text }] };
   }
 );
 
@@ -6047,9 +6281,11 @@ function startPrimaryLoops() {
       refreshAndSyncSkills(tag, { onlyIfMissing: true }).catch(() => {});
     }
     if (isPrimaryUiInstance) {
+      autoHealBundledCrossmemMcpOnce(__dirname, log);
       const cmVer = String(getLocalVersionInfo().crossmemVersion || "").trim();
       if (cmVer) {
         syncCrossmemFromRelease(__dirname, cmVer, log).then((res) => {
+          autoHealBundledCrossmemMcpOnce(__dirname, log, { crossmemVersion: cmVer });
           if (res?.updated && isPrimaryUiInstance) {
             void triggerHotBackendHandoff('startup_crossmem_sync');
           }
@@ -6058,49 +6294,52 @@ function startPrimaryLoops() {
     }
   }, 14000));
 
-  // Schedule lightweight incremental Memory Graph sync (6s after boot, then every 5 minutes)
-  trackTimer(setTimeout(() => {
-    if (isPrimaryUiInstance && (getSettings().toolkitSettings || {}).graphEnabled !== false) {
-      syncMemoryGraph(MEMORY_GRAPH_DB).then((r) => {
-        if (r && r.ok && r.updatedChats > 0) {
-          log(`[MemoryGraph] Synced ${r.updatedChats} chats (${r.indexedChats} total, ${r.entityEdges} edges) in ${r.elapsedMs}ms.`);
-        }
-      }).catch(() => {});
-    }
-  }, 6000));
-
-  trackTimer(setInterval(() => {
-    if (isPrimaryUiInstance && (getSettings().toolkitSettings || {}).graphEnabled !== false) {
-      syncMemoryGraph(MEMORY_GRAPH_DB).catch(() => {});
-    }
-  }, 5 * 60 * 1000));
-
-  // Schedule gentle incremental ONNX Vector sync ONLY when user explicitly opted in (vectorEnabled === true & model already cached)
-  const maybeSyncVectorsQuietly = async (maxChunks) => {
-    try {
-      const tk = (getSettings().toolkitSettings || {});
-      if (tk.vectorEnabled !== true) return;
-      const model = normalizeVectorProfile(tk.vectorModel);
-      const st = await getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
-      if (!st || !st.runtimeInstalled || !st.modelCached || st.busy) return;
-      const r = await syncVectorIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, {
-        modelProfile: model,
-        maxChunks,
-        yieldMs: 40
-      });
-      if (r && r.ok && r.added > 0) {
-        log(`[Vector] Incrementally indexed ${r.added} chunks (${r.indexedDocs}/${r.totalDocs}, profile=${model}) in ${r.elapsedMs}ms.`);
+  // Legacy local indexes are strictly a fallback for installations without CrossMem.
+  if (!sharedMemory && process.env.CROSSMEM_NO_AUTO_SYNC !== '1') {
+    // Schedule lightweight incremental Memory Graph sync (6s after boot, then every 5 minutes)
+    trackTimer(setTimeout(() => {
+      if (isPrimaryUiInstance && (getSettings().toolkitSettings || {}).graphEnabled !== false) {
+        legacyGraph.syncMemoryGraph(MEMORY_GRAPH_DB).then((r) => {
+          if (r && r.ok && r.updatedChats > 0) {
+            log(`[MemoryGraph] Synced ${r.updatedChats} chats (${r.indexedChats} total, ${r.entityEdges} edges) in ${r.elapsedMs}ms.`);
+          }
+        }).catch(() => {});
       }
-    } catch (e) {}
-  };
+    }, 6000));
 
-  trackTimer(setTimeout(() => {
-    if (isPrimaryUiInstance) void maybeSyncVectorsQuietly(24);
-  }, 18000));
+    trackTimer(setInterval(() => {
+      if (isPrimaryUiInstance && (getSettings().toolkitSettings || {}).graphEnabled !== false) {
+        legacyGraph.syncMemoryGraph(MEMORY_GRAPH_DB).catch(() => {});
+      }
+    }, 5 * 60 * 1000));
 
-  trackTimer(setInterval(() => {
-    if (isPrimaryUiInstance) void maybeSyncVectorsQuietly(16);
-  }, 3 * 60 * 1000));
+    // Schedule gentle incremental ONNX Vector sync ONLY when user explicitly opted in (vectorEnabled === true & model already cached)
+    const maybeSyncVectorsQuietly = async (maxChunks) => {
+      try {
+        const tk = (getSettings().toolkitSettings || {});
+        if (tk.vectorEnabled !== true) return;
+        const model = normalizeVectorProfile(tk.vectorModel);
+        const st = await legacyVectors.getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, model);
+        if (!st || !st.runtimeInstalled || !st.modelCached || st.busy) return;
+        const r = await legacyVectors.syncVectorIndex(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, {
+          modelProfile: model,
+          maxChunks,
+          yieldMs: 40
+        });
+        if (r && r.ok && r.added > 0) {
+          log(`[Vector] Incrementally indexed ${r.added} chunks (${r.indexedDocs}/${r.totalDocs}, profile=${model}) in ${r.elapsedMs}ms.`);
+        }
+      } catch (e) {}
+    };
+
+    trackTimer(setTimeout(() => {
+      if (isPrimaryUiInstance) void maybeSyncVectorsQuietly(24);
+    }, 18000));
+
+    trackTimer(setInterval(() => {
+      if (isPrimaryUiInstance) void maybeSyncVectorsQuietly(16);
+    }, 3 * 60 * 1000));
+  }
 
   trackTimer(setInterval(() => {
     if (isPrimaryUiInstance) {
@@ -6158,8 +6397,8 @@ function isAntigravityUiTarget(target) {
 
 async function forceHotReloadLocalization() {
   try {
-    if (!fs.existsSync(LOCALIZATION_FILE)) return;
-    const locCode = fs.readFileSync(LOCALIZATION_FILE, 'utf8');
+    const locCode = getLocalizationFileMeta(true)?.content;
+    if (!locCode) return;
     const wrappedCode = `{\n${locCode}\n}`;
 
     injectedTargets.clear();
@@ -6222,9 +6461,9 @@ async function attemptCdpInjection() {
           continue;
         }
 
-        if (fs.existsSync(LOCALIZATION_FILE)) {
+        const locCode = getLocalizationFileMeta(true)?.content;
+        if (locCode) {
           await Page.enable();
-          const locCode = fs.readFileSync(LOCALIZATION_FILE, 'utf8');
           const wrappedCode = `{\n${locCode}\n}`;
 
           await Page.addScriptToEvaluateOnNewDocument({ source: wrappedCode });
@@ -6252,7 +6491,7 @@ async function attemptCdpInjection() {
 if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
   setTimeout(() => {
     if (!isPrimaryUiInstance) return;
-    if ((Date.now() - lastUiHeartbeatAt) < 15000) return;
+    if (contextStreams.size || (Date.now() - lastUiHeartbeatAt) < 15000) return;
     attemptCdpInjection();
   }, 4000);
 }

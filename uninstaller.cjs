@@ -174,10 +174,12 @@ function unregisterMcpConfigs() {
     if (!fs.existsSync(cfgPath)) continue;
     try {
       const raw = fs.readFileSync(cfgPath, 'utf8');
-      const cfg = JSON.parse(raw);
-      if (cfg && cfg.mcpServers && Object.prototype.hasOwnProperty.call(cfg.mcpServers, 'antigravity-features-v2')) {
+      const cfg = JSON.parse(raw.replace(/^\uFEFF/, ''));
+      const bundled = cfg?.mcpServers?.crossmem?.args?.[0] === path.join(INSTALL_DIR, 'crossmem-bundle', 'bin', 'crossmem.js');
+      if (bundled || (cfg?.mcpServers && Object.hasOwn(cfg.mcpServers, 'antigravity-features-v2'))) {
         if (!isDryRun) {
           delete cfg.mcpServers['antigravity-features-v2'];
+          if (bundled) delete cfg.mcpServers.crossmem;
           fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
         }
         cleaned.push(cfgPath);

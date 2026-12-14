@@ -15,6 +15,8 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    env:
+      TAG_NAME: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,7 +26,27 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
+          node-version: 24
+
+      - name: Match release tag to package and checkout
+        shell: bash
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [[ "$TAG_NAME" != "$expected" ]]; then
+            echo "::error::Release tag does not match package.json ($expected)"
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$TAG_NAME" && [[ "$(git rev-parse "refs/tags/$TAG_NAME^{commit}")" != "$(git rev-parse HEAD)" ]]; then
+            echo "::error::The tag points at another commit. Check out that tag or assign a new version."
+            exit 1
+          fi
+
+      - name: Verify standalone shell and offline CrossMem panel
+        run: |
+          node build.cjs --offline --check
+          export CROSSMEM_TEST_CHROMIUM="$(command -v google-chrome)"
+          test -x "$CROSSMEM_TEST_CHROMIUM"
+          node --test test/shared-ui.test.cjs test/server-memory.test.mjs test/context-events.test.mjs test/context-menu-encoding.test.cjs test/release-packaging.test.cjs
 
       - name: Validate JavaScript & Locale JSON syntax
         run: |
@@ -87,8 +109,6 @@ jobs:
         id: notes
         shell: bash
         run: |
-          TAG_NAME="${{ github.event.inputs.tag || github.ref_name }}"
-          VERSION="${TAG_NAME#v}"
           node -e '
             const fs = require("fs");
             const ver = JSON.parse(fs.readFileSync("version.json", "utf8"));
@@ -112,14 +132,11 @@ jobs:
             ].join("\n");
             fs.writeFileSync("release_notes.md", body, "utf8");
           '
-        env:
-          TAG_NAME: ${{ github.event.inputs.tag || github.ref_name }}
 
       - name: Create GitHub Release (via github-actions[bot])
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG_NAME="${{ github.event.inputs.tag || github.ref_name }}"
           PRERELEASE_FLAG=""
           if [[ "$TAG_NAME" == *-* ]]; then
             PRERELEASE_FLAG="--prerelease"
@@ -128,9 +145,9 @@ jobs:
             gh release upload "$TAG_NAME" \
               localization_injected.js \
               mac_updater.cjs \
-              install_on_new_pc.bat \
               install.ps1 \
               install.sh \
+              uninstall.ps1 \
               uninstall.sh \
               version.json \
               locales/en.json \
@@ -149,9 +166,9 @@ jobs:
             gh release create "$TAG_NAME" \
               localization_injected.js \
               mac_updater.cjs \
-              install_on_new_pc.bat \
               install.ps1 \
               install.sh \
+              uninstall.ps1 \
               uninstall.sh \
               version.json \
               locales/en.json \

@@ -812,7 +812,7 @@
         <option value="fr">FR</option>
         <option value="tr">TR</option>
       </select>
-      <a id="wrapped-link" class="top-link accent" href="/wrapped">✨ Wrapped ↗</a>
+      <a id="wrapped-link" class="top-link accent" href="/wrapped?sources=agy">✨ Wrapped ↗</a>
       <a id="gh-link" class="top-link" href="https://github.com/WiseYaroslav28/antigravity-features-v2" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
   </header>
@@ -1230,7 +1230,7 @@
     const langSel = document.getElementById('lang-sel');
     langSel.value = state.lang;
     const wrappedLink = document.getElementById('wrapped-link');
-    wrappedLink.href = `/wrapped?lang=${encodeURIComponent(state.lang)}`;
+    wrappedLink.href = `/wrapped?sources=agy&lang=${encodeURIComponent(state.lang)}`;
 
     // Hero & live status strip
     const chips = [
@@ -1274,7 +1274,7 @@
         { icon: '🧠', title: t('f2Title'), desc: t('f2Desc'), where: t('f2Where', { k: searchKey }), badge: [tk.smartSearch !== false ? t('badgeOn') : t('badgeOff'), tk.smartSearch !== false ? 'on' : 'off'], sec: 'search' },
         { icon: '✨', title: t('f3Title'), desc: t('f3Desc'), where: t('f3Where'), badge: st ? [st.byokConfigured ? t('badgeOn') : t('badgeOpt'), st.byokConfigured ? 'on' : 'off'] : [t('badgeOpt'), 'off'], sec: 'ai', cta: { label: t('openAiStudio'), href: 'https://aistudio.google.com/apikey', ext: true } },
         { icon: '📊', title: t('f4Title'), desc: t('f4Desc'), where: t('f4Where'), badge: [tk.contextEnabled !== false ? t('badgeOn') : t('badgeOff'), tk.contextEnabled !== false ? 'on' : 'off'], sec: 'chat' },
-        { icon: '🎁', title: t('f5Title'), desc: t('f5Desc'), where: t('f5Where'), badge: [t('badgeNew'), 'new'], sec: 'info', cta: { label: t('openWrapped'), href: `/wrapped?lang=${encodeURIComponent(state.lang)}` } },
+        { icon: '🎁', title: t('f5Title'), desc: t('f5Desc'), where: t('f5Where'), badge: [t('badgeNew'), 'new'], sec: 'info', cta: { label: t('openWrapped'), href: `/wrapped?sources=agy&lang=${encodeURIComponent(state.lang)}` } },
         { icon: '🔖', title: t('f6Title'), desc: t('f6Desc'), where: t('f6Where'), badge: [tk.promptNavEnabled !== false ? t('badgeOn') : t('badgeOff'), tk.promptNavEnabled !== false ? 'on' : 'off'], sec: 'chat' },
         { icon: '📐', title: t('f7Title'), desc: t('f7Desc'), where: t('f7Where'), badge: [t('badgeAlways'), 'on'], sec: 'chat' },
         { icon: '📝', title: t('f8Title'), desc: t('f8Desc'), where: t('f8Where'), badge: [t('badgeAlways'), 'on'], sec: 'chat' },

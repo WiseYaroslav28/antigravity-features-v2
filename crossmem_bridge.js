@@ -14,6 +14,117 @@ let spawnedUiChild = null;
 let startPromise = null;
 let activeCoreDaemonLease = null;
 
+// Used by both installers. A BOM or a damaged file must never turn an update
+// into a replacement of every server, including CrossMem and user-managed tools.
+export function registerFeaturesMcp(files, indexJs, nodeBin = process.execPath, crossmemBin = '') {
+  const key = 'antigravity-features-v2';
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  const plans = [...new Set(files)].map(file => {
+    const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    let config;
+    try {
+      config = previous === null ? {} : JSON.parse(previous.replace(/^\uFEFF/, ''));
+      if (!record(config) || ('mcpServers' in config && !record(config.mcpServers))) throw Error();
+      config.mcpServers ??= {};
+      if (key in config.mcpServers && !record(config.mcpServers[key])) throw Error();
+    } catch {
+      throw Error('Invalid mcp_config.json. No MCP configuration was changed. Check ' + file);
+    }
+    const def = config.mcpServers[key] || {};
+    const disabled = def.disabled === true || def.enabled === false;
+    const changed = !disabled && (def.command !== nodeBin || def.args?.[0] !== indexJs);
+    if (changed) config.mcpServers[key] = { ...def, command: nodeBin, args: [indexJs, ...(Array.isArray(def.args) ? def.args.slice(1) : [])] };
+    return { file, previous, config, changed, disabled };
+  });
+  // The toolkit and CrossMem expose separate servers. An explicit install
+  // repairs Features-only profiles while preserving standalone servers and
+  // opt-outs in either of the two configuration locations.
+  if (crossmemBin && !plans.some(p => Object.hasOwn(p.config.mcpServers, 'crossmem'))) {
+    for (const plan of plans) {
+      if (plan.disabled) continue;
+      plan.config.mcpServers.crossmem = { command: nodeBin, args: [crossmemBin] };
+      plan.changed = true;
+    }
+  }
+  for (const { file, previous, config, changed } of plans) {
+    if (!changed) continue;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const target = previous === null ? file : fs.realpathSync(file);
+    const temp = target + '.tmp-' + crypto.randomUUID();
+    try {
+      fs.writeFileSync(temp, JSON.stringify(config, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+      if (previous === null ? fs.existsSync(file) : fs.readFileSync(file, 'utf8') !== previous) {
+        throw Error('MCP settings changed during installation. Retry.');
+      }
+      if (previous !== null) fs.writeFileSync(target + '.features-bak-' + Date.now(), previous, { flag: 'wx', mode: 0o600 });
+      fs.renameSync(temp, target);
+    } finally {
+      if (fs.existsSync(temp)) fs.unlinkSync(temp);
+    }
+  }
+  return plans.map(({ changed, disabled }) => ({ changed, disabled }));
+}
+
+export async function installFeaturesIntegration(toolkitDir, files, sync = syncCrossmemFromRelease) {
+  const version = JSON.parse(fs.readFileSync(path.join(toolkitDir, 'version.json'), 'utf8')).crossmemVersion;
+  const result = await sync(toolkitDir, version, console.log);
+  if (!result?.ok) throw Error('CrossMem installation failed: ' + (result?.error || result?.reason || 'missing bundle'));
+  const location = resolveCrossmemRoot(toolkitDir);
+  if (!location) throw Error('CrossMem installation failed: missing bin/crossmem.js');
+  const registrations = registerFeaturesMcp(files, path.join(toolkitDir, 'index.js'), process.execPath, location.bin);
+  if (registrations.some(entry => entry.disabled)) console.warn('AntiGravity Features MCP remains disabled in settings.');
+  return registrations;
+}
+
+/**
+ * One-time per CrossMem version non-destructive MCP backfill for existing v5.7.2 users
+ * updating via background auto-updater (without re-running install.ps1 / install.sh).
+ * Preserves disabled servers, custom entries, UTF-8 BOM, and subsequent manual user removals.
+ */
+export function autoHealBundledCrossmemMcpOnce(toolkitDir, logFn = null, opts = {}) {
+  try {
+    if (!opts.force && (process.env.CROSSMEM_HOME || process.env.ANTIGRAVITY_TEST_MINIMAL === '1')) {
+      return { ok: false, skipped: 'test_env' };
+    }
+    const location = resolveCrossmemRoot(toolkitDir);
+    if (!location?.bin || !fs.existsSync(location.bin)) return { ok: false, skipped: 'missing_crossmem_bin' };
+    const cmVer = readPkgVersionSafe(location.root) || String(opts.crossmemVersion || '').trim();
+    if (!cmVer) return { ok: false, skipped: 'unknown_version' };
+
+    const home = opts.homedir || os.homedir();
+    const markerDir = opts.locksDir || path.join(home, '.crossmem', 'locks');
+    const markerPath = path.join(markerDir, 'agy-mcp-autohealed.json');
+    if (fs.existsSync(markerPath)) {
+      try {
+        const prev = JSON.parse(fs.readFileSync(markerPath, 'utf8') || '{}');
+        if (prev?.healedForVersion === cmVer) return { ok: true, skipped: 'already_checked', version: cmVer };
+      } catch {}
+    }
+
+    const candidates = Array.isArray(opts.files) && opts.files.length
+      ? opts.files
+      : [
+          path.join(home, '.gemini', 'config', 'mcp_config.json'),
+          path.join(home, '.gemini', 'antigravity', 'mcp_config.json'),
+        ];
+    const existing = candidates.filter((f) => f && fs.existsSync(f));
+    const targets = existing.length ? existing : [candidates[0]].filter(Boolean);
+    if (!targets.length) return { ok: false, skipped: 'no_targets' };
+
+    const indexJs = opts.indexJs || path.join(toolkitDir, 'index.js');
+    const registrations = registerFeaturesMcp(targets, indexJs, opts.nodeBin || process.execPath, location.bin);
+    fs.mkdirSync(markerDir, { recursive: true });
+    fs.writeFileSync(markerPath, JSON.stringify({ healedForVersion: cmVer, ts: Date.now() }) + '\n', { mode: 0o600 });
+    const changed = registrations.some((r) => r.changed);
+    if (changed && typeof logFn === 'function') {
+      logFn(`[CrossMem] Auto-registered missing 'crossmem' MCP server entry for v${cmVer}.`);
+    }
+    return { ok: true, changed, version: cmVer, registrations };
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err) };
+  }
+}
+
 export function resolveCrossmemRoot(toolkitDir) {
   const candidates = [
     path.join(toolkitDir, 'crossmem-bundle'),
@@ -165,7 +276,6 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
 
     // Preserve existing node_modules if already installed inside bundleDir
     const existingNm = path.join(bundleDir, 'node_modules');
-    const stagedNm = path.join(stageDir, 'node_modules');
     const hadNm = fs.existsSync(existingNm);
     const prevBak = `${bundleDir}.prev-${Date.now()}`;
     if (fs.existsSync(bundleDir)) {
@@ -568,6 +678,242 @@ export function stopSpawnedCrossmemUi() {
 let cachedCrossmemMod = null;
 let cachedCrossmemRoot = '';
 
+// A window may show the parent while another shows one of its branches.
+// Share directory handles and summary reads, keeping each view's cursor local.
+const contextDirectories = new Map();
+const branchLookups = new Map();
+
+function observeContextDirectory(dir, change, fail) {
+  let source = contextDirectories.get(dir);
+  if (!source) {
+    const clients = new Set();
+    const handle = fs.watch(dir, { persistent: false }, (_, filename) => {
+      for (const client of clients) client.change(filename);
+    });
+    source = { handle, clients };
+    contextDirectories.set(dir, source);
+    const lost = err => {
+      if (contextDirectories.get(dir) !== source) return;
+      contextDirectories.delete(dir);
+      handle.close();
+      for (const client of [...clients]) client.fail(err || Error('Context watcher closed'));
+    };
+    handle.once('error', lost);
+    handle.once('close', lost);
+  }
+  const client = { change, fail };
+  source.clients.add(client);
+  return { close() {
+    if (!source.clients.delete(client) || source.clients.size || contextDirectories.get(dir) !== source) return;
+    contextDirectories.delete(dir);
+    source.handle.close();
+  } };
+}
+
+// Observe the native AGY logs without reading their contents. A conversation can
+// exist before its logs folder. Follow the nearest existing directory until
+// transcript.jsonl appears, then keep watching the folder across atomic replaces.
+export function watchAgyContext({ brainDir, summariesFile, parentId, convId, readChildren, notify, onError, since = Date.now() }) {
+  const watches = new Map();
+  const key = JSON.stringify([summariesFile, parentId]);
+  let lookup = branchLookups.get(key);
+  if (!lookup) branchLookups.set(key, lookup = { refs: 0 });
+  lookup.refs++;
+  let children = [], seen = new Map(), summaryStamp = null;
+  let closed = false, running = false, dirty = false, timer;
+  function close() {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    if (--lookup.refs === 0) branchLookups.delete(key);
+    for (const { watcher } of watches.values()) watcher.close();
+    watches.clear();
+  }
+  function fail(err) {
+    if (closed) return;
+    close();
+    onError(err);
+  }
+  function schedule() {
+    if (closed) return;
+    if (running) { dirty = true; return; }
+    // Bounded coalescing also publishes during a continuous stream of writes.
+    if (!timer) timer = setTimeout(refresh, 180);
+  }
+  function bind(file, wanted) {
+    let dir = path.dirname(file), name = path.basename(file);
+    while (!fs.existsSync(dir)) {
+      const next = path.dirname(dir);
+      if (next === dir) throw Error('No available directory for the context watcher');
+      name = path.basename(dir);
+      dir = next;
+    }
+    let record = watches.get(dir);
+    if (!record) {
+      const watcher = observeContextDirectory(dir, filename => {
+        if (!filename || record.names.has(String(filename)) || !fs.existsSync(dir)) schedule();
+      }, fail);
+      record = { watcher, names: new Set() };
+      watches.set(dir, record);
+    }
+    record.names.add(name);
+    if (!wanted.has(dir)) wanted.set(dir, new Set());
+    wanted.get(dir).add(name);
+    const stat = fs.statSync(file, { throwIfNoEntry: false });
+    return stat ? { stamp: [stat.ino, stat.size, stat.mtimeMs, stat.ctimeMs].join(':'), at: Math.max(stat.mtimeMs, stat.ctimeMs) }
+      : { stamp: '', at: 0 };
+  }
+  async function refresh() {
+    timer = null;
+    if (closed || running) return;
+    running = true;
+    dirty = false;
+    try {
+      const wanted = new Map();
+      const db = ['', '-wal', '-journal'].map(suffix => bind(summariesFile + suffix, wanted));
+      const stamp = db.map(f => f.stamp).join('|');
+      const initial = summaryStamp === null;
+      const previous = new Set(children);
+      if (stamp !== summaryStamp) {
+        if (lookup.stamp !== stamp || lookup.reader !== readChildren) {
+          lookup.task = Promise.resolve().then(() => readChildren(parentId));
+          lookup.stamp = stamp;
+          lookup.reader = readChildren;
+        }
+        const ids = await lookup.task;
+        if (closed) return;
+        children = [...new Set(ids)];
+        summaryStamp = stamp;
+      }
+      const next = new Map();
+      let context = false;
+      let branches = initial ? db.some(f => f.at >= since)
+        : previous.size !== children.length || children.some(id => !previous.has(id));
+      for (const id of new Set([convId, ...children])) {
+        const log = bind(path.join(brainDir, id, '.system_generated', 'logs', 'transcript.jsonl'), wanted);
+        next.set(id, log.stamp);
+        if (initial ? log.at < since : log.stamp === seen.get(id)) continue;
+        if (id === convId) context = true;
+        if (id !== parentId) branches = true;
+      }
+      seen = next;
+      for (const [dir, record] of watches) {
+        if (wanted.has(dir)) record.names = wanted.get(dir);
+        else { watches.delete(dir); record.watcher.close(); }
+      }
+      if (context || branches) notify({ context, branches });
+    } catch (err) {
+      fail(err);
+    } finally {
+      running = false;
+      if (dirty) schedule();
+    }
+  }
+  void refresh();
+  return close;
+}
+
+// One set of shallow directory watches is shared by every visible AGY window.
+// WAL writes can be unrelated to this UI. Compare just the AGY state before
+// telling clients to read /status, without streaming preferences or notes.
+export function watchAgyStatus({ files, database, revision, notify, onError }) {
+  const handles = [];
+  let timer, closed = false, force = false, previous;
+  function close() {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    for (const handle of handles) handle.close();
+  }
+  function fail(err) {
+    if (closed) return;
+    close();
+    onError(err);
+  }
+  function queue(changed) {
+    if (closed) return;
+    force ||= changed;
+    if (timer) return;
+    timer = setTimeout(() => {
+      timer = null;
+      if (closed) return;
+      const forced = force;
+      force = false;
+      try {
+        const next = revision();
+        if (forced || previous !== next) notify();
+        previous = next;
+      } catch (err) { fail(err); }
+    }, 350);
+  }
+  try {
+    const dirs = new Map();
+    for (const file of [...files, database, database + '-wal', database + '-journal']) {
+      let dir = path.dirname(file), name = path.basename(file);
+      while (!fs.existsSync(dir)) {
+        const next = path.dirname(dir);
+        if (next === dir) throw Error('Missing status watch directory');
+        name = path.basename(dir);
+        dir = next;
+      }
+      if (!dirs.has(dir)) dirs.set(dir, new Map());
+      // Missing directories will be watched on the next connection.
+      dirs.get(dir).set(name, path.dirname(file) === dir ? files.includes(file) : null);
+    }
+    for (const [dir, names] of dirs) {
+      const handle = fs.watch(dir, { persistent: false }, (_, filename) => {
+        if (closed) return;
+        if (!filename || !fs.existsSync(dir)) return fail(Error('Status directory changed'));
+        const key = String(filename);
+        if (!names.has(key)) return;
+        const source = names.get(key);
+        if (source == null || !fs.existsSync(dir)) return fail(Error('Status directory replaced'));
+        queue(source);
+      });
+      handles.push(handle);
+      handle.on('error', fail);
+      handle.on('close', () => fail(Error('Status watcher closed')));
+    }
+    previous = revision();
+  } catch (err) { fail(err); }
+  return close;
+}
+
+async function optionalCoreFeature(toolkitDir, name) {
+  const loc = resolveCrossmemRoot(toolkitDir);
+  if (!loc) return null;
+  const file = path.join(loc.root, 'src', name + '.js');
+  if (!fs.existsSync(file)) return null;
+  try { return await import(pathToFileURL(file).href); } catch { return null; }
+}
+
+// Resolve capabilities once at startup. Never retry through the legacy engine on
+// empty results, a disabled source, or a DB error in a compatible core.
+export async function connectAgyMemory(toolkitDir, files) {
+  const [storage, search, config, vectors, registry] = await Promise.all(
+    ['antigravity_store', 'agy_search', 'config', 'vectors', 'ide_registry'].map(name => optionalCoreFeature(toolkitDir, name)));
+  if (!storage?.createAntigravityStore || !search?.searchAgyChats || !config?.resolveEffectiveConfig) return null;
+  let store;
+  const getStore = () => store ||= storage.createAntigravityStore(files);
+  const getConfig = () => config.resolveEffectiveConfig(config.loadConfig(), 'agy');
+  function prepare(sources, sessionId) {
+    const db = getStore().db;
+    const cfg = getConfig();
+    search.ensureAgyIndex(db, cfg, sources, sessionId);
+    return [db, cfg];
+  }
+  return {
+    getStore,
+    sourceIds: registry?.IDE_IDS,
+    normalizeVectorProfile: vectors?.normalizeVectorProfile,
+    search(opts) { return search.searchAgyChats(...prepare(opts.sources, opts.convId), opts); },
+    related(id, opts) { return search.relatedAgyChats(...prepare(['agy'], id), id, opts); },
+    turns(opts) { return search.readAgyTurns(...prepare([opts.source || 'agy'], opts.sessionUid || opts.convId), opts); },
+    graphStats() { return search.getAgyGraphStats(getStore().db); },
+    close() { store?.close(); store = null; },
+  };
+}
+
 async function loadCrossmemModule(toolkitDir) {
   const loc = resolveCrossmemRoot(toolkitDir);
   if (!loc) return null;
@@ -611,18 +957,24 @@ function loadAgyEffectiveConfig(cm) {
     : raw;
 }
 
-/**
- * In-process Smart Compact LLM thesis extraction (ZERO external browser/Web UI needed!).
- * Default = strictly 1 API request (`autoDescribeMedia: false`, `useDecisionTriage: false`).
- * Syncs the AntiGravity transcript tail first so the latest turns are always analyzed.
- */
-export async function runSmartCompactPlan(toolkitDir, params = {}) {
+// Negotiate before starting an analysis. Older installations return JSON.
+export async function runSmartCompactStream(toolkitDir, params, res) {
+  const bridge = await optionalCoreFeature(toolkitDir, 'compact_bridge');
+  if (!bridge?.streamCompactAnalysis) return false;
+  await bridge.streamCompactAnalysis(res, notify => runSmartCompactPlan(toolkitDir, params, notify));
+  return true;
+}
+
+// Sync the local transcript before analysis. The result and progress belong
+// only to this request, even if the active tab changes in the meantime.
+export async function runSmartCompactPlan(toolkitDir, params = {}, onProgress) {
   const cm = await loadCrossmemModule(toolkitDir);
   if (!cm) return { ok: false, error: 'CrossMem module not found locally.' };
   syncToolkitKeysIntoCrossmem(cm, toolkitDir);
   const cfg = loadAgyEffectiveConfig(cm);
   const db = cm.openDatabase(cm.getPaths().dbPath);
   try {
+    onProgress?.({ stage: 'index', done: 0, total: 0, elapsedMs: 0, cached: false });
     try {
       cm.indexAllSources(db, cfg, { sources: ['agy'], skipGit: true });
     } catch {}
@@ -632,7 +984,10 @@ export async function runSmartCompactPlan(toolkitDir, params = {}) {
     } catch {}
     const rawId = String(params.sessionUid || params.convId || '').trim();
     const sessionUid = rawId && !rawId.includes(':') ? `agy:${rawId}` : rawId;
-    const plan = await cm.extractSmartCompactPlan(db, cfg, {
+    const api = await optionalCoreFeature(toolkitDir, 'compact_api');
+    const options = {
+      hostSource: 'agy',
+      useAi: params.useAi !== false,
       sessionUid,
       workspace: params.workspace || undefined,
       lang: String(params.lang || ''),
@@ -640,11 +995,14 @@ export async function runSmartCompactPlan(toolkitDir, params = {}) {
       allowFallback: params.allowFallback !== false,
       fullSession: Boolean(params.fullSession),
       forceRefresh: Boolean(params.forceRefresh),
-      // Automatic invisible parallel batch recognition for all pending screenshots/PDFs/audio!
-      autoDescribeMedia: params.autoDescribeMedia !== false,
+      // Never send attachments for recognition without explicit opt-in.
+      autoDescribeMedia: params.autoDescribeMedia === true,
       mediaEnrichLimit: params.mediaEnrichLimit !== undefined ? Number(params.mediaEnrichLimit) : 24,
       useDecisionTriage: params.useDecisionTriage === true,
-    });
+    };
+    const plan = api?.analyzeCompact
+      ? await api.analyzeCompact(db, cfg, options, { onProgress })
+      : await cm.extractSmartCompactPlan(db, cfg, { ...options, onProgress });
     if (plan && plan.ok && typeof cm.getGeminiUsageReport === 'function') {
       plan.usageReport = cm.getGeminiUsageReport(cfg);
     }
@@ -660,6 +1018,8 @@ export async function runSmartCompactCompile(toolkitDir, params = {}) {
   if (!params.plan || typeof params.plan !== 'object') {
     return { ok: false, error: 'plan is required' };
   }
+  const api = await optionalCoreFeature(toolkitDir, 'compact_api');
+  if (api?.compileCompact) return api.compileCompact({ plan: params.plan, overrides: params.overrides });
   const compiled = cm.compileCompactInstructions(params.plan, params.overrides || {});
   return { ok: true, ...compiled };
 }
@@ -890,7 +1250,7 @@ let chronicleWarmTimer = null;
 let lastNativeProjectSyncAt = 0;
 
 export function getCrossmemChronicleWatcherState() {
-  return { ...chronicleWatcherState };
+  return embeddedWorker?.getState() || { ...chronicleWatcherState };
 }
 
 export async function getCrossmemChronicle(toolkitDir, params = {}) {
@@ -921,7 +1281,8 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     const filterKey = isNoActiveChat
       ? '__agy_no_active_chat__'
       : ((!wantScope || wantScope === 'current') ? activeProjectKey : wantScope);
-    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey, sessionUid, hostSource: 'agy', cfg });
+    const data = cm.listChronicleCardsByPlanes(db, { projectKey: filterKey, sessionUid, hostSource: 'agy', cfg,
+      ...(params.badge ? { viewScope: 'all', limit: 1 } : {}) });
     const rawLbl = isNoActiveChat ? '' : (data.filterProjectLabel || activeProjectKey);
     let activeProjectLabel = rawLbl;
     if (typeof activeProjectLabel === 'string' && activeProjectLabel.includes('%')) {
@@ -944,7 +1305,7 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
       ? null
       : rawHsState;
     return {
-      ...data,
+      ...(params.badge ? {ok: data.ok, counts: data.counts, viewTotals: data.viewTotals} : data),
       noActiveChat: isNoActiveChat,
       browsingProject: isBrowsingProject,
       activeProjectKey: isNoActiveChat ? '' : (filterKey === 'all' ? activeProjectKey : (data.filterProjectKey || activeProjectKey)),
@@ -960,7 +1321,7 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
       lastHookInjection,
       historySyncState,
       providerSettings,
-      watcher: getCrossmemChronicleWatcherState(),
+      watcher: await getEffectiveWatcherState(),
     };
   } finally {
     try { db.close(); } catch {}
@@ -1070,7 +1431,9 @@ export async function getCrossmemProviderSettings(toolkitDir, opts = {}) {
   const cfg = loadAgyEffectiveConfig(cm);
   return {
     ...cm.getCustomProviderSettings(cfg),
-    cliTools: typeof cm.detectInstalledClis === 'function' ? cm.detectInstalledClis({ fetchModels: true, force: Boolean(opts && opts.refreshCli) }) : null,
+    cliTools: opts?.refreshCli && typeof cm.refreshInstalledClis === 'function'
+      ? await cm.refreshInstalledClis({ force: true })
+      : typeof cm.detectInstalledClis === 'function' ? cm.detectInstalledClis({ fetchModels: true, force: Boolean(opts?.refreshCli) }) : null,
     hotPool: typeof cm.getHotCliPoolStatus === 'function' ? cm.getHotCliPoolStatus() : null,
     defaultCliModels: cm.DEFAULT_CLI_MODELS || null,
     hookStatus: typeof cm.getAntigravityRadarHookStatus === 'function' ? cm.getAntigravityRadarHookStatus() : null,
@@ -1084,7 +1447,9 @@ export async function getCrossmemCliStatus(toolkitDir, opts = {}) {
   }
   return {
     ok: true,
-    cliTools: cm.detectInstalledClis({ fetchModels: opts.fetchModels !== false, force: Boolean(opts && opts.force) }),
+    cliTools: opts.fetchModels !== false && typeof cm.refreshInstalledClis === 'function'
+      ? await cm.refreshInstalledClis({ force: Boolean(opts.force) })
+      : cm.detectInstalledClis({ fetchModels: opts.fetchModels !== false, force: Boolean(opts.force) }),
     hotPool: typeof cm.getHotCliPoolStatus === 'function' ? cm.getHotCliPoolStatus() : null,
     defaultModels: cm.DEFAULT_CLI_MODELS || {},
     curatedModels: cm.CURATED_CLI_MODELS || {},
@@ -1637,7 +2002,73 @@ export async function applyCrossmemHistorySync(toolkitDir, params = {}) {
   }
 }
 
+let embeddedWorker = null;
+let ownerCheckInFlight = false;
+let lastCoreOwner = null;
+
+async function daemonWatcher() {
+  if (process.env.CROSSMEM_NO_AUTO_SYNC === '1') return { started: false, lastOutcome: 'disabled' };
+  try {
+    const r = await fetch(CROSSMEM_UI_URL + '/api/daemon/health', { signal: AbortSignal.timeout(1800) });
+    const data = r.ok && await r.json();
+    if (data?.ok && data.daemon === 'crossmem-core' && Object.hasOwn(data, 'chronicleWatcher')) {
+      // null is an explicit opt-out. Old daemons do not expose this field.
+      lastCoreOwner = data.chronicleWatcher || { started: false, lastOutcome: 'disabled' };
+      if (lastCoreOwner.active === false) return null;
+      return lastCoreOwner;
+    }
+    lastCoreOwner = null;
+  } catch {
+    // A busy Core can miss this health probe while indexing. Do not race
+    // a known owner with a fresh lease just because one HTTP call timed out.
+    const lease = activeCoreDaemonLease?.getState?.();
+    if (lastCoreOwner && lease?.active && Date.now() - lease.lastHeartbeatAt < 50_000) return lastCoreOwner;
+  }
+  return null;
+}
+
+async function getEffectiveWatcherState() {
+  return (await daemonWatcher()) || getCrossmemChronicleWatcherState();
+}
+
+// This timer monitors ownership. The Core attached to our AGY lease owns both
+// indexing and Chronicle. Reuse its worker only if the daemon is unavailable.
 async function runChronicleWatcherTick(toolkitDir, logFn) {
+  if (ownerCheckInFlight || !chronicleWatcherState.started) return;
+  ownerCheckInFlight = true;
+  try {
+    if (await daemonWatcher()) {
+      if (embeddedWorker) {
+        const worker = embeddedWorker;
+        embeddedWorker = null;
+        await worker.stop();
+      }
+      return;
+    }
+    const shared = await optionalCoreFeature(toolkitDir, 'chronicle_watcher');
+    if (!chronicleWatcherState.started) return;
+    if (shared?.createChronicleWatcher) {
+      embeddedWorker ||= shared.createChronicleWatcher({
+        schedule: false, isActive: () => chronicleWatcherState.started, log: logFn || (() => {}),
+      });
+      return await embeddedWorker.tick();
+    }
+    // Do not run an older writer under a different policy if a current
+    // installation is temporarily incomplete during a hot update.
+    const root = resolveCrossmemRoot(toolkitDir)?.root;
+    if (!root || fs.existsSync(path.join(root, 'src', 'chronicle_watcher.js'))) {
+      chronicleWatcherState.lastOutcome = 'module_unavailable';
+      return;
+    }
+    return await runLegacyChronicleWatcherTick(toolkitDir, logFn);
+  } catch (err) {
+    chronicleWatcherState.lastOutcome = 'watcher_error';
+    if (typeof logFn === 'function') logFn('[CrossMem Chronicle] watcher failed: ' + (err?.code || 'unknown'));
+  } finally { ownerCheckInFlight = false; }
+}
+
+// Compatibility for cores predating src/chronicle_watcher.js only.
+async function runLegacyChronicleWatcherTick(toolkitDir, logFn) {
   if (chronicleWatcherState.running) return;
   chronicleWatcherState.running = true;
   chronicleWatcherState.lastTickAt = Date.now();
@@ -1870,7 +2301,7 @@ async function runChronicleWatcherTick(toolkitDir, logFn) {
 }
 
 export function startCrossmemChronicleWatcher(toolkitDir, logFn = null) {
-  if (chronicleWatcherState.started) return;
+  if (chronicleWatcherState.started || process.env.CROSSMEM_NO_AUTO_SYNC === '1') return;
   chronicleWatcherState.started = true;
   chronicleWarmTimer = setTimeout(() => {
     void runChronicleWatcherTick(toolkitDir, logFn);
@@ -1891,6 +2322,9 @@ export function stopCrossmemChronicleWatcher() {
     clearInterval(chronicleWatchTimer);
     chronicleWatchTimer = null;
   }
+  lastCoreOwner = null;
+  embeddedWorker?.stop();
+  embeddedWorker = null;
   chronicleWatcherState.started = false;
   return { ok: true, crystallizing: Boolean(chronicleWatcherState.crystallizing) };
 }
@@ -1919,10 +2353,14 @@ export async function startCrossmemCoreDaemonLease(toolkitDir, logFn = null, opt
   try {
     const cm = await loadCrossmemModule(toolkitDir);
     if (cm && typeof cm.startCoreDaemonLeaseClient === 'function') {
+      const kind = opts.clientKind || 'antigravity-features';
+      // A new Core can coexist with old AGY hosts. Only this explicit lease
+      // delegates ownership, so old clients retain their existing worker.
+      const delegate = process.env.CROSSMEM_NO_AUTO_SYNC !== '1' && /^antigravity-features(?:-|$)/.test(kind);
       const client = cm.startCoreDaemonLeaseClient({
         port: CROSSMEM_UI_PORT,
         binScript: loc.bin,
-        clientKind: opts.clientKind || 'antigravity-features',
+        clientKind: delegate ? kind.replace(/^antigravity-features(?:-core)?-?/, 'antigravity-features-core-') : kind,
         host: 'agy',
         autoRespawn: true,
         log: typeof logFn === 'function' ? logFn : () => {},
@@ -2082,7 +2520,7 @@ export async function mirrorBookmarksStoreToCrossmem(toolkitDir, bookmarksStore 
         id,
         sessionUid,
         source: 'agy',
-        role: bm.role === 'assistant' ? 'assistant' : 'user',
+        role: bm.role === 'assistant' || bm.role === 'agent' ? 'assistant' : 'user',
         anchorText,
         note: String(bm.note || '').trim().slice(0, 160),
       });
@@ -2098,7 +2536,7 @@ export async function mirrorBookmarksStoreToCrossmem(toolkitDir, bookmarksStore 
       const { dbPath } = cm.getPaths();
       const db = cm.openDatabase(dbPath);
       try {
-        for (const item of entries.slice(0, 200)) {
+        for (const item of entries) {
           const r = cm.saveBookmark(db, item);
           if (r?.ok) synced += 1;
         }

@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.2-blue.svg)](version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.2-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.3-blue.svg)](version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.3-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform--ide-support-honest-status)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-languages-5h1w-quotas-chat-bookmarks--daily-ux)
@@ -27,7 +27,7 @@
   <a href="docs/README_KO.md">한국어</a>
 </p>
 
-> **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem v1.12.1.**
+> **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem v1.12.3.**
 > Get instant `<50 ms` cross-IDE search across 5 IDEs, 12-language UI & plugin translation, dual `5h/1w` model quota bars, Context X-Ray, local Bookmarks (main chat & `/btw` branches), and built-in Self-Diagnostics out of the box (`0` API keys) — and add **AI Project Memory («Chronicle»)**, **Chat Branches & Merge**, and **interactive Smart `/compact`** whenever you connect a free Gemini API key, local Ollama, or Subscription CLI.
 >
 > **🇷🇺 Ищете русификатор, память проекта и инструменты для Google AntiGravity 2.0?** 👉 [**Читать полное руководство на русском**](docs/README_RU.md)
@@ -36,13 +36,15 @@
 
 ## 🧭 AntiGravity Features vs CrossMem — Which One Should You Install?
 
-- **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.7** right here — [**CrossMem v1.12.1**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and you can launch CrossMem setup for Codex / Claude / OpenCode / Kiro right from the settings menu.
-- **Only using OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.12.1**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
+- **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.7.3** right here — [**CrossMem v1.12.3**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and you can launch CrossMem setup for Codex / Claude / OpenCode / Kiro right from the settings menu.
+- **Only using OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.12.3**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
 
-### ✨ What's New in v5.7.2 + CrossMem v1.12.2
+### ✨ What's New in v5.7.3 + CrossMem v1.12.3
+- **Auto-Healing CrossMem MCP, Native Context Menu Fix & Remote-SSH Diagnostics (`v5.7.3`):** Automatically registers missing `crossmem` MCP entries on install and background updates (preserving UTF-8 BOM, custom entries & opt-outs), repairs corrupted CP1251 right-click chat edit labels on Windows, replaces false red daemon errors in Remote-SSH windows with an accurate Remote-SSH bridge warning, and adds `maxChars` budget support to `read_conversation_turns`.
+- **Per-Task Local Server Routing, Multiplexed Warm CLI Broker & Adaptive Chronicle (`CrossMem v1.12.3`):** Assign saved local `OpenAI-compatible` servers (e.g. local Qwen / LM Studio / Ollama) per task, run up to 8 parallel isolated sessions through one warm `agy` / `codex` process, scale reasoning depth adaptively, and re-verify disputed claims individually without losing valid cards.
 - **Built-In Self-Diagnostics & 1-Click Bug Reports:** Inspect all 6 subsystems live (daemons, SQLite DB, hooks, models, vectors, sanitized logs), run 1-click Auto-Repair, or send double-redacted diagnostic reports directly to GitHub Issues without needing a GitHub account.
 - **12-Language UI & Plugin Translation Polish:** Fixed inline single-word skips in `dom-engine.js` and filled all missing plugin/skill descriptions across 12 languages (`10,069` keys, `0` gaps).
-- **5-IDE Parity & Codex Trust Verification:** Bundled CrossMem v1.12.1 unifies `AntiGravity`, `Codex`, `Claude`, `OpenCode`, and `Kiro` (upgraded to full MCP + hooks), adds live 4-state Codex Desktop `hooks/list` Trust checks in the Setup Wizard, fixes Smart Compact active routed model display, and keeps settings persistently in `~/.crossmem/memory.db`.
+- **5-IDE Parity & Codex Trust Verification:** Bundled CrossMem v1.12.3 unifies `AntiGravity`, `Codex`, `Claude`, `OpenCode`, and `Kiro` (upgraded to full MCP + hooks), adds live 4-state Codex Desktop `hooks/list` Trust checks in the Setup Wizard, fixes Smart Compact active routed model display, and keeps settings persistently in `~/.crossmem/memory.db`.
 
 ## 🖥️ Platform & IDE Support (Honest Status)
 
@@ -52,10 +54,8 @@
 | **macOS** | ✅ **Verified** | Live-verified by 60+ active Macs (`codesign` re-signing & `mac_updater.cjs` by [@MrRay57](https://github.com/MrRay57)). *(CrossMem Codex topbar launches via `crossmem launch codex` CLI.)* |
 | **Linux** | 🧪 **CI-Tested** | Install script & CrossMem core verified on `ubuntu-latest` *(Codex Desktop app is Win/macOS only)*. |
 | **Google AntiGravity 2.0** | ✅ **Verified** | Primary host IDE — full native integration, 12-language DOM/plugin translation, `/btw` branch bookmarks & Self-Diagnostics. |
-| **OpenAI Codex Desktop & CLI** | ✅ **Verified** | Bundled CrossMem v1.12.1 provides 1-in-1 UI, Zero-Patch Topbar, `.turn-action-controls` bookmarks & live 4-state `hooks/list` Trust verification. |
+| **OpenAI Codex Desktop & CLI** | ✅ **Verified** | Bundled CrossMem v1.12.3 provides 1-in-1 UI, Zero-Patch Topbar, `.turn-action-controls` bookmarks & live 4-state `hooks/list` Trust verification. |
 | **OpenCode Desktop & CLI** | 🧪 **Beta (Live-Verified)** | Native `opencode.db` parser, MCP + plugin hook, live widget & zero vendor lock across 75+ providers. |
-| **Claude Desktop / Claude Code** | ✅ **Community-Verified (Beta)** | JSONL parser, MCP, `/crossmem` commands & live-verified `UserPromptSubmit` / `Stop` hooks *(fixed by [@Vldmrkh](https://github.com/Vldmrkh) in [PR #1](https://github.com/WiseYaroslav28/crossmem/pull/1))*. |
-| **Kiro IDE** | ✅ **MCP + Hooks + Search** | Incremental `~/.kiro/sessions/` parser *(contributed by [@Vldmrkh](https://github.com/Vldmrkh) in [PR #2](https://github.com/WiseYaroslav28/crossmem/pull/2))* plus unified MCP & hooks setup. |
 
 ---
 
@@ -163,6 +163,8 @@ Starting in `v5.6.1` ([PR #16](https://github.com/WiseYaroslav28/antigravity-fea
 
 - **12-Language Native IDE Translation (`0` keys):** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`9,270+` UI & plugin terms per locale, OS auto-detection, lazy-loaded into IndexedDB).
 - **Always-Visible `5h / 1w` Model Quota Bars** (by [@BasimovIF-AI](https://github.com/BasimovIF-AI)): Live emerald (`5h`) + indigo (`1w`) quota bars via `agy usage --json` right next to the model selector — instant sync when switching models.
+- **[@Vldmrkh](https://github.com/Vldmrkh)** — CrossMem Claude Code `Stop` hook fix ([crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)) & incremental **Kiro IDE** parser ([crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)).
+- **Community diagnostics & ideas:** **[@DiMaSta16](https://github.com/DiMaSta16)** (AntiGravity 2.40+ Remote-SSH `remoteWindowSecurity.js` analysis, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)), **[@Soodoqie](https://github.com/Soodoqie)** (per-task local `OpenAI / Ollama` routing report, [Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)), **[@kuko21061-prog](https://github.com/kuko21061-prog)** (Windows CP1251 context-menu encoding report, [Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)), and **Nilesh Sharma** (`maxChars` turn-reading cap).
 - **Local Chat Bookmarks (`🔖`):** Pin any message with an inline label right next to your cursor to jump back to key decisions in 1 click (strictly per-chat, zero clutter).
 - **Everyday Polish:** Chat Width presets (`Std / 960px / 1200px / Full`), 1-click Markdown `.md` export, **7-Step Interactive UI Tour** + local `/guide` in 12 languages, **AntiGravity Wrapped 2026** (13 local story slides + privacy-safe PNG card), multi-monitor geometry persistence, Windows tray restore, and macOS `codesign` & `mac_updater.cjs`.
 
