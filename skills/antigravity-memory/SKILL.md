@@ -3,7 +3,7 @@ name: antigravity-memory
 description: >-
   Fast local AntiGravity conversation search via the antigravity-features-v2 MCP server
   (SQLite FTS5 BM25+, Conversation Relation Graph, and optional local ONNX semantic
-  vector search e5-small). Use to recall prior AntiGravity chats by concept or keyword
+  vector search EmbeddingGemma 2 / BGE-M3). Use to recall prior AntiGravity chats by concept or keyword
   instead of grepping raw transcript.jsonl files, or pair with CrossMem for cross-IDE
   Chronicle memory across AntiGravity, Codex, Claude, OpenCode, Kiro, and local docs.
 ---
@@ -13,7 +13,7 @@ description: >-
 ## 1. Pick the Right Memory Tool First (CrossMem vs AntiGravity Memory)
 - **Cross-IDE recall, 3-plane Chronicle, local `.md`/Obsidian docs, screenshots/PDFs, or Smart `/compact`:** prefer the **`crossmem`** MCP tools (`memory_search`, `memory_showcase`, `memory_pipeline`, `memory_media`, `memory_save`) when `crossmem` is connected — they cover **AntiGravity + Codex + Claude + OpenCode + Kiro + `knowledge` docs** in one shared index.
   - When `# CrossMem Chronicle Showcase` or `# CrossMem Memory Delta` is already auto-injected in `<SYSTEM_MESSAGE>`, do **not** re-call bare `memory_showcase()`; use batch `memory_showcase({ focusItemIds: ["..."], sessionUid })` to expand Plane 2/3 or `High-Match` pointers in one call.
-- **Local semantic ONNX search (`e5-small`) or AntiGravity-only graph lookup:** use **`search_conversations`**, **`read_conversation_turns`**, and **`get_related_conversations`** from `antigravity-features-v2` (works 100% offline with zero API keys, including RU↔EN concept matching when `vector=ON`).
+- **Local semantic ONNX search (`gemma-2` / `bge-m3`) or AntiGravity-only graph lookup:** use **`search_conversations`**, **`read_conversation_turns`**, and **`get_related_conversations`** from `antigravity-features-v2` (works 100% offline with zero API keys, including RU↔EN concept matching when `vector=ON`).
 - **Never** shell-grep `~/.gemini/antigravity/brain/*/transcript.jsonl` when `search_conversations` is available — the SQLite index runs in ~15–40 ms and strips tool noise automatically.
 
 ## 2. Narrow-First "Matryoshka" Retrieval (Keep Context Clean)

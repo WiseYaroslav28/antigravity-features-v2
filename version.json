@@ -1,10 +1,10 @@
 {
-  "version": "5.7.7",
-  "crossmemVersion": "1.12.7",
+  "version": "5.7.8",
+  "crossmemVersion": "1.12.8",
   "channel": "stable",
   "backendApiVersion": 23,
-  "releasedAt": "2026-12-14T17:45:17.730Z",
-  "changelog": "AntiGravity Features v5.7.7 + CrossMem v1.12.7. Умное сжатие передаёт полный ИИ-конспект без скриптовой обрезки, добавлен пропуск Радара на /compact, бесшовная доставка длинного конспекта в Codex через .crossmem/compact-handoff.md и единый порядок кнопок во всех 5 средах с подписью «Рекомендуется» на 12 языках. Убраны дубли скилла smartcompact и перехват /smartcompact срабатывает сразу по клику.",
+  "releasedAt": "2026-12-14T22:00:00.000Z",
+  "changelog": "AntiGravity Features v5.7.8 + CrossMem v1.12.8. Локальный CPU-поиск обновлён до EmbeddingGemma 2 (на базе Gemma 4, 180 МБ, 8192 токена, готовится в фоне из коробки) и BGE-M3 568M (1024d, 545 МБ), устаревшая e5-small удалена. Добавлены индикатор «Настроить» в шапке, честный чек-лист готовности, подключение бесплатного Gemini API в 1 шаг и единый кросс-IDE учёт уведомления о звёздах без повторов между средами.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

@@ -5,7 +5,7 @@ Read this reference when crafting complex recall queries, troubleshooting zero-h
 ## 1. Reading the `Capabilities:` Header
 Every `search_conversations` response begins with a live capabilities summary:
 - `Capabilities: fts5=ON (BM25+stemming+AND->OR), vector=OFF, graph=ON (2049 chats)`
-- `Capabilities: fts5=ON (BM25+stemming+AND->OR), vector=ON (e5-small, 1936 chunks), graph=ON (2049 chats)`
+- `Capabilities: fts5=ON (BM25+stemming+AND->OR), vector=ON (gemma-2, 1936 chunks), graph=ON (2049 chats)`
 
 ## 2. Mode-Specific Query Tactics
 ### When `vector=OFF` (or `vector=PENDING`) — Lexical FTS5 BM25+
@@ -13,7 +13,7 @@ Every `search_conversations` response begins with a live capabilities summary:
 - **Synonym gap fix:** When the user asks conceptually (*"how did we avoid double tax in Bishkek?"*) while the old chat used technical terms (*"Kyrgyzstan VAT EAEU royalty"*), issue **2–3 short parallel `search_conversations` calls** (2–4 distinct high-signal roots each) instead of one long sentence.
 - Use exact identifiers (filename, error code, function name, commit SHA) when available — FTS5 ranks exact symbol hits highest.
 
-### When `vector=ON` — Hybrid ONNX (`e5-small`) + FTS5 RRF
+### When `vector=ON` — Hybrid ONNX (`gemma-2` / `bge-m3`) + FTS5 RRF
 - Send **1 concise natural-language query** (1–2 sentences, any language). Cross-lingual RU↔EN matching works natively.
 - Trust result badges:
   - `hybrid`: matched **both** exact keywords and semantic meaning (highest precision).

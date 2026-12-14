@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Sürüm](https://img.shields.io/badge/version-v5.7.7-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Sürüm](https://img.shields.io/badge/version-v5.7.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![Lisans: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform-ve-ide-desteği-gerçekçi-durum)
 [![Diller](https://img.shields.io/badge/diller-12%20(OS%20Otomatik%20Algılama)-8b5cf6.svg)](#-4-12-dil-5h1w-kotaları-sohbet-yer-imleri-ve-günlük-deneyim)
@@ -90,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### Arama Katmanlarını Güçlendirme ve Birleştirme
 - **Varsayılan (`0` anahtar, `%100` çevrimdışı):** Morfolojik kök bulmalı **Katman 1 (`SQLite FTS5 BM25+`)** + aynı dosyalara, sembollere veya `conversation://` bağlantılarına dokunan sohbetleri eşleştiren **Katman 2 (`İlişki Grafiği`, ~3 ms)**.
 - **+ Katman 3 — Anlamsal YZ Vektörleri (etkinleştirilene kadar `0 MB`):** Tüm IDE'ler arasında **ortak tek bir PC indeksi** kullanarak fikirleri anlam ve eşanlamlılarla bulun:
-  - **%100 çevrimdışı CPU:** `ONNX` (`e5-small` `130 MB` / `EmbeddingGemma 300M` `210 MB`)
+  - **%100 çevrimdışı CPU:** `ONNX` (`EmbeddingGemma 2` `180 MB` / `BGE-M3 1024d` `545 MB`)
   - **%100 çevrimdışı GPU:** `Ollama` (`bge-m3`, `qwen3-embedding`, `nomic-embed-text`, `mxbai-embed-large`)
   - **Bulut API:** `Gemini API` (`gemini-embedding-001`, 768d)
 - **+ Katman 4 — Hassas Rerank:** İlk 12 sonucu **ücretsiz `Gemini Decision` (`~0.3 sn`, `0` çıktı tokenı)**, **%100 çevrimdışı `Ollama`** veya hızlı **`API LLM`** ile yeniden sıralayın (`5h/1w` CLI kotalarını asla harcamaz).

@@ -309,6 +309,8 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
         if (st?.installed && st.enabled && st.mode) {
           const recOn = st.mode !== 'on_demand' || Boolean(st.hasStop);
           freshMod.configureAntigravityRadarHook(st.mode, { binScript: path.join(bundleDir, 'bin', 'crossmem.js'), backup: false, recordEnabled: recOn });
+        } else if (!st?.installed) {
+          freshMod.configureAntigravityRadarHook('on_demand', { binScript: path.join(bundleDir, 'bin', 'crossmem.js'), backup: false, recordEnabled: true });
         }
       }
       if (freshMod && typeof freshMod.syncBundledCrossmemSkills === 'function') {
@@ -1304,8 +1306,26 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     const historySyncState = (rawHsState && rawHsState.isChatIsolated && rawHsState.sessionUid && rawHsState.sessionUid !== sessionUid)
       ? null
       : rawHsState;
+    const cliActiveCount = Array.isArray(providerSettings?.routing?.cliEnabled) ? providerSettings.routing.cliEnabled.length : 0;
+    const hasConfiguredAi = Boolean(providerSettings?.hasAnyConfiguredProvider || (cfg?.chronicle?.provider && cfg.chronicle.provider !== 'off') || cliActiveCount > 0);
+    const setupPending = Boolean(!cfg?.ui?.wizardCompleted && !cfg?.ui?.wizardDeferred && !hasConfiguredAi);
+    const welcomeDue = Boolean(setupPending && !cfg?.ui?.welcomeDismissed);
+    const rawCfg = typeof cm.loadConfig === 'function' ? cm.loadConfig() : cfg;
+    const usageValue = typeof cm.evaluateStarPromptEligibility === 'function' && typeof cm.readUsageValueStats === 'function'
+      ? cm.evaluateStarPromptEligibility({
+          stats: cm.readUsageValueStats(db),
+          uiPrefs: cfg?.ui || {},
+          cfg: rawCfg,
+          db,
+          hasAiProvider: hasConfiguredAi,
+          vectorEnabled: Boolean(cfg?.search?.vectorEnabled),
+          wizardCompleted: Boolean(cfg?.ui?.wizardCompleted || rawCfg?.profiles?.agy?.ui?.wizardCompleted),
+          dbStats: typeof cm.getDatabaseStats === 'function' ? cm.getDatabaseStats(db) : {},
+          hostSource: 'agy',
+        })
+      : null;
     return {
-      ...(params.badge ? {ok: data.ok, counts: data.counts, viewTotals: data.viewTotals} : data),
+      ...(params.badge ? { ok: data.ok, counts: data.counts, viewTotals: data.viewTotals } : data),
       noActiveChat: isNoActiveChat,
       browsingProject: isBrowsingProject,
       activeProjectKey: isNoActiveChat ? '' : (filterKey === 'all' ? activeProjectKey : (data.filterProjectKey || activeProjectKey)),
@@ -1317,6 +1337,9 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
       recordEnabled: cfg?.chronicle?.recordEnabled !== false,
       injectMode: String(cfg?.chronicle?.injectMode || 'on_demand'),
       twoPhase: cfg?.chronicle?.twoPhase !== false,
+      setupPending,
+      welcomeDue,
+      usageValue,
       hookStatus,
       lastHookInjection,
       historySyncState,

@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.7-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-平台與-ide-支援真實狀態)
 [![Languages](https://img.shields.io/badge/語言-12%20種%20(自動偵測系統)-8b5cf6.svg)](#-4-12-種語言5h1w-配額對話書籤與日常體驗)
@@ -90,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### 如何強化並自由組合搜尋層級
 - **預設啟用（`0` 金鑰、`100%` 離線）：** **第 1 層（`SQLite FTS5 BM25+`）**詞幹還原全文搜尋 + **第 2 層（`關聯圖譜`，~3 ms）**自動串聯曾編輯相同檔案、符號或包含 `conversation://` 連結的對話。
 - **+ 第 3 層 — 語意 AI 向量（啟用前 `0 MB`）：** 透過**跨所有 IDE 共用的單一本機索引**，依語意與同義詞找回想法：
-  - **100% 離線 CPU：** `ONNX`（`e5-small` `130 MB` / `EmbeddingGemma 300M` `210 MB`）
+  - **100% 離線 CPU：** `ONNX`（`EmbeddingGemma 2` `180 MB` / `BGE-M3 1024d` `545 MB`）
   - **100% 離線 GPU：** `Ollama`（`bge-m3`、`qwen3-embedding`、`nomic-embed-text`、`mxbai-embed-large`）
   - **雲端 API：** `Gemini API`（`gemini-embedding-001`，768 維）
 - **+ 第 4 層 — 精準重排（Rerank）：** 使用**免費的 `Gemini Decision`（`~0.3 s`、`0` 輸出 token）**、**100% 離線 `Ollama`** 或高速 **`API LLM`** 重新排序前 12 筆命中結果（嚴格不消耗 `5h/1w` 訂閱 CLI 配額）。

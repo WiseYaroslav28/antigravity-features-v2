@@ -51,7 +51,7 @@ test('graph and vector routes use only Core while connected and preserve the off
   const actions = code.slice(code.indexOf('function vectorOptions('), code.indexOf('// Only invalidation hints'));
   const bind = new Function('sharedMemory', 'legacyGraph', 'legacyVectors', 'fetchCrossmemDaemonJson', 'saveSettings',
     code.match(/const graphSummary = .*;/)[0] + '\n' + [
-      'const normalizeEmbeddingProviderAgy = v => v || "onnx", normalizeVectorProfile = v => v || "e5-small";',
+      'const normalizeEmbeddingProviderAgy = v => v || "onnx", normalizeVectorProfile = v => v || "gemma-2";',
       'const MEMORY_GRAPH_DB = "mock", MEMORY_VECTOR_RUNTIME_DIR = "mock", MEMORY_VECTORS_DB = "mock";',
       actions, 'return { vectorAction, graphSummary };',
     ].join('\n'));

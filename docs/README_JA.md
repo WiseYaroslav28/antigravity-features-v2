@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.7-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-プラットフォームと-ide-のサポート正直な対応状況)
 [![Languages](https://img.shields.io/badge/言語-12%20言語%20(OS%20自動検出)-8b5cf6.svg)](#-4-12-言語5h1w-クォータチャットブックマーク日常-ux)
@@ -90,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### 検索レイヤーの強化と組み合わせ方
 - **デフォルト（キー `0` 個、`100%` オフライン）：** 形態素ステミングを備えた **第 1 層（`SQLite FTS5 BM25+`）** ＋ 同じファイル・シンボル・`conversation://` リンクに触れたチャット同士を結びつける **第 2 層（`リレーショングラフ`、約 3 ms）**。
 - **+ 第 3 層 — セマンティック AI ベクトル（有効化するまで `0 MB`）：** すべての IDE で**1 つの共通 PC インデックス**を使い、意味や類義語からアイデアを発見：
-  - **100% オフライン CPU：** `ONNX`（`e5-small` `130 MB` / `EmbeddingGemma 300M` `210 MB`）
+  - **100% オフライン CPU：** `ONNX`（`EmbeddingGemma 2` `180 MB` / `BGE-M3 1024d` `545 MB`）
   - **100% オフライン GPU：** `Ollama`（`bge-m3`、`qwen3-embedding`、`nomic-embed-text`、`mxbai-embed-large`）
   - **クラウド API：** `Gemini API`（`gemini-embedding-001`、768 次元）
 - **+ 第 4 層 — 高精度リランク（Precision Rerank）：** 上位 12 件を**無料の `Gemini Decision`（`~0.3 秒`、出力トークン `0`）**、**100% オフライン `Ollama`**、または高速な **`API LLM`** で再ランク付け（`5h/1w` CLI クォータは一切消費しません）。

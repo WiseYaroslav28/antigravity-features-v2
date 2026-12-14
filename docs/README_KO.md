@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.7-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-플랫폼-및-ide-지원-솔직한-현황)
 [![Languages](https://img.shields.io/badge/언어-12개%20(OS%20자동%20감지)-8b5cf6.svg)](#-4-12개-언어-5h1w-할당량-채팅-북마크-및-데일리-ux)
@@ -90,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### 검색 계층 확장 및 조합 방법
 - **기본값 (`0` 키, `100%` 오프라인):** 형태소 어간 추출을 지원하는 **1계층 (`SQLite FTS5 BM25+`)** + 같은 파일, 심볼 또는 `conversation://` 링크를 다룬 채팅들을 연결하는 **2계층 (`관계 그래프`, ~3 ms)**.
 - **+ 3계층 — 시맨틱 AI 벡터 (활성화 전 `0 MB`):** 모든 IDE가 공유하는 **단일 PC 인덱스**로 의미와 유의어 기반 아이디어 검색:
-  - **100% 오프라인 CPU:** `ONNX` (`e5-small` `130 MB` / `EmbeddingGemma 300M` `210 MB`)
+  - **100% 오프라인 CPU:** `ONNX` (`EmbeddingGemma 2` `180 MB` / `BGE-M3 1024d` `545 MB`)
   - **100% 오프라인 GPU:** `Ollama` (`bge-m3`, `qwen3-embedding`, `nomic-embed-text`, `mxbai-embed-large`)
   - **클라우드 API:** `Gemini API` (`gemini-embedding-001`, 768차원)
 - **+ 4계층 — 정밀 리랭크 (Precision Rerank):** 상위 12개 결과를 **무료 `Gemini Decision` (`~0.3초`, 출력 토큰 `0`)**, **100% 오프라인 `Ollama`**, 또는 빠른 **`API LLM`**으로 재정렬(`5h/1w` CLI 할당량은 절대 소모하지 않음).

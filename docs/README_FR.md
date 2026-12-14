@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.7-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-prise-en-charge-des-plateformes-et-ide-état-honnête)
 [![Languages](https://img.shields.io/badge/langues-12%20(détection%20auto%20OS)-8b5cf6.svg)](#-4-12-langues-quotas-5h1w-signets-de-chat-et-confort-quotidien)
@@ -90,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### Comment enrichir et combiner les couches de recherche
 - **Par défaut (`0` clé, `100 %` hors ligne) :** **Couche 1 (`SQLite FTS5 BM25+`)** avec racinisation morphologique + **Couche 2 (`Graphe de relations`, ~3 ms)** reliant les chats ayant touché les mêmes fichiers, symboles ou liens `conversation://`.
 - **+ Couche 3 — Vecteurs sémantiques IA (`0 Mo` avant activation) :** Retrouvez des idées par sens et synonymes grâce à **un index PC unique partagé** entre tous vos IDE :
-  - **100 % hors ligne sur CPU :** `ONNX` (`e5-small` `130 MB` / `EmbeddingGemma 300M` `210 MB`)
+  - **100 % hors ligne sur CPU :** `ONNX` (`EmbeddingGemma 2` `180 MB` / `BGE-M3 1024d` `545 MB`)
   - **100 % hors ligne sur GPU :** `Ollama` (`bge-m3`, `qwen3-embedding`, `nomic-embed-text`, `mxbai-embed-large`)
   - **API Cloud :** `Gemini API` (`gemini-embedding-001`, 768d)
 - **+ Couche 4 — Rerank de précision :** Réordonne les 12 meilleurs résultats via **`Gemini Decision` gratuit (`~0.3 s`, `0` token en sortie)**, **`Ollama` 100 % hors ligne** ou un **`API LLM`** rapide (sans jamais entamer vos quotas CLI `5h/1w`).

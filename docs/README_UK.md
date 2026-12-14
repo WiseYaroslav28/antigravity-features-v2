@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.7-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-підтримка-платформ-та-ide-чесний-статус)
 [![Languages](https://img.shields.io/badge/мови-12%20(автовизначення%20ОС)-8b5cf6.svg)](#-4-12-мов-квоти-5h1w-закладки-чату-та-щоденний-комфорт)
@@ -90,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 ### Як посилити та скомбінувати рівні пошуку
 - **За замовчуванням (`0` ключів, `100%` офлайн):** **Рівень 1 (`SQLite FTS5 BM25+`)** із морфологічним стемінгом + **Рівень 2 (`Граф зв'язків`, ~3 мс)**, який пов'язує чати, що торкалися тих самих файлів, символів або посилань `conversation://`.
 - **+ Рівень 3 — Семантичні ШІ-вектори (`0 МБ` до ввімкнення):** Знаходьте ідеї за змістом і синонімами через **єдиний спільний індекс на ПК** для всіх IDE:
-  - **100% офлайн CPU:** `ONNX` (`e5-small` `130 MB` / `EmbeddingGemma 300M` `210 MB`)
+  - **100% офлайн CPU:** `ONNX` (`EmbeddingGemma 2` `180 MB` / `BGE-M3 1024d` `545 MB`)
   - **100% офлайн GPU:** `Ollama` (`bge-m3`, `qwen3-embedding`, `nomic-embed-text`, `mxbai-embed-large`)
   - **Хмарний API:** `Gemini API` (`gemini-embedding-001`, 768d)
 - **+ Рівень 4 — Точний Rerank:** Переранжовуйте топ-12 результатів через **безкоштовний `Gemini Decision` (`~0.3 с`, `0` вихідних токенів)**, **100% офлайн `Ollama`** або швидкий **`API LLM`** (суворо без витрати квот `5h/1w` підписного CLI).

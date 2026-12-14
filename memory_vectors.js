@@ -74,39 +74,43 @@ function releaseSharedOnnxLock(handle) {
 }
 
 export const VECTOR_PROFILES = {
-  'e5-small': {
-    id: 'e5-small',
-    label: 'Fast (E5-Small)',
-    repo: 'Xenova/multilingual-e5-small',
-    dtype: 'q8',
-    dim: 384,
-    approxMB: 129,
-    minCosine: 0.795,
-    strongCosine: 0.835,
-    maxGapFromTop: 0.065,
-    batchSize: 4,
-    formatQuery: (q) => `query: ${q}`,
-    formatDoc: (title, body) => `passage: ${title ? title + '. ' : ''}${body}`
-  },
-  'gemma-300m': {
-    id: 'gemma-300m',
-    label: 'Accurate (EmbeddingGemma 300M)',
-    repo: 'onnx-community/embeddinggemma-300m-ONNX',
+  'gemma-2': {
+    id: 'gemma-2',
+    label: 'EmbeddingGemma 2 (Gemma 4 · 8K)',
+    repo: 'onnx-community/embeddinggemma-2-ONNX',
     dtype: 'q4',
+    textOnlyModel: true,
+    pooling: 'mean',
     dim: 768,
-    approxMB: 209,
-    minCosine: 0.50,
-    strongCosine: 0.545,
-    maxGapFromTop: 0.18,
+    approxMB: 180,
+    minCosine: 0.61,
+    strongCosine: 0.665,
+    maxGapFromTop: 0.14,
     batchSize: 2,
     formatQuery: (q) => `task: search result | query: ${q}`,
     formatDoc: (title, body) => `title: ${title || 'none'} | text: ${body}`
+  },
+  'bge-m3': {
+    id: 'bge-m3',
+    label: 'BGE-M3 568M (1024d 8-bit · 8K)',
+    repo: 'Xenova/bge-m3',
+    dtype: 'q8',
+    textOnlyModel: false,
+    pooling: 'cls',
+    dim: 1024,
+    approxMB: 545,
+    minCosine: 0.45,
+    strongCosine: 0.52,
+    maxGapFromTop: 0.16,
+    batchSize: 2,
+    formatQuery: (q) => String(q || ''),
+    formatDoc: (title, body) => `${title ? title + '. ' : ''}${body}`
   }
 };
 
 export function normalizeVectorProfile(raw) {
   const key = String(raw || '').trim().toLowerCase();
-  return VECTOR_PROFILES[key] ? key : 'e5-small';
+  return VECTOR_PROFILES[key] ? key : 'gemma-2';
 }
 
 let __sqliteMod = undefined;
@@ -122,7 +126,7 @@ async function getSqlite() {
 
 const runtimeState = {
   phase: 'idle', // 'idle' | 'installing_runtime' | 'downloading_model' | 'indexing' | 'ready' | 'error'
-  activeProfile: 'e5-small',
+  activeProfile: 'gemma-2',
   downloadPct: 0,
   downloadFile: '',
   indexedDocs: 0,
@@ -152,7 +156,11 @@ function getTransformersPkgPath(runtimeDir) {
 
 export function isVectorRuntimeInstalled(runtimeDir) {
   try {
-    return fs.existsSync(getTransformersPkgPath(runtimeDir));
+    const pkgPath = getTransformersPkgPath(runtimeDir);
+    if (!fs.existsSync(pkgPath)) return false;
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    const maj = parseInt(String(pkg?.version || '0').split('.')[0], 10);
+    return Number.isFinite(maj) && maj >= 4;
   } catch (e) {
     return false;
   }
@@ -238,6 +246,75 @@ export async function disposeLoadedPipeline() {
   }
 }
 
+function l2NormalizeFloat32(arr) {
+  const out = new Float32Array(arr.length);
+  let sumSq = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const v = Number(arr[i]) || 0;
+    out[i] = v;
+    sumSq += v * v;
+  }
+  const norm = Math.sqrt(sumSq);
+  if (norm > 1e-8) {
+    for (let i = 0; i < out.length; i++) out[i] /= norm;
+  }
+  return out;
+}
+
+async function createOnnxFeatureExtractor(tf, prof, progressCb) {
+  if (prof.textOnlyModel && tf.AutoConfig && tf.AutoTokenizer && tf.AutoModel) {
+    const commonOpts = progressCb ? { progress_callback: progressCb } : {};
+    const config = await tf.AutoConfig.from_pretrained(prof.repo, commonOpts);
+    config.vision_config = null;
+    config.audio_config = null;
+    const tokenizer = await tf.AutoTokenizer.from_pretrained(prof.repo, commonOpts);
+    const model = await tf.AutoModel.from_pretrained(prof.repo, {
+      ...commonOpts,
+      config,
+      dtype: prof.dtype
+    });
+    const fn = async (textOrList) => {
+      const list = Array.isArray(textOrList) ? textOrList.map((s) => String(s || '')) : [String(textOrList || '')];
+      const inputs = await tokenizer(list, { padding: true, truncation: true });
+      const out = await model(inputs);
+      const emb = out?.sentence_embedding || out?.pooler_output || out?.last_hidden_state;
+      const rawData = emb?.data || new Float32Array(0);
+      const n = list.length;
+      const dim = n > 0 ? Math.floor(rawData.length / n) : (prof.dim || 768);
+      if (n <= 1) {
+        return { data: l2NormalizeFloat32(rawData), dims: [1, dim] };
+      }
+      const flat = new Float32Array(n * dim);
+      for (let k = 0; k < n; k++) {
+        flat.set(l2NormalizeFloat32(rawData.subarray(k * dim, (k + 1) * dim)), k * dim);
+      }
+      return { data: flat, dims: [n, dim] };
+    };
+    fn.dispose = async () => {
+      try { await model.dispose?.(); } catch (e) {}
+    };
+    return fn;
+  }
+  const pipe = await tf.pipeline('feature-extraction', prof.repo, {
+    dtype: prof.dtype,
+    ...(progressCb ? { progress_callback: progressCb } : {})
+  });
+  const pooling = prof.pooling || 'mean';
+  const fn = async (textOrList, callOpts = {}) => pipe(
+    Array.isArray(textOrList) ? textOrList.map((s) => String(s || '')) : String(textOrList || ''),
+    {
+      pooling: callOpts.pooling || pooling,
+      normalize: callOpts.normalize !== false,
+      truncation: callOpts.truncation !== false,
+      ...(callOpts.padding !== undefined ? { padding: callOpts.padding } : {})
+    }
+  );
+  fn.dispose = async () => {
+    try { await pipe.dispose?.(); } catch (e) {}
+  };
+  return fn;
+}
+
 async function ensurePipelineLoaded(runtimeDir, profileId, onProgress) {
   const pid = normalizeVectorProfile(profileId);
   const prof = VECTOR_PROFILES[pid];
@@ -247,29 +324,28 @@ async function ensurePipelineLoaded(runtimeDir, profileId, onProgress) {
   }
   await disposeLoadedPipeline();
   const transformers = await loadTransformersModule(runtimeDir);
-  const { pipeline, env } = transformers;
+  const { env } = transformers;
   const cacheDir = path.join(runtimeDir, 'models');
   fs.mkdirSync(cacheDir, { recursive: true });
   env.cacheDir = cacheDir;
   env.allowLocalModels = true;
   env.allowRemoteModels = true;
 
+  const progressCb = (info) => {
+    if (!info || typeof info !== 'object') return;
+    if (typeof info.progress === 'number' && Number.isFinite(info.progress)) {
+      runtimeState.downloadPct = Math.max(0, Math.min(100, Math.round(info.progress)));
+    }
+    if (info.file) runtimeState.downloadFile = String(info.file);
+    if (typeof onProgress === 'function') onProgress(info);
+  };
+
   const loadWithHost = async (remoteHost) => {
     if (remoteHost) env.remoteHost = remoteHost;
     else if (env.remoteHost && env.remoteHost.includes('hf-mirror.com')) {
       env.remoteHost = 'https://huggingface.co/';
     }
-    return await pipeline('feature-extraction', prof.repo, {
-      dtype: prof.dtype,
-      progress_callback: (info) => {
-        if (!info || typeof info !== 'object') return;
-        if (typeof info.progress === 'number' && Number.isFinite(info.progress)) {
-          runtimeState.downloadPct = Math.max(0, Math.min(100, Math.round(info.progress)));
-        }
-        if (info.file) runtimeState.downloadFile = String(info.file);
-        if (typeof onProgress === 'function') onProgress(info);
-      }
-    });
+    return await createOnnxFeatureExtractor(transformers, prof, progressCb);
   };
 
   let extractor;
@@ -403,7 +479,7 @@ function installRuntimePackage(runtimeDir) {
     }
 
     const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const child = spawn(npmCmd, ['install', '--no-audit', '--no-fund', '--loglevel=error', '@huggingface/transformers'], {
+    const child = spawn(npmCmd, ['install', '--no-audit', '--no-fund', '--loglevel=error', '@huggingface/transformers@^4.3.2'], {
       cwd: runtimeDir,
       windowsHide: true,
       shell: process.platform === 'win32',
@@ -427,7 +503,7 @@ function installRuntimePackage(runtimeDir) {
   });
 }
 
-export async function getVectorStatus(runtimeDir, dbPath, preferredProfile = 'e5-small') {
+export async function getVectorStatus(runtimeDir, dbPath, preferredProfile = 'gemma-2') {
   const pid = normalizeVectorProfile(preferredProfile || runtimeState.activeProfile);
   const prof = VECTOR_PROFILES[pid];
   const runtimeInstalled = isVectorRuntimeInstalled(runtimeDir);
@@ -620,10 +696,10 @@ export async function syncVectorIndex(runtimeDir, dbPath, opts = {}) {
         const aClean = cleanChunkText(String(row.agent_body || ''));
         if (!uClean && !aClean && !meta.title) continue;
 
-        const uPart = uClean.slice(0, 380);
-        const aPart = aClean.slice(0, 280);
+        const uPart = uClean.slice(0, 1300);
+        const aPart = aClean.slice(0, 950);
         const wsPrefix = meta.workspace ? `[${meta.workspace}] ` : '';
-        const bodyForEmbed = `${wsPrefix}${uPart}${aPart ? ' ' + aPart : ''}`.trim().slice(0, 680);
+        const bodyForEmbed = `${wsPrefix}${uPart}${aPart ? ' ' + aPart : ''}`.trim().slice(0, 2400);
         const textHash = crypto.createHash('md5').update(meta.title + '|' + bodyForEmbed).digest('hex').slice(0, 12);
 
         if (prev && prev.hash === textHash) {
@@ -703,7 +779,7 @@ export async function syncVectorIndex(runtimeDir, dbPath, opts = {}) {
         const batch = toProcess.slice(i, i + batchSize);
         const inputs = batch.map((b) => b.embedInput);
 
-        const out = await extractor(inputs, { pooling: 'mean', normalize: true, truncation: true, padding: true });
+        const out = await extractor(inputs, { pooling: prof.pooling || 'mean', normalize: true, truncation: true, padding: true });
         const dims = out.dims || [batch.length, prof.dim];
         const dim = dims[dims.length - 1] || prof.dim;
         const flat = out.data;
@@ -906,7 +982,7 @@ export async function searchVectorsLocal(runtimeDir, dbPath, opts = {}) {
 
   try {
     const extractor = await ensurePipelineLoaded(runtimeDir, pid);
-    const out = await extractor(prof.formatQuery(query), { pooling: 'mean', normalize: true, truncation: true });
+    const out = await extractor(prof.formatQuery(query), { pooling: prof.pooling || 'mean', normalize: true, truncation: true });
     const qFloat = out.data;
     const dim = qFloat.length;
 

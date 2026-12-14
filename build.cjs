@@ -76,6 +76,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
             const bp = document.getElementById('agy-bm-popover');
             const ct = document.getElementById('agy-ctx-alert-toast');
             const st = document.getElementById('agy-star-toast');
+            const wlt = document.getElementById('agy-welcome-toast');
             const wn = document.getElementById('agy-wn-toast');
             const bi = document.querySelector('[data-cm-bm-surface]:not([hidden])');
             const qp = document.getElementById('agy-quota-popover');
@@ -87,6 +88,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 (bp && bp.classList.contains('open')) ||
                 (ct && ct.classList.contains('visible')) ||
                 (st && st.classList.contains('visible')) ||
+                (wlt && wlt.classList.contains('visible')) ||
                 (wn && wn.classList.contains('visible')) ||
                 !!bi ||
                 (qp && qp.classList.contains('open')) ||

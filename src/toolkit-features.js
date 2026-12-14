@@ -91,7 +91,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     smartSearch: true,
     graphEnabled: true,
     vectorEnabled: false,
-    vectorModel: 'e5-small',
+    vectorModel: 'gemma-2',
     embeddingProvider: 'onnx',
     ollamaEmbedModel: 'bge-m3',
     geminiEmbedModel: 'gemini-embedding-001',
@@ -131,7 +131,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
     merged.vectorEnabled = merged.vectorEnabled === true;
-    merged.vectorModel = (merged.vectorModel === 'gemma-300m') ? 'gemma-300m' : 'e5-small';
+    merged.vectorModel = (merged.vectorModel === 'bge-m3') ? 'bge-m3' : 'gemma-2';
     merged.embeddingProvider = ['onnx', 'ollama', 'gemini'].includes(merged.embeddingProvider) ? merged.embeddingProvider : 'onnx';
     merged.ollamaEmbedModel = typeof merged.ollamaEmbedModel === 'string' && merged.ollamaEmbedModel.trim() ? merged.ollamaEmbedModel.trim().slice(0, 120) : 'bge-m3';
     merged.geminiEmbedModel = typeof merged.geminiEmbedModel === 'string' && merged.geminiEmbedModel.trim() ? merged.geminiEmbedModel.trim().slice(0, 120) : 'gemini-embedding-001';
@@ -1046,6 +1046,13 @@ function initToolkitFeatures() {
     starToast.id = 'agy-star-toast';
     starToast.className = 'agy-ctx-alert-toast agy-star-toast';
     document.body.appendChild(starToast);
+
+    // Non-blocking First-Run Onboarding Welcome Toast
+    const welcomeToast = document.createElement('div');
+    welcomeToast.id = 'agy-welcome-toast';
+    welcomeToast.className = 'agy-ctx-alert-toast agy-star-toast';
+    welcomeToast.style.borderColor = 'rgba(52, 211, 153, 0.38)';
+    document.body.appendChild(welcomeToast);
 
     // One-Time Major Release "What's New" Feature Discovery Toast (12 languages)
     const whatsNewToast = document.createElement('div');
@@ -2137,15 +2144,26 @@ function initToolkitFeatures() {
         );
     }
 
-    function syncChronicleTopbarBadge(count, isAutoOn = false, isSyncing = false, projLabel = '', injectMode = 'on_demand', lastHook = null) {
+    let lastAgySetupPending = false;
+    let lastAgyUsageValue = null;
+    let agyWelcomeShownInSession = false;
+
+    function syncChronicleTopbarBadge(count, isAutoOn = false, isSyncing = false, projLabel = '', injectMode = 'on_demand', lastHook = null, setupPending = false) {
         const btn = document.getElementById('agy-chronicle-topbar-btn');
         const n = Math.max(0, Number(count || 0));
         if (btn) {
             const autoInject = Boolean(isAutoOn && injectMode !== 'on_demand');
             const hookTs = Number(lastHook?.ts || 0);
-            desktop.paintMemory(btn, { count:n, busy:isSyncing, hookTs,
-                mode:!isAutoOn ? 'mode-pause' : autoInject ? '' : 'mode-rec' });
             const ru = isRuLocale();
+            const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
+            desktop.paintMemory(btn, {
+                count: n,
+                busy: isSyncing,
+                hookTs,
+                setupNeeded: Boolean(setupPending),
+                setupLabel: shared.setupShortBadge || (ru ? 'Настроить' : 'Set up'),
+                mode: !isAutoOn ? 'mode-pause' : autoInject ? '' : 'mode-rec',
+            });
             if (projLabel === '__no_chat__') {
                 btn.title = ru
                     ? 'Память проекта: чат ещё не открыт\nОткройте диалог или нажмите, чтобы просмотреть проекты'
@@ -2203,14 +2221,31 @@ function initToolkitFeatures() {
             const autoOn = Boolean(((d.providerMode && d.providerMode !== 'off') || cliActiveCount > 0) && d.recordEnabled !== false);
             const watcherBusyHere = !d.noActiveChat && isWatcherBusyForProject(d.watcher, d.activeProjectKey);
             const running = Boolean(watcherBusyHere || hsBusy);
+            lastAgySetupPending = Boolean(d.setupPending);
+            if (d.usageValue && typeof d.usageValue === 'object') {
+                lastAgyUsageValue = d.usageValue;
+                if (d.usageValue.alreadyDone || d.usageValue.triggerReason === 'already_done') {
+                    if (!getToolkitSettings().starPromptDone) saveToolkitSettings({ starPromptDone: true }, { fromHydration: true });
+                    cancelStarPromptTimers();
+                    starToast.classList.remove('visible');
+                } else if (d.usageValue.due && !starPromptShownInSession && !getToolkitSettings().starPromptDone) {
+                    scheduleStarPrompt(4000);
+                }
+            }
             syncChronicleTopbarBadge(
                 d.noActiveChat ? 0 : (d.viewTotals?.focus ?? d.counts?.plane1 ?? 0),
                 autoOn,
                 running,
                 d.noActiveChat ? '__no_chat__' : (d.activeProjectLabel || ''),
                 d.injectMode || 'on_demand',
-                d.noActiveChat ? null : (d.lastHookInjection || null)
+                d.noActiveChat ? null : (d.lastHookInjection || null),
+                lastAgySetupPending
             );
+            if (d.welcomeDue === true && !agyWelcomeShownInSession) {
+                maybeShowAgyWelcomeToast();
+            } else if (!d.welcomeDue && welcomeToast.classList.contains('visible')) {
+                welcomeToast.classList.remove('visible');
+            }
         } catch (err) {
             if (req === chrRequest && !contextDisposed) document.getElementById('agy-chronicle-topbar-btn')?.classList.remove('rec-sync');
         } finally {
@@ -2252,6 +2287,7 @@ function initToolkitFeatures() {
             window.__agy_crossmem_panel?.isOpen() ||
             ctxToast.classList.contains('visible') ||
             starToast.classList.contains('visible') ||
+            welcomeToast.classList.contains('visible') ||
             whatsNewToast.classList.contains('visible') ||
             !!document.querySelector('[data-cm-bm-surface]:not([hidden])') ||
             (tourBack && tourBack.classList.contains('open'))
@@ -2439,9 +2475,88 @@ function initToolkitFeatures() {
         }
     }
 
+    function dismissWelcomeToastAgy(deferWizard) {
+        agyWelcomeShownInSession = true;
+        welcomeToast.classList.remove('visible');
+        syncNativePortalOverlay();
+        try {
+            fetch('http://127.0.0.1:39229/api/ui-prefs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    targetIde: 'agy',
+                    welcomeDismissed: true,
+                    ...(deferWizard ? { wizardDeferred: true } : {}),
+                }),
+            }).then(() => scheduleChronicleRefresh()).catch(() => {});
+        } catch (e) {}
+    }
+
+    function renderAgyWelcomeToast() {
+        const ru = isRuLocale();
+        const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
+        const title = shared.welcomeTitle || (ru ? 'Добро пожаловать в CrossMem' : 'Welcome to CrossMem');
+        const body = shared.welcomeBody || (ru
+            ? 'Локальный умный поиск EmbeddingGemma 2 уже готовится в фоне на CPU. Подключите бесплатный Gemini API или CLI за 30 секунд для автопамяти проектов.'
+            : 'Local EmbeddingGemma 2 semantic search is preparing in the background on CPU. Connect a free Gemini API key or IDE CLI in 30s for automatic Project Memory.');
+        const startLbl = shared.welcomeStartBtn || (ru ? 'Настроить (30 сек)' : 'Set up (30s)');
+        const laterLbl = shared.prefLater || (ru ? 'Позже' : 'Later');
+        welcomeToast.innerHTML = `
+            <div class="agy-star-toast-head">
+                <span class="agy-star-toast-title"><span style="color:#34d399;display:inline-flex;">✦</span><span>${escapeHtmlSafe(title)}</span></span>
+                <span class="agy-ctx-pop-close" id="agy-wlt-x" role="button" tabindex="0">✕</span>
+            </div>
+            <div class="agy-ctx-alert-body">${escapeHtmlSafe(body)}</div>
+            <div class="agy-star-toast-actions">
+                <button type="button" class="agy-mini-btn star-cta" id="agy-wlt-start" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.16);color:#34d399;"><span>${escapeHtmlSafe(startLbl)}</span></button>
+                <button type="button" class="agy-mini-btn" id="agy-wlt-later">${escapeHtmlSafe(laterLbl)}</button>
+            </div>
+        `;
+        welcomeToast.querySelector('#agy-wlt-x')?.addEventListener('click', () => dismissWelcomeToastAgy(true));
+        welcomeToast.querySelector('#agy-wlt-later')?.addEventListener('click', () => dismissWelcomeToastAgy(true));
+        welcomeToast.querySelector('#agy-wlt-start')?.addEventListener('click', () => {
+            dismissWelcomeToastAgy(false);
+            const btn = document.getElementById('agy-chronicle-topbar-btn') || document.getElementById('antigravity-version-btn');
+            window.__agy_crossmem_panel?.open('wizard', btn, { forceOpen: true });
+        });
+    }
+
+    function maybeShowAgyWelcomeToast() {
+        if (typeof window === 'undefined' || window.self !== window.top) return;
+        if (agyWelcomeShownInSession || document.hidden || isAnyAgyPopupOpen() || hasVisibleBlockingModal()) return;
+        const controlsEl = document.getElementById('antigravity-topbar-controls');
+        if (!controlsEl || controlsEl.getBoundingClientRect().width <= 0) return;
+        agyWelcomeShownInSession = true;
+        renderAgyWelcomeToast();
+        positionDropdownUnderAnchor(welcomeToast, document.getElementById('agy-chronicle-topbar-btn') || controlsEl, 340);
+        welcomeToast.classList.add('visible');
+    }
+
+    function buildAgyStarReceiptBody() {
+        const uv = lastAgyUsageValue;
+        const rc = uv?.receipt;
+        const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
+        const fmt = (tpl, vars = {}) => String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ''));
+        if (!rc || !shared.starReceiptIntro) return tk('starBody');
+        const parts = [];
+        if (rc.searchCount > 0) parts.push(fmt(shared.starReceiptSearches, { n: rc.searchCount, ms: rc.avgSearchMs || 18 }));
+        if (rc.agentMcpCalls > 0) parts.push(fmt(shared.starReceiptAgents, { n: rc.agentMcpCalls }));
+        if (rc.cardsCount > 0) parts.push(fmt(shared.starReceiptMemory, { n: rc.cardsCount }));
+        if (!parts.length) return tk('starBody');
+        const dual = shared.starReceiptDualHint ? ` ${shared.starReceiptDualHint}` : '';
+        return `${shared.starReceiptIntro} ${parts.join(', ')}.${dual}`;
+    }
+
     function dismissStarPromptForever(showThanksMs) {
         cancelStarPromptTimers();
         saveToolkitSettings({ starPromptDone: true });
+        try {
+            fetch('http://127.0.0.1:39229/api/ui-prefs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ starPromptDone: true }),
+            }).catch(() => {});
+        } catch (e) {}
         if (showThanksMs > 0) {
             starToastShowingThanks = true;
             starToast.innerHTML = `<div class="agy-star-thanks">✓ ${tk('starThanks')}</div>`;
@@ -2461,26 +2576,48 @@ function initToolkitFeatures() {
         const repoSlug = (typeof AGY_GITHUB_REPO === 'string' && AGY_GITHUB_REPO)
             ? AGY_GITHUB_REPO
             : 'WiseYaroslav28/antigravity-features-v2';
-        const repoUrl = 'https://github.com/' + repoSlug;
+        const agyRepoUrl = 'https://github.com/' + repoSlug;
+        const cmRepoUrl = 'https://github.com/WiseYaroslav28/crossmem';
+        const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
+        const ru = isRuLocale();
+        const bothLbl = shared.starBothBtn || (ru ? 'Звезда обоим проектам' : 'Star both projects');
+        const bodyTxt = buildAgyStarReceiptBody();
         starToast.innerHTML = `
             <div class="agy-star-toast-head">
                 <span class="agy-star-toast-title"><span style="color:#fbbf24;display:inline-flex;">${AGY_CTX_ICONS.star}</span><span>${tk('starTitle')}</span></span>
                 <span class="agy-ctx-pop-close" id="agy-star-x" role="button" tabindex="0">✕</span>
             </div>
-            <div class="agy-ctx-alert-body">${tk('starBody')}</div>
-            <div class="agy-star-toast-actions">
-                <button type="button" class="agy-mini-btn star-cta" id="agy-star-cta">${AGY_CTX_ICONS.star}<span>${tk('starCta')}</span></button>
+            <div class="agy-ctx-alert-body">${escapeHtmlSafe(bodyTxt)}</div>
+            <div class="agy-star-toast-actions" style="flex-wrap:wrap;">
+                <button type="button" class="agy-mini-btn star-cta" id="agy-star-both">${AGY_CTX_ICONS.star}<span>${escapeHtmlSafe(bothLbl)}</span></button>
+                <button type="button" class="agy-mini-btn" id="agy-star-cta">★ AntiGravity Features</button>
+                <button type="button" class="agy-mini-btn" id="agy-star-cm">★ CrossMem</button>
                 <button type="button" class="agy-mini-btn" id="agy-star-already">✓ ${tk('starAlready')}</button>
             </div>
         `;
         const xBtn = starToast.querySelector('#agy-star-x');
+        const bothBtn = starToast.querySelector('#agy-star-both');
         const ctaBtn = starToast.querySelector('#agy-star-cta');
+        const cmBtn = starToast.querySelector('#agy-star-cm');
         const alreadyBtn = starToast.querySelector('#agy-star-already');
         if (xBtn) xBtn.addEventListener('click', () => dismissStarPromptForever(0));
         if (alreadyBtn) alreadyBtn.addEventListener('click', () => dismissStarPromptForever(1200));
+        if (bothBtn) {
+            bothBtn.addEventListener('click', () => {
+                openExternalUrl(agyRepoUrl);
+                setTimeout(() => openExternalUrl(cmRepoUrl), 220);
+                dismissStarPromptForever(1500);
+            });
+        }
         if (ctaBtn) {
             ctaBtn.addEventListener('click', () => {
-                openExternalUrl(repoUrl);
+                openExternalUrl(agyRepoUrl);
+                dismissStarPromptForever(1500);
+            });
+        }
+        if (cmBtn) {
+            cmBtn.addEventListener('click', () => {
+                openExternalUrl(cmRepoUrl);
                 dismissStarPromptForever(1500);
             });
         }
@@ -2503,13 +2640,18 @@ function initToolkitFeatures() {
                 saveToolkitSettings({ firstSeenAt: now }, { fromHydration: true });
                 return;
             }
-            const elapsedMs = now - cfg.firstSeenAt;
-            if (elapsedMs < AGY_STAR_MIN_AGE_MS) {
-                const remainingMs = AGY_STAR_MIN_AGE_MS - elapsedMs;
-                if (remainingMs <= 6 * 60 * 60 * 1000) {
-                    scheduleStarPrompt(remainingMs + 5000);
+            if (lastAgySetupPending) return;
+            if (lastAgyUsageValue && typeof lastAgyUsageValue === 'object') {
+                if (!lastAgyUsageValue.due) return;
+            } else {
+                const elapsedMs = now - cfg.firstSeenAt;
+                if (elapsedMs < AGY_STAR_MIN_AGE_MS) {
+                    const remainingMs = AGY_STAR_MIN_AGE_MS - elapsedMs;
+                    if (remainingMs <= 6 * 60 * 60 * 1000) {
+                        scheduleStarPrompt(remainingMs + 5000);
+                    }
+                    return;
                 }
-                return;
             }
 
             const controlsEl = document.getElementById('antigravity-topbar-controls');
@@ -2524,7 +2666,7 @@ function initToolkitFeatures() {
             }
             starPromptShownInSession = true;
             renderStarToast();
-            positionDropdownUnderAnchor(starToast, controlsEl, 332);
+            positionDropdownUnderAnchor(starToast, controlsEl, 348);
             starToast.classList.add('visible');
         }, delayMs);
     }
@@ -4585,6 +4727,9 @@ function initToolkitFeatures() {
             if (starToast.classList.contains('visible') && !starToastShowingThanks) {
                 renderStarToast();
             }
+            if (welcomeToast.classList.contains('visible')) {
+                renderAgyWelcomeToast();
+            }
             if (whatsNewToast.classList.contains('visible')) {
                 renderWhatsNewToast();
             }
@@ -4617,6 +4762,7 @@ function initToolkitFeatures() {
             if (!starToastShowingThanks) {
                 starToast.classList.remove('visible');
             }
+            welcomeToast.classList.remove('visible');
             whatsNewToast.classList.remove('visible');
         },
         exportChat: exportActiveChatMarkdown,
@@ -4747,7 +4893,7 @@ function initToolkitFeatures() {
             }
         });
         portalClassMo.observe(document.body, { childList: true });
-        [ctxPopover, quotaPopover, bmPopover, ctxToast, starToast].forEach((el) => {
+        [ctxPopover, quotaPopover, bmPopover, ctxToast, starToast, welcomeToast].forEach((el) => {
             if (el) portalClassMo.observe(el, { attributes: true, attributeFilter: ['class'] });
         });
     } catch (e) {}
@@ -4782,7 +4928,7 @@ function initToolkitFeatures() {
 
     // Observe native layout changes once per frame. Exclude our own overlays:
     // updating a count, status or quota must not trigger a second UI pass.
-    const ownSurface = '#antigravity-topbar-controls,#agy-crossmem-panel,#agy-ctx-popover,#agy-ctx-alert-toast,#agy-quota-popover,.agy-model-quota-wrap,#agy-bm-popover,#agy-bm-stage,#agy-bm-stage-side,#agy-prompt-nav,[data-cm-bm-surface]';
+    const ownSurface = '#antigravity-topbar-controls,#agy-crossmem-panel,#agy-ctx-popover,#agy-ctx-alert-toast,#agy-star-toast,#agy-welcome-toast,#agy-wn-toast,#agy-quota-popover,.agy-model-quota-wrap,#agy-bm-popover,#agy-bm-stage,#agy-bm-stage-side,#agy-prompt-nav,[data-cm-bm-surface]';
     const stopSurface = desktop.observeSurface({
         attributes: ['data-conversation-id','data-testid','aria-hidden','hidden','inert','data-state','aria-selected'],
         ignore(record) {
@@ -4875,6 +5021,7 @@ function initToolkitFeatures() {
             removeQuotaPillEl();
             try { ctxToast.remove(); } catch (e) {}
             try { starToast.remove(); } catch (e) {}
+            try { welcomeToast.remove(); } catch (e) {}
             try { bp.destroy(); } catch (e) {}
             try { bmPopover.remove(); } catch (e) {}
             try { bmStage.remove(); } catch (e) {}

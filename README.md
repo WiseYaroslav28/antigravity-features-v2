@@ -2,8 +2,8 @@
 
 ![AntiGravity Features (Toolkit)](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.7-blue.svg)](version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.7-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.7.8-blue.svg)](version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform--ide-support-honest-status)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-languages-5h1w-quotas-chat-bookmarks--daily-ux)
@@ -27,7 +27,7 @@
   <a href="docs/README_KO.md">한국어</a>
 </p>
 
-> **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem v1.12.7.**
+> **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem v1.12.8.**
 > Get instant `<50 ms` cross-IDE search across 5 IDEs, 12-language UI & plugin translation, dual `5h/1w` model quota bars, Context X-Ray, local Bookmarks (main chat & `/btw` branches), and built-in Self-Diagnostics out of the box (`0` API keys) — and add **AI Project Memory («Chronicle»)**, **Chat Branches & Merge**, and **interactive Smart `/compact`** whenever you connect a free Gemini API key, local Ollama, or Subscription CLI.
 >
 > **🇷🇺 Ищете русификатор, память проекта и инструменты для Google AntiGravity 2.0?** 👉 [**Читать полное руководство на русском**](docs/README_RU.md)
@@ -36,10 +36,11 @@
 
 ## 🧭 AntiGravity Features vs CrossMem — Which One Should You Install?
 
-- **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.7.7** right here — [**CrossMem v1.12.7**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and you can launch CrossMem setup for Codex / Claude / OpenCode / Kiro right from the settings menu.
-- **Only using OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.12.7**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
+- **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.7.8** right here — [**CrossMem v1.12.8**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and you can launch CrossMem setup for Codex / Claude / OpenCode / Kiro right from the settings menu.
+- **Only using OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.12.8**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
 
-### ✨ What's New in v5.7.7 + CrossMem v1.12.7
+### ✨ What's New in v5.7.8 + CrossMem v1.12.8
+- **EmbeddingGemma 2 (Gemma 4 · 8K), BGE-M3 1024d, Guided Onboarding & Global Star Deduplication (`v5.7.8` + `CrossMem v1.12.8`):** Upgraded default offline CPU semantic search to **EmbeddingGemma 2** (`~180 MB` `q4` on Gemma 4, `768d`, `8,192` tokens, auto-prepared in background) and **BGE-M3 568M** (`~545 MB` `q8`, `1,024d`, `8,192` tokens) while retiring obsolete `e5-small`; added visible `Setup` topbar badge, 4-row Readiness Checklist, inline 30s Golden Standard Gemini API recipe, 1-click AntiGravity topbar activation from standalone CrossMem, and strict global cross-IDE Star deduplication (offering both repos inside AntiGravity and CrossMem alone elsewhere).
 - **Full-Context Smart Compact, Instant `/smartcompact` Interception & Uniform 5-IDE Buttons (`v5.7.7` + `CrossMem v1.12.7`):** Smart `/compact` sends the complete AI-curated `KEEP / BRIEF / SILENTLY OMIT` prompt without truncation, skips Pre-Turn Radar on `/compact` turns, delivers oversized Codex post-compact handoffs via `.crossmem/compact-handoff.md` with automatic `.git/info/exclude`, unifies button placement and styling across all 5 IDEs with a 12-language `Recommended` label, removes duplicate `smartcompact` skills in AntiGravity/Codex, and intercepts native slash menu clicks cleanly on `pointerdown`.
 - **Live `/smartcompact` Slash Menu, 1-Click Compaction & Windows 11 Taskbar Separation (`v5.7.6`):** Typing `/sm` or `/sma` opens a floating CrossMem menu (`/smartcompact` and `/smartcompact auto`) with zero model-token overhead, 1-click compaction saves the full checkpoint into `memory.db` and sends a concise `/compact` command automatically, and AntiGravity windows now stamp their own Windows 11 `AppUserModelID` (`com.google.antigravity`) and relaunch cleanly via Explorer so they never group under Codex/ChatGPT in the taskbar.
 - **Semantic Card Search, Ollama GPU Radar & Unused Vector Pruning (`CrossMem v1.12.6`, [crossmem#8](https://github.com/WiseYaroslav28/crossmem/issues/8) by [@Vldmrkh](https://github.com/Vldmrkh)):** Bundled CrossMem now runs semantic vector search over both chats and Chronicle cards, supports **Ollama (GPU)** in local Pre-Turn Radar, adds `qwen3-embedding` query prompting + short-noise chunk filtering, updates the Search subtitle dynamically, adds a 1-click **Clear unused models** button, and ships a permanent multi-DPI `Codex (CrossMem)` Windows icon.
@@ -47,7 +48,7 @@
 - **Per-Task Local Server Routing, Multiplexed Warm CLI Broker & Adaptive Chronicle (`CrossMem v1.12.6`):** Assign saved local `OpenAI-compatible` servers (e.g. local Qwen / LM Studio / Ollama) per task, run up to 8 parallel isolated sessions through one warm `agy` / `codex` process, scale reasoning depth adaptively, and re-verify disputed claims individually without losing valid cards.
 - **Built-In Self-Diagnostics & 1-Click Bug Reports:** Inspect all 6 subsystems live (daemons, SQLite DB, hooks, models, vectors, sanitized logs), run 1-click Auto-Repair, or send double-redacted diagnostic reports directly to GitHub Issues without needing a GitHub account.
 - **12-Language UI & Plugin Translation Polish:** Fixed inline single-word skips in `dom-engine.js` and filled all missing plugin/skill descriptions across 12 languages (`10,069` keys, `0` gaps).
-- **5-IDE Parity & Codex Trust Verification:** Bundled CrossMem v1.12.7 unifies `AntiGravity`, `Codex`, `Claude`, `OpenCode`, and `Kiro` (upgraded to full MCP + hooks), adds live 4-state Codex Desktop `hooks/list` Trust checks in the Setup Wizard, fixes Smart Compact active routed model display, and keeps settings persistently in `~/.crossmem/memory.db`.
+- **5-IDE Parity & Codex Trust Verification:** Bundled CrossMem v1.12.8 unifies `AntiGravity`, `Codex`, `Claude`, `OpenCode`, and `Kiro` (upgraded to full MCP + hooks), adds live 4-state Codex Desktop `hooks/list` Trust checks in the Setup Wizard, fixes Smart Compact active routed model display, and keeps settings persistently in `~/.crossmem/memory.db`.
 
 ## 🖥️ Platform & IDE Support (Honest Status)
 
@@ -57,7 +58,7 @@
 | **macOS** | ✅ **Verified** | Live-verified by 60+ active Macs (`codesign` re-signing & `mac_updater.cjs` by [@MrRay57](https://github.com/MrRay57)). *(CrossMem Codex topbar launches via `crossmem launch codex` CLI.)* |
 | **Linux** | 🧪 **CI-Tested** | Install script & CrossMem core verified on `ubuntu-latest` *(Codex Desktop app is Win/macOS only)*. |
 | **Google AntiGravity 2.0** | ✅ **Verified** | Primary host IDE — full native integration, 12-language DOM/plugin translation, `/btw` branch bookmarks & Self-Diagnostics. |
-| **OpenAI Codex Desktop & CLI** | ✅ **Verified** | Bundled CrossMem v1.12.7 provides 1-in-1 UI, Zero-Patch Topbar, `.turn-action-controls` bookmarks & live 4-state `hooks/list` Trust verification. |
+| **OpenAI Codex Desktop & CLI** | ✅ **Verified** | Bundled CrossMem v1.12.8 provides 1-in-1 UI, Zero-Patch Topbar, `.turn-action-controls` bookmarks & live 4-state `hooks/list` Trust verification. |
 | **OpenCode Desktop & CLI** | 🧪 **Beta (Live-Verified)** | Native `opencode.db` parser, MCP + plugin hook, live widget & zero vendor lock across 75+ providers. |
 
 ---
@@ -114,7 +115,7 @@ Starting in `v5.6.1` ([PR #16](https://github.com/WiseYaroslav28/antigravity-fea
 ### How to Enhance & Combine Search Layers
 - **Default (`0` keys, `100%` offline):** **Layer 1 (`SQLite FTS5 BM25+`)** with morphological stemming + **Layer 2 (`Relation Graph`, ~3 ms)** linking chats that touched the same files, symbols, or `conversation://` links.
 - **+ Layer 3 — Semantic AI Vectors (`0 MB` until enabled):** Find ideas by meaning & synonyms using **one shared PC index** across all IDEs:
-  - **100% offline CPU:** `ONNX` (`e5-small` `130 MB` / `EmbeddingGemma 300M` `210 MB`)
+  - **100% offline CPU:** `ONNX` (`EmbeddingGemma 2` `180 MB` / `BGE-M3 1024d` `545 MB`)
   - **100% offline GPU:** `Ollama` (`bge-m3`, `qwen3-embedding`, `nomic-embed-text`, `mxbai-embed-large`)
   - **Cloud API:** `Gemini API` (`gemini-embedding-001`, 768d)
 - **+ Layer 4 — Precision Rerank:** Re-rank top-12 hits with **free `Gemini Decision` (`~0.3 s`, `0` output tokens)**, **100% offline `Ollama`**, or fast **`API LLM`** (strictly never burning `5h/1w` CLI quotas).

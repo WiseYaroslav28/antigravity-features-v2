@@ -479,11 +479,23 @@ function writeCrossmemGlobalSearchSync(tk, syncedAt) {
       rerankEngine: normalizeRerankEngineAgy(tk.rerankEngine),
       syncedAt: ts
     };
-    writeCrossmemSettingsBatch([
+    if (tk.starPromptDone === true) {
+      cur.ui = { ...(cur.ui || {}), starPromptDone: true };
+      for (const k of Object.keys(cur.profiles)) {
+        if (cur.profiles[k] && typeof cur.profiles[k] === "object") {
+          cur.profiles[k].ui = { ...(cur.profiles[k].ui || {}), starPromptDone: true };
+        }
+      }
+    }
+    const syncBatch = [
       ["global", "crossmem_config", cur],
       ["global", "search", cur.search],
       ["ide:antigravity", "profile", cur.profiles.agy]
-    ]);
+    ];
+    if (tk.starPromptDone === true) {
+      syncBatch.push(["global", "star_prompt_done", true]);
+    }
+    writeCrossmemSettingsBatch(syncBatch);
     const tmp = `${CROSSMEM_CONFIG_FILE}.agy-${process.pid}-${Date.now()}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(cur, null, 2) + "\n", "utf8");
     try { fs.renameSync(tmp, CROSSMEM_CONFIG_FILE); } catch (e) {
@@ -509,7 +521,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   smartSearch: true,
   graphEnabled: true,
   vectorEnabled: false,
-  vectorModel: "e5-small",
+  vectorModel: "gemma-2",
   embeddingProvider: "onnx",
   ollamaEmbedModel: "bge-m3",
   geminiEmbedModel: "gemini-embedding-001",
@@ -565,7 +577,8 @@ function readSettingsFromCrossmemDb() {
   const dbGlobal = readCrossmemSettingsScope("global");
   const dbAgy = readCrossmemSettingsScope("ide:antigravity");
   const hasAgy = Boolean(dbAgy && (dbAgy.toolkitSettings || dbAgy.uiLang || dbAgy.preferredLocale || dbAgy.agySettingsMigrated));
-  const hasGlobal = Boolean(dbGlobal && (typeof dbGlobal.autoUpdate === "boolean" || dbGlobal.updateChannel === "beta" || dbGlobal.updateChannel === "stable"));
+  const globalStarDone = Boolean(dbGlobal && (dbGlobal.star_prompt_done === true || dbGlobal.crossmem_config?.ui?.starPromptDone === true));
+  const hasGlobal = Boolean(dbGlobal && (typeof dbGlobal.autoUpdate === "boolean" || dbGlobal.updateChannel === "beta" || dbGlobal.updateChannel === "stable" || globalStarDone));
   if (!hasAgy && !hasGlobal) return null;
   const out = {};
   if (hasGlobal) {
@@ -576,10 +589,13 @@ function readSettingsFromCrossmemDb() {
     }
   }
   if (dbAgy) {
-    if (dbAgy.toolkitSettings && typeof dbAgy.toolkitSettings === "object") out.toolkitSettings = dbAgy.toolkitSettings;
+    if (dbAgy.toolkitSettings && typeof dbAgy.toolkitSettings === "object") out.toolkitSettings = { ...dbAgy.toolkitSettings };
     if (typeof dbAgy.uiLang === "string") out.uiLang = dbAgy.uiLang;
     if (typeof dbAgy.preferredLocale === "string") out.preferredLocale = dbAgy.preferredLocale;
     if (Number.isFinite(Number(dbAgy.searchSyncedAt))) out.searchSyncedAt = Number(dbAgy.searchSyncedAt);
+  }
+  if (globalStarDone) {
+    out.toolkitSettings = { ...(out.toolkitSettings || {}), starPromptDone: true };
   }
   return out;
 }
@@ -593,6 +609,9 @@ function writeSettingsToCrossmemDb(settingsObj) {
   ];
   if (settingsObj.toolkitSettings && typeof settingsObj.toolkitSettings === "object") {
     batch.push(["ide:antigravity", "toolkitSettings", settingsObj.toolkitSettings]);
+    if (settingsObj.toolkitSettings.starPromptDone === true) {
+      batch.push(["global", "star_prompt_done", true]);
+    }
   }
   if (settingsObj.uiLang && VALID_UI_LANGS.has(settingsObj.uiLang)) {
     batch.push(["ide:antigravity", "uiLang", settingsObj.uiLang]);
@@ -608,11 +627,24 @@ function writeSettingsToCrossmemDb(settingsObj) {
     const dbGlobal = readCrossmemSettingsScope("global");
     if (dbGlobal && dbGlobal.crossmem_config && typeof dbGlobal.crossmem_config === "object") {
       const cfgCopy = { ...dbGlobal.crossmem_config };
+      const starDone = settingsObj.toolkitSettings?.starPromptDone === true;
       cfgCopy.ui = {
         ...(cfgCopy.ui || {}),
         autoUpdate: settingsObj.autoUpdate !== false,
-        updateChannel: settingsObj.updateChannel === "beta" ? "beta" : "stable"
+        updateChannel: settingsObj.updateChannel === "beta" ? "beta" : "stable",
+        ...(starDone ? { starPromptDone: true } : {})
       };
+      if (starDone && cfgCopy.profiles && typeof cfgCopy.profiles === "object") {
+        cfgCopy.profiles = { ...cfgCopy.profiles };
+        for (const k of Object.keys(cfgCopy.profiles)) {
+          if (cfgCopy.profiles[k] && typeof cfgCopy.profiles[k] === "object") {
+            cfgCopy.profiles[k] = {
+              ...cfgCopy.profiles[k],
+              ui: { ...(cfgCopy.profiles[k].ui || {}), starPromptDone: true }
+            };
+          }
+        }
+      }
       batch.push(["global", "crossmem_config", cfgCopy]);
     }
   } catch (e) {}
@@ -3133,7 +3165,7 @@ const controlServer = http.createServer(async (req, res) => {
       const graphEnabled = graphParam !== null ? (graphParam !== '0') : (savedTk.graphEnabled !== false);
       const vecParam = parsedUrl.searchParams.get('vector');
       const vectorEnabled = vecParam !== null ? (vecParam === '1') : (savedTk.vectorEnabled === true);
-      const vecModelParam = parsedUrl.searchParams.get('vectorModel') || savedTk.vectorModel || 'e5-small';
+      const vecModelParam = parsedUrl.searchParams.get('vectorModel') || savedTk.vectorModel || 'gemma-2';
       const embProvParam = normalizeEmbeddingProviderAgy(parsedUrl.searchParams.get('embeddingProvider') || savedTk.embeddingProvider);
       const rerankParam = parsedUrl.searchParams.get('rerank');
       const rerankEnabled = rerankParam !== null ? (rerankParam === '1') : (savedTk.decisionRerankEnabled === true);
