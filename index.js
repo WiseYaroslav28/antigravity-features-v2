@@ -1047,16 +1047,44 @@ if (!IS_HEADLESS_SUBAGENT_CALL) {
 
 function spawnExitPatcher(extraArgs = []) {
   const exitPatcherPath = path.join(__dirname, 'exit_patcher.cjs');
-  const child = (isMac || isLinux)
-    ? spawn('/bin/sh', ['-c', 'trap "" TERM HUP INT; exec "$0" "$@"', process.execPath, exitPatcherPath, ...extraArgs], {
-        detached: true,
-        stdio: 'ignore',
-      })
-    : spawn(process.execPath, [exitPatcherPath, ...extraArgs], {
-        detached: true,
-        stdio: 'ignore',
-        windowsHide: true,
-      });
+  if (isMac || isLinux) {
+    const child = spawn('/bin/sh', ['-c', 'trap "" TERM HUP INT; exec "$0" "$@"', process.execPath, exitPatcherPath, ...extraArgs], {
+      detached: true,
+      stdio: 'ignore',
+    });
+    child.unref();
+    return;
+  }
+  // Windows Issue #26: index.js runs as an MCP child inside Antigravity.exe's Windows Job Object
+  // (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE). When --restart terminates Antigravity.exe or the IDE closes,
+  // direct node children can be killed by the OS before applyAsarWithRetry() runs.
+  // Launching via out-of-proc explorer.exe Desktop ShellWindows spawns exit_patcher.cjs under explorer.exe,
+  // completely outside Antigravity's Job Object, with SW_HIDE (0) — zero console window and zero WMI.
+  try {
+    const psQuote = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+    const argList = [exitPatcherPath, ...extraArgs]
+      .map((a) => `"${String(a).replace(/"/g, '""')}"`)
+      .join(' ');
+    const psCmd = [
+      "$sw = [Activator]::CreateInstance([Type]::GetTypeFromCLSID([Guid]'9BA05972-F6A8-11CF-A442-00A0C90A8F39'))",
+      '$hwnd = 0',
+      '$desk = $sw.FindWindowSW(0, $null, 8, [ref]$hwnd, 1)',
+      `$desk.Document.Application.ShellExecute(${psQuote(process.execPath)}, ${psQuote(argList)}, ${psQuote(__dirname)}, '', 0)`,
+    ].join('; ');
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psCmd], {
+      stdio: 'ignore',
+      windowsHide: true,
+      timeout: 6000,
+    });
+    return;
+  } catch (e) {
+    log(`[ExitPatcher] Explorer breakaway fallback to detached spawn: ${e.message}`);
+  }
+  const child = spawn(process.execPath, [exitPatcherPath, ...extraArgs], {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true,
+  });
   child.unref();
 }
 

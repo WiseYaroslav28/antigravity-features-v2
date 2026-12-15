@@ -76,19 +76,16 @@ if [ ! -f "$INSTALL_DIR/auto_patcher.cjs" ]; then
     fi
 elif [ -z "$SCRIPT_DIR" ] && [ -d "$INSTALL_DIR/.git" ] && command -v git >/dev/null 2>&1; then
     echo "[0/3] Обновление существующей копии в $INSTALL_DIR..."
-    git -C "$INSTALL_DIR" pull --ff-only
+    git -C "$INSTALL_DIR" fetch origin main
+    git -C "$INSTALL_DIR" reset --hard FETCH_HEAD
 elif [ -z "$SCRIPT_DIR" ]; then
     curl -fsSL "$TARBALL_URL" | tar -xz -C "$INSTALL_DIR" --strip-components=1
 fi
 
 cd "$INSTALL_DIR"
 
-if [ ! -d "$INSTALL_DIR/node_modules" ]; then
-    echo "[1/3] Установка npm-зависимостей..."
-    npm install --no-audit --no-fund
-else
-    echo "[1/3] Зависимости npm уже установлены."
-fi
+echo "[1/3] Синхронизация npm-зависимостей..."
+npm install --no-audit --no-fund
 echo "[2/3] Подключение CrossMem и регистрация AntiGravity Features..."
 MCP_FILES=("$TARGET_HOME/.gemini/config/mcp_config.json")
 if [ -d "$TARGET_HOME/.gemini/antigravity" ]; then

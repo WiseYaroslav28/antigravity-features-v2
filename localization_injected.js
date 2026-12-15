@@ -25476,7 +25476,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "b224e23ebeeb22d88c13413bfa565baf7ac54c682bc62ddba7fb21db238ee164";
+window.__agy_crossmem_panel_hash = "e47e3308d6a8cae01c8f4d6827919910ff0f192b19e13d739fcd19147b64c732";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -33077,7 +33077,7 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
           || (typeof raw.vecPart === 'string' ? raw.vecPart.replace(/^[ ·]+/, '').trim().toLowerCase() : '');
         if (phaseRaw && key === 'diagSumIdxOk') {
           const mapKey = phaseRaw === 'ready' ? 'diagVecReady'
-            : (phaseRaw === 'indexing' || phaseRaw === 'downloading' || phaseRaw === 'loading' ? 'diagVecIndexing'
+            : (phaseRaw === 'indexing' || phaseRaw.startsWith('downloading') || phaseRaw === 'loading' ? 'diagVecIndexing'
               : (phaseRaw === 'idle' ? 'diagVecIdle' : ''));
           if (mapKey && t(mapKey) !== mapKey) raw.vecPart = ` · ${t(mapKey)}`;
         }

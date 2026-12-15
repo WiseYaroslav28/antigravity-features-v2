@@ -336,6 +336,80 @@ function isAsarBufferPatched(buf) {
     );
 }
 
+function toWinLongPath(p) {
+    if (process.platform !== 'win32' || !p || typeof p !== 'string') return p;
+    const resolved = path.resolve(p);
+    if (resolved.startsWith('\\\\?\\')) return resolved;
+    if (resolved.startsWith('\\\\')) return '\\\\?\\UNC\\' + resolved.slice(2);
+    return '\\\\?\\' + resolved;
+}
+
+// Issue #27: @electron/asar extractAll() throws on Windows when factory app.asar.unpacked contains
+// files exceeding MAX_PATH (>260 chars) or non-essential unpacked files skipped by the IDE installer
+// (e.g. chrome-devtools-mcp/skills/.../*.md). Packed files are always extracted strictly; unpacked
+// entries use \\?\ long paths and fall back to 0-byte placeholders since factory app.asar.unpacked
+// on disk is preserved untouched and tmpPatchedAsar.unpacked is discarded after repacking.
+function extractAsarSafe(archivePath, dest) {
+    try {
+        asar.extractAll(archivePath, dest);
+        return { skippedUnpacked: 0 };
+    } catch (err) {
+        const msg = String(err && err.message || err || '');
+        if (!msg.includes('Unable to extract some files') && !msg.includes('app.asar.unpacked') && err?.code !== 'ENOENT') {
+            throw err;
+        }
+        const rawHdr = asar.getRawHeader(archivePath).header;
+        const unpackedRoot = `${archivePath}.unpacked`;
+        const followLinks = process.platform === 'win32';
+        let skippedUnpacked = 0;
+        const destBase = path.resolve(dest);
+        fs.mkdirSync(toWinLongPath(destBase), { recursive: true });
+        const walk = (node, relPrefix) => {
+            if (!node || !node.files) return;
+            for (const [name, entry] of Object.entries(node.files)) {
+                const rel = relPrefix ? `${relPrefix}/${name}` : name;
+                const target = path.resolve(destBase, rel);
+                if (target !== destBase && !target.startsWith(destBase + path.sep)) {
+                    throw new Error(`Unsafe archive path outside dest: ${rel}`);
+                }
+                if (entry.files) {
+                    fs.mkdirSync(toWinLongPath(target), { recursive: true });
+                    walk(entry, rel);
+                    continue;
+                }
+                if (entry.link && !followLinks) {
+                    try { fs.unlinkSync(target); } catch {}
+                    const linkSrc = path.dirname(path.resolve(destBase, entry.link));
+                    fs.symlinkSync(path.relative(path.dirname(target), linkSrc), target);
+                    continue;
+                }
+                fs.mkdirSync(toWinLongPath(path.dirname(target)), { recursive: true });
+                if (entry.unpacked) {
+                    const unpackedSrc = path.join(unpackedRoot, rel);
+                    let content = Buffer.alloc(0);
+                    try {
+                        content = fs.readFileSync(toWinLongPath(unpackedSrc));
+                    } catch {
+                        skippedUnpacked++;
+                    }
+                    fs.writeFileSync(toWinLongPath(target), content);
+                } else {
+                    const content = Number(entry.size) > 0 ? asar.extractFile(archivePath, rel) : Buffer.alloc(0);
+                    fs.writeFileSync(toWinLongPath(target), content);
+                }
+                if (entry.executable && process.platform !== 'win32') {
+                    try { fs.chmodSync(target, 0o755); } catch {}
+                }
+            }
+        };
+        walk(rawHdr, '');
+        if (skippedUnpacked > 0) {
+            console.log(`[AutoPatcher-v2] Recovered cleanly from ${skippedUnpacked} missing/long-path app.asar.unpacked entry(s); factory unpacked folder stays untouched.`);
+        }
+        return { skippedUnpacked };
+    }
+}
+
 async function runUnpatchTo(targetOutPath) {
     if (!fs.existsSync(asarPath)) {
         throw new Error(`app.asar not found at ${asarPath}`);
@@ -356,7 +430,7 @@ async function runUnpatchTo(targetOutPath) {
     console.log('[AutoPatcher-v2] Performing surgical unpatch of app.asar...');
     const unpatchTempDir = path.join(os.tmpdir(), 'antigravity_unpatch_' + process.pid + '_' + Date.now());
     try {
-        asar.extractAll(asarPath, unpatchTempDir);
+        extractAsarSafe(asarPath, unpatchTempDir);
         const distDir = path.join(unpatchTempDir, 'dist');
 
         // 1. Unpatch preload.js
@@ -681,7 +755,7 @@ async function runPatch() {
         fs.mkdirSync(tempDir, { recursive: true });
 
         // Pure JS Extraction (Zero cmd.exe / Zero console windows)
-        asar.extractAll(asarPath, tempDir);
+        extractAsarSafe(asarPath, tempDir);
 
         // 1. PATCH PRELOAD.JS (Inject Localization & UI Controls natively into Chromium)
         const preloadExtracted = path.join(tempDir, 'dist', 'preload.js');

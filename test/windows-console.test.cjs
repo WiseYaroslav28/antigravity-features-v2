@@ -106,3 +106,81 @@ test('Issue #25: older agy CLI returning unexpected argument "usage" stops retry
   const r3 = await p3;
   assert.equal(r3.available, true);
 });
+
+test('Issue #26: install.ps1/install.sh use fetch+reset --hard, sync npm deps, have no UTF-8 BOM, and spawnExitPatcher breaks out of Windows Job Object', () => {
+  const psRawBuf = fs.readFileSync(path.join(__dirname, '..', 'install.ps1'));
+  assert.notEqual(psRawBuf[0], 0xef, 'install.ps1 must NOT start with UTF-8 BOM (breaks irm | iex line 1 in PS 5.1)');
+  const psText = psRawBuf.toString('utf8');
+  assert.equal([...psText].some(c => c.charCodeAt(0) > 127), false, 'install.ps1 must be pure 7-bit ASCII for PS 5.1 Win-1251/CP936 safety');
+  assert.match(psText, /git -C \$InstallDir fetch origin main/);
+  assert.match(psText, /git -C \$InstallDir reset --hard FETCH_HEAD/);
+  assert.doesNotMatch(psText, /pull origin main --ff-only/);
+  assert.doesNotMatch(psText, /if \(-not \(Test-Path \(Join-Path \$InstallDir "node_modules"\)\)\)/);
+
+  const shText = fs.readFileSync(path.join(__dirname, '..', 'install.sh'), 'utf8');
+  assert.match(shText, /git -C "\$INSTALL_DIR" fetch origin main/);
+  assert.match(shText, /git -C "\$INSTALL_DIR" reset --hard FETCH_HEAD/);
+  assert.doesNotMatch(shText, /pull --ff-only/);
+
+  // Verify spawnExitPatcher uses explorer.exe ShellWindows out-of-proc breakaway on Windows
+  const spStart = source.indexOf('function spawnExitPatcher(');
+  const spEnd = source.indexOf('function inferContextCeiling(', spStart);
+  assert.ok(spStart > 0 && spEnd > spStart);
+  const spSrc = source.slice(spStart, spEnd);
+  assert.match(spSrc, /9BA05972-F6A8-11CF-A442-00A0C90A8F39/);
+  assert.match(spSrc, /FindWindowSW\(0, \$null, 8, \[ref\]\$hwnd, 1\)/);
+  assert.match(spSrc, /ShellExecute/);
+});
+
+test('Issue #27: auto_patcher.cjs extractAsarSafe recovers when factory app.asar.unpacked misses non-essential files', () => {
+  const os = require('node:os');
+  const patcherSrc = fs.readFileSync(path.join(__dirname, '..', 'auto_patcher.cjs'), 'utf8');
+  const fnStart = patcherSrc.indexOf('function toWinLongPath(');
+  const fnEnd = patcherSrc.indexOf('async function runUnpatchTo(', fnStart);
+  assert.ok(fnStart > 0 && fnEnd > fnStart);
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-issue27-'));
+  try {
+    const mockAsar = {
+      extractAll() {
+        throw new Error("Unable to extract some files:\n\nError: ENOENT: no such file or directory, open 'app.asar.unpacked\\node_modules\\chrome-devtools-mcp\\skills\\debug-optimize-lcp\\references\\x.md'");
+      },
+      getRawHeader() {
+        return {
+          header: {
+            files: {
+              dist: { files: { 'preload.js': { size: 17, offset: '0' } } },
+              node_modules: {
+                files: {
+                  'chrome-devtools-mcp': {
+                    files: {
+                      skills: {
+                        files: {
+                          'SKILL.md': { size: 42, unpacked: true },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        };
+      },
+      extractFile(_arch, rel) {
+        if (rel === 'dist/preload.js') return Buffer.from('console.log("ok")');
+        throw new Error('unexpected file: ' + rel);
+      },
+    };
+    const extractAsarSafe = vm.runInNewContext(
+      patcherSrc.slice(fnStart, fnEnd) + '\nextractAsarSafe',
+      { fs, path, process, console, Buffer, asar: mockAsar }
+    );
+    const dest = path.join(tmpDir, 'out');
+    const res = extractAsarSafe(path.join(tmpDir, 'app.asar'), dest);
+    assert.equal(res.skippedUnpacked, 1);
+    assert.equal(fs.readFileSync(path.join(dest, 'dist', 'preload.js'), 'utf8'), 'console.log("ok")');
+    assert.equal(fs.existsSync(path.join(dest, 'node_modules', 'chrome-devtools-mcp', 'skills', 'SKILL.md')), true);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
