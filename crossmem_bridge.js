@@ -1372,7 +1372,8 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
       : rawHsState;
     const cliActiveCount = Array.isArray(providerSettings?.routing?.cliEnabled) ? providerSettings.routing.cliEnabled.length : 0;
     const hasConfiguredAi = Boolean(providerSettings?.hasAnyConfiguredProvider || (cfg?.chronicle?.provider && cfg.chronicle.provider !== 'off') || cliActiveCount > 0);
-    const setupPending = Boolean(!cfg?.ui?.wizardCompleted && !cfg?.ui?.wizardDeferred && !hasConfiguredAi);
+    const memoryHiddenOrOff = cfg?.ui?.showMemoryButton === false || cfg?.modules?.projectMemoryEnabled === false;
+    const setupPending = Boolean(!memoryHiddenOrOff && !cfg?.ui?.wizardCompleted && !cfg?.ui?.wizardDeferred && !hasConfiguredAi);
     const welcomeDue = Boolean(setupPending && !cfg?.ui?.welcomeDismissed);
     const rawCfg = typeof cm.loadConfig === 'function' ? cm.loadConfig() : cfg;
     const usageValue = typeof cm.evaluateStarPromptEligibility === 'function' && typeof cm.readUsageValueStats === 'function'

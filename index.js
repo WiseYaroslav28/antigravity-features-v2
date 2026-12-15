@@ -4986,6 +4986,41 @@ const controlServer = http.createServer(async (req, res) => {
     return;
   }
 
+  if (reqPath === '/api/diagnostics/reports' || reqPath === '/api/diagnostics/reports/seen' || reqPath === '/api/diagnostics/reports/reply') {
+    const isGet = reqPath === '/api/diagnostics/reports';
+    if ((isGet && req.method !== 'GET') || (!isGet && req.method !== 'POST') || !isLocalRequestOriginAllowed(req)) {
+      res.writeHead(!isLocalRequestOriginAllowed(req) ? 403 : 405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Not allowed' }));
+      return;
+    }
+    const qsIdx = String(req.url || '').indexOf('?');
+    const qs = qsIdx >= 0 ? String(req.url || '').slice(qsIdx) : '';
+    const body = isGet ? null : await readJsonBodySmall(req);
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 9000);
+      try {
+        const r = await fetch(`http://127.0.0.1:39229${reqPath}${qs}`, {
+          method: isGet ? 'GET' : 'POST',
+          headers: isGet ? undefined : { 'Content-Type': 'application/json' },
+          body: isGet ? undefined : JSON.stringify(body || {}),
+          signal: ctrl.signal,
+        });
+        const data = await r.json().catch(() => null);
+        if (data) {
+          res.writeHead(r.ok ? 200 : r.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify(data));
+          return;
+        }
+      } finally {
+        clearTimeout(tm);
+      }
+    } catch {}
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(isGet ? { ok: true, reports: [], unreadCount: 0 } : { ok: false, error: 'CrossMem daemon unavailable' }));
+    return;
+  }
+
   if (reqPath === '/shutdown') {
     if (req.method !== 'POST') {
       res.writeHead(405, { 'Content-Type': 'application/json' });
@@ -5794,9 +5829,17 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     // Single-source-of-truth CrossMem sync directly from WiseYaroslav28/crossmem releases (dual-asset channel tracking!)
     let crossmemUpdated = false;
     if (remoteMeta.crossmemVersion) {
-      const cmSyncRes = await syncCrossmemFromRelease(__dirname, remoteMeta.crossmemVersion, log);
+      let syncFn = syncCrossmemFromRelease;
+      let healMcpFn = autoHealBundledCrossmemMcpOnce;
+      try {
+        const freshBridgeUrl = `${pathToFileURL(path.join(__dirname, 'crossmem_bridge.js')).href}?upd=${Date.now()}`;
+        const freshBridge = await import(freshBridgeUrl);
+        if (typeof freshBridge?.syncCrossmemFromRelease === 'function') syncFn = freshBridge.syncCrossmemFromRelease;
+        if (typeof freshBridge?.autoHealBundledCrossmemMcpOnce === 'function') healMcpFn = freshBridge.autoHealBundledCrossmemMcpOnce;
+      } catch {}
+      const cmSyncRes = await syncFn(__dirname, remoteMeta.crossmemVersion, log);
       if (cmSyncRes?.updated) crossmemUpdated = true;
-      autoHealBundledCrossmemMcpOnce(__dirname, log, { crossmemVersion: remoteMeta.crossmemVersion });
+      healMcpFn(__dirname, log, { crossmemVersion: remoteMeta.crossmemVersion });
     }
 
     // Non-fatal zero-telemetry active locale refresh/marker (strictly paired 1:1 with real version upgrades cmp > 0)
