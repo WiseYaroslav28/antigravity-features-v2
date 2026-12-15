@@ -234,6 +234,11 @@ test('surviving --http-daemon re-checks app.asar after AntiGravity updates and i
     // 4. Unpatched app.asar on disk must require live SSE stream (contextStreams.size > 0), never stale heartbeat
     const rebuildBlock = code.slice(code.indexOf('function rebuildPatchedAsarInBackground('), code.indexOf('async function checkAndApplyGithubUpdate('));
     assert.match(rebuildBlock, /directlyPatched\s*\?\s*\(contextStreams\.size > 0 \|\| \(Date\.now\(\) - lastUiHeartbeatAt\) < 15000\)\s*:\s*\(contextStreams\.size > 0\)/);
+    // 5. trackTimer(...) must only exist inside startPrimaryLoops(), never leaked into helper functions
+    const loopsStart = code.indexOf('function startPrimaryLoops()');
+    const loopsEnd = code.indexOf('\nconst ANTIGRAVITY_WIN_AUMID =', loopsStart);
+    assert.ok(loopsStart > 0 && loopsEnd > loopsStart);
+    assert.doesNotMatch(code.slice(0, loopsStart) + code.slice(loopsEnd), /\btrackTimer\s*\(/);
 });
 
 test('auto_patcher.cjs isolates tempDir per PID and matches AntiGravity 2.40.1 anchors', () => {
@@ -261,7 +266,8 @@ test('auto_patcher.cjs isolates tempDir per PID and matches AntiGravity 2.40.1 a
     assert.match(patcher, /height !== undefined \\\? \\\{ height \\\} : \\\{\\\}/);
 });
 
-test('live HTTP daemon serves /status and /api/adopt-parent without crashing', async t => {
+const hasMcpSdk = fs.existsSync(path.join(__dirname, '..', 'node_modules', '@modelcontextprotocol', 'sdk'));
+test('live HTTP daemon serves /status and /api/adopt-parent without crashing', { skip: !hasMcpSdk }, async t => {
     const net = require('node:net');
     const { spawn } = require('node:child_process');
     const port = await new Promise((resolve, reject) => {
