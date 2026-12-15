@@ -1,10 +1,10 @@
 {
-  "version": "5.7.9",
-  "crossmemVersion": "1.12.8",
+  "version": "5.8.0",
+  "crossmemVersion": "1.12.9",
   "channel": "stable",
   "backendApiVersion": 25,
-  "releasedAt": "2026-12-15T00:05:00.000Z",
-  "changelog": "Срочный хотфикс AntiGravity Features v5.7.9 под обновление AntiGravity 2.40.1. Исправлено автовосстановление плагина после обновления IDE при активном фоновом --http-daemon (повторная проверка app.asar при /api/adopt-parent и раз в 30 сек, внутренние запросы /status больше не сбивают uiConnected, изолированная временная папка патчера без гонок). В auto_patcher.cjs обновлены 3 якоря под AntiGravity 2.40.1: локализация фреймов plugin:// (loadHubWindowUrl), перехватчик обновлений macOS (async quitAndInstall) и защита развёрнутого окна setTitleBarOverlay.",
+  "releasedAt": "2026-12-15T01:12:00.000Z",
+  "changelog": "AntiGravity Features v5.8.0 и встроенный CrossMem v1.12.9. Единая кнопка годовой статистики Wrapped 2026 во всех 12 локалях. Двухуровневое автолечение сбоев (тихая очистка зависших lock-файлов, WAL-чекпоинт, пересборка FTS5) и верхний баннер диагностики в Меню CrossMem с кнопкой быстрого исправления в один клик. Живые лимиты Codex через account/rateLimits/read до отправки первого сообщения, точная работа Быстрого Радара и дедупликация PreInvocation на длинных ходах.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",
