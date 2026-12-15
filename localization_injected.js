@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.0";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.0 и встроенный CrossMem v1.12.9. Единая кнопка годовой статистики Wrapped 2026 во всех 12 локалях. Двухуровневое автолечение сбоев (тихая очистка зависших lock-файлов, WAL-чекпоинт, пересборка FTS5) и верхний баннер диагностики в Меню CrossMem с кнопкой быстрого исправления в один клик. Живые лимиты Codex через account/rateLimits/read до отправки первого сообщения, точная работа Быстрого Радара и дедупликация PreInvocation на длинных ходах.";
+const AGY_BUILD_VERSION = "5.8.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.1 и встроенный CrossMem v1.12.10. Исправлен сбой EPERM при обновлении встроенного CrossMem на Windows (мягкая остановка Core и безопасная перезапись файлов на месте). Автолечение диагностики теперь само поднимает упавшую службу AntiGravity Features (:39228), урезает крупный журнал SQLite WAL через TRUNCATE и позволяет закрыть баннер уведомления до нового сбоя. Новый движок памяти CrossMem: пакетный векторный поиск, чистый основной блок карточки без дублей, честное чередование тем, кросс-чатовая отмена устаревших фактов и фоновый сон памяти.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -25474,7 +25474,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "eecdcee89019d5cbd19e1526a04bea335e63c09a0a066c2be9812abad924e649";
+window.__agy_crossmem_panel_hash = "aeebfaf23060b3602ef267a4c4faea28f119dac2247166db34ae13cd7ab32906";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -28838,6 +28838,7 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
       settingsTab: 'preferences',
       modelsScope: 'all', // 'all' (global across all IDEs by default) | 'ide' (current IDE override)
       diagData: null,
+      diagDismissedSig: (() => { try { return sessionStorage.getItem('cm_diag_dismissed_sig') || ''; } catch { return ''; } })(),
       diagLoading: false,
       diagRepairing: false,
       diagExpanded: false,
@@ -33143,6 +33144,8 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
           const partLabel = t(lblKey) !== lblKey ? t(lblKey) : primary.id;
           const sumTxt = primary.summaryKey && t(primary.summaryKey) !== primary.summaryKey
             ? t(primary.summaryKey) : String(primary.summary || t('diagAlertBanner'));
+          const alertSig = `${primary.id}:${primary.status}:${sumTxt}`;
+          if (state.diagDismissedSig && state.diagDismissedSig === alertSig) return null;
           const autoTried = Boolean(diag.autoHeal?.attempted && !diag.autoHeal?.resolvedIds?.includes(primary.id));
           const kind = primary.actionKind || (primary.fixable ? 'repair' : 'recheck_report');
           const canRepair = typeof adapter.repairDiagnostics === 'function';
@@ -33151,13 +33154,13 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
             actions.push(el('button', {
               type: 'button', class: 'cm-btn sm primary', 'data-action': 'diag-banner-fix',
               disabled: state.diagRepairing || state.diagLoading,
-              onclick: () => { void runDiagnosticsRepair(); },
+              onclick: () => { state.diagDismissedSig = ''; void runDiagnosticsRepair(); },
             }, svgIcon('wrench'), el('span', { text: state.diagRepairing ? t('diagRepairing') : t('diagBannerFixNow') })));
             actions.push(el('button', {
               type: 'button', class: 'cm-btn sm ghost', 'data-action': 'diag-banner-recheck',
               disabled: state.diagRepairing || state.diagLoading || typeof adapter.getDiagnostics !== 'function',
               text: state.diagLoading ? t('diagRunning') : t('diagRunBtn'),
-              onclick: () => { void loadDiagnostics(false); },
+              onclick: () => { state.diagDismissedSig = ''; void loadDiagnostics(false); },
             }));
           } else if (kind === 'open_models') {
             actions.push(el('button', {
@@ -33176,7 +33179,7 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
               type: 'button', class: 'cm-btn sm primary', 'data-action': 'diag-banner-recheck',
               disabled: state.diagLoading || typeof adapter.getDiagnostics !== 'function',
               text: state.diagLoading ? t('diagRunning') : t('diagRunBtn'),
-              onclick: () => { void loadDiagnostics(false); },
+              onclick: () => { state.diagDismissedSig = ''; void loadDiagnostics(false); },
             }));
             actions.push(el('button', {
               type: 'button', class: 'cm-btn sm ghost', 'data-action': 'diag-banner-report',
@@ -33204,6 +33207,19 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
                 el('span', { class: 'cm-muted', text: sumTxt }),
                 autoTried ? el('span', { class: 'cm-muted', text: t('diagAutoTriedHint') }) : null,
               ),
+              el('button', {
+                type: 'button',
+                class: 'cm-icon-btn sm',
+                'data-action': 'diag-banner-dismiss',
+                'aria-label': t('close'),
+                title: t('close'),
+                onclick: () => {
+                  state.diagDismissedSig = alertSig;
+                  try { sessionStorage.setItem('cm_diag_dismissed_sig', alertSig); } catch {}
+                  emitHeaderSnapshot();
+                  render();
+                },
+              }, svgIcon('x')),
             ),
             el('div', { class: 'cm-settings-diag-alert-actions' }, ...actions),
           );
@@ -34959,8 +34975,18 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
           chronicleBusy: Boolean(state.extractBusy || ov.chronicleBusy),
           lastHookInjectionTs: Number(ov.lastHookInjection?.ts || ch.lastHookInjection?.ts || 0),
           hasUpdate: Boolean(ov.updateState?.updateAvailable),
-          diagOverall: String(state.diagData?.overall || 'ok'),
-          diagErrorCount: Number(state.diagData?.summary?.error || 0),
+          ...(() => {
+            const d = state.diagData;
+            const checks = Array.isArray(d?.checks) ? d.checks : [];
+            const pri = checks.find(c => c.status === 'error') || checks.find(c => c.status === 'warn' && !c.secondaryOnly);
+            const sumTxt = pri ? (pri.summaryKey && t(pri.summaryKey) !== pri.summaryKey ? t(pri.summaryKey) : String(pri.summary || t('diagAlertBanner'))) : '';
+            const sig = pri ? `${pri.id}:${pri.status}:${sumTxt}` : '';
+            const muted = Boolean(sig && state.diagDismissedSig && state.diagDismissedSig === sig);
+            return {
+              diagOverall: muted ? 'ok' : String(d?.overall || 'ok'),
+              diagErrorCount: muted ? 0 : Number(d?.summary?.error || 0),
+            };
+          })(),
           version: ov.version || '',
           activeTitle: identity.title,
           isSideChat: identity.side,

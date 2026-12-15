@@ -274,26 +274,90 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
     }
     execFileSync(process.execPath, ['--check', stagedBin], { windowsHide: true, stdio: 'pipe', timeout: 10_000 });
 
-    // Preserve existing node_modules if already installed inside bundleDir
+    // Clean up any leftover previous backup folders opportunistically
+    try {
+      for (const name of fs.readdirSync(toolkitDir)) {
+        if (!name.startsWith('crossmem-bundle.prev-')) continue;
+        try { fs.rmSync(path.join(toolkitDir, name), { recursive: true, force: true }); } catch {}
+      }
+    } catch {}
+
+    // On Windows, a running CrossMem Core Daemon (:39229) holds file handles inside crossmem-bundle/
+    // and causes fs.renameSync to fail with EPERM. Politely stop Core first so handles release cleanly.
     const existingNm = path.join(bundleDir, 'node_modules');
     const hadNm = fs.existsSync(existingNm);
-    const prevBak = `${bundleDir}.prev-${Date.now()}`;
-    if (fs.existsSync(bundleDir)) {
-      fs.renameSync(bundleDir, prevBak);
+    if (process.platform === 'win32' && fs.existsSync(bundleDir)) {
+      try {
+        const stopCtrl = new AbortController();
+        const stopTimer = setTimeout(() => stopCtrl.abort(), 900);
+        try {
+          await fetch('http://127.0.0.1:39229/api/daemon/stop', { method: 'POST', signal: stopCtrl.signal });
+        } finally {
+          clearTimeout(stopTimer);
+        }
+        const waitUntil = Date.now() + 1400;
+        while (Date.now() < waitUntil) {
+          await new Promise((r) => setTimeout(r, 140));
+          try {
+            const h = await fetch('http://127.0.0.1:39229/api/daemon/health', { signal: AbortSignal.timeout(250) });
+            if (!h.ok) break;
+          } catch {
+            break;
+          }
+        }
+      } catch {}
     }
-    try {
-      fs.cpSync(stageDir, bundleDir, { recursive: true, force: true });
-      if (hadNm && !fs.existsSync(path.join(bundleDir, 'node_modules'))) {
-        const bakNm = path.join(prevBak, 'node_modules');
-        if (fs.existsSync(bakNm)) {
-          fs.renameSync(bakNm, path.join(bundleDir, 'node_modules'));
+
+    const copyDirInPlace = (srcDir, dstDir) => {
+      fs.mkdirSync(dstDir, { recursive: true });
+      for (const ent of fs.readdirSync(srcDir, { withFileTypes: true })) {
+        if (ent.name === 'node_modules' && hadNm && fs.existsSync(path.join(dstDir, 'node_modules'))) continue;
+        const from = path.join(srcDir, ent.name);
+        const to = path.join(dstDir, ent.name);
+        if (ent.isDirectory()) {
+          copyDirInPlace(from, to);
+        } else {
+          fs.copyFileSync(from, to);
         }
       }
-      if (fs.existsSync(prevBak)) fs.rmSync(prevBak, { recursive: true, force: true });
-    } catch (swapErr) {
+    };
+
+    const prevBak = `${bundleDir}.prev-${Date.now()}`;
+    let renamedOld = false;
+    if (fs.existsSync(bundleDir)) {
       try {
-        if (!fs.existsSync(bundleDir) && fs.existsSync(prevBak)) fs.renameSync(prevBak, bundleDir);
-      } catch {}
+        fs.renameSync(bundleDir, prevBak);
+        renamedOld = true;
+      } catch (renErr) {
+        const code = String(renErr?.code || '');
+        if (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES') throw renErr;
+        // Windows still holds a directory handle (e.g. live MCP stdio server or AV scanner):
+        // fall back to safe in-place file overlay (Windows allows overwriting files in place).
+      }
+    }
+    try {
+      if (renamedOld || !fs.existsSync(bundleDir)) {
+        fs.cpSync(stageDir, bundleDir, { recursive: true, force: true });
+        if (hadNm && !fs.existsSync(path.join(bundleDir, 'node_modules'))) {
+          const bakNm = path.join(prevBak, 'node_modules');
+          if (fs.existsSync(bakNm)) {
+            try { fs.renameSync(bakNm, path.join(bundleDir, 'node_modules')); } catch {
+              fs.cpSync(bakNm, path.join(bundleDir, 'node_modules'), { recursive: true, force: true });
+            }
+          }
+        }
+        if (fs.existsSync(prevBak)) {
+          try { fs.rmSync(prevBak, { recursive: true, force: true }); } catch {}
+        }
+      } else {
+        copyDirInPlace(stageDir, bundleDir);
+      }
+    } catch (swapErr) {
+      if (renamedOld) {
+        try {
+          if (!fs.existsSync(bundleDir) && fs.existsSync(prevBak)) fs.renameSync(prevBak, bundleDir);
+        } catch {}
+      }
       throw swapErr;
     }
 
