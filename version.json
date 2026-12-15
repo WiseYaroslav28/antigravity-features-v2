@@ -1,7 +1,7 @@
 {
   "version": "5.8.5",
   "crossmemVersion": "1.12.12",
-  "channel": "stable",
+  "channel": "beta",
   "backendApiVersion": 25,
   "releasedAt": "2026-12-15T17:14:56.594Z",
   "changelog": "AntiGravity Features v5.8.5 и CrossMem v1.12.12. Новое: очистка и консолидация памяти «Навести порядок» с безопасным откатом, проактивный контроль противоречий с закреплёнными правилами и памятью неудачных решений, локальный CPU-парсер PDF/DOCX/XLSX/HTML/CSV и пресет NVIDIA NIM, официальная панель Remote-SSH (Issue #20) и плавный прогресс Smart Compact без ложного мигания окна подключения модели. Исправлено: установщики install.ps1/install.sh без UTF-8 BOM и с безопасным git fetch + reset --hard (Issue #26), запуск exit_patcher.cjs на Windows через explorer.exe вне Job Object AntiGravity (Issue #26), безопасная распаковка app.asar.unpacked на длинных путях Windows (Issue #27), тихий фолбэк для старого agy CLI (Issue #25), три бага macOS и полный перевод диагностики, рантайма панелей и новых пунктов трея AntiGravity 2.41.1 на 12 языков.",
@@ -25,5 +25,5 @@
     "mac_updater.cjs",
     "localization_injected.js"
   ],
-  "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/localization_injected.js"
+  "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/beta/localization_injected.js"
 }
