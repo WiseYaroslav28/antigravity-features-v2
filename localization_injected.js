@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.6-beta.1";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.6-beta.1 и CrossMem v1.12.15-beta.1. Новое: единая активация памяти за 60 секунд во всех 5 IDE, автоподключение every_turn и точного rerank gemini-decision-1 при добавлении ключа Gemini API, карточка быстрого старта и прогрев 5 последних чатов на пустой Летописи (12 языков), единый расчёт статуса онбординга в ядре CrossMem и общий финальный запуск setup/index/daemon/wizard в установщиках AntiGravity Features. Исправлено: очистка протухших ошибок auto_patcher в сканере логов (Issue #28) и proxy-aware фолбэк curl с тихой обработкой сетевых таймаутов автообновления (Issue #29).";
+const AGY_BUILD_VERSION = "5.8.6";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.6 и CrossMem v1.12.15. Новое: единая активация памяти за 60 секунд во всех 5 IDE с автоподключением every_turn и точного rerank gemini-decision-1 при добавлении ключа Gemini API, карточка быстрого старта и прогрев 5 последних чатов на пустой Летописи (12 языков), единый ONNX-брокер с FIFO-очередью в Core Daemon (все открытые IDE делят один экземпляр EmbeddingGemma 2 в памяти без дублирования RAM), единый расчёт онбординга в ядре CrossMem и общий финальный запуск setup/index/daemon/wizard в установщиках. Исправлено: очистка протухших ошибок auto_patcher в сканере логов (Issue #28), proxy-aware фолбэк curl и тихая обработка сетевых таймаутов автообновления (Issue #29), а также защита от лишних перечитываний логов Codex на macOS.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
