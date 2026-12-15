@@ -5643,7 +5643,8 @@ function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartI
     execFile(process.execPath, [path.join(__dirname, 'auto_patcher.cjs'), '--build-only'], { windowsHide: true, timeout: 120_000 }, async (err) => {
       try {
         if (err) {
-          log(`Auto-patcher error: ${err.message}`);
+          const singleLineErr = String(err.message || err).replace(/\r?\n+/g, ' | ').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
+          log(`Auto-patcher error: ${singleLineErr}`);
         } else {
           // Check whether the currently active resources/app.asar already carries the base preload patch
           let directlyPatched = false;
