@@ -1,10 +1,10 @@
 {
-  "version": "5.8.5-beta.1",
-  "crossmemVersion": "1.12.12-beta.1",
+  "version": "5.8.5-beta.2",
+  "crossmemVersion": "1.12.12-beta.3",
   "channel": "beta",
   "backendApiVersion": 25,
-  "releasedAt": "2026-12-15T05:15:00.000Z",
-  "changelog": "AntiGravity Features v5.8.5-beta.1 и CrossMem v1.12.12-beta.1 (бета-канал). В шапку обезличенных диагностических отчётов добавлен безопасный код языка интерфейса (например, ru, en, zh-CN), чтобы разработчик всегда видел, на каком языке отвечать пользователю даже при пустом комментарии.",
+  "releasedAt": "2026-12-15T11:00:00.000Z",
+  "changelog": "AntiGravity Features v5.8.5-beta.2 и CrossMem v1.12.12-beta.3 (бета-канал). Убран спам и ложное предупреждение диагностики recent_logs:warn при старой версии CLI agy без команды usage (Issue #25), добавлена поддержка безопасного LAN-доступа и защита открытых форм и меню от фоновых перерисовок.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

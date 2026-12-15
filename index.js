@@ -1603,6 +1603,30 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
     };
   }
 
+  const unsupportedUsageRe = /unexpected argument\s+["']?usage["']?|unknown (?:command|subcommand)\s+["']?usage["']?/i;
+  const binKey = (() => {
+    try {
+      const st = typeof fs !== 'undefined' && fs && typeof fs.statSync === 'function' ? fs.statSync(agyBin) : null;
+      return st ? `${agyBin}|${st.size}|${Math.round(st.mtimeMs)}` : String(agyBin);
+    } catch {
+      return String(agyBin);
+    }
+  })();
+  if (!force && refreshQuotaUsage._unsupportedBinKey && refreshQuotaUsage._unsupportedBinKey === binKey) {
+    return {
+      ok: true,
+      available: false,
+      stale: false,
+      agyFound: true,
+      reason: 'agy_usage_unsupported',
+      description: '',
+      groups: [],
+      fetchedAt: 0,
+      updatedAt: Date.now(),
+      lastError: 'Update agy CLI ("agy update") to enable quota monitoring'
+    };
+  }
+
   const now = Date.now();
   if (force) {
     if (lastQuotaResult && lastQuotaResult.available && (now - lastQuotaForceAt) < QUOTA_FORCE_COOLDOWN_MS) {
@@ -1650,6 +1674,8 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
 
       const parsed = parseAgyUsageOutput(stdout);
       const fetchedAt = Date.now();
+      refreshQuotaUsage._unsupportedBinKey = '';
+      refreshQuotaUsage._unsupportedLoggedKey = '';
       quotaErrorStreak = 0;
       quotaNextAllowedAt = 0;
       quotaLastError = null;
@@ -1667,11 +1693,32 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
       saveQuotaCacheToDisk(lastQuotaResult);
       return lastQuotaResult;
     } catch (err) {
+      quotaLastError = err && err.message ? err.message : 'Unknown error';
+      if (unsupportedUsageRe.test(quotaLastError)) {
+        refreshQuotaUsage._unsupportedBinKey = binKey;
+        quotaNextAllowedAt = 0;
+        quotaErrorStreak = 0;
+        if (refreshQuotaUsage._unsupportedLoggedKey !== binKey) {
+          refreshQuotaUsage._unsupportedLoggedKey = binKey;
+          log('[Quota] Local agy CLI does not support the "usage" subcommand yet (run "agy update" to enable quota tracking).');
+        }
+        return {
+          ok: true,
+          available: false,
+          stale: false,
+          agyFound: true,
+          reason: 'agy_usage_unsupported',
+          description: '',
+          groups: [],
+          fetchedAt: 0,
+          updatedAt: Date.now(),
+          lastError: 'Update agy CLI ("agy update") to enable quota monitoring'
+        };
+      }
       quotaErrorStreak += 1;
       const stepIdx = Math.min(quotaErrorStreak - 1, QUOTA_BACKOFF_STEPS_MS.length - 1);
       const backoffMs = QUOTA_BACKOFF_STEPS_MS[stepIdx];
       quotaNextAllowedAt = Date.now() + backoffMs;
-      quotaLastError = err && err.message ? err.message : 'Unknown error';
       if (!background || quotaErrorStreak === 1) {
         log(`[Quota] agy usage failed (#${quotaErrorStreak}, backoff ${Math.round(backoffMs / 60000)}m): ${quotaLastError}`);
       }

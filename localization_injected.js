@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.5-beta.1";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.5-beta.1 и CrossMem v1.12.12-beta.1 (бета-канал). В шапку обезличенных диагностических отчётов добавлен безопасный код языка интерфейса (например, ru, en, zh-CN), чтобы разработчик всегда видел, на каком языке отвечать пользователю даже при пустом комментарии.";
+const AGY_BUILD_VERSION = "5.8.5-beta.2";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.5-beta.2 и CrossMem v1.12.12-beta.3 (бета-канал). Убран спам и ложное предупреждение диагностики recent_logs:warn при старой версии CLI agy без команды usage (Issue #25), добавлена поддержка безопасного LAN-доступа и защита открытых форм и меню от фоновых перерисовок.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -25474,7 +25474,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "fda301340b20cfa75721be5dcbe119fa616be1f588620ace56df909be38095f9";
+window.__agy_crossmem_panel_hash = "eec0087a8e6db91dd2ab03fd4b8ff6aeeb76d5968c5023e1f343447d59f452c1";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -27334,7 +27334,7 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
       --cm-border-strong: rgba(15, 23, 42, 0.24);
     }
     * { box-sizing: border-box; }
-    html { scroll-padding-top: calc(var(--cm-topbar-h) + 10px); }
+    html { scroll-padding-top: calc(var(--cm-topbar-h) + 10px); scrollbar-gutter: stable; }
     html, body {
       margin: 0; padding: 0;
       background: var(--cm-bg); color: var(--cm-fg);
@@ -28852,6 +28852,8 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
       submittedReportsRequested: false,
       reportReplyDrafts: {},
       reportReplyBusy: {},
+      connFormDraft: { label: '', baseUrl: '', apiKey: '', model: '' },
+      geminiKeyDraft: { label: '', key: '' },
       wizardWidgets: null,
       wizardStep: 1,
       wizardAutoChecked: false,
@@ -29264,7 +29266,15 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
     // View actions call loadOverview after writes, so a new read is the default.
     // Background callers may join the latest matching request, never a previous
     // visit to the same chat or a cached result.
-    function loadOverview(silent = false, { join = false } = {}) {
+    function hasOpenInteractiveUi() {
+      try {
+        if (root.querySelector('input:focus, textarea:focus, select:focus, [contenteditable="true"]:focus')) return true;
+        if (root.querySelector('.cm-tip-pop:popover-open')) return true;
+      } catch {}
+      return Boolean(state.langMenuOpen || state.connFormProto || state.showAddGeminiKey);
+    }
+
+    function loadOverview(silent = false, { join = false, background = false } = {}) {
       if (disposed) return Promise.resolve();
       const followLive = opts.allowSessionPicker === false;
       const usePinnedLive = followLive && state.pinnedLiveRoute;
@@ -29284,12 +29294,12 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
       }
       const request = pendingOverview = { key };
       if (!silent) foreground.add('overview');
-      request.promise = readOverview(++overviewReqSeq, params, followLive);
+      request.promise = readOverview(++overviewReqSeq, params, followLive, { background });
       if (!silent && pendingOverview === request) render();
       return request.promise;
     }
 
-    async function readOverview(mySeq, params, followLive) {
+    async function readOverview(mySeq, params, followLive, { background = false } = {}) {
       const startedAtRevision = contextRevision;
       try {
         let d = await adapter.getOverview(params);
@@ -29338,7 +29348,8 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
           pendingOverview = null;
           foreground.delete('overview');
           syncContextSubscription();
-          render();
+          if (background && hasOpenInteractiveUi()) emitHeaderSnapshot();
+          else render();
         }
       }
     }
@@ -33847,8 +33858,15 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
           ),
         );
         // 1. Connect Models card
-        const addKeyLbl = el('input', { class: 'cm-input', style: 'max-width:120px;', placeholder: t('keyLabelPh') });
-        const addKeyVal = el('input', { class: 'cm-input cm-grow', type: 'password', placeholder: 'AIzaSy…' });
+        const gemDraft = state.geminiKeyDraft || (state.geminiKeyDraft = { label: '', key: '' });
+        const addKeyLbl = el('input', {
+          class: 'cm-input', style: 'max-width:120px;', placeholder: t('keyLabelPh'), value: gemDraft.label || '',
+          oninput: (e) => { gemDraft.label = e.target.value; },
+        });
+        const addKeyVal = el('input', {
+          class: 'cm-input cm-grow', type: 'password', placeholder: 'AIzaSy…', value: gemDraft.key || '',
+          oninput: (e) => { gemDraft.key = e.target.value; },
+        });
         const connectCard = el('div', { class: 'cm-card' },
           el('div', { class: 'cm-row' },
             el('span', { class: 'cm-subhdr', text: t('connectModelsTitle') }),
@@ -33862,11 +33880,19 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
             }),
             el('button', {
               type: 'button', class: 'cm-btn sm' + (state.connFormProto === 'openai-compat' ? ' primary' : ''), text: '+ OpenAI / Local',
-              onclick: () => { state.connFormProto = state.connFormProto === 'openai-compat' ? '' : 'openai-compat'; state.showAddGeminiKey = false; render(); },
+              onclick: () => {
+                const next = state.connFormProto === 'openai-compat' ? '' : 'openai-compat';
+                if (next !== state.connFormProto) state.connFormDraft = { label: '', baseUrl: '', apiKey: '', model: '' };
+                state.connFormProto = next; state.showAddGeminiKey = false; render();
+              },
             }),
             el('button', {
               type: 'button', class: 'cm-btn sm' + (state.connFormProto === 'anthropic' ? ' primary' : ''), text: '+ Anthropic',
-              onclick: () => { state.connFormProto = state.connFormProto === 'anthropic' ? '' : 'anthropic'; state.showAddGeminiKey = false; render(); },
+              onclick: () => {
+                const next = state.connFormProto === 'anthropic' ? '' : 'anthropic';
+                if (next !== state.connFormProto) state.connFormDraft = { label: '', baseUrl: '', apiKey: '', model: '' };
+                state.connFormProto = next; state.showAddGeminiKey = false; render();
+              },
             }),
           ),
         );
@@ -33881,7 +33907,11 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
                     if (!addKeyVal.value.trim()) return;
                     const r = await adapter.manageKey({ action: 'add', label: addKeyLbl.value.trim() || 'Primary', keyValue: addKeyVal.value.trim() });
                     showToast(r?.ok ? t('saved') : (r?.error || 'Error'), !r?.ok);
-                    if (r?.ok) { state.showAddGeminiKey = false; await loadOverview(true); }
+                    if (r?.ok) {
+                      state.showAddGeminiKey = false;
+                      state.geminiKeyDraft = { label: '', key: '' };
+                      await loadOverview(true);
+                    }
                   },
                 }),
               ),
@@ -33889,14 +33919,30 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
           );
         }
         if (state.connFormProto) {
-          const lb = el('input', { class: 'cm-input', placeholder: 'Label (Ollama / OpenRouter / Claude)' });
-          const bu = el('input', { class: 'cm-input', placeholder: state.connFormProto === 'anthropic' ? 'https://…' : 'http://127.0.0.1:11434/v1' });
-          const ak = el('input', { class: 'cm-input', type: 'password', placeholder: t('apiKeyPh') });
-          const mo = el('input', { class: 'cm-input', placeholder: t('modelLbl') });
+          const draft = state.connFormDraft || (state.connFormDraft = { label: '', baseUrl: '', apiKey: '', model: '' });
+          const lb = el('input', {
+            class: 'cm-input', placeholder: 'Label (Ollama / OpenRouter / Claude)', value: draft.label || '',
+            oninput: (e) => { draft.label = e.target.value; },
+          });
+          const bu = el('input', {
+            class: 'cm-input', placeholder: state.connFormProto === 'anthropic' ? 'https://…' : 'http://127.0.0.1:11434/v1', value: draft.baseUrl || '',
+            oninput: (e) => { draft.baseUrl = e.target.value; },
+          });
+          const ak = el('input', {
+            class: 'cm-input', type: 'password', placeholder: t('apiKeyPh'), value: draft.apiKey || '',
+            oninput: (e) => { draft.apiKey = e.target.value; },
+          });
+          const mo = el('input', {
+            class: 'cm-input', placeholder: t('modelLbl'), value: draft.model || '',
+            oninput: (e) => { draft.model = e.target.value; },
+          });
           connectCard.append(
             el('div', { class: 'cm-drawer-box' }, lb, bu, ak, mo,
               el('div', { class: 'cm-row' },
-                el('button', { type: 'button', class: 'cm-btn sm', text: t('cancel'), onclick: () => { state.connFormProto = ''; render(); } }),
+                el('button', {
+                  type: 'button', class: 'cm-btn sm', text: t('cancel'),
+                  onclick: () => { state.connFormProto = ''; state.connFormDraft = { label: '', baseUrl: '', apiKey: '', model: '' }; render(); },
+                }),
                 el('button', {
                   type: 'button', class: 'cm-btn sm primary', text: t('save'),
                   onclick: async () => {
@@ -33904,8 +33950,14 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
                       protocol: state.connFormProto, label: lb.value.trim(),
                       baseUrl: bu.value.trim(), apiKey: ak.value.trim(), liveModel: mo.value.trim(), backgroundModel: mo.value.trim(),
                     });
-                    if (r?.ok) { state.connFormProto = ''; showToast(t('saved')); await loadOverview(true); }
-                    else showToast(t('errPrefix') + (r?.error || 'Error'), true);
+                    if (r?.ok) {
+                      state.connFormProto = '';
+                      state.connFormDraft = { label: '', baseUrl: '', apiKey: '', model: '' };
+                      showToast(t('saved'));
+                      await loadOverview(true);
+                    } else {
+                      showToast(t('errPrefix') + (r?.error || 'Error'), true);
+                    }
                   },
                 }),
               ),
@@ -37278,6 +37330,9 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
       clearTimeout(compactTick);
       const prevFeed = root.querySelector('.cm-sc-scroll');
       const feedTop = prevFeed?.scrollTop;
+      const scrollHost = root.closest?.('.cm-pop-card') || (root.parentElement?.scrollTop ? root.parentElement : null);
+      const prevHostScroll = scrollHost ? scrollHost.scrollTop : 0;
+      const prevWinScroll = (opts.standaloneBrowser && typeof window !== 'undefined') ? (window.scrollY || 0) : 0;
       const openedPreview = (state.compactShowRaw && !prevFeed?.querySelector('textarea.cm-textarea'))
         || (state.compactShowMedia && !prevFeed?.querySelector('.cm-drawer-box'));
       root.innerHTML = '';
@@ -37345,6 +37400,10 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
         const feed = body.querySelector('.cm-sc-scroll');
         if (feed) feed.scrollTop = feedTop;
       }
+      if (scrollHost && prevHostScroll > 0) scrollHost.scrollTop = prevHostScroll;
+      if (prevWinScroll > 0 && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        try { window.scrollTo(0, prevWinScroll); } catch {}
+      }
       const tour = renderTourModal();
       if (tour) root.append(tour);
       const stToast = renderStarPromptToast();
@@ -37381,19 +37440,18 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
         invalidatedOverview = overviewReqSeq;
       }
       if (liveRefreshTimer) clearTimeout(liveRefreshTimer);
-      const isEditing = () => root.querySelector('input:focus, textarea:focus, select:focus, [contenteditable="true"]:focus');
-      if (isEditing()) { liveRefreshTimer = null; return; }
+      if (hasOpenInteractiveUi()) { liveRefreshTimer = null; return; }
       liveRefreshTimer = setTimeout(async () => {
         liveRefreshTimer = null;
-        if (disposed || isEditing()) return;
-        const read = loadOverview(true, { join: true });
+        if (disposed || hasOpenInteractiveUi()) return;
+        const read = loadOverview(true, { join: true, background: true });
         const seq = overviewReqSeq;
         await read;
-        if (disposed || seq !== overviewReqSeq || liveRefreshTimer || isEditing()) return;
+        if (disposed || seq !== overviewReqSeq || liveRefreshTimer || hasOpenInteractiveUi()) return;
         // A database event can arrive after the server has taken its snapshot.
         // Read once more after that request finishes, never in parallel with it.
-        if (invalidatedOverview === seq) await loadOverview(true, { join: true });
-        if (!disposed && (state.view === 'chronicle' ||
+        if (invalidatedOverview === seq) await loadOverview(true, { join: true, background: true });
+        if (!disposed && !hasOpenInteractiveUi() && (state.view === 'chronicle' ||
             (state.view === 'settings' && state.settingsTab === 'maintenance' && state.sessionUid
               && typeof adapter.getChronicle === 'function' && ['db_change','chronicle_change','reconnected'].includes(event)))) {
           await loadChronicle(true);
