@@ -1248,7 +1248,8 @@ function initToolkitFeatures() {
         const mainBtn = document.createElement('button');
         mainBtn.type = 'button';
         mainBtn.className = 'agy-btw-chip' + (!activeBtwId ? ' active' : '');
-        mainBtn.textContent = titleFor ? titleFor(mainId) : ru ? 'Основной чат' : 'Main chat';
+        const sharedSide = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
+        mainBtn.textContent = titleFor ? titleFor(mainId) : (sharedSide.cmCtxBranchMain || 'Main chat');
         if (titleFor) mainBtn.title = mainBtn.textContent;
         mainBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -2172,7 +2173,7 @@ function initToolkitFeatures() {
                 return;
             }
             const cleanLbl = !projLabel || projLabel === 'Global / No Workspace'
-                ? (ru ? 'без папки проекта' : 'no workspace')
+                ? (shared.noWorkspaceShort || 'no workspace')
                 : projLabel;
             const modeRu = isSyncing
                 ? 'идёт разбор'
@@ -4372,18 +4373,18 @@ function initToolkitFeatures() {
     }
 
     function renderSmartCompactSlashMenu(box) {
-        const ru = isRuLocale();
+        const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
         const items = [
             {
                 icon: '✂',
                 cmd: '/smartcompact',
-                desc: ru ? 'Умное сжатие чата CrossMem (выбор тезисов и сжатие в 1 клик)' : 'CrossMem Smart Compact (review theses & compact in 1 click)',
+                desc: shared.slashSmartCompactDesc || 'CrossMem Smart Compact (review theses & compact in 1 click)',
                 auto: false,
             },
             {
                 icon: '⚡',
                 cmd: '/smartcompact auto',
-                desc: ru ? 'Проанализировать и сразу автоматически сжать чат' : 'Analyze and automatically compact this chat immediately',
+                desc: shared.slashSmartCompactAutoDesc || 'Analyze and automatically compact this chat immediately',
                 auto: true,
             },
         ];

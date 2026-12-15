@@ -4,7 +4,7 @@
     "name": "Turkish",
     "nativeName": "Türkçe",
     "rev": 8,
-    "count": 10040,
+    "count": 10071,
     "version": "5.6.1"
   },
   "dict": {
@@ -10076,6 +10076,8 @@
     "to your project's": "projenizin şu dosyasına:",
     "(commit it to opt out your whole team) or to": "(tüm ekip için devre dışı bırakmak adına commit edin) veya şuraya:",
     "source repository (": "kaynak deposu (",
-    "specifications.": "spesifikasyonlarından."
+    "specifications.": "spesifikasyonlarından.",
+    "review in hub": "Hub’da incele",
+    "stop all desktop agents": "Tüm masaüstü ajanlarını durdur"
   }
 }

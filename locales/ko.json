@@ -4,7 +4,7 @@
     "name": "Korean",
     "nativeName": "한국어",
     "rev": 8,
-    "count": 10040,
+    "count": 10071,
     "version": "5.6.1"
   },
   "dict": {
@@ -10076,6 +10076,8 @@
     "to your project's": "을(를) 프로젝트의",
     "(commit it to opt out your whole team) or to": "(커밋하면 팀 전체 수신 거부) 또는 다음에 추가:",
     "source repository (": "소스 저장소(",
-    "specifications.": "명세."
+    "specifications.": "명세.",
+    "review in hub": "허브에서 검토",
+    "stop all desktop agents": "모든 데스크톱 에이전트 중지"
   }
 }

@@ -5692,5 +5692,7 @@ const dictUi = {
     "add network secret:": "Добавить сетевой секрет:",
     "account error:": "Ошибка аккаунта:",
     "delete side question:": "Удалить боковой вопрос:",
-    "eval dashboard": "Панель бенчмарков (Eval Dashboard)"
+    "eval dashboard": "Панель бенчмарков (Eval Dashboard)",
+    "review in hub": "Открыть в хабе",
+    "stop all desktop agents": "Остановить всех настольных агентов"
 };

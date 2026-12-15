@@ -4,7 +4,7 @@
     "name": "German",
     "nativeName": "Deutsch",
     "rev": 8,
-    "count": 10040,
+    "count": 10071,
     "version": "5.6.1"
   },
   "dict": {
@@ -10076,6 +10076,8 @@
     "to your project's": "in die Datei deines Projekts",
     "(commit it to opt out your whole team) or to": "(committe sie, um dein ganzes Team abzumelden) oder in",
     "source repository (": "Quell-Repository (",
-    "specifications.": "Spezifikationen."
+    "specifications.": "Spezifikationen.",
+    "review in hub": "Im Hub prüfen",
+    "stop all desktop agents": "Alle Desktop-Agenten stoppen"
   }
 }

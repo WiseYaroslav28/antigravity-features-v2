@@ -4,7 +4,7 @@
     "name": "Simplified Chinese",
     "nativeName": "简体中文",
     "rev": 8,
-    "count": 10040,
+    "count": 10071,
     "version": "5.6.1"
   },
   "dict": {
@@ -10076,6 +10076,8 @@
     "to your project's": "到你项目的",
     "(commit it to opt out your whole team) or to": "（提交即可为全团队关闭）或添加到",
     "source repository (": "源仓库（",
-    "specifications.": "规范。"
+    "specifications.": "规范。",
+    "review in hub": "在中心查看",
+    "stop all desktop agents": "停止所有桌面智能体"
   }
 }

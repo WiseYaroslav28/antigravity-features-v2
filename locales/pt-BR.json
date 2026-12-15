@@ -4,7 +4,7 @@
     "name": "Brazilian Portuguese",
     "nativeName": "Português (BR)",
     "rev": 8,
-    "count": 10040,
+    "count": 10071,
     "version": "5.6.1"
   },
   "dict": {
@@ -10076,6 +10076,8 @@
     "to your project's": "ao arquivo do seu projeto",
     "(commit it to opt out your whole team) or to": "(faça commit para desativar para toda a equipe) ou em",
     "source repository (": "repositório fonte (",
-    "specifications.": "especificações."
+    "specifications.": "especificações.",
+    "review in hub": "Revisar no Hub",
+    "stop all desktop agents": "Parar todos os agentes de desktop"
   }
 }

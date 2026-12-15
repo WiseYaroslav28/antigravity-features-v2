@@ -4,7 +4,7 @@
     "name": "French",
     "nativeName": "Français",
     "rev": 8,
-    "count": 10040,
+    "count": 10071,
     "version": "5.6.1"
   },
   "dict": {
@@ -10076,6 +10076,8 @@
     "to your project's": "au fichier de votre projet",
     "(commit it to opt out your whole team) or to": "(committez-le pour désactiver pour toute l'équipe) ou dans",
     "source repository (": "dépôt source (",
-    "specifications.": "spécifications."
+    "specifications.": "spécifications.",
+    "review in hub": "Examiner dans le Hub",
+    "stop all desktop agents": "Arrêter tous les agents de bureau"
   }
 }

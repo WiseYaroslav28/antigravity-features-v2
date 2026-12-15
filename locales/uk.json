@@ -4,7 +4,7 @@
     "name": "Ukrainian",
     "nativeName": "Українська",
     "rev": 8,
-    "count": 10040,
+    "count": 10071,
     "version": "5.6.1"
   },
   "dict": {
@@ -10076,6 +10076,8 @@
     "to your project's": "у файл вашого проєкту",
     "(commit it to opt out your whole team) or to": "(закоммітьте його, щоб вимкнути телеметрію для всієї команди) або в",
     "source repository (": "вихідному репозиторії (",
-    "specifications.": "специфікацій."
+    "specifications.": "специфікацій.",
+    "review in hub": "Відкрити в хабі",
+    "stop all desktop agents": "Зупинити всіх настільних агентів"
   }
 }

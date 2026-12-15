@@ -4,7 +4,7 @@
     "name": "Traditional Chinese",
     "nativeName": "繁體中文",
     "rev": 8,
-    "count": 10040,
+    "count": 10071,
     "version": "5.6.1"
   },
   "dict": {
@@ -10076,6 +10076,8 @@
     "to your project's": "到你專案的",
     "(commit it to opt out your whole team) or to": "（提交即可為全團隊關閉）或加入到",
     "source repository (": "來源儲存庫（",
-    "specifications.": "規範。"
+    "specifications.": "規範。",
+    "review in hub": "在中心檢視",
+    "stop all desktop agents": "停止所有桌面代理"
   }
 }
