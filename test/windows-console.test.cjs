@@ -184,3 +184,35 @@ test('Issue #27: auto_patcher.cjs extractAsarSafe recovers when factory app.asar
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Issue #29: fetchHttpsText uses proxy-aware curl fallback and AutoUpdater logs offline timeouts without error keyword', async () => {
+  const fnStart = source.indexOf('function isTransientNetworkErrorMessage(');
+  const fnEnd = source.indexOf('const IS_HEADLESS_SUBAGENT_CALL =', fnStart);
+  assert.ok(fnStart > 0 && fnEnd > fnStart);
+  const curlCalls = [];
+  const httpsCalls = [];
+  const vars = {
+    process: { env: { HTTPS_PROXY: 'http://127.0.0.1:7890' } },
+    URL,
+    Buffer,
+    https: {
+      get(url) {
+        httpsCalls.push(url);
+        const ev = { on() {} };
+        return ev;
+      },
+    },
+    execFile(bin, args, opts, cb) {
+      curlCalls.push({ bin, args, opts });
+      cb(null, '{"version":"5.8.5"}', '');
+    },
+  };
+  const fetchHttpsText = vm.runInNewContext(source.slice(fnStart, fnEnd) + '\nfetchHttpsText', vars);
+  const out = await fetchHttpsText('https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/version.json');
+  assert.equal(out, '{"version":"5.8.5"}');
+  assert.equal(curlCalls.length, 1);
+  assert.equal(curlCalls[0].bin, 'curl');
+  assert.equal(curlCalls[0].opts.windowsHide, true);
+  assert.equal(httpsCalls.length, 0, 'When HTTPS_PROXY is set, curl should run first without waiting for https.get timeout');
+  assert.match(source, /\[AutoUpdater\] Update check skipped \(network unreachable or timeout\):/);
+});

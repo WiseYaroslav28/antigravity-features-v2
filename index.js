@@ -994,7 +994,48 @@ function compareSemver(vA, vB) {
   return 0;
 }
 
-function fetchHttpsText(url, redirectsLeft = 5) {
+function isTransientNetworkErrorMessage(msg) {
+  return /Timeout\s+fetching|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|socket\s+hang\s+up|Failed\s+to\s+connect|Could\s+not\s+resolve\s+host|Operation\s+timed\s+out/i.test(String(msg || ''));
+}
+
+function hasEnvProxyConfig() {
+  return Boolean(
+    process.env.HTTPS_PROXY || process.env.https_proxy ||
+    process.env.ALL_PROXY || process.env.all_proxy ||
+    process.env.HTTP_PROXY || process.env.http_proxy
+  );
+}
+
+function fetchHttpsTextViaCurl(url) {
+  return new Promise((resolve, reject) => {
+    if (!/^https:\/\//i.test(String(url || ''))) {
+      reject(new Error('Refusing non-HTTPS URL for curl fallback'));
+      return;
+    }
+    execFile(
+      'curl',
+      [
+        '-fsSL',
+        '--max-time', '15',
+        '-H', 'Cache-Control: no-cache, no-store, must-revalidate',
+        '-H', 'Pragma: no-cache',
+        '-H', 'User-Agent: Antigravity-Features-v2-AutoUpdater',
+        url,
+      ],
+      { encoding: 'utf8', windowsHide: true, timeout: 17000, maxBuffer: 25 * 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (err) {
+          const detail = String(stderr || err.message || err).trim().split(/\r?\n/)[0];
+          reject(new Error(`curl fallback failed for ${url}: ${detail}`));
+          return;
+        }
+        resolve(stdout);
+      }
+    );
+  });
+}
+
+function fetchHttpsTextDirect(url, redirectsLeft = 5) {
   return new Promise((resolve, reject) => {
     if (redirectsLeft < 0) {
       reject(new Error(`Too many redirects for ${url}`));
@@ -1014,7 +1055,7 @@ function fetchHttpsText(url, redirectsLeft = 5) {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           const nextUrl = new URL(res.headers.location, url).toString();
           res.resume();
-          fetchHttpsText(nextUrl, redirectsLeft - 1).then(resolve).catch(reject);
+          fetchHttpsTextDirect(nextUrl, redirectsLeft - 1).then(resolve).catch(reject);
           return;
         }
         if (res.statusCode !== 200) {
@@ -1032,6 +1073,28 @@ function fetchHttpsText(url, redirectsLeft = 5) {
       req.destroy(new Error(`Timeout fetching ${url}`));
     });
   });
+}
+
+// Issue #29: Node's built-in https.get ignores HTTPS_PROXY / VPN system proxies on macOS/Windows/Linux.
+// Prefer curl when proxy env vars are configured, and fall back to curl on transient timeout/DNS failures.
+async function fetchHttpsText(url, redirectsLeft = 5) {
+  if (hasEnvProxyConfig()) {
+    try {
+      return await fetchHttpsTextViaCurl(url);
+    } catch {
+      return await fetchHttpsTextDirect(url, redirectsLeft);
+    }
+  }
+  try {
+    return await fetchHttpsTextDirect(url, redirectsLeft);
+  } catch (directErr) {
+    if (!isTransientNetworkErrorMessage(directErr?.message)) throw directErr;
+    try {
+      return await fetchHttpsTextViaCurl(url);
+    } catch {
+      throw directErr;
+    }
+  }
 }
 
 const IS_HEADLESS_SUBAGENT_CALL = (
@@ -6026,6 +6089,9 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       const delayMs = Math.min(4 * 60 * 60 * 1000, 30 * 60 * 1000 * Math.pow(2, consecutiveUpdateFailures));
       nextAutoUpdateAllowedAt = Date.now() + delayMs;
       log(`[AutoUpdater] Check/update error for v${attemptedRemoteVersion} (#${consecutiveUpdateFailures}, backoff ${Math.round(delayMs / 60000)}m): ${err.message}`);
+    } else if (isTransientNetworkErrorMessage(err?.message)) {
+      const brief = String(err.message || '').replace(/\r?\n+/g, ' ').trim().slice(0, 220);
+      log(`[AutoUpdater] Update check skipped (network unreachable or timeout): ${brief}`);
     } else {
       log(`[AutoUpdater] Check/update error: ${err.message}`);
     }
