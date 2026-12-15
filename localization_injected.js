@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.5-beta.5";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.5-beta.5 и CrossMem v1.12.12-beta.6 (бета-канал). Исправлены: вызов gemini-decision-1 в проактивном контроле противоречий (добавлена проверка закреплённых правил), побайтовый откат консолидации памяти (pre_sleep), многопакетный обход базы с курсором, умный триггер простоя с защитой квот CLI и предупреждением для слабых моделей Ollama (< 7B), а также полный перевод 12 языков для диагностики, рантайма панелей и новых пунктов трея AntiGravity 2.41.1.";
+const AGY_BUILD_VERSION = "5.8.5";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.5 и CrossMem v1.12.12. Новое: очистка и консолидация памяти «Навести порядок» с безопасным откатом, проактивный контроль противоречий с закреплёнными правилами и памятью неудачных решений, локальный CPU-парсер PDF/DOCX/XLSX/HTML/CSV и пресет NVIDIA NIM, официальная панель Remote-SSH (Issue #20) и плавный прогресс Smart Compact без ложного мигания окна подключения модели. Исправлено: установщики install.ps1/install.sh без UTF-8 BOM и с безопасным git fetch + reset --hard (Issue #26), запуск exit_patcher.cjs на Windows через explorer.exe вне Job Object AntiGravity (Issue #26), безопасная распаковка app.asar.unpacked на длинных путях Windows (Issue #27), тихий фолбэк для старого agy CLI (Issue #25), три бага macOS и полный перевод диагностики, рантайма панелей и новых пунктов трея AntiGravity 2.41.1 на 12 языков.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
