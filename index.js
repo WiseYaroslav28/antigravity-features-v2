@@ -131,7 +131,7 @@ const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 23; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 25; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -4313,12 +4313,20 @@ const controlServer = http.createServer(async (req, res) => {
   }
 
   if (reqPath === '/status') {
-    lastUiHeartbeatAt = Date.now();
+    let isInternalProbe = req.headers['x-ag-internal'] === '1';
+    let hasUiMarker = Boolean(req.headers.origin || req.headers.referer);
     try {
       const parsedUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      if (parsedUrl.searchParams.get('internal') === '1') isInternalProbe = true;
       const verParam = parsedUrl.searchParams.get('ver');
-      if (verParam) lastUiVersion = verParam;
+      if (verParam) {
+        lastUiVersion = verParam;
+        hasUiMarker = true;
+      }
     } catch (e) {}
+    if (!isInternalProbe && hasUiMarker) {
+      lastUiHeartbeatAt = Date.now();
+    }
     const localInfo = getLocalVersionInfo();
     if (!bootLocalVersion && localInfo.version) bootLocalVersion = localInfo.version;
     const diskCrossmemVer = getDiskCrossmemVersion(__dirname);
@@ -4656,11 +4664,26 @@ const controlServer = http.createServer(async (req, res) => {
       try {
         const parsed = body ? JSON.parse(body) : {};
         const newPid = Math.max(0, parseInt(parsed?.pid || '0', 10) || 0);
+        let removedDead = false;
         for (const p of [...watchedParentPids]) {
-          if (!isPidAlive(p)) watchedParentPids.delete(p);
+          if (!isPidAlive(p)) {
+            watchedParentPids.delete(p);
+            removedDead = true;
+          }
         }
-        if (newPid > 0 && newPid !== process.pid && isPidAlive(newPid)) {
+        const addedNewParent = newPid > 0 && newPid !== process.pid && isPidAlive(newPid) && !watchedParentPids.has(newPid);
+        if (addedNewParent) {
           watchedParentPids.add(newPid);
+        }
+        if ((addedNewParent || removedDead) && isPrimaryUiInstance && !IS_TEST_MINIMAL && !IS_HEADLESS_SUBAGENT_CALL) {
+          // A new MCP parent just connected to this surviving --http-daemon (e.g. right after an official
+          // AntiGravity IDE update restarted the app in <180s). Re-verify app.asar on disk immediately.
+          const adoptCheckTimer = setTimeout(() => {
+            if (isPrimaryUiInstance && !isCheckingUpdate && !__handoffInFlight) {
+              try { checkAsarHashAndAutoBuildPatch({ trigger: 'adopt_parent' }); } catch {}
+            }
+          }, 400);
+          if (typeof adoptCheckTimer.unref === 'function') adoptCheckTimer.unref();
         }
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
         res.end(JSON.stringify({ ok: true, pid: process.pid, watchedParentPids: [...watchedParentPids] }));
@@ -5266,7 +5289,7 @@ controlServer.on('error', (err) => {
       const syncOrReclaimControlPort = async (allowReload = false) => {
         if (isPrimaryUiInstance || __handedOffToDaemon || __handoffInFlight) return;
         try {
-          const stRes = await fetch(`http://127.0.0.1:${CONTROL_PORT}/status`);
+          const stRes = await fetch(`http://127.0.0.1:${CONTROL_PORT}/status?internal=1`);
           if (!stRes.ok) throw new Error(`HTTP ${stRes.status}`);
           const st = await stRes.json();
           const alreadyAdopted = Array.isArray(st?.watchedParentPids) && st.watchedParentPids.includes(process.pid);
@@ -5312,7 +5335,11 @@ if (!IS_HEADLESS_SUBAGENT_CALL) {
 }
 
 // Fast SHA-256 hash comparison: verifies if app.asar is already our patched version with zero file scanning
-function checkAsarHashAndAutoBuildPatch() {
+let __lastAsarStatSig = '';
+let __lastUnpatchedBuildSig = '';
+
+function checkAsarHashAndAutoBuildPatch(opts = {}) {
+  const trigger = String(opts?.trigger || 'boot');
   try {
     if (fs.existsSync(UNINSTALL_LOCK_FILE)) return;
     if (!fs.existsSync(ASAR_PATH)) return;
@@ -5325,8 +5352,11 @@ function checkAsarHashAndAutoBuildPatch() {
     }
 
     const stats = fs.statSync(ASAR_PATH);
+    const curSig = `${stats.size}:${Math.trunc(stats.mtimeMs)}`;
+    __lastAsarStatSig = curSig;
     if (savedHash && savedHash.size === stats.size) {
       pendingPatchToApply = false;
+      __lastUnpatchedBuildSig = '';
       return;
     }
 
@@ -5335,17 +5365,21 @@ function checkAsarHashAndAutoBuildPatch() {
 
     if (savedHash && savedHash.sha256 === currentHash) {
       pendingPatchToApply = false;
+      __lastUnpatchedBuildSig = '';
       return;
     }
 
     const isAlreadyPatched = currentBuffer.includes('// BEGIN ANTIGRAVITY TRANSLATION INJECTION');
     if (isAlreadyPatched) {
       pendingPatchToApply = false;
+      __lastUnpatchedBuildSig = '';
       const patchedPath = path.join(__dirname, 'app.asar.patched');
       if (fs.existsSync(patchedPath)) {
-        log(`app.asar already contains localization patch; arming silent exit-patcher to sync latest app.asar.patched on close...`);
+        if (trigger === 'boot') {
+          log(`app.asar already contains localization patch; arming silent exit-patcher to sync latest app.asar.patched on close...`);
+        }
         spawnExitPatcher();
-      } else {
+      } else if (trigger === 'boot') {
         rebuildPatchedAsarInBackground(false);
       }
       return;
@@ -5354,7 +5388,12 @@ function checkAsarHashAndAutoBuildPatch() {
     // Hash mismatch AND app.asar is unpatched: new Google version detected!
     pendingPatchToApply = true;
     signalHostStatus();
-    log(`AntiGravity update / clean install detected via SHA-256 mismatch! Rebuilding patch in background (100% hidden)...`);
+    if (trigger === 'periodic_asar_watch' && __lastUnpatchedBuildSig === curSig) {
+      spawnExitPatcher();
+      return;
+    }
+    __lastUnpatchedBuildSig = curSig;
+    log(`AntiGravity update / clean install detected via SHA-256 mismatch (trigger=${trigger})! Rebuilding patch in background (100% hidden)...`);
     rebuildPatchedAsarInBackground(true, true);
   } catch(err) {
     log(`Hash check error: ${err.message}`);
@@ -5467,7 +5506,11 @@ function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartI
             }
           } catch (e) {}
 
-          const uiHeartbeatConnected = contextStreams.size > 0 || (Date.now() - lastUiHeartbeatAt) < 15000;
+          // An unpatched app.asar cannot inject the UI or open /api/context-events SSE.
+          // Ignore stale/internal lastUiHeartbeatAt when active app.asar on disk is unpatched.
+          const uiHeartbeatConnected = directlyPatched
+            ? (contextStreams.size > 0 || (Date.now() - lastUiHeartbeatAt) < 15000)
+            : (contextStreams.size > 0);
           const cdpOpen = uiHeartbeatConnected ? false : await checkCdpPortOpen();
           const uiConnected = uiHeartbeatConnected || cdpOpen;
           if (directlyPatched && uiConnected) {
@@ -5865,7 +5908,7 @@ server.tool(
     let daemonStatus = null;
     if (__handedOffToDaemon) {
       try {
-        const r = await fetch(`http://127.0.0.1:${CONTROL_PORT}/status`);
+        const r = await fetch(`http://127.0.0.1:${CONTROL_PORT}/status?internal=1`);
         if (r.ok) daemonStatus = await r.json();
       } catch {}
     }
@@ -5889,7 +5932,7 @@ server.tool(
               hotReloadTransport: "http",
               httpHotReloadUrl: `http://127.0.0.1:${CONTROL_PORT}/localization.js`,
               localizationHash: daemonStatus?.localizationHash || (locMeta ? locMeta.hash : null),
-              uiHeartbeatConnected: !!daemonStatus || contextStreams.size > 0 || (Date.now() - lastUiHeartbeatAt) < 15000,
+              uiHeartbeatConnected: daemonStatus ? (Number(daemonStatus.contextEventClients || 0) > 0) : (contextStreams.size > 0 || (Date.now() - lastUiHeartbeatAt) < 15000),
               lastUiVersion,
               cdpConnected,
               injectedTargetsCount: injectedTargets.size,
@@ -6402,6 +6445,20 @@ function startPrimaryLoops() {
       }
     } catch {}
   }, 15_000));
+
+  // Lightweight app.asar change detector (30s, ~0.05ms statSync only): catches official AntiGravity
+  // updates on disk even when --http-daemon survives the IDE restart and holds port 39228.
+  trackTimer(setInterval(() => {
+    if (!isPrimaryUiInstance || isCheckingUpdate || __handoffInFlight || __patchRebuildInFlight) return;
+    try {
+      if (!fs.existsSync(ASAR_PATH)) return;
+      const st = fs.statSync(ASAR_PATH);
+      const sig = `${st.size}:${Math.trunc(st.mtimeMs)}`;
+      if (sig !== __lastAsarStatSig) {
+        checkAsarHashAndAutoBuildPatch({ trigger: 'periodic_asar_watch' });
+      }
+    } catch {}
+  }, 30_000));
 
   if (isWin) {
     trackTimer(setTimeout(() => {

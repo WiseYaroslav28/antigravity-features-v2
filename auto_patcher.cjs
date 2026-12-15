@@ -140,7 +140,7 @@ const resourcesDir = isMac
         : path.join('C:', 'Users', username, 'AppData', 'Local', 'Programs', 'Antigravity', 'resources'));
 const asarPath = path.join(resourcesDir, 'app.asar');
 const bakPath = path.join(resourcesDir, 'app.asar.bak');
-const tempDir = path.join(__dirname, 'temp_patcher_asar');
+const tempDir = path.join(__dirname, `temp_patcher_asar_${process.pid}`);
 const localizationFile = path.join(__dirname, 'localization_injected.js');
 const isBuildOnly = process.argv.includes('--build-only') || process.argv.includes('--no-apply');
 const isForceLive = process.argv.includes('--force-live');
@@ -472,8 +472,8 @@ async function runUnpatchTo(targetOutPath) {
             c = c.replace(/title:\s*'Открыть рабочие области',/g, "title: 'Open workspaces',");
             c = c.replace(/title:\s*'Выберите папку для загрузок',/g, "title: 'Select Download Folder',");
             c = c.replace(
-                /\/\/ ANTIGRAVITY TITLEBAR OVERLAY MAXIMIZE GUARD\s*const wasMax = win\.isMaximized\(\);\s*win\.setTitleBarOverlay\(\{\s*color:\s*options\.color,\s*symbolColor:\s*options\.symbolColor,\s*height:\s*30,?\s*\}\);\s*if\s*\(wasMax && !win\.isMaximized\(\)\)\s*\{\s*win\.maximize\(\);\s*\}/,
-                "win.setTitleBarOverlay({\n                color: options.color,\n                symbolColor: options.symbolColor,\n                height: 30,\n            });"
+                /\/\/ ANTIGRAVITY TITLEBAR OVERLAY MAXIMIZE GUARD\s*const wasMax = win\.isMaximized\(\);\s*(win\.setTitleBarOverlay\(\{[\s\S]*?\}\);)\s*if\s*\(wasMax && !win\.isMaximized\(\)\)\s*\{\s*win\.maximize\(\);\s*\}/,
+                '$1'
             );
             fs.writeFileSync(ipcFile, c, 'utf8');
         }
@@ -1137,9 +1137,10 @@ try {
                 /\s*\/\/ BEGIN ANTIGRAVITY PLUGIN SUBFRAME PATCH[\s\S]*?\/\/ END ANTIGRAVITY PLUGIN SUBFRAME PATCH\s*/,
                 '\n    '
             );
-            if (utilsContent.includes('const hubContents = getHubWebContents(win);')) {
+            const hubLoadRe = /(void\s+(?:win\.loadURL\(url\)|loadHubWindowUrl\(win,\s*url[^;]*\));)/;
+            if (utilsContent.includes('const hubContents = getHubWebContents(win);') && hubLoadRe.test(utilsContent)) {
                 utilsContent = utilsContent.replace(
-                    /void\s+win\.loadURL\(url\);/,
+                    hubLoadRe,
                     `// BEGIN ANTIGRAVITY PLUGIN SUBFRAME PATCH
     const injectPluginSubframeLocalization = (_ev, isMainFrame, frameProcessId, frameRoutingId) => {
         if (isMainFrame) return;
@@ -1162,7 +1163,7 @@ try {
     hubContents.on('did-frame-finish-load', injectPluginSubframeLocalization);
     win.on('closed', () => { hubContents.off?.('did-frame-finish-load', injectPluginSubframeLocalization); });
     // END ANTIGRAVITY PLUGIN SUBFRAME PATCH
-    void win.loadURL(url);`
+    $1`
                 );
             }
 
@@ -1336,9 +1337,10 @@ __agMacInitHook();
 // END ANTIGRAVITY MACOS UPDATER PATCH
 `;
                 let macHookApplied = false;
-                if (/electron_updater_1\.autoUpdater\.autoInstallOnAppQuit\s*=\s*electron_1\.app\.isPackaged;/.test(updaterContent)) {
+                const autoInstallRe = /(electron_updater_1\.autoUpdater\.autoInstallOnAppQuit\s*=\s*electron_1\.app\.isPackaged(?:\s*&&\s*process\.platform\s*!==\s*['"]win32['"])?;)/;
+                if (autoInstallRe.test(updaterContent)) {
                     updaterContent = updaterContent.replace(
-                        /(electron_updater_1\.autoUpdater\.autoInstallOnAppQuit\s*=\s*electron_1\.app\.isPackaged;)/,
+                        autoInstallRe,
                         "$1\n    if (process.platform === 'darwin') __agMacInitHook();"
                     );
                 }
@@ -1361,9 +1363,10 @@ __agMacInitHook();
                     );
                     macHookApplied = true;
                 }
-                if (/function quitAndInstall\(\)\s*\{\s*electron_updater_1\.autoUpdater\.quitAndInstall\(\);/.test(updaterContent)) {
+                const quitAndInstallRe = /((?:async\s+)?function\s+quitAndInstall\s*\([^)]*\)\s*\{)/;
+                if (quitAndInstallRe.test(updaterContent)) {
                     updaterContent = updaterContent.replace(
-                        /(function quitAndInstall\(\)\s*\{)/,
+                        quitAndInstallRe,
                         "$1\n    if (process.platform === 'darwin' && __agMacLaunchUpdater()) return;"
                     );
                 }
@@ -1428,14 +1431,10 @@ function buildContextMenuTemplate(items, onSelect) {`;
             ipcContent = ipcContent.replace(/title:\s*['"]Select Download Folder['"],/g, "title: 'Выберите папку для загрузок',");
             if (!ipcContent.includes('ANTIGRAVITY TITLEBAR OVERLAY MAXIMIZE GUARD')) {
                 ipcContent = ipcContent.replace(
-                    /win\.setTitleBarOverlay\(\{\s*color:\s*options\.color,\s*symbolColor:\s*options\.symbolColor,\s*height:\s*30,?\s*\}\);/,
+                    /(win\.setTitleBarOverlay\(\{\s*color:\s*options\.color,\s*symbolColor:\s*options\.symbolColor,\s*(?:height:\s*30,?|\.\.\.\(height !== undefined \? \{ height \} : \{\}\),?)\s*\}\);)/,
                     `// ANTIGRAVITY TITLEBAR OVERLAY MAXIMIZE GUARD
             const wasMax = win.isMaximized();
-            win.setTitleBarOverlay({
-                color: options.color,
-                symbolColor: options.symbolColor,
-                height: 30,
-            });
+            $1
             if (wasMax && !win.isMaximized()) {
                 win.maximize();
             }`

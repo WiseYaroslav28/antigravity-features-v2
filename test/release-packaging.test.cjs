@@ -217,3 +217,93 @@ test('read_conversation_turns enforces maxChars budget and marks truncated turns
     assert.match(res.text, /\[clipped\]/);
     assert.doesNotMatch(res.text, /CCCCCCCC/);
 });
+
+test('surviving --http-daemon re-checks app.asar after AntiGravity updates and ignores internal /status probes', () => {
+    const code = read('index.js');
+    // 1. /api/adopt-parent must re-verify app.asar when a newly launched IDE reconnects to a surviving daemon
+    const adoptBlock = code.slice(code.indexOf("if (reqPath === '/api/adopt-parent')"), code.indexOf('const sanitizeAgyDiagText'));
+    assert.match(adoptBlock, /checkAsarHashAndAutoBuildPatch\(\{\s*trigger:\s*'adopt_parent'\s*\}\)/);
+    // 2. startPrimaryLoops must poll ASAR_PATH stat signature periodically
+    const loopsBlock = code.slice(code.indexOf('function startPrimaryLoops()'));
+    assert.match(loopsBlock, /checkAsarHashAndAutoBuildPatch\(\{\s*trigger:\s*'periodic_asar_watch'\s*\}\)/);
+    // 3. /status must NOT update lastUiHeartbeatAt on internal probes or requests without UI markers
+    const statusBlock = code.slice(code.indexOf("if (reqPath === '/status')"), code.indexOf('const localInfo = getLocalVersionInfo();', code.indexOf("if (reqPath === '/status')")));
+    assert.match(statusBlock, /isInternalProbe/);
+    assert.match(statusBlock, /if \(!isInternalProbe && hasUiMarker\)\s*\{\s*lastUiHeartbeatAt = Date\.now\(\);/);
+    assert.match(code, /\/status\?internal=1/);
+    // 4. Unpatched app.asar on disk must require live SSE stream (contextStreams.size > 0), never stale heartbeat
+    const rebuildBlock = code.slice(code.indexOf('function rebuildPatchedAsarInBackground('), code.indexOf('async function checkAndApplyGithubUpdate('));
+    assert.match(rebuildBlock, /directlyPatched\s*\?\s*\(contextStreams\.size > 0 \|\| \(Date\.now\(\) - lastUiHeartbeatAt\) < 15000\)\s*:\s*\(contextStreams\.size > 0\)/);
+});
+
+test('auto_patcher.cjs isolates tempDir per PID and matches AntiGravity 2.40.1 anchors', () => {
+    const patcher = read('auto_patcher.cjs');
+    // Per-PID tempDir avoids race conditions during simultaneous auto-update + hot-handoff rebuilds
+    assert.match(patcher, /temp_patcher_asar_\$\{process\.pid\}/);
+    // dist/utils.js plugin:// subframe patch must match both legacy win.loadURL(url) and 2.40.1 loadHubWindowUrl(...)
+    const hubLoadMatch = patcher.match(/const hubLoadRe = (\/.*\/);/);
+    assert.ok(hubLoadMatch, 'hubLoadRe must be defined');
+    const hubLoadRe = new RegExp(hubLoadMatch[1].slice(1, -1));
+    assert.ok(hubLoadRe.test('    void win.loadURL(url);'));
+    assert.ok(hubLoadRe.test('    void loadHubWindowUrl(win, url, { skipBootstrapMint });'));
+    // dist/updater.js macOS hooks must match both legacy and 2.40.1 multi-line autoInstallOnAppQuit + async quitAndInstall
+    const autoInstallMatch = patcher.match(/const autoInstallRe = (\/.*\/);/);
+    assert.ok(autoInstallMatch, 'autoInstallRe must be defined');
+    const autoInstallRe = new RegExp(autoInstallMatch[1].slice(1, -1));
+    assert.ok(autoInstallRe.test('electron_updater_1.autoUpdater.autoInstallOnAppQuit = electron_1.app.isPackaged;'));
+    assert.ok(autoInstallRe.test("electron_updater_1.autoUpdater.autoInstallOnAppQuit =\n        electron_1.app.isPackaged && process.platform !== 'win32';"));
+    const quitMatch = patcher.match(/const quitAndInstallRe = (\/.*\/);/);
+    assert.ok(quitMatch, 'quitAndInstallRe must be defined');
+    const quitRe = new RegExp(quitMatch[1].slice(1, -1));
+    assert.ok(quitRe.test('function quitAndInstall() {'));
+    assert.ok(quitRe.test('async function quitAndInstall(isSilent = false) {'));
+    // dist/ipcHandlers.js maximize guard must match both legacy height: 30 and 2.40.1 dynamic height spread
+    assert.match(patcher, /height !== undefined \\\? \\\{ height \\\} : \\\{\\\}/);
+});
+
+test('live HTTP daemon serves /status and /api/adopt-parent without crashing', async t => {
+    const net = require('node:net');
+    const { spawn } = require('node:child_process');
+    const port = await new Promise((resolve, reject) => {
+        const srv = net.createServer();
+        srv.listen(0, '127.0.0.1', () => {
+            const p = srv.address().port;
+            srv.close(() => resolve(p));
+        });
+        srv.on('error', reject);
+    });
+    const child = spawn(process.execPath, [
+        path.join(__dirname, '..', 'index.js'),
+        '--http-daemon', '--test-minimal', '--port', String(port), '--watch-pid', String(process.pid)
+    ], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    let stderr = '';
+    child.stderr.on('data', d => { stderr += String(d); });
+    t.after(() => { try { child.kill(); } catch {} });
+
+    let ready = false;
+    for (let i = 0; i < 40; i++) {
+        try {
+            const r = await fetch(`http://127.0.0.1:${port}/status?internal=1`);
+            if (r.ok) {
+                const st = await r.json();
+                assert.equal(st.isHttpDaemon, true);
+                ready = true;
+                break;
+            }
+        } catch {}
+        if (child.exitCode !== null) break;
+        await new Promise(r => setTimeout(r, 100));
+    }
+    assert.ok(ready, `HTTP daemon failed to serve /status (exit=${child.exitCode}, stderr=${stderr})`);
+    const stUi = await fetch(`http://127.0.0.1:${port}/status?ver=5.7.9`);
+    assert.equal(stUi.status, 200);
+    const adopt = await fetch(`http://127.0.0.1:${port}/api/adopt-parent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pid: process.pid }),
+    });
+    assert.equal(adopt.status, 200);
+    const adoptJson = await adopt.json();
+    assert.equal(adoptJson.ok, true);
+    assert.equal(child.exitCode, null, `HTTP daemon exited unexpectedly: ${stderr}`);
+});

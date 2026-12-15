@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.7.8";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.7.8 + CrossMem v1.12.8. Локальный CPU-поиск обновлён до EmbeddingGemma 2 (на базе Gemma 4, 180 МБ, 8192 токена, готовится в фоне из коробки) и BGE-M3 568M (1024d, 545 МБ), устаревшая e5-small удалена. Добавлены индикатор «Настроить» в шапке, честный чек-лист готовности, подключение бесплатного Gemini API в 1 шаг и единый кросс-IDE учёт уведомления о звёздах без повторов между средами.";
+const AGY_BUILD_VERSION = "5.7.9";
+const AGY_DEFAULT_CHANGELOG = "Срочный хотфикс AntiGravity Features v5.7.9 под обновление AntiGravity 2.40.1. Исправлено автовосстановление плагина после обновления IDE при активном фоновом --http-daemon (повторная проверка app.asar при /api/adopt-parent и раз в 30 сек, внутренние запросы /status больше не сбивают uiConnected, изолированная временная папка патчера без гонок). В auto_patcher.cjs обновлены 3 якоря под AntiGravity 2.40.1: локализация фреймов plugin:// (loadHubWindowUrl), перехватчик обновлений macOS (async quitAndInstall) и защита развёрнутого окна setTitleBarOverlay.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
