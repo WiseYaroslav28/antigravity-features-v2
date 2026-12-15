@@ -267,3 +267,12 @@ fixture('The watcher honours lease, source, per-host provider, Stop lock, cursor
   await worker.tick();
   assert.equal(scans, before);
 });
+
+test('Issue #24: offline Core diagnostics auto-wake, repairable fallback, and post-swap wake guard', () => {
+  const indexSrc = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'index.js'), 'utf8');
+  const bridgeSrc = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'crossmem_bridge.js'), 'utf8');
+  assert.match(indexSrc, /CrossMem Core \(:39229\) offline[\s\S]{0,260}fixable:\s*true[\s\S]{0,120}actionKind:\s*'repair'/);
+  assert.match(indexSrc, /reqPath === '\/api\/diagnostics'[\s\S]{0,1400}ensureCrossmemWebUi\(__dirname\)/);
+  assert.match(indexSrc, /reqPath === '\/api\/diagnostics\/repair'[\s\S]{0,1400}ensureCrossmemWebUi\(__dirname\)/);
+  assert.match(bridgeSrc, /stoppedCoreForSwap[\s\S]{0,3500}ensureCrossmemWebUi\(toolkitDir\)/);
+});

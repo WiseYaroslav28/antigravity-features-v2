@@ -4744,7 +4744,15 @@ const controlServer = http.createServer(async (req, res) => {
       }
     } catch {}
     const checks = [
-      { id: 'daemons', status: 'warn', summary: `AGY daemon (:${CONTROL_PORT}) OK · CrossMem Core (:39229) offline`, detail: 'CrossMem Core daemon is not running right now.' },
+      {
+        id: 'daemons',
+        status: 'warn',
+        summary: `AGY daemon (:${CONTROL_PORT}) OK · CrossMem Core (:39229) offline`,
+        detail: 'CrossMem Core daemon is not running right now. Click Fix to start it.',
+        fixable: true,
+        repairAction: 'restart_daemon',
+        actionKind: 'repair',
+      },
       { id: 'sqlite', status: fs.existsSync(MEMORY_GRAPH_DB) ? 'ok' : 'warn', summary: fs.existsSync(MEMORY_GRAPH_DB) ? 'Local graph DB readable' : 'Graph DB not initialized yet', detail: '' },
       { id: 'ide_integration', status: 'ok', summary: `AntiGravity Features v${localInfo.version || '5.7'} active`, detail: `uiLang=${resolveActiveUiLang()} · channel=${s.updateChannel || 'stable'}` },
       { id: 'ai_providers', status: 'ok', summary: byokOk ? `Gemini BYOK active (${byokKeys} key(s))` : 'Offline mode (0 API keys)', detail: '' },
@@ -4839,7 +4847,7 @@ const controlServer = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
       return;
     }
-    try {
+    const fetchCoreDiag = async () => {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 4500);
       try {
@@ -4849,15 +4857,29 @@ const controlServer = http.createServer(async (req, res) => {
           if (data && data.ok) {
             if (!data.env) data.env = {};
             data.env.antigravityFeaturesVersion = String(getLocalVersionInfo().version || data.env.antigravityFeaturesVersion || '');
-            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-            res.end(JSON.stringify(data));
-            return;
+            return data;
           }
         }
-      } finally {
-        clearTimeout(tm);
+      } catch {}
+      finally { clearTimeout(tm); }
+      return null;
+    };
+    let coreDiag = await fetchCoreDiag();
+    if (!coreDiag && process.env.ANTIGRAVITY_TEST_MINIMAL !== '1' && process.env.CROSSMEM_NO_DAEMON !== '1') {
+      const nowMs = Date.now();
+      if (nowMs - (globalThis.__agyLastDiagCoreWakeAt || 0) >= 15_000) {
+        globalThis.__agyLastDiagCoreWakeAt = nowMs;
+        try {
+          const wake = await ensureCrossmemWebUi(__dirname);
+          if (wake?.ok) coreDiag = await fetchCoreDiag();
+        } catch {}
       }
-    } catch {}
+    }
+    if (coreDiag) {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(coreDiag));
+      return;
+    }
     const fb = buildLocalAgyDiagnosticsFallback();
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(fb));
@@ -4873,7 +4895,7 @@ const controlServer = http.createServer(async (req, res) => {
     const body = await readJsonBodySmall(req);
     const actions = [];
     let diagnostics = null;
-    try {
+    const callCoreRepair = async () => {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 3500);
       try {
@@ -4887,11 +4909,22 @@ const controlServer = http.createServer(async (req, res) => {
           const data = await r.json();
           if (Array.isArray(data?.actions)) actions.push(...data.actions);
           if (data?.diagnostics?.ok) diagnostics = data.diagnostics;
+          return true;
         }
-      } finally {
-        clearTimeout(tm);
-      }
-    } catch {}
+      } catch {}
+      finally { clearTimeout(tm); }
+      return false;
+    };
+    let repaired = await callCoreRepair();
+    if (!repaired && process.env.ANTIGRAVITY_TEST_MINIMAL !== '1' && process.env.CROSSMEM_NO_DAEMON !== '1') {
+      try {
+        const wake = await ensureCrossmemWebUi(__dirname);
+        if (wake?.ok) {
+          actions.push('Started CrossMem Core daemon (:39229)');
+          await callCoreRepair();
+        }
+      } catch {}
+    }
     if (!diagnostics) diagnostics = buildLocalAgyDiagnosticsFallback();
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ ok: true, actions, diagnostics }));

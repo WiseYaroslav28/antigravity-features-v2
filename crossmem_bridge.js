@@ -286,12 +286,14 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
     // and causes fs.renameSync to fail with EPERM. Politely stop Core first so handles release cleanly.
     const existingNm = path.join(bundleDir, 'node_modules');
     const hadNm = fs.existsSync(existingNm);
+    let stoppedCoreForSwap = false;
     if (process.platform === 'win32' && fs.existsSync(bundleDir)) {
       try {
         const stopCtrl = new AbortController();
         const stopTimer = setTimeout(() => stopCtrl.abort(), 900);
         try {
-          await fetch('http://127.0.0.1:39229/api/daemon/stop', { method: 'POST', signal: stopCtrl.signal });
+          const stopRes = await fetch('http://127.0.0.1:39229/api/daemon/stop', { method: 'POST', signal: stopCtrl.signal });
+          if (stopRes.ok) stoppedCoreForSwap = true;
         } finally {
           clearTimeout(stopTimer);
         }
@@ -400,6 +402,9 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
         }).catch(() => {});
       }
     } catch {}
+    if (stoppedCoreForSwap && process.env.CROSSMEM_NO_DAEMON !== '1' && process.env.ANTIGRAVITY_TEST_MINIMAL !== '1') {
+      void ensureCrossmemWebUi(toolkitDir).catch(() => {});
+    }
     if (typeof logFn === 'function') logFn(`[CrossMemSync] Synced CrossMem v${newVer} from ${CROSSMEM_REPO} (${fetched.channel}).`);
     return { ok: true, updated: true, from: currentVer || 'none', version: newVer, channel: fetched.channel };
   } catch (err) {
