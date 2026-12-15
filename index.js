@@ -4773,6 +4773,7 @@ const controlServer = http.createServer(async (req, res) => {
         crossmemVersion: 'offline',
         antigravityFeaturesVersion: String(localInfo.version || ''),
         hostSource: 'agy',
+        uiLang: resolveActiveUiLang(),
         os: `${process.platform} ${os.release()}`,
         arch: process.arch,
         node: process.version,
@@ -4794,11 +4795,13 @@ const controlServer = http.createServer(async (req, res) => {
     const checks = Array.isArray(diag?.checks) ? diag.checks : [];
     const failing = checks.filter((c) => c.status !== 'ok').map((c) => c.id).join(', ') || 'general';
     const title = sanitizeAgyDiagText(`[Diagnostics ${rid}] agy · ${diag?.overall || 'report'} (${failing})`, 140);
+    const uiLang = String(env.uiLang || resolveActiveUiLang() || '').trim();
     const lines = [
       `### Anonymized Self-Diagnostics Report (\`${rid}\`)`,
       '',
       `- **Product:** ${env.product || 'antigravity-features+crossmem'}`,
       `- **AntiGravity Features:** v${env.antigravityFeaturesVersion || getLocalVersionInfo().version || 'unknown'} · **CrossMem:** v${env.crossmemVersion || 'unknown'}`,
+      `- **IDE:** \`agy\`${uiLang ? ` · **UI Language:** \`${uiLang}\`` : ''}`,
       `- **Environment:** \`${env.os || process.platform}\` (${env.arch || process.arch}) · Node \`${env.node || process.version}\``,
       `- **Overall:** \`${diag?.overall || 'unknown'}\` (${new Date().toISOString()})`,
     ];
@@ -4830,6 +4833,7 @@ const controlServer = http.createServer(async (req, res) => {
         crossmemVersion: env.crossmemVersion || 'unknown',
         antigravityFeaturesVersion: env.antigravityFeaturesVersion || getLocalVersionInfo().version || 'unknown',
         hostSource: 'agy',
+        uiLang,
         os: env.os || `${process.platform} ${os.release()}`,
         arch: env.arch || process.arch,
         node: env.node || process.version,
@@ -4857,6 +4861,7 @@ const controlServer = http.createServer(async (req, res) => {
           if (data && data.ok) {
             if (!data.env) data.env = {};
             data.env.antigravityFeaturesVersion = String(getLocalVersionInfo().version || data.env.antigravityFeaturesVersion || '');
+            data.env.uiLang = String(resolveActiveUiLang() || data.env.uiLang || '');
             return data;
           }
         }

@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.3";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.3 (с CrossMem v1.12.11). Автоматический подъём службы CrossMem Core (:39229) после обновления на Windows, а также при открытии диагностики и нажатии «Починить» (Issue #24). Резервный статус диагностики теперь всегда предлагает рабочую кнопку «Починить», если служба Core остановилась.";
+const AGY_BUILD_VERSION = "5.8.5-beta.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.5-beta.1 и CrossMem v1.12.12-beta.1 (бета-канал). В шапку обезличенных диагностических отчётов добавлен безопасный код языка интерфейса (например, ru, en, zh-CN), чтобы разработчик всегда видел, на каком языке отвечать пользователю даже при пустом комментарии.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
