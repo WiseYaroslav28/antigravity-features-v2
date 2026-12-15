@@ -77,6 +77,58 @@ export async function installFeaturesIntegration(toolkitDir, files, sync = syncC
 }
 
 /**
+ * Shared post-install bridge for AntiGravity Features installers (install.ps1 / install.sh).
+ * Delegates setup, initial offline index, Core Daemon startup, and fresh-install Setup Wizard
+ * directly to the bundled CrossMem CLI so AntiGravity Features and standalone CrossMem
+ * always follow the exact same onboarding path.
+ */
+export function runCrossmemPostInstall(toolkitDir, opts = {}) {
+  const location = resolveCrossmemRoot(toolkitDir);
+  if (!location?.bin || !fs.existsSync(location.bin)) {
+    return { ok: false, skipped: 'missing_crossmem_bin', wizardOpened: false };
+  }
+  const nodeBin = opts.nodeBin || process.execPath;
+  const runStep = typeof opts.runStep === 'function'
+    ? opts.runStep
+    : (args, timeoutMs = 45_000) => execFileSync(nodeBin, [location.bin, ...args], {
+        cwd: location.root,
+        encoding: 'utf8',
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: timeoutMs,
+      });
+
+  const summary = { ok: true, setup: false, index: false, daemon: false, wizardOpened: false, errors: [] };
+  const tryStep = (name, args, timeoutMs) => {
+    try {
+      const out = String(runStep(args, timeoutMs) || '');
+      summary[name] = true;
+      return out;
+    } catch (err) {
+      summary.errors.push(`${name}: ${String(err?.message || err).slice(0, 140)}`);
+      return '';
+    }
+  };
+
+  tryStep('setup', ['setup'], 35_000);
+  tryStep('index', ['index'], 60_000);
+  tryStep('daemon', ['daemon', 'start'], 20_000);
+
+  const allowOpen = opts.interactive !== false
+    && opts.openWizard !== false
+    && !process.env.CI
+    && !process.env.CROSSMEM_NON_INTERACTIVE
+    && process.env.CROSSMEM_NO_OPEN !== '1';
+  if (allowOpen) {
+    const wizOut = tryStep('wizard', ['wizard', '--if-fresh', '--source', 'agy'], 20_000);
+    if (/"opened"\s*:\s*true/.test(wizOut)) {
+      summary.wizardOpened = true;
+    }
+  }
+  return summary;
+}
+
+/**
  * One-time per CrossMem version non-destructive MCP backfill for existing v5.7.2 users
  * updating via background auto-updater (without re-running install.ps1 / install.sh).
  * Preserves disabled servers, custom entries, UTF-8 BOM, and subsequent manual user removals.
@@ -1375,12 +1427,19 @@ export async function getCrossmemChronicle(toolkitDir, params = {}) {
     const historySyncState = (rawHsState && rawHsState.isChatIsolated && rawHsState.sessionUid && rawHsState.sessionUid !== sessionUid)
       ? null
       : rawHsState;
-    const cliActiveCount = Array.isArray(providerSettings?.routing?.cliEnabled) ? providerSettings.routing.cliEnabled.length : 0;
-    const hasConfiguredAi = Boolean(providerSettings?.hasAnyConfiguredProvider || (cfg?.chronicle?.provider && cfg.chronicle.provider !== 'off') || cliActiveCount > 0);
-    const memoryHiddenOrOff = cfg?.ui?.showMemoryButton === false || cfg?.modules?.projectMemoryEnabled === false;
-    const setupPending = Boolean(!memoryHiddenOrOff && !cfg?.ui?.wizardCompleted && !cfg?.ui?.wizardDeferred && !hasConfiguredAi);
-    const welcomeDue = Boolean(setupPending && !cfg?.ui?.welcomeDismissed);
     const rawCfg = typeof cm.loadConfig === 'function' ? cm.loadConfig() : cfg;
+    const onboarding = typeof cm.computeOnboardingState === 'function'
+      ? cm.computeOnboardingState({ cfg, rawCfg, hostSource: 'agy', providerSettings, hookStatus })
+      : (() => {
+          const cliActiveCount = Array.isArray(providerSettings?.routing?.cliEnabled) ? providerSettings.routing.cliEnabled.length : 0;
+          const hasConfiguredAi = Boolean(providerSettings?.hasAnyConfiguredProvider || (cfg?.chronicle?.provider && cfg.chronicle.provider !== 'off') || cliActiveCount > 0);
+          const memoryHiddenOrOff = cfg?.ui?.showMemoryButton === false || cfg?.modules?.projectMemoryEnabled === false;
+          const autoMemoryActive = Boolean(hasConfiguredAi && cfg?.chronicle?.recordEnabled !== false && String(cfg?.chronicle?.injectMode || 'on_demand') !== 'on_demand' && (!hookStatus || hookStatus.injectEnabled !== false));
+          const setupPending = Boolean(!memoryHiddenOrOff && !autoMemoryActive && !cfg?.ui?.wizardCompleted);
+          const welcomeDue = Boolean(setupPending && !cfg?.ui?.wizardDeferred && !cfg?.ui?.welcomeDismissed);
+          return { setupPending, welcomeDue, hasConfiguredAi, autoMemoryActive, wizardCompleted: Boolean(cfg?.ui?.wizardCompleted) };
+        })();
+    const { setupPending, welcomeDue, hasConfiguredAi } = onboarding;
     const usageValue = typeof cm.evaluateStarPromptEligibility === 'function' && typeof cm.readUsageValueStats === 'function'
       ? cm.evaluateStarPromptEligibility({
           stats: cm.readUsageValueStats(db),

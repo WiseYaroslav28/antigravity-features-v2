@@ -1,10 +1,10 @@
 {
-  "version": "5.8.5",
-  "crossmemVersion": "1.12.12",
+  "version": "5.8.6-beta.1",
+  "crossmemVersion": "1.12.15-beta.1",
   "channel": "beta",
   "backendApiVersion": 25,
-  "releasedAt": "2026-12-15T17:14:56.594Z",
-  "changelog": "AntiGravity Features v5.8.5 и CrossMem v1.12.12. Новое: очистка и консолидация памяти «Навести порядок» с безопасным откатом, проактивный контроль противоречий с закреплёнными правилами и памятью неудачных решений, локальный CPU-парсер PDF/DOCX/XLSX/HTML/CSV и пресет NVIDIA NIM, официальная панель Remote-SSH (Issue #20) и плавный прогресс Smart Compact без ложного мигания окна подключения модели. Исправлено: установщики install.ps1/install.sh без UTF-8 BOM и с безопасным git fetch + reset --hard (Issue #26), запуск exit_patcher.cjs на Windows через explorer.exe вне Job Object AntiGravity (Issue #26), безопасная распаковка app.asar.unpacked на длинных путях Windows (Issue #27), тихий фолбэк для старого agy CLI (Issue #25), три бага macOS и полный перевод диагностики, рантайма панелей и новых пунктов трея AntiGravity 2.41.1 на 12 языков.",
+  "releasedAt": "2026-12-16T00:15:00.000Z",
+  "changelog": "AntiGravity Features v5.8.6-beta.1 и CrossMem v1.12.15-beta.1. Новое: единая активация памяти за 60 секунд во всех 5 IDE, автоподключение every_turn и точного rerank gemini-decision-1 при добавлении ключа Gemini API, карточка быстрого старта и прогрев 5 последних чатов на пустой Летописи (12 языков), единый расчёт статуса онбординга в ядре CrossMem и общий финальный запуск setup/index/daemon/wizard в установщиках AntiGravity Features. Исправлено: очистка протухших ошибок auto_patcher в сканере логов (Issue #28) и proxy-aware фолбэк curl с тихой обработкой сетевых таймаутов автообновления (Issue #29).",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

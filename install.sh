@@ -15,8 +15,8 @@ else
 fi
 
 echo "================================================================"
-echo "  🚀 AntiGravity Features (Toolkit) v3.3 Installer ($PLATFORM_LABEL)"
-echo "     12 Languages (OS Auto-Detect) + Context X-Ray + Chat UX"
+echo "  🚀 AntiGravity Features (Toolkit) Installer ($PLATFORM_LABEL)"
+echo "     12 Languages (OS Auto-Detect) + Context Monitor + CrossMem"
 echo "================================================================"
 echo ""
 
@@ -223,6 +223,22 @@ if [ "$IS_LINUX" -eq 1 ] && [ -n "$LINUX_APP_DIR" ] && [ -f "$INSTALL_DIR/app.as
     fi
 fi
 
+# Finalize unified CrossMem setup, offline index, Core Daemon, and fresh Setup Wizard
+WIZARD_OPENED=0
+INTERACTIVE_FLAG="0"
+if [ -z "${CI:-}" ] && [ -z "${CROSSMEM_NON_INTERACTIVE:-}" ] && [ "${CROSSMEM_NO_OPEN:-0}" != "1" ] && { [ -t 1 ] || [ -e /dev/tty ]; }; then
+    INTERACTIVE_FLAG="1"
+fi
+POST_OUT=""
+if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ] && command -v sudo >/dev/null 2>&1; then
+    POST_OUT="$(sudo -u "$SUDO_USER" HOME="$TARGET_HOME" "$NODE_BIN" --input-type=module -e "import { runCrossmemPostInstall } from './crossmem_bridge.js'; const r = runCrossmemPostInstall(process.cwd(), { interactive: process.argv[1] === '1' }); console.log(JSON.stringify(r));" "$INTERACTIVE_FLAG" 2>/dev/null || true)"
+else
+    POST_OUT="$("$NODE_BIN" --input-type=module -e "import { runCrossmemPostInstall } from './crossmem_bridge.js'; const r = runCrossmemPostInstall(process.cwd(), { interactive: process.argv[1] === '1' }); console.log(JSON.stringify(r));" "$INTERACTIVE_FLAG" 2>/dev/null || true)"
+fi
+if echo "$POST_OUT" | grep -q '"wizardOpened"[[:space:]]*:[[:space:]]*true'; then
+    WIZARD_OPENED=1
+fi
+
 echo ""
 echo "================================================================"
 echo "  ✅ Installation complete! / Установка успешно завершена!"
@@ -232,6 +248,11 @@ else
     echo "  Restart Google AntiGravity (close & reopen) to activate"
 fi
 echo "  AntiGravity Features (Toolkit) with automatic OS language detection."
+if [ "$WIZARD_OPENED" -eq 1 ]; then
+    echo "  🧭 Opened 1-minute Setup Wizard: http://127.0.0.1:39229/?view=wizard"
+else
+    echo "  🧭 Setup Wizard: http://127.0.0.1:39229/?view=wizard"
+fi
 echo "  ⭐ Star on GitHub:"
 echo "     https://github.com/WiseYaroslav28/antigravity-features-v2"
 echo "================================================================"

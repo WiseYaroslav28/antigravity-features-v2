@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.7 — 12 языков, общая память между IDE и ИИ-инструменты для Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.8: 12 языков, общая память между IDE и ИИ-инструменты для Google AntiGravity 2.0
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.8-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.8.6-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.15-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-поддержка-платформ-и-ide-честный-статус)
 [![Languages](https://img.shields.io/badge/языки-12%20(автоопределение%20ОС)-8b5cf6.svg)](#-4-12-языков-квоты-5h1w-закладки-и-комфорт-чата)
@@ -27,17 +27,22 @@
   <a href="README_KO.md">한국어</a>
 </p>
 
-> **100% локальный модульный набор для Google AntiGravity 2.0 (Windows, macOS и Linux) со встроенным CrossMem v1.12.8.**
-> Сразу после установки (`0` API-ключей) вы получаете поиск `<50 мс` по 5 IDE, перевод интерфейса и плагинов на 12 языков, двойные шкалы квот `5h/1w`, Рентген контекста, локальные Закладки (основной чат и ветки `/btw`) и встроенную Самодиагностику — а при подключении бесплатного Gemini API, локальной Ollama или подписочного CLI открываются **Память проекта «Летописец»**, **ветки чатов со слиянием** и **интерактивное Умное сжатие `/compact`**.
+> **100% локальный модульный набор для Google AntiGravity 2.0 (Windows, macOS и Linux) со встроенным CrossMem v1.12.15.**
+> Сразу после установки (`0` API-ключей) работают поиск `<50 мс` по 5 IDE (включая офлайн-парсинг PDF/DOCX/XLSX и CPU-векторы EmbeddingGemma 2), перевод интерфейса и плагинов на 12 языков, двойные шкалы квот `5h/1w`, Рентген контекста, локальные Закладки (основной чат и ветки `/btw`), Wrapped 2026 и встроенная Самодиагностика. А за 30 секунд с бесплатным ключом Gemini API, подписочным CLI или локальной Ollama открываются **Память проекта «Летописец»**, **консолидация «Навести порядок»**, **контроль противоречий** и **интерактивное Умное сжатие `/compact`**.
 
 ---
 
-## 🧭 AntiGravity Features или CrossMem — что ставить именно вам?
+## 🧭 AntiGravity Features или CrossMem: что ставить именно вам?
 
-- **Работаете в Google AntiGravity 2.0?** Ставьте **AntiGravity Features v5.7** прямо здесь — [**CrossMem v1.12.8**](https://github.com/WiseYaroslav28/crossmem) **уже встроен внутри**, а установку CrossMem для Codex / Claude / OpenCode / Kiro можно запустить прямо из меню настроек.
-- **Пользуетесь только OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE или Cursor** (без AntiGravity)? Ставьте отдельный [**CrossMem v1.12.8**](https://github.com/WiseYaroslav28/crossmem) — та же база `~/.crossmem/memory.db` и интерфейс 1-в-1, без привязки к AntiGravity.
+- **Работаете в Google AntiGravity 2.0?** Ставьте **AntiGravity Features v5.8.6** прямо здесь: [**CrossMem v1.12.15**](https://github.com/WiseYaroslav28/crossmem) **уже встроен внутри**, а установщик сам запускает единую настройку и Мастер первого запуска сразу для AntiGravity, Codex, Claude, OpenCode и Kiro.
+- **Пользуетесь только OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE или Cursor** (без AntiGravity)? Ставьте отдельный [**CrossMem v1.12.15**](https://github.com/WiseYaroslav28/crossmem): та же база `~/.crossmem/memory.db` и интерфейс 1-в-1 без привязки к AntiGravity.
 
-### ✨ Новое в v5.7.8 + CrossMem v1.12.8
+### ✨ Новое в v5.8.0..v5.8.6 + CrossMem v1.12.9..v1.12.15
+- **Единый онбординг, активация памяти за 60 секунд и прогрев 5 чатов (`v5.8.6` + `CrossMem v1.12.15`):** установщики AntiGravity Features (`install.ps1` / `install.sh`) теперь запускают тот же финальный сценарий CrossMem (`setup`, офлайн-индекс, `daemon start` и Мастер настройки при свежей установке); ввод ключа Gemini API сразу включает `every_turn` и точный rerank поиска `gemini-decision-1` (сохраняя ручной `on_demand`); пустая вкладка Памяти показывает карточку быстрого старта и кнопку **«Собрать из последних 5 чатов (~20 сек)»**; мост `crossmem_bridge.js` берёт `setupPending` / `welcomeDue` напрямую из ядра CrossMem; добавлен proxy-aware фолбэк `curl` для автообновления и очистка старых ошибок автопатчера ([Issue #28](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/28), [Issue #29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/29)).
+- **Надёжные установщики Windows/macOS, перезапуск через Explorer и защита длинных путей (`v5.8.5`, [Issue #26](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/26), [Issue #27](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/27), [Issue #25](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/25)):** переход с `git pull --ff-only` на `git fetch + reset --hard` с обязательным `npm install`, чистый 7-bit ASCII без UTF-8 BOM в `install.ps1` для PowerShell 5.1, запуск `exit_patcher.cjs` через COM `ShellWindows` проводника Windows вне Job Object AntiGravity, безопасная распаковка `extractAsarSafe()` с длинными путями `\\?\`, тихий фолбэк для старого `agy CLI` и 3 исправления стабильности на macOS.
+- **Уборка памяти «Навести порядок», контроль противоречий и офлайн-поиск по PDF/DOCX/XLSX (`v5.8.2`..`v5.8.5`):** безопасный предпросмотр уборки с **откатом в 1 клик**, проверка нарушений закреплённых правил и неудачных решений через `gemini-decision-1`, локальный CPU-парсер PDF/DOCX/XLSX/HTML/CSV, пресет **NVIDIA NIM**, кнопка **Wrapped 2026**, баннер диагностики на 12 языках, строго **opt-in** отправка очищенных отчётов с двусторонними ответами разработчика в настройках и 100% доперевод 12 языков включая пункты трея AntiGravity 2.41.1.
+
+### ✨ Ключевое из v5.7.6..v5.7.8
 - **EmbeddingGemma 2 (Gemma 4 · 8K), BGE-M3 1024d, наглядная настройка и единый учёт уведомления о звёздах (`v5.7.8` + `CrossMem v1.12.8`):** локальный CPU-поиск переведён на **EmbeddingGemma 2** (`~180 МБ` `q4` на Gemma 4, `768d`, окно `8192` токена, с тихой фоновой автоподготовкой) и **BGE-M3 568M** (`~545 МБ` `q8`, `1024d`, `8192` токена) с полным удалением устаревшей `e5-small`; добавлены индикатор «Настроить» в шапке, чек-лист готовности из 4 пунктов, подключение бесплатного Gemini API за 30 секунд в Мастере, установка панели AntiGravity в 1 клик из чистого CrossMem и глобальная синхронизация флага звёзд между всеми средами без повторов.
 - **Полноценное Умное сжатие, мгновенный перехват `/smartcompact` и единые кнопки 5 сред (`v5.7.7` + `CrossMem v1.12.7`):** Smart `/compact` передаёт полный ИИ-конспект (`KEEP / BRIEF / SILENTLY OMIT`) без скриптовой обрезки, пропускает Pre-Turn Radar на `/compact`, выгружает длинный конспект Codex в `.crossmem/compact-handoff.md` с автоисключением в `.git/info/exclude`, выравнивает порядок и стиль кнопок во всех 5 средах с подписью «Рекомендуется» на 12 языках, удаляет дубли скилла `smartcompact` в AntiGravity и Codex и перехватывает клик по слэш-меню сразу на `pointerdown`.
 - **Живое слэш-меню `/smartcompact`, сжатие в один клик и разделение окон Windows 11 (`v5.7.6`):** по вводу `/sm` или `/sma` открывается локальное меню `/smartcompact` и `/smartcompact auto`, кнопка «Сжать этот чат» сохраняет полный конспект в `memory.db` и автоматически отправляет короткий `/compact`, а окна AntiGravity теперь выставляют свой `AppUserModelID` (`com.google.antigravity`) и перезапускаются через проводник Windows без склейки с иконкой ChatGPT в панели задач.

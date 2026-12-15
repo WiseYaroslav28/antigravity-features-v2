@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.7 — Multi-Language, Cross-IDE Memory & AI Suite for Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.8 — Multi-Language, Cross-IDE Memory & AI Suite for Google AntiGravity 2.0
 
 ![AntiGravity Features (Toolkit)](assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.7.8-blue.svg)](version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.8-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.8.6-blue.svg)](version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.15-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-platform--ide-support-honest-status)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-languages-5h1w-quotas-chat-bookmarks--daily-ux)
@@ -27,8 +27,8 @@
   <a href="docs/README_KO.md">한국어</a>
 </p>
 
-> **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem v1.12.8.**
-> Get instant `<50 ms` cross-IDE search across 5 IDEs, 12-language UI & plugin translation, dual `5h/1w` model quota bars, Context X-Ray, local Bookmarks (main chat & `/btw` branches), and built-in Self-Diagnostics out of the box (`0` API keys) — and add **AI Project Memory («Chronicle»)**, **Chat Branches & Merge**, and **interactive Smart `/compact`** whenever you connect a free Gemini API key, local Ollama, or Subscription CLI.
+> **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem v1.12.15.**
+> Get instant `<50 ms` cross-IDE search across 5 IDEs (including offline PDF/DOCX/XLSX parsing & EmbeddingGemma 2 CPU vectors), 12-language UI & plugin translation, dual `5h/1w` model quota bars, Context X-Ray, local Bookmarks (main chat & `/btw` branches), Wrapped 2026, and opt-in Self-Diagnostics out of the box (`0` API keys) — and activate **AI Project Memory («Chronicle»)**, **Sleep Consolidation**, **Proactive Contradiction Guard**, and **interactive Smart `/compact`** in 30 seconds via a free Gemini API key, Subscription CLI, or local Ollama.
 >
 > **🇷🇺 Ищете русификатор, память проекта и инструменты для Google AntiGravity 2.0?** 👉 [**Читать полное руководство на русском**](docs/README_RU.md)
 
@@ -36,10 +36,15 @@
 
 ## 🧭 AntiGravity Features vs CrossMem — Which One Should You Install?
 
-- **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.7.8** right here — [**CrossMem v1.12.8**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and you can launch CrossMem setup for Codex / Claude / OpenCode / Kiro right from the settings menu.
-- **Only using OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.12.8**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
+- **Using Google AntiGravity 2.0?** Install **AntiGravity Features v5.8.6** right here — [**CrossMem v1.12.15**](https://github.com/WiseYaroslav28/crossmem) is **already bundled inside**, and the installer automatically runs CrossMem's unified setup & 1-minute Setup Wizard for AntiGravity, Codex, Claude, OpenCode, and Kiro.
+- **Only using OpenAI Codex Desktop / CLI, OpenCode, Claude Code / Desktop, Kiro IDE, or Cursor** (without AntiGravity)? Install standalone [**CrossMem v1.12.15**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
 
-### ✨ What's New in v5.7.8 + CrossMem v1.12.8
+### ✨ What's New in v5.8.0 – v5.8.6 + CrossMem v1.12.9 – v1.12.15
+- **Unified Onboarding, 60-Second Memory Activation & 5-Chat Warmup (`v5.8.6` + `CrossMem v1.12.15`):** AntiGravity Features installers (`install.ps1` / `install.sh`) now invoke the exact same CrossMem post-install pipeline (`setup` + offline `index` + `daemon start` + fresh-install Setup Wizard); adding a Gemini API key automatically activates `every_turn` hooks and `gemini-decision-1` search rerank (while respecting manual `on_demand`); empty Project Memory shows an inline Quick-Start card + 1-click **"Build from last 5 chats (~20s)"** warmup; `crossmem_bridge.js` delegates `setupPending` / `welcomeDue` directly to CrossMem core; and proxy-aware `curl` fallback + clean log recovery resolve [Issue #28](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/28) and [Issue #29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/29).
+- **Bulletproof Windows/macOS Installers, Explorer Job-Object Restart & Long-Path Patching (`v5.8.5`, [Issue #26](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/26), [Issue #27](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/27), [Issue #25](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/25)):** Replaced `git pull --ff-only` with clean `git fetch + reset --hard` + unconditional `npm install`, stripped UTF-8 BOM from `install.ps1` for pure 7-bit ASCII PowerShell 5.1 safety, launched `exit_patcher.cjs` via out-of-proc `explorer.exe` COM `ShellWindows` to survive AntiGravity's Windows Job Object on restart, added `extractAsarSafe()` with `\\?\` long paths for missing factory unpacked files, silenced legacy `agy usage` CLI warnings, and fixed 3 macOS stability issues.
+- **Sleep Consolidation ("Tidy Memory"), Proactive Contradiction Guard & Offline PDF/DOCX/XLSX Search (`v5.8.2` – `v5.8.5`):** Safe preview-and-apply memory cleanup with **1-click Undo**, pinned-rule & failure-memory contradiction checks via `gemini-decision-1`, offline CPU parsing of PDF/DOCX/XLSX/HTML/CSV, **NVIDIA NIM** preset, **Wrapped 2026** multi-IDE card, topbar 12-language diagnostic alert banner, strictly **opt-in** double-redacted bug reports with anonymous two-way developer replies inside IDE Settings, and 100% 12-language translation including AntiGravity 2.41.1 tray menus.
+
+### ✨ Earlier Highlights from v5.7.6 – v5.7.8
 - **EmbeddingGemma 2 (Gemma 4 · 8K), BGE-M3 1024d, Guided Onboarding & Global Star Deduplication (`v5.7.8` + `CrossMem v1.12.8`):** Upgraded default offline CPU semantic search to **EmbeddingGemma 2** (`~180 MB` `q4` on Gemma 4, `768d`, `8,192` tokens, auto-prepared in background) and **BGE-M3 568M** (`~545 MB` `q8`, `1,024d`, `8,192` tokens) while retiring obsolete `e5-small`; added visible `Setup` topbar badge, 4-row Readiness Checklist, inline 30s Golden Standard Gemini API recipe, 1-click AntiGravity topbar activation from standalone CrossMem, and strict global cross-IDE Star deduplication (offering both repos inside AntiGravity and CrossMem alone elsewhere).
 - **Full-Context Smart Compact, Instant `/smartcompact` Interception & Uniform 5-IDE Buttons (`v5.7.7` + `CrossMem v1.12.7`):** Smart `/compact` sends the complete AI-curated `KEEP / BRIEF / SILENTLY OMIT` prompt without truncation, skips Pre-Turn Radar on `/compact` turns, delivers oversized Codex post-compact handoffs via `.crossmem/compact-handoff.md` with automatic `.git/info/exclude`, unifies button placement and styling across all 5 IDEs with a 12-language `Recommended` label, removes duplicate `smartcompact` skills in AntiGravity/Codex, and intercepts native slash menu clicks cleanly on `pointerdown`.
 - **Live `/smartcompact` Slash Menu, 1-Click Compaction & Windows 11 Taskbar Separation (`v5.7.6`):** Typing `/sm` or `/sma` opens a floating CrossMem menu (`/smartcompact` and `/smartcompact auto`) with zero model-token overhead, 1-click compaction saves the full checkpoint into `memory.db` and sends a concise `/compact` command automatically, and AntiGravity windows now stamp their own Windows 11 `AppUserModelID` (`com.google.antigravity`) and relaunch cleanly via Explorer so they never group under Codex/ChatGPT in the taskbar.

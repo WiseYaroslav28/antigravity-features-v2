@@ -216,3 +216,55 @@ test('Issue #29: fetchHttpsText uses proxy-aware curl fallback and AutoUpdater l
   assert.equal(httpsCalls.length, 0, 'When HTTPS_PROXY is set, curl should run first without waiting for https.get timeout');
   assert.match(source, /\[AutoUpdater\] Update check skipped \(network unreachable or timeout\):/);
 });
+
+test('Unified post-install: AntiGravity Features install.ps1/install.sh delegate setup, index, daemon & fresh wizard to CrossMem CLI', async () => {
+  const psText = fs.readFileSync(path.join(__dirname, '..', 'install.ps1'), 'utf8');
+  const shText = fs.readFileSync(path.join(__dirname, '..', 'install.sh'), 'utf8');
+  assert.match(psText, /runCrossmemPostInstall/);
+  assert.match(shText, /runCrossmemPostInstall/);
+
+  const { runCrossmemPostInstall } = await import('../crossmem_bridge.js');
+  const os = require('node:os');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-postinstall-'));
+  try {
+    const fakeBinDir = path.join(tmpDir, 'crossmem-bundle', 'bin');
+    fs.mkdirSync(fakeBinDir, { recursive: true });
+    fs.writeFileSync(path.join(fakeBinDir, 'crossmem.js'), 'console.log("ok");\n');
+
+    const prevCi = process.env.CI;
+    delete process.env.CI;
+    try {
+      const interactiveCalls = [];
+      const resInteractive = runCrossmemPostInstall(tmpDir, {
+        interactive: true,
+        runStep(args) {
+          interactiveCalls.push(args);
+          if (args[0] === 'wizard') return '{"ok":true,"opened":true}';
+          return '{"ok":true}';
+        },
+      });
+      assert.deepEqual(interactiveCalls, [
+        ['setup'],
+        ['index'],
+        ['daemon', 'start'],
+        ['wizard', '--if-fresh', '--source', 'agy'],
+      ]);
+      assert.equal(resInteractive.wizardOpened, true);
+
+      const nonInteractiveCalls = [];
+      const resNonInteractive = runCrossmemPostInstall(tmpDir, {
+        interactive: false,
+        runStep(args) {
+          nonInteractiveCalls.push(args);
+          return '{"ok":true}';
+        },
+      });
+      assert.deepEqual(nonInteractiveCalls, [['setup'], ['index'], ['daemon', 'start']]);
+      assert.equal(resNonInteractive.wizardOpened, false);
+    } finally {
+      if (prevCi !== undefined) process.env.CI = prevCi;
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

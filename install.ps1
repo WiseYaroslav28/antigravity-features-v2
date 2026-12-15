@@ -120,6 +120,17 @@ node -e "
   }).on('error', () => process.exit(0));
 " (Join-Path $InstallDir "localization_injected.js")
 
+# Finalize unified CrossMem setup, offline index, Core Daemon, and fresh Setup Wizard
+$WizardOpened = $false
+try {
+    $IsInteractiveInstall = [Environment]::UserInteractive -and -not [Console]::IsInputRedirected -and -not $env:CI -and -not $env:CROSSMEM_NON_INTERACTIVE -and $env:CROSSMEM_NO_OPEN -ne '1'
+    $PostInstallFlag = if ($IsInteractiveInstall) { '1' } else { '0' }
+    $PostOut = & node --input-type=module -e "import { runCrossmemPostInstall } from './crossmem_bridge.js'; const r = runCrossmemPostInstall(process.cwd(), { interactive: process.argv[1] === '1' }); console.log(JSON.stringify(r));" $PostInstallFlag 2>$null
+    if ($PostOut -match '"wizardOpened"\s*:\s*true') {
+        $WizardOpened = $true
+    }
+} catch {}
+
 } finally {
     Pop-Location
 }
@@ -128,6 +139,11 @@ Write-Host ""
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host "  [OK] Installation complete! Language switcher & Toolkit ready." -ForegroundColor Green
 Write-Host "       OS language is auto-detected on next launch.             " -ForegroundColor Green
+if ($WizardOpened) {
+    Write-Host "  [OK] Opened 1-minute Setup Wizard (http://127.0.0.1:39229/?view=wizard)" -ForegroundColor Green
+} else {
+    Write-Host "       Setup Wizard: http://127.0.0.1:39229/?view=wizard" -ForegroundColor White
+}
 Write-Host "  Star on GitHub:" -ForegroundColor Yellow
 Write-Host "     https://github.com/WiseYaroslav28/antigravity-features-v2" -ForegroundColor White
 Write-Host "================================================================" -ForegroundColor Cyan
