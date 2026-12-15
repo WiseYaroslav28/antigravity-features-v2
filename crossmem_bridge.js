@@ -56,7 +56,7 @@ export function registerFeaturesMcp(files, indexJs, nodeBin = process.execPath, 
       if (previous === null ? fs.existsSync(file) : fs.readFileSync(file, 'utf8') !== previous) {
         throw Error('MCP settings changed during installation. Retry.');
       }
-      if (previous !== null) fs.writeFileSync(target + '.features-bak-' + Date.now(), previous, { flag: 'wx', mode: 0o600 });
+      if (previous !== null) fs.writeFileSync(target + '.features-bak-' + Date.now() + '-' + crypto.randomUUID().slice(0, 8), previous, { flag: 'wx', mode: 0o600 });
       fs.renameSync(temp, target);
     } finally {
       if (fs.existsSync(temp)) fs.unlinkSync(temp);
