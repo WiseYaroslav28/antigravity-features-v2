@@ -541,6 +541,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   contextAutoPopup: true,
   contextThreshold: 80,
   chatWidth: "default",
+  panelTheme: "native",
   showSearchButton: true, showMemoryButton: true, showBookmarksButton: true, showContextButton: true,
   promptNavEnabled: true,
   quotaEnabled: true,
@@ -572,6 +573,7 @@ function sanitizeToolkitSettings(raw) {
     contextAutoPopup: merged.contextAutoPopup !== false,
     contextThreshold: Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80,
     chatWidth: ["default", "wide", "wider", "full"].includes(merged.chatWidth) ? merged.chatWidth : "default",
+    panelTheme: merged.panelTheme === "crossmem" ? "crossmem" : "native",
     showSearchButton: merged.showSearchButton !== false,
     showMemoryButton: merged.showMemoryButton !== false,
     showBookmarksButton: merged.showBookmarksButton !== false,
@@ -5696,6 +5698,21 @@ const OS_PATCH_NOTIFY_I18N = {
   tr: ['AntiGravity Features hazır', 'AntiGravity güncellendi. Eklentiyi geri getirmek için tepsiden tamamen çıkıp (Quit) yeniden açın.'],
 };
 
+const MAC_PATCH_INSTRUCTIONS = {
+  en: 'Quit AntiGravity with ⌘Q, then reopen it to restore the plugin.',
+  ru: 'Закройте AntiGravity сочетанием ⌘Q и откройте снова, чтобы восстановить плагин.',
+  uk: 'Закрийте AntiGravity за допомогою ⌘Q і відкрийте знову, щоб відновити плагін.',
+  'zh-CN': '按 ⌘Q 退出 AntiGravity，然后重新打开以恢复插件。',
+  'zh-TW': '按 ⌘Q 結束 AntiGravity，然後重新開啟以恢復外掛。',
+  ja: '⌘Q で AntiGravity を終了し、もう一度開くとプラグインが復元されます。',
+  ko: '⌘Q로 AntiGravity를 종료한 다음 다시 열어 플러그인을 복원하세요.',
+  de: 'AntiGravity mit ⌘Q beenden und erneut öffnen, um das Plugin wiederherzustellen.',
+  fr: 'Quittez AntiGravity avec ⌘Q et rouvrez-le pour restaurer le module.',
+  es: 'Cierra AntiGravity con ⌘Q y vuelve a abrirlo para restaurar el complemento.',
+  'pt-BR': 'Encerre o AntiGravity com ⌘Q e abra novamente para restaurar o plugin.',
+  tr: 'Eklentiyi geri yüklemek için AntiGravity uygulamasını ⌘Q ile kapatıp yeniden açın.',
+};
+
 function showOsPatchReadyNotification() {
   try {
     let origSha = '';
@@ -5715,7 +5732,9 @@ function showOsPatchReadyNotification() {
       fs.writeFileSync(stampFile, JSON.stringify({ origSha, ts: Date.now() }), 'utf8');
     }
     const lang = resolveActiveUiLang();
-    const [title, body] = Object.hasOwn(OS_PATCH_NOTIFY_I18N, lang) ? OS_PATCH_NOTIFY_I18N[lang] : OS_PATCH_NOTIFY_I18N.en;
+    const locale = Object.hasOwn(OS_PATCH_NOTIFY_I18N, lang) ? lang : 'en';
+    const [title, defaultBody] = OS_PATCH_NOTIFY_I18N[locale];
+    const body = isMac ? MAC_PATCH_INSTRUCTIONS[locale] : defaultBody;
     if (isWin) {
       const psEsc = (s) => String(s).replace(/['‘’‚‛]/g, "''");
       const ps = `Add-Type -AssemblyName System.Windows.Forms; $n=New-Object System.Windows.Forms.NotifyIcon; $n.Icon=[System.Drawing.SystemIcons]::Information; $n.Visible=$true; $n.ShowBalloonTip(8000,'${psEsc(title)}','${psEsc(body)}',[System.Windows.Forms.ToolTipIcon]::Info); Start-Sleep -Seconds 9; $n.Dispose()`;

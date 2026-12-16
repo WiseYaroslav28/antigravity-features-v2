@@ -326,27 +326,27 @@ function initLanguageSwitcher() {
             font-weight: 700;
         }
         .agy-lang-option.selected .agy-lang-code-tag {
-            background: rgba(16, 185, 129, 0.18);
-            color: #34d399;
+            background: var(--cm-emerald-bg);
+            color: var(--cm-emerald);
         }
         .agy-lang-os-badge {
             font-size: 9px;
             padding: 1px 5px;
             border-radius: 9999px;
-            background: rgba(99, 102, 241, 0.16);
-            color: #a5b4fc;
+            background: var(--cm-emerald-bg);
+            color: var(--cm-emerald);
             font-weight: 600;
         }
         .agy-lang-check {
-            color: #34d399;
+            color: var(--cm-emerald);
             font-size: 11px;
             font-weight: 700;
         }
         /* The common .cm-info supplies the button. AGY owns its update state. */
         .topbar-controls-wrapper.show-popup .version-status-btn {
-            background: rgba(16, 185, 129, 0.14);
-            border-color: rgba(52, 211, 153, 0.48);
-            color: #34d399;
+            background: var(--cm-emerald-bg);
+            border-color: var(--cm-emerald-bd);
+            color: var(--cm-emerald);
         }
         .version-status-btn .agy-settings-svg {
             pointer-events: none;
@@ -408,6 +408,118 @@ function initLanguageSwitcher() {
     `;
     style.textContent += desktop.agyCss;
     document.head.appendChild(style);
+    // Keep the two palettes in mutually exclusive <style> elements so neither can
+    // fight the other over CSS specificity in light or dark mode.
+    for (const oldId of ['agy-cm-standard-theme-style', 'agy-cm-native-theme-style']) {
+        const prev = document.getElementById(oldId);
+        if (prev) prev.remove();
+    }
+    const standardThemeStyle = document.createElement('style');
+    standardThemeStyle.id = 'agy-cm-standard-theme-style';
+    standardThemeStyle.textContent = `
+        #antigravity-topbar-controls, #agy-lang-dropdown,
+        .agy-model-quota-wrap, #agy-quota-popover, #agy-ctx-alert-toast, #agy-bm-popover,
+        #agy-ctx-popover, .agy-star-toast, .agy-wn-toast, #agy-cm-slash-menu {
+            --cm-bg: #0f131b;
+            --cm-fg: #e6edf3;
+            --cm-surface: #141822;
+            --cm-card: #191f2c;
+            --cm-muted: #94a3b8;
+            --cm-hover: rgba(255, 255, 255, 0.06);
+            --cm-border: rgba(255, 255, 255, 0.12);
+            --cm-border-strong: rgba(255, 255, 255, 0.26);
+            --cm-emerald: #34d399;
+            --cm-emerald-solid: #10b981;
+            --cm-emerald-bg: rgba(16, 185, 129, 0.16);
+            --cm-emerald-bd: rgba(52, 211, 153, 0.45);
+            --cm-pill-bg: rgba(255, 255, 255, 0.055);
+            --cm-pill-bd: rgba(255, 255, 255, 0.13);
+            --cm-pill-hover: rgba(255, 255, 255, 0.11);
+            --cm-ctx-bg: rgba(16, 17, 22, 0.85);
+            --cm-info-fg: #cbd5e1;
+            --cm-amber: #fbbf24;
+            --cm-danger: #f87171;
+        }
+        :is(html, body):is(.light, [data-theme="light"]) :is(
+            #antigravity-topbar-controls, #agy-lang-dropdown,
+            .agy-model-quota-wrap, #agy-quota-popover, #agy-ctx-alert-toast, #agy-bm-popover,
+            #agy-ctx-popover, .agy-star-toast, .agy-wn-toast, #agy-cm-slash-menu) {
+            --cm-bg: #ffffff;
+            --cm-fg: #0f172a;
+            --cm-surface: #ffffff;
+            --cm-card: #f8fafc;
+            --cm-muted: #475569;
+            --cm-hover: rgba(15, 23, 42, 0.05);
+            --cm-border: rgba(15, 23, 42, 0.14);
+            --cm-border-strong: rgba(15, 23, 42, 0.28);
+            --cm-emerald: #059669;
+            --cm-emerald-solid: #059669;
+            --cm-emerald-bg: rgba(5, 150, 105, 0.12);
+            --cm-emerald-bd: rgba(5, 150, 105, 0.38);
+            --cm-pill-bg: rgba(15, 23, 42, 0.045);
+            --cm-pill-bd: rgba(15, 23, 42, 0.16);
+            --cm-pill-hover: rgba(15, 23, 42, 0.09);
+            --cm-ctx-bg: #f1f5f9;
+            --cm-info-fg: #475569;
+            --cm-amber: #b45309;
+            --cm-danger: #dc2626;
+        }
+    `;
+    document.head.appendChild(standardThemeStyle);
+    const nativeThemeStyle = document.createElement('style');
+    nativeThemeStyle.id = 'agy-cm-native-theme-style';
+    nativeThemeStyle.textContent = `
+        #antigravity-topbar-controls, #agy-crossmem-panel, #agy-lang-dropdown,
+        .agy-model-quota-wrap, #agy-quota-popover, #agy-ctx-alert-toast, #agy-bm-popover,
+        #agy-ctx-popover, .agy-star-toast, .agy-wn-toast, #agy-cm-slash-menu {
+            color-scheme: inherit;
+            --cm-bg: var(--background, Canvas);
+            --cm-fg: var(--foreground, CanvasText);
+            --cm-surface: var(--popover, var(--card, var(--cm-bg)));
+            --cm-card: var(--secondary, color-mix(in srgb, var(--cm-fg) 8%, var(--cm-surface)));
+            --cm-muted: color-mix(in srgb, var(--cm-fg) 78%, var(--cm-surface));
+            --cm-hover: color-mix(in srgb, var(--cm-fg) 6%, transparent);
+            --cm-border: var(--border, color-mix(in srgb, var(--cm-fg) 16%, transparent));
+            --cm-border-strong: color-mix(in srgb, var(--cm-fg) 32%, transparent);
+            --cm-emerald: var(--primary, var(--cm-fg));
+            --cm-emerald-solid: var(--cm-emerald);
+            --cm-emerald-bg: color-mix(in srgb, var(--cm-emerald) 12%, transparent);
+            --cm-emerald-bd: color-mix(in srgb, var(--cm-emerald) 46%, transparent);
+            --cm-pill-bg: var(--cm-hover);
+            --cm-pill-bd: var(--cm-border);
+            --cm-pill-hover: color-mix(in srgb, var(--cm-fg) 12%, transparent);
+            --cm-ctx-bg: var(--cm-pill-bg);
+            --cm-info-fg: var(--cm-fg);
+            --cm-amber: light-dark(#915100, #fbbf24);
+            --cm-danger: light-dark(#b42331, #f87171);
+        }
+        :is(html, body):is(.dark, [data-theme="dark"]) :is(#antigravity-topbar-controls, #agy-crossmem-panel) {
+            color-scheme: dark;
+        }
+        :is(html, body):is(.light, [data-theme="light"]) :is(#antigravity-topbar-controls, #agy-crossmem-panel) {
+            color-scheme: light;
+        }
+        #antigravity-topbar-controls [data-cm-btn]:hover { border-color: var(--cm-border-strong); }
+        #antigravity-topbar-controls .cm-chr[aria-pressed="true"] { color: var(--cm-emerald); }
+        #antigravity-topbar-controls .cm-chr.mode-rec:not(.rec-sync) .cm-nib { stroke: currentColor; }
+        #agy-quota-popover .cm-q-head-ico { color: var(--cm-emerald); }
+        #agy-quota-popover .cm-q-fill:not(.warn,.crit) { background: var(--cm-emerald); }
+        #agy-ctx-alert-toast { background: var(--cm-surface); color: var(--cm-fg); border-color: var(--cm-border); }
+        #agy-ctx-alert-toast .cm-cst-body { color: var(--cm-muted); }
+        #agy-ctx-alert-toast .cm-cst-btn.primary {
+            background: var(--cm-emerald-bg); color: var(--cm-emerald); border-color: var(--cm-emerald-bd);
+        }
+    `;
+    document.head.appendChild(nativeThemeStyle);
+    let nativeAccentsStyle = null;
+    function applyPanelTheme(mode) {
+        const useNative = mode !== 'crossmem';
+        nativeThemeStyle.disabled = !useNative;
+        standardThemeStyle.disabled = useNative;
+        if (nativeAccentsStyle) nativeAccentsStyle.disabled = !useNative;
+        try { document.documentElement.dataset.agyPanelTheme = useNative ? 'native' : 'crossmem'; } catch (e) {}
+    }
+    applyPanelTheme(getToolkitSettings().panelTheme);
     document.body.appendChild(langDropdown);
     document.body.appendChild(wrapper);
 
@@ -425,6 +537,7 @@ function initLanguageSwitcher() {
     function renderToolkitControls() {
         const pill = document.getElementById('antigravity-lang-switcher');
         const ui = getToolkitSettings();
+        applyPanelTheme(ui.panelTheme);
         if (pill) pill.style.display = ui.hideLangCapsule ? 'none' : '';
         for (const [el, visible] of [
             [searchTopbarBtn, ui.showSearchButton !== false && ui.smartSearch !== false],
@@ -1042,6 +1155,25 @@ function initLanguageSwitcher() {
         },
         onDiagnostic: (result) => { diagOverall = result?.overall || 'ok'; renderVersionState(); },
     });
+    const panelRoot = document.getElementById('agy-crossmem-panel')?.shadowRoot;
+    // CrossMem re-renders the settings tab when the active profile changes.
+    const shortcutObserver = isMacPlatform && panelRoot ? new MutationObserver(() => {
+        const key = panelRoot.querySelector('[data-action="open-search-from-tab"] .cm-kbd-pill');
+        if (key?.textContent === 'Ctrl+Shift+F') key.textContent = searchShortcutLabel;
+    }) : null;
+    shortcutObserver?.observe(panelRoot, { childList: true, subtree: true });
+    if (panelRoot) {
+        nativeAccentsStyle = document.createElement('style');
+        nativeAccentsStyle.id = 'agy-cm-native-accents-style';
+        nativeAccentsStyle.textContent = `
+            #agy-crossmem-root :is(.cm-scope-btn[aria-pressed="true"], .cm-pill.on,
+                .cm-sc-tag.active, .cm-sc-seg-btn.on-keep, .cm-btn.primary) { color: var(--cm-emerald); }
+            #agy-crossmem-root .cm-btn-solid-emerald { color: var(--primary-foreground, var(--cm-bg)); }
+            #agy-crossmem-root .cm-tab-dot:not(.amber) { box-shadow: none; }
+        `;
+        panelRoot.appendChild(nativeAccentsStyle);
+        applyPanelTheme(getToolkitSettings().panelTheme);
+    }
     window.__agy_crossmem_panel = panel;
     window.__agy_open_ai_models_tab = () => panel.open('settings', versionBtn, { settingsTab: 'models' });
     const topbarActions = window.bindCrossmemTopbar({
@@ -1359,6 +1491,7 @@ function initLanguageSwitcher() {
     if (typeof window.__ag_register_disposer === 'function') {
         window.__ag_register_disposer(() => {
             stopLayout();
+            shortcutObserver?.disconnect();
             controlDisposed = true;
             clearTimeout(statusTimer);
             statusRequest?.abort();
@@ -1382,6 +1515,8 @@ function initLanguageSwitcher() {
             if (topbarBootMo) { try { topbarBootMo.disconnect(); topbarBootMo = null; } catch (e) {} }
             clearTimeout(topbarBootRevealTimer);
             try { langDropdown.remove(); } catch (e) {}
+            try { standardThemeStyle.remove(); } catch (e) {}
+            try { nativeThemeStyle.remove(); } catch (e) {}
         });
     }
 
