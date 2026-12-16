@@ -1214,6 +1214,8 @@ function initLanguageSwitcher() {
                 color: var(--cm-fg);
                 border-color: var(--cm-emerald-bd);
             }
+            #agy-crossmem-root .cm-sc-pop-report { color: var(--cm-emerald); }
+            #agy-crossmem-root .cm-sc-pop-report:hover { color: var(--cm-fg); }
             #agy-crossmem-root .cm-wrapped-btn {
                 border-color: color-mix(in srgb, var(--cm-emerald) 36%, transparent);
                 background: linear-gradient(135deg,

@@ -1,10 +1,10 @@
 {
-  "version": "5.8.9-beta.1",
-  "crossmemVersion": "1.12.19-beta.1",
+  "version": "5.8.9-beta.2",
+  "crossmemVersion": "1.12.19-beta.2",
   "channel": "beta",
   "backendApiVersion": 25,
-  "releasedAt": "2026-12-16T14:12:26.303Z",
-  "changelog": "AntiGravity Features v5.8.9-beta.1 + CrossMem v1.12.19-beta.1 (бета): повторный клик по ярлыкам Codex (CrossMem) и OpenCode (CrossMem) теперь мгновенно выводит уже запущенное окно из системного трея на передний план без перезапуска и без разрыва сессии (Windows MSIX/EXE + macOS + Linux), а ярлык OpenCode использует реальный путь Рабочего стола Windows (включая OneDrive).",
+  "releasedAt": "2026-12-16T15:48:00.000Z",
+  "changelog": "AntiGravity Features v5.8.9-beta.2 + CrossMem v1.12.19-beta.2 (бета): в Умном сжатии (SmartCompact) появились инфо-подсказка i с обоснованием рекомендованного режима на активном языке интерфейса (модель, защита правил, оценка Gemini Decision и медиафайлы), метка автовыбора на кнопке и ссылка для безопасного репорта о неверной рекомендации через форму обратной связи с предпросмотром и предупреждением о приватности; сохранены фиксы разворачивания Codex и OpenCode из трея.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",
