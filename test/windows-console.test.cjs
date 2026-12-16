@@ -268,3 +268,19 @@ test('Unified post-install: AntiGravity Features install.ps1/install.sh delegate
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Issue #31: memory_vectors resolveNpmInvocation runs node + npm-cli.js directly even with empty Windows PATH', async () => {
+  const { resolveNpmInvocation } = await import('../memory_vectors.js');
+  const winCli = 'C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js';
+  const r = resolveNpmInvocation(['install', '--no-audit', '@huggingface/transformers@^4.3.2'], {
+    platform: 'win32',
+    execPath: 'C:\\Program Files\\nodejs\\node.exe',
+    env: { Path: '' },
+    existsSync: (p) => p === winCli,
+  });
+  assert.equal(r.strategy, 'node-npm-cli');
+  assert.equal(r.shell, false);
+  assert.equal(r.command, 'C:\\Program Files\\nodejs\\node.exe');
+  assert.equal(r.args[0], winCli);
+  assert.ok(r.env.PATH.includes('C:\\Program Files\\nodejs'));
+});
