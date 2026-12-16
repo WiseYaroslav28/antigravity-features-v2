@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.8";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.8 и CrossMem v1.12.18. Новое: живая адаптация панели CrossMem, поповеров и тостов под нативную светлую и тёмную палитру активной темы AntiGravity плюс переключатель «Тема среды / Стандартная CrossMem» в разделе «Кнопки и виджеты» (12 языков), нативные macOS-подсказки горячих клавиш (⌘⇧F в поиске во всех 5 IDE и ⌘Q в уведомлении о перезапуске на всех 12 языках), а также обнаружение и запуск новых сборок OpenAI Codex внутри ChatGPT.app на macOS (спасибо @MrRay57 за PR #10 и PR #30).";
+const AGY_BUILD_VERSION = "5.8.9-beta.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.9-beta.1 + CrossMem v1.12.19-beta.1 (бета): повторный клик по ярлыкам Codex (CrossMem) и OpenCode (CrossMem) теперь мгновенно выводит уже запущенное окно из системного трея на передний план без перезапуска и без разрыва сессии (Windows MSIX/EXE + macOS + Linux), а ярлык OpenCode использует реальный путь Рабочего стола Windows (включая OneDrive).";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
