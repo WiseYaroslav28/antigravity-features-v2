@@ -176,13 +176,21 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     // Native palette changes must reach both document and shadow DOM without reopening.
     const theme = document.createElement('style');
     document.head.append(theme);
+    const flushTransitions = () => {
+        void document.body.offsetWidth;
+        for (const anim of document.getAnimations()) {
+            if (anim.transitionProperty) anim.finish();
+        }
+    };
     for (const [scheme, fg, bg, accent] of [
         ['light', 'rgb(85, 60, 44)', 'rgb(255, 250, 244)', 'rgb(124, 57, 21)'],
         ['dark', 'rgb(225, 225, 225)', 'rgb(28, 28, 28)', 'rgb(181, 156, 255)'],
     ]) {
         theme.textContent = ':root {color-scheme:' + scheme + ';--foreground:' + fg +
             ';--popover:' + bg + ';--primary:' + accent + '}';
+        flushTransitions();
         await wait(250);
+        flushTransitions();
         check(scheme + ' native palette', getComputedStyle($('#agy-search-topbar-btn')).color === fg &&
             getComputedStyle(ui('.cm-panel')).backgroundColor === bg &&
             getComputedStyle(ui('.cm-usage-title .cm-svg')).color === accent &&
@@ -470,7 +478,9 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     await click(ui('[data-page="tools"]'));
     check('theme switcher rendered', !!ui('[data-panel-theme="crossmem"]') && !!ui('[data-panel-theme="native"]'));
     await click(ui('[data-panel-theme="crossmem"]'));
+    flushTransitions();
     await wait(260);
+    flushTransitions();
     check('crossmem standard theme applied live', document.documentElement.dataset.agyPanelTheme === 'crossmem' &&
         window.__agy_toolkit_api.getSettings().panelTheme === 'crossmem' &&
         getComputedStyle(ctxBtn.querySelector('.cm-ctx-fill')).backgroundColor === 'rgb(52, 211, 153)');
@@ -484,7 +494,9 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     await click(backBtn());
     await click(ui('[data-page="tools"]'));
     await click(ui('[data-panel-theme="native"]'));
+    flushTransitions();
     await wait(260);
+    flushTransitions();
     check('native IDE theme restored live', document.documentElement.dataset.agyPanelTheme === 'native' &&
         window.__agy_toolkit_api.getSettings().panelTheme === 'native' &&
         getComputedStyle(ctxBtn.querySelector('.cm-ctx-fill')).backgroundColor === 'rgb(181, 156, 255)');
