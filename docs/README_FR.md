@@ -1,15 +1,15 @@
-# 🚀 AntiGravity Features (Toolkit) v5.6 — 12 langues, mémoire inter-IDE et suite IA pour Google AntiGravity 2.0
+# 🚀 AntiGravity Features (Toolkit) v5.8 — Multilingue, thèmes natifs, mémoire multi-IDE et suite IA pour Google AntiGravity 2.0
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.8.6-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.15-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Version](https://img.shields.io/badge/version-v5.8.8-blue.svg)](../version.json)
+[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.18-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-prise-en-charge-des-plateformes-et-ide-état-honnête)
-[![Languages](https://img.shields.io/badge/langues-12%20(détection%20auto%20OS)-8b5cf6.svg)](#-4-12-langues-quotas-5h1w-signets-de-chat-et-confort-quotidien)
-[![Hot Backend Handoff](https://img.shields.io/badge/Mises%20à%20jour-Hot%20Backend%20Handoff%20(sans%20redémarrage)-10b981.svg)](#-mises-à-jour-fluides-hot-backend-handoff-et-canaux-stable--beta)
-[![Donate Tribute](https://img.shields.io/badge/💜_Soutenir-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Démo%20(12%20langues)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-compatibilité-des-plateformes-et-ide-état-réel)
+[![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-langues-thème-natif-de-lide-quotas-5h1w-et-confort-quotidien)
+[![Hot Backend Handoff](https://img.shields.io/badge/Updates-Hot%20Backend%20Handoff%20(0%20Restart)-10b981.svg)](#-mises-à-jour-fluides-hot-backend-handoff-et-canaux-stable--bêta)
+[![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 <p align="center">
   <strong>🌐 Langues du README (12) :</strong><br/>
@@ -27,26 +27,28 @@
   <a href="README_KO.md">한국어</a>
 </p>
 
-> **Une boîte à outils modulaire 100 % locale pour Google AntiGravity 2.0 (Windows, macOS & Linux) avec CrossMem v1.8 intégré.**
-> Profitez dès l'installation (`0` clé API) de la recherche inter-IDE en `<50 ms`, de l'interface traduite en 12 langues, des doubles barres de quota `5h/1w`, de la Radiographie du contexte et des Signets locaux — et ajoutez la **Mémoire de projet IA (« Chronicle »)**, les **Branches de chat et leur fusion** ainsi que le **Smart `/compact` interactif** dès que vous connectez une clé gratuite Gemini API, Ollama en local ou une CLI par abonnement.
+> **Une boîte à outils modulaire 100 % locale pour Google AntiGravity 2.0 (Windows, macOS et Linux) intégrant CrossMem v1.12.18.**
+> Prêt à l'emploi (`0` clé API) : traduction de l'interface et des plugins en 12 langues, synchronisation en direct de la palette **Thème natif de l'IDE / CrossMem par défaut**, recherche multi-IDE en `<50 ms` sur 5 IDE (plus analyse hors ligne PDF/DOCX/XLSX/Markdown et vecteurs CPU `EmbeddingGemma 2`), doubles barres de quota `5h/1w`, Context X-Ray, Signets locaux (chat principal et branches `/btw`), Wrapped 2026 et Autodiagnostic. En 60 secondes avec une clé Gemini API gratuite, un CLI IDE ou Ollama local : activez la **Mémoire de Projet IA (« Chronicle »)**, la **Consolidation au repos (« Tidy Memory »)**, le **Garde-fou proactif anti-contradictions** et **Smart `/compact` interactif**.
 
 ---
 
-## 🧭 AntiGravity Features ou CrossMem — Lequel installer ?
+## 🧭 AntiGravity Features vs CrossMem — Lequel installer ?
 
-- **Vous utilisez Google AntiGravity 2.0 ?** Installez **AntiGravity Features v5.6** ici même — [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) est **déjà intégré**, et vous pouvez lancer la configuration CrossMem pour Codex / Claude directement depuis le menu `(i)`.
-- **Vous utilisez uniquement OpenAI Codex Desktop / CLI, Claude Code / Desktop ou Cursor** (sans AntiGravity) ? Installez plutôt [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) en version autonome — même base `~/.crossmem/memory.db`, même interface 1-pour-1, zéro dépendance à AntiGravity.
+- **Vous utilisez Google AntiGravity 2.0 ?** Installez **AntiGravity Features v5.8.8** ici même : [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem) **est déjà intégré**, et l'installateur lance automatiquement la configuration unifiée de CrossMem ainsi que l'Assistant 60 secondes pour AntiGravity, Codex, Claude, OpenCode et Kiro.
+- **Vous utilisez uniquement OpenAI Codex Desktop / CLI, Claude Code / Desktop, OpenCode, Kiro IDE ou Cursor** *(sans AntiGravity)* ? Installez plutôt [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem) en version autonome : même cerveau `~/.crossmem/memory.db`, même interface 1-en-1, zéro dépendance à AntiGravity.
 
-## 🖥️ Prise en charge des plateformes et IDE (état honnête)
+### ✨ Nouveautés de v5.8.5 – v5.8.8 + CrossMem v1.12.12 – v1.12.18
+- **Palette de thème native AntiGravity, sélecteur en direct et raccourcis natifs macOS (`v5.8.8`, [PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) et [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10) par [@MrRay57](https://github.com/MrRay57)) :** La barre supérieure, les fenêtres surgissantes, le Menu CrossMem, le logo, les libellés de statut, les dégradés et la bannière de profil s'adaptent désormais automatiquement aux couleurs et à l'accent (`--primary`) du thème clair/sombre actif d'AntiGravity, avec un sélecteur en direct en 12 langues **« Thème de l'IDE / CrossMem par défaut »** dans **Boutons et widgets** ; macOS affiche les raccourcis natifs `⌘⇧F` / `⌘Q` ; et CrossMem intégré détecte les versions récentes de Codex sur macOS dans `ChatGPT.app`.
+- **Localisation unifiée à 100 % en 12 langues et courtier local d'inférence ONNX (`v5.8.7` + `CrossMem v1.12.16`) :** Suppression de tous les textes bilingues codés en dur dans les deux dépôts sous contrôle CI i18n strict (`10 000+` clés UI et plugins d'AntiGravity + chaque contrôle CrossMem en 12 langues), ajout d'une file FIFO ONNX partagée dans le Core Daemon (`127.0.0.1:39229`, minuteurs mis en pause en file) et d'un watchdog d'activité CLI en streaming, et promotion de Claude Code/Desktop de Bêta à Principal.
+- **Prise en main unifiée en 60 secondes, sidecar MCP Remote-SSH et installateurs blindés (`v5.8.5` – `v5.8.6`) :** `install.ps1` / `install.sh` exécutent désormais exactement le même pipeline de configuration CrossMem (`setup`, `index` hors ligne, `daemon start`, Assistant de configuration à la première installation) ; l'ajout d'une clé Gemini API gratuite active aussitôt la mémoire `every_turn` et le reclassement `gemini-decision-1` ; les fenêtres Remote-SSH (`--agy-backend=ssh`, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)) conservent le sidecar officiel `plugin://` MCP App sans contourner la sécurité Electron ; et les installateurs Windows/macOS durcissent `git fetch + reset --hard`, le redémarrage via Explorer COM `ShellWindows` hors des Job Objects, l'extraction de chemins longs `\\?\` et les mises à jour `curl` compatibles proxy ([Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)).
 
-| Cible | Statut | Détails |
-| :--- | :---: | :--- |
-| **Windows 10 / 11** | ✅ **Vérifié** | Testé au quotidien en conditions réelles : interface complète AntiGravity, Hot Backend Handoff, restauration depuis la barre système, `exit_patcher` sans WMI et barre supérieure Zero-Patch pour Codex. |
-| **macOS** | ✅ **Vérifié** | Vérifié en conditions réelles sur 60+ Mac actifs (re-signature `codesign` et `mac_updater.cjs` par [@MrRay57](https://github.com/MrRay57)). *(La barre supérieure CrossMem pour Codex se lance via la CLI `crossmem launch codex`.)* |
-| **Linux** | 🧪 **Testé en CI** | Script d'installation et cœur CrossMem vérifiés sur `ubuntu-latest` *(l'app Codex Desktop n'existe que sous Win/macOS)*. |
-| **Google AntiGravity 2.0** | ✅ **Vérifié** | IDE hôte principal — intégration native complète. |
-| **OpenAI Codex Desktop & CLI** | ✅ **Vérifié** | CrossMem v1.8 intégré offre une interface 1-pour-1 identique, une barre supérieure Zero-Patch et une mémoire de projet partagée. |
-| **Claude Desktop / Claude Code** | 🧪 **Bêta — Testeurs communautaires bienvenus !** | Le parseur JSONL, le serveur MCP et la skill `/crossmem` sont implémentés et couverts par des tests unitaires, **mais n'ont pas encore été testés en direct sur un abonnement Claude payant**. Utilisateurs de Claude : partagez vos retours dans les [Issues](https://github.com/WiseYaroslav28/antigravity-features-v2/issues) ! |
+<details>
+<summary>📜 Points forts précédents (v5.7.5 – v5.8.4)</summary>
+
+- **Consolidation au repos (« Tidy Memory »), Garde-fou anti-contradictions et recherche hors ligne PDF/DOCX/XLSX (`v5.8.2` – `v5.8.5`) :** Aperçu et nettoyage sécurisé de la mémoire avec **Annulation en 1 clic**, vérification des contradictions avec les règles épinglées via `gemini-decision-1`, analyse CPU hors ligne des PDF/DOCX/XLSX/HTML/CSV, préréglage **NVIDIA NIM**, **Wrapped 2026**, bannière de diagnostic en 12 langues dans la barre supérieure et rapports de bugs strictement **facultatifs** et doublement expurgés avec réponses anonymes bidirectionnelles du développeur.
+- **EmbeddingGemma 2 (Gemma 4 · 8K), BGE-M3 1024d et menu `/smartcompact` en direct (`v5.7.6` – `v5.7.8`) :** Recherche sémantique CPU par défaut mise à niveau vers `EmbeddingGemma 2` (`~180 Mo` `q4`, `768d`, `8K`) et `BGE-M3`, ajout du menu slash `/smartcompact` en direct avec transmission intégrale `KEEP / BRIEF / SILENTLY OMIT`, recherche de fiches GPU Ollama et séparation de la barre des tâches Windows 11 via `AppUserModelID` (`com.google.antigravity`).
+
+</details>
 
 ---
 
@@ -57,165 +59,169 @@
 irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex
 ```
 
-### macOS & Linux (Bash)
+### macOS et Linux (Bash)
 ```bash
 curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash
 ```
 
 <details>
-<summary>🤖 Sans terminal (1 prompt dans le chat) · 🗑️ Désinstallation propre en 1 clic</summary>
+<summary>🤖 Sans terminal (1 prompt dans le chat) · 🗑️ Désinstallation propre en 1 clic · 🍎 Astuce de signature Trousseau macOS</summary>
 
-**Installation en 1 prompt directement dans le chat AntiGravity :**
-- **Windows :** `Installe AntiGravity Features (Toolkit) depuis https://github.com/WiseYaroslav28/antigravity-features-v2 en exécutant dans PowerShell : irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
-- **macOS / Linux :** `Installe AntiGravity Features (Toolkit) depuis https://github.com/WiseYaroslav28/antigravity-features-v2 en exécutant dans bash : curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
+**Installation en 1 prompt dans le chat AntiGravity :**
+- **Windows :** `Install AntiGravity Features (Toolkit) from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in PowerShell: irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.ps1 | iex`
+- **macOS / Linux :** `Install AntiGravity Features (Toolkit) from https://github.com/WiseYaroslav28/antigravity-features-v2 by running in bash: curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/install.sh | bash`
 
-**Désinstallation propre en 1 clic :** Ouvrez **`(i)` Menu → Info → Désinstaller AntiGravity Features…**, ou exécutez :
+**Désinstallation propre en 1 clic :** Ouvrez **Menu CrossMem → À propos → Désinstaller AntiGravity Features…**, ou exécutez :
 - **Windows :** `irm https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.ps1 | iex`
 - **macOS / Linux :** `curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/uninstall.sh | bash`
+
+**Astuce Trousseau macOS ([PR #16](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/16) par [@MrRay57](https://github.com/MrRay57)) :** Créez un certificat racine local auto-signé de **Signature de code** nommé **`Antigravity Local`** dans Trousseau d'accès (Se fier → Signature de code → Toujours approuver) afin que macOS cesse de redemander l'accès aux dossiers Documents/Bureau/Téléchargements après les mises à jour d'AntiGravity.
 
 </details>
 
 > **🛟 Disparu après une mise à jour officielle d'AntiGravity ?**  
-> Vos réglages, signets, clés API et `~/.crossmem/memory.db` ne sont **jamais effacés**. Ouvrez AntiGravity, attendez ~30 secondes que le service MCP prépare `app.asar.patched`, puis **quittez complètement AntiGravity depuis la barre système** (clic droit sur l'icône → **Quitter**) et rouvrez-le — il s'auto-répare automatiquement.
+> Vos paramètres, signets, clés API et `~/.crossmem/memory.db` ne sont **jamais effacés**. Ouvrez AntiGravity, attendez ~30 secondes que le service MCP prépare `app.asar.patched`, puis **quittez complètement AntiGravity depuis la zone de notification** (`⌘Q` sur macOS / clic droit sur l'icône système → **Quit** sur Windows) et rouvrez-le : il s'auto-répare automatiquement.
 
 ---
 
-## 🔍 1. Recherche flexible inter-IDE en 4 couches (`Ctrl+Shift+F` / `⌘⇧F`)
+## 🚦 Algorithme de premier lancement (ce qui marche immédiatement vs configuration IA en 60s)
 
-**Pourquoi elle surpasse la recherche par défaut :** Plutôt que de remonter tout l'historique ou de regarder votre agent gaspiller des tours d'abonnement à lancer `grep` sur des logs bruts, appuyez sur `Ctrl+Shift+F` (`⌘⇧F`) pour rechercher dans **chaque conversation d'AntiGravity, Codex et Claude en `<50 ms`**. Le **`SKILL.md` Narrow-First** intégré apprend aussi aux agents à chercher dans **chat actuel → projet actuel → IDE externes sélectionnés**, éliminant le bruit inutile.
+| Couche | Clé API / IA requise ? | Ce qui fonctionne |
+| :--- | :---: | :--- |
+| **Prêt à l'emploi (immédiat)** | **Non (`0` clé)** | Traduction complète en 12 langues de l'UI et des plugins AntiGravity, adaptation en direct **Thème natif de l'IDE / CrossMem par défaut**, recherche multi-IDE en `<50 ms` (`FTS5` + Graphe + CPU `EmbeddingGemma 2`), indexation hors ligne **PDF/DOCX/XLSX/Markdown**, doubles barres de quota `5h/1w`, Context X-Ray (`%`), Signets chat principal + `/btw`, préréglages de largeur de chat, Wrapped 2026 et Autodiagnostic. |
+| **Mémoire IA et compactage (configuration 60s)** | **Oui** *(Gemini API gratuite, CLI IDE ou Ollama local)* | **Mémoire de Projet automatique (« Chronicle »)** capturant et injectant les fiches projet sur 5 IDE, **Consolidation au repos (« Tidy Memory »)**, **Garde-fou proactif anti-contradictions**, **Smart `/compact` interactif** et **Reclassement de précision** en `~0,3 s` (`gemini-decision-1`). |
 
-![AntiGravity Features v5.6 Search (fr)](../assets/previews/fr/search.webp)
-*Recherche instantanée en `<50 ms` dans AntiGravity avec portée `Tous / Projet / Ce chat`, sélection multiple `AGY · Codex · Claude`, filtre d'interlocuteur (`Vous / IA`) et bascule des sous-agents.*
+### Premier démarrage étape par étape
+1. **Lancez l'installateur et redémarrez AntiGravity une fois :** L'installateur configure automatiquement AntiGravity + CrossMem (`setup`, `index` hors ligne initial, `daemon start`), ajoute la barre supérieure (`[🔍][📝][🔖][██%][i][EN|RU]`) et ouvre l'**Assistant de configuration** lors d'une première installation.
+2. **Choisissez votre mode dans l'Assistant de configuration :**
+   - **Mémoire automatique *(Recommandé)* :** Collez une **clé Google Gemini API gratuite** (`0 %` de quota AntiGravity, débloque la mémoire automatique + `10 000 req/jour` gratuites de reclassement `gemini-decision-1` et de garde-fou anti-contradictions en 30s), OU sélectionnez un **abonnement CLI IDE** détecté (`agy`, `codex`, `claude`, `gemini`), OU connectez **Ollama / LM Studio local** (`>= 8B`, 100 % privé).
+   - **À la demande :** La mémoire n'est chargée que sur demande via MCP.
+   - **Recherche et widgets uniquement (`0` clé) :** Maintient la recherche CPU locale, l'interface en 12 langues, les quotas et les signets en marche sans aucune invite de configuration IA.
 
-### Comment enrichir et combiner les couches de recherche
-- **Par défaut (`0` clé, `100 %` hors ligne) :** **Couche 1 (`SQLite FTS5 BM25+`)** avec racinisation morphologique + **Couche 2 (`Graphe de relations`, ~3 ms)** reliant les chats ayant touché les mêmes fichiers, symboles ou liens `conversation://`.
-- **+ Couche 3 — Vecteurs sémantiques IA (`0 Mo` avant activation) :** Retrouvez des idées par sens et synonymes grâce à **un index PC unique partagé** entre tous vos IDE :
-  - **100 % hors ligne sur CPU :** `ONNX` (`EmbeddingGemma 2` `180 MB` / `BGE-M3 1024d` `545 MB`)
-  - **100 % hors ligne sur GPU :** `Ollama` (`bge-m3`, `qwen3-embedding`, `nomic-embed-text`, `mxbai-embed-large`)
-  - **API Cloud :** `Gemini API` (`gemini-embedding-001`, 768d)
-- **+ Couche 4 — Rerank de précision :** Réordonne les 12 meilleurs résultats via **`Gemini Decision` gratuit (`~0.3 s`, `0` token en sortie)**, **`Ollama` 100 % hors ligne** ou un **`API LLM`** rapide (sans jamais entamer vos quotas CLI `5h/1w`).
-- **Contrôle par IDE et confidentialité stricte :** Activez ou désactivez chaque couche indépendamment par IDE (`Appliquer à tous les IDE` en 1 clic), ou coupez les IDE externes dès que vous souhaitez cloisonner strictement une application.
+![Assistant de configuration 60 secondes AntiGravity Features (fr)](../assets/previews/fr/wizard.webp)
+*Assistant unifié en 3 étapes (affiché avec le Thème natif de l'IDE) : choisissez la portée de votre IDE, la langue et le mode de fonctionnement en moins d'une minute.*
 
-![AntiGravity Features v5.6 Search Settings (fr)](../assets/previews/fr/search-settings.webp)
-*Profils de recherche par IDE, index vectoriel modulable `ONNX CPU / Ollama GPU / Gemini API`, reranking `Decision / Ollama / API` et contrôles de portée inter-IDE.*
+3. **Personnalisez l'apparence et les widgets à tout moment :** Ouvrez le **Menu CrossMem** (bouton `i` dans la barre supérieure) → **Boutons et widgets** pour masquer ou afficher n'importe quel bouton de la barre supérieure ou basculer en direct entre **Thème de l'IDE** (hérite du thème et de la couleur d'accent actifs d'AntiGravity) et **CrossMem par défaut** (émeraude classique).
 
----
+![Menu AntiGravity Features en thème natif (fr)](../assets/previews/fr/menu.webp)
+*Le Menu CrossMem repensé dans AntiGravity (Thème natif de l'IDE) : « Mémoire automatique active », Boutons et widgets, Langue, Modèles et clés, Diagnostics, Mises à jour, Wrapped 2026 et Assistant de configuration.*
 
-## 🧠 2. Mémoire de projet « Chronicle », projets natifs et branches de chat
-
-**Pourquoi c'est mieux que de repartir de zéro à chaque session :** Chaque nouveau chat oublie les règles d'architecture, et les longs fils enfouissent les décisions sous les sorties d'outils. Propulsé par [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) intégré, **Chronicle** tient à jour des fiches projet vivantes sur **3 plans économes en tokens** (`Focus` faits L3 complets · `Arrière-plan` 1–2 lignes · `Plus tard` titre seul `~0` token · `Archive` `0` token, réactivée automatiquement dès que vous réévoquez un ancien sujet). Un hook delta n'injecte **0 token supplémentaire** lors des tours inchangés et met à jour les fiches après chaque réponse finale sans jamais épingler seul des tâches temporaires.
-
-![Mémoire Chronicle et infobulles détaillées](../assets/previews/fr/chronicle.webp)
-*Tiroir Mémoire de projet dans AntiGravity — sélecteur natif de projets, plans Focus/Arrière-plan/Plus tard, Branches de chat isolées et infobulles `?` en langage clair sur chaque option.*
-
-### Conçu pour les projets multi-dossiers, les essais privés et le flux inter-IDE
-- **Entités de projet natives de l'IDE (par Project ID) :** Lit les vrais projets AntiGravity (`agy:<uuid>`) et Codex (`codex:<uuid>`) — gère les **projets à 0 dossier**, **multi-dossiers** et **plusieurs projets distincts partageant un même dossier** sans collision.
-- **Isolation stricte des chats autonomes (`🔒 Chat autonome`) :** Les chats hors projet restent isolés un par un sans aucune fuite. Rattachez n'importe quel chat autonome à un projet (`manual_project_lock = 1`) ou cliquez sur **« 🚀 Migrer vers un chat de projet »** (utilise le `CreateConversation` officiel / Handoff sans perte — sans jamais modifier les fichiers binaires `.db`/Protobuf d'AntiGravity).
-- **Branches de chat et « ↗ Fusionner la branche (N) » :** Testez des pistes risquées dans une **Branche de chat** privée sans toucher à la mémoire partagée du projet. Quand c'est prêt, cliquez sur **« ↗ Fusionner la branche »** pour examiner les recoupements et trancher fiche par fiche (`Remplacer la carte du projet`, `Garder les deux`, `Conserver la carte du projet`, `Ignorer`) avec historique complet des révisions.
-
-![Fusion de branche et résolution de conflits](../assets/previews/fr/branch-merge.webp)
-*Revue des conflits d'une Branche de chat — comparez chaque fiche modifiée côte à côte et choisissez Remplacer, Garder les deux, Conserver la carte du projet ou Ignorer avant de fusionner.*
-
-- **Interface 1-pour-1 identique dans Codex et Claude :** Ouvrez exactement la même interface de Mémoire de projet, de Recherche et de `/compact` dans Codex Desktop ou Claude Code — strictement liée au chat actif de cet IDE (zéro fuite inter-IDE).
-
-![Interface unifiée CrossMem 1-pour-1](../assets/previews/fr/crossmem-unified.webp)
-*Interface CrossMem v1.8 identique 1-pour-1 avec barre supérieure fixe tournant nativement dans OpenAI Codex Desktop.*
-
-### Comment alimenter Chronicle (choisissez votre compromis)
-- **Gratuit & `0 %` de quota IDE :** Pool gratuit de clés Google Gemini API (radar `gemini-decision-1` + streaming SSE heartbeat en direct + cooldown `408/503`).
-- **Confidentialité 100 % hors ligne :** **`Ollama` / `LM Studio`** en local — aucune donnée ne quitte jamais votre machine.
-- **Zéro clé API :** **CLI par abonnement (`agy`, `codex`, `claude`, `gemini`)** avec découverte automatique des modèles en direct.
-- **Tandem combiné *(Recommandé)* :** `gemini-decision-1` gratuit filtre le bruit en `~0.4 s` (`0 %` quota IDE), tandis que votre meilleur modèle CLI/API ne s'éveille que sur les tours d'architecture décisifs.
+![Boutons et sélecteur de thème en direct AntiGravity Features (fr)](../assets/previews/fr/widgets-theme.webp)
+*Paramètres Boutons et widgets : activez/désactivez chaque contrôle de la barre supérieure, les signets de chat et les barres de quota, et basculez en direct entre Thème natif de l'IDE et CrossMem par défaut.*
 
 ---
 
-## ✂️ 3. Smart `/compact` et Radiographie du contexte (`<4 ms`)
+## 🔍 1. Recherche multi-IDE en 4 couches (`Ctrl+Shift+F` / `⌘⇧F`) et documents locaux
 
-**Pourquoi il bat le `/compact` par défaut :** Le compactage automatique intégré résume votre échange en coulisses — en supprimant souvent la contrainte exacte ou le détail de bug dont vous avez encore besoin.
-- **Radiographie du contexte en direct (`<4 ms`) :** Jauge compacte dans la barre supérieure (`[ ▓▓▓░░ 24% ]`) + répartition (`Base / Chat / Outils / Médias`), modèle actif, taux de succès du cache et seuil d'alerte personnalisable (`50%–95%`).
-- **Smart `/compact` interactif :** Extrait des thèses atomiques **+ descriptions médias `L0` différées** (captures d'écran, PDF, audio) afin que vous choisissiez **`Garder tout / 1 ligne / Ignorer`** par sujet avec aperçu en direct du gain (`75–89 %`), puis déclenche proprement le `/compact` natif d'AntiGravity — ou copie un briefing **Handoff** sans perte pour repartir sur un nouveau chat.
-- **Moteur IA interchangeable :** Fonctionne avec votre clé gratuite Gemini API (`0 %` quota IDE), Ollama 100 % hors ligne, l'API OpenAI/Anthropic ou une CLI par abonnement.
+**Pourquoi c'est indispensable :** Appuyez sur `Ctrl+Shift+F` (`⌘⇧F` sur macOS) pour chercher **dans chaque conversation, fiche de Mémoire de Projet et fichier local `PDF / DOCX / XLSX / Markdown` sur AntiGravity, Codex, Claude, OpenCode et Kiro en `<50 ms`** — sans brûler vos tours d'abonnement à fouiller des journaux bruts.
+- **Couche 1 (`FTS5 BM25+`) + Couche 2 (`Graphe de relations`, `~3 ms`) :** Recherche instantanée par mots-clés et graphe de fichiers/symboles (`0` clé, 100 % hors ligne).
+- **Couche 3 (Vecteurs sémantiques partagés via courtier ONNX) :** Recherche par sens et synonymes dans les discussions et fiches mémoire (`EmbeddingGemma 2` `180 Mo` CPU par défaut, `BGE-M3 1024d` CPU, `Ollama GPU` ou `Gemini API`).
+- **Couche 4 (Reclassement de précision) :** Réordonne le top 12 des résultats avec **`gemini-decision-1` gratuit (`~0,3 s`, `0` token de sortie)**, **`Ollama` hors ligne** ou un **LLM par API** rapide (ne consomme jamais les quotas CLI `5h/1w`).
+
+![Recherche multi-IDE en 4 couches AntiGravity Features (fr)](../assets/previews/fr/search.webp)
+*Recherche multi-IDE en `<50 ms` couvrant les fiches mémoire, les messages de discussion multi-IDE et les fichiers indexés `PDF / DOCX / Markdown` avec filtres complets de source et d'interlocuteur.*
 
 ---
 
-## 🌍 4. 12 langues, quotas `5h/1w`, signets de chat et confort quotidien
+## 🧠 2. Mémoire de Projet « Chronicle », consolidation au repos et branches de chat
 
-- **Traduction native de l'IDE en 12 langues (`0` clé) :** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`9 270+` termes d'interface et de plugin par langue, détection auto de l'OS, chargement différé dans IndexedDB).
-- **Barres de quota `5h / 1w` toujours visibles** (par [@BasimovIF-AI](https://github.com/BasimovIF-AI)) : Barres en direct émeraude (`5h`) et indigo (`1w`) via `agy usage --json` juste à côté du sélecteur de modèle — synchronisation instantanée au changement de modèle.
-- **[@Vldmrkh](https://github.com/Vldmrkh)** — correctif du hook `Stop` Claude Code ([crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)) et parseur incrémental **Kiro IDE** ([crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)).
-- **Diagnostics et idées de la communauté :** **[@DiMaSta16](https://github.com/DiMaSta16)** (analyse Remote-SSH `remoteWindowSecurity.js`, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)), **[@Soodoqie](https://github.com/Soodoqie)** ([Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)), **[@kuko21061-prog](https://github.com/kuko21061-prog)** ([Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)) et **Nilesh Sharma** (`maxChars`).
-- **Signets de chat locaux (`🔖`) :** Épinglez n'importe quel message avec un libellé en ligne juste à côté de votre curseur pour revenir aux décisions clés en 1 clic (strictement par chat, zéro encombrement).
-- **Finitions du quotidien :** Préréglages de largeur de chat (`Std / 960px / 1200px / Full`), export Markdown `.md` en 1 clic, **Visite guidée interactive en 7 étapes** + `/guide` local en 12 langues, **AntiGravity Wrapped 2026** (13 diapositives locales + carte PNG respectueuse de la vie privée), persistance multi-écrans, restauration depuis la barre système Windows, ainsi que `codesign` et `mac_updater.cjs` sur macOS.
+**Pourquoi c'est indispensable :** Les nouveaux chats oublient l'architecture de la veille, et les discussions géantes enterrent les règles sous des journaux d'outils. Propulsé par [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem) intégré, **Chronicle** maintient des fiches vivantes sur **3 plans économes en tokens** (`Focus` faits complets L3 · `Background` 1–2 lignes · `Later` titre seul `~0` token · `Archive` `0` token, réveillé automatiquement dès que vous réévoquez un ancien sujet).
+- **Projets natifs et isolation autonome :** Lit les vrais identifiants de projet sur les 5 IDE (sûr pour 0 dossier, multi-dossiers et dossiers partagés). Les chats sans projet restent strictement isolés (`🔒 Chat autonome`) tant qu'ils ne sont pas liés.
+- **Consolidation au repos (« Tidy Memory ») + Annulation en 1 clic :** Archive sans risque les plans terminés, fusionne les doublons, resserre les résumés verbeux et signale les `linked_files` absents du disque sans entamer les quotas CLI.
+- **Garde-fou proactif anti-contradictions :** Repère les conflits avec les règles épinglées et les pistes ayant déjà échoué via `gemini-decision-1` (`~98–99 %` de précision).
+- **Branches de chat et « Fusionner la branche » :** Testez des hypothèses risquées en privé, puis arbitrez les conflits fiche par fiche avant d'intégrer le résultat dans la mémoire partagée du projet.
+
+![Mémoire de Projet Chronicle AntiGravity Features (fr)](../assets/previews/fr/memory.webp)
+*Mémoire de Projet dans AntiGravity : « Mémoire automatique », « Ce que voit l'IA », bascule `Projet / Ce chat`, compteurs de plans `Focus / Background / Later / Archive`, filtre 5 IDE, règles épinglées et « Fusionner la branche ».*
+
+---
+
+## ✂️ 3. Smart `/compact` interactif et Context X-Ray en direct (`<4 ms`)
+
+**Pourquoi c'est indispensable :** L'auto-compactage intégré résume silencieusement en arrière-plan et supprime souvent des règles essentielles.
+- **Context X-Ray en direct (`<4 ms`) :** Jauge compacte dans la barre supérieure (`42 %`) + répartition (`Base / Chat / Outils / Médias`), modèle actif, taux de succès du cache et seuil d'alerte personnalisable (`50 %–95 %`).
+- **Smart `/compact` interactif et menu slash `/smartcompact` :** Tapez `/sm` ou cliquez sur la barre de contexte pour extraire des thèses atomiques + des descriptions média `L0` paresseuses, choisissez **`Keep / Brief / Drop`** par sujet avec aperçu des économies en direct (`75–89 %`) et déclenchez un compactage propre ou un transfert sans perte.
+
+![Smart Compact interactif AntiGravity Features (fr)](../assets/previews/fr/compact.webp)
+*Smart `/compact` interactif : jauge d'économies en direct `84.2k → 14.2k (≈−83 %)`, modèle actif routé, étiquettes de sujet en couleur et tri `Keep / Brief / Drop` par sujet.*
+
+---
+
+## 🌍 4. 12 langues, thème natif de l'IDE, quotas `5h/1w` et confort quotidien
+
+- **Traduction native de l'IDE et des plugins en 12 langues (`0` clé) :** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`10 000+` clés UI et plugins, détection auto de l'OS, chargement paresseux dans IndexedDB, 100 % vérifié en CI).
+- **Thème natif de l'IDE en direct et sélecteur :** S'adapte automatiquement à chaque thème clair et sombre d'AntiGravity (y compris les couleurs d'accent personnalisées), avec bascule en 1 clic vers l'émeraude classique de CrossMem quand vous le souhaitez.
+- **Barres de quota modèle `5h / 1w` toujours visibles** (par [@BasimovIF-AI](https://github.com/BasimovIF-AI)) : Barres en direct d'utilisation `5h` et `1w` juste à côté du sélecteur de modèle, synchronisées instantanément lors d'un changement de modèle.
+- **Signets locaux de discussion (`🔖`) :** Marquez les prompts et réponses clés à la fois dans le chat principal et dans les branches latérales `/btw` pour y sauter en 1 clic.
+- **Finitions au quotidien :** Préréglages de largeur de chat (`Std / 960px / 1200px / Complet`), export Markdown `.md` en 1 clic, résumé multi-IDE **Wrapped 2026**, séparation dans la barre des tâches Windows 11 via `AppUserModelID`, restauration depuis la zone de notification, sidecar MCP officiel `plugin://` sous Remote-SSH et `codesign` + `mac_updater.cjs` pour macOS.
 
 <details>
-<summary>✨ Galerie : Spotlight « Nouveautés », aperçus en 12 langues et démonstration YouTube</summary>
-
-![Nouveautés Spotlight v5.4](../assets/preview-spotlight-v54.png)
+<summary>✨ Galerie : Localisation d'AntiGravity en 12 langues et visite guidée YouTube</summary>
 
 ![Localisation multilingue RU, ZH-CN, JA, ES](../assets/preview-multilang.png)
 
 ![Localisation multilingue KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
 
-[![Regarder la démonstration sur YouTube (12 langues)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![Voir la présentation sur YouTube (12 langues)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
 
 </details>
 
 ---
 
-## 🤖 Hub de modèles et 4 préréglages de moteurs prêts à l'emploi
-
-Ouvrez **`(i) → Modèles`** pour combiner librement les moteurs (toutes les clés API restent locales avec les permissions `0600` ; Gemini/Gemma utilisent le streaming heartbeat en direct `:streamGenerateContent?alt=sse` avec cooldown automatique `408/503`) :
-
-![Modèles et abonnements CLI](../assets/previews/fr/models-cli.webp)
-*Hub de modèles avec pool gratuit Gemini API, Ollama 100 % hors ligne, découverte en direct des abonnements CLI et routage de tâches en tandem.*
+## 🤖 4 préréglages moteur prêts à l'emploi
 
 | Préréglage | Ce que vous connectez | Quota IDE utilisé | Ce que vous obtenez |
 | :--- | :--- | :---: | :--- |
-| **1. Hors ligne sans clé** *(Par défaut)* | Rien | `0%` | Interface 12 langues, barres de quota `5h/1w`, recherche `<50 ms` FTS5 + Graphe, vecteurs ONNX (option), Radiographie du contexte, Signets, Wrapped 2026. |
-| **2. Cloud gratuit (`0 %` quota IDE)** | Clé(s) gratuite(s) Google Gemini API | **`0%`** | Tout ce qui précède + Mémoire de projet Chronicle, Smart `/compact`, Decision Rerank en `~0.3 s`, heartbeat SSE en direct et pool multi-clés. |
-| **3. PC local 100 % privé** | `Ollama` / `LM Studio` en local | `0%` | Mémoire IA complète, vecteurs sémantiques GPU (`bge-m3`/`qwen3-embedding`), Rerank hors ligne et Smart `/compact` — **0 octet ne quitte votre machine**. |
-| **4. Tandem combiné *(Recommandé)*** | `Gemini Decision` gratuit + CLI par abonnement ou API | Minimal | Le radar gratuit en `0.4 s` filtre et réordonne ; votre meilleur modèle CLI/API ne s'active que sur les tours importants. |
+| **1. Hors ligne sans clé** *(Par défaut)* | Rien | `0 %` | Interface 12 langues, Thème natif, barres de quota `5h/1w`, recherche `<50 ms` FTS5 + Graphe + CPU `EmbeddingGemma 2`, indexation PDF/DOCX/XLSX, Context X-Ray, Signets, Wrapped 2026. |
+| **2. Cloud gratuit (`0 %` quota IDE)** | Clé(s) gratuite(s) Google Gemini API | **`0 %`** | Tout ce qui précède + Mémoire de Projet Chronicle, Tidy Memory, Garde-fou anti-contradictions, Smart `/compact`, reclassement `gemini-decision-1` en `~0,3 s` (`10 000 req/jour`), battement SSE en direct et pool multi-clés. |
+| **3. PC local 100 % privé** | `Ollama` / `LM Studio` local (`>= 8B`) | `0 %` | Mémoire IA complète, vecteurs sémantiques GPU (`bge-m3` / `qwen3-embedding`), reclassement hors ligne et Smart `/compact` — **0 octet ne quitte votre machine**. |
+| **4. Tandem combiné *(Recommandé)*** | `Gemini Decision` gratuit + CLI d'abonnement (`agy`/`codex`/`claude`) ou API (`NVIDIA NIM` / OpenAI / Anthropic) | Minimal | Le radar gratuit de `0,4 s` gère le filtrage et le reclassement ; votre modèle le plus puissant n'intervient que sur les tours d'architecture importants via le pool CLI multiplexé à chaud. |
 
 ---
 
-## 🔄 Mises à jour fluides (Hot Backend Handoff) et canaux Stable / Beta
+## 🖥️ Compatibilité des plateformes et IDE (état réel)
 
-- **Hot Backend Handoff (zéro redémarrage) :** Les mises à jour du backend (`index.js`) et de CrossMem intégré passent le relais à chaud via le démon HTTP local (`~0.7 s`, zéro processus zombie, MCP stdio reste connecté) — **aucun redémarrage de l'IDE requis** pour les mises à jour backend.
-- **Canaux Stable et Beta :** Tout le monde reste sur **Stable** (`main`) par défaut. Activez **`Info → Mises à jour bêta (accès anticipé)`** pour recevoir les préversions `beta` (également marquées `Pre-release` sur GitHub Releases).
-- **Politique Spotlight discrète :** **`✨ Nouveautés`** reste toujours rouvrable depuis le menu Info et ne vous dérange jamais lors des correctifs, des bêtas ou le jour de la première installation.
+| Cible | Statut | Détails |
+| :--- | :---: | :--- |
+| **Windows 10 / 11** | ✅ **Vérifié** | Testé au quotidien : interface complète d'AntiGravity, Hot Backend Handoff, restauration depuis la barre système, `exit_patcher` via Explorer COM, barre supérieure sans patch Codex et widget OpenCode. |
+| **macOS** | ✅ **Vérifié** | Vérifié en direct sur de vrais Mac (`codesign`, `mac_updater.cjs`, raccourcis natifs `⌘⇧F`/`⌘Q` et prise en charge Codex dans `ChatGPT.app` par [@MrRay57](https://github.com/MrRay57)). |
+| **Linux** | ✅ **Testé en CI** | Installation complète, build et suite E2E Playwright sous Chromium headless vérifiés sur `ubuntu-latest` *(l'application Codex Desktop est réservée à Win/macOS)*. |
+| **Google AntiGravity 2.0** | ✅ **Principal** | Intégration native complète, traduction DOM/plugins en 12 langues, Thème natif de l'IDE, signets `/btw`, sidecar MCP `plugin://` sous Remote-SSH et Autodiagnostic. |
+| **Codex, Claude et OpenCode** | ✅ **Principal** | CrossMem v1.12.18 intégré partage `~/.crossmem/memory.db` et exactement la même interface 1-en-1 sur Codex, Claude Code/Desktop et OpenCode. |
+| **Kiro IDE / CLI** | 🧪 **Bêta** | Parseur incrémental `~/.kiro/sessions/`, MCP et hooks via CrossMem intégré ([crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2) par [@Vldmrkh](https://github.com/Vldmrkh)). |
 
 ---
 
-## 🔒 Confidentialité, sécurité et architecture
+## 🔄 Mises à jour fluides (Hot Backend Handoff) et canaux Stable / Bêta
 
-- **100 % local, zéro télémétrie, zéro proxy :** Aucune base cloud, aucune interception OAuth ou de compte, aucun `eval`/`new Function`, serveurs strictement sur `127.0.0.1` avec vérifications Origin/CSRF et masquage automatique des secrets.
-- **Lecture seule sur les bases de chats AntiGravity :** Ne modifie jamais les fichiers binaires `.db` ni les fichiers Protobuf de conversations AntiGravity. Consultez [`SECURITY.md`](../SECURITY.md) pour signaler une vulnérabilité en privé.
+- **Hot Backend Handoff (zéro redémarrage) :** Le backend (`index.js`) et les mises à jour de CrossMem intégré basculent à chaud via le daemon HTTP local (`~0,7 s`, zéro processus zombie, le stdio MCP reste connecté).
+- **Canaux Stable vs Bêta :** Tout le monde reste sur **Stable** (`main`) par défaut. Basculez dans **Menu CrossMem → Mises à jour** pour tester les préversions `beta` en avance.
+- **100 % local et privé :** Aucune base cloud, aucune télémétrie, serveurs exclusivement sur localhost `127.0.0.1` avec contrôles Origin/CSRF, lecture seule sur les fichiers binaires `.db`/Protobuf d'AntiGravity et rapports de diagnostic doublement expurgés strictement facultatifs. Voir [`SECURITY.md`](../SECURITY.md).
 
 <details>
-<summary>🗂️ Plan du dépôt</summary>
+<summary>🗂️ Carte du dépôt</summary>
 
 | Fichier / Dossier | Rôle |
 | :--- | :--- |
-| [`src/`](../src/) + [`build.cjs`](../build.cjs) | Constructeur UI modulaire sans dépendance (synchronisé avec `version.json`) assemblant `localization_injected.js`. |
-| [`locales/`](../locales/) | 11 packs de langues à chargement différé (`9 270+` termes chacun). |
-| [`index.js`](../index.js) | Serveur MCP local, démon Hot Backend Handoff, mise à jour auto Stable/Beta, Radiographie du contexte, Recherche et API CrossMem sur `127.0.0.1:39228`. |
-| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Passerelle vers [**CrossMem v1.8**](https://github.com/WiseYaroslav28/crossmem) intégré (projets natifs, fusion de branches, Chronicle, Smart `/compact`, pool CLI, Core Daemon unifié). |
-| [`memory_graph.js`](../memory_graph.js) / [`memory_vectors.js`](../memory_vectors.js) / [`byok_decisions.js`](../byok_decisions.js) | Graphe de relations, vecteurs ONNX optionnels et client multimodal BYOK `gemini-decision-1`. |
-| [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | Patcheur `app.asar` sûr validé par V8, remplacement sans WMI à la fermeture depuis la barre système et utilitaire macOS vérifié par signature Google. |
+| [`src/`](../src/) + [`build.cjs`](../build.cjs) | Constructeur d'UI modulaire sans dépendance (synchronisé sur `version.json`) assemblant `localization_injected.js`. |
+| [`locales/`](../locales/) | 10 packs de langue chargés à la demande (`10 000+` termes chacun, vérifiés à 100 % en CI). |
+| [`index.js`](../index.js) | Serveur MCP local, daemon Hot Backend Handoff, mise à jour auto Stable/Bêta, Context X-Ray, Recherche et API CrossMem sur `127.0.0.1:39228`. |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Passerelle intégrée [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem) (projets natifs, fusion de branches, Chronicle, Smart `/compact`, courtier ONNX, Core Daemon unifié). |
+| [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | Patcheur `app.asar` sûr validé par V8, échangeur à la fermeture depuis la barre système lancé par Explorer et outil de mise à jour macOS vérifié par signature Google. |
 
 </details>
 
 ---
 
-## 💜 Soutenir le projet
+## 💜 Soutenir et faire un don
 
-Si **AntiGravity Features (Toolkit)** vous fait gagner du temps chaque jour, laissez une ⭐ **étoile sur GitHub** ou soutenez son développement :
+Si **AntiGravity Features (Toolkit)** vous fait gagner du temps chaque jour, laissez une ⭐ **GitHub Star** ou soutenez le développement :
 
-[![Faire un don via Tribute Web](https://img.shields.io/badge/💳_Cartes_bancaires_(Monde_%26_CEI)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/Wiv)
-[![Faire un don via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Cartes-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dWiv)
+[![Donate via Tribute Web](https://img.shields.io/badge/💳_Bank_Cards_(Global_%26_CIS)-Tribute_Web-a855f7?style=for-the-badge)](https://web.tribute.tg/d/Wiv)
+[![Donate via Telegram](https://img.shields.io/badge/✈️_Telegram_Tribute-Stars_%26_Cards-2CA5E0?style=for-the-badge)](https://t.me/tribute/app?startapp=dWiv)
 
 - **💳 Cartes bancaires (Web) :** [https://web.tribute.tg/d/Wiv](https://web.tribute.tg/d/Wiv)
-- **✈️ Telegram (Cartes & Telegram Stars) :** [https://t.me/tribute/app?startapp=dWiv](https://t.me/tribute/app?startapp=dWiv)
+- **✈️ Telegram (Cartes et Telegram Stars) :** [https://t.me/tribute/app?startapp=dWiv](https://t.me/tribute/app?startapp=dWiv)
 - **💎 Crypto (Ethereum `ETH` / `ERC-20` `USDT`, `USDC`) :** `0x729D819802EF2B8Eaab8eE7F0431fE1d288E6688`
 
 ---
@@ -224,7 +230,9 @@ Si **AntiGravity Features (Toolkit)** vous fait gagner du temps chaque jour, lai
 
 Créé par **Yaroslav Wise ([@WiseYaroslav28](https://github.com/WiseYaroslav28))** — [YouTube](https://www.youtube.com/@Yaroslav_Wise) · [Dev.to](https://dev.to/yaroslav_wise_48c47c08c84) · [Hashnode](https://wiseyaroslav.hashnode.dev) · [Habr](https://habr.com/ru/users/Wise_Yaroslav/articles/) · [VC.ru](https://vc.ru/id6168328) · [Qiita](https://qiita.com/WiseYaroslav28) · [Velog](https://velog.io/@wiseyaroslav28/posts) · [TabNews](https://www.tabnews.com.br/Yaroslav)
 
-- **Arseniy ([@MrRay57](https://github.com/MrRay57))** — prise en charge macOS, re-signature `codesign`, [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8)), idée de Wrapped 2026 et correctif de cache CDN.
-- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — **Indicateur de quota de modèles** `5h / 1w` toujours visible via `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)) et correctif CPU Windows sans WMI pour `exit_patcher.cjs` ([Issue #12](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/12)).
+- **Arseniy ([@MrRay57](https://github.com/MrRay57))** — prise en charge macOS, `codesign` persistant dans le Trousseau et [`mac_updater.cjs`](../mac_updater.cjs) ([PR #1](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/1)–[#4](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/4), [#8](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/8), [#16](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/16)), palette de thème native AntiGravity en direct et raccourcis macOS ([PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30)), détection Codex dans `ChatGPT.app` sur macOS ([crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10)), idée Wrapped 2026 et correctif de cache CDN.
+- **[@BasimovIF-AI](https://github.com/BasimovIF-AI)** — **Indicateur de quota modèle** `5h / 1w` toujours visible via `agy usage --json` ([Issue #9](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/9), [PR #10](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/10)) et correctif CPU sans WMI sous Windows pour `exit_patcher.cjs` ([Issue #12](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/12)).
+- **[@Vldmrkh](https://github.com/Vldmrkh)** — correctif du hook `Stop` de Claude Code dans CrossMem ([crossmem#1](https://github.com/WiseYaroslav28/crossmem/pull/1)), parseur incrémental **Kiro IDE** ([crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)) et recherche sémantique de fiches / Radar GPU Ollama ([crossmem#8](https://github.com/WiseYaroslav28/crossmem/issues/8)).
+- **Diagnostics de la communauté et idées :** **[@DiMaSta16](https://github.com/DiMaSta16)** (analyse de `remoteWindowSecurity.js` sous Remote-SSH, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)), **[@Soodoqie](https://github.com/Soodoqie)** (routage local `OpenAI / Ollama` par tâche, [Issue #22](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/22)), **[@kuko21061-prog](https://github.com/kuko21061-prog)** (encodage CP1251 du menu contextuel Windows, [Issue #7](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/7)) et **Nilesh Sharma** (budget `maxChars` de lecture des tours).
 
-Distribué sous licence [MIT License](../LICENSE).
+Sous [Licence MIT](../LICENSE).
