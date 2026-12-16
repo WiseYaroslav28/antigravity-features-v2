@@ -453,6 +453,25 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     offline = true;
     await click($('#antigravity-version-btn'));
     check('offline preferences', !!ui('[data-settings-tab="preferences"]'));
+    // Switching between native IDE theme and standard CrossMem palette must apply live.
+    const swTheme = document.createElement('style');
+    swTheme.textContent = ':root {color-scheme:dark;--foreground:rgb(225, 225, 225);--popover:rgb(28, 28, 28);--primary:rgb(181, 156, 255)}';
+    document.head.append(swTheme);
+    await click(ui('[data-page="tools"]'));
+    check('theme switcher rendered', !!ui('[data-panel-theme="crossmem"]') && !!ui('[data-panel-theme="native"]'));
+    await click(ui('[data-panel-theme="crossmem"]'));
+    await wait(260);
+    check('crossmem standard theme applied live', document.documentElement.dataset.agyPanelTheme === 'crossmem' &&
+        window.__agy_toolkit_api.getSettings().panelTheme === 'crossmem' &&
+        getComputedStyle(ctxBtn.querySelector('.cm-ctx-fill')).backgroundColor === 'rgb(52, 211, 153)');
+    await click(ui('[data-panel-theme="native"]'));
+    await wait(260);
+    check('native IDE theme restored live', document.documentElement.dataset.agyPanelTheme === 'native' &&
+        window.__agy_toolkit_api.getSettings().panelTheme === 'native' &&
+        getComputedStyle(ctxBtn.querySelector('.cm-ctx-fill')).backgroundColor === 'rgb(181, 156, 255)');
+    swTheme.remove();
+    const backBtn = [...panel.shadowRoot.querySelectorAll('button.cm-icon-btn')].find(b => b.textContent.trim() === '\u2190');
+    await click(backBtn);
     await click(ui('[data-page="chat"]'));
     await click(ui('[data-chat-width="wider"]'));
     check('offline native settings', window.__agy_toolkit_api.getSettings().chatWidth==='wider');

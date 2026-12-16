@@ -407,9 +407,68 @@ function initLanguageSwitcher() {
 
     `;
     style.textContent += desktop.agyCss;
-    // Keep the host palette outside the replaceable CrossMem snapshot. Document
-    // rules on the shadow host take precedence over its internal :host defaults.
-    style.textContent += `
+    document.head.appendChild(style);
+    // Keep the two palettes in mutually exclusive <style> elements so neither can
+    // fight the other over CSS specificity in light or dark mode.
+    for (const oldId of ['agy-cm-standard-theme-style', 'agy-cm-native-theme-style']) {
+        const prev = document.getElementById(oldId);
+        if (prev) prev.remove();
+    }
+    const standardThemeStyle = document.createElement('style');
+    standardThemeStyle.id = 'agy-cm-standard-theme-style';
+    standardThemeStyle.textContent = `
+        #antigravity-topbar-controls, #agy-lang-dropdown,
+        .agy-model-quota-wrap, #agy-quota-popover, #agy-ctx-alert-toast, #agy-bm-popover,
+        #agy-ctx-popover, .agy-star-toast, .agy-wn-toast, #agy-cm-slash-menu {
+            --cm-bg: #0f131b;
+            --cm-fg: #e6edf3;
+            --cm-surface: #141822;
+            --cm-card: #191f2c;
+            --cm-muted: #94a3b8;
+            --cm-hover: rgba(255, 255, 255, 0.06);
+            --cm-border: rgba(255, 255, 255, 0.12);
+            --cm-border-strong: rgba(255, 255, 255, 0.26);
+            --cm-emerald: #34d399;
+            --cm-emerald-solid: #10b981;
+            --cm-emerald-bg: rgba(16, 185, 129, 0.16);
+            --cm-emerald-bd: rgba(52, 211, 153, 0.45);
+            --cm-pill-bg: rgba(255, 255, 255, 0.055);
+            --cm-pill-bd: rgba(255, 255, 255, 0.13);
+            --cm-pill-hover: rgba(255, 255, 255, 0.11);
+            --cm-ctx-bg: rgba(16, 17, 22, 0.85);
+            --cm-info-fg: #cbd5e1;
+            --cm-amber: #fbbf24;
+            --cm-danger: #f87171;
+        }
+        :is(html, body):is(.light, [data-theme="light"]) :is(
+            #antigravity-topbar-controls, #agy-lang-dropdown,
+            .agy-model-quota-wrap, #agy-quota-popover, #agy-ctx-alert-toast, #agy-bm-popover,
+            #agy-ctx-popover, .agy-star-toast, .agy-wn-toast, #agy-cm-slash-menu) {
+            --cm-bg: #ffffff;
+            --cm-fg: #0f172a;
+            --cm-surface: #ffffff;
+            --cm-card: #f8fafc;
+            --cm-muted: #475569;
+            --cm-hover: rgba(15, 23, 42, 0.05);
+            --cm-border: rgba(15, 23, 42, 0.14);
+            --cm-border-strong: rgba(15, 23, 42, 0.28);
+            --cm-emerald: #059669;
+            --cm-emerald-solid: #059669;
+            --cm-emerald-bg: rgba(5, 150, 105, 0.12);
+            --cm-emerald-bd: rgba(5, 150, 105, 0.38);
+            --cm-pill-bg: rgba(15, 23, 42, 0.045);
+            --cm-pill-bd: rgba(15, 23, 42, 0.16);
+            --cm-pill-hover: rgba(15, 23, 42, 0.09);
+            --cm-ctx-bg: #f1f5f9;
+            --cm-info-fg: #475569;
+            --cm-amber: #b45309;
+            --cm-danger: #dc2626;
+        }
+    `;
+    document.head.appendChild(standardThemeStyle);
+    const nativeThemeStyle = document.createElement('style');
+    nativeThemeStyle.id = 'agy-cm-native-theme-style';
+    nativeThemeStyle.textContent = `
         #antigravity-topbar-controls, #agy-crossmem-panel, #agy-lang-dropdown,
         .agy-model-quota-wrap, #agy-quota-popover, #agy-ctx-alert-toast, #agy-bm-popover,
         #agy-ctx-popover, .agy-star-toast, .agy-wn-toast, #agy-cm-slash-menu {
@@ -451,7 +510,16 @@ function initLanguageSwitcher() {
             background: var(--cm-emerald-bg); color: var(--cm-emerald); border-color: var(--cm-emerald-bd);
         }
     `;
-    document.head.appendChild(style);
+    document.head.appendChild(nativeThemeStyle);
+    let nativeAccentsStyle = null;
+    function applyPanelTheme(mode) {
+        const useNative = mode !== 'crossmem';
+        nativeThemeStyle.disabled = !useNative;
+        standardThemeStyle.disabled = useNative;
+        if (nativeAccentsStyle) nativeAccentsStyle.disabled = !useNative;
+        try { document.documentElement.dataset.agyPanelTheme = useNative ? 'native' : 'crossmem'; } catch (e) {}
+    }
+    applyPanelTheme(getToolkitSettings().panelTheme);
     document.body.appendChild(langDropdown);
     document.body.appendChild(wrapper);
 
@@ -469,6 +537,7 @@ function initLanguageSwitcher() {
     function renderToolkitControls() {
         const pill = document.getElementById('antigravity-lang-switcher');
         const ui = getToolkitSettings();
+        applyPanelTheme(ui.panelTheme);
         if (pill) pill.style.display = ui.hideLangCapsule ? 'none' : '';
         for (const [el, visible] of [
             [searchTopbarBtn, ui.showSearchButton !== false && ui.smartSearch !== false],
@@ -1094,14 +1163,16 @@ function initLanguageSwitcher() {
     }) : null;
     shortcutObserver?.observe(panelRoot, { childList: true, subtree: true });
     if (panelRoot) {
-        const accents = document.createElement('style');
-        accents.textContent = `
+        nativeAccentsStyle = document.createElement('style');
+        nativeAccentsStyle.id = 'agy-cm-native-accents-style';
+        nativeAccentsStyle.textContent = `
             #agy-crossmem-root :is(.cm-scope-btn[aria-pressed="true"], .cm-pill.on,
                 .cm-sc-tag.active, .cm-sc-seg-btn.on-keep, .cm-btn.primary) { color: var(--cm-emerald); }
             #agy-crossmem-root .cm-btn-solid-emerald { color: var(--primary-foreground, var(--cm-bg)); }
             #agy-crossmem-root .cm-tab-dot:not(.amber) { box-shadow: none; }
         `;
-        panelRoot.appendChild(accents);
+        panelRoot.appendChild(nativeAccentsStyle);
+        applyPanelTheme(getToolkitSettings().panelTheme);
     }
     window.__agy_crossmem_panel = panel;
     window.__agy_open_ai_models_tab = () => panel.open('settings', versionBtn, { settingsTab: 'models' });
@@ -1444,6 +1515,8 @@ function initLanguageSwitcher() {
             if (topbarBootMo) { try { topbarBootMo.disconnect(); topbarBootMo = null; } catch (e) {} }
             clearTimeout(topbarBootRevealTimer);
             try { langDropdown.remove(); } catch (e) {}
+            try { standardThemeStyle.remove(); } catch (e) {}
+            try { nativeThemeStyle.remove(); } catch (e) {}
         });
     }
 

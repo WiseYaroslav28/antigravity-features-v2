@@ -83,6 +83,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     contextAutoPopup: true,
     contextThreshold: 80,
     chatWidth: 'default',   // 'default' | 'wide' | 'wider' | 'full'
+    panelTheme: 'native',   // 'native' | 'crossmem'
     showSearchButton: true, showMemoryButton: true, showBookmarksButton: true, showContextButton: true,
     promptNavEnabled: true,
     quotaEnabled: true,
@@ -123,6 +124,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.contextAutoPopup = merged.contextAutoPopup !== false;
     merged.contextThreshold = Number.isFinite(thr) ? Math.min(95, Math.max(50, Math.round(thr))) : 80;
     merged.chatWidth = ['default', 'wide', 'wider', 'full'].includes(merged.chatWidth) ? merged.chatWidth : 'default';
+    merged.panelTheme = merged.panelTheme === 'crossmem' ? 'crossmem' : 'native';
     for (const key of ["showSearchButton","showMemoryButton","showBookmarksButton","showContextButton"]) merged[key] = merged[key] !== false;
     merged.promptNavEnabled = merged.promptNavEnabled !== false;
     merged.quotaEnabled = merged.quotaEnabled !== false;
