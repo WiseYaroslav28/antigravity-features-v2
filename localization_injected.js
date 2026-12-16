@@ -44629,10 +44629,14 @@ function initLanguageSwitcher() {
         #antigravity-topbar-controls .cm-chr.mode-rec:not(.rec-sync) .cm-nib { stroke: currentColor; }
         #agy-quota-popover .cm-q-head-ico { color: var(--cm-emerald); }
         #agy-quota-popover .cm-q-fill:not(.warn,.crit) { background: var(--cm-emerald); }
+        #agy-quota-popover .cm-q-group[data-active] { border-inline-start-color: var(--cm-emerald); }
         #agy-ctx-alert-toast { background: var(--cm-surface); color: var(--cm-fg); border-color: var(--cm-border); }
         #agy-ctx-alert-toast .cm-cst-body { color: var(--cm-muted); }
         #agy-ctx-alert-toast .cm-cst-btn.primary {
             background: var(--cm-emerald-bg); color: var(--cm-emerald); border-color: var(--cm-emerald-bd);
+        }
+        #agy-ctx-alert-toast .cm-cst-btn.primary:hover {
+            background: color-mix(in srgb, var(--cm-emerald) 22%, transparent);
         }
     `;
     document.head.appendChild(nativeThemeStyle);
@@ -45291,9 +45295,59 @@ function initLanguageSwitcher() {
         nativeAccentsStyle = document.createElement('style');
         nativeAccentsStyle.id = 'agy-cm-native-accents-style';
         nativeAccentsStyle.textContent = `
+            #agy-crossmem-root .cm-panel.cm-settings { --settings-mint: var(--cm-emerald); }
+            :host([data-theme="light"]) #agy-crossmem-root .cm-memory {
+                --cm-emerald: var(--primary, var(--foreground, CanvasText));
+            }
             #agy-crossmem-root :is(.cm-scope-btn[aria-pressed="true"], .cm-pill.on,
-                .cm-sc-tag.active, .cm-sc-seg-btn.on-keep, .cm-btn.primary) { color: var(--cm-emerald); }
-            #agy-crossmem-root .cm-btn-solid-emerald { color: var(--primary-foreground, var(--cm-bg)); }
+                .cm-sc-tag.active, .cm-sc-seg-btn.on-keep, .cm-btn.primary,
+                .cm-status-pill:not(.muted), .cm-tip-pop-title) { color: var(--cm-emerald); }
+            #agy-crossmem-root :is(.cm-btn-solid-emerald, .cm-settings .cm-settings-pending .cm-btn) {
+                color: var(--primary-foreground, var(--cm-bg));
+            }
+            #agy-crossmem-root .cm-profile-bar {
+                background: color-mix(in srgb, var(--cm-emerald) 6%, transparent);
+                border-color: color-mix(in srgb, var(--cm-emerald) 24%, transparent);
+            }
+            #agy-crossmem-root .cm-btn.primary:hover:not(:disabled),
+            #agy-crossmem-root .cm-lang-opt.active .cm-lang-code-tag {
+                background: color-mix(in srgb, var(--cm-emerald) 22%, transparent);
+            }
+            #agy-crossmem-root :is(.cm-mode-card.active, .cm-prov-row.active, .cm-live-banner, .cm-info-callout) {
+                background: color-mix(in srgb, var(--cm-emerald) 8%, transparent);
+                border-color: color-mix(in srgb, var(--cm-emerald) 36%, transparent);
+            }
+            #agy-crossmem-root :is(.cm-eng-item.best, .cm-prov-block.active, .cm-key-row.ok) {
+                background: color-mix(in srgb, var(--cm-emerald) 6%, transparent);
+            }
+            #agy-crossmem-root .cm-tip-callout {
+                background: color-mix(in srgb, var(--cm-emerald) 6%, transparent);
+                border-color: color-mix(in srgb, var(--cm-emerald) 25%, transparent);
+            }
+            #agy-crossmem-root :is(.cm-wiz-opt.active, .cm-dir-item.active, .cm-scope-btn.merge-cta) {
+                background: color-mix(in srgb, var(--cm-emerald) 10%, transparent);
+            }
+            #agy-crossmem-root .cm-wiz-opt.active .cm-wiz-radio {
+                background: color-mix(in srgb, var(--cm-emerald) 18%, transparent);
+            }
+            #agy-crossmem-root .cm-pm-wrap:hover {
+                border-color: color-mix(in srgb, var(--cm-emerald) 38%, transparent);
+                background: color-mix(in srgb, var(--cm-emerald) 4%, transparent);
+            }
+            #agy-crossmem-root [popover].cm-tip-pop {
+                background: var(--cm-surface);
+                color: var(--cm-fg);
+                border-color: var(--cm-emerald-bd);
+            }
+            #agy-crossmem-root .cm-wrapped-btn {
+                border-color: color-mix(in srgb, var(--cm-emerald) 36%, transparent);
+                background: linear-gradient(135deg,
+                    color-mix(in srgb, var(--cm-emerald) 14%, var(--cm-surface)),
+                    color-mix(in srgb, var(--settings-violet, #a855f7) 14%, var(--cm-surface)));
+            }
+            #agy-crossmem-root .cm-dot-sm.ok {
+                box-shadow: 0 0 6px color-mix(in srgb, var(--cm-emerald) 55%, transparent);
+            }
             #agy-crossmem-root .cm-tab-dot:not(.amber) { box-shadow: none; }
         `;
         panelRoot.appendChild(nativeAccentsStyle);
