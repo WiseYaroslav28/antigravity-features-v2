@@ -3,9 +3,9 @@
     "code": "ko",
     "name": "Korean",
     "nativeName": "한국어",
-    "rev": 8,
-    "count": 10071,
-    "version": "5.6.1"
+    "rev": 9,
+    "count": 10094,
+    "version": "5.8.7"
   },
   "dict": {
     "stop": "중지",
@@ -10078,6 +10078,29 @@
     "source repository (": "소스 저장소(",
     "specifications.": "명세.",
     "review in hub": "허브에서 검토",
-    "stop all desktop agents": "모든 데스크톱 에이전트 중지"
+    "stop all desktop agents": "모든 데스크톱 에이전트 중지",
+    "an agent needs your confirmation": "에이전트가 확인을 요청하고 있습니다",
+    "an agent needs your permission": "에이전트가 권한을 요청하고 있습니다",
+    "needs confirmation": "확인 필요",
+    "needs permission": "권한 필요",
+    "you're in control": "직접 제어 중입니다",
+    "always allow / never allow": "항상 허용 / 허용 안 함",
+    "not in the list?": "목록에 없나요?",
+    "toggle developer tools": "개발자 도구 전환",
+    "choose a passkey": "패스키 선택",
+    "passkey qr code": "패스키 QR 코드",
+    "passkeys": "패스키",
+    "connect a device": "기기 연결",
+    "connection info": "연결 정보",
+    "microphone access": "마이크 액세스",
+    "select download folder": "다운로드 폴더 선택",
+    "shared home directory": "공유 홈 디렉터리",
+    "choose another ssh config file": "다른 SSH 구성 파일 선택",
+    "this window opens it again once it has started.": "시작되면 이 창에서 다시 열립니다.",
+    "current password": "현재 비밀번호",
+    "new password": "새 비밀번호",
+    "confirm new password": "새 비밀번호 확인",
+    "accept updated host keys?": "업데이트된 호스트 키를 수락할까요?",
+    "accept updated hostkeys?": "업데이트된 호스트 키를 수락할까요?"
   }
 }

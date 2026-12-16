@@ -3,9 +3,9 @@
     "code": "fr",
     "name": "French",
     "nativeName": "Français",
-    "rev": 8,
-    "count": 10071,
-    "version": "5.6.1"
+    "rev": 9,
+    "count": 10094,
+    "version": "5.8.7"
   },
   "dict": {
     "stop": "Arrêter",
@@ -10078,6 +10078,29 @@
     "source repository (": "dépôt source (",
     "specifications.": "spécifications.",
     "review in hub": "Examiner dans le Hub",
-    "stop all desktop agents": "Arrêter tous les agents de bureau"
+    "stop all desktop agents": "Arrêter tous les agents de bureau",
+    "an agent needs your confirmation": "Un agent a besoin de votre confirmation",
+    "an agent needs your permission": "Un agent a besoin de votre autorisation",
+    "needs confirmation": "Confirmation requise",
+    "needs permission": "Autorisation requise",
+    "you're in control": "Vous avez le contrôle",
+    "always allow / never allow": "Toujours autoriser / Ne jamais autoriser",
+    "not in the list?": "Absent de la liste ?",
+    "toggle developer tools": "Afficher/masquer les outils de développement",
+    "choose a passkey": "Choisir une clé d’accès (Passkey)",
+    "passkey qr code": "Code QR de clé d’accès",
+    "passkeys": "Clés d’accès (Passkeys)",
+    "connect a device": "Connecter un appareil",
+    "connection info": "Informations de connexion",
+    "microphone access": "Accès au microphone",
+    "select download folder": "Sélectionner le dossier de téléchargement",
+    "shared home directory": "Répertoire personnel partagé",
+    "choose another ssh config file": "Choisir un autre fichier de configuration SSH",
+    "this window opens it again once it has started.": "Cette fenêtre le rouvrira une fois démarré.",
+    "current password": "Mot de passe actuel",
+    "new password": "Nouveau mot de passe",
+    "confirm new password": "Confirmer le nouveau mot de passe",
+    "accept updated host keys?": "Accepter les clés d’hôte mises à jour ?",
+    "accept updated hostkeys?": "Accepter les clés d’hôte mises à jour ?"
   }
 }

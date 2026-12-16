@@ -3,9 +3,9 @@
     "code": "uk",
     "name": "Ukrainian",
     "nativeName": "Українська",
-    "rev": 8,
-    "count": 10071,
-    "version": "5.6.1"
+    "rev": 9,
+    "count": 10094,
+    "version": "5.8.7"
   },
   "dict": {
     "stop": "Зупинити",
@@ -10078,6 +10078,29 @@
     "source repository (": "вихідному репозиторії (",
     "specifications.": "специфікацій.",
     "review in hub": "Відкрити в хабі",
-    "stop all desktop agents": "Зупинити всіх настільних агентів"
+    "stop all desktop agents": "Зупинити всіх настільних агентів",
+    "an agent needs your confirmation": "Агенту потрібне ваше підтвердження",
+    "an agent needs your permission": "Агенту потрібен ваш дозвіл",
+    "needs confirmation": "Потрібне підтвердження",
+    "needs permission": "Потрібен дозвіл",
+    "you're in control": "Керування у вас",
+    "always allow / never allow": "Завжди дозволяти / Ніколи не дозволяти",
+    "not in the list?": "Немає у списку?",
+    "toggle developer tools": "Інструменти розробника",
+    "choose a passkey": "Оберіть ключ доступу (Passkey)",
+    "passkey qr code": "QR-код ключа доступу",
+    "passkeys": "Ключі доступу (Passkeys)",
+    "connect a device": "Підключити пристрій",
+    "connection info": "Відомості про підключення",
+    "microphone access": "Доступ до мікрофона",
+    "select download folder": "Оберіть папку для завантажень",
+    "shared home directory": "Спільний домашній каталог",
+    "choose another ssh config file": "Обрати інший файл конфігурації SSH",
+    "this window opens it again once it has started.": "Це вікно відкриє його знову після запуску.",
+    "current password": "Поточний пароль",
+    "new password": "Новий пароль",
+    "confirm new password": "Підтвердьте новий пароль",
+    "accept updated host keys?": "Прийняти оновлені ключі хоста?",
+    "accept updated hostkeys?": "Прийняти оновлені ключі хоста?"
   }
 }

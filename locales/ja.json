@@ -3,9 +3,9 @@
     "code": "ja",
     "name": "Japanese",
     "nativeName": "日本語",
-    "rev": 8,
-    "count": 10071,
-    "version": "5.6.1"
+    "rev": 9,
+    "count": 10094,
+    "version": "5.8.7"
   },
   "dict": {
     "stop": "停止",
@@ -10078,6 +10078,29 @@
     "source repository (": "ソースリポジトリ（",
     "specifications.": "仕様。",
     "review in hub": "ハブで確認",
-    "stop all desktop agents": "すべてのデスクトップエージェントを停止"
+    "stop all desktop agents": "すべてのデスクトップエージェントを停止",
+    "an agent needs your confirmation": "エージェントが確認を求めています",
+    "an agent needs your permission": "エージェントが許可を求めています",
+    "needs confirmation": "確認が必要",
+    "needs permission": "許可が必要",
+    "you're in control": "あなたが操作中です",
+    "always allow / never allow": "常に許可 / 許可しない",
+    "not in the list?": "リストにありませんか？",
+    "toggle developer tools": "開発者ツールの切り替え",
+    "choose a passkey": "パスキーを選択",
+    "passkey qr code": "パスキー QR コード",
+    "passkeys": "パスキー",
+    "connect a device": "デバイスを接続",
+    "connection info": "接続情報",
+    "microphone access": "マイクへのアクセス",
+    "select download folder": "ダウンロード先フォルダを選択",
+    "shared home directory": "共有ホームディレクトリ",
+    "choose another ssh config file": "別の SSH 設定ファイルを選択",
+    "this window opens it again once it has started.": "起動すると、このウィンドウで再度開きます。",
+    "current password": "現在のパスワード",
+    "new password": "新しいパスワード",
+    "confirm new password": "新しいパスワードを確認",
+    "accept updated host keys?": "更新されたホストキーを受け入れますか？",
+    "accept updated hostkeys?": "更新されたホストキーを受け入れますか？"
   }
 }
