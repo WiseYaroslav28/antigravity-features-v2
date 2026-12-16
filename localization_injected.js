@@ -39880,7 +39880,7 @@ function initToolkitFeatures() {
             width: 382px;
             max-width: calc(100vw - 24px);
             z-index: 6620;
-            border-color: rgba(52, 211, 153, 0.36);
+            border-color: var(--cm-emerald-bd);
             box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.22);
         }
         .agy-wn-sub {
@@ -39891,8 +39891,8 @@ function initToolkitFeatures() {
         .agy-wn-box {
             padding: 7px 9px;
             border-radius: 8px;
-            background: rgba(16, 185, 129, 0.07);
-            border: 1px solid rgba(52, 211, 153, 0.22);
+            background: var(--cm-emerald-bg);
+            border: 1px solid var(--cm-emerald-bd);
             font-size: 11px;
             line-height: 1.42;
             display: flex;
@@ -39920,15 +39920,15 @@ function initToolkitFeatures() {
             line-height: 1.38;
         }
         .agy-mini-btn.wn-cta {
-            background: rgba(16, 185, 129, 0.18);
-            border-color: rgba(52, 211, 153, 0.48);
-            color: #6ee7b7;
+            background: var(--cm-emerald-bg);
+            border-color: var(--cm-emerald-bd);
+            color: var(--cm-emerald);
             font-weight: 600;
         }
         .agy-mini-btn.wn-cta:hover {
-            background: rgba(16, 185, 129, 0.28);
-            border-color: rgba(52, 211, 153, 0.7);
-            color: #a7f3d0;
+            background: var(--cm-pill-hover);
+            border-color: var(--cm-emerald-bd);
+            color: var(--cm-fg);
         }
 
         /* Optional Hide Upgrade to AI Ultra / Pro promo banner (React-safe, reversible) */
@@ -40136,7 +40136,7 @@ function initToolkitFeatures() {
     const welcomeToast = document.createElement('div');
     welcomeToast.id = 'agy-welcome-toast';
     welcomeToast.className = 'agy-ctx-alert-toast agy-star-toast';
-    welcomeToast.style.borderColor = 'rgba(52, 211, 153, 0.38)';
+    welcomeToast.style.borderColor = 'var(--cm-emerald-bd)';
     document.body.appendChild(welcomeToast);
 
     // One-Time Major Release "What's New" Feature Discovery Toast (12 languages)
@@ -41582,12 +41582,12 @@ function initToolkitFeatures() {
         const laterLbl = shared.prefLater || 'Later';
         welcomeToast.innerHTML = `
             <div class="agy-star-toast-head">
-                <span class="agy-star-toast-title"><span style="color:#34d399;display:inline-flex;">✦</span><span>${escapeHtmlSafe(title)}</span></span>
+                <span class="agy-star-toast-title"><span style="color:var(--cm-emerald);display:inline-flex;">✦</span><span>${escapeHtmlSafe(title)}</span></span>
                 <span class="agy-ctx-pop-close" id="agy-wlt-x" role="button" tabindex="0">✕</span>
             </div>
             <div class="agy-ctx-alert-body">${escapeHtmlSafe(body)}</div>
             <div class="agy-star-toast-actions">
-                <button type="button" class="agy-mini-btn star-cta" id="agy-wlt-start" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.16);color:#34d399;"><span>${escapeHtmlSafe(startLbl)}</span></button>
+                <button type="button" class="agy-mini-btn star-cta" id="agy-wlt-start" style="border-color:var(--cm-emerald-bd);background:var(--cm-emerald-bg);color:var(--cm-emerald);"><span>${escapeHtmlSafe(startLbl)}</span></button>
                 <button type="button" class="agy-mini-btn" id="agy-wlt-later">${escapeHtmlSafe(laterLbl)}</button>
             </div>
         `;
@@ -41958,7 +41958,7 @@ function initToolkitFeatures() {
     function renderWhatsNewToast() {
         whatsNewToast.innerHTML = `
             <div class="agy-star-toast-head">
-                <span class="agy-star-toast-title"><span style="color:#34d399;">✨</span><span>${wnText('title')}</span></span>
+                <span class="agy-star-toast-title"><span style="color:var(--cm-emerald);">✨</span><span>${wnText('title')}</span></span>
                 <span class="agy-ctx-pop-close" id="agy-wn-x" role="button" tabindex="0">✕</span>
             </div>
             <div class="agy-wn-sub">${wnText('sub')}</div>
@@ -43420,8 +43420,8 @@ function initToolkitFeatures() {
     slashMenuEl.setAttribute('translate', 'no');
     slashMenuEl.style.cssText = [
         'position:fixed', 'z-index:2147483647', 'display:none', 'flex-direction:column', 'gap:3px',
-        'padding:6px', 'border-radius:12px', 'background:#141822', 'color:#e6edf3',
-        'border:1px solid rgba(52,211,153,0.42)', 'box-shadow:0 16px 40px rgba(0,0,0,0.55)',
+        'padding:6px', 'border-radius:12px', 'background:var(--cm-surface)', 'color:var(--cm-fg)',
+        'border:1px solid var(--cm-emerald-bd)', 'box-shadow:0 16px 40px rgba(0,0,0,0.55)',
         'font:12.5px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
         'box-sizing:border-box', 'pointer-events:auto', 'user-select:none'
     ].join(';');
@@ -43476,24 +43476,24 @@ function initToolkitFeatures() {
             row.style.cssText = [
                 'display:flex', 'align-items:center', 'justify-content:space-between', 'gap:10px',
                 'width:100%', 'padding:7px 10px', 'border-radius:8px', 'border:none', 'cursor:pointer',
-                'text-align:left', 'font:inherit', 'color:#e6edf3',
-                active ? 'background:rgba(16,185,129,0.18);outline:1px solid rgba(52,211,153,0.42)' : 'background:transparent'
+                'text-align:left', 'font:inherit', 'color:var(--cm-fg)',
+                active ? 'background:var(--cm-emerald-bg);outline:1px solid var(--cm-emerald-bd)' : 'background:transparent'
             ].join(';');
             const left = document.createElement('span');
             left.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;';
             const badge = document.createElement('span');
             badge.textContent = it.icon;
-            badge.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:rgba(16,185,129,0.16);color:#34d399;font-size:11.5px;flex-shrink:0;';
+            badge.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--cm-emerald-bg);color:var(--cm-emerald);font-size:11.5px;flex-shrink:0;';
             const title = document.createElement('strong');
             title.textContent = it.cmd;
-            title.style.cssText = 'color:#ecfdf5;font-weight:600;white-space:nowrap;flex-shrink:0;';
+            title.style.cssText = 'color:var(--cm-fg);font-weight:600;white-space:nowrap;flex-shrink:0;';
             const desc = document.createElement('span');
             desc.textContent = it.desc;
-            desc.style.cssText = 'color:#94a3b8;font-size:11.8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+            desc.style.cssText = 'color:var(--cm-muted);font-size:11.8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
             left.append(badge, title, desc);
             const kbd = document.createElement('span');
             kbd.textContent = active ? '↵' : '';
-            kbd.style.cssText = 'color:#34d399;font-size:11.5px;font-weight:700;flex-shrink:0;';
+            kbd.style.cssText = 'color:var(--cm-emerald);font-size:11.5px;font-weight:700;flex-shrink:0;';
             row.append(left, kbd);
             row.addEventListener('pointerenter', () => {
                 if (slashMenuIdx !== idx) {
@@ -44437,27 +44437,27 @@ function initLanguageSwitcher() {
             font-weight: 700;
         }
         .agy-lang-option.selected .agy-lang-code-tag {
-            background: rgba(16, 185, 129, 0.18);
-            color: #34d399;
+            background: var(--cm-emerald-bg);
+            color: var(--cm-emerald);
         }
         .agy-lang-os-badge {
             font-size: 9px;
             padding: 1px 5px;
             border-radius: 9999px;
-            background: rgba(99, 102, 241, 0.16);
-            color: #a5b4fc;
+            background: var(--cm-emerald-bg);
+            color: var(--cm-emerald);
             font-weight: 600;
         }
         .agy-lang-check {
-            color: #34d399;
+            color: var(--cm-emerald);
             font-size: 11px;
             font-weight: 700;
         }
         /* The common .cm-info supplies the button. AGY owns its update state. */
         .topbar-controls-wrapper.show-popup .version-status-btn {
-            background: rgba(16, 185, 129, 0.14);
-            border-color: rgba(52, 211, 153, 0.48);
-            color: #34d399;
+            background: var(--cm-emerald-bg);
+            border-color: var(--cm-emerald-bd);
+            color: var(--cm-emerald);
         }
         .version-status-btn .agy-settings-svg {
             pointer-events: none;
@@ -44518,6 +44518,50 @@ function initLanguageSwitcher() {
 
     `;
     style.textContent += desktop.agyCss;
+    // Keep the host palette outside the replaceable CrossMem snapshot. Document
+    // rules on the shadow host take precedence over its internal :host defaults.
+    style.textContent += `
+        #antigravity-topbar-controls, #agy-crossmem-panel, #agy-lang-dropdown,
+        .agy-model-quota-wrap, #agy-quota-popover, #agy-ctx-alert-toast, #agy-bm-popover,
+        #agy-ctx-popover, .agy-star-toast, .agy-wn-toast, #agy-cm-slash-menu {
+            color-scheme: inherit;
+            --cm-bg: var(--background, Canvas);
+            --cm-fg: var(--foreground, CanvasText);
+            --cm-surface: var(--popover, var(--card, var(--cm-bg)));
+            --cm-card: var(--secondary, color-mix(in srgb, var(--cm-fg) 8%, var(--cm-surface)));
+            --cm-muted: color-mix(in srgb, var(--cm-fg) 78%, var(--cm-surface));
+            --cm-hover: color-mix(in srgb, var(--cm-fg) 6%, transparent);
+            --cm-border: var(--border, color-mix(in srgb, var(--cm-fg) 16%, transparent));
+            --cm-border-strong: color-mix(in srgb, var(--cm-fg) 32%, transparent);
+            --cm-emerald: var(--primary, var(--cm-fg));
+            --cm-emerald-solid: var(--cm-emerald);
+            --cm-emerald-bg: color-mix(in srgb, var(--cm-emerald) 12%, transparent);
+            --cm-emerald-bd: color-mix(in srgb, var(--cm-emerald) 46%, transparent);
+            --cm-pill-bg: var(--cm-hover);
+            --cm-pill-bd: var(--cm-border);
+            --cm-pill-hover: color-mix(in srgb, var(--cm-fg) 12%, transparent);
+            --cm-ctx-bg: var(--cm-pill-bg);
+            --cm-info-fg: var(--cm-fg);
+            --cm-amber: light-dark(#915100, #fbbf24);
+            --cm-danger: light-dark(#b42331, #f87171);
+        }
+        :is(html, body):is(.dark, [data-theme="dark"]) :is(#antigravity-topbar-controls, #agy-crossmem-panel) {
+            color-scheme: dark;
+        }
+        :is(html, body):is(.light, [data-theme="light"]) :is(#antigravity-topbar-controls, #agy-crossmem-panel) {
+            color-scheme: light;
+        }
+        #antigravity-topbar-controls [data-cm-btn]:hover { border-color: var(--cm-border-strong); }
+        #antigravity-topbar-controls .cm-chr[aria-pressed="true"] { color: var(--cm-emerald); }
+        #antigravity-topbar-controls .cm-chr.mode-rec:not(.rec-sync) .cm-nib { stroke: currentColor; }
+        #agy-quota-popover .cm-q-head-ico { color: var(--cm-emerald); }
+        #agy-quota-popover .cm-q-fill:not(.warn,.crit) { background: var(--cm-emerald); }
+        #agy-ctx-alert-toast { background: var(--cm-surface); color: var(--cm-fg); border-color: var(--cm-border); }
+        #agy-ctx-alert-toast .cm-cst-body { color: var(--cm-muted); }
+        #agy-ctx-alert-toast .cm-cst-btn.primary {
+            background: var(--cm-emerald-bg); color: var(--cm-emerald); border-color: var(--cm-emerald-bd);
+        }
+    `;
     document.head.appendChild(style);
     document.body.appendChild(langDropdown);
     document.body.appendChild(wrapper);
@@ -45153,6 +45197,23 @@ function initLanguageSwitcher() {
         },
         onDiagnostic: (result) => { diagOverall = result?.overall || 'ok'; renderVersionState(); },
     });
+    const panelRoot = document.getElementById('agy-crossmem-panel')?.shadowRoot;
+    // CrossMem re-renders the settings tab when the active profile changes.
+    const shortcutObserver = isMacPlatform && panelRoot ? new MutationObserver(() => {
+        const key = panelRoot.querySelector('[data-action="open-search-from-tab"] .cm-kbd-pill');
+        if (key?.textContent === 'Ctrl+Shift+F') key.textContent = searchShortcutLabel;
+    }) : null;
+    shortcutObserver?.observe(panelRoot, { childList: true, subtree: true });
+    if (panelRoot) {
+        const accents = document.createElement('style');
+        accents.textContent = `
+            #agy-crossmem-root :is(.cm-scope-btn[aria-pressed="true"], .cm-pill.on,
+                .cm-sc-tag.active, .cm-sc-seg-btn.on-keep, .cm-btn.primary) { color: var(--cm-emerald); }
+            #agy-crossmem-root .cm-btn-solid-emerald { color: var(--primary-foreground, var(--cm-bg)); }
+            #agy-crossmem-root .cm-tab-dot:not(.amber) { box-shadow: none; }
+        `;
+        panelRoot.appendChild(accents);
+    }
     window.__agy_crossmem_panel = panel;
     window.__agy_open_ai_models_tab = () => panel.open('settings', versionBtn, { settingsTab: 'models' });
     const topbarActions = window.bindCrossmemTopbar({
@@ -45470,6 +45531,7 @@ function initLanguageSwitcher() {
     if (typeof window.__ag_register_disposer === 'function') {
         window.__ag_register_disposer(() => {
             stopLayout();
+            shortcutObserver?.disconnect();
             controlDisposed = true;
             clearTimeout(statusTimer);
             statusRequest?.abort();
