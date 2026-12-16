@@ -3,9 +3,9 @@
     "code": "tr",
     "name": "Turkish",
     "nativeName": "Türkçe",
-    "rev": 8,
-    "count": 10071,
-    "version": "5.6.1"
+    "rev": 9,
+    "count": 10094,
+    "version": "5.8.7"
   },
   "dict": {
     "stop": "Durdur",
@@ -10078,6 +10078,29 @@
     "source repository (": "kaynak deposu (",
     "specifications.": "spesifikasyonlarından.",
     "review in hub": "Hub’da incele",
-    "stop all desktop agents": "Tüm masaüstü ajanlarını durdur"
+    "stop all desktop agents": "Tüm masaüstü ajanlarını durdur",
+    "an agent needs your confirmation": "Bir ajan onayınızı bekliyor",
+    "an agent needs your permission": "Bir ajan izninizi istiyor",
+    "needs confirmation": "Onay gerekiyor",
+    "needs permission": "İzin gerekiyor",
+    "you're in control": "Kontrol sizde",
+    "always allow / never allow": "Her zaman izin ver / Hiçbir zaman izin verme",
+    "not in the list?": "Listede yok mu?",
+    "toggle developer tools": "Geliştirici araçlarını aç/kapat",
+    "choose a passkey": "Bir geçiş anahtarı (Passkey) seçin",
+    "passkey qr code": "Geçiş anahtarı QR kodu",
+    "passkeys": "Geçiş anahtarları (Passkeys)",
+    "connect a device": "Bir cihaz bağla",
+    "connection info": "Bağlantı bilgisi",
+    "microphone access": "Mikrofon erişimi",
+    "select download folder": "İndirme klasörü seç",
+    "shared home directory": "Paylaşılan ev dizini",
+    "choose another ssh config file": "Başka bir SSH yapılandırma dosyası seç",
+    "this window opens it again once it has started.": "Başlatıldığında bu pencere onu yeniden açar.",
+    "current password": "Mevcut parola",
+    "new password": "Yeni parola",
+    "confirm new password": "Yeni parolayı onayla",
+    "accept updated host keys?": "Güncellenen ana bilgisayar anahtarları kabul edilsin mi?",
+    "accept updated hostkeys?": "Güncellenen ana bilgisayar anahtarları kabul edilsin mi?"
   }
 }

@@ -3,9 +3,9 @@
     "code": "zh-CN",
     "name": "Simplified Chinese",
     "nativeName": "简体中文",
-    "rev": 8,
-    "count": 10071,
-    "version": "5.6.1"
+    "rev": 9,
+    "count": 10094,
+    "version": "5.8.7"
   },
   "dict": {
     "stop": "停止",
@@ -10078,6 +10078,29 @@
     "source repository (": "源仓库（",
     "specifications.": "规范。",
     "review in hub": "在中心查看",
-    "stop all desktop agents": "停止所有桌面智能体"
+    "stop all desktop agents": "停止所有桌面智能体",
+    "an agent needs your confirmation": "智能体需要您的确认",
+    "an agent needs your permission": "智能体需要您的权限",
+    "needs confirmation": "需要确认",
+    "needs permission": "需要权限",
+    "you're in control": "您已接管控制",
+    "always allow / never allow": "始终允许 / 永不允许",
+    "not in the list?": "不在列表中？",
+    "toggle developer tools": "切换开发者工具",
+    "choose a passkey": "选择通行密钥 (Passkey)",
+    "passkey qr code": "通行密钥二维码",
+    "passkeys": "通行密钥",
+    "connect a device": "连接设备",
+    "connection info": "连接信息",
+    "microphone access": "麦克风权限",
+    "select download folder": "选择下载文件夹",
+    "shared home directory": "共享主目录",
+    "choose another ssh config file": "选择其他 SSH 配置文件",
+    "this window opens it again once it has started.": "启动后此窗口将重新打开它。",
+    "current password": "当前密码",
+    "new password": "新密码",
+    "confirm new password": "确认新密码",
+    "accept updated host keys?": "接受更新后的主机密钥？",
+    "accept updated hostkeys?": "接受更新后的主机密钥？"
   }
 }

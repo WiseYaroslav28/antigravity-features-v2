@@ -1241,7 +1241,6 @@ function initToolkitFeatures() {
         const list = mainId ? (__agySideChatsByParent.get(mainId) || []) : [];
         if (!mainId || !list.length) return null;
         const activeBtwId = __agySelectedBtwByParent.get(mainId) || null;
-        const ru = isRuLocale();
         const strip = document.createElement('div');
         strip.className = 'agy-btw-strip';
 
@@ -1637,29 +1636,17 @@ function initToolkitFeatures() {
             lastQuotaData.stale && lastQuotaData.lastError && '⚠ ' + String(lastQuotaData.lastError).slice(0,32)
         ].filter(Boolean).join(' · ') : tk(isQuotaLoading ? 'quotaLoading' : 'quotaUnavailable');
         const curLang = getSavedLanguage();
+        const shared = getCrossmemUiStrings(curLang);
         const localizeQuotaGroup = (rawName) => {
             const s = String(rawName || '').trim();
-            if (!s || curLang === 'en') return s;
-            if (/^gemini models$/i.test(s)) {
-                return ({
-                    ru: 'Модели Gemini', uk: 'Моделі Gemini', de: 'Gemini-Modelle', es: 'Modelos Gemini',
-                    fr: 'Modèles Gemini', 'pt-BR': 'Modelos Gemini', tr: 'Gemini Modelleri',
-                    'zh-CN': 'Gemini 模型', 'zh-TW': 'Gemini 模型', ja: 'Gemini モデル', ko: 'Gemini 모델'
-                })[curLang] || s;
-            }
-            if (/^claude and gpt models$/i.test(s)) {
-                return ({
-                    ru: 'Модели Claude и GPT', uk: 'Моделі Claude і GPT', de: 'Claude- und GPT-Modelle',
-                    es: 'Modelos Claude y GPT', fr: 'Modèles Claude et GPT', 'pt-BR': 'Modelos Claude e GPT',
-                    tr: 'Claude ve GPT Modelleri', 'zh-CN': 'Claude 与 GPT 模型', 'zh-TW': 'Claude 與 GPT 模型',
-                    ja: 'Claude / GPT モデル', ko: 'Claude 및 GPT 모델'
-                })[curLang] || s;
-            }
+            if (!s) return s;
+            if (/^gemini models$/i.test(s)) return shared.quotaGroupGemini || s;
+            if (/^claude and gpt models$/i.test(s)) return shared.quotaGroupClaudeGpt || s;
             return s;
         };
         desktop.quotaPanel(quotaPopover, {
-            agy:true, isRu: curLang === 'ru', title:tk('quotaTitle'), hint, loading:isQuotaLoading,
-            refresh:{label:tk('quotaRefresh')}, close:{label:window.CROSSMEM_I18N?.strings?.[curLang]?.wizClose || 'Close'},
+            agy:true, lang: curLang, labels: shared, title:tk('quotaTitle'), hint, loading:isQuotaLoading,
+            refresh:{label:tk('quotaRefresh')}, close:{label: shared.close || shared.wizClose || 'Close'},
             groups:raw.map(g => ({ name:localizeQuotaGroup(g.name), active:raw.length > 1 && g === active,
                 description:String(g.description || '').replace(/^Models within this group:\s*/i,'').trim(),
                 windows:quotaWindows(g) })),
@@ -2059,9 +2046,18 @@ function initToolkitFeatures() {
         }
     }
 
-    function isRuLocale() {
-        try { return String(typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en').startsWith('ru'); }
-        catch (e) { return false; }
+    function getCrossmemUiStrings(lang) {
+        const code = lang || (typeof getSavedLanguage === 'function' ? getSavedLanguage() : 'en');
+        const all = window.CROSSMEM_I18N?.strings;
+        return (all && (all[code] || all.en)) || {};
+    }
+
+    function fmtSharedTpl(tpl, vars) {
+        let out = String(tpl || '');
+        if (vars && typeof vars === 'object') {
+            for (const [k, v] of Object.entries(vars)) out = out.replaceAll('{' + k + '}', String(v ?? ''));
+        }
+        return out;
     }
 
     function renderLangMenuInsidePopover() {
@@ -2155,44 +2151,43 @@ function initToolkitFeatures() {
         if (btn) {
             const autoInject = Boolean(isAutoOn && injectMode !== 'on_demand');
             const hookTs = Number(lastHook?.ts || 0);
-            const ru = isRuLocale();
-            const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
+            const shared = getCrossmemUiStrings();
             desktop.paintMemory(btn, {
                 count: n,
                 busy: isSyncing,
                 hookTs,
                 setupNeeded: Boolean(setupPending),
-                setupLabel: shared.setupShortBadge || (ru ? 'Настроить' : 'Set up'),
+                setupLabel: shared.setupShortBadge || 'Set up',
                 mode: !isAutoOn ? 'mode-pause' : autoInject ? '' : 'mode-rec',
             });
             if (projLabel === '__no_chat__') {
-                btn.title = ru
-                    ? 'Память проекта: чат ещё не открыт\nОткройте диалог или нажмите, чтобы просмотреть проекты'
-                    : 'Project Memory: no active chat\nOpen a conversation or click to browse projects';
+                btn.title = shared.pmTtNoChat
+                    || 'Project Memory: no active chat\nOpen a conversation or click to browse projects';
                 btn.setAttribute('aria-label', btn.title);
                 return;
             }
             const cleanLbl = !projLabel || projLabel === 'Global / No Workspace'
                 ? (shared.noWorkspaceShort || 'no workspace')
                 : projLabel;
-            const modeRu = isSyncing
-                ? 'идёт разбор'
+            const modeLabel = isSyncing
+                ? (shared.pmModeAnalyzing || 'analyzing')
                 : (autoInject
-                    ? (injectMode === 'session_start' ? 'запись + на старте чата' : 'запись + подача каждый ход')
-                    : (isAutoOn ? 'только запись' : 'на паузе'));
-            const modeEn = isSyncing
-                ? 'analyzing'
-                : (autoInject
-                    ? (injectMode === 'session_start' ? 'record + session start' : 'record + every turn')
-                    : (isAutoOn ? 'record only' : 'paused'));
+                    ? (injectMode === 'session_start'
+                        ? (shared.pmModeStart || 'record + session start')
+                        : (shared.pmModeEveryTurn || 'record + every turn'))
+                    : (isAutoOn
+                        ? (shared.pmModeRecordOnly || 'record only')
+                        : (shared.pmModePaused || 'paused')));
             const hookLine = hookTs > 0
-                ? (ru
-                    ? `\nПередано агенту: ${Number(lastHook.p1 || 0)} в фокусе · ${Number(lastHook.p2 || 0)} в фоне · ${formatShortTime(hookTs)}`
-                    : `\nSent to agent: ${Number(lastHook.p1 || 0)} focus · ${Number(lastHook.p2 || 0)} background · ${formatShortTime(hookTs)}`)
+                ? '\n' + fmtSharedTpl(
+                    shared.pmTtSentLine || 'Sent to agent: {p1} focus · {p2} background · {time}',
+                    { p1: Number(lastHook.p1 || 0), p2: Number(lastHook.p2 || 0), time: formatShortTime(hookTs) }
+                )
                 : '';
-            btn.title = ru
-                ? `Память проекта: «${cleanLbl}» (${modeRu})\nВ фокусе: ${n}${hookLine}`
-                : `Project Memory: "${cleanLbl}" (${modeEn})\nIn focus: ${n}${hookLine}`;
+            btn.title = fmtSharedTpl(
+                shared.pmTtActive || 'Project Memory: "{label}" ({mode})\nIn focus: {n}',
+                { label: cleanLbl, mode: modeLabel, n }
+            ) + hookLine;
             btn.setAttribute('aria-label', btn.title);
         }
     }
@@ -2494,14 +2489,12 @@ function initToolkitFeatures() {
     }
 
     function renderAgyWelcomeToast() {
-        const ru = isRuLocale();
-        const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
-        const title = shared.welcomeTitle || (ru ? 'Добро пожаловать в CrossMem' : 'Welcome to CrossMem');
-        const body = shared.welcomeBody || (ru
-            ? 'Локальный умный поиск EmbeddingGemma 2 уже готовится в фоне на CPU. Подключите бесплатный Gemini API или CLI за 30 секунд для автопамяти проектов.'
-            : 'Local EmbeddingGemma 2 semantic search is preparing in the background on CPU. Connect a free Gemini API key or IDE CLI in 30s for automatic Project Memory.');
-        const startLbl = shared.welcomeStartBtn || (ru ? 'Настроить (30 сек)' : 'Set up (30s)');
-        const laterLbl = shared.prefLater || (ru ? 'Позже' : 'Later');
+        const shared = getCrossmemUiStrings();
+        const title = shared.welcomeTitle || 'Welcome to CrossMem';
+        const body = shared.welcomeBody
+            || 'Local EmbeddingGemma 2 semantic search is preparing in the background on CPU. Connect a free Gemini API key or IDE CLI in 30s for automatic Project Memory.';
+        const startLbl = shared.welcomeStartBtn || 'Set up (30s)';
+        const laterLbl = shared.prefLater || 'Later';
         welcomeToast.innerHTML = `
             <div class="agy-star-toast-head">
                 <span class="agy-star-toast-title"><span style="color:#34d399;display:inline-flex;">✦</span><span>${escapeHtmlSafe(title)}</span></span>
@@ -2579,9 +2572,8 @@ function initToolkitFeatures() {
             : 'WiseYaroslav28/antigravity-features-v2';
         const agyRepoUrl = 'https://github.com/' + repoSlug;
         const cmRepoUrl = 'https://github.com/WiseYaroslav28/crossmem';
-        const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
-        const ru = isRuLocale();
-        const bothLbl = shared.starBothBtn || (ru ? 'Звезда обоим проектам' : 'Star both projects');
+        const shared = getCrossmemUiStrings();
+        const bothLbl = shared.starBothBtn || 'Star both projects';
         const bodyTxt = buildAgyStarReceiptBody();
         starToast.innerHTML = `
             <div class="agy-star-toast-head">

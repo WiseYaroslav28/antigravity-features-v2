@@ -3,9 +3,9 @@
     "code": "es",
     "name": "Spanish",
     "nativeName": "Español",
-    "rev": 8,
-    "count": 10071,
-    "version": "5.6.1"
+    "rev": 9,
+    "count": 10094,
+    "version": "5.8.7"
   },
   "dict": {
     "stop": "Detener",
@@ -10078,6 +10078,29 @@
     "source repository (": "repositorio fuente (",
     "specifications.": "especificaciones.",
     "review in hub": "Revisar en el Hub",
-    "stop all desktop agents": "Detener todos los agentes de escritorio"
+    "stop all desktop agents": "Detener todos los agentes de escritorio",
+    "an agent needs your confirmation": "Un agente necesita tu confirmación",
+    "an agent needs your permission": "Un agente necesita tu permiso",
+    "needs confirmation": "Requiere confirmación",
+    "needs permission": "Requiere permiso",
+    "you're in control": "Tienes el control",
+    "always allow / never allow": "Permitir siempre / No permitir nunca",
+    "not in the list?": "¿No está en la lista?",
+    "toggle developer tools": "Alternar herramientas de desarrollo",
+    "choose a passkey": "Elegir una clave de acceso (Passkey)",
+    "passkey qr code": "Código QR de clave de acceso",
+    "passkeys": "Claves de acceso (Passkeys)",
+    "connect a device": "Conectar un dispositivo",
+    "connection info": "Información de conexión",
+    "microphone access": "Acceso al micrófono",
+    "select download folder": "Seleccionar carpeta de descargas",
+    "shared home directory": "Directorio personal compartido",
+    "choose another ssh config file": "Elegir otro archivo de configuración SSH",
+    "this window opens it again once it has started.": "Esta ventana lo abrirá de nuevo una vez iniciado.",
+    "current password": "Contraseña actual",
+    "new password": "Nueva contraseña",
+    "confirm new password": "Confirmar nueva contraseña",
+    "accept updated host keys?": "¿Aceptar las claves de host actualizadas?",
+    "accept updated hostkeys?": "¿Aceptar las claves de host actualizadas?"
   }
 }

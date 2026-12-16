@@ -46,7 +46,7 @@ jobs:
           node build.cjs --offline --check
           export CROSSMEM_TEST_CHROMIUM="$(command -v google-chrome)"
           test -x "$CROSSMEM_TEST_CHROMIUM"
-          node --test test/shared-ui.test.cjs test/server-memory.test.mjs test/context-events.test.mjs test/context-menu-encoding.test.cjs test/release-packaging.test.cjs
+          node --test test/shared-ui.test.cjs test/server-memory.test.mjs test/context-events.test.mjs test/context-menu-encoding.test.cjs test/release-packaging.test.cjs test/i18n-guard.test.cjs test/windows-console.test.cjs
 
       - name: Validate JavaScript & Locale JSON syntax
         run: |

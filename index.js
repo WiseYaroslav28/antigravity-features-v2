@@ -111,6 +111,34 @@ const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "conf
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const LOCAL_DECISIONS_REF_FILE = path.join(__dirname, "skills", "antigravity-decisions", "references", "schemas-and-patterns.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
+let cachedCrossmemUiI18n = null;
+async function loadCrossmemUiI18n() {
+  if (cachedCrossmemUiI18n) return cachedCrossmemUiI18n;
+  try {
+    const loc = resolveCrossmemRoot(__dirname);
+    const modPath = loc?.root ? path.join(loc.root, 'src', 'ui_i18n.js') : '';
+    if (modPath && fs.existsSync(modPath)) {
+      const mod = await import(pathToFileURL(modPath).href);
+      if (typeof mod?.uiT === 'function' && typeof mod?.resolveUiLang === 'function') {
+        cachedCrossmemUiI18n = mod;
+        return mod;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+async function translateCrossmemUi(lang, key, vars, fallback) {
+  const mod = await loadCrossmemUiI18n();
+  if (mod) {
+    const out = mod.uiT(lang, key, vars);
+    if (out && out !== key) return out;
+  }
+  let s = String(fallback || key || '');
+  if (vars && typeof vars === 'object') {
+    for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v ?? ''));
+  }
+  return s;
+}
 const UUID_V4_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const CLI_ARGS = process.argv.slice(2);
 function readCliArgValue(flag) {
@@ -3563,7 +3591,7 @@ const controlServer = http.createServer(async (req, res) => {
         qs.set('tab', String(body.tab));
       }
       if (body?.sessionUid) qs.set('session', String(body.sessionUid).slice(0, 120));
-      if (body?.lang === 'ru' || body?.lang === 'en') qs.set('lang', body.lang);
+      if (body?.lang && VALID_UI_LANGS.has(String(body.lang))) qs.set('lang', String(body.lang));
       const finalUrl = qs.toString() ? `${started.url}/?${qs.toString()}` : started.url;
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({ ok: true, url: finalUrl, startedNow: started.startedNow }));
@@ -4023,6 +4051,22 @@ const controlServer = http.createServer(async (req, res) => {
     try {
       const pu = new URL(req.url, 'http://127.0.0.1:39228');
       const which = pu.searchParams.get('mode') === 'last' ? 'last' : 'current';
+      const reqLangRaw = String(pu.searchParams.get('lang') || '').trim();
+      const uiMod = await loadCrossmemUiI18n();
+      const lang = uiMod?.resolveUiLang
+        ? uiMod.resolveUiLang(reqLangRaw, resolveActiveUiLang())
+        : (VALID_UI_LANGS.has(reqLangRaw) ? reqLangRaw : resolveActiveUiLang());
+      const tr = (key, vars, fallback) => {
+        if (uiMod?.uiT) {
+          const out = uiMod.uiT(lang, key, vars);
+          if (out && out !== key) return out;
+        }
+        let s = String(fallback || key || '');
+        if (vars && typeof vars === 'object') {
+          for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v ?? ''));
+        }
+        return s;
+      };
       const result = await getCrossmemChroniclePreview(__dirname, {
         convId: pu.searchParams.get('convId') || '',
         projectKey: pu.searchParams.get('projectKey') || 'current',
@@ -4031,12 +4075,24 @@ const controlServer = http.createServer(async (req, res) => {
       });
       const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const snap = which === 'last' ? result.lastInjected : result.current;
-      const mdText = snap?.rendered || '(Пока нет данных для отображения)';
+      const mdText = snap?.rendered || tr('ctxPrevEmpty', null, '(Nothing to display yet)');
       const tok = Number(snap?.approxTokens || 0);
       const sub = which === 'last'
-        ? (result.lastInjected ? `Передано хуком ${result.lastInjected.event} · ${new Date(result.lastInjected.ts).toLocaleString('ru-RU')} · ~${tok} токенов` : 'Хук ещё ни разу не передавал контекст — отправьте сообщение в чат.')
-        : `Готово к передаче · проект «${result.projectLabel || '—'}» · ~${tok} токенов${result.query ? ` · симуляция: «${result.query}»` : ''}`;
-      const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Контекст агента — Память проекта</title>
+        ? (result.lastInjected
+            ? tr('ctxPrevHookSent', {
+                event: result.lastInjected.event,
+                time: new Date(result.lastInjected.ts).toLocaleString(lang),
+                tok,
+              }, `Delivered by hook ${result.lastInjected.event} · ~${tok} tokens`)
+            : tr('ctxPrevHookNone', null, 'No context delivered by hook yet. Send a message in chat first.'))
+        : tr('ctxPrevReady', { proj: result.projectLabel || '—', tok }, `Ready to deliver · ~${tok} tokens`)
+          + (result.query ? tr('ctxPrevSimSuffix', { q: result.query }, ` · simulation: "${result.query}"`) : '');
+      const pillTxt = which === 'last'
+        ? tr('ctxPrevPillLast', null, 'Last turn')
+        : tr('ctxPrevPillNow', null, 'Ready now');
+      const copyTxt = tr('ctxPrevCopyMd', null, 'Copy Markdown');
+      const copiedTxt = tr('ctxPrevCopied', null, '✓ Copied');
+      const html = `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><title>${esc(tr('ctxPrevTitle', null, 'Agent Context · Project Memory'))}</title>
 <style>
   :root{color-scheme:dark;}
   body{margin:0;padding:28px 20px;background:#111318;color:#e8ecf4;font:14px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;}
@@ -4051,10 +4107,10 @@ const controlServer = http.createServer(async (req, res) => {
   pre{white-space:pre-wrap;word-break:break-word;background:#161922;border:1px solid #262a35;border-radius:12px;padding:18px 20px;font:12.5px/1.6 ui-monospace,Consolas,monospace;color:#dce3f0;}
 </style></head><body><div class="wrap">
   <div class="head"><div>
-    <h1>Память проекта · Контекст агента <span class="pill">${which === 'last' ? 'Прошлый ход' : 'Готово сейчас'}</span></h1>
+    <h1>${esc(tr('ctxPrevHeading', null, 'Project Memory · Agent Context'))} <span class="pill">${esc(pillTxt)}</span></h1>
     <div class="sub">${esc(sub)}</div>
   </div><div class="btns">
-    <button class="pri" onclick="navigator.clipboard.writeText(document.getElementById('md').textContent);this.textContent='✓ Скопировано'">Копировать Markdown</button>
+    <button class="pri" data-copied="${esc(copiedTxt)}" onclick="navigator.clipboard.writeText(document.getElementById('md').textContent);this.textContent=this.dataset.copied">${esc(copyTxt)}</button>
   </div></div>
   <pre id="md">${esc(mdText)}</pre>
 </div></body></html>`;
@@ -4076,7 +4132,7 @@ const controlServer = http.createServer(async (req, res) => {
         period: pu.searchParams.get('period') || 'all',
         model: pu.searchParams.get('model') || '',
         connectionId: pu.searchParams.get('connectionId') || '',
-        lang: pu.searchParams.get('lang') || 'ru',
+        lang: pu.searchParams.get('lang') || resolveActiveUiLang(),
       });
       res.writeHead(result.ok ? 200 : 400, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(result));
@@ -6041,7 +6097,7 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     const transition = {
       from: localVersion,
       to: remoteMeta.version,
-      changelog: remoteMeta.changelog || "Обновление словаря локализации и системных модулей.",
+      changelog: remoteMeta.changelog || await translateCrossmemUi(resolveActiveUiLang(), 'defaultUpdateChangelog', null, 'Localization dictionary and system modules update.'),
       updatedAt: new Date().toISOString()
     };
     versionTransition = transition;

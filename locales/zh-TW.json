@@ -3,9 +3,9 @@
     "code": "zh-TW",
     "name": "Traditional Chinese",
     "nativeName": "繁體中文",
-    "rev": 8,
-    "count": 10071,
-    "version": "5.6.1"
+    "rev": 9,
+    "count": 10094,
+    "version": "5.8.7"
   },
   "dict": {
     "stop": "停止",
@@ -10078,6 +10078,29 @@
     "source repository (": "來源儲存庫（",
     "specifications.": "規範。",
     "review in hub": "在中心檢視",
-    "stop all desktop agents": "停止所有桌面代理"
+    "stop all desktop agents": "停止所有桌面代理",
+    "an agent needs your confirmation": "代理需要您的確認",
+    "an agent needs your permission": "代理需要您的權限",
+    "needs confirmation": "需要確認",
+    "needs permission": "需要權限",
+    "you're in control": "您已接管控制",
+    "always allow / never allow": "永遠允許 / 永不允許",
+    "not in the list?": "不在清單中？",
+    "toggle developer tools": "切換開發人員工具",
+    "choose a passkey": "選擇通行金鑰 (Passkey)",
+    "passkey qr code": "通行金鑰 QR 碼",
+    "passkeys": "通行金鑰",
+    "connect a device": "連線裝置",
+    "connection info": "連線資訊",
+    "microphone access": "麥克風權限",
+    "select download folder": "選擇下載資料夾",
+    "shared home directory": "共用家目錄",
+    "choose another ssh config file": "選擇其他 SSH 設定檔",
+    "this window opens it again once it has started.": "啟動後此視窗將重新開啟它。",
+    "current password": "目前密碼",
+    "new password": "新密碼",
+    "confirm new password": "確認新密碼",
+    "accept updated host keys?": "接受更新後的主機金鑰？",
+    "accept updated hostkeys?": "接受更新後的主機金鑰？"
   }
 }
