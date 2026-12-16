@@ -326,27 +326,27 @@ function initLanguageSwitcher() {
             font-weight: 700;
         }
         .agy-lang-option.selected .agy-lang-code-tag {
-            background: rgba(16, 185, 129, 0.18);
-            color: #34d399;
+            background: var(--cm-emerald-bg);
+            color: var(--cm-emerald);
         }
         .agy-lang-os-badge {
             font-size: 9px;
             padding: 1px 5px;
             border-radius: 9999px;
-            background: rgba(99, 102, 241, 0.16);
-            color: #a5b4fc;
+            background: var(--cm-emerald-bg);
+            color: var(--cm-emerald);
             font-weight: 600;
         }
         .agy-lang-check {
-            color: #34d399;
+            color: var(--cm-emerald);
             font-size: 11px;
             font-weight: 700;
         }
         /* The common .cm-info supplies the button. AGY owns its update state. */
         .topbar-controls-wrapper.show-popup .version-status-btn {
-            background: rgba(16, 185, 129, 0.14);
-            border-color: rgba(52, 211, 153, 0.48);
-            color: #34d399;
+            background: var(--cm-emerald-bg);
+            border-color: var(--cm-emerald-bd);
+            color: var(--cm-emerald);
         }
         .version-status-btn .agy-settings-svg {
             pointer-events: none;
@@ -407,6 +407,50 @@ function initLanguageSwitcher() {
 
     `;
     style.textContent += desktop.agyCss;
+    // Keep the host palette outside the replaceable CrossMem snapshot. Document
+    // rules on the shadow host take precedence over its internal :host defaults.
+    style.textContent += `
+        #antigravity-topbar-controls, #agy-crossmem-panel, #agy-lang-dropdown,
+        .agy-model-quota-wrap, #agy-quota-popover, #agy-ctx-alert-toast, #agy-bm-popover,
+        #agy-ctx-popover, .agy-star-toast, .agy-wn-toast, #agy-cm-slash-menu {
+            color-scheme: inherit;
+            --cm-bg: var(--background, Canvas);
+            --cm-fg: var(--foreground, CanvasText);
+            --cm-surface: var(--popover, var(--card, var(--cm-bg)));
+            --cm-card: var(--secondary, color-mix(in srgb, var(--cm-fg) 8%, var(--cm-surface)));
+            --cm-muted: color-mix(in srgb, var(--cm-fg) 78%, var(--cm-surface));
+            --cm-hover: color-mix(in srgb, var(--cm-fg) 6%, transparent);
+            --cm-border: var(--border, color-mix(in srgb, var(--cm-fg) 16%, transparent));
+            --cm-border-strong: color-mix(in srgb, var(--cm-fg) 32%, transparent);
+            --cm-emerald: var(--primary, var(--cm-fg));
+            --cm-emerald-solid: var(--cm-emerald);
+            --cm-emerald-bg: color-mix(in srgb, var(--cm-emerald) 12%, transparent);
+            --cm-emerald-bd: color-mix(in srgb, var(--cm-emerald) 46%, transparent);
+            --cm-pill-bg: var(--cm-hover);
+            --cm-pill-bd: var(--cm-border);
+            --cm-pill-hover: color-mix(in srgb, var(--cm-fg) 12%, transparent);
+            --cm-ctx-bg: var(--cm-pill-bg);
+            --cm-info-fg: var(--cm-fg);
+            --cm-amber: light-dark(#915100, #fbbf24);
+            --cm-danger: light-dark(#b42331, #f87171);
+        }
+        :is(html, body):is(.dark, [data-theme="dark"]) :is(#antigravity-topbar-controls, #agy-crossmem-panel) {
+            color-scheme: dark;
+        }
+        :is(html, body):is(.light, [data-theme="light"]) :is(#antigravity-topbar-controls, #agy-crossmem-panel) {
+            color-scheme: light;
+        }
+        #antigravity-topbar-controls [data-cm-btn]:hover { border-color: var(--cm-border-strong); }
+        #antigravity-topbar-controls .cm-chr[aria-pressed="true"] { color: var(--cm-emerald); }
+        #antigravity-topbar-controls .cm-chr.mode-rec:not(.rec-sync) .cm-nib { stroke: currentColor; }
+        #agy-quota-popover .cm-q-head-ico { color: var(--cm-emerald); }
+        #agy-quota-popover .cm-q-fill:not(.warn,.crit) { background: var(--cm-emerald); }
+        #agy-ctx-alert-toast { background: var(--cm-surface); color: var(--cm-fg); border-color: var(--cm-border); }
+        #agy-ctx-alert-toast .cm-cst-body { color: var(--cm-muted); }
+        #agy-ctx-alert-toast .cm-cst-btn.primary {
+            background: var(--cm-emerald-bg); color: var(--cm-emerald); border-color: var(--cm-emerald-bd);
+        }
+    `;
     document.head.appendChild(style);
     document.body.appendChild(langDropdown);
     document.body.appendChild(wrapper);
@@ -1042,6 +1086,23 @@ function initLanguageSwitcher() {
         },
         onDiagnostic: (result) => { diagOverall = result?.overall || 'ok'; renderVersionState(); },
     });
+    const panelRoot = document.getElementById('agy-crossmem-panel')?.shadowRoot;
+    // CrossMem re-renders the settings tab when the active profile changes.
+    const shortcutObserver = isMacPlatform && panelRoot ? new MutationObserver(() => {
+        const key = panelRoot.querySelector('[data-action="open-search-from-tab"] .cm-kbd-pill');
+        if (key?.textContent === 'Ctrl+Shift+F') key.textContent = searchShortcutLabel;
+    }) : null;
+    shortcutObserver?.observe(panelRoot, { childList: true, subtree: true });
+    if (panelRoot) {
+        const accents = document.createElement('style');
+        accents.textContent = `
+            #agy-crossmem-root :is(.cm-scope-btn[aria-pressed="true"], .cm-pill.on,
+                .cm-sc-tag.active, .cm-sc-seg-btn.on-keep, .cm-btn.primary) { color: var(--cm-emerald); }
+            #agy-crossmem-root .cm-btn-solid-emerald { color: var(--primary-foreground, var(--cm-bg)); }
+            #agy-crossmem-root .cm-tab-dot:not(.amber) { box-shadow: none; }
+        `;
+        panelRoot.appendChild(accents);
+    }
     window.__agy_crossmem_panel = panel;
     window.__agy_open_ai_models_tab = () => panel.open('settings', versionBtn, { settingsTab: 'models' });
     const topbarActions = window.bindCrossmemTopbar({
@@ -1359,6 +1420,7 @@ function initLanguageSwitcher() {
     if (typeof window.__ag_register_disposer === 'function') {
         window.__ag_register_disposer(() => {
             stopLayout();
+            shortcutObserver?.disconnect();
             controlDisposed = true;
             clearTimeout(statusTimer);
             statusRequest?.abort();

@@ -173,6 +173,22 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     await click(ctxBtn);
     check('chat memory', !!context() && panel.offsetWidth>=380 && panel.offsetWidth<=460 &&
         !!ui('[data-threshold="80"]') && context().querySelectorAll('[data-metric]').length===3);
+    // Native palette changes must reach both document and shadow DOM without reopening.
+    const theme = document.createElement('style');
+    document.head.append(theme);
+    for (const [scheme, fg, bg, accent] of [
+        ['light', 'rgb(85, 60, 44)', 'rgb(255, 250, 244)', 'rgb(124, 57, 21)'],
+        ['dark', 'rgb(225, 225, 225)', 'rgb(28, 28, 28)', 'rgb(181, 156, 255)'],
+    ]) {
+        theme.textContent = ':root {color-scheme:' + scheme + ';--foreground:' + fg +
+            ';--popover:' + bg + ';--primary:' + accent + '}';
+        await wait(250);
+        check(scheme + ' native palette', getComputedStyle($('#agy-search-topbar-btn')).color === fg &&
+            getComputedStyle(ui('.cm-panel')).backgroundColor === bg &&
+            getComputedStyle(ui('.cm-usage-title .cm-svg')).color === accent &&
+            getComputedStyle(ctxBtn.querySelector('.cm-ctx-fill')).backgroundColor === accent);
+    }
+    theme.remove();
     check('only active title', chatName()==='Primary name' && chatButton().getAttribute('aria-expanded')==='false' &&
         chatButton().dataset.side==='false' && !ui('.agy-btw-strip'));
     $('#main-link').hidden = true;
