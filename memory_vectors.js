@@ -462,6 +462,122 @@ function invalidateVectorCache() {
   __vectorCache = { dbPath: '', modelId: '', mtimeMs: 0, rows: [] };
 }
 
+export function resolveNpmInvocation(npmArgs, opts = {}) {
+  const platform = opts.platform || process.platform;
+  const execPath = opts.execPath || process.execPath;
+  const env = opts.env || process.env;
+  const exists = opts.existsSync || fs.existsSync;
+  const pathMod = platform === 'win32' ? path.win32 : path.posix;
+  const execDir = execPath ? pathMod.dirname(execPath) : '';
+  const pathSep = platform === 'win32' ? ';' : ':';
+  const rawPath = String(env.PATH || env.Path || '');
+  const pathDirs = rawPath.split(pathSep).map((s) => s.trim()).filter(Boolean);
+
+  const candidateDirs = [];
+  const pushDir = (d) => {
+    const clean = String(d || '').trim().replace(/^"+|"+$/g, '');
+    if (clean && !candidateDirs.includes(clean)) candidateDirs.push(clean);
+  };
+  pushDir(execDir);
+  if (platform === 'win32') {
+    pushDir(env.NVM_SYMLINK);
+    if (env.ProgramFiles) pushDir(pathMod.join(env.ProgramFiles, 'nodejs'));
+    if (env['ProgramFiles(x86)']) pushDir(pathMod.join(env['ProgramFiles(x86)'], 'nodejs'));
+    if (env.LOCALAPPDATA) {
+      pushDir(pathMod.join(env.LOCALAPPDATA, 'Programs', 'nodejs'));
+      pushDir(pathMod.join(env.LOCALAPPDATA, 'Volta', 'bin'));
+    }
+    if (env.APPDATA) pushDir(pathMod.join(env.APPDATA, 'npm'));
+    if (env.USERPROFILE) pushDir(pathMod.join(env.USERPROFILE, 'scoop', 'shims'));
+  } else {
+    pushDir('/opt/homebrew/bin');
+    pushDir('/usr/local/bin');
+    pushDir('/usr/bin');
+  }
+  for (const d of pathDirs) pushDir(d);
+
+  const buildEnv = (extraDir) => {
+    const merged = [extraDir, execDir, ...pathDirs].filter(Boolean);
+    const dedup = [...new Set(merged)].join(pathSep);
+    const out = { ...env };
+    if (platform === 'win32') {
+      for (const k of Object.keys(out)) {
+        if (k.toLowerCase() === 'path' && k !== 'PATH') delete out[k];
+      }
+    }
+    out.PATH = dedup;
+    return out;
+  };
+
+  const execIsNode = /^node(?:\.exe)?$/i.test(pathMod.basename(execPath || ''));
+
+  for (const dir of candidateDirs) {
+    const cliCandidates = platform === 'win32'
+      ? [pathMod.join(dir, 'node_modules', 'npm', 'bin', 'npm-cli.js')]
+      : [
+          pathMod.join(dir, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+          pathMod.join(dir, 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+        ];
+    for (const cliPath of cliCandidates) {
+      if (exists(cliPath)) {
+        const siblingNode = pathMod.join(dir, platform === 'win32' ? 'node.exe' : 'node');
+        const nodeBin = execIsNode ? execPath : (exists(siblingNode) ? siblingNode : execPath);
+        return {
+          command: nodeBin,
+          args: [cliPath, ...npmArgs],
+          shell: false,
+          env: buildEnv(dir),
+          strategy: 'node-npm-cli',
+        };
+      }
+    }
+  }
+
+  const binName = platform === 'win32' ? 'npm.cmd' : 'npm';
+  for (const dir of candidateDirs) {
+    const binPath = pathMod.join(dir, binName);
+    if (exists(binPath)) {
+      if (platform === 'win32') {
+        const comspec = env.ComSpec || env.COMSPEC || 'cmd.exe';
+        const quoteWin = (s) => `"${String(s).replace(/"/g, '""')}"`;
+        const cmdLine = `"chcp 65001>nul & ${[binPath, ...npmArgs].map(quoteWin).join(' ')}"`;
+        return {
+          command: comspec,
+          args: ['/d', '/s', '/c', cmdLine],
+          shell: false,
+          windowsVerbatimArguments: true,
+          env: buildEnv(dir),
+          strategy: 'win-cmd-path',
+        };
+      }
+      return {
+        command: binPath,
+        args: [...npmArgs],
+        shell: false,
+        env: buildEnv(dir),
+        strategy: 'posix-bin-path',
+      };
+    }
+  }
+
+  return {
+    command: binName,
+    args: [...npmArgs],
+    shell: platform === 'win32',
+    env: buildEnv(''),
+    strategy: 'bare-fallback',
+  };
+}
+
+function formatNpmStderr(raw, strategy) {
+  const cleaned = String(raw || '').replace(/\r\n/g, '\n').trim();
+  if (!cleaned) return strategy === 'bare-fallback' ? 'npm not found alongside Node.js' : 'unknown error';
+  if (cleaned.includes('\uFFFD') && /npm\.cmd/i.test(cleaned)) {
+    return 'npm.cmd not found in PATH (install Node.js with npm or restart IDE)';
+  }
+  return cleaned.replace(/\uFFFD+/g, '?').slice(0, 260);
+}
+
 function installRuntimePackage(runtimeDir) {
   return new Promise((resolve, reject) => {
     try {
@@ -478,11 +594,13 @@ function installRuntimePackage(runtimeDir) {
       return reject(e);
     }
 
-    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const child = spawn(npmCmd, ['install', '--no-audit', '--no-fund', '--loglevel=error', '@huggingface/transformers@^4.3.2'], {
+    const inv = resolveNpmInvocation(['install', '--no-audit', '--no-fund', '--loglevel=error', '@huggingface/transformers@^4.3.2']);
+    const child = spawn(inv.command, inv.args, {
       cwd: runtimeDir,
+      env: inv.env,
       windowsHide: true,
-      shell: process.platform === 'win32',
+      shell: inv.shell,
+      ...(inv.windowsVerbatimArguments ? { windowsVerbatimArguments: true } : {}),
       stdio: ['ignore', 'pipe', 'pipe']
     });
 
@@ -497,7 +615,7 @@ function installRuntimePackage(runtimeDir) {
         pruneForeignOnnxBinaries(runtimeDir);
         resolve(true);
       } else {
-        reject(new Error(`npm install exited with code ${code}: ${errBuf.trim() || 'unknown error'}`));
+        reject(new Error(`npm install exited with code ${code}: ${formatNpmStderr(errBuf, inv.strategy)}`));
       }
     });
   });
