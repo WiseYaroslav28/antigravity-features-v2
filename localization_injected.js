@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.9";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.9 и CrossMem v1.12.19. Новое: 1) в Умном сжатии (SmartCompact) появились кнопка i с обоснованием рекомендованного режима на активном языке интерфейса (модель, защита правил, оценка Gemini Decision и медиафайлы), метка автовыбора на кнопке и ссылка для безопасного репорта о неверной рекомендации через форму обратной связи с предпросмотром и предупреждением о приватности; 2) повторный клик по ярлыкам Codex (CrossMem) и OpenCode (CrossMem) мгновенно выводит уже запущенное окно из системного трея без перезапуска и без разрыва сессии (Windows MSIX/EXE, macOS и Linux); 3) исправлен Issue #31: установка ONNX runtime теперь запускает npm-cli.js напрямую через Node.js без зависимости от npm.cmd в PATH и кракозябр CP866, а самодиагностика автоматически доустанавливает пропавший после обновления хук записи, уважая ручное отключение.";
+const AGY_BUILD_VERSION = "5.8.10-beta.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.10-beta.1 + CrossMem v1.12.20-beta.1 (бета): 1) убрано мерцание старого экрана при открытии Памяти проекта в AntiGravity за счёт единого контроллера панелей panelController в desktop_ui.js; 2) меню команды /smartcompact, тосты welcomeToast и starToast перенесены в общий модуль desktop_ui.js для всех сред с CI-гардами против дублирования и закрытой утечкой слушателей в AntiGravity; 3) песочные часы анализа памяти (chronicleBusy) теперь строго привязаны к активному чату и IDE, поэтому фоновая работа в AntiGravity больше не крутит индикатор в простое Codex или на экране настроек.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -42236,13 +42236,13 @@ function initToolkitFeatures() {
     }
     window.__agy_sync_pm_visibility = syncProjectMemoryTopbarVisibility;
 
-    function isWatcherBusyForProject(watcher, activeProjectKey) {
+    function isWatcherBusyForProject(watcher, activeProjectKey, activeSessionUid = '') {
         const w = watcher || {};
-        if (!activeProjectKey) return false;
-        return Boolean(
-            (w.crystallizing === true || (w.crystallizing === undefined && w.running))
-            && (!w.activeProjectKey || w.activeProjectKey === activeProjectKey)
-        );
+        if (!activeProjectKey || !activeSessionUid) return false;
+        const busy = w.crystallizing === true || (w.crystallizing === undefined && w.running);
+        if (!busy) return false;
+        if (w.activeSessionUid) return w.activeSessionUid === activeSessionUid;
+        return !w.activeProjectKey || w.activeProjectKey === activeProjectKey;
     }
 
     let lastAgySetupPending = false;
@@ -42319,7 +42319,7 @@ function initToolkitFeatures() {
             const hsBusy = !d.noActiveChat && isHsBusyStatus(d.historySyncState?.status);
             const cliActiveCount = Array.isArray(d.providerSettings?.routing?.cliEnabled) ? d.providerSettings.routing.cliEnabled.length : 0;
             const autoOn = Boolean(((d.providerMode && d.providerMode !== 'off') || cliActiveCount > 0) && d.recordEnabled !== false);
-            const watcherBusyHere = !d.noActiveChat && isWatcherBusyForProject(d.watcher, d.activeProjectKey);
+            const watcherBusyHere = !d.noActiveChat && isWatcherBusyForProject(d.watcher, d.activeProjectKey, convId ? ('agy:' + convId) : '');
             const running = Boolean(watcherBusyHere || hsBusy);
             lastAgySetupPending = Boolean(d.setupPending);
             if (d.usageValue && typeof d.usageValue === 'object') {

@@ -2132,13 +2132,13 @@ function initToolkitFeatures() {
     }
     window.__agy_sync_pm_visibility = syncProjectMemoryTopbarVisibility;
 
-    function isWatcherBusyForProject(watcher, activeProjectKey) {
+    function isWatcherBusyForProject(watcher, activeProjectKey, activeSessionUid = '') {
         const w = watcher || {};
-        if (!activeProjectKey) return false;
-        return Boolean(
-            (w.crystallizing === true || (w.crystallizing === undefined && w.running))
-            && (!w.activeProjectKey || w.activeProjectKey === activeProjectKey)
-        );
+        if (!activeProjectKey || !activeSessionUid) return false;
+        const busy = w.crystallizing === true || (w.crystallizing === undefined && w.running);
+        if (!busy) return false;
+        if (w.activeSessionUid) return w.activeSessionUid === activeSessionUid;
+        return !w.activeProjectKey || w.activeProjectKey === activeProjectKey;
     }
 
     let lastAgySetupPending = false;
@@ -2215,7 +2215,7 @@ function initToolkitFeatures() {
             const hsBusy = !d.noActiveChat && isHsBusyStatus(d.historySyncState?.status);
             const cliActiveCount = Array.isArray(d.providerSettings?.routing?.cliEnabled) ? d.providerSettings.routing.cliEnabled.length : 0;
             const autoOn = Boolean(((d.providerMode && d.providerMode !== 'off') || cliActiveCount > 0) && d.recordEnabled !== false);
-            const watcherBusyHere = !d.noActiveChat && isWatcherBusyForProject(d.watcher, d.activeProjectKey);
+            const watcherBusyHere = !d.noActiveChat && isWatcherBusyForProject(d.watcher, d.activeProjectKey, convId ? ('agy:' + convId) : '');
             const running = Boolean(watcherBusyHere || hsBusy);
             lastAgySetupPending = Boolean(d.setupPending);
             if (d.usageValue && typeof d.usageValue === 'object') {
