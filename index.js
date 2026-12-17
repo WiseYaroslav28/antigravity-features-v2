@@ -1802,7 +1802,13 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
           env: childEnv
         }, (err, out, stderr) => {
           if (err) {
-            const detail = String(stderr || err.message || 'agy usage failed').trim().split(/\r?\n/)[0];
+            const stdErrLine = String(stderr || '').trim().split(/\r?\n/).find((l) => l.trim()) || '';
+            const stdOutLine = String(out || '').trim().split(/\r?\n/).find((l) => l.trim()) || '';
+            const codeInfo = err.killed
+              ? `timeout (${Math.round(QUOTA_CMD_TIMEOUT_MS / 1000)}s)`
+              : (err.code != null ? `exit ${err.code}` : '');
+            const fallbackMsg = String(err.message || 'agy usage failed').trim().split(/\r?\n/)[0];
+            const detail = stdErrLine || stdOutLine || [codeInfo, fallbackMsg].filter(Boolean).join(': ');
             reject(new Error(detail));
             return;
           }
@@ -5822,10 +5828,18 @@ function rebuildPatchedAsarInBackground(markPendingRestart = false, autoRestartI
   // in RAM at startup, so overwriting resources/app.asar live corrupts preload.js & titlebar
   // if the user closes a window to tray and reopens it. exit_patcher.cjs applies on full exit.
   try {
-    execFile(process.execPath, [path.join(__dirname, 'auto_patcher.cjs'), '--build-only'], { windowsHide: true, timeout: 120_000 }, async (err) => {
+    execFile(process.execPath, [path.join(__dirname, 'auto_patcher.cjs'), '--build-only'], { windowsHide: true, timeout: 120_000 }, async (err, stdout, stderr) => {
       try {
         if (err) {
-          const singleLineErr = String(err.message || err).replace(/\r?\n+/g, ' | ').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
+          const errTail = String(stderr || '').trim().split(/\r?\n/).filter(Boolean).slice(-3).join(' | ');
+          const outTail = String(stdout || '').trim().split(/\r?\n/).filter(Boolean).slice(-2).join(' | ');
+          const meta = [
+            err.killed ? 'timeout(120s)' : '',
+            err.signal ? `signal=${err.signal}` : '',
+            err.code != null ? `code=${err.code}` : '',
+          ].filter(Boolean).join(' ');
+          const baseMsg = String(err.message || err).trim().split(/\r?\n/)[0];
+          const singleLineErr = [meta, errTail || outTail || baseMsg].filter(Boolean).join(' | ').replace(/\s{2,}/g, ' ').trim().slice(0, 600);
           log(`Auto-patcher error: ${singleLineErr}`);
         } else {
           // Check whether the currently active resources/app.asar already carries the base preload patch

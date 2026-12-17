@@ -336,3 +336,44 @@ test('Issue #32: agy CLI sign-in required tracks agyCliAuthState, exposes it in 
   assert.equal(r3.available, true);
   assert.equal(vars.agyCliAuthState, 'ok');
 });
+
+test('Issue #11: quota and auto_patcher --build-only error logs include stdout/timeout/exit code instead of bare Command failed', async () => {
+  // 1) Verify auto_patcher --build-only callback reads (err, stdout, stderr) and formats code/timeout/tail cleanly
+  assert.ok(source.includes("auto_patcher.cjs'), '--build-only'], { windowsHide: true, timeout: 120_000 }, async (err, stdout, stderr) =>"),
+    'auto_patcher --build-only execFile callback must inspect stdout and stderr');
+  assert.ok(source.includes("err.killed ? 'timeout(120s)' : ''"),
+    'auto_patcher --build-only error log must report 120s timeout explicitly');
+
+  // 2) Verify refreshQuotaUsage detects sign-in message printed to stdout AND reports timeout when stderr/stdout are empty
+  const first = source.indexOf('async function refreshQuotaUsage(');
+  const last = source.indexOf('function cleanExportUserText(', first);
+  const calls = [];
+  const logs = [];
+  const vars = {
+    process: { env: {} }, IS_HEADLESS_SUBAGENT_CALL: false, QUOTA_CMD_TIMEOUT_MS: 20_000,
+    QUOTA_SERVER_COOLDOWN_MS: 60_000, QUOTA_BACKOFF_STEPS_MS: [60_000],
+    quotaNextAllowedAt: 0, quotaRefreshInFlight: null, lastQuotaResult: null,
+    quotaErrorStreak: 0, quotaLastError: null, lastQuotaForceAt: 0, QUOTA_FORCE_COOLDOWN_MS: 8000,
+    agyCliAuthState: 'unknown',
+    fs: { statSync: () => ({ size: 12345, mtimeMs: 1000 }) },
+    log: (m) => logs.push(m),
+    resolveAgyBinary: () => root + '\\agy.exe',
+    parseAgyUsageOutput: () => ({ description: 'Pro', groups: [] }),
+    buildQuotaFallbackPayload: (err, _s, _l, retryAfterMs) => ({ ok: true, available: false, lastError: err, retryAfterMs }),
+    saveQuotaCacheToDisk() {},
+    execFile(file, args, options, callback) { calls.push({ file, args, options, callback }); },
+  };
+  const refresh = vm.runInNewContext(source.slice(first, last) + '\nrefreshQuotaUsage', vars);
+
+  const pTimeout = refresh({ force: true });
+  const timeoutErr = Object.assign(new Error('Command failed: agy.exe usage --json'), { killed: true, code: null });
+  calls[0].callback(timeoutErr, '', '');
+  const rTimeout = await pTimeout;
+  assert.ok(/timeout \(20s\)/i.test(rTimeout.lastError), `Expected timeout (20s) in detail, got: ${rTimeout.lastError}`);
+
+  const pStdoutSignIn = refresh({ force: true });
+  calls[1].callback(new Error('Command failed: agy.exe usage --json'), 'Please sign in to view account usage.\n', '');
+  const rStdout = await pStdoutSignIn;
+  assert.equal(rStdout.reason, 'agy_sign_in_required');
+  assert.equal(vars.agyCliAuthState, 'sign_in_required');
+});
