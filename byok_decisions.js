@@ -3,8 +3,10 @@ import path from 'path';
 import crypto from 'crypto';
 
 const DECISIONS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/decisions';
-const DECISIONS_MODEL = 'gemini-decision-1';
-const DEFAULT_SOFT_RPD = 9500;   // Safety margin under Google AI Studio free tier 10,000 RPD
+const DECISIONS_MODEL = 'gemini-decision-2';
+const DECISIONS_FALLBACK_MODEL = 'gemini-decision-1';
+const DECISIONS_CASCADE = [DECISIONS_MODEL, DECISIONS_FALLBACK_MODEL];
+const DEFAULT_SOFT_RPD = 9500;   // Safety margin under Google AI Studio free tier 10,000 RPD per model (20K total across Decision 2 + Decision 1)
 const DEFAULT_RPM_LIMIT = 180;   // Safety margin under 200 RPM
 const DEFAULT_TPM_LIMIT = 45000; // Safety margin under 50,000 TPM
 const MAX_LOCAL_FILE_BYTES = 15 * 1024 * 1024; // 15 MB safety cap for local multimodal files
@@ -547,25 +549,50 @@ export function updateByokConfig(secretsPath, usagePath, patch = {}) {
   return { ok: true, status: getByokStatus(secretsPath, usagePath) };
 }
 
-function buildCandidateKeyOrder(sec, usage, estTokens, triedIds) {
+function getModelUsageEntry(usageDoc, keyId, modelId = DECISIONS_MODEL) {
+  const u = getKeyUsageEntry(usageDoc, keyId);
+  if (!u.models || typeof u.models !== 'object') u.models = {};
+  if (!u.models[modelId]) {
+    u.models[modelId] = {
+      rpdUsed: 0,
+      tokensUsedToday: 0,
+      lastUsedAt: 0,
+      lastError: '',
+      cooldownUntil: 0,
+      exhaustedPtDate: ''
+    };
+  }
+  return u.models[modelId];
+}
+
+function buildCandidateKeyOrder(sec, usage, estTokens, triedIds, modelId = DECISIONS_MODEL) {
   const enabledKeys = sec.keys.filter((k) => k.enabled && k.key);
   if (!enabledKeys.length) return [];
   const now = Date.now();
   const n = enabledKeys.length;
   const startIdx = sec.rotationMode === 'round-robin' ? (Math.abs(usage.rrCursor || 0) % n) : 0;
+  const isPrimary = modelId === DECISIONS_MODEL;
 
   const eligible = [];
   for (let offset = 0; offset < n; offset++) {
     const idx = (startIdx + offset) % n;
     const k = enabledKeys[idx];
-    if (triedIds.has(k.id)) continue;
+    const winKey = isPrimary ? k.id : `${k.id}::${modelId}`;
+    if (triedIds.has(winKey)) continue;
     const u = getKeyUsageEntry(usage, k.id);
-    if (u.exhaustedPtDate === usage.ptDate || Number(u.rpdUsed || 0) >= sec.softRpdLimit) continue;
-    if (Number(u.cooldownUntil || 0) > now) continue;
-    const win = getMinuteWindowStats(k.id, now);
+    const m = u.models && u.models[modelId] ? u.models[modelId] : null;
+    const hasPrimaryModel = Boolean(u.models && u.models[DECISIONS_MODEL]);
+    const usedRpd = m ? Number(m.rpdUsed || 0) : (isPrimary && !hasPrimaryModel ? Number(u.rpdUsed || 0) : 0);
+    const exhausted = Boolean((m && m.exhaustedPtDate === usage.ptDate) || usedRpd >= sec.softRpdLimit || (isPrimary && !hasPrimaryModel && u.exhaustedPtDate === usage.ptDate));
+    if (exhausted) continue;
+    const cd = isPrimary
+      ? Math.max(Number(m?.cooldownUntil || 0), !hasPrimaryModel ? Number(u.cooldownUntil || 0) : 0)
+      : Math.max(Number(m?.cooldownUntil || 0), Number(u.authCooldownUntil || 0));
+    if (cd > now) continue;
+    const win = getMinuteWindowStats(winKey, now);
     if (win.rpmUsed >= sec.rpmLimit) continue;
     if (win.tpmUsed > 0 && (win.tpmUsed + estTokens) > sec.tpmLimit) continue;
-    eligible.push({ keyObj: k, idx });
+    eligible.push({ keyObj: k, idx, winKey });
   }
   return eligible;
 }
@@ -616,107 +643,158 @@ export async function callGeminiDecisions(secretsPath, usagePath, opts = {}) {
   }
 
   const estTokens = estimateInputTokens(normInput, cleanQuestions);
-  const payload = {
-    model: DECISIONS_MODEL,
-    input: normInput,
-    questions: cleanQuestions
-  };
+  const candidateModels = opts.model ? [String(opts.model).trim()] : (opts.allowFallback === false ? [DECISIONS_MODEL] : DECISIONS_CASCADE);
 
   const triedIds = new Set();
   const maxAttempts = Math.min(enabledKeys.length, 5);
   let lastErr = 'All configured Gemini API keys reached their quota or cooldown limit.';
   let lastCode = 'QUOTA_EXHAUSTED';
+  let primaryFailed404 = false;
 
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const candidates = buildCandidateKeyOrder(sec, usage, estTokens, triedIds);
-    if (!candidates.length) break;
-
-    const chosen = candidates[0];
-    const k = chosen.keyObj;
-    triedIds.add(k.id);
-
-    if (sec.rotationMode === 'round-robin') {
-      usage.rrCursor = (chosen.idx + 1) % enabledKeys.length;
+  for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
+    const activeModel = candidateModels[mIdx];
+    if (mIdx > 0 && !primaryFailed404) {
+      const now = Date.now();
+      const allPrimaryLimited = enabledKeys.every((k) => {
+        const u = getKeyUsageEntry(usage, k.id);
+        if (Number(u.authCooldownUntil || 0) > now) return true;
+        const m = u.models && u.models[DECISIONS_MODEL];
+        const rpd = m ? Number(m.rpdUsed || 0) : Number(u.rpdUsed || 0);
+        const exh = Boolean((m && m.exhaustedPtDate === usage.ptDate) || rpd >= sec.softRpdLimit || (!m && u.exhaustedPtDate === usage.ptDate));
+        const cd = Math.max(Number(m?.cooldownUntil || 0), !m ? Number(u.cooldownUntil || 0) : 0) > now;
+        return exh || cd;
+      });
+      if (!allPrimaryLimited) break;
     }
 
-    const u = getKeyUsageEntry(usage, k.id);
-    try {
-      const res = await rawDecisionsHttpCall(k.key, payload, timeoutMs, fetchImpl);
-      if (res.ok && res.json && res.json.answers) {
-        const realTokens = Number(res.json?.usage?.total_input_tokens || estTokens);
-        u.rpdUsed += 1;
-        u.tokensUsedToday += realTokens;
-        u.lastUsedAt = Date.now();
-        u.lastError = '';
-        u.cooldownUntil = 0;
-        recordMinuteWindowEvent(k.id, realTokens);
-        writeUsageDoc(usagePath, usage);
+    const payload = {
+      model: activeModel,
+      input: normInput,
+      questions: cleanQuestions
+    };
 
-        const win = getMinuteWindowStats(k.id);
-        const resetInfo = getPacificResetInfo();
-        return {
-          ok: true,
-          model: DECISIONS_MODEL,
-          answers: res.json.answers,
-          usage: res.json.usage || { total_input_tokens: realTokens, total_output_tokens: 0 },
-          elapsedMs: Date.now() - t0,
-          keyUsed: {
-            id: k.id,
-            label: k.label,
-            masked: maskApiKey(k.key),
-            rpdUsed: u.rpdUsed,
-            rpdLimit: sec.softRpdLimit,
-            rpmUsed: win.rpmUsed,
-            rpmLimit: sec.rpmLimit,
-            tpmUsed: win.tpmUsed,
-            tpmLimit: sec.tpmLimit,
-            resetInLabel: resetInfo.resetInLabel
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const candidates = buildCandidateKeyOrder(sec, usage, estTokens, triedIds, activeModel);
+      if (!candidates.length) break;
+
+      const chosen = candidates[0];
+      const k = chosen.keyObj;
+      const winKey = chosen.winKey;
+      triedIds.add(winKey);
+
+      if (sec.rotationMode === 'round-robin') {
+        usage.rrCursor = (chosen.idx + 1) % enabledKeys.length;
+      }
+
+      const u = getKeyUsageEntry(usage, k.id);
+      const m = getModelUsageEntry(usage, k.id, activeModel);
+      try {
+        const res = await rawDecisionsHttpCall(k.key, payload, timeoutMs, fetchImpl);
+        if (res.ok && res.json && res.json.answers) {
+          const realTokens = Number(res.json?.usage?.total_input_tokens || estTokens);
+          m.rpdUsed += 1;
+          m.tokensUsedToday += realTokens;
+          m.lastUsedAt = Date.now();
+          m.lastError = '';
+          m.cooldownUntil = 0;
+          if (activeModel === DECISIONS_MODEL) {
+            u.rpdUsed += 1;
+            u.tokensUsedToday += realTokens;
+            u.lastUsedAt = m.lastUsedAt;
+            u.lastError = '';
+            u.cooldownUntil = 0;
           }
+          recordMinuteWindowEvent(winKey, realTokens);
+          writeUsageDoc(usagePath, usage);
+
+          const win = getMinuteWindowStats(winKey);
+          const resetInfo = getPacificResetInfo();
+          return {
+            ok: true,
+            model: activeModel,
+            fallbackUsed: mIdx > 0,
+            answers: res.json.answers,
+            usage: res.json.usage || { total_input_tokens: realTokens, total_output_tokens: 0 },
+            elapsedMs: Date.now() - t0,
+            keyUsed: {
+              id: k.id,
+              label: k.label,
+              masked: maskApiKey(k.key),
+              rpdUsed: m.rpdUsed,
+              rpdLimit: sec.softRpdLimit,
+              rpmUsed: win.rpmUsed,
+              rpmLimit: sec.rpmLimit,
+              tpmUsed: win.tpmUsed,
+              tpmLimit: sec.tpmLimit,
+              resetInLabel: resetInfo.resetInLabel
+            }
+          };
+        }
+
+        const rawErrMsg = res.json?.error?.message || `HTTP ${res.status}`;
+        const safeErr = sanitizeErrorMessage(rawErrMsg, k.key);
+        m.lastError = safeErr;
+        if (activeModel === DECISIONS_MODEL) u.lastError = safeErr;
+
+        if (res.status === 404 && mIdx === 0 && candidateModels.length > 1) {
+          primaryFailed404 = true;
+          lastCode = 'HTTP_404';
+          lastErr = safeErr;
+          break;
+        }
+
+        if (res.status === 429) {
+          lastCode = 'RATE_LIMITED';
+          const isDaily = /per\s*day|daily|rpd|requestsperday/i.test(rawErrMsg);
+          if (isDaily) {
+            m.exhaustedPtDate = usage.ptDate;
+            m.rpdUsed = Math.max(m.rpdUsed, sec.softRpdLimit);
+            if (activeModel === DECISIONS_MODEL) {
+              u.exhaustedPtDate = usage.ptDate;
+              u.rpdUsed = Math.max(u.rpdUsed, sec.softRpdLimit);
+            }
+          } else {
+            m.cooldownUntil = Date.now() + 65000;
+            if (activeModel === DECISIONS_MODEL) u.cooldownUntil = m.cooldownUntil;
+          }
+          writeUsageDoc(usagePath, usage);
+          lastErr = `Key "${k.label}" hit 429 (${safeErr})`;
+          continue; // Failover to next healthy key!
+        }
+
+        if (res.status === 401 || res.status === 403) {
+          lastCode = 'AUTH_ERROR';
+          const authCd = Date.now() + 5 * 60 * 1000;
+          m.cooldownUntil = authCd;
+          u.cooldownUntil = authCd;
+          u.authCooldownUntil = authCd;
+          writeUsageDoc(usagePath, usage);
+          lastErr = `Key "${k.label}" auth error (${safeErr})`;
+          continue; // Failover to next healthy key!
+        }
+
+        // 400 Bad Request / invalid schema -> retrying on another key won't help
+        writeUsageDoc(usagePath, usage);
+        return {
+          ok: false,
+          code: `HTTP_${res.status}`,
+          error: safeErr,
+          elapsedMs: Date.now() - t0
+        };
+      } catch (netErr) {
+        const safeErr = sanitizeErrorMessage(netErr.message, k.key);
+        m.lastError = safeErr;
+        if (activeModel === DECISIONS_MODEL) u.lastError = safeErr;
+        lastCode = netErr.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
+        lastErr = safeErr;
+        writeUsageDoc(usagePath, usage);
+        return {
+          ok: false,
+          code: lastCode,
+          error: safeErr,
+          elapsedMs: Date.now() - t0
         };
       }
-
-      const rawErrMsg = res.json?.error?.message || `HTTP ${res.status}`;
-      const safeErr = sanitizeErrorMessage(rawErrMsg, k.key);
-      u.lastError = safeErr;
-
-      if (res.status === 429) {
-        lastCode = 'RATE_LIMITED';
-        const isDaily = /per\s*day|daily|rpd|requestsperday/i.test(rawErrMsg);
-        if (isDaily) {
-          u.exhaustedPtDate = usage.ptDate;
-          u.rpdUsed = Math.max(u.rpdUsed, sec.softRpdLimit);
-        } else {
-          u.cooldownUntil = Date.now() + 65000;
-        }
-        writeUsageDoc(usagePath, usage);
-        lastErr = `Key "${k.label}" hit 429 (${safeErr})`;
-        continue; // Failover to next healthy key!
-      }
-
-      if (res.status === 401 || res.status === 403) {
-        lastCode = 'AUTH_ERROR';
-        u.cooldownUntil = Date.now() + 5 * 60 * 1000;
-        writeUsageDoc(usagePath, usage);
-        lastErr = `Key "${k.label}" auth error (${safeErr})`;
-        continue; // Failover to next healthy key!
-      }
-
-      // 400 Bad Request / invalid schema -> retrying on another key won't help
-      writeUsageDoc(usagePath, usage);
-      return {
-        ok: false,
-        code: `HTTP_${res.status}`,
-        error: safeErr,
-        elapsedMs: Date.now() - t0
-      };
-    } catch (netErr) {
-      const safeErr = sanitizeErrorMessage(netErr.message, k.key);
-      u.lastError = safeErr;
-      lastCode = netErr.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
-      lastErr = safeErr;
-      // Don't burn cooldown on transient timeout; break to avoid stacking timeouts
-      writeUsageDoc(usagePath, usage);
-      break;
     }
   }
 
@@ -733,7 +811,7 @@ export async function callGeminiDecisions(secretsPath, usagePath, opts = {}) {
 export async function rerankSearchResultsWithGemini(secretsPath, usagePath, opts = {}) {
   const query = String(opts.query || '').trim();
   const results = Array.isArray(opts.results) ? opts.results : [];
-  const maxCandidates = Math.max(2, Math.min(16, Number(opts.maxCandidates || 12)));
+  const maxCandidates = Math.max(2, Math.min(32, Number(opts.maxCandidates || 24)));
   const limit = Math.max(1, Math.min(50, Number(opts.limit || results.length)));
 
   if (!query || results.length < 2) {

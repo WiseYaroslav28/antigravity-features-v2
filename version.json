@@ -1,10 +1,10 @@
 {
-  "version": "5.8.10-beta.3",
-  "crossmemVersion": "1.12.20-beta.3",
-  "channel": "beta",
+  "version": "5.8.10",
+  "crossmemVersion": "1.12.20",
+  "channel": "stable",
   "backendApiVersion": 25,
-  "releasedAt": "2026-12-17T14:15:00.000Z",
-  "changelog": "AntiGravity Features v5.8.10-beta.3 + CrossMem v1.12.20-beta.3 (бета): 1) исправлен CrossMem #12: тумблеры модулей («Память проекта», «Умное сжатие», «Квоты») и настройки поиска теперь корректно сохраняются в профиль активной IDE (Claude Code, Codex, AntiGravity, OpenCode, Kiro) и действительно останавливают фоновый Летописец и ИИ-сжатие при выключении; 2) в «Модели и ключи» добавлен вариант «Выключено» (Off) на всех 12 языках для каждой задачи (Радар, Летописец, Сжатие, История) без провала в общий CLI/API; 3) исправлен CrossMem #11: логи ошибок agy usage и auto_patcher --build-only теперь фиксируют stdout, stderr, код выхода и таймаут вместо пустой строки Command failed.",
+  "releasedAt": "2026-12-17T16:00:00.000Z",
+  "changelog": "AntiGravity Features v5.8.10 и CrossMem v1.12.20. Новое: 1) поддержка Google Gemini Decision 2 в день релиза с независимым резервом Gemini Decision 1 (до 20 000 бесплатных RPD на ключ), калиброванной уверенностью (spread-aware confidence) в Smart Compact, Write/Coherence Gate и History Sync, прямым режимом choice (keep/brief/drop) с защитой спорных пунктов, подсказками When2Call в Быстром Радаре, расширенным реранкером поиска (до 24 кандидатов), мультимодальным Media Gate до расхода Vision-квот и аудитом противоречий и решённых дефектов во сне с 1-клик Undo; 2) исправлен CrossMem #12: тумблеры модулей и настроек поиска сохраняются в профиль активной IDE, реально останавливают фоновый Летописец и ИИ-сжатие, а в «Модели и ключи» появился вариант «Выключено» (Off) на всех 12 языках для каждой задачи; 3) исправлены Issue #32 и CrossMem #11: автолечение vectors.db в 1 клик, честная диагностика авторизации CLI (AGY/Codex/Claude/Gemini), Ollama и API-ключей на 12 языках, подробные логи agy usage и auto_patcher; 4) единые UI-контроллеры без мерцания и точная привязка индикатора Летописца к активному чату и IDE.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",
@@ -25,5 +25,5 @@
     "mac_updater.cjs",
     "localization_injected.js"
   ],
-  "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/beta/localization_injected.js"
+  "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/localization_injected.js"
 }

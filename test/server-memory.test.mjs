@@ -276,3 +276,45 @@ test('Issue #24: offline Core diagnostics auto-wake, repairable fallback, and po
   assert.match(indexSrc, /reqPath === '\/api\/diagnostics\/repair'[\s\S]{0,1400}ensureCrossmemWebUi\(__dirname\)/);
   assert.match(bridgeSrc, /stoppedCoreForSwap[\s\S]{0,3500}ensureCrossmemWebUi\(toolkitDir\)/);
 });
+
+test('BYOK Decisions uses gemini-decision-2 primary with automatic gemini-decision-1 reserve fallback', async () => {
+  const { addByokKey, callGeminiDecisions } = await import('../byok_decisions.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-d2-'));
+  const secPath = path.join(tmp, 'byok-secrets.json');
+  const usagePath = path.join(tmp, 'byok-usage.json');
+  try {
+    const added = await addByokKey(secPath, usagePath, {
+      apiKey: 'mock-gemini-key-decision2-fallback-0001',
+      label: 'Primary',
+      skipVerify: true,
+    });
+    assert.equal(added.ok, true);
+
+    const seenModels = [];
+    const res = await callGeminiDecisions(secPath, usagePath, {
+      input: 'Check fallback from Decision 2 to Decision 1 on 404.',
+      questions: { ok: { type: 'noul', instructions: 'Is this a test?' } },
+      fetchImpl: async (_url, init) => {
+        const body = JSON.parse(init.body);
+        seenModels.push(body.model);
+        if (body.model === 'gemini-decision-2') {
+          return { ok: false, status: 404, text: async () => JSON.stringify({ error: { message: 'Not found' } }) };
+        }
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            answers: { ok: { type: 'noul', noul: 0.98, confidence: 0.98 } },
+            usage: { total_input_tokens: 40, total_output_tokens: 0 },
+          }),
+        };
+      },
+    });
+    assert.equal(res.ok, true);
+    assert.deepEqual(seenModels, ['gemini-decision-2', 'gemini-decision-1']);
+    assert.equal(res.model, 'gemini-decision-1');
+    assert.equal(res.fallbackUsed, true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

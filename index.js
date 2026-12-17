@@ -6554,10 +6554,10 @@ server.tool(
   }
 );
 
-// MCP Tool: BYOK Gemini Decisions API (gemini-decision-1) — zero-output-token calibrated evaluation (up to 1000 questions per 1 RPD)
+// MCP Tool: BYOK Gemini Decisions API (gemini-decision-2 + gemini-decision-1 reserve) — zero-output-token calibrated evaluation (up to 1000 questions per 1 RPD)
 server.tool(
   "gemini_decide",
-  "Evaluate up to 1,000 typed questions (noul Yes/No, choice multiple-choice, or score ordered rubric) against shared text or multimodal files (PNG/JPG/PDF/audio/video via local path) in ONE single zero-output-token pass using the user's BYOK Google AI Studio key (gemini-decision-1). Automatically tracks daily RPD (00:00 PT reset), RPM, TPM, and fails over across the user's key pool.",
+  "Evaluate up to 1,000 typed questions (noul Yes/No, choice multiple-choice, or score ordered rubric) against shared text or multimodal files (PNG/JPG/PDF/audio/video via local path) in ONE single zero-output-token pass using the user's BYOK Google AI Studio key (gemini-decision-2 primary with automatic gemini-decision-1 reserve fallback, up to 20K free RPD per key). Automatically tracks daily RPD (00:00 PT reset), RPM, TPM, and fails over across the user's key pool.",
   {
     input: z.union([
       z.string().min(1),
