@@ -118,15 +118,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.10";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.10 и CrossMem v1.12.20. Новое: 1) поддержка Google Gemini Decision 2 в день релиза с независимым резервом Gemini Decision 1 (до 20 000 бесплатных RPD на ключ), калиброванной уверенностью (spread-aware confidence) в Smart Compact, Write/Coherence Gate и History Sync, прямым режимом choice (keep/brief/drop) с защитой спорных пунктов, подсказками When2Call в Быстром Радаре, расширенным реранкером поиска (до 24 кандидатов), мультимодальным Media Gate до расхода Vision-квот и аудитом противоречий и решённых дефектов во сне с 1-клик Undo; 2) исправлен CrossMem #12: тумблеры модулей и настроек поиска сохраняются в профиль активной IDE, реально останавливают фоновый Летописец и ИИ-сжатие, а в «Модели и ключи» появился вариант «Выключено» (Off) на всех 12 языках для каждой задачи; 3) исправлены Issue #32 и CrossMem #11: автолечение vectors.db в 1 клик, честная диагностика авторизации CLI (AGY/Codex/Claude/Gemini), Ollama и API-ключей на 12 языках, подробные логи agy usage и auto_patcher; 4) единые UI-контроллеры без мерцания и точная привязка индикатора Летописца к активному чату и IDE.";
+const AGY_BUILD_VERSION = "5.8.11";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.11 (со встроенным CrossMem v1.12.20). Полный аудит и перевод Google AntiGravity 2.41.1 и всех 127 плагинов на 12 языков: +731 новая строка интерфейса и терминала (включая Floating chat input, политику выполнения в терминале, Clear Terminal, Debug Console, Problems, Ports, Default Plugins, Computer Use и голосовой режим), +70 новых строк по плагинам, маркетплейсу, навыкам и панели Swarm Board, +239 динамических шаблонов для русского языка (336 шаблонов с переменными и множественными числами) и +16 универсальных динамических шаблонов для всех остальных 10 языков, а также обновление кэша локалей IndexedDB (rev 8 / 10 894 ключа в каждом пакете).";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_VERSION) ? AGY_BUILD_VERSION : '5.4.0';
-const AGY_LOCALE_CACHE_REV = 7;
+const AGY_LOCALE_CACHE_REV = 8;
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
 // Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
@@ -641,7 +641,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `您的套餐基础配额将于 ${dt} 刷新。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '极高', max: '最高', minimal: '极简' },
         files: (n) => `${n} 个文件`, comments: (n) => `${n} 条评论`, pinned: (n) => `${n} 个已置顶`,
-        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 轮`
+        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 轮`,
+        usedPct: (p) => `已使用 ${p}%`, version: (v) => `版本 ${v}`, mode: (v) => `模式：${v}`,
+        authAs: (v) => `已登录为 ${v}`, pluginsEnv: (v, off) => `插件环境：${v}${off ? '（离线）' : ''}`,
+        pluginInstalled: (v) => `已安装插件：${v}`, noSettingsMatch: (v) => `没有匹配 ${v} 的设置`,
+        nothingOnPort: (p) => `端口 ${p} 上没有运行任何服务`, confirmReq: (v) => `需要确认：${v}`,
+        questionOf: (a, b) => `第 ${a}/${b} 个问题`, itemsSelected: (n) => `已选择 ${n} 项`,
+        subagents: (n) => `（${n} 个子代理）`, managedBy: (v) => `由 ${v} 管理`,
+        browserNum: (n) => `浏览器 ${n}`, videoNum: (n) => `视频 ${n}`, topic: (v) => `主题：${v}`
     },
     'zh-TW': {
         d: '天', h: '小時', m: '分鐘', s: '秒', w: '週', mo: '個月', y: '年',
@@ -663,7 +670,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `您的方案基礎配額將於 ${dt} 重新整理。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '極高', max: '最高', minimal: '極簡' },
         files: (n) => `${n} 個檔案`, comments: (n) => `${n} 則評論`, pinned: (n) => `${n} 個已釘選`,
-        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 輪`
+        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 輪`,
+        usedPct: (p) => `已使用 ${p}%`, version: (v) => `版本 ${v}`, mode: (v) => `模式：${v}`,
+        authAs: (v) => `已登入為 ${v}`, pluginsEnv: (v, off) => `外掛環境：${v}${off ? '（離線）' : ''}`,
+        pluginInstalled: (v) => `已安裝外掛：${v}`, noSettingsMatch: (v) => `沒有符合 ${v} 的設定`,
+        nothingOnPort: (p) => `連接埠 ${p} 上沒有執行任何服務`, confirmReq: (v) => `需要確認：${v}`,
+        questionOf: (a, b) => `第 ${a}/${b} 個問題`, itemsSelected: (n) => `已選取 ${n} 項`,
+        subagents: (n) => `（${n} 個子代理）`, managedBy: (v) => `由 ${v} 管理`,
+        browserNum: (n) => `瀏覽器 ${n}`, videoNum: (n) => `影片 ${n}`, topic: (v) => `主題：${v}`
     },
     es: {
         d: 'd', h: 'h', m: 'min', s: 's', w: 'sem', mo: 'mes', y: 'a',
@@ -685,7 +699,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `La cuota base de tu plan se renovará el ${dt}.`,
         effort: { low: 'Bajo', medium: 'Medio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
         files: (n) => `${n} archivos`, comments: (n) => `${n} comentarios`, pinned: (n) => `${n} fijados`,
-        stepOf: (a, b) => `Paso ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
+        stepOf: (a, b) => `Paso ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`,
+        usedPct: (p) => `${p}% usado`, version: (v) => `Versión ${v}`, mode: (v) => `Modo: ${v}`,
+        authAs: (v) => `Autenticado como ${v}`, pluginsEnv: (v, off) => `Entorno de plugins: ${v}${off ? ' (Sin conexión)' : ''}`,
+        pluginInstalled: (v) => `Plugin instalado: ${v}`, noSettingsMatch: (v) => `Ningún ajuste coincide con ${v}`,
+        nothingOnPort: (p) => `No hay nada ejecutándose en el puerto ${p}`, confirmReq: (v) => `Confirmación requerida: ${v}`,
+        questionOf: (a, b) => `Pregunta ${a} de ${b}`, itemsSelected: (n) => `${n} elemento(s) seleccionado(s)`,
+        subagents: (n) => `(${n} subagente(s))`, managedBy: (v) => `Administrado por ${v}`,
+        browserNum: (n) => `Navegador ${n}`, videoNum: (n) => `Vídeo ${n}`, topic: (v) => `Tema: ${v}`
     },
     'pt-BR': {
         d: 'd', h: 'h', m: 'min', s: 's', w: 'sem', mo: 'mês', y: 'a',
@@ -707,7 +728,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `A cota base do seu plano será renovada em ${dt}.`,
         effort: { low: 'Baixo', medium: 'Médio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
         files: (n) => `${n} arquivos`, comments: (n) => `${n} comentários`, pinned: (n) => `${n} fixados`,
-        stepOf: (a, b) => `Etapa ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
+        stepOf: (a, b) => `Etapa ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`,
+        usedPct: (p) => `${p}% usado`, version: (v) => `Versão ${v}`, mode: (v) => `Modo: ${v}`,
+        authAs: (v) => `Autenticado como ${v}`, pluginsEnv: (v, off) => `Ambiente de plugins: ${v}${off ? ' (Offline)' : ''}`,
+        pluginInstalled: (v) => `Plugin instalado: ${v}`, noSettingsMatch: (v) => `Nenhuma configuração corresponde a ${v}`,
+        nothingOnPort: (p) => `Nada está em execução na porta ${p}`, confirmReq: (v) => `Confirmação necessária: ${v}`,
+        questionOf: (a, b) => `Pergunta ${a} de ${b}`, itemsSelected: (n) => `${n} item(ns) selecionado(s)`,
+        subagents: (n) => `(${n} subagente(s))`, managedBy: (v) => `Gerenciado por ${v}`,
+        browserNum: (n) => `Navegador ${n}`, videoNum: (n) => `Vídeo ${n}`, topic: (v) => `Tópico: ${v}`
     },
     ja: {
         d: '日', h: '時間', m: '分', s: '秒', w: '週間', mo: 'か月', y: '年',
@@ -729,7 +757,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `プランの基本クォータは ${dt} にリセットされます。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '特高', extra: 'エクストラ', max: '最大', minimal: '最小' },
         files: (n) => `${n} 件のファイル`, comments: (n) => `${n} 件のコメント`, pinned: (n) => `${n} 件ピン留め`,
-        stepOf: (a, b) => `ステップ ${a}/${b}`, turnOf: (a, b) => `${a}/${b}`
+        stepOf: (a, b) => `ステップ ${a}/${b}`, turnOf: (a, b) => `${a}/${b}`,
+        usedPct: (p) => `${p}% 使用済み`, version: (v) => `バージョン ${v}`, mode: (v) => `モード: ${v}`,
+        authAs: (v) => `${v} として認証済み`, pluginsEnv: (v, off) => `プラグイン環境: ${v}${off ? ' (オフライン)' : ''}`,
+        pluginInstalled: (v) => `プラグインをインストールしました: ${v}`, noSettingsMatch: (v) => `${v} に一致する設定はありません`,
+        nothingOnPort: (p) => `ポート ${p} で実行中のプロセスはありません`, confirmReq: (v) => `確認が必要です: ${v}`,
+        questionOf: (a, b) => `質問 ${a}/${b}`, itemsSelected: (n) => `${n} 件選択中`,
+        subagents: (n) => `(${n} サブエージェント)`, managedBy: (v) => `${v} による管理`,
+        browserNum: (n) => `ブラウザ ${n}`, videoNum: (n) => `動画 ${n}`, topic: (v) => `トピック: ${v}`
     },
     ko: {
         d: '일', h: '시간', m: '분', s: '초', w: '주', mo: '개월', y: '년',
@@ -751,7 +786,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `요금제의 기본 할당량이 ${dt}에 새로고침됩니다.`,
         effort: { low: '낮음', medium: '중간', high: '높음', 'extra high': '매우 높음', extra: '엑스트라', max: '최대', minimal: '최소' },
         files: (n) => `파일 ${n}개`, comments: (n) => `댓글 ${n}개`, pinned: (n) => `고정됨 ${n}개`,
-        stepOf: (a, b) => `${a}/${b} 단계`, turnOf: (a, b) => `${a}/${b}`
+        stepOf: (a, b) => `${a}/${b} 단계`, turnOf: (a, b) => `${a}/${b}`,
+        usedPct: (p) => `${p}% 사용됨`, version: (v) => `버전 ${v}`, mode: (v) => `모드: ${v}`,
+        authAs: (v) => `${v}(으)로 인증됨`, pluginsEnv: (v, off) => `플러그인 환경: ${v}${off ? ' (오프라인)' : ''}`,
+        pluginInstalled: (v) => `플러그인 설치됨: ${v}`, noSettingsMatch: (v) => `${v}와(과) 일치하는 설정이 없습니다`,
+        nothingOnPort: (p) => `포트 ${p}에서 실행 중인 항목이 없습니다`, confirmReq: (v) => `확인 필요: ${v}`,
+        questionOf: (a, b) => `질문 ${a}/${b}`, itemsSelected: (n) => `${n}개 항목 선택됨`,
+        subagents: (n) => `(하위 에이전트 ${n}개)`, managedBy: (v) => `${v}에서 관리`,
+        browserNum: (n) => `브라우저 ${n}`, videoNum: (n) => `동영상 ${n}`, topic: (v) => `주제: ${v}`
     },
     de: {
         d: 'T.', h: 'Std.', m: 'Min.', s: 'Sek.', w: 'Wo.', mo: 'Mon.', y: 'J.',
@@ -773,7 +815,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `Das Basiskontingent deines Plans wird am ${dt} aktualisiert.`,
         effort: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', 'extra high': 'Extra hoch', extra: 'Extra', max: 'Max.', minimal: 'Minimal' },
         files: (n) => `${n} Dateien`, comments: (n) => `${n} Kommentare`, pinned: (n) => `${n} angeheftet`,
-        stepOf: (a, b) => `Schritt ${a} von ${b}`, turnOf: (a, b) => `${a} von ${b}`
+        stepOf: (a, b) => `Schritt ${a} von ${b}`, turnOf: (a, b) => `${a} von ${b}`,
+        usedPct: (p) => `${p}% genutzt`, version: (v) => `Version ${v}`, mode: (v) => `Modus: ${v}`,
+        authAs: (v) => `Angemeldet als ${v}`, pluginsEnv: (v, off) => `Plugin-Umgebung: ${v}${off ? ' (Offline)' : ''}`,
+        pluginInstalled: (v) => `Plugin installiert: ${v}`, noSettingsMatch: (v) => `Keine Einstellungen für ${v}`,
+        nothingOnPort: (p) => `Auf Port ${p} läuft nichts`, confirmReq: (v) => `Bestätigung erforderlich: ${v}`,
+        questionOf: (a, b) => `Frage ${a} von ${b}`, itemsSelected: (n) => `${n} Element(e) ausgewählt`,
+        subagents: (n) => `(${n} Subagent(en))`, managedBy: (v) => `Verwaltet von ${v}`,
+        browserNum: (n) => `Browser ${n}`, videoNum: (n) => `Video ${n}`, topic: (v) => `Thema: ${v}`
     },
     fr: {
         d: 'j', h: 'h', m: 'min', s: 's', w: 'sem.', mo: 'mois', y: 'an',
@@ -795,7 +844,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `Le quota de base de votre forfait sera renouvelé le ${dt}.`,
         effort: { low: 'Faible', medium: 'Moyen', high: 'Élevé', 'extra high': 'Très élevé', extra: 'Extra', max: 'Max', minimal: 'Minimal' },
         files: (n) => `${n} fichiers`, comments: (n) => `${n} commentaires`, pinned: (n) => `${n} épinglés`,
-        stepOf: (a, b) => `Étape ${a} sur ${b}`, turnOf: (a, b) => `${a} sur ${b}`
+        stepOf: (a, b) => `Étape ${a} sur ${b}`, turnOf: (a, b) => `${a} sur ${b}`,
+        usedPct: (p) => `${p}% utilisé`, version: (v) => `Version ${v}`, mode: (v) => `Mode : ${v}`,
+        authAs: (v) => `Authentifié en tant que ${v}`, pluginsEnv: (v, off) => `Environnement des plugins : ${v}${off ? ' (Hors ligne)' : ''}`,
+        pluginInstalled: (v) => `Plugin installé : ${v}`, noSettingsMatch: (v) => `Aucun paramètre ne correspond à ${v}`,
+        nothingOnPort: (p) => `Rien ne s'exécute sur le port ${p}`, confirmReq: (v) => `Confirmation requise : ${v}`,
+        questionOf: (a, b) => `Question ${a} sur ${b}`, itemsSelected: (n) => `${n} élément(s) sélectionné(s)`,
+        subagents: (n) => `(${n} sous-agent(s))`, managedBy: (v) => `Géré par ${v}`,
+        browserNum: (n) => `Navigateur ${n}`, videoNum: (n) => `Vidéo ${n}`, topic: (v) => `Sujet : ${v}`
     },
     uk: {
         d: 'дн', h: 'год', m: 'хв', s: 'сек', w: 'тиж', mo: 'міс', y: 'р.',
@@ -817,7 +873,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `Базова квота вашого тарифу оновиться ${dt}.`,
         effort: { low: 'Низький', medium: 'Середній', high: 'Високий', 'extra high': 'Екстра', extra: 'Екстра', max: 'Макс.', minimal: 'Мінімальний' },
         files: (n) => `${n} файлів`, comments: (n) => `${n} коментарів`, pinned: (n) => `${n} закріплено`,
-        stepOf: (a, b) => `Крок ${a} з ${b}`, turnOf: (a, b) => `${a} з ${b}`
+        stepOf: (a, b) => `Крок ${a} з ${b}`, turnOf: (a, b) => `${a} з ${b}`,
+        usedPct: (p) => `Використано ${p}%`, version: (v) => `Версія ${v}`, mode: (v) => `Режим: ${v}`,
+        authAs: (v) => `Авторизовано як ${v}`, pluginsEnv: (v, off) => `Середовище плагінів: ${v}${off ? ' (Офлайн)' : ''}`,
+        pluginInstalled: (v) => `Плагін встановлено: ${v}`, noSettingsMatch: (v) => `Немає налаштувань для ${v}`,
+        nothingOnPort: (p) => `На порту ${p} нічого не запущено`, confirmReq: (v) => `Потрібне підтвердження: ${v}`,
+        questionOf: (a, b) => `Питання ${a} з ${b}`, itemsSelected: (n) => `Вибрано: ${n}`,
+        subagents: (n) => `(${n} субагент.)`, managedBy: (v) => `Керується ${v}`,
+        browserNum: (n) => `Браузер ${n}`, videoNum: (n) => `Відео ${n}`, topic: (v) => `Тема: ${v}`
     },
     tr: {
         d: 'g', h: 'sa', m: 'dk', s: 'sn', w: 'hf', mo: 'ay', y: 'yıl',
@@ -839,7 +902,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `Planınızın temel kotası ${dt} tarihinde yenilenecek.`,
         effort: { low: 'Düşük', medium: 'Orta', high: 'Yüksek', 'extra high': 'Çok Yüksek', extra: 'Ekstra', max: 'Maks.', minimal: 'Minimal' },
         files: (n) => `${n} dosya`, comments: (n) => `${n} yorum`, pinned: (n) => `${n} sabitlendi`,
-        stepOf: (a, b) => `Adım ${a} / ${b}`, turnOf: (a, b) => `${a} / ${b}`
+        stepOf: (a, b) => `Adım ${a} / ${b}`, turnOf: (a, b) => `${a} / ${b}`,
+        usedPct: (p) => `%${p} kullanıldı`, version: (v) => `Sürüm ${v}`, mode: (v) => `Mod: ${v}`,
+        authAs: (v) => `${v} olarak oturum açıldı`, pluginsEnv: (v, off) => `Eklenti ortamı: ${v}${off ? ' (Çevrimdışı)' : ''}`,
+        pluginInstalled: (v) => `Eklenti yüklendi: ${v}`, noSettingsMatch: (v) => `${v} ile eşleşen ayar yok`,
+        nothingOnPort: (p) => `${p} bağlantı noktasında çalışan bir şey yok`, confirmReq: (v) => `Onay gerekiyor: ${v}`,
+        questionOf: (a, b) => `Soru ${a} / ${b}`, itemsSelected: (n) => `${n} öğe seçildi`,
+        subagents: (n) => `(${n} alt ajan)`, managedBy: (v) => `${v} tarafından yönetiliyor`,
+        browserNum: (n) => `Tarayıcı ${n}`, videoNum: (n) => `Video ${n}`, topic: (v) => `Konu: ${v}`
     }
 };
 
@@ -935,6 +1005,22 @@ function translateDynamicGeneric(langCode, norm) {
     if ((m = norm.match(/^(\d+)\s+pinned(?:\s+conversations?)?$/i))) return pack.pinned(m[1]);
     if ((m = norm.match(/^Step\s+(\d+)\s+of\s+(\d+)$/i))) return pack.stepOf(m[1], m[2]);
     if ((m = norm.match(/^(\d+)\s+of\s+(\d+)$/i))) return pack.turnOf(m[1], m[2]);
+    if ((m = norm.match(/^(\d+(?:\.\d+)?)%\s+used$/i))) return pack.usedPct(m[1]);
+    if ((m = norm.match(/^Version\s+([0-9][^\s]*)$/i))) return pack.version(m[1]);
+    if ((m = norm.match(/^Mode:\s+(.+)$/i))) return pack.mode(m[1].trim());
+    if ((m = norm.match(/^Authenticated as\s+(.+)$/i))) return pack.authAs(m[1].trim());
+    if ((m = norm.match(/^Plugins environment:\s+(.+?)(\s*\(Offline\))?$/i))) return pack.pluginsEnv(m[1].trim(), !!m[2]);
+    if ((m = norm.match(/^Plugin installed:\s+(.+)$/i))) return pack.pluginInstalled(m[1].trim());
+    if ((m = norm.match(/^No settings match\s+(.+)$/i))) return pack.noSettingsMatch(m[1].trim());
+    if ((m = norm.match(/^Nothing is running on port\s+(\d+)$/i))) return pack.nothingOnPort(m[1]);
+    if ((m = norm.match(/^Confirmation required:\s+(.+)$/i))) return pack.confirmReq(m[1].trim());
+    if ((m = norm.match(/^Question\s+(\d+)\s+of\s+(\d+)$/i))) return pack.questionOf(m[1], m[2]);
+    if ((m = norm.match(/^(\d+)\s+items?\s+selected$/i))) return pack.itemsSelected(m[1]);
+    if ((m = norm.match(/^\((\d+)\s+subagents?\)$/i))) return pack.subagents(m[1]);
+    if ((m = norm.match(/^Managed by\s+(.+)$/i))) return pack.managedBy(m[1].trim());
+    if ((m = norm.match(/^Browser\s+(\d+)$/i))) return pack.browserNum(m[1]);
+    if ((m = norm.match(/^Video\s+(\d+)$/i))) return pack.videoNum(m[1]);
+    if ((m = norm.match(/^Topic:\s+(.+)$/i))) return pack.topic(m[1].trim());
 
     return null;
 }
@@ -7237,7 +7323,739 @@ const dictUi = {
     "new password": "Новый пароль",
     "confirm new password": "Подтвердите новый пароль",
     "accept updated host keys?": "Принять обновлённые ключи хоста?",
-    "accept updated hostkeys?": "Принять обновлённые ключи хоста?"
+    "accept updated hostkeys?": "Принять обновлённые ключи хоста?",
+    // AntiGravity 2.41.1 Full UI & Terminal Audit (+731 strings)
+    "your connection to this site is not secure": "Ваше подключение к этому сайту не защищено",
+    "expand table": "Развернуть таблицу",
+    "zip attachment": "ZIP-вложение",
+    "automation saved": "Автоматизация сохранена",
+    "couldn't return conversation to inbox": "Не удалось вернуть диалог во Входящие",
+    "no models are enabled by your organization policy. contact your administrator to allow models.": "Политика вашей организации не разрешает ни одной модели. Обратитесь к администратору для предоставления доступа.",
+    "this page wants to connect to a hid device": "Эта страница запрашивает подключение к HID-устройству",
+    "try attaching fewer files at once or splitting large folders into smaller uploads.": "Попробуйте прикрепить меньше файлов за раз или разбить большие папки на несколько загрузок.",
+    "fires before a tool step executes.": "Срабатывает перед выполнением шага инструмента.",
+    "requesting your permission to open url:": "Запрос разрешения на открытие URL:",
+    "couldn't move conversation": "Не удалось переместить диалог",
+    "hooks run local commands automatically during agent lifecycle events with access to conversation context.": "Хуки автоматически запускают локальные команды на этапах жизненного цикла агента с доступом к контексту диалога.",
+    "you don't have access to this link, so its title couldn't be added.": "У вас нет доступа к этой ссылке, поэтому её заголовок не удалось добавить.",
+    "sites in chrome": "Сайты в Chrome",
+    "sending…": "Отправка…",
+    "service temporarily unavailable. please try again.": "Сервис временно недоступен. Повторите попытку.",
+    "generating workspace name took > 7 seconds": "Генерация имени рабочей области заняла > 7 секунд",
+    "scheduled run": "Запланированный запуск",
+    "pick this back up…": "Продолжить с этого места…",
+    "choose setup flow": "Выберите сценарий настройки",
+    "no changes to amend": "Нет изменений для добавления в коммит",
+    "this page is excluded from computer view": "Эта страница исключена из режима компьютера",
+    "no computer steps recorded": "Шаги компьютера не записаны",
+    "please fill out all required argument values before continuing.": "Пожалуйста, заполните все обязательные значения аргументов перед продолжением.",
+    "conversations (archived)": "Диалоги (архив)",
+    "added plugins are available in new conversations and sync with antigravity app.": "Добавленные плагины доступны в новых диалогах и синхронизируются с приложением Antigravity.",
+    "using computer": "Используется компьютер",
+    "browser · paused": "браузер · пауза",
+    "hourly, daily, or weekly schedule": "почасовое, ежедневное или еженедельное расписание",
+    "get access through my organization": "Получить доступ через мою организацию",
+    "default plugins": "Плагины по умолчанию",
+    "this will remove it from your mcp configuration.": "Это удалит его из вашей конфигурации MCP.",
+    "credential storage is not available.": "Хранилище учётных данных недоступно.",
+    "folder is nested too deeply": "Слишком глубокая вложенность папки",
+    "scrolling": "Прокрутка",
+    "declining…": "Отклонение…",
+    "csv spreadsheet attachment": "Вложение таблицы CSV",
+    "demoted": "Понижен приоритет",
+    "import": "Импорт",
+    "manage project settings.": "Управление настройками проекта.",
+    "mark done": "Отметить выполненным",
+    "importing…": "Импорт…",
+    "queued message loaded into editor": "Сообщение из очереди загружено в редактор",
+    "replace secret": "Заменить секрет",
+    "authenticated via enterprise gateway": "Аутентификация выполнена через Enterprise Gateway",
+    "shared control": "Совместное управление",
+    "type a message to send": "Введите сообщение для отправки",
+    "an error occurred while checking the port. please try again.": "Произошла ошибка при проверке порта. Повторите попытку.",
+    "unknown edit": "Неизвестное изменение",
+    "plan selection is not configured.": "Выбор тарифного плана не настроен.",
+    "example: npm ci && npm run build": "пример: npm ci && npm run build",
+    "mouse button released": "Кнопка мыши отпущена",
+    "waiting": "Ожидание",
+    "enter a valid public https:// server url without credentials, backslashes, or \"..\" path segments (for example, https://server.example.com/mcp).": "Введите корректный публичный URL сервера https:// без учётных данных, обратных слэшей и сегментов пути \"..\" (например, https://server.example.com/mcp).",
+    "this conversation isn't available here right now.": "Этот диалог сейчас здесь недоступен.",
+    "add a plugin": "Добавить плагин",
+    "this environment is unavailable.": "Эта среда недоступна.",
+    "<1k users": "<1 тыс. пользователей",
+    "markdown attachment": "Вложение Markdown",
+    "messages now send immediately. configure in settings. instead of queueing, try asking the agent to do something after the current task.": "Теперь сообщения отправляются сразу. Это можно изменить в настройках. Вместо постановки в очередь попросите агента выполнить действие после текущей задачи.",
+    "session ended": "Сеанс завершён",
+    "loading workspace plugins...": "Загрузка плагинов рабочей области...",
+    "interrupted": "Прервано",
+    "inspecting documentation, config, or issues...": "Изучение документации, конфигурации или проблем...",
+    "hosted remote agents are disabled by your organization administrator.": "Размещённые удалённые агенты отключены администратором вашей организации.",
+    "open the swarm ui": "Открыть Swarm UI",
+    "no artifacts generated": "Артефакты не созданы",
+    "no mic audio detected. switch mic": "Звук с микрофона не обнаружен. Переключить микрофон",
+    "pick →": "Выбрать →",
+    "take control": "Взять управление",
+    "browsing…": "Работа в браузере…",
+    "friday": "Пятница",
+    "last": "Последний",
+    "dismiss attachment error": "Скрыть ошибку вложения",
+    "banked resets cannot be used right now.": "Накопленные сбросы сейчас нельзя использовать.",
+    "dismissed": "Скрыто",
+    "submit appeal": "Подать апелляцию",
+    "run command step not found": "Шаг выполнения команды не найден",
+    "sidecar": "Sidecar",
+    "rules token budget exceeded. large rules are demoted to path pointers.": "Превышен бюджет токенов для правил. Крупные правила свёрнуты до указателей путей.",
+    "rewind to before": "Откатить к моменту до",
+    "failed to process image": "Не удалось обработать изображение",
+    "high-stakes browser action": "Критически важное действие в браузере",
+    "insert emoji": "Вставить эмодзи",
+    "this project could not be used.": "Не удалось использовать этот проект.",
+    "out of range": "Вне допустимого диапазона",
+    "failed to load marketplace bundles. please try again.": "Не удалось загрузить наборы из маркетплейса. Повторите попытку.",
+    "wait": "Подождать",
+    "unread mention": "Непрочитанное упоминание",
+    "unable to verify organization policy": "Не удалось проверить политику организации",
+    "generating worktree name took > 7 seconds": "Генерация имени рабочего дерева заняла > 7 секунд",
+    "project archived": "Проект архивирован",
+    "qr code": "QR-код",
+    "no organization-approved mcp servers are available": "Нет доступных MCP-серверов, одобренных организацией",
+    "opening page": "Открытие страницы",
+    "enterprise": "Enterprise",
+    "deleting": "Удаление",
+    "file system provider not available": "Поставщик файловой системы недоступен",
+    "(opens in a new tab)": "(откроется в новой вкладке)",
+    "controlled elsewhere": "Управляется из другого места",
+    "queued message deleted": "Сообщение из очереди удалено",
+    "control went back to the agent: no input for two minutes.": "Управление вернулось агенту: нет ввода в течение двух минут.",
+    "permission denied": "Доступ запрещён",
+    "the tab was closed.": "Вкладка была закрыта.",
+    "runs before tool calls": "Запускается перед вызовами инструментов",
+    "microphone capture is not supported in this environment.": "Захват звука с микрофона не поддерживается в этой среде.",
+    "final result": "Итоговый результат",
+    "3 days": "3 дня",
+    "include jetski default plugins": "Включить плагины Jetski по умолчанию",
+    "mention suggestions": "Подсказки упоминаний",
+    "export": "Экспорт",
+    "are you sure you want to delete this handler?": "Вы уверены, что хотите удалить этот обработчик?",
+    "show in file manager": "Показать в файловом менеджере",
+    "none": "Нет",
+    "choose model": "Выбрать модель",
+    "from cli": "из CLI",
+    "unimplemented": "Не реализовано",
+    "cloud automation": "Облачная автоматизация",
+    "google doc · design doc": "Google Doc · Проектный документ",
+    "could not determine mcp config file path": "Не удалось определить путь к файлу конфигурации MCP",
+    "failed to submit comment. please try again.": "Не удалось отправить комментарий. Повторите попытку.",
+    "server did not return a valid authorization url.": "Сервер не вернул корректный URL авторизации.",
+    "already exists": "Уже существует",
+    "1 item": "1 элемент",
+    "+ add repository policy": "+ Добавить политику репозитория",
+    "uses standalone antigravity chords (e.g. ⌘i focus input, ⌘⇧o new conversation, ⌘k picker in chat, ⌘, settings, ⌘[/] history). replaces go to symbol (⌘⇧o) and trigger suggest (⌘i), and rebinds vs code settings to ⌘⌥,.": "Использует отдельные сочетания клавиш Antigravity (например: ⌘I для фокуса на ввод, ⌘⇧O для нового диалога, ⌘K для выбора в чате, ⌘, для настроек, ⌘[/] для истории). Заменяет «Перейти к символу» (⌘⇧O) и «Показать подсказки» (⌘I), а настройки VS Code переназначает на ⌘⌥,.",
+    "attachments are currently disabled": "Вложения сейчас отключены",
+    "invalid tool call": "Некорректный вызов инструмента",
+    "couldn't set permissions for conversation": "Не удалось задать разрешения для диалога",
+    "the browser has not started yet": "Браузер ещё не запущен",
+    "tuesday": "Вторник",
+    "file name cannot contain control characters": "Имя файла не может содержать управляющие символы",
+    "image for comment": "изображение для комментария",
+    "failed to mark as unread conversation": "Не удалось отметить диалог как непрочитанный",
+    "configure your editor settings below.": "Настройте параметры редактора ниже.",
+    "pending message cancelled": "Ожидающее сообщение отменено",
+    "command shift a": "Command Shift A",
+    "put large folders or batches of files in google drive, then sign in to your google drive account to reference them directly with @drive.": "Поместите большие папки или пакеты файлов в Google Drive, затем войдите в свой аккаунт Google Drive, чтобы ссылаться на них напрямую через @drive.",
+    "steer while it works…": "Направляйте агента во время работы…",
+    "from ide": "из IDE",
+    "looks good": "Всё хорошо",
+    "mcp servers are unavailable until your organization's policy loads.": "Серверы MCP недоступны, пока не загрузится политика вашей организации.",
+    "explore other marketplace plugins": "Посмотреть другие плагины маркетплейса",
+    "move": "Переместить",
+    "going forward": "Далее",
+    "access app": "Открыть приложение",
+    "couldn't load link title": "Не удалось загрузить заголовок ссылки",
+    "videos must be at least 1 second long": "Длительность видео должна быть не менее 1 секунды",
+    "selecting option": "Выбор параметра",
+    "click an element to add it to the chat. press esc to cancel.": "Нажмите на элемент, чтобы добавить его в чат. Нажмите Esc для отмены.",
+    "manage workspace settings.": "Управление настройками рабочей области.",
+    "message subagent": "Написать субагенту",
+    "workspace agent": "Агент рабочей области",
+    "saturday": "Суббота",
+    "skills & mcp": "Навыки и MCP",
+    "reorder": "Изменить порядок",
+    "creates a git worktree of this repository, with a working copy of its own.": "Создаёт отдельное рабочее дерево git этого репозитория со своей рабочей копией.",
+    "configure workspace-specific permissions, resources, and plugins.": "Настройте разрешения, ресурсы и плагины для этой рабочей области.",
+    "ask for a follow-up…": "Задайте уточняющий запрос…",
+    "network error. check your connection and try again.": "Ошибка сети. Проверьте подключение и повторите попытку.",
+    "error starting sign-in: this host can't start it": "Ошибка запуска входа: этот хост не может его начать",
+    "hosted remote agents are temporarily unavailable because your organization policy could not be verified. please try again.": "Размещённые удалённые агенты временно недоступны, так как не удалось проверить политику вашей организации. Повторите попытку.",
+    "higher usage limits": "Повышенные лимиты использования",
+    "select abfs workspace (beta)": "Выбрать рабочую область ABFS (бета)",
+    "available run location": "доступное место запуска",
+    "expand full view": "Развернуть полностью",
+    "requires manual confirmation.": "Требуется ручное подтверждение.",
+    "couldn't revert conversation": "Не удалось откатить диалог",
+    "generic tool": "Общий инструмент",
+    "control went back to the agent: the time limit was reached.": "Управление вернулось агенту: достигнут лимит времени.",
+    "must be positive": "Должно быть положительным числом",
+    "already answered — nothing was performed.": "Ответ уже дан, действие не выполнялось.",
+    "user uploaded image": "Изображение, загруженное пользователем",
+    "respond": "Ответить",
+    "accumulated state": "Накопленное состояние",
+    "enter a valid public domain name without wildcards (for example, company.example.com).": "Введите корректное публичное доменное имя без подстановочных знаков (например, company.example.com).",
+    "opens the new conversation screen for this project": "Открывает экран нового диалога для этого проекта",
+    "this plan could not be selected.": "Этот тарифный план не удалось выбрать.",
+    "automation": "Автоматизация",
+    "loading newer messages…": "Загрузка новых сообщений…",
+    "this page wants to connect to a serial port": "Эта страница запрашивает подключение к последовательному порту",
+    "server url is too long. enter a shorter https:// url.": "URL сервера слишком длинный. Введите более короткий URL https://.",
+    "target preview in app": "Целевой предпросмотр в приложении",
+    "typing": "Ввод текста",
+    "available plans": "Доступные тарифные планы",
+    "use google drive for large uploads": "Использовать Google Drive для крупных загрузок",
+    "expand final result screenshot": "Развернуть скриншот итогового результата",
+    "breadcrumb": "Цепочка навигации",
+    "pdf attachment": "PDF-вложение",
+    "unique name": "уникальное имя",
+    "basic": "Базовый",
+    "runs when a session ends": "Запускается при завершении сеанса",
+    "no mic audio detected. switch microphone.": "Звук с микрофона не обнаружен. Переключите микрофон.",
+    "by organization": "по организации",
+    "no trajectory found in response": "Траектория в ответе не найдена",
+    "no open threads": "Нет открытых обсуждений",
+    "local chrome": "Локальный Chrome",
+    "floating chat input": "Плавающее поле ввода чата",
+    "computer": "Компьютер",
+    "scheduled run finished.": "Запланированный запуск завершён.",
+    "nothing in this view": "В этом представлении ничего нет",
+    "drag": "Перетащить",
+    "configuration saved.": "Конфигурация сохранена.",
+    "review comments": "комментарии к проверке",
+    "kept in the cloud with your account": "Хранится в облаке в вашем аккаунте",
+    "query": "Запрос",
+    "agent will always be able to run terminal commands locally and will never request for a review when making changes.": "Агент всегда сможет выполнять команды терминала локально и никогда не будет запрашивать проверку при внесении изменений.",
+    "use @drive": "Использовать @drive",
+    "some sites block embedding (via x-frame-options or csp) and will show a fallback message. blocked-page detection is best-effort (based on a load timeout), so it may occasionally be wrong. use \"open in new tab\" if a page doesn't load.": "Некоторые сайты блокируют встраивание (через X-Frame-Options или CSP) и показывают резервное сообщение. Определение заблокированных страниц выполняется приближённо (по тайм-ауту загрузки) и иногда может ошибаться. Если страница не загружается, нажмите «Открыть в новой вкладке».",
+    "selected element preview": "Предпросмотр выбранного элемента",
+    "done.": "Готово.",
+    "higher usage limits, billed through google one": "Повышенные лимиты использования, оплата через Google One",
+    "no matching hosts": "Нет подходящих хостов",
+    "loading chrome profiles…": "Загрузка профилей Chrome…",
+    "message queued. sends after agent finishes working. actions available: send now, edit, delete.": "Сообщение в очереди. Отправится после завершения работы агента. Доступные действия: Отправить сейчас, Изменить, Удалить.",
+    "upload large folders or batches of files to google drive, then reference them directly in your prompt with @drive.": "Загружайте большие папки или группы файлов на Google Drive, а затем ссылайтесь на них прямо в запросе через @drive.",
+    "active": "Активно",
+    "server url must not include query parameters or fragments.": "URL сервера не должен содержать параметры запроса или фрагменты.",
+    "failed to load more plugins. please try again.": "Не удалось загрузить ещё плагины. Повторите попытку.",
+    "send after the current tool call.": "Отправить после текущего вызова инструмента.",
+    "system ui": "Системный интерфейс",
+    "out of quota": "Квота исчерпана",
+    "base branch for new worktree": "Базовая ветка для нового worktree",
+    "scroll to top": "Прокрутить наверх",
+    "unknown project": "Неизвестный проект",
+    "manage project agent settings and permissions.": "Управление настройками и разрешениями агента проекта.",
+    "import complete": "Импорт завершён",
+    "the agent will never request for review.": "Агент никогда не будет запрашивать проверку.",
+    "header": "Заголовок",
+    "this action can't be allowed.": "Это действие нельзя разрешить.",
+    "requesting a one-time administrator (uac) elevation": "Запрос разового повышения прав администратора (UAC)",
+    "enter a public domain name. ip addresses, localhost, and internal hostnames are not supported.": "Введите публичное доменное имя. IP-адреса, localhost и внутренние имена хостов не поддерживаются.",
+    "no mcp servers are currently allowed by your organization.": "Сейчас ваша организация не разрешает ни одного MCP-сервера.",
+    "managed by application menu": "управляется через меню приложения",
+    "computer windows": "Окна компьютера",
+    "connection lost. showing the last loaded version while reconnecting…": "Соединение потеряно. Показана последняя загруженная версия, идёт переподключение…",
+    "browser is working": "Браузер работает",
+    "hooks run local commands automatically during agent lifecycle events with access to conversation context. review commands before installing.": "Хуки автоматически выполняют локальные команды при событиях жизненного цикла агента с доступом к контексту разговора. Проверьте команды перед установкой.",
+    "thursday": "Четверг",
+    "merge": "Слить",
+    "browser tools are not available in this session.": "Инструменты браузера недоступны в этом сеансе.",
+    "an embedded page on this page wants to connect to a usb device": "Встроенная страница хочет подключиться к USB-устройству",
+    "virtual file": "Виртуальный файл",
+    "no microphone was found on this machine. connect or enable an input device and try again.": "На этом устройстве не найден микрофон. Подключите или включите устройство ввода и повторите попытку.",
+    "google doc · prd": "Google Doc · PRD",
+    "+ add pull request policy": "+ Добавить политику Pull Request",
+    "your organization's allowlist controls which mcp servers can be installed.": "Список разрешений вашей организации определяет, какие MCP-серверы можно устанавливать.",
+    "deliverable": "Результат",
+    "rewind": "Откатить",
+    "final result screenshot": "Скриншот итогового результата",
+    "reveal in finder": "Показать в Finder",
+    "could not read mcp config file": "Не удалось прочитать файл конфигурации MCP",
+    "create abfs workspace (beta)": "Создать рабочую область ABFS (бета)",
+    "collapse plugins": "Свернуть плагины",
+    "plugin operations are not supported in this environment.": "Операции с плагинами не поддерживаются в этой среде.",
+    "all": "Все",
+    "use computer": "Использовать компьютер",
+    "couldn't load branches": "Не удалось загрузить ветки",
+    "too many files to upload": "Слишком много файлов для загрузки",
+    "failed to resolve permissions. please try again.": "Не удалось определить разрешения. Повторите попытку.",
+    "+ add branch policy": "+ Добавить политику ветки",
+    "your ai credits balance is too low to continue.": "Баланс AI-кредитов слишком мал для продолжения.",
+    "skipped command": "Пропущенная команда",
+    "image exceeds the 20 mb maximum size": "Размер изображения превышает максимум 20 МБ",
+    "installed plugins sync with antigravity remote.": "Установленные плагины синхронизируются с удалённой средой Antigravity.",
+    "removing the message from the queue…": "Удаление сообщения из очереди…",
+    "basic auth": "Базовая аутентификация",
+    "only your google one family plan manager can redeem banked resets.": "Только руководитель семейной группы Google One может активировать накопленные сбросы.",
+    "page was short enough to be read as a single document.": "Страница оказалась достаточно короткой, чтобы прочитать её целиком.",
+    "gemini quota restored to 100%! your banked reset was applied.": "Квота Gemini восстановлена до 100%! Накопленный сброс применён.",
+    "this app is excluded from computer view": "Это приложение исключено из просмотра компьютера",
+    "gemini platform api": "API платформы Gemini",
+    "monday": "Понедельник",
+    "hook commands could not be loaded for preview.": "Не удалось загрузить команды хука для предпросмотра.",
+    "expired · action not taken": "Истекло · Действие не выполнено",
+    "question waiting": "Ожидает ответа",
+    "failed to resolve conversation": "Не удалось завершить разговор",
+    "file attachment": "Вложенный файл",
+    "refresh plan and quota": "Обновить тариф и квоту",
+    "could not load the app view. try again.": "Не удалось загрузить представление приложения. Повторите попытку.",
+    "artifact not found": "Артефакт не найден",
+    "your gemini usage does not need a reset right now (all covered limits are already at 100%).": "Ваше использование Gemini сейчас не требует сброса (все покрываемые лимиты уже на 100%).",
+    "failed to set permissions for conversation": "Не удалось задать разрешения для разговора",
+    "usage past limits draws from prepaid ai credits.": "Использование сверх лимитов списывается с предоплаченных AI-кредитов.",
+    "shared team agent": "Общий агент команды",
+    "resetting gemini usage": "Сброс лимитов Gemini",
+    "vcs state is not available": "Состояние VCS недоступно",
+    "couldn't snooze conversation": "Не удалось отложить разговор",
+    "could not start.": "Не удалось запустить.",
+    "arguments": "Аргументы",
+    "background work": "фоновая работа",
+    "install or enable the google drive plugin in plugins to search files with @drive: or paste drive links": "Установите или включите плагин Google Drive в разделе «Плагины», чтобы искать файлы через @drive: или вставлять ссылки Drive",
+    "open and control tabs from your own chrome with your sign-ins, security key, and split view.": "Открывайте вкладки из вашего собственного Chrome и управляйте ими с вашими входами, ключом безопасности и Split View.",
+    "plugins views": "Представления плагинов",
+    "unable to load sandboxed html preview.": "Не удалось загрузить изолированный HTML-предпросмотр.",
+    "runs when a session starts": "Запускается при начале сеанса",
+    "an embedded page on this page wants to connect to a hid device": "Встроенная страница хочет подключиться к HID-устройству",
+    "select a model to send message": "Выберите модель для отправки сообщения",
+    "image for artifact level comment": "изображение для комментария к артефакту",
+    "generated media": "Сгенерированные медиафайлы",
+    "mute tab": "Отключить звук вкладки",
+    "we couldn't load your available plans. please try again.": "Не удалось загрузить доступные тарифы. Повторите попытку.",
+    "signed in with google": "Выполнен вход через Google",
+    "expand plugins": "Развернуть плагины",
+    "couldn't stop conversation": "Не удалось остановить разговор",
+    "failed to decline invitation.": "Не удалось отклонить приглашение.",
+    "couldn't load older messages — retry": "Не удалось загрузить старые сообщения, повторить",
+    "move pointer": "Переместить указатель",
+    "published site ready to view.": "Опубликованный сайт готов к просмотру.",
+    "env var": "Переменная среды",
+    "take a moment to review, then try again.": "Проверьте данные и повторите попытку.",
+    "confirmation required": "Требуется подтверждение",
+    "custom configuration": "Пользовательская конфигурация",
+    "focus app": "Переключиться на приложение",
+    "rules and customization token budgets exceeded. large rules are demoted to path pointers and large customizations are excluded from context.": "Превышены лимиты токенов для правил и настроек. Крупные правила заменены ссылками на пути, а крупные настройки исключены из контекста.",
+    "couldn't fetch the link's title.": "Не удалось получить заголовок ссылки.",
+    "microphone capture failed.": "Сбой захвата с микрофона.",
+    "normal": "Обычный",
+    "fewer than 1,000 users": "Менее 1 000 пользователей",
+    "collapse panel": "Свернуть панель",
+    "you can close this tab and return to your ide.": "Вы можете закрыть эту вкладку и вернуться в IDE.",
+    "value is required.": "Требуется значение.",
+    "image and media attachments are not supported with /btw in remote conversations": "Изображения и медиавложения не поддерживаются с /btw в удалённых разговорах",
+    "try knowledge work": "Попробовать Knowledge Work",
+    "choose your preferred terminal and review policies.": "Выберите предпочитаемый терминал и политики проверки.",
+    "available in a moment": "Будет доступно через мгновение",
+    "starting…": "Запуск…",
+    "workspaces (archived)": "Рабочие области (в архиве)",
+    "artifact image": "Изображение артефакта",
+    "customization token budget exceeded. large customizations are excluded from context.": "Превышен лимит токенов для настроек. Крупные настройки исключены из контекста.",
+    "agent access": "Доступ агента",
+    "set up google drive": "Настроить Google Drive",
+    "context window indicator": "Индикатор окна контекста",
+    "fires after tool calls finish.": "Срабатывает после завершения вызовов инструментов.",
+    "repo": "Репозиторий",
+    "plugins are disabled by your organization. built-in plugins remain active.": "Плагины отключены вашей организацией. Встроенные плагины остаются активными.",
+    "fires when the execution loop terminates.": "Срабатывает при завершении цикла выполнения.",
+    "sign-in didn't finish. try again.": "Вход не был завершён. Повторите попытку.",
+    "previous completed app": "Предыдущее завершённое приложение",
+    "cannot continue as a new conversation during battle mode — end the battle first": "Нельзя продолжить в новом разговоре в режиме битвы: сначала завершите битву",
+    "cloud trigger": "Облачный триггер",
+    "reply, or approve with changes…": "Ответьте или подтвердите с изменениями…",
+    "loading bundle...": "Загрузка пакета...",
+    "couldn't resolve conversation": "Не удалось завершить разговор",
+    "a bash script run in your cloud environment after cloning repositories.": "Bash-скрипт, выполняемый в вашей облачной среде после клонирования репозиториев.",
+    "hovering": "Наведение",
+    "import more": "Импортировать ещё",
+    "+ add issue policy": "+ Добавить политику задач",
+    "choose plugins environment": "Выбрать среду плагинов",
+    "forced off": "принудительно отключено",
+    "text": "Текст",
+    "invalid argument": "Недопустимый аргумент",
+    "message queued. sends after background work finishes. actions available: send now, edit, delete.": "Сообщение в очереди. Отправится после завершения фоновой работы. Доступные действия: Отправить сейчас, Изменить, Удалить.",
+    "cannot revert to a message that was cleared to save space": "Нельзя откатить к сообщению, которое было удалено для экономии места",
+    "remove or retry failed attachments before sending": "Удалите вложения с ошибкой или повторите их загрузку перед отправкой",
+    "grant administrator access for": "Предоставить права администратора для",
+    "the agent has encountered an internal error.": "В работе агента произошла внутренняя ошибка.",
+    "folder is empty": "Папка пуста",
+    "this field is required": "Это поле обязательно",
+    "malformed data:image url": "Некорректный URL data:image",
+    "uses standalone antigravity chords (e.g. ctrl+i focus input, ctrl+shift+o new conversation, ctrl+k picker in chat, ctrl+, settings, ctrl+[/] history). replaces go to symbol (ctrl+shift+o) and trigger suggest (ctrl+i), and rebinds vs code settings to ctrl+alt+,.": "Использует отдельные комбинации клавиш Antigravity (например: Ctrl+I для фокуса на вводе, Ctrl+Shift+O для нового разговора, Ctrl+K для выбора в чате, Ctrl+, для настроек, Ctrl+[/] для истории). Заменяет «Перейти к символу» (Ctrl+Shift+O) и «Показать подсказки» (Ctrl+I), а настройки VS Code переназначает на Ctrl+Alt+,.",
+    "+ add workflow run policy": "+ Добавить политику запуска рабочего процесса",
+    "remote branch": "Удалённая ветка",
+    "signed in on this computer": "Выполнен вход на этом компьютере",
+    "couldn’t read that element. try again.": "Не удалось прочитать этот элемент. Повторите попытку.",
+    "no browser steps recorded": "Шаги браузера не записаны",
+    "this site cannot provide a secure connection.": "Этот сайт не может обеспечить безопасное соединение.",
+    "original conversation": "Исходный разговор",
+    "timed out waiting for commit message generation": "Истекло время ожидания генерации сообщения коммита",
+    "cloning locally…": "Локальное клонирование…",
+    "show a floating input bar at the bottom when the side panel is maximized.": "Показывать плавающую панель ввода внизу, когда боковая панель развёрнута на максимум.",
+    "couldn't trust these folders. try again.": "Не удалось добавить эти папки в доверенные. Повторите попытку.",
+    "doc reviewed": "Документ проверен",
+    "failed to archive workspace": "Не удалось архивировать рабочую область",
+    "invalid github token. please check the token and try again.": "Недействительный токен GitHub. Проверьте токен и повторите попытку.",
+    "could not access your microphone. make sure no other app is using it and try again.": "Не удалось получить доступ к микрофону. Убедитесь, что его не использует другое приложение, и повторите попытку.",
+    "notebook cell output": "Вывод ячейки блокнота",
+    "runs before every agent turn": "Запускается перед каждым ходом агента",
+    "staged": "Индексировано",
+    "joining…": "Подключение…",
+    "hook": "Хук",
+    "loading preview…": "Загрузка предпросмотра…",
+    "queue until after the current turn.": "Поставить в очередь до окончания текущего хода.",
+    "wednesday": "Среда",
+    "repository access required": "Требуется доступ к репозиторию",
+    "gemini limits": "Лимиты Gemini",
+    "after image": "Изображение после",
+    "error occurred": "Произошла ошибка",
+    "expanded table": "Развёрнутая таблица",
+    "upload exceeds size limit": "Загрузка превышает ограничение размера",
+    "cannot revert messages with file diff comments": "Нельзя откатить сообщения с комментариями к изменениям файлов",
+    "exit split": "Выйти из разделения",
+    "telemetry is disabled for enterprise and google cloud plans.": "Телеметрия отключена для тарифов Enterprise и Google Cloud.",
+    "no shared path provided": "Общий путь не указан",
+    "0 b": "0 Б",
+    "workspace general": "Общие настройки рабочей области",
+    "rule": "Правило",
+    "unknown file edit": "Неизвестное изменение файла",
+    "failed": "Сбой",
+    "before image": "Изображение до",
+    "limited usage, billed through google one": "Ограниченное использование, оплата через Google One",
+    "import to antigravity": "Импортировать в Antigravity",
+    "accept an invitation to add the project to your sidebar.": "Примите приглашение, чтобы добавить проект на боковую панель.",
+    "access": "Доступ",
+    "your 5-hour usage limit has been reached.": "Достигнут 5-часовой лимит использования.",
+    "category": "Категория",
+    "query param is required.": "Требуется параметр запроса.",
+    "could not reach github to validate the token. check your connection.": "Не удалось подключиться к GitHub для проверки токена. Проверьте подключение.",
+    "e.g. api-token": "например, Api-Token",
+    "failed to reorder queued messages": "Не удалось изменить порядок сообщений в очереди",
+    "proceed to this site (unsafe)": "Перейти на сайт (небезопасно)",
+    "certificate is valid": "Сертификат действителен",
+    "available on your next message": "Доступно со следующего сообщения",
+    "target preview unavailable. this action can’t be allowed.": "Предпросмотр цели недоступен. Это действие нельзя разрешить.",
+    "show how full the context window is next to the send button. click it for a breakdown.": "Показывать заполненность контекстного окна рядом с кнопкой отправки. Нажмите для подробностей.",
+    "sign in to an app once and your agent can use it on any device. newly connected apps are available on your next message. open an app to see the account it uses or to disconnect it.": "Войдите в приложение один раз, и ваш агент сможет использовать его на любом устройстве. Новые подключённые приложения станут доступны со следующего сообщения. Откройте приложение, чтобы посмотреть используемый аккаунт или отключить его.",
+    "this project was created for an automation.": "Этот проект создан для автоматизации.",
+    "capture screen": "Захватить экран",
+    "could not determine mcp config file path. please check your home directory settings.": "Не удалось определить путь к файлу конфигурации MCP. Проверьте настройки домашней директории.",
+    "set up in chat": "Настроить в чате",
+    "credentials stay on this machine and are only sent to the domains listed.": "Учётные данные остаются на этом компьютере и отправляются только на указанные домены.",
+    "runs after every agent turn": "Запускается после каждого хода агента",
+    "reloading page": "Перезагрузка страницы",
+    "sunday": "Воскресенье",
+    "microphone is already in use by another recording session.": "Микрофон уже используется другим сеансом записи.",
+    "terminal execution policy": "Политика выполнения в терминале",
+    "manage workspace agent settings and permissions.": "Управление настройками и правами агента в рабочей области.",
+    "pay-as-you-go enabled.": "Оплата по мере использования включена.",
+    "couldn't mark as unread conversation": "Не удалось отметить диалог как непрочитанный",
+    "proceed with implementation plan": "Продолжить по плану реализации",
+    "scroll left": "Прокрутить влево",
+    "start fresh or import settings from another ide": "Начать с чистого листа или импортировать настройки из другой IDE",
+    "click items to multi-select · drag or ‹/› pills to reorder": "Нажимайте на элементы для множественного выбора · Перетаскивайте или используйте кнопки ‹/› для изменения порядка",
+    "couldn’t send. try again.": "Не удалось отправить. Попробуйте снова.",
+    "next completed app": "Следующее завершённое приложение",
+    "yesterday": "Вчера",
+    "exit side-by-side mode and restore layout": "Выйти из режима разделения и восстановить макет",
+    "yes": "Да",
+    "when enabled, the agent will include default plugins, including default skills.": "Если включено, агент будет использовать плагины по умолчанию, включая стандартные навыки.",
+    "computer screenshot": "Скриншот компьютера",
+    "failed to accept invitation.": "Не удалось принять приглашение.",
+    "merged": "Объединено",
+    "dragging": "Перетаскивание",
+    "resize details panel": "Изменить размер панели сведений",
+    "switching tabs": "Переключение вкладок",
+    "resolve conflicts first": "Сначала разрешите конфликты",
+    "deadline exceeded": "Превышено время ожидания",
+    "loading browser steps…": "Загрузка шагов браузера…",
+    "scan again": "Сканировать снова",
+    "loading chrome sites…": "Загрузка сайтов Chrome…",
+    "run": "Запустить",
+    "gemini enterprise": "Gemini Enterprise",
+    "dismiss voice dictation error": "Скрыть ошибку голосового ввода",
+    "use this form if you cannot connect to remote control. if your instance is already connected and you are experiencing issues in the browser, report directly from the remote control web page so that relevant logs are included. some helpful information includes:": "Используйте эту форму, если не удаётся подключиться к Remote Control. Если ваш экземпляр уже подключён и проблемы возникают в браузере, сообщите о них прямо с веб-страницы Remote Control, чтобы приложились нужные журналы. Полезно указать:",
+    "custom header": "Пользовательский заголовок",
+    "token rejected": "Токен отклонён",
+    "create citc workspace": "Создать рабочую область CitC",
+    "projects (archived)": "Проекты (в архиве)",
+    "valid schedule": "корректное расписание",
+    "put large folders or batches of files in google drive, then set up the google drive plugin to reference them directly with @drive.": "Загрузите большие папки или наборы файлов в Google Drive, затем настройте плагин Google Drive, чтобы ссылаться на них напрямую через @drive.",
+    "you have a banked reset — use it now to restore 100%.": "У вас есть накопленный сброс: используйте его сейчас, чтобы восстановить 100%.",
+    "not available, opens in your browser": "недоступно, откроется в браузере",
+    "cookies the built-in browser stores for each site. deleting a site's cookies usually signs you out of it. other site data (local storage, indexeddb, cache) is cleared only by browsing data → clear.": "Файлы cookie, которые встроенный браузер хранит для каждого сайта. Удаление cookie сайта обычно приводит к выходу из аккаунта. Остальные данные сайтов (локальное хранилище, IndexedDB, кэш) очищаются только через «Данные браузера → Очистить».",
+    "failed to load threads": "Не удалось загрузить треды",
+    "bring rules, skills, mcp servers, and recent local chats from other coding apps into antigravity.": "Перенесите правила, навыки, MCP-серверы и недавние локальные чаты из других редакторов кода в Antigravity.",
+    "describe your auth or billing issue...": "Опишите проблему с авторизацией или оплатой...",
+    "couldn't restore conversation": "Не удалось восстановить диалог",
+    "cannot revert a message that is still being sent": "Нельзя откатить сообщение, которое ещё отправляется",
+    "selected region": "Выбранная область",
+    ", from a plugin": ", из плагина",
+    "install popular language extensions. language extensions are required for some agent features. other extensions can be found on the marketplace in the editor.": "Установите популярные языковые расширения. Они необходимы для некоторых функций агента. Другие расширения можно найти в магазине расширений в редакторе.",
+    "scanning for other coding apps…": "Поиск других приложений для разработки…",
+    "configuration saved successfully!": "Конфигурация успешно сохранена!",
+    "the agent will frequently ask for review.": "Агент будет часто запрашивать проверку.",
+    "timed out fetching the link's title.": "Истекло время ожидания при получении заголовка ссылки.",
+    "cannot revert messages before or at the point where best of n mode was triggered": "Нельзя откатить сообщения до или на момент запуска режима Best of N",
+    "unable to load preview media.": "Не удалось загрузить медиа для предпросмотра.",
+    "failed to load token from ~/.env": "Не удалось загрузить токен из ~/.env",
+    "failed to acquire a 2d canvas context": "Не удалось получить контекст 2D-холста",
+    "an embedded page on this page wants to connect to a serial port": "Встроенная страница на этой странице запрашивает подключение к последовательному порту",
+    "fork in new git worktree": "Ответвить в новый Git worktree",
+    "appears larger on mobile": "На мобильных устройствах отображается крупнее",
+    "the certificate has been revoked.": "Сертификат был отозван.",
+    "watch live": "Смотреть в реальном времени",
+    "are you sure you want to delete this hook card?": "Вы уверены, что хотите удалить эту карточку хука?",
+    "switch branch": "Переключить ветку",
+    "account connection": "подключение аккаунта",
+    "failed to archive project": "Не удалось архивировать проект",
+    "permission": "Разрешение",
+    "table": "Таблица",
+    "banked resets vault": "Хранилище накопленных сбросов",
+    "javascript execution policy": "Политика выполнения JavaScript",
+    "other credentials stay on this machine.": "Остальные учётные данные остаются на этом компьютере.",
+    "no commits yet": "Коммитов пока нет",
+    "loading messages…": "Загрузка сообщений…",
+    "could not check chrome profiles.": "Не удалось проверить профили Chrome.",
+    "this error is likely temporary. you can prompt the model to try again after some time.": "Вероятно, это временная ошибка. Попробуйте повторить запрос к модели через некоторое время.",
+    "scroll up": "Прокрутить вверх",
+    "failed to encode image as png": "Не удалось закодировать изображение в PNG",
+    "expand panel": "Развернуть панель",
+    "no active browser session": "Нет активной сессии браузера",
+    "document attachment": "Вложенный документ",
+    "import could not be completed. review your selection and try again.": "Не удалось завершить импорт. Проверьте выбранные элементы и повторите попытку.",
+    "unmute tab": "Включить звук вкладки",
+    "your models and quota now reflect your new plan.": "Доступные модели и квота теперь соответствуют вашему новому тарифу.",
+    "folders cannot be attached": "Папки нельзя прикрепить",
+    "enter a url above to open a tab here, attach an open tab from this window, or place it side-by-side with split view.": "Введите URL выше, чтобы открыть вкладку здесь, прикрепите открытую вкладку из этого окна или разместите её рядом в режиме Split View.",
+    "ask a side question": "Задать побочный вопрос",
+    "describe your remote control issue...": "Опишите проблему с Remote Control...",
+    "select cog workspace": "Выбрать рабочую область Cog",
+    "failed to return conversation to inbox": "Не удалось вернуть диалог во Входящие",
+    "no key=value entries found in .env text.": "В тексте .env не найдены записи вида KEY=VALUE.",
+    "prototype": "Прототип",
+    "choice already saved": "Выбор уже сохранён",
+    "yes, allow": "Да, разрешить",
+    "you can view or manage plugins, skills, and servers once this machine is connected and available.": "Вы сможете просматривать и настраивать плагины, навыки и серверы, когда этот компьютер подключится и станет доступен.",
+    "muted": "Звук выключен",
+    "failed to load your plugins. please try again.": "Не удалось загрузить плагины. Попробуйте ещё раз.",
+    "hidden": "Скрыто",
+    "computer steps": "Шаги компьютера",
+    "code search is only available for local workspaces.": "Поиск по коду доступен только для локальных рабочих областей.",
+    "couldn't load older messages · retry": "Не удалось загрузить более ранние сообщения · Повторить",
+    "link copied": "Ссылка скопирована",
+    "events and stdout streams will appear here as they occur.": "События и потоки stdout будут появляться здесь по мере возникновения.",
+    "queued message sent": "Сообщение из очереди отправлено",
+    "how to reconnect.": "Как переподключиться.",
+    "environment paused": "Среда приостановлена",
+    "file name is required": "Укажите имя файла",
+    "capture window": "Захватить окно",
+    "experimental": "Экспериментально",
+    "could not determine the github username for this token.": "Не удалось определить имя пользователя GitHub для этого токена.",
+    "rate limited": "Превышен лимит запросов",
+    "select option": "Выберите вариант",
+    "waking in 3 hours.": "Возобновление через 3 часа.",
+    "back to chat": "Назад в чат",
+    "this service is disabled by your organization administrator.": "Эта служба отключена администратором вашей организации.",
+    "cannot revert messages with file comments": "Нельзя откатить сообщения с комментариями к файлам",
+    "customization": "Настройка",
+    "side question message": "Сообщение побочного вопроса",
+    "microphone access is blocked by your operating system. grant microphone permission in system settings and try again.": "Доступ к микрофону заблокирован операционной системой. Разрешите доступ к микрофону в системных настройках и повторите попытку.",
+    "close invitations popover": "Закрыть окно приглашений",
+    "what to import": "Что импортировать",
+    "waiting for attachments to finish uploading…": "Ожидание завершения загрузки вложений…",
+    "blocked external navigation": "Внешний переход заблокирован",
+    "fires after a tool step completes.": "Срабатывает после завершения шага инструмента.",
+    "invalid notebook json.": "Некорректный JSON блокнота.",
+    "<1m": "<1 мин",
+    "loading older messages…": "Загрузка более ранних сообщений…",
+    "screenshot": "Скриншот",
+    "opens the new conversation screen for this workspace": "Открывает экран нового диалога для этой рабочей области",
+    "added plugins are available on your next message and sync with antigravity app.": "Добавленные плагины станут доступны со следующего сообщения и синхронизируются с приложением Antigravity.",
+    "run commands in sandbox; ask before sensitive operations.": "Выполнять команды в песочнице; запрашивать подтверждение перед важными операциями.",
+    "refresh models": "Обновить модели",
+    "this site took too long to respond.": "Этот сайт слишком долго не отвечает.",
+    "configure your keybindings.": "Настройте сочетания клавиш.",
+    "this page wants to connect to a usb device": "Эта страница запрашивает подключение к USB-устройству",
+    "failed to attach file": "Не удалось прикрепить файл",
+    "browser task still running…": "Задача браузера всё ещё выполняется…",
+    "agent-driven development": "Разработка под управлением агента",
+    "loading computer steps…": "Загрузка шагов компьютера…",
+    "pinned": "Закреплено",
+    "task completed": "Задача выполнена",
+    "today": "Сегодня",
+    "accept an invitation to add the shared agent to your sidebar.": "Примите приглашение, чтобы добавить общего агента на боковую панель.",
+    "keybindings": "Сочетания клавиш",
+    "configure your editor": "Настройте редактор",
+    "select one of the options below.": "Выберите один из вариантов ниже.",
+    "search conversations, commands, and settings...": "Поиск по диалогам, командам и настройкам...",
+    "authorization code sign-in is unavailable in this version.": "Вход по коду авторизации недоступен в этой версии.",
+    "earlier": "Ранее",
+    "review-driven development": "Разработка с проверкой",
+    "aborted": "Прервано",
+    "mouse button pressed": "Нажата кнопка мыши",
+    "could not reset quota right now. please try again in a moment.": "Не удалось сбросить квоту прямо сейчас. Повторите попытку через несколько секунд.",
+    "pick an emoji": "Выберите эмодзи",
+    "edit title": "Изменить название",
+    "fires before the model is called.": "Срабатывает перед вызовом модели.",
+    "request failed": "Ошибка запроса",
+    "worktree branch": "Ветка worktree",
+    "table of contents": "Содержание",
+    "untrust": "Снять доверие",
+    "your chrome tabs": "Ваши вкладки Chrome",
+    "not trusted": "Нет доверия",
+    "cannot revert this message": "Нельзя откатить это сообщение",
+    "bookmarking": "Добавление в закладки",
+    "workflow": "Рабочий процесс",
+    "feeds": "Ленты",
+    "work in google3. create conversations in new and existing workspaces.": "Работа в Google3. Создавайте диалоги в новых и существующих рабочих областях.",
+    "no commits to push": "Нет коммитов для отправки",
+    "local chats": "Локальные чаты",
+    "this action can’t be allowed.": "Это действие нельзя разрешить.",
+    "preparing tool calls": "Подготовка вызовов инструментов",
+    "added plugins are available in new conversations": "Добавленные плагины доступны в новых диалогах",
+    "json attachment": "Вложение JSON",
+    "failed to move conversation": "Не удалось переместить диалог",
+    "close project invitations popover": "Закрыть окно приглашений в проекты",
+    "could not scan local configurations. try again.": "Не удалось просканировать локальные конфигурации. Попробуйте снова.",
+    "maximum number of attachments reached": "Достигнуто максимальное число вложений",
+    "microphone access for this ssh host wasn't allowed.": "Доступ к микрофону для этого SSH-хоста не разрешён.",
+    "failed to render math": "Не удалось отобразить формулу",
+    "workspace archived": "Рабочая область архивирована",
+    "failed to restore conversation": "Не удалось восстановить диалог",
+    "design doc": "Дизайн-док",
+    "image dimensions exceed the maximum transcode limit": "Размеры изображения превышают максимальный предел перекодирования",
+    "no access": "Нет доступа",
+    "queued messages updated before reorder completed": "Сообщения в очереди обновились до завершения перестановки",
+    "recently opened": "Недавно открытые",
+    "commit message cannot be empty": "Сообщение коммита не может быть пустым",
+    "quick switch": "Быстрое переключение",
+    "workspace folders": "Папки рабочей области",
+    "notebook": "Блокнот",
+    "generating commit message...": "Генерация сообщения коммита...",
+    "migrate your stuff?": "Перенести ваши данные?",
+    "going back": "Возврат назад",
+    "server url must start with https:// (for example, https://server.example.com/mcp).": "URL сервера должен начинаться с https:// (например, https://server.example.com/mcp).",
+    "zoom final result": "Приблизить итоговый результат",
+    "back to general": "Назад в «Общие»",
+    "table exceeds 100 columns.": "Таблица превышает 100 столбцов.",
+    "search conversations, commands, settings, and code...": "Поиск по диалогам, командам, настройкам и коду...",
+    "this request requires approval in the desktop app.": "Этот запрос требует подтверждения в настольном приложении.",
+    "microphone off in system settings > privacy & security > microphone.": "Микрофон отключен в разделе «Системные настройки > Конфиденциальность и безопасность > Микрофон».",
+    "you’re in control": "Контроль за вами",
+    "file name must be valid utf-8": "Имя файла должно быть в корректной кодировке UTF-8",
+    "review hooks before installing": "Проверьте хуки перед установкой",
+    "the environment is not running": "Окружение не запущено",
+    "browser allowlist begins with localhost and can be updated through the settings page.": "Список разрешенных хостов браузера начинается с localhost, и его можно обновить на странице настроек.",
+    "the browser view is not available for this conversation": "Представление браузера недоступно для этого диалога",
+    "marked done": "Отмечено как выполненное",
+    "enter your feedback here...": "Введите ваш отзыв здесь...",
+    "failed precondition": "Предварительное условие не выполнено",
+    "back to customizations": "Назад к настройкам",
+    "plugin configuration is missing a server url variable.": "В конфигурации плагина отсутствует переменная URL сервера.",
+    "the certificate is not valid for this site.": "Сертификат недействителен для этого сайта.",
+    "open any web app or dev server in an isolated browser tab shared with the agent.": "Откройте любое веб-приложение или сервер разработки в изолированной вкладке браузера, общей с агентом.",
+    "directory": "Каталог",
+    "resolve / return to inbox": "Решить / Вернуть во входящие",
+    "rejected": "Отклонено",
+    "enter a side question after /btw": "Введите уточняющий вопрос после /btw",
+    "installed plugins sync with antigravity app.": "Установленные плагины синхронизируются с приложением Antigravity.",
+    "microphone off in settings > privacy & security > microphone.": "Микрофон отключен в разделе «Настройки > Конфиденциальность и безопасность > Микрофон».",
+    "type text": "Введите текст",
+    "generated image preview": "Предпросмотр сгенерированного изображения",
+    "added plugins are available on your next message": "Добавленные плагины станут доступны при следующем сообщении",
+    "connecting to the live preview…": "Подключение к живому предпросмотру…",
+    "revoke all always": "Отозвать все «Всегда»",
+    "a password or secure field is on screen": "На экране отображается пароль или защищенное поле",
+    "clone did not return a valid folder path.": "Клонирование не вернуло корректный путь к папке.",
+    "the certificate has expired or is not yet valid.": "Срок действия сертификата истек или он еще не вступил в силу.",
+    "a host can't contain spaces.": "Имя хоста не может содержать пробелы.",
+    "admin": "Администратор",
+    "no commit message was generated": "Сообщение коммита не было сгенерировано",
+    "pick a page element. arrow keys move the pointer, enter adds the element under it to the chat, and escape cancels.": "Выберите элемент страницы. Клавиши со стрелками перемещают указатель, Enter добавляет выбранный элемент в чат, а Escape отменяет выбор.",
+    "add a page element to chat": "Добавить элемент страницы в чат",
+    "server url must use the default https port (443).": "URL сервера должен использовать стандартный порт HTTPS (443).",
+    "commits": "Коммиты",
+    "computer access granted.": "Доступ к компьютеру предоставлен.",
+    "scroll down": "Прокрутить вниз",
+    "no arguments.": "Нет аргументов.",
+    "create cog workspace": "Создать рабочую область Cog",
+    "command line": "Командная строка",
+    "switched to authorization code sign-in": "Выполнено переключение на вход по коду авторизации",
+    "failed to load bundle. please try again.": "Не удалось загрузить пакет. Пожалуйста, попробуйте снова.",
+    "yes, save rule globally": "Да, сохранить правило глобально",
+    "too many environments created recently": "За последнее время создано слишком много окружений",
+    "remote skill storage limit reached.": "Достигнут лимит удаленного хранилища навыков.",
+    "data loss": "Потеря данных",
+    "runs after tool calls": "Выполняется после вызовов инструментов",
+    "agent paused — interact directly with the browser tab, then click resume when done.": "Агент на паузе: взаимодействуйте напрямую со вкладкой браузера, затем нажмите «Продолжить».",
+    "this site uses an unsupported tls protocol or cipher suite.": "Этот сайт использует неподдерживаемый протокол TLS или набор шифров.",
+    "useful for tasks that require file access across your full machine. the agent has full read and write access to all local files, but all proposed terminal commands require manual review and approval before running.": "Подходит для задач, требующих доступа к файлам на всем компьютере. Агент имеет полный доступ на чтение и запись ко всем локальным файлам, но все предлагаемые команды терминала требуют ручной проверки и подтверждения перед запуском.",
+    "include default plugins, such as default skills.": "Включать стандартные плагины, например базовые навыки.",
+    "reserved for sidebar switching": "зарезервировано для переключения боковой панели",
+    "closed": "Закрыто",
+    "add a skill": "Добавить навык",
+    "saving your choice": "Сохранение вашего выбора",
+    "scroll right": "Прокрутить вправо",
+    "couldn't respond to conversation": "Не удалось ответить в диалоге",
+    "resource exhausted": "Ресурс исчерпан",
+    "plugin configuration is missing an allowed host.": "В конфигурации плагина отсутствует разрешенный хост.",
+    "waking in 1 hour.": "Пробуждение через 1 час.",
+    "navigation stack": "Стек навигации",
+    "scroll": "Прокрутка",
+    "close expanded screenshot": "Закрыть развернутый скриншот",
+    "no agent client available to start conversation": "Нет доступного клиента агента для начала диалога",
+    "worked": "Выполнено",
+    "no matching items": "Нет подходящих элементов",
+    "enter only the domain name without https://, a port, a path, or query parameters (for example, company.example.com).": "Введите только доменное имя без https://, порта, пути или параметров запроса (например, company.example.com).",
+    "select branch": "Выбрать ветку",
+    "forced on": "принудительно включено",
+    "agent will always ask for your permission before running terminal commands locally and will always request for a review when making changes.": "Агент всегда будет запрашивать ваше разрешение перед локальным запуском команд терминала и всегда будет отправлять изменения на проверку.",
+    "failed to snooze conversation": "Не удалось отложить диалог",
+    "no answer provided": "Ответ не предоставлен",
+    "replace variable": "Заменить переменную",
+    "sections": "Разделы",
+    "waiting on you": "Ожидает вашего действия",
+    "internal": "Внутренняя ошибка",
+    "conflict": "Конфликт",
+    "select workspace to send message": "Выберите рабочую область для отправки сообщения",
+    "could not apply the selected permissions.": "Не удалось применить выбранные разрешения.",
+    "limited usage at no cost": "Ограниченное использование бесплатно",
+    "window title matches a privacy rule": "Заголовок окна соответствует правилу конфиденциальности",
+    "pay-as-you-go selection is not configured.": "Вариант с оплатой по факту использования (PAYG) не настроен.",
+    "daily voice dictation limit reached. try again later.": "Достигнут дневной лимит голосового ввода. Повторите попытку позже.",
+    "workspace browser": "Браузер рабочей области",
+    "no local claude code, openai codex, or cursor configurations were found on this machine.": "Локальные конфигурации Claude Code, OpenAI Codex или Cursor на этом компьютере не найдены.",
+    "signed in to gemini enterprise": "Выполнен вход в Gemini Enterprise",
+    "ask anything": "Спросите о чем угодно",
+    "cannot revert messages with artifact comments": "Нельзя откатить сообщения с комментариями к артефактам",
+    "completed applications": "Завершенные заявки",
+    "checks": "Проверки",
+    "file exceeds 512 kb table preview limit.": "Файл превышает лимит предпросмотра таблиц в 512 КБ.",
+    "#1 primary": "#1 Основной",
+    "the certificate is not issued by a trusted authority.": "Сертификат не выдан доверенным центром сертификации.",
+    "unique title": "уникальный заголовок",
+    "mcp servers are disabled by your organization's administrator.": "Серверы MCP отключены администратором вашей организации.",
+    "selecting": "Выбор",
+    "about thinking effort": "О глубине размышлений",
+    "someone else is controlling this tab.": "Этой вкладкой управляет кто-то другой.",
+    "runs a command, always on.": "Запускает команду, всегда включено.",
+    "waiting…": "Ожидание…",
+    "when working in these conversations.": "при работе в этих диалогах.",
+    "visit": "Перейти",
+    "weekdays": "Будни",
+    "learn more by visiting our": "Подробнее читайте в нашем разделе",
+    "faq": "Частые вопросы",
+    "powered by gemini live · you can change this in": "На базе Gemini Live · Изменить можно в",
+    "use this option if your administrator has provided you with a google cloud": "Выберите этот вариант, если администратор предоставил вам Google Cloud",
+    "clear terminal": "Очистить терминал",
+    "debug console": "Консоль отладки",
+    "problems": "Проблемы",
+    "ports": "Порты"
 };
 
 // ===== [MODULE: src/dict-plugins.js] =====
@@ -11372,7 +12190,78 @@ const dictPlugins = {
     "to your project's": "в файл вашего проекта",
     "(commit it to opt out your whole team) or to": "(закоммитьте его, чтобы отключить телеметрию для всей команды) или в",
     "source repository (": "исходном репозитории (",
-    "specifications.": "спецификаций."
+    "specifications.": "спецификаций.",
+    // AntiGravity 2.41.1 Marketplace Plugins, Skills & Swarm Board Audit (+70 strings)
+    "i got a letter from my state nursing board. what does it mean?": "Я получил письмо от совета по сестринскому делу штата. Что оно означает?",
+    "find the deadlines in this board notice.": "Найди крайние сроки в этом уведомлении совета.",
+    "what documents do i need for a ce audit?": "Какие документы мне нужны для аудита непрерывного образования (CE)?",
+    "cloud,developer tools": "Облако,Инструменты разработчика",
+    "find cjeu case law on the right to be forgotten and summarize the key holdings with citations": "Найди судебную практику CJEU о праве на забвение и кратко изложи ключевые правовые позиции со ссылками на источники",
+    "quote article 6(1)(f) gdpr and show how courts have interpreted legitimate interest": "Процитируй статью 6(1)(f) GDPR и покажи, как суды толковали законный интерес",
+    "check the case citations in this document against directcase sources": "Проверь ссылки на судебные дела в этом документе по источникам DirectCase",
+    "build an ios and android app with expo and react native": "Создай приложение для iOS и Android на Expo и React Native",
+    "run and test my app on an ios simulator or android emulator": "Запусти и протестируй мое приложение в симуляторе iOS или эмуляторе Android",
+    "build and deploy my mobile app to testflight, the app store, or google play": "Собери и разверни мое мобильное приложение в TestFlight, App Store или Google Play",
+    "list my ideals data rooms and show recent activity in the most active one": "Покажи список моих комнат данных Ideals и недавнюю активность в самой активной из них",
+    "find the latest signed nda in my data room and summarize its key terms": "Найди последний подписанный NDA в моей комнате данных и кратко изложи его ключевые условия",
+    "show open q&a questions in my data room that have no answer yet": "Покажи открытые вопросы в разделе Q&A моей комнаты данных, на которые еще нет ответа",
+    "identity and access management,security,developer tools": "Управление идентификацией и доступом,Безопасность,Инструменты разработчика",
+    "find leading new zealand cases on contractual interpretation and note up the leading authority.": "Найди ведущие судебные дела Новой Зеландии по толкованию договоров и проверь актуальность основного прецедента.",
+    "note up hessell v r [2009] nzca 450 — what happened on appeal, and which later cases should i read?": "Проверь историю дела Hessell v R [2009] NZCA 450: что произошло в апелляции и какие последующие дела стоит прочитать?",
+    "find new zealand legislation and cases on propensity evidence under s 43 of the evidence act 2006.": "Найди законодательство Новой Зеландии и судебные дела о доказательствах склонности по разделу 43 Закона о доказательствах 2006 года.",
+    "marketing,productivity": "Маркетинг,Продуктивность",
+    "draft an nda for a new client using our firm's smarter drafter template": "Подготовь черновик NDA для нового клиента по шаблону Smarter Drafter нашей фирмы",
+    "find the smarter drafter form for a letter of engagement": "Найди форму Smarter Drafter для соглашения об оказании юридических услуг",
+    "which details does our employment agreement form need?": "Какие данные требуются для нашей формы трудового договора?",
+    "list the documents in my syntheia workspace and their indexing status": "Покажи список документов в моем рабочем пространстве Syntheia и статус их индексации",
+    "what is the termination notice period in each of my agreements? quote the clause.": "Каков срок уведомления о расторжении в каждом из моих договоров? Процитируй пункт.",
+    "redline the two word documents in this folder with syntheia and summarise the key changes": "Сравни два документа Word в этой папке с помощью Syntheia (в режиме рецензирования) и кратко изложи ключевые изменения",
+    "find rulings on contractual penalties that courts held to be grossly excessive and reduced.": "Найди судебные решения о договорных неустойках, которые суды признали явно несоразмерными и снизили.",
+    "help me turn a recurring task into a whenever workflow.": "Помоги мне превратить повторяющуюся задачу в рабочий процесс Whenever.",
+    "show my whenever workflows and their current state.": "Покажи мои рабочие процессы Whenever и их текущее состояние.",
+    "explain the latest recorded failure in one of my workflows.": "Объясни последний зафиксированный сбой в одном из моих рабочих процессов.",
+    "bootstrap a repository with vercel-linked resources by running preflight checks, provisioning integrations, verifying env keys, and then executing db/dev startup commands safely.": "Инициализирует репозиторий с ресурсами, связанными с Vercel: выполняет предварительные проверки, настраивает интеграции, проверяет ключи переменных окружения и безопасно запускает команды БД и локального сервера.",
+    "deploy the current project to vercel. pass \"prod\" or \"production\" as argument to deploy to production. default is preview deployment.": "Разворачивает текущий проект на Vercel. Передайте аргумент \"prod\" или \"production\" для продакшн-развертывания. По умолчанию выполняется превью-развертывание.",
+    "manage vercel environment variables. commands include list, pull, add, remove, and diff. use to sync environment variables between vercel and your local development environment.": "Управляет переменными окружения Vercel. Доступные команды: list, pull, add, remove и diff. Используется для синхронизации переменных окружения между Vercel и локальной средой разработки.",
+    "show the status of the current vercel project — recent deployments, linked project info, and environment overview.": "Показывает статус текущего проекта Vercel: недавние развертывания, сведения о связанном проекте и обзор сред.",
+    "produces and verifies spreadsheets (.xlsx), documents (.docx), slide decks (.pptx), and pdfs (.pdf). use when creating, editing, or filling .xlsx, .docx, .pptx, or .pdf files. don't use for plain markdown, source code, json/csv/yaml data files, or interactive html widgets.": "Создает и проверяет электронные таблицы (.xlsx), документы (.docx), презентации (.pptx) и PDF (.pdf). Используйте при создании, редактировании или заполнении файлов .xlsx, .docx, .pptx или .pdf. Не используйте для обычного Markdown, исходного кода, файлов данных JSON/CSV/YAML или интерактивных HTML-виджетов.",
+    "guide and live docs workflow for google antigravity (agy, `agy` cli, app, ide, extensions, python sdk). activate for questions on antigravity features, models, sign-in, plans, google workspace, gemini for business (team standard and team premium), pay-as-you-go (payg), pricing, billing, quotas, ai credits, upgrades, releases, or customizations—including short names (\"neon\", \"carbon\", \"hydrogen\", \"orchestrator\") when asking about models or plans, not unrelated products like neon postgres.": "Руководство и рабочий процесс с актуальной документацией для Google Antigravity (AGY, `agy` CLI, App, IDE, расширения, Python SDK). Активируйте при вопросах о функциях Antigravity, моделях, входе в аккаунт, тарифах, Google Workspace, Gemini для бизнеса (Team Standard и Team Premium), оплате по факту использования (PAYG), ценах, биллинге, квотах, AI-кредитах, обновлениях, релизах или настройках, включая короткие названия (\"Neon\", \"Carbon\", \"Hydrogen\", \"Orchestrator\") в контексте моделей или тарифов, но не сторонние продукты вроде Neon Postgres.",
+    "create, customize, and package ui theme plugins (color palettes, syntax highlighting, and optional home and chat wallpapers). use when the user types /theme or asks to create, make, customize, change, tune, or fix a ui theme, restyle how the app looks, pick custom colors, or add a home or chat wallpaper. don't use for general plugin lifecycle (use plugin) or styling standalone web apps.": "Создает, настраивает и упаковывает плагины тем интерфейса (цветовые палитры, подсветка синтаксиса, а также необязательные обои для главного экрана и чата). Используйте, когда пользователь вводит /theme или просит создать, настроить, изменить или исправить тему UI, обновить стиль приложения, подобрать цвета или добавить обои. Не используйте для общего управления жизненным циклом плагинов (используйте plugin) или стилизации отдельных веб-приложений.",
+    "elephant-goldfish model": "Модель Слона и Золотой рыбки (Elephant-Goldfish Model)",
+    "google cloud developer": "Разработчик Google Cloud (Google Cloud Developer)",
+    "robotics": "Робототехника (Robotics)",
+    "atlassian teamwork graph cli": "Atlassian Teamwork Graph CLI",
+    "mongodb atlas (managed mcp)": "MongoDB Atlas (управляемый MCP)",
+    "hive": "Hive",
+    "export gif": "Экспортировать GIF",
+    "right-click image to save, or open in a new tab.": "Нажмите правой кнопкой мыши на изображение, чтобы сохранить или открыть в новой вкладке.",
+    "graph view": "Просмотр графа",
+    "threads as cells, with each worker where it works": "Потоки как ячейки с отображением места работы каждого воркера",
+    "export graph replay as an animated gif": "Экспортировать воспроизведение графа в анимированный GIF",
+    "mcp server — connects antigravity to context7's documentation service": "MCP-сервер: подключает Antigravity к сервису документации Context7",
+    "skills — a context7-mcp skill with instructions on resolving libraries and fetching documentation": "Навыки: навык context7-mcp с инструкциями по определению библиотек и загрузке документации",
+    "after you install the plugin, open agent settings → customizations and click authenticate next to the context7_context7 server. sign in to context7 in your browser to connect.": "После установки плагина откройте «Настройки агента → Настройки» и нажмите «Авторизоваться» рядом с сервером context7_context7. Войдите в Context7 в браузере для подключения.",
+    "the resolve-library-id tool returns available versions, so you can pick the one that matches your project.": "Инструмент resolve-library-id возвращает доступные версии, чтобы вы могли выбрать подходящую для вашего проекта.",
+    "modern web guidance is a set of skills that embed web platform expertise, best practices, and browser compatibility data directly into your coding agents. it helps to steer your coding agents away from legacy patterns, and instead toward solutions that harness the power and capabilities of the modern web platform.": "Modern Web Guidance представляет собой набор навыков, которые встраивают экспертизу по веб-платформе, лучшие практики и данные о совместимости браузеров прямо в ваших агентов кодирования. Это помогает уводить агентов от устаревших паттернов к решениям, использующим все возможности современной веб-платформы.",
+    "documentation · eval dashboard · source code · report an issue": "Документация · Панель оценок · Исходный код · Сообщить о проблеме",
+    "we cover the past several years of the web platform's new features, all the way up to the cutting edge. the guides are designed to be token-efficient; we run evals enabling us to prune lowest-common-denominator content that models already know.": "Мы охватываем новые возможности веб-платформы за последние несколько лет вплоть до самых передовых функций. Руководства оптимизированы по расходу токенов: мы проводим оценки, чтобы отсекать базовую информацию, которую модели и так уже знают.",
+    "smooth visual states (view transitions, entry/exit animations, parallax scroll, css scrollbar-color ).": "Плавные визуальные состояния (View Transitions, анимации появления и исчезновения, параллакс-прокрутка, CSS scrollbar-color).",
+    "modern layout systems (container queries, subgrid , modern color spaces like oklch , text-wrap tuning, and line-height trimming).": "Современные системы верстки (контейнерные запросы, subgrid, современные цветовые пространства вроде oklch, настройка text-wrap и обрезка line-height).",
+    "speed optimizations (instant preloading, interaction to next paint (inp) diagnostics, and scheduling tasks via scheduler.yield ).": "Оптимизация скорости (мгновенная предзагрузка, диагностика Interaction to Next Paint (INP) и планирование задач через scheduler.yield).",
+    "native components (anchor positioning for tooltips, popover api, dialogs, :user-invalid validation, and auto-sizing fields).": "Нативные компоненты (Anchor Positioning для всплывающих подсказок, Popover API, диалоговые окна, валидация :user-invalid и поля с авторазмером).",
+    "_view an example:_ the navigation-drawer guide.": "_Пример:_ руководство по navigation-drawer.",
+    "#### the full list": "#### Полный список",
+    "html & dom (39 features)": "HTML и DOM (39 функций)",
+    "accessible-error-announcement: synchronize programmatic accessibility states (like aria-invalid) with the visual :user-invalid state to ensure screen reader users receive error feedback only after interaction, mirroring the visual experience.": "accessible-error-announcement: синхронизация программных состояний доступности (например, aria-invalid) с визуальным состоянием :user-invalid, чтобы пользователи программ чтения с экрана получали уведомления об ошибках только после взаимодействия, как и при визуальном восприятии.",
+    "accessible-generated-content: use css generated content (::before/::after) in ways that stay accessible, including alternative text for decorative content.": "accessible-generated-content: доступное использование генерируемого CSS-содержимого (::before/::after), включая альтернативный текст для декоративных элементов.",
+    "respect-os-text-scale: respect the operating system's text scale preference for a page so font sizes, layout, and rem-based measurements follow the user's accessibility settings.": "respect-os-text-scale: учет настроек масштаба текста операционной системы на странице, чтобы размеры шрифтов, макет и единицы rem соответствовали параметрам доступности пользователя.",
+    "language-detection: detect the language of user-generated content or already present site content.": "language-detection: определение языка пользовательского контента или уже размещенного содержимого сайта.",
+    "language-model: run on-device natural language inference in the browser using the prompt api, with streaming output, structured json responses, and multi-turn session management.": "language-model: локальный запуск вывода на естественном языке в браузере через Prompt API с потоковой передачей ответа, структурированным выводом JSON и управлением многоходовыми сессиями.",
+    "summarizer: summarize text content using the on-device summarizer api.": "summarizer: суммирование текстового контента с помощью локального Summarizer API.",
+    "translator: translate text between languages using the on-device translator api.": "translator: перевод текста между языками с помощью локального Translator API.",
+    "animate-to-intrinsic-sizes: smoothly animate interactive components (like accordions, menus, and expanding cards) to and from their natural dimensions.": "animate-to-intrinsic-sizes: плавная анимация интерактивных компонентов (таких как аккордеоны, меню и раскрывающиеся карточки) к их естественным размерам и обратно.",
+    "atrule-support-conditionals: conditionally apply certain css rules or declarations only if a certain at-rule is supported by the browser.": "atrule-support-conditionals: условное применение определенных правил или объявлений CSS только в том случае, если конкретная директива at-rule поддерживается браузером.",
+    "calculate-with-intrinsic-sizes: calculate the size of an element based on its intrinsic size, while ensuring it fits within given design constraints.": "calculate-with-intrinsic-sizes: вычисление размера элемента на основе его естественного размера с гарантией соответствия заданным ограничениям макета."
 };
 
 const translationDictionary = Object.assign({}, dictUi, dictPlugins);
@@ -21929,6 +22818,1138 @@ const regexTranslations = [
     {
         pattern: /^Project\s+(.+?)\s+already\s+exists\s+for\s+this\s+(combination\s+of\s+folders|folder)\.\s*Would\s+you\s+like\s+to\s+continue\s+using\s+it\s+or\s+make\s+a\s+new\s+one\?$/i,
         replace: (m) => `Проект ${m[1].trim()} уже существует для ${/combination/i.test(m[2]) ? 'этой комбинации папок' : 'этой папки'}. Продолжить использовать его или создать новый?`
+    },
+    // AntiGravity 2.41.1 Dynamic Templates (+239 rules)
+// --- Plurals & Counts ---
+    {
+        pattern: /^(\d+)\s+items?\s+selected$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${pluralizeRuCount(c, 'Выбран', 'Выбрано', 'Выбрано')} ${c} ${pluralizeRuCount(c, 'элемент', 'элемента', 'элементов')}`;
+        }
+    },
+    {
+        pattern: /^\((\d+)\s+subagents?\)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `(${c} ${pluralizeRuCount(c, 'субагент', 'субагента', 'субагентов')})`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+banked\s+resets?\s+available$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${pluralizeRuCount(c, 'Доступен', 'Доступно', 'Доступно')} ${c} ${pluralizeRuCount(c, 'накопленный сброс', 'накопленных сброса', 'накопленных сбросов')}`;
+        }
+    },
+    {
+        pattern: /^Use\s+banked\s+reset\s+\((\d+)\s+left\)$/i,
+        replace: (match) => `Использовать накопленный сброс (осталось ${match[1]})`
+    },
+    {
+        pattern: /^Commit\s+(\d+)\s+file\s+changes?\s+to\s+(.+)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Зафиксировать ${c} ${pluralizeRuCount(c, 'изменение файла', 'изменения файлов', 'изменений файлов')} в ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^Commit\s+(\d+)\s+file\s+changes?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Зафиксировать ${c} ${pluralizeRuCount(c, 'изменение файла', 'изменения файлов', 'изменений файлов')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+tools?\s+excluded$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${pluralizeRuCount(c, 'Исключён', 'Исключено', 'Исключено')} ${c} ${pluralizeRuCount(c, 'инструмент', 'инструмента', 'инструментов')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+tools?\s+in\s+this\s+MCP\s+server\s+\(([\d,\s\u00a0]+)\s+tokens\)\s+exceeded\s+the\s+customization\s+budget\s+and\s+were\s+excluded\s+from\s+context\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'инструмент', 'инструмента', 'инструментов')} в этом MCP-сервере (${match[2].trim()} токенов) ${pluralizeRuCount(c, 'превысил', 'превысили', 'превысили')} лимит кастомизации и ${pluralizeRuCount(c, 'был исключён', 'были исключены', 'были исключены')} из контекста.`;
+        }
+    },
+    {
+        pattern: /^Imported\s+(\d+)\s+items?\s+into\s+Antigravity\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${pluralizeRuCount(c, 'Импортирован', 'Импортировано', 'Импортировано')} ${c} ${pluralizeRuCount(c, 'элемент', 'элемента', 'элементов')} в Antigravity.`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+(seconds?|images?|plugins?|accounts?|references?|Conflicts?)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const raw = match[2].toLowerCase();
+            const forms = {
+                second: ['секунда', 'секунды', 'секунд'],
+                image: ['изображение', 'изображения', 'изображений'],
+                plugin: ['плагин', 'плагина', 'плагинов'],
+                account: ['аккаунт', 'аккаунта', 'аккаунтов'],
+                reference: ['ссылка', 'ссылки', 'ссылок'],
+                conflict: ['конфликт', 'конфликта', 'конфликтов']
+            };
+            const key = raw.endsWith('s') ? raw.slice(0, -1) : raw;
+            const f = forms[key];
+            return `${c} ${pluralizeRuCount(c, f[0], f[1], f[2])}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+text\s+resources?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'текстовый ресурс', 'текстовых ресурса', 'текстовых ресурсов')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+lines?\s+(added|removed)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const verb = match[2].toLowerCase() === 'added'
+                ? pluralizeRuCount(c, 'Добавлена', 'Добавлено', 'Добавлено')
+                : pluralizeRuCount(c, 'Удалена', 'Удалено', 'Удалено');
+            return `${verb} ${c} ${pluralizeRuCount(c, 'строка', 'строки', 'строк')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+(insertions?\s+\(\+\)|deletions?\s+\(-\))$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            if (match[2].toLowerCase().startsWith('insertion')) {
+                return `${c} ${pluralizeRuCount(c, 'вставка', 'вставки', 'вставок')} (+)`;
+            }
+            return `${c} ${pluralizeRuCount(c, 'удаление', 'удаления', 'удалений')} (-)`;
+        }
+    },
+    {
+        pattern: /^…\s*\((\d+)\s+lines?\s+above\s+hidden\)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `… (${c} ${pluralizeRuCount(c, 'строка выше скрыта', 'строки выше скрыты', 'строк выше скрыто')})`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+lines?\s+above\s+hidden$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'строка выше скрыта', 'строки выше скрыты', 'строк выше скрыто')}`;
+        }
+    },
+    {
+        pattern: /^\((\d+)\s+steps?\)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `(${c} ${pluralizeRuCount(c, 'шаг', 'шага', 'шагов')})`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+left$/i,
+        replace: (match) => `Осталось: ${match[1]}`
+    },
+    {
+        pattern: /^(\d+)\s+invites?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'приглашение', 'приглашения', 'приглашений')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+(project|agent)\s+invitations?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const target = match[2].toLowerCase() === 'project' ? 'в проект' : 'агента';
+            return `${c} ${pluralizeRuCount(c, 'приглашение', 'приглашения', 'приглашений')} ${target}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+new\s+team\s+agents?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'новый агент команды', 'новых агента команды', 'новых агентов команды')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+recent\s+local\s+sessions?\s+from\s+the\s+last\s+30\s+days$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'недавняя локальная сессия', 'недавние локальные сессии', 'недавних локальных сессий')} за последние 30 дней`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+pending\s+messages?\s+not\s+sent\.(\s+Use\s+Send\s+all\s+or\s+cancel\.)?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const tail = match[2] ? ' Нажмите «Отправить все» или отмените.' : '';
+            return `${c} ${pluralizeRuCount(c, 'ожидающее сообщение не отправлено', 'ожидающих сообщения не отправлены', 'ожидающих сообщений не отправлено')}.${tail}`;
+        }
+    },
+    {
+        pattern: /^Message\s+pending\.(?:\s+(\d+)\s+messages\s+pending\.)?\s+Agent\s+is\s+idle\.(\s+Use\s+Send\s+all\s+or\s+cancel\.)?$/i,
+        replace: (match) => {
+            const prefix = match[1] ? `Ожидается отправка (${match[1]} в очереди). ` : 'Сообщение в очереди. ';
+            const tail = match[2] ? ' Нажмите «Отправить все» или отмените.' : '';
+            return `${prefix}Агент простаивает.${tail}`;
+        }
+    },
+    {
+        pattern: /^Message\s+pending\.(?:\s+(\d+)\s+messages\s+pending\.)?\s+Sends\s+after\s+the\s+current\s+step\.$/i,
+        replace: (match) => `${match[1] ? `Ожидается отправка (${match[1]} в очереди). ` : 'Сообщение в очереди. '}Будет отправлено после текущего шага.`
+    },
+    {
+        pattern: /^Message\s+pending\.(?:\s+(\d+)\s+messages\s+pending\.)?\s+Waiting\s+for\s+agent\s+to\s+stop\.$/i,
+        replace: (match) => `${match[1] ? `Ожидается отправка (${match[1]} в очереди). ` : 'Сообщение в очереди. '}Ожидание остановки агента.`
+    },
+    {
+        pattern: /^Message\s+pending\.\s+(\d+)\s+messages\s+pending\.$/i,
+        replace: (match) => `Ожидается отправка (${match[1]} в очереди).`
+    },
+    {
+        pattern: /^Preparing\s+tool\s+calls\s+\((\d+)\)$/i,
+        replace: (match) => `Подготовка вызовов инструментов (${match[1]})`
+    },
+    {
+        pattern: /^Show\s+(\d+)\s+more\s+\((\d+)\s+remaining\)$/i,
+        replace: (match) => `Показать ещё ${match[1]} (осталось ${match[2]})`
+    },
+    {
+        pattern: /^Plan,\s+(\d+)\s+of\s+(\d+)\s+steps\s+done$/i,
+        replace: (match) => `План: выполнено ${match[1]} из ${match[2]} шагов`
+    },
+    {
+        pattern: /^Proceed\s+with\s+implementation\s+plan\s+and\s+(\d+)\s+comments?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Продолжить выполнение плана и ${c} ${pluralizeRuCount(c, 'комментарий', 'комментария', 'комментариев')}`;
+        }
+    },
+    {
+        pattern: /^Review\s+(\d+)\s+comments?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Просмотреть ${c} ${pluralizeRuCount(c, 'комментарий', 'комментария', 'комментариев')}`;
+        }
+    },
+    {
+        pattern: /^([\d,\s\u00a0]+)\s+\/\s+([\d,\s\u00a0]+)\s+tokens\s+\(([\d.]+)%\)$/i,
+        replace: (match) => `${match[1].trim()} / ${match[2].trim()} токенов (${match[3]}%)`
+    },
+    {
+        pattern: /^([\d,\s\u00a0]+)\s+of\s+([\d,\s\u00a0]+)\s+tokens$/i,
+        replace: (match) => `${match[1].trim()} из ${match[2].trim()} токенов`
+    },
+    {
+        pattern: /^([^:\n]{1,50}):\s+([\d,\s\u00a0]+)\s+tokens$/i,
+        replace: (match) => `${match[1].trim()}: ${match[2].trim()} токенов`
+    },
+    {
+        pattern: /^(\d+)\s+chats?\s+(?:was|were)\s+already\s+imported\s+and\s+(?:was|were)\s+skipped\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'чат уже был импортирован и пропущен', 'чата уже были импортированы и пропущены', 'чатов уже были импортированы и пропущены')}.`;
+        }
+    },
+    {
+        pattern: /^(.+?)\s*·\s*(\d+)\s+items?\s+ready\s+to\s+import$/i,
+        replace: (match) => {
+            const c = parseInt(match[2], 10);
+            return `${match[1].trim()} · ${c} ${pluralizeRuCount(c, 'элемент готов', 'элемента готовы', 'элементов готовы')} к импорту`;
+        }
+    },
+    {
+        pattern: /^You\s+can\s+attach\s+up\s+to\s+(\d+)\s+files?\s+per\s+message\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `К одному сообщению можно прикрепить до ${c} ${pluralizeRuCount(c, 'файла', 'файлов', 'файлов')}.`;
+        }
+    },
+    {
+        pattern: /^The\s+folder\s+"([^"]+)"\s+exceeds\s+the\s+(\d+)\s+file\s+upload\s+limit\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[2], 10);
+            return `Папка «${match[1]}» превышает лимит загрузки в ${c} ${pluralizeRuCount(c, 'файл', 'файла', 'файлов')}.`;
+        }
+    },
+    {
+        pattern: /^The\s+folder\s+"([^"]+)"\s+is\s+nested\s+deeper\s+than\s+(\d+)\s+levels?\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[2], 10);
+            return `Папка «${match[1]}» имеет вложенность глубже ${c} ${pluralizeRuCount(c, 'уровня', 'уровней', 'уровней')}.`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+on\s+for\s+this\s+conversation$/i,
+        replace: (match) => `${match[1]} вкл. для этого диалога`
+    },
+    {
+        pattern: /^Direct\s+upload\s+limits:\s+up\s+to\s+(\d+)\s+files?\s+and\s+([^\s]+)\s+per\s+message,\s+or\s+(\d+)\s+files\s+per\s+folder\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Лимиты прямой загрузки: до ${c} ${pluralizeRuCount(c, 'файла', 'файлов', 'файлов')} и ${match[2]} на сообщение, либо ${match[3]} файлов на папку.`;
+        }
+    },
+    {
+        pattern: /^(\d[\d,\s\u00a0]*)\s+\/\s+(\d[\d,\s\u00a0]*)\s+rows$/i,
+        replace: (match) => `${match[1].trim()} / ${match[2].trim()} строк`
+    },
+    {
+        pattern: /^(\d[\d,\s\u00a0]*)\s+items$/i,
+        replace: (match) => {
+            const c = parseInt(match[1].replace(/[^\d]/g, ''), 10);
+            return `${match[1].trim()} ${pluralizeRuCount(c, 'элемент', 'элемента', 'элементов')}`;
+        }
+    },
+
+    // --- Settings, Themes, Modes, Models, Quotas & Accounts ---
+    {
+        pattern: /^Version\s+([^\s].*)$/i,
+        replace: (match) => `Версия ${match[1].trim()}`
+    },
+    {
+        pattern: /^Settings\s*-\s*(.+)$/i,
+        replace: (match) => `Настройки - ${match[1].trim()}`
+    },
+    {
+        pattern: /^No\s+settings\s+match\s+(.+)$/i,
+        replace: (match) => `Нет настроек, подходящих под ${match[1].trim()}`
+    },
+    {
+        pattern: /^Open\s+Settings\s+for\s+(.+)$/i,
+        replace: (match) => `Открыть настройки для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Select\s+(.+?)\s+Theme$/i,
+        replace: (match) => `Выберите тему ${match[1].trim()}`
+    },
+    {
+        pattern: /^Apply\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Применить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Applied\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Применена тема ${match[1].trim()}`
+    },
+    {
+        pattern: /^Enabling\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Включение ${match[1].trim()}`
+    },
+    {
+        pattern: /^Enable\s+&\s+apply\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Включить и применить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Toggle\s+Word\s+Wrap\s+\((.+)\)$/i,
+        replace: (match) => `Переключить перенос строк (${match[1].trim()})`
+    },
+    {
+        pattern: /^Toggle\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Переключить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Enable\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Включить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Mode:\s*(.+)$/i,
+        replace: (match) => `Режим: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Model:\s*(.+)$/i,
+        replace: (match) => `Модель: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Models\s+for\s+(.+)$/i,
+        replace: (match) => `Модели для режима «${match[1].trim()}»`
+    },
+    {
+        pattern: /^Choose\s+model\s+for\s+(.+)$/i,
+        replace: (match) => `Выберите модель для «${match[1].trim()}»`
+    },
+    {
+        pattern: /^Change\s+(.+?)\s+model,\s+currently\s+([^.]+)\.\s+(.+)$/i,
+        replace: (match) => `Сменить модель для «${match[1].trim()}» (сейчас ${match[2].trim()}). ${match[3].trim()}`
+    },
+    {
+        pattern: /^Change\s+(.+?)\s+model,\s+currently\s+(.+)$/i,
+        replace: (match) => `Сменить модель для «${match[1].trim()}» (сейчас ${match[2].trim()})`
+    },
+    {
+        pattern: /^Thinking\s+effort\s+for\s+(.+)$/i,
+        replace: (match) => `Уровень размышлений для ${match[1].trim()}`
+    },
+    {
+        pattern: /^(.+?)\s+\(latest\)$/i,
+        replace: (match) => `${match[1].trim()} (последняя)`
+    },
+    {
+        pattern: /^(.+?)\s+\(unavailable\)$/i,
+        replace: (match) => `${match[1].trim()} (недоступно)`
+    },
+    {
+        pattern: /^(.+?)\s+\(experimental\)$/i,
+        replace: (match) => `${match[1].trim()} (экспериментально)`
+    },
+    {
+        pattern: /^(.+?)\s+\(disabled\s+by\s+admin\)$/i,
+        replace: (match) => `${match[1].trim()} (отключено администратором)`
+    },
+    {
+        pattern: /^(\d+(?:\.\d+)?)%\s+used$/i,
+        replace: (match) => `Использовано ${match[1]}%`
+    },
+    {
+        pattern: /^(\d+(?:\.\d+)?%)\s+left$/i,
+        replace: (match) => `Осталось ${match[1]}`
+    },
+    {
+        pattern: /^(\d+(?:\.\d+)?)%\s+of\s+the\s+context\s+window\s+used$/i,
+        replace: (match) => `Использовано ${match[1]}% контекстного окна`
+    },
+    {
+        pattern: /^Context\s+window\s+(\d+(?:\.\d+)?)%\s+full$/i,
+        replace: (match) => `Контекстное окно заполнено на ${match[1]}%`
+    },
+    {
+        pattern: /^Context\s+window\s+about\s+(\d+(?:\.\d+)?)%\s+full,\s+compacted\s+since\s+the\s+last\s+response$/i,
+        replace: (match) => `Контекстное окно заполнено примерно на ${match[1]}%, сжато после последнего ответа`
+    },
+    {
+        pattern: /^Out\s+of\s+quota\s*·\s*resets\s+in\s+(.+)$/i,
+        replace: (match) => `Квота исчерпана · сброс через ${match[1].trim()}`
+    },
+    {
+        pattern: /^Your\s+quota\s+for\s+(this\s+model|.+?)\s+resets\s+on\s+(.+)\.$/i,
+        replace: (match) => `Ваша квота для ${/^this\s+model$/i.test(match[1]) ? 'этой модели' : match[1].trim()} обновится ${match[2].trim()}.`
+    },
+    {
+        pattern: /^Your\s+5-hour\s+usage\s+limit\s+has\s+been\s+reached\.\s+It\s+will\s+refresh\s+on\s+(.+)\.$/i,
+        replace: (match) => `Достигнут 5-часовой лимит использования. Он обновится ${match[1].trim()}.`
+    },
+    {
+        pattern: /^Redeemed\s+(.+?)!\s+(.+?)\s+(?:is|are)\s+back\s+to\s+100%\.$/i,
+        replace: (match) => `Использовано: ${match[1].trim()}! ${match[2].trim()} снова на 100%.`
+    },
+    {
+        pattern: /^You\s+have\s+(.+?)\s*[—–-]\s*use\s+it\s+now\s+to\s+restore\s+100%\.$/i,
+        replace: (match) => `У вас есть ${match[1].trim()} - используйте сейчас, чтобы восстановить 100%.`
+    },
+    {
+        pattern: /^Authenticated\s+as\s+(.+)$/i,
+        replace: (match) => `Выполнен вход как ${match[1].trim()}`
+    },
+    {
+        pattern: /^Managed\s+by\s+plugin\s+(.+)$/i,
+        replace: (match) => `Управляется плагином ${match[1].trim()}`
+    },
+    {
+        pattern: /^Managed\s+by\s+(.+)$/i,
+        replace: (match) => `Под управлением ${match[1].trim()}`
+    },
+    {
+        pattern: /^Organization:\s*(.+)$/i,
+        replace: (match) => `Организация: ${match[1].trim()}`
+    },
+    {
+        pattern: /^You\s+are\s+now\s+on\s+(.+)$/i,
+        replace: (match) => `Ваш текущий план: ${match[1].trim()}`
+    },
+    {
+        pattern: /^(.+?)\s+is\s+now\s+the\s+default\s+account$/i,
+        replace: (match) => `Аккаунт ${match[1].trim()} теперь используется по умолчанию`
+    },
+    {
+        pattern: /^Make\s+(.+?)\s+the\s+default\s+(.+?)\s+account$/i,
+        replace: (match) => `Сделать ${match[1].trim()} основным аккаунтом ${match[2].trim()}`
+    },
+    {
+        pattern: /^Couldn't\s+make\s+(.+?)\s+the\s+default:\s+(.+)$/i,
+        replace: (match) => `Не удалось сделать ${match[1].trim()} основным: ${match[2].trim()}`
+    },
+    {
+        pattern: /^Couldn't\s+switch\s+accounts:\s+(.+)$/i,
+        replace: (match) => `Не удалось переключить аккаунты: ${match[1].trim()}`
+    },
+
+    // --- Plugins, Skills & MCP Servers ---
+    {
+        pattern: /^Plugins\s+environment:\s*(.+?)\s+\(Offline\)$/i,
+        replace: (match) => `Окружение плагинов: ${match[1].trim()} (не в сети)`
+    },
+    {
+        pattern: /^Plugins\s+environment:\s*(.+)$/i,
+        replace: (match) => `Окружение плагинов: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Plugins\s*·\s*(.+)$/i,
+        replace: (match) => `Плагины · ${match[1].trim()}`
+    },
+    {
+        pattern: /^Plugin\s+installed:\s*(.+)$/i,
+        replace: (match) => `Плагин установлен: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Suggested\s+plugin:\s*(.+)$/i,
+        replace: (match) => `Рекомендуемый плагин: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Added\s+"([^"]+)"\.\s+Please\s+continue\.$/i,
+        replace: (match) => `Добавлен «${match[1]}». Пожалуйста, продолжайте.`
+    },
+    {
+        pattern: /^Connected\s+"([^"]+)"\.\s+Please\s+continue\.$/i,
+        replace: (match) => `Подключён «${match[1]}». Пожалуйста, продолжайте.`
+    },
+    {
+        pattern: /^([^.!?\n]{1,60})\s+(added|installed)$/i,
+        replace: (match) => `${match[2].toLowerCase() === 'added' ? 'Добавлено' : 'Установлено'}: ${match[1].trim()}`
+    },
+    {
+        pattern: /^([^.!?\n]{1,60}),\s+(Installing|Disabled|Blocked)$/i,
+        replace: (match) => {
+            const st = { installing: 'установка', disabled: 'отключено', blocked: 'заблокировано' }[match[2].toLowerCase()];
+            return `${match[1].trim()}, ${st}`;
+        }
+    },
+    {
+        pattern: /^([^.!?\n]{1,60})\s+uploaded\s+to\s+Remote$/i,
+        replace: (match) => `${match[1].trim()} загружен на удалённый сервер`
+    },
+    {
+        pattern: /^Upload\s+(.+?)\s+to\s+Remote$/i,
+        replace: (match) => `Загрузить ${match[1].trim()} на удалённый сервер`
+    },
+    {
+        pattern: /^Moved\s+(.+?)\s+(up|down)$/i,
+        replace: (match) => `${match[1].trim()} ${match[2].toLowerCase() === 'up' ? 'перемещён вверх' : 'перемещён вниз'}`
+    },
+    {
+        pattern: /^More\s+options\s+for\s+(.+)$/i,
+        replace: (match) => `Дополнительные параметры для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Retry\s+loading\s+sign-in\s+for\s+(.+)$/i,
+        replace: (match) => `Повторить загрузку входа для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Retry\s+loading\s+(.+?)\s+configuration$/i,
+        replace: (match) => `Повторить загрузку конфигурации ${match[1].trim()}`
+    },
+    {
+        pattern: /^No\s+(plugin|bundle)\s+found\s+for\s+(.+?)\.?$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'plugin' ? 'Плагин' : 'Набор'} для ${match[2].trim()} не найден.`
+    },
+    {
+        pattern: /^Filter\s+skills\s+and\s+rules:\s*(.+)$/i,
+        replace: (match) => `Фильтр навыков и правил: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Installed\s+in\s+(.+)$/i,
+        replace: (match) => `Установлено в ${match[1].trim()}`
+    },
+    {
+        pattern: /^Added\s+MCP\s+server\s+"([^"]+)",\s+but\s+it\s+failed\s+to\s+start:\s+(.+)$/i,
+        replace: (match) => `MCP-сервер «${match[1]}» добавлен, но не удалось запустить его: ${match[2].trim()}`
+    },
+    {
+        pattern: /^MCP\s+server\s+"([^"]+)"\s+not\s+found\s+in\s+the\s+store\.$/i,
+        replace: (match) => `MCP-сервер «${match[1]}» не найден в каталоге.`
+    },
+    {
+        pattern: /^MCP\s+server\s+"([^"]+)"\s+does\s+not\s+have\s+(?:any\s+installation\s+commands|a\s+supported\s+configuration|a\s+remote\s+configuration)\.$/i,
+        replace: (match) => {
+            const raw = match[0].toLowerCase();
+            if (raw.includes('installation')) return `У MCP-сервера «${match[1]}» нет команд установки.`;
+            if (raw.includes('supported')) return `У MCP-сервера «${match[1]}» нет поддерживаемой конфигурации.`;
+            return `У MCP-сервера «${match[1]}» нет удалённой конфигурации.`;
+        }
+    },
+    {
+        pattern: /^No\s+installation\s+command\s+found\s+for\s+MCP\s+server\s+"([^"]+)"\.$/i,
+        replace: (match) => `Не найдена команда установки для MCP-сервера «${match[1]}».`
+    },
+    {
+        pattern: /^Server\s+"([^"]+)"\s+not\s+found\s+in\s+config$/i,
+        replace: (match) => `Сервер «${match[1]}» не найден в конфигурации`
+    },
+    {
+        pattern: /^Failed\s+to\s+(turn\s+on|turn\s+off|remove)\s+(.+?):\s+(.+)$/i,
+        replace: (match) => {
+            const act = { 'turn on': 'включить', 'turn off': 'выключить', 'remove': 'удалить' }[match[1].toLowerCase().replace(/\s+/g, ' ')];
+            return `Не удалось ${act} ${match[2].trim()}: ${match[3].trim()}`;
+        }
+    },
+    {
+        pattern: /^Failed\s+to\s+add\s+server:\s+(.+)$/i,
+        replace: (match) => `Не удалось добавить сервер: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Failed\s+to\s+load\s+MCP\s+servers:\s+(.+)$/i,
+        replace: (match) => `Не удалось загрузить MCP-серверы: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Failed\s+to\s+write\s+MCP\s+config:\s+(.+)$/i,
+        replace: (match) => `Не удалось записать конфигурацию MCP: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Error\s+(refreshing|toggling|deleting|disconnecting|signing\s+in\s+to)\s+MCP\s+server(?:s)?:\s+(.+)$/i,
+        replace: (match) => {
+            const key = match[1].toLowerCase().replace(/\s+/g, ' ');
+            const map = {
+                refreshing: 'обновления MCP-серверов',
+                toggling: 'переключения MCP-сервера',
+                deleting: 'удаления MCP-сервера',
+                disconnecting: 'отключения MCP-сервера',
+                'signing in to': 'входа в MCP-сервер'
+            };
+            return `Ошибка ${map[key]}: ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^Error\s+toggling\s+tool:\s+(.+)$/i,
+        replace: (match) => `Ошибка переключения инструмента: ${match[1].trim()}`
+    },
+
+    // --- Automations & Workflows ---
+    {
+        pattern: /^Edit\s+(.+?)\s+in\s+chat$/i,
+        replace: (match) => `Редактировать ${match[1].trim()} в чате`
+    },
+    {
+        pattern: /^Pause\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Приостановить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Resume\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Возобновить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Set\s+up\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Настроить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Automation\s+(\d+)$/i,
+        replace: (match) => `Автоматизация ${match[1]}`
+    },
+    {
+        pattern: /^Automation\s+backlog\s+\((.+)\)$/i,
+        replace: (match) => `Очередь автоматизаций (${match[1].trim()})`
+    },
+    {
+        pattern: /^No\s+automations\s+match\s+[“"]([^”"]+)[”"]\.?$/i,
+        replace: (match) => `Нет автоматизаций, подходящих под «${match[1]}».`
+    },
+    {
+        pattern: /^An\s+automation\s+with\s+(?:the\s+)?ID\s+[“"]?([^”"]+)[”"]?\s+already\s+exists\.$/i,
+        replace: (match) => `Автоматизация с ID «${match[1].trim()}» уже существует.`
+    },
+    {
+        pattern: /^(.+?)\s+needs\s+a\s+few\s+details\s+from\s+you\s+before\s+it\s+can\s+run\.$/i,
+        replace: (match) => `Автоматизации ${match[1].trim()} нужно несколько уточнений перед запуском.`
+    },
+    {
+        pattern: /^This\s+project\s+was\s+created\s+for\s+the\s+(.+?)\s+automation\.$/i,
+        replace: (match) => `Этот проект был создан для автоматизации ${match[1].trim()}.`
+    },
+    {
+        pattern: /^Runs\s+(.+?)(?:\s+in\s+(.+?))?(?:\s+with\s+(.+?))?\s+on\s+this\s+computer\.$/i,
+        replace: (match) => `Запускается ${match[1].trim()}${match[2] ? ` в ${match[2].trim()}` : ''}${match[3] ? ` с моделью ${match[3].trim()}` : ''} на этом компьютере.`
+    },
+    {
+        pattern: /^From\s+workflow:\s*(.+?)\s+\(([^)]+)\)$/i,
+        replace: (match) => `Из рабочего процесса: ${match[1].trim()} (${match[2].trim()})`
+    },
+    {
+        pattern: /^From\s+workflow:\s*(.+)$/i,
+        replace: (match) => `Из рабочего процесса: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Workflow\s+(confirmation|permission|app\s+access)\s+\((.+)\)(:?)$/i,
+        replace: (match) => {
+            const k = match[1].toLowerCase().replace(/\s+/g, ' ');
+            const map = { confirmation: 'Подтверждение рабочего процесса', permission: 'Разрешение рабочего процесса', 'app access': 'Доступ рабочего процесса к приложению' };
+            return `${map[k]} (${match[2].trim()})${match[3] || ''}`;
+        }
+    },
+
+    // --- Swarm, Subagents, Agents, Conversations & Checkpoints ---
+    {
+        pattern: /^Message\s+([^.!?\n:]{1,40})$/i,
+        replace: (match) => `Написать ${match[1].trim()}`
+    },
+    {
+        pattern: /^Agent:\s*(.+?)\.\s+Change\s+it\s+in\s+the\s+model\s+menu\.$/i,
+        replace: (match) => `Агент: ${match[1].trim()}. Изменить можно в меню моделей.`
+    },
+    {
+        pattern: /^Agent:\s*(.+)$/i,
+        replace: (match) => `Агент: ${match[1].trim()}`
+    },
+    {
+        pattern: /^(Expand|Collapse)\s+threads\s+for\s+(.+)$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'expand' ? 'Развернуть' : 'Свернуть'} ветки для ${match[2].trim()}`
+    },
+    {
+        pattern: /^Hid\s+(.+?)\s+from\s+sidebar$/i,
+        replace: (match) => `${match[1].trim()} скрыт из боковой панели`
+    },
+    {
+        pattern: /^(.+?)\s+agents\s+are\s+busy$/i,
+        replace: (match) => `Агенты ${match[1].trim()} заняты`
+    },
+    {
+        pattern: /^Agent\s+permissions\s+preset:\s*(.+?),\s*(.+)$/i,
+        replace: (match) => `Набор прав агента: ${match[1].trim()}, ${match[2].trim()}`
+    },
+    {
+        pattern: /^Topic:\s*(.+)$/i,
+        replace: (match) => `Тема: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Question\s+(\d+)\s+of\s+(\d+)$/i,
+        replace: (match) => `Вопрос ${match[1]} из ${match[2]}`
+    },
+    {
+        pattern: /^Waiting\s+for\s+your\s+input:\s*(.+)$/i,
+        replace: (match) => `Ожидание вашего ответа: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Running:\s*(.+)$/i,
+        replace: (match) => `Выполняется: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Agent\s+note:\s*(.+)$/i,
+        replace: (match) => `Заметка агента: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Checkpoint\s+#(\d+)\s+\(Steps\s+(\d+)\s*[–-]\s*(\d+)\)(\s+\(Intent\s+Only\))?$/i,
+        replace: (match) => `Контрольная точка #${match[1]} (шаги ${match[2]}-${match[3]})${match[4] ? ' (только намерение)' : ''}`
+    },
+    {
+        pattern: /^Checkpoint\s+\(Steps\s+(\d+)\s*[–-]\s*(\d+)\)(\s+\(Intent\s+Only\))?$/i,
+        replace: (match) => `Контрольная точка (шаги ${match[1]}-${match[2]})${match[3] ? ' (только намерение)' : ''}`
+    },
+    {
+        pattern: /^Checkpoint\s+#(\d+)(\s+\(Intent\s+Only\))?$/i,
+        replace: (match) => `Контрольная точка #${match[1]}${match[2] ? ' (только намерение)' : ''}`
+    },
+    {
+        pattern: /^Turns\s+(\d+)\s*[–-]\s*(\d+)$/i,
+        replace: (match) => `Ходы ${match[1]}-${match[2]}`
+    },
+    {
+        pattern: /^Rewind\s+to\s+before\s+(.+)$/i,
+        replace: (match) => `Откатить до ${match[1].trim()}`
+    },
+    {
+        pattern: /^(.+?)\s+·\s+This\s+computer(\s+·\s+Same\s+conversation)?$/i,
+        replace: (match) => `${match[1].trim()} · Этот компьютер${match[2] ? ' · Тот же диалог' : ''}`
+    },
+
+    // --- Modals, Confirmations, Permissions & Errors ---
+    {
+        pattern: /^Confirmation\s+required:\s*(.+)$/i,
+        replace: (match) => `Требуется подтверждение: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Requesting\s+permission\s+to\s+run\s+\(unsandboxed\)\s+(.+)$/i,
+        replace: (match) => `Запрос разрешения на запуск (без песочницы): ${match[1].trim()}`
+    },
+    {
+        pattern: /^Requesting\s+permission\s+to\s+grant\s+administrator\s+access\s+for\s+(.+)$/i,
+        replace: (match) => `Запрос прав администратора для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Requesting\s+permission\s+to\s+download\s+from\s+(.+)$/i,
+        replace: (match) => `Запрос разрешения на загрузку из ${match[1].trim()}`
+    },
+    {
+        pattern: /^Requesting\s+permission\s+to\s+(access|run|read|write|use)\s+(.+)$/i,
+        replace: (match) => {
+            const map = { access: 'доступ к', run: 'запуск', read: 'чтение', write: 'запись', use: 'использование' };
+            return `Запрос разрешения на ${map[match[1].toLowerCase()]} ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^(Always|Never)\s+allow\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'always' ? 'Всегда' : 'Никогда не'} разрешать ${match[2].trim()}`
+    },
+    {
+        pattern: /^Trust\s+folders\s+in\s+(.+?)\?$/i,
+        replace: (match) => `Доверять папкам в ${match[1].trim()}?`
+    },
+    {
+        pattern: /^Trust\s+([^.!?\n]{1,80})$/i,
+        replace: (match) => `Доверять ${match[1].trim()}`
+    },
+    {
+        pattern: /^Untrust\s+([^.!?\n]{1,80})$/i,
+        replace: (match) => `Отозвать доверие для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Are\s+you\s+sure\s+you\s+want\s+to\s+delete\s+the\s+workspace\s+(.+?)\?$/i,
+        replace: (match) => `Вы уверены, что хотите удалить рабочую область ${match[1].trim()}?`
+    },
+    {
+        pattern: /^Are\s+you\s+sure\s+you\s+want\s+to\s+delete\s+(.+?)\?(\s+This\s+action\s+cannot\s+be\s+undone\.)?$/i,
+        replace: (match) => `Вы уверены, что хотите удалить ${match[1].trim()}?${match[2] ? ' Это действие нельзя отменить.' : ''}`
+    },
+    {
+        pattern: /^Delete\s+All\s+(.+?)\s+Data(\??)$/i,
+        replace: (match) => `Удалить все данные ${match[1].trim()}${match[2] || ''}`
+    },
+    {
+        pattern: /^(Accept|Decline)\s+invitation\s+to\s+(.+)$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'accept' ? 'Принять' : 'Отклонить'} приглашение в ${match[2].trim()}`
+    },
+    {
+        pattern: /^Invited\s+by\s+(.+)$/i,
+        replace: (match) => `Приглашение от ${match[1].trim()}`
+    },
+    {
+        pattern: /^(Error|Failed|Blocked):\s*(.+)$/i,
+        replace: (match) => {
+            const map = { error: 'Ошибка', failed: 'Сбой', blocked: 'Заблокировано' };
+            return `${map[match[1].toLowerCase()]}: ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^(.+?)\s+blocked\s+by\s+organization\s+policy$/i,
+        replace: (match) => `${match[1].trim()} заблокировано политикой организации`
+    },
+    {
+        pattern: /^Sign-in\s+failed:\s*(.+)$/i,
+        replace: (match) => `Ошибка входа: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Error\s+starting\s+sign-in:\s*(.+)$/i,
+        replace: (match) => `Ошибка запуска входа: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Required\s+to\s+(continue|save|create):\s*(.+)$/i,
+        replace: (match) => {
+            const map = { continue: 'продолжения', save: 'сохранения', create: 'создания' };
+            return `Необходимо для ${map[match[1].toLowerCase()]}: ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^Please\s+fill\s+in\s+all\s+required\s+fields:\s*(.+)$/i,
+        replace: (match) => `Заполните все обязательные поля: ${match[1].trim()}`
+    },
+    {
+        pattern: /^(Minimum|Maximum)\s+(value|length)\s+is\s+(.+)$/i,
+        replace: (match) => {
+            const adj = match[1].toLowerCase() === 'minimum' ? (match[2].toLowerCase() === 'value' ? 'Минимальное' : 'Минимальная') : (match[2].toLowerCase() === 'value' ? 'Максимальное' : 'Максимальная');
+            const noun = match[2].toLowerCase() === 'value' ? 'значение' : 'длина';
+            return `${adj} ${noun}: ${match[3].trim()}`;
+        }
+    },
+    {
+        pattern: /^(.+?)\.\s+Click\s+to\s+retry\.$/i,
+        replace: (match) => `${match[1].trim()}. Нажмите, чтобы повторить.`
+    },
+
+    // --- Browser, Remote-SSH, Ports & Environments ---
+    {
+        pattern: /^Browser\s+(\d+)$/i,
+        replace: (match) => `Браузер ${match[1]}`
+    },
+    {
+        pattern: /^Browser\s+tools\s+\((.+)\)$/i,
+        replace: (match) => `Инструменты браузера (${match[1].trim()})`
+    },
+    {
+        pattern: /^Nothing\s+is\s+running\s+on\s+port\s+(\d+)$/i,
+        replace: (match) => `На порту ${match[1]} ничего не запущено`
+    },
+    {
+        pattern: /^The\s+preview\s+did\s+not\s+respond\s+on\s+port\s+(\d+)\.?$/i,
+        replace: (match) => `Предпросмотр не ответил на порту ${match[1]}.`
+    },
+    {
+        pattern: /^Select\s+Environment\s+\((.+)\)$/i,
+        replace: (match) => `Выбрать окружение (${match[1].trim()})`
+    },
+    {
+        pattern: /^Switch\s+environment\s+\((.+)\)$/i,
+        replace: (match) => `Переключить окружение (${match[1].trim()})`
+    },
+    {
+        pattern: /^SSH\s+config:\s*(.+)$/i,
+        replace: (match) => `Конфигурация SSH: ${match[1].trim()}`
+    },
+    {
+        pattern: /^SSH\s+Config\s+\((.+)\)$/i,
+        replace: (match) => `Конфигурация SSH (${match[1].trim()})`
+    },
+    {
+        pattern: /^Connecting\s+to\s+(.+?)(?:\.\.\.|…)$/i,
+        replace: (match) => `Подключение к ${match[1].trim()}…`
+    },
+    {
+        pattern: /^([^.!?\n]{1,60})\s+is\s+(not\s+responding|offline|unavailable|read-only)(\.?)$/i,
+        replace: (match) => {
+            const st = match[2].toLowerCase().replace(/\s+/g, ' ');
+            const map = {
+                'not responding': 'не отвечает',
+                offline: 'не в сети',
+                unavailable: 'недоступно',
+                'read-only': 'доступно только для чтения'
+            };
+            return `${match[1].trim()} ${map[st]}${match[3] || ''}`;
+        }
+    },
+    {
+        pattern: /^([^.!?\n]{1,60}),\s+Offline$/i,
+        replace: (match) => `${match[1].trim()}, не в сети`
+    },
+    {
+        pattern: /^The\s+(.+?)\s+workspace\s+is\s+not\s+running$/i,
+        replace: (match) => `Рабочая область ${match[1].trim()} не запущена`
+    },
+    {
+        pattern: /^Open\s+URL\s+in\s+system\s+browser:\s*(.+)$/i,
+        replace: (match) => `Открыть URL в системном браузере: ${match[1].trim()}`
+    },
+
+    // --- Attachments, Uploads, Media, Files & Voice Mode ---
+    {
+        pattern: /^Attachment\s+error:\s*(.+)$/i,
+        replace: (match) => `Ошибка вложения: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Upload\s+error:\s*(.+)$/i,
+        replace: (match) => `Ошибка загрузки: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Upload\s+failed\s+for\s+(.+)$/i,
+        replace: (match) => `Ошибка загрузки файла ${match[1].trim()}`
+    },
+    {
+        pattern: /^Uploading\s+([^.!?\n]{1,80}?)(?:\s*(\.\.\.|…))?$/i,
+        replace: (match) => `Загрузка ${match[1].trim()}${match[2] ? '…' : ''}`
+    },
+    {
+        pattern: /^Retry\s+uploading\s+(.+)$/i,
+        replace: (match) => `Повторить загрузку ${match[1].trim()}`
+    },
+    {
+        pattern: /^Image\s+(\d+)$/i,
+        replace: (match) => `Изображение ${match[1]}`
+    },
+    {
+        pattern: /^Image:\s*(.+)$/i,
+        replace: (match) => `Изображение: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Video\s+(\d+)$/i,
+        replace: (match) => `Видео ${match[1]}`
+    },
+    {
+        pattern: /^Open\s+image\s+preview\s+(\d+)\s+of\s+(\d+)$/i,
+        replace: (match) => `Открыть предпросмотр изображения ${match[1]} из ${match[2]}`
+    },
+    {
+        pattern: /^Open\s+image\s+(\d+)\s+of\s+(\d+),\s+(.+?),\s+(.+?)\s+more$/i,
+        replace: (match) => `Открыть изображение ${match[1]} из ${match[2]}, ${match[3].trim()}, ещё ${match[4].trim()}`
+    },
+    {
+        pattern: /^Open\s+image\s+(\d+)\s+of\s+(\d+),\s+(.+)$/i,
+        replace: (match) => `Открыть изображение ${match[1]} из ${match[2]}, ${match[3].trim()}`
+    },
+    {
+        pattern: /^Open\s+image\s+(\d+)\s+of\s+(\d+)$/i,
+        replace: (match) => `Открыть изображение ${match[1]} из ${match[2]}`
+    },
+    {
+        pattern: /^"([^"]+)"\s+exceeds\s+the\s+(\d+(?:\.\d+)?)\s*MB\s+file\s+size\s+limit$/i,
+        replace: (match) => `Файл «${match[1]}» превышает ограничение размера в ${match[2]} МБ`
+    },
+    {
+        pattern: /^(Total\s+media|File)\s+size\s+exceeds\s+(\d+(?:\.\d+)?)MB\s+limit$/i,
+        replace: (match) => `${/^total/i.test(match[1]) ? 'Общий размер медиафайлов' : 'Размер файла'} превышает лимит ${match[2]} МБ`
+    },
+    {
+        pattern: /^This\s+file\s+exceeds\s+the\s+(.+?)\s+upload\s+limit\.$/i,
+        replace: (match) => `Этот файл превышает лимит загрузки (${match[1].trim()}).`
+    },
+    {
+        pattern: /^Combined\s+attachments\s+can't\s+exceed\s+(.+?)\s+per\s+message\.$/i,
+        replace: (match) => `Общий размер вложений не может превышать ${match[1].trim()} на сообщение.`
+    },
+    {
+        pattern: /^The\s+folder\s+"([^"]+)"\s+exceeds\s+the\s+(.+?)\s+upload\s+limit\.$/i,
+        replace: (match) => `Папка «${match[1]}» превышает лимит загрузки (${match[2].trim()}).`
+    },
+    {
+        pattern: /^Folder\s+is\s+larger\s+than\s+(\d+(?:\.\d+)?)MB$/i,
+        replace: (match) => `Папка больше ${match[1]} МБ`
+    },
+    {
+        pattern: /^Folder\s+has\s+more\s+than\s+(\d+)\s+files$/i,
+        replace: (match) => `В папке более ${match[1]} файлов`
+    },
+    {
+        pattern: /^Folder\s+is\s+nested\s+deeper\s+than\s+(\d+)$/i,
+        replace: (match) => `Вложенность папки превышает ${match[1]}`
+    },
+    {
+        pattern: /^File\s+name\s+"([^"]+)"\s+is\s+not\s+allowed$/i,
+        replace: (match) => `Имя файла «${match[1]}» недопустимо`
+    },
+    {
+        pattern: /^"([^"]+)"\s+is\s+corrupted\s+or\s+not\s+a\s+valid\s+file$/i,
+        replace: (match) => `Файл «${match[1]}» повреждён или имеет недопустимый формат`
+    },
+    {
+        pattern: /^Failed\s+to\s+load\s+([^:]+):\s+(.+)$/i,
+        replace: (match) => `Не удалось загрузить ${match[1].trim()}: ${match[2].trim()}`
+    },
+    {
+        pattern: /^Could\s+not\s+attach\s+folder\s+"([^"]+)":\s+(.+)$/i,
+        replace: (match) => `Не удалось прикрепить папку «${match[1]}»: ${match[2].trim()}`
+    },
+    {
+        pattern: /^Could\s+not\s+attach\s+image:\s+(.+)$/i,
+        replace: (match) => `Не удалось прикрепить изображение: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Voice\s+mode,\s+(.+)$/i,
+        replace: (match) => `Голосовой режим, ${match[1].trim()}`
+    },
+    {
+        pattern: /^Voice\s+speed,\s+(.+)$/i,
+        replace: (match) => `Скорость речи: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Live\s+chat,\s+(.+)$/i,
+        replace: (match) => `Голосовой чат, ${match[1].trim()}`
+    },
+    {
+        pattern: /^(Mute|Unmute)\s+mic\s+\((.+)\)$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'mute' ? 'Отключить' : 'Включить'} микрофон (${match[2].trim()})`
+    },
+    {
+        pattern: /^(Mute|Unmute)\s+Antigravity\s+\((.+)\)$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'mute' ? 'Отключить' : 'Включить'} звук Antigravity (${match[2].trim()})`
+    },
+    {
+        pattern: /^Open\s+(Voice|Live)\s+transcript,\s+(.+)$/i,
+        replace: (match) => `Открыть расшифровку ${match[1].toLowerCase() === 'voice' ? 'голоса' : 'в реальном времени'}, ${match[2].trim()}`
+    },
+    {
+        pattern: /^Retrying\s+transcription\s+\(attempt\s+(\d+)\)(?:\.\.\.|…)$/i,
+        replace: (match) => `Повторная попытка расшифровки (попытка ${match[1]})…`
+    },
+
+    // --- Git, Worktrees, Projects, Terminal & Editor ---
+    {
+        pattern: /^Select\s+Worktree\s+\((.+)\)$/i,
+        replace: (match) => `Выбрать рабочее дерево (${match[1].trim()})`
+    },
+    {
+        pattern: /^Clone\s+from\s+(.+)$/i,
+        replace: (match) => `Клонировать из ${match[1].trim()}`
+    },
+    {
+        pattern: /^Commit\s+([0-9a-f]{6,40})$/i,
+        replace: (match) => `Коммит ${match[1]}`
+    },
+    {
+        pattern: /^Select\s+project,\s+current:\s*(.+?)\s+\(([^)]+)\)$/i,
+        replace: (match) => `Выбрать проект, сейчас: ${match[1].trim()} (${match[2].trim()})`
+    },
+    {
+        pattern: /^Select\s+project,\s+current:\s*(.+)$/i,
+        replace: (match) => `Выбрать проект, сейчас: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Where\s+the\s+agent\s+runs,\s+current:\s*(.+?)\s+\(([^)]+)\)$/i,
+        replace: (match) => `Где работает агент, сейчас: ${match[1].trim()} (${match[2].trim()})`
+    },
+    {
+        pattern: /^Where\s+the\s+agent\s+runs,\s+current:\s*(.+)$/i,
+        replace: (match) => `Где работает агент, сейчас: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Project:\s*(.+)$/i,
+        replace: (match) => `Проект: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Project\s+ID:\s*(.+)$/i,
+        replace: (match) => `ID проекта: ${match[1].trim()}`
+    },
+    {
+        pattern: /^New\s+(.+?)\s+Project$/i,
+        replace: (match) => `Новый проект ${match[1].trim()}`
+    },
+    {
+        pattern: /^No\s+(.+?)\s+(projects|workspaces)$/i,
+        replace: (match) => `Нет ${match[2].toLowerCase() === 'projects' ? 'проектов' : 'рабочих областей'} ${match[1].trim()}`
+    },
+    {
+        pattern: /^Working\s+Directory:\s*(.+)$/i,
+        replace: (match) => `Рабочий каталог: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Command:\s*(.+)$/i,
+        replace: (match) => `Команда: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Tool:\s*(.+)$/i,
+        replace: (match) => `Инструмент: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Tools:\s*(.+)$/i,
+        replace: (match) => `Инструменты: ${match[1].trim()}`
+    },
+
+    {
+        pattern: /^Line\s+(\d+)\s*→\s*(\d+)$/i,
+        replace: (match) => `Строка ${match[1]} -> ${match[2]}`
+    },
+    {
+        pattern: /^Send\s+Message\s+(.+)$/i,
+        replace: (match) => `Отправить сообщение ${match[1].trim()}`
+    },
+    {
+        pattern: /^Comment\s+\((.+)\)$/i,
+        replace: (match) => `Комментарий (${match[1].trim()})`
+    },
+    {
+        pattern: /^Edit\s+comment:\s*(.+)$/i,
+        replace: (match) => `Редактировать комментарий: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Remove\s+from\s+history\s+\((.+)\)$/i,
+        replace: (match) => `Удалить из истории (${match[1].trim()})`
+    },
+    {
+        pattern: /^Show\s+in\s+Sidebar\s+\((\d+\/\d+)\)$/i,
+        replace: (match) => `Показать на боковой панели (${match[1]})`
+    },
+    {
+        pattern: /^Showing\s+all\s+(\d+)\s+instances$/i,
+        replace: (match) => `Показаны все экземпляры (${match[1]})`
+    },
+    {
+        pattern: /^Showing\s+(\d+)\s+of\s+(\d+)\s+instances$/i,
+        replace: (match) => `Показано ${match[1]} из ${match[2]} экземпляров`
+    },
+    {
+        pattern: /^Preview\s+unavailable\s*[—–-]\s*(.+)$/i,
+        replace: (match) => `Предпросмотр недоступен: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Live\s+preview\s+unavailable\s*·\s*(.+)$/i,
+        replace: (match) => `Живой предпросмотр недоступен · ${match[1].trim()}`
+    },
+    {
+        pattern: /^Searched\s+(web|images)\s+for\s+"([^"]+)"$/i,
+        replace: (match) => `Выполнен ${match[1].toLowerCase() === 'web' ? 'веб-поиск' : 'поиск изображений'}: «${match[2]}»`
     }
 ];
 
