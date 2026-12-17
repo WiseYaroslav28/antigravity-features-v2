@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.8 — 面向 Google AntiGravity 2.0 的多语言、原生主题、跨 IDE 记忆与 AI 套件
+# 🚀 AntiGravity Features (Toolkit) — 面向 Google AntiGravity 2.0 的多语言、原生主题、跨 IDE 记忆与 AI 套件
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.8.8-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.18-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Release](https://img.shields.io/github/v/release/WiseYaroslav28/antigravity-features-v2?color=3b82f6&label=release)](https://github.com/WiseYaroslav28/antigravity-features-v2/releases)
+[![CrossMem](https://img.shields.io/github/v/release/WiseYaroslav28/crossmem?color=10b981&label=CrossMem)](https://github.com/WiseYaroslav28/crossmem/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-平台与-ide-支持真实状态)
 [![Languages](https://img.shields.io/badge/语言-12%20种%20(自动检测系统)-8b5cf6.svg)](#-4-12-种语言原生-ide-主题5h1w-额度与日常体验)
@@ -27,26 +27,27 @@
   <a href="README_KO.md">한국어</a>
 </p>
 
-> **100% 本地运行的 Google AntiGravity 2.0（Windows、macOS 与 Linux）模块化工具套件，内置 CrossMem v1.12.18。**
+> **100% 本地运行的 Google AntiGravity 2.0（Windows、macOS 与 Linux）模块化工具套件，内置 CrossMem。**
 > 开箱即用（`0` API 密钥）：12 语言 UI 与插件翻译、实时 **原生 IDE 主题 / CrossMem 默认**配色适配、横跨 5 款 IDE 的 `<50 ms` 跨 IDE 搜索（外加离线 PDF/DOCX/XLSX/Markdown 解析与 CPU `EmbeddingGemma 2` 向量）、双 `5h/1w` 额度条、Context X-Ray、本地书签（主对话与 `/btw` 分支）、Wrapped 2026 以及自检诊断。只要连接免费的 Gemini API 密钥、IDE CLI 或本地 Ollama，即可在 60 秒内开启 **AI 项目记忆（「Chronicle」）**、**睡眠整合（「Tidy Memory」）**、**主动矛盾守卫**以及**交互式智能 `/compact`**。
 
 ---
 
 ## 🧭 AntiGravity Features 还是 CrossMem —— 应该安装哪一个？
 
-- **正在使用 Google AntiGravity 2.0？** 直接在这里安装 **AntiGravity Features v5.8.8** —— 内部**已经内置 [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem)**，安装脚本会自动为 AntiGravity、Codex、Claude、OpenCode 和 Kiro 运行 CrossMem 的统一配置与 60 秒设置向导。
-- **仅使用 OpenAI Codex Desktop / CLI、Claude Code / Desktop、OpenCode、Kiro IDE 或 Cursor** *(不使用 AntiGravity)*？请改用独立版 [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem) —— 同样的 `~/.crossmem/memory.db` 大脑、同样的 1-in-1 界面，且完全不依赖 AntiGravity。
+- **正在使用 Google AntiGravity 2.0？** 直接在这里安装 **AntiGravity Features** —— 内部**已经内置 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem)**，安装脚本会自动为 AntiGravity、Codex、Claude、OpenCode 和 Kiro 运行 CrossMem 的统一配置与 60 秒设置向导。
+- **仅使用 OpenAI Codex Desktop / CLI、Claude Code / Desktop、OpenCode、Kiro IDE 或 Cursor** *(不使用 AntiGravity)*？请改用独立版 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) —— 同样的 `~/.crossmem/memory.db` 大脑、同样的 1-in-1 界面，且完全不依赖 AntiGravity。
 
-### ✨ v5.8.5 – v5.8.8 + CrossMem v1.12.12 – v1.12.18 更新亮点
-- **原生 AntiGravity 主题配色、实时切换器与原生 macOS 快捷键（`v5.8.8`，[@MrRay57](https://github.com/MrRay57) 提交的 [PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) 与 [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10)）：** 顶栏、弹出面板、CrossMem 菜单、图标、状态标签、渐变与个人资料横幅现已自动适配 AntiGravity 当前亮色/暗色主题色彩与强调色（`--primary`），并在 **按钮与小组件** 中提供支持 12 语言的实时 **「IDE 主题 / CrossMem 默认」**切换开关；macOS 显示原生 `⌘⇧F` / `⌘Q` 快捷键提示；内置 CrossMem 现可检测打包在 `ChatGPT.app` 中的新版 macOS Codex。
-- **100% 统一 12 语言本地化与本地 ONNX 推理代理（`v5.8.7` + `CrossMem v1.12.16`）：** 在严格 CI 国际化校验下消除两大仓库中所有硬编码双语回退（覆盖 12 种语言的 `10,000+` 条 AntiGravity UI/插件词条与每一个 CrossMem 控件），在 Core Daemon（`127.0.0.1:39229`，排队时暂停计时器）中新增共享 FIFO ONNX 队列和流式 CLI 活动看门狗，并将 Claude Code/Desktop 从 Beta 晋升为主力支持。
-- **统一 60 秒引导、Remote-SSH MCP 侧边栏与高可靠安装器（`v5.8.5` – `v5.8.6`）：** `install.ps1` / `install.sh` 现已执行与 CrossMem 完全一致的配置流水线（`setup`、离线 `index`、`daemon start`、全新安装设置向导）；添加免费 Gemini API 密钥会立即启用 `every_turn` 记忆与 `gemini-decision-1` 重排；Remote-SSH 窗口（`--agy-backend=ssh`，[Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)）在不绕过 Electron 安全机制的前提下保留官方 `plugin://` MCP App 侧边栏；Windows/macOS 安装器加固了 `git fetch + reset --hard`、脱离 Job Object 的 Explorer COM `ShellWindows` 重启、`\\?\` 长路径解压以及感知代理的 `curl` 更新（[Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)）。
+### ✨ 最新亮点 *(完整更新日志见 [GitHub Releases](https://github.com/WiseYaroslav28/antigravity-features-v2/releases))*
+- **Day-1 首发支持 `Gemini Decision 2` + 双模型 20K 免费每日限额与零闪烁统一界面：** 将内置 CrossMem 的 `When2Call` 雷达、搜索重排（Top-24）、智能 `/compact`（`choice` + 校准后的 `confidence`）、多模态 **Media Gate**、睡眠整合矛盾审计以及 `gemini_decide` MCP 工具全部升级至 **`gemini-decision-2`**（实测 106 张卡片耗时 `665 ms` 对比 `1,175 ms`，提速 `1.77x`），并支持自动回退至 **`gemini-decision-1`**（每把密钥每日最高 **20,000 次免费请求**）；统一「项目记忆」控制器以实现零闪烁开启，再次点击快捷方式可从托盘恢复窗口，并新增按 IDE 独立的模块开关与支持 12 种语言的按任务 **`关闭（Off）`** 选项（[crossmem#12](https://github.com/WiseYaroslav28/crossmem/issues/12)）。
+- **原生 AntiGravity 主题配色、实时切换器与原生 macOS 快捷键（[@MrRay57](https://github.com/MrRay57) 提交的 [PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) 与 [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10)）：** 顶栏、弹出面板、CrossMem 菜单、图标、状态标签、渐变与个人资料横幅现已自动适配 AntiGravity 当前亮色/暗色主题色彩与强调色（`--primary`），并在 **按钮与小组件** 中提供支持 12 语言的实时 **「IDE 主题 / CrossMem 默认」**切换开关；macOS 显示原生 `⌘⇧F` / `⌘Q` 快捷键提示；内置 CrossMem 现可检测打包在 `ChatGPT.app` 中的新版 macOS Codex。
+- **100% 统一 12 语言本地化与本地 ONNX 推理代理：** 在严格 CI 国际化校验下消除两大仓库中所有硬编码双语回退（覆盖 12 种语言的 `10,000+` 条 AntiGravity UI/插件词条与每一个 CrossMem 控件），在 Core Daemon（`127.0.0.1:39229`，排队时暂停计时器）中新增共享 FIFO ONNX 队列和流式 CLI 活动看门狗，并将 Claude Code/Desktop 从 Beta 晋升为主力支持。
+- **统一 60 秒引导、Remote-SSH MCP 侧边栏与高可靠安装器：** `install.ps1` / `install.sh` 现已执行与 CrossMem 完全一致的配置流水线（`setup`、离线 `index`、`daemon start`、全新安装设置向导）；添加免费 Gemini API 密钥会立即启用 `every_turn` 记忆与 `gemini-decision-2` 重排；Remote-SSH 窗口（`--agy-backend=ssh`，[Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)）在不绕过 Electron 安全机制的前提下保留官方 `plugin://` MCP App 侧边栏；Windows/macOS 安装器加固了 `git fetch + reset --hard`、脱离 Job Object 的 Explorer COM `ShellWindows` 重启、`\\?\` 长路径解压以及感知代理的 `curl` 更新（[Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)）。
 
 <details>
-<summary>📜 更早版本的重点更新（v5.7.5 – v5.8.4）</summary>
+<summary>📜 早期里程碑</summary>
 
-- **睡眠整合（「Tidy Memory」）、矛盾守卫与离线 PDF/DOCX/XLSX 搜索（`v5.8.2` – `v5.8.5`）：** 支持预览确认后执行的安全记忆清理与**一键撤销**、通过 `gemini-decision-1` 校验置顶规则矛盾、离线 CPU 解析 PDF/DOCX/XLSX/HTML/CSV、**NVIDIA NIM** 预设、**Wrapped 2026**、12 语言诊断顶栏横幅，以及严格**自愿开启**的双重脱敏错误报告（支持双向匿名开发者回复）。
-- **EmbeddingGemma 2 (Gemma 4 · 8K)、BGE-M3 1024d 与实时 `/smartcompact` 菜单（`v5.7.6` – `v5.7.8`）：** 默认 CPU 语义搜索升级为 `EmbeddingGemma 2`（`~180 MB` `q4`，`768d`，`8K`）和 `BGE-M3`，新增完整上下文交付 `KEEP / BRIEF / SILENTLY OMIT` 的实时 `/smartcompact` 斜杠菜单、Ollama GPU 卡片搜索，以及 Windows 11 任务栏 `AppUserModelID`（`com.google.antigravity`）图标分离。
+- **睡眠整合（「Tidy Memory」）、矛盾守卫与离线 PDF/DOCX/XLSX 搜索：** 支持预览确认后执行的安全记忆清理与**一键撤销**、通过 `gemini-decision-2` 校验置顶规则矛盾、离线 CPU 解析 PDF/DOCX/XLSX/HTML/CSV、**NVIDIA NIM** 预设、**Wrapped 2026**、12 语言诊断顶栏横幅，以及严格**自愿开启**的双重脱敏错误报告（支持双向匿名开发者回复）。
+- **EmbeddingGemma 2 (Gemma 4 · 8K)、BGE-M3 1024d 与实时 `/smartcompact` 菜单：** 默认 CPU 语义搜索升级为 `EmbeddingGemma 2`（`~180 MB` `q4`，`768d`，`8K`）和 `BGE-M3`，新增完整上下文交付 `KEEP / BRIEF / SILENTLY OMIT` 的实时 `/smartcompact` 斜杠菜单、Ollama GPU 卡片搜索，以及 Windows 11 任务栏 `AppUserModelID`（`com.google.antigravity`）图标分离。
 
 </details>
 
@@ -89,12 +90,12 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | 层级 | 是否需要 API 密钥 / AI？ | 立即可用能力 |
 | :--- | :---: | :--- |
 | **开箱即用（立即生效）** | **否（`0` 密钥）** | 完整 12 语言 AntiGravity 界面与插件翻译、实时**原生 IDE 主题 / CrossMem 默认**配色适配、`<50 ms` 跨 IDE 搜索（`FTS5` + 图谱 + CPU `EmbeddingGemma 2`）、离线 **PDF/DOCX/XLSX/Markdown** 索引、双 `5h/1w` 额度条、Context X-Ray（`%`）、主对话 + `/btw` 书签、对话宽度预设、Wrapped 2026 以及自检诊断。 |
-| **AI 记忆与压缩（60 秒配置）** | **是** *（免费 Gemini API、IDE CLI 或本地 Ollama）* | 横跨 5 款 IDE 的**自动项目记忆（「Chronicle」）**卡片捕获与注入、**睡眠整合（「Tidy Memory」）**、**主动矛盾守卫**、**交互式智能 `/compact`**，以及约 `0.3 s` **精准搜索重排**（`gemini-decision-1`）。 |
+| **AI 记忆与压缩（60 秒配置）** | **是** *（免费 Gemini API、IDE CLI 或本地 Ollama）* | 横跨 5 款 IDE 的**自动项目记忆（「Chronicle」）**卡片捕获与注入、**睡眠整合（「Tidy Memory」）**、**主动矛盾守卫**、**交互式智能 `/compact`**，以及约 `0.3 s` **精准搜索重排**（`gemini-decision-2` + `gemini-decision-1` 备用）。 |
 
 ### 首次启动步骤
 1. **运行安装脚本并重启一次 AntiGravity：** 安装脚本会自动配置 AntiGravity + CrossMem（`setup`、初始离线 `index`、`daemon start`）、添加顶栏（`[🔍][📝][🔖][██%][i][EN|RU]`），并在全新安装时打开 **Setup Wizard（设置向导）**。
 2. **在设置向导中选择你的模式：**
-   - **自动记忆 *（推荐）*：** 粘贴一个**免费的 Google Gemini API 密钥**（消耗 `0%` AntiGravity 额度，30 秒内解锁自动记忆 + 每日 `10,000` 次免费的 `gemini-decision-1` 重排与矛盾守卫），或选择检测到的 **IDE CLI 订阅**（`agy`、`codex`、`claude`、`gemini`），或连接**本地 Ollama / LM Studio**（`>= 8B`，100% 私有）。
+   - **自动记忆 *（推荐）*：** 粘贴一个**免费的 Google Gemini API 密钥**（消耗 `0%` AntiGravity 额度，30 秒内通过 `gemini-decision-2` + `gemini-decision-1` 备用解锁自动记忆与每日最高 `20,000 req/day` 免费重排、`When2Call` 雷达与矛盾守卫），或选择检测到的 **IDE CLI 订阅**（`agy`、`codex`、`claude`、`gemini`），或连接**本地 Ollama / LM Studio**（`>= 8B`，100% 私有）。
    - **按需加载：** 仅在通过 MCP 请求时才加载记忆。
    - **仅搜索与小组件（`0` 密钥）：** 保持本地 CPU 搜索、12 语言界面、额度条与书签干净运行，绝不弹出 AI 配置提醒。
 
@@ -116,7 +117,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 **为什么需要它：** 按下 `Ctrl+Shift+F`（macOS 为 `⌘⇧F`）即可在 **`<50 ms`** 内搜索**横跨 AntiGravity、Codex、Claude、OpenCode 与 Kiro 的每一段对话、项目记忆卡片以及本地 `PDF / DOCX / XLSX / Markdown` 文件** —— 再也不用为了 grep 原始日志而消耗订阅对话轮次。
 - **第 1 层（`FTS5 BM25+`）+ 第 2 层（`关系图谱`，`~3 ms`）：** 瞬时关键词 + 文件/符号图谱搜索（`0` 密钥，100% 离线）。
 - **第 3 层（通过 ONNX Broker 共享语义向量）：** 跨对话与记忆卡片按语义及同义词搜索（默认 `EmbeddingGemma 2` `180 MB` CPU、`BGE-M3 1024d` CPU、`Ollama GPU` 或 `Gemini API`）。
-- **第 4 层（精准重排）：** 使用**免费的 `gemini-decision-1`（`~0.3 s`，`0` 输出 token）**、**离线 `Ollama`** 或高速 **API LLM** 对前 12 条结果重排（绝不消耗 `5h/1w` CLI 额度）。
+- **第 4 层（精准重排）：** 使用**免费的 `gemini-decision-2`（`~0.3 s`，`0` 输出 token，自动回退至 `gemini-decision-1`）**、**离线 `Ollama`** 或高速 **API LLM** 对前 24 条结果重排（绝不消耗 `5h/1w` CLI 额度）。
 
 ![AntiGravity Features 4 层跨 IDE 搜索 (zh-CN)](../assets/previews/zh-CN/search.webp)
 *`<50 ms` 跨 IDE 搜索覆盖记忆卡片、多 IDE 对话消息与已索引的 `PDF / DOCX / Markdown` 文件，提供完整的来源与发言人筛选。*
@@ -125,10 +126,10 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🧠 2. 项目记忆「Chronicle」、睡眠整合与对话分支
 
-**为什么需要它：** 新对话会遗忘昨天的架构设计，超长对话又会把规则淹没在工具日志里。依托内置的 [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem)，**Chronicle** 在 **3 个省 Token 的平面**中维护活知识卡片（`Focus` 完整 L3 事实 · `Background` 1–2 行 · `Later` 仅标题 `~0` tokens · `Archive` `0` tokens，一旦再次提及旧话题即自动唤醒）。
+**为什么需要它：** 新对话会遗忘昨天的架构设计，超长对话又会把规则淹没在工具日志里。依托内置的 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem)，**Chronicle** 在 **3 个省 Token 的平面**中维护活知识卡片（`Focus` 完整 L3 事实 · `Background` 1–2 行 · `Later` 仅标题 `~0` tokens · `Archive` `0` tokens，一旦再次提及旧话题即自动唤醒）。
 - **原生项目与独立隔离：** 读取全部 5 款 IDE 的真实项目 ID（安全兼容 0 文件夹、多文件夹及共享文件夹项目）。无归属项目的对话保持严格隔离（`🔒 独立对话`），直到手动绑定为止。
-- **睡眠整合（「Tidy Memory」）+ 一键撤销：** 安全归档已完成计划、合并重复卡片、精简冗长摘要并标记磁盘上缺失的 `linked_files`，完全不消耗 CLI 额度。
-- **主动矛盾守卫：** 借助 `gemini-decision-1`（精准率约 `98–99%`）捕获与置顶规则冲突或重蹈先前失败方案的情况。
+- **睡眠整合（「Tidy Memory」）+ 一键撤销：** 安全归档已完成计划、合并重复卡片、精简冗长摘要、审计矛盾与过期缺陷并标记磁盘上缺失的 `linked_files`，完全不消耗 CLI 额度。
+- **主动矛盾守卫：** 借助 `gemini-decision-2`（精准率约 `98–99%`，自动使用 `gemini-decision-1` 备用）捕获与置顶规则冲突或重蹈先前失败方案的情况。
 - **对话分支与「合并分支」：** 在私有分支中放心验证高风险想法，在合入共享项目记忆前逐张卡片解决冲突。
 
 ![AntiGravity Features 项目记忆 Chronicle (zh-CN)](../assets/previews/zh-CN/memory.webp)
@@ -173,7 +174,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | 预设 | 需要连接 | IDE 额度消耗 | 获得能力 |
 | :--- | :--- | :---: | :--- |
 | **1. 零密钥离线** *（默认）* | 无需任何配置 | `0%` | 12 语言界面、原生主题、`5h/1w` 额度条、`<50 ms` FTS5 + 图谱 + CPU `EmbeddingGemma 2` 搜索、PDF/DOCX/XLSX 索引、Context X-Ray、书签、Wrapped 2026。 |
-| **2. 免费云端（`0%` IDE 额度）** | 免费 Google Gemini API 密钥 | **`0%`** | 包含以上全部 + Chronicle 项目记忆、Tidy Memory、矛盾守卫、智能 `/compact`、约 `0.3 s` `gemini-decision-1` 重排（`10,000 req/day`）、SSE 实时心跳与多密钥池。 |
+| **2. 免费云端（`0%` IDE 额度）** | 免费 Google Gemini API 密钥 | **`0%`** | 包含以上全部 + Chronicle 项目记忆、Tidy Memory、矛盾守卫、智能 `/compact`、约 `0.3 s` `gemini-decision-2` 重排（含 `gemini-decision-1` 备用，最高 `20,000 req/day`）、SSE 实时心跳与多密钥池。 |
 | **3. 100% 私有本地 PC** | 本地 `Ollama` / `LM Studio`（`>= 8B`） | `0%` | 完整 AI 记忆、GPU 语义向量（`bge-m3` / `qwen3-embedding`）、离线重排与智能 `/compact` —— **0 字节离开本机**。 |
 | **4. 组合搭档 *（推荐）*** | 免费 `Gemini Decision` + 订阅制 CLI（`agy`/`codex`/`claude`）或 API（`NVIDIA NIM` / OpenAI / Anthropic） | 极少 | 免费 `0.4 s` 雷达负责筛选与重排；仅在重要架构轮次才通过常驻复用的 CLI 连接池调用你的最强模型。 |
 
@@ -187,7 +188,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | **macOS** | ✅ **已验证** | 真机实测通过（[@MrRay57](https://github.com/MrRay57) 贡献的 `codesign`、`mac_updater.cjs`、原生 `⌘⇧F`/`⌘Q` 快捷键与 `ChatGPT.app` Codex 支持）。 |
 | **Linux** | ✅ **通过 CI 测试** | 在 `ubuntu-latest` 上通过完整安装、构建与无头 Chromium E2E 测试套件 *（Codex 桌面端仅提供 Win/macOS 版）*。 |
 | **Google AntiGravity 2.0** | ✅ **主力支持** | 完整原生集成、12 语言 DOM/插件翻译、原生 IDE 主题、`/btw` 书签、Remote-SSH `plugin://` MCP 侧边栏与自检诊断。 |
-| **Codex、Claude 与 OpenCode** | ✅ **主力支持** | 内置 CrossMem v1.12.18 在 Codex、Claude Code/Desktop 与 OpenCode 之间共享 `~/.crossmem/memory.db` 与完全一致的 1-in-1 界面。 |
+| **Codex、Claude 与 OpenCode** | ✅ **主力支持** | 内置 CrossMem 在 Codex、Claude Code/Desktop 与 OpenCode 之间共享 `~/.crossmem/memory.db` 与完全一致的 1-in-1 界面。 |
 | **Kiro IDE / CLI** | 🧪 **Beta 测试** | 通过内置 CrossMem 提供 `~/.kiro/sessions/` 增量解析器、MCP 与钩子支持（[@Vldmrkh](https://github.com/Vldmrkh) 提交的 [crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)）。 |
 
 ---
@@ -206,7 +207,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | 零依赖模块化 UI 构建器（与 `version.json` 同步），用于组装 `localization_injected.js`。 |
 | [`locales/`](../locales/) | 10 个懒加载语言包（每个包含 `10,000+` 词条，100% CI 校验）。 |
 | [`index.js`](../index.js) | 运行在 `127.0.0.1:39228` 的本地 MCP 服务器、Hot Backend Handoff 守护进程、Stable/Beta 自动更新器、Context X-Ray、搜索与 CrossMem API。 |
-| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 内嵌的 [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem) 桥接层（原生项目、分支合并、Chronicle、智能 `/compact`、ONNX 代理、统一 Core Daemon）。 |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 内嵌的 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) 桥接层（原生项目、分支合并、Chronicle、智能 `/compact`、ONNX 代理、统一 Core Daemon）。 |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | 经 V8 校验的安全 `app.asar` 修补器、由 Explorer 拉起的托盘退出替换器，以及验证 Google 签名的 macOS 更新器。 |
 
 </details>
