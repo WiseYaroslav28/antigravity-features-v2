@@ -1,9 +1,9 @@
-# 🚀 AntiGravity Features (Toolkit) v5.8 — Google AntiGravity 2.0을 위한 다국어·네이티브 테마·크로스 IDE 메모리 및 AI 스위트
+# 🚀 AntiGravity Features (Toolkit) — Google AntiGravity 2.0을 위한 다국어·네이티브 테마·크로스 IDE 메모리 및 AI 스위트
 
 ![AntiGravity Features (Toolkit)](../assets/hero-banner-v3.jpg)
 
-[![Version](https://img.shields.io/badge/version-v5.8.8-blue.svg)](../version.json)
-[![CrossMem](https://img.shields.io/badge/CrossMem-v1.12.18-10b981.svg)](https://github.com/WiseYaroslav28/crossmem)
+[![Release](https://img.shields.io/github/v/release/WiseYaroslav28/antigravity-features-v2?color=3b82f6&label=release)](https://github.com/WiseYaroslav28/antigravity-features-v2/releases)
+[![CrossMem](https://img.shields.io/github/v/release/WiseYaroslav28/crossmem?color=10b981&label=CrossMem)](https://github.com/WiseYaroslav28/crossmem/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Linux-0078D6.svg)](#-플랫폼-및-ide-지원-솔직한-현황)
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12개-언어-네이티브-ide-테마-5h1w-할당량-및-일상-ux)
@@ -27,26 +27,27 @@
   <strong>한국어</strong>
 </p>
 
-> **CrossMem v1.12.18이 내장된 Google AntiGravity 2.0(Windows, macOS & Linux)용 100% 로컬 모듈형 툴킷.**
+> **CrossMem이 내장된 Google AntiGravity 2.0(Windows, macOS & Linux)용 100% 로컬 모듈형 툴킷.**
 > 설치 직후 바로(`0` API 키): 12개 언어 UI 및 플러그인 번역, 실시간 **네이티브 IDE 테마 / CrossMem 기본값** 팔레트 매칭, 5개 IDE 전반의 `<50 ms` 크로스 IDE 검색(오프라인 PDF/DOCX/XLSX/Markdown 파싱 & CPU `EmbeddingGemma 2` 벡터 포함), 듀얼 `5h/1w` 할당량 바, Context X-Ray, 로컬 북마크(메인 채팅 & `/btw` 브랜치), Wrapped 2026, 자가 진단을 사용할 수 있습니다. 무료 Gemini API 키, IDE CLI 또는 로컬 Ollama를 60초 만에 연결하면 **AI 프로젝트 메모리(«Chronicle»)**, **수면 통합(«Tidy Memory»)**, **선제적 모순 가드**, **대화형 스마트 `/compact`**까지 활성화할 수 있습니다.
 
 ---
 
 ## 🧭 AntiGravity Features vs CrossMem — 무엇을 설치해야 할까요?
 
-- **Google AntiGravity 2.0을 사용 중이신가요?** 바로 여기의 **AntiGravity Features v5.8.8**을 설치하세요 — [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem)이 **이미 내장**되어 있으며, 설치 스크립트가 AntiGravity, Codex, Claude, OpenCode, Kiro용 통합 설정과 60초 설정 마법사를 자동으로 실행합니다.
-- **OpenAI Codex Desktop / CLI, Claude Code / Desktop, OpenCode, Kiro IDE 또는 Cursor만 사용**하시나요*(AntiGravity 미사용)*? 대신 독립형 [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem)을 설치하세요 — 동일한 `~/.crossmem/memory.db` 브레인과 1:1 동일한 UI를 AntiGravity 의존성 없이 사용할 수 있습니다.
+- **Google AntiGravity 2.0을 사용 중이신가요?** 바로 여기의 **AntiGravity Features**를 설치하세요 — [**CrossMem**](https://github.com/WiseYaroslav28/crossmem)이 **이미 내장**되어 있으며, 설치 스크립트가 AntiGravity, Codex, Claude, OpenCode, Kiro용 통합 설정과 60초 설정 마법사를 자동으로 실행합니다.
+- **OpenAI Codex Desktop / CLI, Claude Code / Desktop, OpenCode, Kiro IDE 또는 Cursor만 사용**하시나요*(AntiGravity 미사용)*? 대신 독립형 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem)을 설치하세요 — 동일한 `~/.crossmem/memory.db` 브레인과 1:1 동일한 UI를 AntiGravity 의존성 없이 사용할 수 있습니다.
 
-### ✨ v5.8.5 – v5.8.8 + CrossMem v1.12.12 – v1.12.18 주요 업데이트
-- **네이티브 AntiGravity 테마 팔레트, 실시간 전환기 및 macOS 네이티브 단축키(`v5.8.8`, [@MrRay57](https://github.com/MrRay57)의 [PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) & [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10)):** 상단바, 팝오버, CrossMem 메뉴, 로고, 상태 라벨, 그라데이션, 프로필 배너가 이제 AntiGravity의 현재 라이트/다크 테마 색상 및 강조색(`--primary`)에 자동으로 맞춰지며, **버튼 및 위젯**에 12개 언어 **«IDE 테마 / CrossMem 기본값»** 실시간 전환기가 추가되었습니다. macOS에서는 네이티브 `⌘⇧F` / `⌘Q` 단축키 힌트를 표시하고, 내장 CrossMem은 `ChatGPT.app` 내부의 최신 macOS Codex 빌드도 감지합니다.
-- **100% 통합 12개 언어 로컬라이제이션 & 로컬 ONNX 추론 브로커(`v5.8.7` + `CrossMem v1.12.16`):** 엄격한 CI i18n 가드 아래 양쪽 저장소에서 하드코딩된 이중 언어 폴백을 모두 제거하고(12개 언어에 걸친 `10,000+` AntiGravity UI/플러그인 키 + 모든 CrossMem 컨트롤), Core Daemon(`127.0.0.1:39229`, 큐 타이머 일시정지 포함) 내 공유 FIFO ONNX 큐와 스트리밍 CLI 활동 워치독을 추가했으며, Claude Code/Desktop을 베타에서 정식(Primary) 지원으로 승격했습니다.
-- **통합 60초 온보딩, Remote-SSH MCP 사이드카 및 견고한 설치 프로그램(`v5.8.5` – `v5.8.6`):** `install.ps1` / `install.sh`가 이제 CrossMem과 정확히 동일한 설정 파이프라인(`setup`, 오프라인 `index`, `daemon start`, 신규 설치 설정 마법사)을 실행합니다. 무료 Gemini API 키를 추가하면 즉시 `every_turn` 메모리와 `gemini-decision-1` 리랭킹이 활성화되며, Remote-SSH 창(`--agy-backend=ssh`, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20))은 Electron 보안을 우회하지 않고 공식 `plugin://` MCP App 사이드카를 유지하고, Windows/macOS 설치 프로그램은 `git fetch + reset --hard`, Job Object 외부의 Explorer COM `ShellWindows` 재시작, `\\?\` 긴 경로 추출, 프록시 인식 `curl` 업데이트를 강화했습니다([Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)).
+### ✨ 최신 주요 하이라이트 *(전체 변경 이력은 [GitHub Releases](https://github.com/WiseYaroslav28/antigravity-features-v2/releases) 참고)*
+- **Day-1 `Gemini Decision 2` + 듀얼 20K 무료 일일 한도 & 제로 플리커 통합 UI:** 내장된 CrossMem 레이더(`When2Call`), 검색 리랭크(상위 24개), 스마트 `/compact`(`choice` + 보정된 `confidence`), 멀티모달 **Media Gate**, 수면 모순 감사 및 `gemini_decide` MCP 도구를 **`gemini-decision-2`**(카드 106개 기준 `665 ms` vs `1,175 ms`, `1.77x` 더 빠름)로 업그레이드하고 **`gemini-decision-1`** 자동 폴백(**키당 하루 최대 20,000 req 무료**)을 지원합니다. 또한 프로젝트 메모리 컨트롤러를 통합해 열릴 때 깜빡임(flicker)을 없앴으며, 단축키 재클릭 시 트레이에서 창 복원, IDE별 모듈 토글 + 작업별 12개 언어 **`Off`** 옵션을 추가했습니다.
+- **네이티브 AntiGravity 테마 팔레트, 실시간 전환기 및 macOS 네이티브 단축키([@MrRay57](https://github.com/MrRay57)의 [PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) & [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10)):** 상단바, 팝오버, CrossMem 메뉴, 로고, 상태 라벨, 그라데이션, 프로필 배너가 이제 AntiGravity의 현재 라이트/다크 테마 색상 및 강조색(`--primary`)에 자동으로 맞춰지며, **버튼 및 위젯**에 12개 언어 **«IDE 테마 / CrossMem 기본값»** 실시간 전환기가 추가되었습니다. macOS에서는 네이티브 `⌘⇧F` / `⌘Q` 단축키 힌트를 표시하고, 내장 CrossMem은 `ChatGPT.app` 내부의 최신 macOS Codex 빌드도 감지합니다.
+- **100% 통합 12개 언어 로컬라이제이션 & 로컬 ONNX 추론 브로커:** 엄격한 CI i18n 가드 아래 양쪽 저장소에서 하드코딩된 이중 언어 폴백을 모두 제거하고(12개 언어에 걸친 `10,000+` AntiGravity UI/플러그인 키 + 모든 CrossMem 컨트롤), Core Daemon(`127.0.0.1:39229`, 큐 타이머 일시정지 포함) 내 공유 FIFO ONNX 큐와 스트리밍 CLI 활동 워치독을 추가했으며, Claude Code/Desktop을 베타에서 정식(Primary) 지원으로 승격했습니다.
+- **통합 60초 온보딩, Remote-SSH MCP 사이드카 및 견고한 설치 프로그램:** `install.ps1` / `install.sh`가 이제 CrossMem과 정확히 동일한 설정 파이프라인(`setup`, 오프라인 `index`, `daemon start`, 신규 설치 설정 마법사)을 실행합니다. 무료 Gemini API 키를 추가하면 즉시 `every_turn` 메모리와 `gemini-decision-2` 리랭킹이 활성화되며, Remote-SSH 창(`--agy-backend=ssh`, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20))은 Electron 보안을 우회하지 않고 공식 `plugin://` MCP App 사이드카를 유지하고, Windows/macOS 설치 프로그램은 `git fetch + reset --hard`, Job Object 외부의 Explorer COM `ShellWindows` 재시작, `\\?\` 긴 경로 추출, 프록시 인식 `curl` 업데이트를 강화했습니다([Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)).
 
 <details>
-<summary>📜 이전 주요 하이라이트 (v5.7.5 – v5.8.4)</summary>
+<summary>📜 이전 주요 마일스톤</summary>
 
-- **수면 통합(«Tidy Memory»), 모순 가드 & 오프라인 PDF/DOCX/XLSX 검색 (`v5.8.2` – `v5.8.5`):** **원클릭 실행 취소**를 지원하는 안전한 메모리 정리 미리보기 및 적용, `gemini-decision-1`을 통한 고정 규칙 모순 검사, PDF/DOCX/XLSX/HTML/CSV 오프라인 CPU 파싱, **NVIDIA NIM** 프리셋, **Wrapped 2026**, 12개 언어 진단 상단바 배너, 양방향 익명 개발자 답변을 지원하는 엄격한 **옵트인** 이중 마스킹 버그 리포트.
-- **EmbeddingGemma 2 (Gemma 4 · 8K), BGE-M3 1024d & 실시간 `/smartcompact` 메뉴 (`v5.7.6` – `v5.7.8`):** 기본 CPU 시맨틱 검색을 `EmbeddingGemma 2`(`~180 MB` `q4`, `768d`, `8K`) 및 `BGE-M3`로 업그레이드하고, 전체 컨텍스트 `KEEP / BRIEF / SILENTLY OMIT` 전달을 지원하는 실시간 `/smartcompact` 슬래시 메뉴, Ollama GPU 카드 검색, Windows 11 `AppUserModelID`(`com.google.antigravity`) 작업 표시줄 분리를 추가했습니다.
+- **수면 통합(«Tidy Memory»), 모순 가드 & 오프라인 PDF/DOCX/XLSX 검색:** **원클릭 실행 취소**를 지원하는 안전한 메모리 정리 미리보기 및 적용, `gemini-decision-2`를 통한 고정 규칙 모순 검사, PDF/DOCX/XLSX/HTML/CSV 오프라인 CPU 파싱, **NVIDIA NIM** 프리셋, **Wrapped 2026**, 12개 언어 진단 상단바 배너, 양방향 익명 개발자 답변을 지원하는 엄격한 **옵트인** 이중 마스킹 버그 리포트.
+- **EmbeddingGemma 2 (Gemma 4 · 8K), BGE-M3 1024d & 실시간 `/smartcompact` 메뉴:** 기본 CPU 시맨틱 검색을 `EmbeddingGemma 2`(`~180 MB` `q4`, `768d`, `8K`) 및 `BGE-M3`로 업그레이드하고, 전체 컨텍스트 `KEEP / BRIEF / SILENTLY OMIT` 전달을 지원하는 실시간 `/smartcompact` 슬래시 메뉴, Ollama GPU 카드 검색, Windows 11 `AppUserModelID`(`com.google.antigravity`) 작업 표시줄 분리를 추가했습니다.
 
 </details>
 
@@ -89,12 +90,12 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | 계층 | API 키 / AI 필요 여부 | 작동하는 기능 |
 | :--- | :---: | :--- |
 | **설치 직후 바로 사용 (즉시)** | **불필요 (`0` 키)** | 완전한 12개 언어 AntiGravity UI 및 플러그인 번역, 실시간 **네이티브 IDE 테마 / CrossMem 기본값** 매칭, `<50 ms` 크로스 IDE 검색(`FTS5` + 그래프 + CPU `EmbeddingGemma 2`), 오프라인 **PDF/DOCX/XLSX/Markdown** 색인, 듀얼 `5h/1w` 할당량 바, Context X-Ray(`%`), 메인 + `/btw` 북마크, 채팅 너비 프리셋, Wrapped 2026, 자가 진단. |
-| **AI 메모리 & 압축 (60초 설정)** | **필요** *(무료 Gemini API, IDE CLI 또는 로컬 Ollama)* | 5개 IDE 전반에서 프로젝트 카드를 캡처·주입하는 **자동 프로젝트 메모리(«Chronicle»)**, **수면 통합(«Tidy Memory»)**, **선제적 모순 가드**, **대화형 스마트 `/compact`**, `~0.3 s` **정밀 검색 리랭크**(`gemini-decision-1`). |
+| **AI 메모리 & 압축 (60초 설정)** | **필요** *(무료 Gemini API, IDE CLI 또는 로컬 Ollama)* | 5개 IDE 전반에서 프로젝트 카드를 캡처·주입하는 **자동 프로젝트 메모리(«Chronicle»)**, **수면 통합(«Tidy Memory»)**, **선제적 모순 가드**, **대화형 스마트 `/compact`**, `~0.3 s` **정밀 검색 리랭크**(`gemini-decision-2` + `gemini-decision-1` 예비). |
 
 ### 단계별 첫 실행 가이드
 1. **설치 스크립트를 실행하고 AntiGravity를 한 번 재시작하세요:** 설치 프로그램이 AntiGravity + CrossMem을 자동 구성(`setup`, 초기 오프라인 `index`, `daemon start`)하고, 상단바(`[🔍][📝][🔖][██%][i][EN|RU]`)를 추가하며, 신규 설치 시 **설정 마법사**를 엽니다.
 2. **설정 마법사에서 모드를 선택하세요:**
-   - **자동 메모리 *(권장)*:** **무료 Google Gemini API 키**를 붙여넣거나(AntiGravity 할당량 `0%` 소모, 30초 만에 자동 메모리 + 하루 `10,000 req` 무료 `gemini-decision-1` 리랭킹 및 모순 가드 활성화), 감지된 **IDE CLI 구독**(`agy`, `codex`, `claude`, `gemini`)을 선택하거나, **로컬 Ollama / LM Studio**(`>= 8B`, 100% 프라이빗)를 연결하세요.
+   - **자동 메모리 *(권장)*:** **무료 Google Gemini API 키**를 붙여넣거나(AntiGravity 할당량 `0%` 소모, 30초 만에 자동 메모리 + `gemini-decision-2` 및 `gemini-decision-1` 예비를 통해 하루 최대 `20,000 req` 무료 리랭킹, `When2Call` 레이더 및 모순 가드 활성화), 감지된 **IDE CLI 구독**(`agy`, `codex`, `claude`, `gemini`)을 선택하거나, **로컬 Ollama / LM Studio**(`>= 8B`, 100% 프라이빗)를 연결하세요.
    - **요청 시에만 사용:** MCP를 통해 요청받을 때만 메모리를 불러옵니다.
    - **검색 및 위젯만 사용(`0` 키):** AI 설정 안내 없이 로컬 CPU 검색, 12개 언어 UI, 할당량, 북마크를 깔끔하게 유지합니다.
 
@@ -116,7 +117,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 **왜 필요한가요?** `Ctrl+Shift+F`(macOS는 `⌘⇧F`)를 누르면 **AntiGravity, Codex, Claude, OpenCode, Kiro의 모든 대화, 프로젝트 메모리 카드, 로컬 `PDF / DOCX / XLSX / Markdown` 파일을 `<50 ms` 만에 검색**할 수 있습니다 — 원본 로그를 grep 하느라 구독 턴을 낭비할 필요가 없습니다.
 - **1계층 (`FTS5 BM25+`) + 2계층 (관계 그래프, `~3 ms`):** 즉각적인 키워드 + 파일/심볼 그래프 검색(키 불필요, 100% 오프라인).
 - **3계층 (ONNX 브로커를 통한 공유 시맨틱 벡터):** 채팅과 메모리 카드 전반의 의미 및 유의어 검색(기본값 `EmbeddingGemma 2` `180 MB` CPU, `BGE-M3 1024d` CPU, `Ollama GPU` 또는 `Gemini API`).
-- **4계층 (정밀 리랭크):** 상위 12개 결과를 **무료 `gemini-decision-1`(`~0.3 s`, 출력 토큰 `0`)**, **오프라인 `Ollama`** 또는 빠른 **API LLM**으로 재정렬합니다(`5h/1w` CLI 할당량은 절대 소모하지 않습니다).
+- **4계층 (정밀 리랭크):** 상위 24개 결과를 **무료 `gemini-decision-2`(`~0.3 s`, 출력 토큰 `0`, `gemini-decision-1` 자동 폴백)**, **오프라인 `Ollama`** 또는 빠른 **API LLM**으로 재정렬합니다(`5h/1w` CLI 할당량은 절대 소모하지 않습니다).
 
 ![AntiGravity Features 4계층 크로스 IDE 검색 (ko)](../assets/previews/ko/search.webp)
 *메모리 카드, 멀티 IDE 채팅 메시지, 색인된 `PDF / DOCX / Markdown` 파일을 전체 소스 및 화자 필터와 함께 `<50 ms`로 검색합니다.*
@@ -125,10 +126,10 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🧠 2. 프로젝트 메모리 «Chronicle», 수면 통합 & 채팅 브랜치
 
-**왜 필요한가요?** 새 채팅은 어제의 아키텍처를 잊어버리고, 거대한 채팅은 도구 로그 아래에 규칙을 파묻어 버립니다. 내장된 [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem) 기반의 **Chronicle**은 토큰 효율적인 **3개 평면**(`Focus` 전체 L3 사실 · `Background` 1~2줄 · `Later` 제목만 `~0` 토큰 · `Archive` `0` 토큰, 과거 주제를 언급하는 순간 자동 복원)으로 살아 있는 카드를 유지합니다.
+**왜 필요한가요?** 새 채팅은 어제의 아키텍처를 잊어버리고, 거대한 채팅은 도구 로그 아래에 규칙을 파묻어 버립니다. 내장된 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) 기반의 **Chronicle**은 토큰 효율적인 **3개 평면**(`Focus` 전체 L3 사실 · `Background` 1~2줄 · `Later` 제목만 `~0` 토큰 · `Archive` `0` 토큰, 과거 주제를 언급하는 순간 자동 복원)으로 살아 있는 카드를 유지합니다.
 - **네이티브 프로젝트 & 단독 채팅 격리:** 5개 IDE 전체에서 실제 프로젝트 ID를 읽어옵니다(`0`폴더, 멀티 폴더, 공유 폴더 안전 지원). 프로젝트가 없는 채팅은 연결되기 전까지 엄격하게 격리(`🔒 단독 채팅`)됩니다.
-- **수면 통합(«Tidy Memory») + 원클릭 실행 취소:** CLI 할당량을 소모하지 않고 완료된 계획을 안전하게 보관하고, 중복을 병합하며, 장황한 요약을 압축하고, 디스크에서 누락된 `linked_files`를 표시합니다.
-- **선제적 모순 가드:** `gemini-decision-1`(`~98–99%` 정밀도)을 통해 고정된 규칙과의 충돌 및 이전에 실패한 접근 방식의 반복을 포착합니다.
+- **수면 통합(«Tidy Memory») + 원클릭 실행 취소:** CLI 할당량을 소모하지 않고 완료된 계획을 안전하게 보관하고, 중복을 병합하며, 장황한 요약을 압축하고, 모순 및 오래된 결함을 감사하며, 디스크에서 누락된 `linked_files`를 표시합니다.
+- **선제적 모순 가드:** `gemini-decision-2`(`~98–99%` 정밀도, 자동 `gemini-decision-1` 예비 포함)를 통해 고정된 규칙과의 충돌 및 이전에 실패한 접근 방식의 반복을 포착합니다.
 - **채팅 브랜치 & «브랜치 병합»:** 위험한 가설을 프라이빗하게 테스트한 뒤, 공유 프로젝트 메모리에 반영하기 전에 카드 단위로 충돌을 해결할 수 있습니다.
 
 ![AntiGravity Features 프로젝트 메모리 Chronicle (ko)](../assets/previews/ko/memory.webp)
@@ -173,7 +174,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | 프리셋 | 연결 대상 | IDE 할당량 사용 | 제공 기능 |
 | :--- | :--- | :---: | :--- |
 | **1. 제로 키 오프라인** *(기본값)* | 없음 | `0%` | 12개 언어 UI, 네이티브 테마, `5h/1w` 할당량 바, `<50 ms` FTS5 + 그래프 + CPU `EmbeddingGemma 2` 검색, PDF/DOCX/XLSX 색인, Context X-Ray, 북마크, Wrapped 2026. |
-| **2. 무료 클라우드 (`0%` IDE 할당량)** | 무료 Google Gemini API 키 | **`0%`** | 위 기능 전체 + Chronicle 프로젝트 메모리, Tidy Memory, 모순 가드, 스마트 `/compact`, `~0.3 s` `gemini-decision-1` 리랭크(`10,000 req/일`), SSE 실시간 하트비트 및 멀티 키 풀. |
+| **2. 무료 클라우드 (`0%` IDE 할당량)** | 무료 Google Gemini API 키 | **`0%`** | 위 기능 전체 + Chronicle 프로젝트 메모리, Tidy Memory, 모순 가드, 스마트 `/compact`, `~0.3 s` `gemini-decision-2` 리랭크(`gemini-decision-1` 예비 포함 하루 최대 `20,000 req`), SSE 실시간 하트비트 및 멀티 키 풀. |
 | **3. 100% 프라이빗 로컬 PC** | 로컬 `Ollama` / `LM Studio` (`>= 8B`) | `0%` | 전체 AI 메모리, GPU 시맨틱 벡터(`bge-m3` / `qwen3-embedding`), 오프라인 리랭크 및 스마트 `/compact` — **외부로 전송되는 데이터 0바이트**. |
 | **4. 콤보 탠덤 *(권장)*** | 무료 `Gemini Decision` + 구독 CLI(`agy`/`codex`/`claude`) 또는 API(`NVIDIA NIM` / OpenAI / Anthropic) | 최소 | 무료 `0.4 s` 레이더가 필터링과 리랭킹을 처리하고, 가장 강력한 모델은 웜 멀티플렉싱 CLI 풀을 통해 중요한 아키텍처 턴에서만 동작합니다. |
 
@@ -187,7 +188,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | **macOS** | ✅ **검증됨** | 실제 Mac에서 검증 완료(`codesign`, `mac_updater.cjs`, [@MrRay57](https://github.com/MrRay57)의 네이티브 `⌘⇧F`/`⌘Q` 단축키 & `ChatGPT.app` Codex 지원). |
 | **Linux** | ✅ **CI 테스트 완료** | `ubuntu-latest`에서 전체 설치, 빌드 및 헤드리스 Chromium E2E 스위트 검증 완료*(Codex 데스크톱 앱은 Win/macOS 전용)*. |
 | **Google AntiGravity 2.0** | ✅ **Primary** | 완전한 네이티브 통합, 12개 언어 DOM/플러그인 번역, 네이티브 IDE 테마, `/btw` 북마크, Remote-SSH `plugin://` MCP 사이드카 및 자가 진단. |
-| **Codex, Claude & OpenCode** | ✅ **Primary** | 내장된 CrossMem v1.12.18이 Codex, Claude Code/Desktop, OpenCode 전반에서 `~/.crossmem/memory.db`와 동일한 1:1 UI를 공유합니다. |
+| **Codex, Claude & OpenCode** | ✅ **Primary** | 내장된 CrossMem이 Codex, Claude Code/Desktop, OpenCode 전반에서 `~/.crossmem/memory.db`와 동일한 1:1 UI를 공유합니다. |
 | **Kiro IDE / CLI** | 🧪 **Beta** | 내장 CrossMem을 통한 증분 `~/.kiro/sessions/` 파서, MCP 및 훅 지원([@Vldmrkh](https://github.com/Vldmrkh)의 [crossmem#2](https://github.com/WiseYaroslav28/crossmem/pull/2)). |
 
 ---
@@ -206,7 +207,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | `localization_injected.js`를 조립하는 무의존성 모듈형 UI 빌더(`version.json`과 동기화). |
 | [`locales/`](../locales/) | 지연 로딩되는 10개 로케일 팩(각 `10,000+`개 용어, 100% CI 검증). |
 | [`index.js`](../index.js) | `127.0.0.1:39228`에서 동작하는 로컬 MCP 서버, Hot Backend Handoff 데몬, Stable/Beta 자동 업데이터, Context X-Ray, 검색 및 CrossMem API. |
-| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 내장 [**CrossMem v1.12.18**](https://github.com/WiseYaroslav28/crossmem) 브리지(네이티브 프로젝트, 브랜치 병합, Chronicle, 스마트 `/compact`, ONNX 브로커, 통합 Core Daemon). |
+| [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 내장 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) 브리지(네이티브 프로젝트, 브랜치 병합, Chronicle, 스마트 `/compact`, ONNX 브로커, 통합 Core Daemon). |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | V8 검증 기반 안전 `app.asar` 패처, Explorer 실행 트레이 종료 교체기, macOS Google 서명 검증 업데이터. |
 
 </details>
