@@ -173,6 +173,15 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     await click(ctxBtn);
     check('chat memory', !!context() && panel.offsetWidth>=380 && panel.offsetWidth<=460 &&
         !!ui('[data-threshold="80"]') && context().querySelectorAll('[data-metric]').length===3);
+    // Switching from Chat Memory to Project Memory must render Chronicle synchronously with zero stale frame.
+    $('#agy-chronicle-topbar-btn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    check('no pointerdown blink on owned trigger', !panel.hidden && !!context());
+    $('#agy-chronicle-topbar-btn').click();
+    check('sync view switch without stale context frame', !panel.hidden && panel.dataset.view === 'chronicle' && !!ui('[data-view="chronicle"]') && !context());
+    await wait(100);
+    await click($('#agy-chronicle-topbar-btn'));
+    check('chronicle toggle closes panel', panel.hidden);
+    await click(ctxBtn);
     // Native palette changes must reach both document and shadow DOM without reopening.
     const theme = document.createElement('style');
     document.head.append(theme);

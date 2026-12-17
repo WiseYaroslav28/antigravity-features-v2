@@ -65,12 +65,18 @@ test('the bundle has one renderer and no legacy modals', () => {
         assert.ok(live.content.includes(ui.unifiedSource()));
         assert.equal(live.hash, ui.agyPanel().hash);
     }
-    for (const fn of ['renderContextView','renderCompactView','renderChronicleView','renderSearchView','renderSettingsView']) {
+    for (const fn of ['renderContextView','renderCompactView','renderChronicleView','renderSearchView','renderSettingsView','panelController','smartCompactSlash','welcomeToast','starToast','formatStarReceipt']) {
         assert.equal(bundle.split('function ' + fn + '(').length, 2, fn);
     }
-    for (const legacy of ['renderContextPopover','renderSmartCompactInsidePopover','renderChronicleInsidePopover','renderChatSearchResults','renderByokPanel']) {
+    for (const legacy of ['renderContextPopover','renderSmartCompactInsidePopover','renderChronicleInsidePopover','renderChatSearchResults','renderByokPanel','matchSmartCompactSlashPrefix','buildAgyStarReceiptBody']) {
         assert.ok(!bundle.includes('function ' + legacy + '('), legacy);
     }
+    const agyFeat = read('src/toolkit-features.js');
+    assert.match(agyFeat, /desktop\.smartCompactSlash\(/);
+    assert.match(agyFeat, /desktop\.welcomeToast\(/);
+    assert.match(agyFeat, /desktop\.starToast\(/);
+    assert.match(agyFeat, /desktop\.formatStarReceipt\(/);
+    assert.doesNotMatch(agyFeat, /const\s+(?:SMART_COMPACT_CMD_RE|NATIVE_SMART_COMPACT_OPT_RE)\s*=/);
     assert.match(bundle, /hostSource: 'agy', styleRoot: shadow/);
     assert.match(bundle, /createCrossmemHttpAdapter/);
     assert.ok(!fs.readFileSync(path.join(root, 'install.sh')).includes(13));

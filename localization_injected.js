@@ -25499,7 +25499,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "512545a78c9456b42d9c7005637b8e887a842c9a3d778075b42411280167aec1";
+window.__agy_crossmem_panel_hash = "f218cdb8dfa2d17c3f9822cc6a6397dfc7a644294a0a6a11765d0cb503dd7f25";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -25753,6 +25753,7 @@ window.crossmemDesktop = (() => {
       color: #b45309;
     }
     .cm-cst-btn.star:hover { background: rgba(251, 191, 36, 0.24); }
+    .cm-cst-thanks { font-size: 12px; font-weight: 600; color: var(--cm-emerald, #34d399); padding: 4px 2px; }
     .cm-ctx-alert-toast {
       position: fixed;
       box-sizing: border-box;
@@ -26527,8 +26528,693 @@ window.crossmemDesktop = (() => {
     };
   }
 
+  // Single shared floating-panel lifecycle for all desktop hosts (AntiGravity, Codex, OpenCode).
+  // Always mounts or switches to the target view synchronously BEFORE revealing the panel so
+  // the previously opened screen never flashes while background data refreshes.
+  function panelController({
+    getView,
+    getSubTab,
+    beforeCheck,
+    beforeOpen,
+    ensureMounted,
+    setView,
+    show,
+    hide,
+    position,
+    afterShow,
+    onClose,
+    canClose,
+    isInsidePanel,
+    isOwnedTrigger,
+    onEscapeCheck,
+    focusOnEscape,
+    signal,
+    toggleRequiresSameAnchor = true,
+    listenOutside = true,
+    listenEscape = true,
+  } = {}) {
+    let openState = false;
+    let activeAnchor = null;
+    let generation = 0;
+
+    const isOpen = (view) => openState && (!view || getView?.() === view);
+
+    function close() {
+      if (!openState) return false;
+      generation++;
+      openState = false;
+      hide?.(activeAnchor);
+      onClose?.(activeAnchor);
+      return true;
+    }
+
+    function restore(anchor) {
+      if (openState) return false;
+      if (anchor) activeAnchor = anchor;
+      openState = true;
+      show?.(getView?.(), activeAnchor, { restored: true });
+      position?.(getView?.(), activeAnchor);
+      return true;
+    }
+
+    async function open(view, trigger, options = {}) {
+      const opts = options || {};
+      beforeCheck?.(view, trigger, opts);
+      const sameAnchor = !toggleRequiresSameAnchor || trigger === undefined || trigger === activeAnchor;
+      const sameSubTab = !opts.settingsTab || !getSubTab || opts.settingsTab === getSubTab();
+      if (!opts.forceOpen && isOpen(view) && sameAnchor && sameSubTab) {
+        close();
+        return { toggledOff: true };
+      }
+
+      beforeOpen?.(view, trigger, opts);
+      const prevAnchor = activeAnchor;
+      if (trigger) activeAnchor = trigger;
+      const requestId = ++generation;
+      const isFresh = () => generation === requestId && openState;
+
+      const mountResult = ensureMounted ? ensureMounted(view, opts, activeAnchor) : { mountedNow: false };
+      const mountedNow = Boolean(mountResult?.mountedNow);
+      if (!mountedNow && setView?.(view, opts, activeAnchor) === false) {
+        activeAnchor = prevAnchor;
+        return { blocked: true };
+      }
+
+      openState = true;
+      show?.(view, activeAnchor, { mountedNow, options: opts });
+      position?.(view, activeAnchor);
+
+      if (afterShow) {
+        await afterShow(view, opts, {
+          mountedNow,
+          requestId,
+          isFresh,
+          reposition: () => { if (isFresh()) position?.(getView?.() || view, activeAnchor); },
+        });
+      }
+      return { opened: true, mountedNow };
+    }
+
+    if (listenOutside && typeof document !== 'undefined') {
+      document.addEventListener('pointerdown', (e) => {
+        if (!openState) return;
+        if (canClose && !canClose(e)) return;
+        const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        if (isInsidePanel?.(e.target, path)) return;
+        if (activeAnchor?.contains?.(e.target)) return;
+        if (isOwnedTrigger?.(e.target, path)) return;
+        close();
+      }, { capture: true, signal });
+    }
+
+    if (listenEscape && typeof document !== 'undefined') {
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || !openState || e.key !== 'Escape') return;
+        if (onEscapeCheck && !onEscapeCheck(e)) return;
+        close();
+        if (focusOnEscape) activeAnchor?.focus?.();
+      }, { signal });
+    }
+
+    return {
+      open,
+      close,
+      restore,
+      isOpen,
+      getAnchor: () => activeAnchor,
+      setAnchor: (el) => { activeAnchor = el; },
+      getGeneration: () => generation,
+      bumpGeneration: () => ++generation,
+    };
+  }
+
+  // Single shared /smartcompact slash-command menu & submission interceptor for all desktop hosts.
+  function smartCompactSlash({
+    mountTarget,
+    ensureMounted,
+    id = '',
+    isActive = () => true,
+    getLabels = () => ({}),
+    getEditor,
+    readText,
+    clearEditor,
+    getAnchorRect,
+    isIgnoredPopup,
+    isIgnoredTarget,
+    isSendButton,
+    onExecute,
+  } = {}) {
+    const SMART_COMPACT_CMD_RE = /^\/smart-?compact(?:\s+(auto|now|fast|авто))?\s*$/i;
+    const NATIVE_SMART_COMPACT_OPT_RE = /^(?:smartcompact|mcp:crossmem:crossmem-compact|crossmem-compact|prompts:smartcompact)(?:\s|$)/i;
+    const autoWords = ['auto', 'авто', 'now', 'fast'];
+
+    function matchPrefix(rawText) {
+      const s = String(rawText || '').replace(/\u200B/g, '').trim();
+      if (!s.startsWith('/') || s.length < 3 || /\r|\n/.test(s)) return null;
+      const parts = s.slice(1).split(/\s+/);
+      if (parts.length > 2) return null;
+      const cmd = parts[0].toLowerCase().replace(/-/g, '');
+      if (!cmd.startsWith('sm') || !'smartcompact'.startsWith(cmd)) return null;
+      if (parts.length === 1) return { exact: cmd === 'smartcompact', defaultIdx: 0 };
+      const arg = parts[1].toLowerCase();
+      if (!autoWords.some((w) => w.startsWith(arg))) return null;
+      return { exact: cmd === 'smartcompact' && autoWords.includes(arg), defaultIdx: 1 };
+    }
+
+    function readExactCommand(ed) {
+      const raw = ed ? readText?.(ed) : null;
+      if (raw == null) return null;
+      const m = String(raw).replace(/\u200B/g, '').trim().match(SMART_COMPACT_CMD_RE);
+      return m ? { auto: Boolean(m[1]) } : null;
+    }
+
+    const menuEl = document.createElement('div');
+    if (id) menuEl.id = id;
+    menuEl.setAttribute('role', 'listbox');
+    menuEl.setAttribute('data-cm-slash-menu', '1');
+    menuEl.setAttribute('translate', 'no');
+    menuEl.style.cssText = [
+      'position:fixed', 'z-index:2147483647', 'display:none', 'flex-direction:column', 'gap:3px',
+      'padding:6px', 'border-radius:12px', 'background:var(--cm-surface,#141822)', 'color:var(--cm-fg,#e6edf3)',
+      'border:1px solid var(--cm-emerald-bd,rgba(52,211,153,0.42))', 'box-shadow:0 16px 40px rgba(0,0,0,0.55)',
+      'font:12.5px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
+      'box-sizing:border-box', 'pointer-events:auto', 'user-select:none',
+    ].join(';');
+    const hostMount = mountTarget || (typeof document !== 'undefined' ? document.body : null);
+    if (hostMount) hostMount.appendChild(menuEl);
+
+    let visible = false;
+    let menuIdx = 0;
+    let dismissedRaw = '';
+    let lastRaw = '';
+    let targetEd = null;
+    let lastNativeInterceptAt = 0;
+    let lastNativeTarget = null;
+
+    function hide() {
+      if (!visible && menuEl.style.display === 'none') {
+        targetEd = null;
+        return;
+      }
+      visible = false;
+      targetEd = null;
+      menuEl.style.display = 'none';
+    }
+
+    function stopEvent(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation?.();
+    }
+
+    function execute(ed, autoMode) {
+      hide();
+      dismissedRaw = '';
+      if (ed) clearEditor?.(ed);
+      onExecute?.(ed, Boolean(autoMode));
+    }
+
+    function render(ed) {
+      targetEd = ed;
+      const lbl = getLabels?.() || {};
+      const items = [
+        {
+          icon: '✂',
+          cmd: '/smartcompact',
+          desc: lbl.slashSmartCompactDesc || 'CrossMem Smart Compact (review theses & compact in 1 click)',
+          auto: false,
+        },
+        {
+          icon: '⚡',
+          cmd: '/smartcompact auto',
+          desc: lbl.slashSmartCompactAutoDesc || 'Analyze and automatically compact this chat immediately',
+          auto: true,
+        },
+      ];
+      menuEl.replaceChildren();
+      items.forEach((it, idx) => {
+        const active = idx === menuIdx;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', String(active));
+        row.setAttribute('data-cm-slash-opt', it.auto ? 'auto' : 'review');
+        row.style.cssText = [
+          'display:flex', 'align-items:center', 'justify-content:space-between', 'gap:10px',
+          'width:100%', 'padding:7px 10px', 'border-radius:8px', 'border:none', 'cursor:pointer',
+          'text-align:left', 'font:inherit', 'color:var(--cm-fg,#e6edf3)',
+          active
+            ? 'background:var(--cm-emerald-bg,rgba(16,185,129,0.18));outline:1px solid var(--cm-emerald-bd,rgba(52,211,153,0.42))'
+            : 'background:transparent',
+        ].join(';');
+        const left = document.createElement('span');
+        left.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;';
+        const badge = document.createElement('span');
+        badge.textContent = it.icon;
+        badge.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--cm-emerald-bg,rgba(16,185,129,0.16));color:var(--cm-emerald,#34d399);font-size:11.5px;flex-shrink:0;';
+        const title = document.createElement('strong');
+        title.textContent = it.cmd;
+        title.style.cssText = 'color:var(--cm-fg,#ecfdf5);font-weight:600;white-space:nowrap;flex-shrink:0;';
+        const desc = document.createElement('span');
+        desc.textContent = it.desc;
+        desc.style.cssText = 'color:var(--cm-muted,#94a3b8);font-size:11.8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        left.append(badge, title, desc);
+        const kbd = document.createElement('span');
+        kbd.textContent = active ? '↵' : '';
+        kbd.style.cssText = 'color:var(--cm-emerald,#34d399);font-size:11.5px;font-weight:700;flex-shrink:0;';
+        row.append(left, kbd);
+        row.addEventListener('pointerenter', () => {
+          if (menuIdx !== idx) { menuIdx = idx; render(ed); }
+        });
+        row.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
+        row.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          execute(ed, it.auto);
+        });
+        menuEl.appendChild(row);
+      });
+
+      const anchorRect = getAnchorRect ? getAnchorRect(ed) : ed.getBoundingClientRect();
+      let topEdge = anchorRect.top;
+      for (const pop of document.querySelectorAll('[role="listbox"], [role="menu"]')) {
+        if (pop === menuEl || isIgnoredPopup?.(pop)) continue;
+        const r = pop.getBoundingClientRect();
+        if (r.width > 180 && r.height > 24 && r.bottom <= anchorRect.top + 18 && r.bottom >= anchorRect.top - 48) {
+          topEdge = Math.min(topEdge, r.top);
+        }
+      }
+      const width = Math.min(540, Math.max(300, Math.round(anchorRect.width)));
+      const leftPx = Math.max(10, Math.min(Math.round(anchorRect.left), window.innerWidth - width - 10));
+      const bottomPx = Math.max(12, Math.round(window.innerHeight - topEdge + 6));
+      menuEl.style.width = `${width}px`;
+      menuEl.style.left = `${leftPx}px`;
+      menuEl.style.bottom = `${bottomPx}px`;
+      menuEl.style.top = 'auto';
+      menuEl.style.display = 'flex';
+      visible = true;
+    }
+
+    function sync(targetEl = null) {
+      if (!isActive()) { hide(); return; }
+      const ed = getEditor?.(targetEl);
+      const raw = ed ? readText?.(ed) : null;
+      if (raw == null) { hide(); return; }
+      const trimmed = String(raw).replace(/\u200B/g, '').trim();
+      if (dismissedRaw && trimmed !== dismissedRaw) dismissedRaw = '';
+      if (dismissedRaw && trimmed === dismissedRaw) { hide(); return; }
+      const hit = matchPrefix(raw);
+      if (!hit) { lastRaw = ''; hide(); return; }
+      if (trimmed !== lastRaw) { lastRaw = trimmed; menuIdx = hit.defaultIdx; }
+      ensureMounted?.(menuEl);
+      if (hostMount && !menuEl.isConnected) hostMount.appendChild(menuEl);
+      render(ed);
+    }
+
+    function findNativeOption(target, ed) {
+      if (!target || typeof target.closest !== 'function' || !ed) return null;
+      if (menuEl.contains(target) || ed.contains(target)) return null;
+      if (isIgnoredTarget?.(target, [target])) return null;
+      const directOpt = target.closest('[role="option"], [role="menuitem"], button, li');
+      if (directOpt && !directOpt.contains(menuEl) && !directOpt.contains(ed)) {
+        const txt = String(directOpt.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt && txt.length <= 320 && NATIVE_SMART_COMPACT_OPT_RE.test(txt)) return directOpt;
+      }
+      let el = target.nodeType === 1 ? target : target.parentElement;
+      for (let depth = 0; el && el !== document.body && depth < 6; depth++, el = el.parentElement) {
+        if (el.contains(ed) || el.contains(menuEl)) break;
+        const txt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!txt || txt.length > 320 || !NATIVE_SMART_COMPACT_OPT_RE.test(txt)) continue;
+        const r = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+        if (!r || (r.height > 14 && r.height < 96 && r.width > 80) || (r.width === 0 && r.height === 0)) return el;
+      }
+      return null;
+    }
+
+    const ac = new AbortController();
+    const { signal } = ac;
+
+    const onInput = (e) => sync(e?.target || null);
+    const onKeyDown = (e) => {
+      if (!isActive() || !e || e.isComposing || e.keyCode === 229) return;
+      if (visible) {
+        const ed = targetEd || getEditor?.(e.target);
+        if (ed) {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            stopEvent(e);
+            menuIdx = menuIdx === 0 ? 1 : 0;
+            render(ed);
+            return;
+          }
+          if (e.key === 'Escape') {
+            const raw = readText?.(ed);
+            dismissedRaw = String(raw || '').replace(/\u200B/g, '').trim();
+            hide();
+            return;
+          }
+          if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
+            if (!e.target || e.target === ed || ed.contains(e.target)) {
+              const exact = readExactCommand(ed);
+              stopEvent(e);
+              execute(ed, exact ? exact.auto : menuIdx === 1);
+              return;
+            }
+          }
+        }
+      }
+      if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+      const ed = getEditor?.(e.target);
+      if (!ed || (e.target && e.target !== ed && !ed.contains(e.target))) return;
+      const cmd = readExactCommand(ed);
+      if (cmd) {
+        stopEvent(e);
+        execute(ed, cmd.auto);
+      }
+    };
+
+    const onNativeOption = (e) => {
+      if (!isActive() || !e || !e.target?.closest) return;
+      const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+      if (path.includes(menuEl) || menuEl.contains(e.target) || isIgnoredTarget?.(e.target, path)) return;
+      const now = Date.now();
+      if (now - lastNativeInterceptAt < 450 && e.type !== 'pointerdown') {
+        const sameTarget = lastNativeTarget && (e.target === lastNativeTarget || lastNativeTarget.contains?.(e.target));
+        if (sameTarget) { stopEvent(e); return; }
+      }
+      const ed = targetEd || getEditor?.(null);
+      if (!ed) return;
+      const raw = String(readText?.(ed) || '').replace(/\u200B/g, '').trim();
+      if (!raw.startsWith('/')) return;
+      const nativeOpt = findNativeOption(e.target, ed);
+      if (!nativeOpt) return;
+      stopEvent(e);
+      lastNativeTarget = nativeOpt;
+      if (now - lastNativeInterceptAt >= 450) {
+        lastNativeInterceptAt = now;
+        execute(ed, false);
+      }
+    };
+
+    const onSendClick = (e) => {
+      if (!isActive() || !e || !e.target?.closest) return;
+      const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+      if (path.includes(menuEl) || menuEl.contains(e.target) || isIgnoredTarget?.(e.target, path)) return;
+      if (Date.now() - lastNativeInterceptAt < 450 && lastNativeTarget
+        && (e.target === lastNativeTarget || lastNativeTarget.contains?.(e.target))) {
+        stopEvent(e);
+        return;
+      }
+      const clickedBtn = e.target.closest('button, [role="button"]');
+      if (!clickedBtn || clickedBtn.disabled || clickedBtn.getAttribute('aria-disabled') === 'true') {
+        if (visible) {
+          const ed = targetEd || getEditor?.(null);
+          if (!ed || (e.target !== ed && !ed.contains(e.target))) hide();
+        }
+        return;
+      }
+      const ed = getEditor?.(clickedBtn) || targetEd;
+      if (!ed) return;
+      if (!isSendButton?.(clickedBtn, ed)) {
+        if (visible && !ed.contains(e.target)) hide();
+        return;
+      }
+      const cmd = readExactCommand(ed) || (visible ? { auto: menuIdx === 1 } : null);
+      if (cmd) {
+        stopEvent(e);
+        execute(ed, cmd.auto);
+      }
+    };
+
+    window.addEventListener('input', onInput, { capture: true, signal });
+    window.addEventListener('keyup', onInput, { capture: true, signal });
+    window.addEventListener('keydown', onKeyDown, { capture: true, signal });
+    window.addEventListener('pointerdown', onNativeOption, { capture: true, signal });
+    window.addEventListener('mousedown', onNativeOption, { capture: true, signal });
+    window.addEventListener('click', onNativeOption, { capture: true, signal });
+    window.addEventListener('click', onSendClick, { capture: true, signal });
+
+    return {
+      el: menuEl,
+      matchPrefix,
+      sync,
+      hide,
+      isVisible: () => visible,
+      dispose() {
+        ac.abort();
+        hide();
+        try { menuEl.remove(); } catch {}
+      },
+    };
+  }
+
+  function formatStarReceipt(usageValue, labels = {}, { includeDualHint = false, fallbackBody = '' } = {}) {
+    const rc = usageValue?.receipt;
+    if (!rc || !labels.starReceiptIntro) return fallbackBody || labels.starToastBody || '';
+    const fmt = (tpl, vars = {}) => String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ''));
+    const parts = [];
+    if (rc.searchCount > 0 && labels.starReceiptSearches) parts.push(fmt(labels.starReceiptSearches, { n: rc.searchCount, ms: rc.avgSearchMs || 18 }));
+    if (rc.agentMcpCalls > 0 && labels.starReceiptAgents) parts.push(fmt(labels.starReceiptAgents, { n: rc.agentMcpCalls }));
+    if (rc.cardsCount > 0 && labels.starReceiptMemory) parts.push(fmt(labels.starReceiptMemory, { n: rc.cardsCount }));
+    if (!parts.length) return fallbackBody || labels.starToastBody || '';
+    const dual = includeDualHint && labels.starReceiptDualHint ? ` ${labels.starReceiptDualHint}` : '';
+    return `${labels.starReceiptIntro} ${parts.join(', ')}.${dual}`;
+  }
+
+  // Single shared first-run Welcome toast for all desktop hosts.
+  function welcomeToast({
+    container = null,
+    className = 'cm-codex-star-toast',
+    agy = false,
+    onStart,
+    onDismiss,
+  } = {}) {
+    const visibleClass = agy ? 'visible' : 'open';
+    const el = container || document.createElement('div');
+    if (!container && className) el.className = className;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('data-cm-welcome-toast', '1');
+    if (!agy) el.setAttribute('data-cm-codex-welcome-toast', '1');
+    el.style.borderColor = 'var(--cm-emerald-bd, rgba(52, 211, 153, 0.38))';
+
+    const head = part('div', 'cm-cst-head');
+    const titleWrap = part('span', 'cm-cst-title');
+    const glyph = part('span', null, '✦');
+    glyph.style.cssText = 'color:var(--cm-emerald,#34d399);display:inline-flex;';
+    const titleTxt = part('span');
+    titleWrap.append(glyph, titleTxt);
+    const closeBtn = part('button', 'cm-cst-x', '✕');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close');
+    head.append(titleWrap, closeBtn);
+
+    const body = part('div', 'cm-cst-body');
+    const actions = part('div', 'cm-cst-actions');
+    const startBtn = part('button', 'cm-cst-btn primary');
+    startBtn.type = 'button';
+    const laterBtn = part('button', 'cm-cst-btn');
+    laterBtn.type = 'button';
+    if (agy) {
+      closeBtn.id = 'agy-wlt-x';
+      startBtn.id = 'agy-wlt-start';
+      laterBtn.id = 'agy-wlt-later';
+    }
+    actions.append(startBtn, laterBtn);
+    el.replaceChildren(head, body, actions);
+
+    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); hide(); onDismiss?.(true); });
+    laterBtn.addEventListener('click', (e) => { e.stopPropagation(); hide(); onDismiss?.(true); });
+    startBtn.addEventListener('click', (e) => { e.stopPropagation(); hide(); onStart?.(); });
+
+    function hide() {
+      el.classList.remove(visibleClass);
+    }
+
+    function update({ show = false, labels = {}, position = null } = {}) {
+      if (!show) { hide(); return false; }
+      const title = labels.welcomeTitle || 'Welcome to CrossMem';
+      const msg = labels.welcomeBody
+        || 'Local EmbeddingGemma 2 semantic search is preparing in the background. Connect a free Gemini API key or IDE CLI for automatic Project Memory.';
+      const start = labels.welcomeStartBtn || 'Set up (30s)';
+      const later = labels.later || labels.prefLater || 'Later';
+      if (titleTxt.textContent !== title) {
+        titleTxt.textContent = title;
+        el.setAttribute('aria-label', title);
+      }
+      if (body.textContent !== msg) body.textContent = msg;
+      if (startBtn.textContent !== start) startBtn.textContent = start;
+      if (laterBtn.textContent !== later) laterBtn.textContent = later;
+      closeBtn.setAttribute('aria-label', labels.close || 'Close');
+      position?.(el);
+      el.classList.add(visibleClass);
+      return true;
+    }
+
+    return {
+      el,
+      update,
+      hide,
+      isOpen: () => el.classList.contains(visibleClass),
+    };
+  }
+
+  // Single shared GitHub Star prompt toast (single-repo & dual-repo) for all desktop hosts.
+  function starToast({
+    container = null,
+    className = 'cm-codex-star-toast',
+    agy = false,
+    primaryRepoUrl = 'https://github.com/WiseYaroslav28/crossmem',
+    secondaryRepoUrl = 'https://github.com/WiseYaroslav28/antigravity-features-v2',
+    primaryRepoLabel = 'CrossMem',
+    secondaryRepoLabel = 'AntiGravity Features',
+    onDismiss,
+  } = {}) {
+    const visibleClass = agy ? 'visible' : 'open';
+    const el = container || document.createElement('div');
+    if (!container && className) el.className = className;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('data-cm-star-toast', '1');
+    if (!agy) el.setAttribute('data-cm-codex-star-toast', '1');
+
+    const head = part('div', 'cm-cst-head');
+    const titleWrap = part('span', 'cm-cst-title');
+    const starGlyph = part('span', null, '★');
+    starGlyph.style.cssText = 'color:#fbbf24;display:inline-flex;';
+    const titleTxt = part('span');
+    titleWrap.append(starGlyph, titleTxt);
+    const closeBtn = part('button', 'cm-cst-x', '✕');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close');
+    head.append(titleWrap, closeBtn);
+
+    const bodyEl = part('div', 'cm-cst-body');
+    const actions = part('div', 'cm-cst-actions');
+    const bothBtn = part('button', 'cm-cst-btn star');
+    bothBtn.type = 'button';
+    bothBtn.style.display = 'none';
+    const primaryBtn = part('button', 'cm-cst-btn star');
+    primaryBtn.type = 'button';
+    const secondaryBtn = part('button', 'cm-cst-btn');
+    secondaryBtn.type = 'button';
+    secondaryBtn.style.display = 'none';
+    const alreadyBtn = part('button', 'cm-cst-btn');
+    alreadyBtn.type = 'button';
+    if (agy) {
+      closeBtn.id = 'agy-star-x';
+      bothBtn.id = 'agy-star-both';
+      primaryBtn.id = 'agy-star-cta';
+      secondaryBtn.id = 'agy-star-cm';
+      alreadyBtn.id = 'agy-star-already';
+    }
+    actions.append(bothBtn, primaryBtn, secondaryBtn, alreadyBtn);
+
+    const thanksEl = part('div', 'cm-cst-thanks');
+    thanksEl.style.display = 'none';
+
+    el.replaceChildren(head, bodyEl, actions, thanksEl);
+
+    let thanksTimer = null;
+    let showingThanks = false;
+
+    function cancelThanksTimer() {
+      if (thanksTimer) { clearTimeout(thanksTimer); thanksTimer = null; }
+      showingThanks = false;
+      thanksEl.style.display = 'none';
+      head.style.display = '';
+      bodyEl.style.display = '';
+      actions.style.display = '';
+    }
+
+    function hide() {
+      cancelThanksTimer();
+      el.classList.remove(visibleClass);
+    }
+
+    function showThanks(text, durationMs = 1500, onDone = null) {
+      cancelThanksTimer();
+      if (!(durationMs > 0)) {
+        el.classList.remove(visibleClass);
+        onDone?.();
+        return;
+      }
+      showingThanks = true;
+      head.style.display = 'none';
+      bodyEl.style.display = 'none';
+      actions.style.display = 'none';
+      thanksEl.textContent = `✓ ${text || 'Thank you!'}`;
+      thanksEl.style.display = '';
+      el.classList.add(visibleClass);
+      thanksTimer = setTimeout(() => {
+        thanksTimer = null;
+        cancelThanksTimer();
+        el.classList.remove(visibleClass);
+        onDone?.();
+      }, durationMs);
+    }
+
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onDismiss?.({ openRepo: false, openBoth: false, repoUrl: '', showThanks: false, thanksMs: 0 });
+    });
+    bothBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onDismiss?.({ openRepo: true, openBoth: true, repoUrl: primaryRepoUrl, secondaryRepoUrl, showThanks: true, thanksMs: 1500 });
+    });
+    primaryBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onDismiss?.({ openRepo: true, openBoth: false, repoUrl: primaryRepoUrl, showThanks: true, thanksMs: 1500 });
+    });
+    secondaryBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onDismiss?.({ openRepo: true, openBoth: false, repoUrl: secondaryRepoUrl, showThanks: true, thanksMs: 1500 });
+    });
+    alreadyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onDismiss?.({ openRepo: false, openBoth: false, repoUrl: '', showThanks: true, thanksMs: 1200 });
+    });
+
+    function update({ show = false, both = false, labels = {}, title = '', body = '', position = null } = {}) {
+      if (showingThanks) return true;
+      if (!show) { el.classList.remove(visibleClass); return false; }
+      const nextTitle = title || labels.starToastTitle || 'Enjoying CrossMem?';
+      const nextBody = body || labels.starToastBody || 'If shared cross-IDE memory saves you time, a quick GitHub Star helps keep this open-source tool growing!';
+      if (titleTxt.textContent !== nextTitle) {
+        titleTxt.textContent = nextTitle;
+        el.setAttribute('aria-label', nextTitle);
+      }
+      if (bodyEl.textContent !== nextBody) bodyEl.textContent = nextBody;
+      if (both) {
+        bothBtn.style.display = '';
+        bothBtn.textContent = `★ ${labels.starBothBtn || 'Star both projects'}`;
+        primaryBtn.className = 'cm-cst-btn';
+        primaryBtn.textContent = `★ ${primaryRepoLabel}`;
+        secondaryBtn.style.display = '';
+        secondaryBtn.textContent = `★ ${secondaryRepoLabel}`;
+      } else {
+        bothBtn.style.display = 'none';
+        secondaryBtn.style.display = 'none';
+        primaryBtn.className = 'cm-cst-btn star';
+        primaryBtn.textContent = `★ ${labels.starCta || 'Star on GitHub'}`;
+      }
+      alreadyBtn.textContent = `✓ ${labels.starAlready || 'Already starred'}`;
+      closeBtn.setAttribute('aria-label', labels.close || 'Close');
+      position?.(el);
+      el.classList.add(visibleClass);
+      return true;
+    }
+
+    return {
+      el,
+      update,
+      hide,
+      showThanks,
+      cancelTimers: cancelThanksTimer,
+      isShowingThanks: () => showingThanks,
+      isOpen: () => el.classList.contains(visibleClass),
+    };
+  }
+
   return Object.freeze({ createButtons, createSvg, paintMemory, paintBookmarks, paintMeter, paintPane, contextAlert, observeSurface,
-    quotaPill, quotaPanel, quotaLabels, barCss, quotaCss, alertCss, agyCss });
+    panelController, smartCompactSlash, formatStarReceipt, welcomeToast, starToast, quotaPill, quotaPanel, quotaLabels, barCss, quotaCss, alertCss, agyCss });
 })();
 
 // CDP, HTTP and Codex++ share a single deadline. A late request must not
@@ -38780,12 +39466,31 @@ function mountAgyCrossmemPanel(native) {
     const compactJobs = new WeakMap();
     let compactRequest;
     let chatRevision = 0;
-    let generation = 0;
     const sessionUid = () => {
         const id = getActiveConversationId();
         return id ? 'agy:' + id : '';
     };
-    const isOpen = view => !host.hidden && (!view || controller?.state.view === view);
+    const OWNED_TRIGGER_IDS = new Set([
+        'agy-search-topbar-btn',
+        'agy-chronicle-topbar-btn',
+        'agy-ctx-mini-bar',
+        'antigravity-version-btn',
+    ]);
+    const isOwnedTrigger = (target, path) => {
+        if (Array.isArray(path) && path.some((el) => el?.id && OWNED_TRIGGER_IDS.has(el.id))) return true;
+        let cur = target;
+        while (cur && cur.nodeType === 1) {
+            if (cur.id && OWNED_TRIGGER_IDS.has(cur.id)) return true;
+            cur = cur.parentElement;
+        }
+        return false;
+    };
+    const syncCtxExpanded = (expanded) => {
+        const mini = document.getElementById('agy-ctx-mini-bar');
+        if (mini) mini.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    };
+    let shell = null;
+    const isOpen = view => Boolean(shell?.isOpen(view));
     let compactReturnGeneration = null;
     function setCompactBusy(busy) {
         const mini = document.getElementById('agy-ctx-mini-bar');
@@ -38796,32 +39501,25 @@ function mountAgyCrossmemPanel(native) {
     }
     function close() {
         compactReturnGeneration = null;
-        if (host.hidden) return;
-        generation++;
-        host.hidden = true;
-        if (anchor?.id === 'agy-ctx-mini-bar') anchor.setAttribute('aria-expanded', 'false');
-        window.__agy_sync_portal_overlay?.();
+        shell?.close();
     }
     function onSharedClose() {
-        const pending = isOpen('compact') && controller.state.compactLoading;
+        const pending = isOpen('compact') && controller?.state.compactLoading;
         close();
         // Only the shared controller knows if the user opted in to reopening.
         // Any further navigation or explicit dismissal invalidates this close.
-        if (pending) compactReturnGeneration = generation;
+        if (pending && shell) compactReturnGeneration = shell.getGeneration();
     }
     function onCompactReady() {
-        if (compactReturnGeneration !== generation) return;
+        if (!shell || compactReturnGeneration !== shell.getGeneration()) return;
         compactReturnGeneration = null;
         if (!host.hidden || !host.isConnected || events.signal.aborted ||
             !activeUid || activeUid !== sessionUid() || controller?.state.view !== 'compact' ||
             !toolkit.canRevealCompact()) return;
         // Reveal the already rendered result. Calling setView/open here could
         // repeat the provider request or dismiss a menu the user just opened.
-        host.hidden = false;
         root.scrollTop = 0;
-        if (anchor?.id === 'agy-ctx-mini-bar') anchor.setAttribute('aria-expanded', 'true');
-        position();
-        window.__agy_sync_portal_overlay?.();
+        shell.restore(anchor);
     }
     function position() {
         if (host.hidden) return;
@@ -39231,12 +39929,7 @@ function mountAgyCrossmemPanel(native) {
                             : undefined,
                     };
                 }
-                if (wasOpen) {
-                    host.hidden = false;
-                    if (anchor?.id === 'agy-ctx-mini-bar') anchor.setAttribute('aria-expanded', 'true');
-                    position();
-                    window.__agy_sync_portal_overlay?.();
-                }
+                if (wasOpen) shell?.restore(anchor);
             }
             await navigator.clipboard.writeText(toolkit.formatAgySlashCompactPaste(meta?.fullPromptText || text));
             return { ok: true, message: strings().copied };
@@ -39293,21 +39986,20 @@ function mountAgyCrossmemPanel(native) {
         activeUid = sessionUid();
         controller.setContext({ sessionUid: activeUid, isNewEmptyChat: !activeUid, hostSource: 'agy' });
     }
-    async function open(view, trigger, options = {}) {
-        onRouteChange();
-        if (!options.forceOpen && isOpen(view) && trigger === anchor && (!options.settingsTab || options.settingsTab === controller.state.settingsTab)) { close(); return; }
-        toolkit.closePopovers();
-        anchor = trigger || document.getElementById('antigravity-version-btn');
-        host.hidden = false;
-        host.dataset.view = view;
-        if (anchor?.id === 'agy-ctx-mini-bar') anchor.setAttribute('aria-expanded', 'true');
-        position();
-        window.__agy_sync_portal_overlay?.();
-        const requestId = ++generation;
-        if (!controller) {
+    shell = window.crossmemDesktop.panelController({
+        getView: () => controller?.state.view || '',
+        getSubTab: () => controller?.state.settingsTab || '',
+        beforeCheck: () => {
+            onRouteChange();
+        },
+        beforeOpen: () => {
+            toolkit.closePopovers({ keepPanel: true });
+        },
+        ensureMounted: (view, options) => {
+            if (controller) return { mountedNow: false };
             activeUid = sessionUid();
             controller = window.mountCrossmemUnifiedUi(adapter, {
-                hostSource: 'agy', styleRoot: shadow, root, initialView: view === 'context' ? 'context' : 'settings',
+                hostSource: 'agy', styleRoot: shadow, root, initialView: view || 'chronicle',
                 initialSessionUid: activeUid, allowSessionPicker: false, hideTopbar: true,
                 onClose: onSharedClose,
                 onCompactReady,
@@ -39321,34 +40013,75 @@ function mountAgyCrossmemPanel(native) {
                     position();
                 },
             });
+            if (options?.settingsTab) controller.state.settingsTab = options.settingsTab;
             syncLanguage();
             if (view === 'context') {
                 void controller.init(nativeOverview(activeUid));
+            } else {
+                controller.render?.();
+            }
+            root.scrollTop = 0;
+            return { mountedNow: true };
+        },
+        setView: (view, options) => {
+            const res = controller.setView(view, options);
+            if (res === false) return false;
+            root.scrollTop = 0;
+            return true;
+        },
+        show: (view, trigger) => {
+            anchor = trigger || document.getElementById('antigravity-version-btn');
+            if (view) host.dataset.view = view;
+            host.hidden = false;
+            syncCtxExpanded(anchor?.id === 'agy-ctx-mini-bar');
+            window.__agy_sync_portal_overlay?.();
+        },
+        hide: () => {
+            host.hidden = true;
+            syncCtxExpanded(false);
+            window.__agy_sync_portal_overlay?.();
+        },
+        position: () => position(),
+        afterShow: async (view, options, ctx) => {
+            if (view === 'search') root.querySelector?.('input')?.focus();
+            if (ctx.mountedNow) {
+                if (view === 'context') {
+                    void controller.loadOverview(true);
+                    return;
+                }
+                await controller.init();
+                if (!ctx.isFresh() || activeUid !== sessionUid()) return;
+                if (view === 'compact' && (options?.autoSubmit || options?.forceRefresh) && !controller.state.compactLoading) {
+                    controller.setView(view, options);
+                } else if (view === 'settings' && options?.settingsTab && controller.state.settingsTab !== options.settingsTab) {
+                    controller.setView(view, options);
+                }
+                if (view === 'search') root.querySelector?.('input')?.focus();
+                ctx.reposition();
+                return;
+            }
+            if (view === 'context') {
                 void controller.loadOverview(true);
                 return;
             }
-            await controller.init();
-        } else if (view !== 'context') {
             await controller.loadOverview(true);
-        }
-        if (generation !== requestId || !isOpen() || activeUid !== sessionUid()) return;
-        controller.setView(view, options);
-        if (view === 'context') void controller.loadOverview(true);
-        root.scrollTop = 0;
-        if (view === 'search') root.querySelector('input')?.focus();
+            if (!ctx.isFresh() || activeUid !== sessionUid()) return;
+            ctx.reposition();
+        },
+        canClose: () => !(isOpen('compact') && controller?.state.compactLoading),
+        isInsidePanel: (_target, path) => Array.isArray(path) && path.includes(host),
+        isOwnedTrigger,
+        onEscapeCheck: () => !controller?.state.showTour && !controller?.state.langMenuOpen,
+        focusOnEscape: true,
+        signal: events.signal,
+    });
+
+    async function open(view, trigger, options = {}) {
+        const nextTrigger = trigger || document.getElementById('antigravity-version-btn');
+        return shell.open(view, nextTrigger, options);
     }
 
     window.addEventListener('resize', position, { signal: events.signal });
-    document.addEventListener('pointerdown', e => {
-        if (isOpen('compact') && controller.state.compactLoading) return;
-        if (isOpen() && !e.composedPath().includes(host) && !anchor?.contains(e.target)) close();
-    }, { capture: true, signal: events.signal });
-    document.addEventListener('keydown', e => {
-        if (!e.defaultPrevented && isOpen() && e.key === 'Escape' && !controller.state.showTour && !controller.state.langMenuOpen) {
-            close();
-            anchor?.focus();
-        }
-    }, { signal: events.signal });
     return { open, close, isOpen, onRouteChange, syncLanguage, refreshContext,
         remoteSsh: !!remoteSsh, setHostReachable: available => setReachable(hostOrigin, available),
         knownTitle: id => titleParent === getUrlConversationId() && knownTitles.get(id),
@@ -41219,8 +41952,6 @@ function initToolkitFeatures() {
         return '[/compact](slashCommand;compact) \n' + raw;
     }
 
-    const SMART_COMPACT_CMD_RE = /^\/smart-?compact(?:\s+(auto|now|fast|авто))?\s*$/i;
-
     function clearActiveComposerEl(box) {
         if (!box) return false;
         try {
@@ -41809,10 +42540,8 @@ function initToolkitFeatures() {
     // One-time polite GitHub Star prompt (localized in all 12 languages, shown after 3 days of active use, persisted forever on any action)
     const AGY_STAR_MIN_AGE_MS = 72 * 60 * 60 * 1000; // 3 days (72 hours)
     let starPromptTimer = null;
-    let starThanksTimer = null;
     let starPromptRetries = 0;
     let starPromptShownInSession = false;
-    let starToastShowingThanks = false;
     let lastUserActivityAt = 0;
 
     const onStarUserActivity = () => { lastUserActivityAt = Date.now(); };
@@ -41833,20 +42562,51 @@ function initToolkitFeatures() {
         }
     }
 
+    const agyRepoUrl = 'https://github.com/' + ((typeof AGY_GITHUB_REPO === 'string' && AGY_GITHUB_REPO)
+        ? AGY_GITHUB_REPO
+        : 'WiseYaroslav28/antigravity-features-v2');
+    const cmRepoUrl = 'https://github.com/WiseYaroslav28/crossmem';
+
+    const welcomeCard = desktop.welcomeToast({
+        container: welcomeToast,
+        agy: true,
+        onDismiss: () => dismissWelcomeToastAgy(true),
+        onStart: () => {
+            dismissWelcomeToastAgy(false);
+            const btn = document.getElementById('agy-chronicle-topbar-btn') || document.getElementById('antigravity-version-btn');
+            window.__agy_crossmem_panel?.open('wizard', btn, { forceOpen: true });
+        },
+    });
+
+    const starCard = desktop.starToast({
+        container: starToast,
+        agy: true,
+        primaryRepoUrl: agyRepoUrl,
+        secondaryRepoUrl: cmRepoUrl,
+        primaryRepoLabel: 'AntiGravity Features',
+        secondaryRepoLabel: 'CrossMem',
+        onDismiss: ({ openRepo, openBoth, repoUrl, secondaryRepoUrl, thanksMs }) => {
+            if (openBoth) {
+                openExternalUrl(repoUrl);
+                setTimeout(() => openExternalUrl(secondaryRepoUrl), 220);
+            } else if (openRepo && repoUrl) {
+                openExternalUrl(repoUrl);
+            }
+            dismissStarPromptForever(thanksMs || 0);
+        },
+    });
+
     function cancelStarPromptTimers() {
         if (starPromptTimer) {
             clearTimeout(starPromptTimer);
             starPromptTimer = null;
         }
-        if (starThanksTimer) {
-            clearTimeout(starThanksTimer);
-            starThanksTimer = null;
-        }
+        starCard.cancelTimers();
     }
 
     function dismissWelcomeToastAgy(deferWizard) {
         agyWelcomeShownInSession = true;
-        welcomeToast.classList.remove('visible');
+        welcomeCard.hide();
         syncNativePortalOverlay();
         try {
             fetch('http://127.0.0.1:39229/api/ui-prefs', {
@@ -41861,30 +42621,11 @@ function initToolkitFeatures() {
         } catch (e) {}
     }
 
-    function renderAgyWelcomeToast() {
-        const shared = getCrossmemUiStrings();
-        const title = shared.welcomeTitle || 'Welcome to CrossMem';
-        const body = shared.welcomeBody
-            || 'Local EmbeddingGemma 2 semantic search is preparing in the background on CPU. Connect a free Gemini API key or IDE CLI in 30s for automatic Project Memory.';
-        const startLbl = shared.welcomeStartBtn || 'Set up (30s)';
-        const laterLbl = shared.prefLater || 'Later';
-        welcomeToast.innerHTML = `
-            <div class="agy-star-toast-head">
-                <span class="agy-star-toast-title"><span style="color:var(--cm-emerald);display:inline-flex;">✦</span><span>${escapeHtmlSafe(title)}</span></span>
-                <span class="agy-ctx-pop-close" id="agy-wlt-x" role="button" tabindex="0">✕</span>
-            </div>
-            <div class="agy-ctx-alert-body">${escapeHtmlSafe(body)}</div>
-            <div class="agy-star-toast-actions">
-                <button type="button" class="agy-mini-btn star-cta" id="agy-wlt-start" style="border-color:var(--cm-emerald-bd);background:var(--cm-emerald-bg);color:var(--cm-emerald);"><span>${escapeHtmlSafe(startLbl)}</span></button>
-                <button type="button" class="agy-mini-btn" id="agy-wlt-later">${escapeHtmlSafe(laterLbl)}</button>
-            </div>
-        `;
-        welcomeToast.querySelector('#agy-wlt-x')?.addEventListener('click', () => dismissWelcomeToastAgy(true));
-        welcomeToast.querySelector('#agy-wlt-later')?.addEventListener('click', () => dismissWelcomeToastAgy(true));
-        welcomeToast.querySelector('#agy-wlt-start')?.addEventListener('click', () => {
-            dismissWelcomeToastAgy(false);
-            const btn = document.getElementById('agy-chronicle-topbar-btn') || document.getElementById('antigravity-version-btn');
-            window.__agy_crossmem_panel?.open('wizard', btn, { forceOpen: true });
+    function renderAgyWelcomeToast(positionFn = null) {
+        welcomeCard.update({
+            show: true,
+            labels: getCrossmemUiStrings(),
+            position: positionFn,
         });
     }
 
@@ -41894,24 +42635,7 @@ function initToolkitFeatures() {
         const controlsEl = document.getElementById('antigravity-topbar-controls');
         if (!controlsEl || controlsEl.getBoundingClientRect().width <= 0) return;
         agyWelcomeShownInSession = true;
-        renderAgyWelcomeToast();
-        positionDropdownUnderAnchor(welcomeToast, document.getElementById('agy-chronicle-topbar-btn') || controlsEl, 340);
-        welcomeToast.classList.add('visible');
-    }
-
-    function buildAgyStarReceiptBody() {
-        const uv = lastAgyUsageValue;
-        const rc = uv?.receipt;
-        const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
-        const fmt = (tpl, vars = {}) => String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ''));
-        if (!rc || !shared.starReceiptIntro) return tk('starBody');
-        const parts = [];
-        if (rc.searchCount > 0) parts.push(fmt(shared.starReceiptSearches, { n: rc.searchCount, ms: rc.avgSearchMs || 18 }));
-        if (rc.agentMcpCalls > 0) parts.push(fmt(shared.starReceiptAgents, { n: rc.agentMcpCalls }));
-        if (rc.cardsCount > 0) parts.push(fmt(shared.starReceiptMemory, { n: rc.cardsCount }));
-        if (!parts.length) return tk('starBody');
-        const dual = shared.starReceiptDualHint ? ` ${shared.starReceiptDualHint}` : '';
-        return `${shared.starReceiptIntro} ${parts.join(', ')}.${dual}`;
+        renderAgyWelcomeToast((el) => positionDropdownUnderAnchor(el, document.getElementById('agy-chronicle-topbar-btn') || controlsEl, 340));
     }
 
     function dismissStarPromptForever(showThanksMs) {
@@ -41925,68 +42649,29 @@ function initToolkitFeatures() {
             }).catch(() => {});
         } catch (e) {}
         if (showThanksMs > 0) {
-            starToastShowingThanks = true;
-            starToast.innerHTML = `<div class="agy-star-thanks">✓ ${tk('starThanks')}</div>`;
-            starThanksTimer = setTimeout(() => {
-                starThanksTimer = null;
-                starToastShowingThanks = false;
-                starToast.classList.remove('visible');
-            }, showThanksMs);
+            starCard.showThanks(tk('starThanks'), showThanksMs);
         } else {
-            starToastShowingThanks = false;
-            starToast.classList.remove('visible');
+            starCard.hide();
         }
     }
 
-    function renderStarToast() {
-        if (starToastShowingThanks) return;
-        const repoSlug = (typeof AGY_GITHUB_REPO === 'string' && AGY_GITHUB_REPO)
-            ? AGY_GITHUB_REPO
-            : 'WiseYaroslav28/antigravity-features-v2';
-        const agyRepoUrl = 'https://github.com/' + repoSlug;
-        const cmRepoUrl = 'https://github.com/WiseYaroslav28/crossmem';
+    function renderStarToast(positionFn = null) {
         const shared = getCrossmemUiStrings();
-        const bothLbl = shared.starBothBtn || 'Star both projects';
-        const bodyTxt = buildAgyStarReceiptBody();
-        starToast.innerHTML = `
-            <div class="agy-star-toast-head">
-                <span class="agy-star-toast-title"><span style="color:#fbbf24;display:inline-flex;">${AGY_CTX_ICONS.star}</span><span>${tk('starTitle')}</span></span>
-                <span class="agy-ctx-pop-close" id="agy-star-x" role="button" tabindex="0">✕</span>
-            </div>
-            <div class="agy-ctx-alert-body">${escapeHtmlSafe(bodyTxt)}</div>
-            <div class="agy-star-toast-actions" style="flex-wrap:wrap;">
-                <button type="button" class="agy-mini-btn star-cta" id="agy-star-both">${AGY_CTX_ICONS.star}<span>${escapeHtmlSafe(bothLbl)}</span></button>
-                <button type="button" class="agy-mini-btn" id="agy-star-cta">★ AntiGravity Features</button>
-                <button type="button" class="agy-mini-btn" id="agy-star-cm">★ CrossMem</button>
-                <button type="button" class="agy-mini-btn" id="agy-star-already">✓ ${tk('starAlready')}</button>
-            </div>
-        `;
-        const xBtn = starToast.querySelector('#agy-star-x');
-        const bothBtn = starToast.querySelector('#agy-star-both');
-        const ctaBtn = starToast.querySelector('#agy-star-cta');
-        const cmBtn = starToast.querySelector('#agy-star-cm');
-        const alreadyBtn = starToast.querySelector('#agy-star-already');
-        if (xBtn) xBtn.addEventListener('click', () => dismissStarPromptForever(0));
-        if (alreadyBtn) alreadyBtn.addEventListener('click', () => dismissStarPromptForever(1200));
-        if (bothBtn) {
-            bothBtn.addEventListener('click', () => {
-                openExternalUrl(agyRepoUrl);
-                setTimeout(() => openExternalUrl(cmRepoUrl), 220);
-                dismissStarPromptForever(1500);
-            });
-        }
-        if (ctaBtn) {
-            ctaBtn.addEventListener('click', () => {
-                openExternalUrl(agyRepoUrl);
-                dismissStarPromptForever(1500);
-            });
-        }
-        if (cmBtn) {
-            cmBtn.addEventListener('click', () => {
-                openExternalUrl(cmRepoUrl);
-                dismissStarPromptForever(1500);
-            });
-        }
+        const bodyTxt = desktop.formatStarReceipt(lastAgyUsageValue, shared, {
+            includeDualHint: true,
+            fallbackBody: tk('starBody'),
+        });
+        starCard.update({
+            show: true,
+            both: true,
+            labels: {
+                ...shared,
+                starToastTitle: tk('starTitle') || shared.starToastTitle,
+                starAlready: tk('starAlready') || shared.starAlready,
+            },
+            body: bodyTxt,
+            position: positionFn,
+        });
     }
 
     function scheduleStarPrompt(delayMs) {
@@ -42031,9 +42716,7 @@ function initToolkitFeatures() {
                 return;
             }
             starPromptShownInSession = true;
-            renderStarToast();
-            positionDropdownUnderAnchor(starToast, controlsEl, 348);
-            starToast.classList.add('visible');
+            renderStarToast((el) => positionDropdownUnderAnchor(el, controlsEl, 348));
         }, delayMs);
     }
 
@@ -43432,9 +44115,12 @@ function initToolkitFeatures() {
             closeQuotaPopover();
         }
         if (next.starPromptDone) {
-            cancelStarPromptTimers();
-            if (!starToastShowingThanks) {
-                starToast.classList.remove('visible');
+            if (!starCard.isShowingThanks()) {
+                cancelStarPromptTimers();
+                starCard.hide();
+            } else if (starPromptTimer) {
+                clearTimeout(starPromptTimer);
+                starPromptTimer = null;
             }
         }
         if (isSpotlightAlreadySeen(next)) {
@@ -43686,323 +44372,42 @@ function initToolkitFeatures() {
         return true;
     }
 
-    function matchSmartCompactSlashPrefix(rawText) {
-        const s = String(rawText || '').replace(/\u200B/g, '').trim();
-        if (!s.startsWith('/') || s.length < 3 || /\r|\n/.test(s)) return null;
-        const parts = s.slice(1).split(/\s+/);
-        if (parts.length > 2) return null;
-        const cmd = parts[0].toLowerCase().replace(/-/g, '');
-        if (!cmd.startsWith('sm') || !'smartcompact'.startsWith(cmd)) return null;
-        if (parts.length === 1) {
-            return { exact: cmd === 'smartcompact', defaultIdx: 0 };
-        }
-        const arg = parts[1].toLowerCase();
-        const autoWords = ['auto', 'авто', 'now', 'fast'];
-        if (!autoWords.some((w) => w.startsWith(arg))) return null;
-        return { exact: cmd === 'smartcompact' && autoWords.includes(arg), defaultIdx: 1 };
-    }
-
-    const slashMenuEl = document.createElement('div');
-    slashMenuEl.id = 'agy-cm-slash-menu';
-    slashMenuEl.setAttribute('role', 'listbox');
-    slashMenuEl.setAttribute('translate', 'no');
-    slashMenuEl.style.cssText = [
-        'position:fixed', 'z-index:2147483647', 'display:none', 'flex-direction:column', 'gap:3px',
-        'padding:6px', 'border-radius:12px', 'background:var(--cm-surface)', 'color:var(--cm-fg)',
-        'border:1px solid var(--cm-emerald-bd)', 'box-shadow:0 16px 40px rgba(0,0,0,0.55)',
-        'font:12.5px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
-        'box-sizing:border-box', 'pointer-events:auto', 'user-select:none'
-    ].join(';');
-    if (document.body) document.body.appendChild(slashMenuEl);
-    let slashMenuVisible = false;
-    let slashMenuIdx = 0;
-    let slashDismissedRaw = '';
-    let slashLastRaw = '';
-
-    function hideSmartCompactSlashMenu() {
-        if (!slashMenuVisible && slashMenuEl.style.display === 'none') return;
-        slashMenuVisible = false;
-        slashMenuEl.style.display = 'none';
-    }
-
-    function executeSmartCompactFromSlash(box, autoMode) {
-        hideSmartCompactSlashMenu();
-        slashDismissedRaw = '';
-        if (box) clearActiveComposerEl(box);
-        const trigger = document.getElementById('agy-ctx-mini-bar') || document.getElementById('antigravity-version-btn');
-        void window.__agy_crossmem_panel?.open('compact', trigger, {
-            forceOpen: true,
-            fromSlashCommand: true,
-            autoSubmit: Boolean(autoMode),
-        });
-    }
-
-    function renderSmartCompactSlashMenu(box) {
-        const shared = window.CROSSMEM_I18N?.strings?.[getSavedLanguage()] || window.CROSSMEM_I18N?.strings?.en || {};
-        const items = [
-            {
-                icon: '✂',
-                cmd: '/smartcompact',
-                desc: shared.slashSmartCompactDesc || 'CrossMem Smart Compact (review theses & compact in 1 click)',
-                auto: false,
-            },
-            {
-                icon: '⚡',
-                cmd: '/smartcompact auto',
-                desc: shared.slashSmartCompactAutoDesc || 'Analyze and automatically compact this chat immediately',
-                auto: true,
-            },
-        ];
-        slashMenuEl.replaceChildren();
-        items.forEach((it, idx) => {
-            const active = idx === slashMenuIdx;
-            const row = document.createElement('button');
-            row.type = 'button';
-            row.setAttribute('role', 'option');
-            row.setAttribute('aria-selected', String(active));
-            row.setAttribute('data-cm-slash-opt', it.auto ? 'auto' : 'review');
-            row.style.cssText = [
-                'display:flex', 'align-items:center', 'justify-content:space-between', 'gap:10px',
-                'width:100%', 'padding:7px 10px', 'border-radius:8px', 'border:none', 'cursor:pointer',
-                'text-align:left', 'font:inherit', 'color:var(--cm-fg)',
-                active ? 'background:var(--cm-emerald-bg);outline:1px solid var(--cm-emerald-bd)' : 'background:transparent'
-            ].join(';');
-            const left = document.createElement('span');
-            left.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;';
-            const badge = document.createElement('span');
-            badge.textContent = it.icon;
-            badge.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--cm-emerald-bg);color:var(--cm-emerald);font-size:11.5px;flex-shrink:0;';
-            const title = document.createElement('strong');
-            title.textContent = it.cmd;
-            title.style.cssText = 'color:var(--cm-fg);font-weight:600;white-space:nowrap;flex-shrink:0;';
-            const desc = document.createElement('span');
-            desc.textContent = it.desc;
-            desc.style.cssText = 'color:var(--cm-muted);font-size:11.8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-            left.append(badge, title, desc);
-            const kbd = document.createElement('span');
-            kbd.textContent = active ? '↵' : '';
-            kbd.style.cssText = 'color:var(--cm-emerald);font-size:11.5px;font-weight:700;flex-shrink:0;';
-            row.append(left, kbd);
-            row.addEventListener('pointerenter', () => {
-                if (slashMenuIdx !== idx) {
-                    slashMenuIdx = idx;
-                    renderSmartCompactSlashMenu(box);
-                }
-            });
-            row.addEventListener('pointerdown', (ev) => {
-                ev.preventDefault();
-                ev.stopPropagation();
-            });
-            row.addEventListener('click', (ev) => {
-                ev.preventDefault();
-                ev.stopPropagation();
-                executeSmartCompactFromSlash(box, it.auto);
-            });
-            slashMenuEl.appendChild(row);
-        });
-
-        let anchorRect = box.getBoundingClientRect();
-        for (let p = box.parentElement; p && p !== document.body; p = p.parentElement) {
-            if (p.matches('form, [data-testid="chat-composer"], [data-testid="composer"], [data-testid="agent-input-box"]')) {
-                anchorRect = p.getBoundingClientRect();
-                break;
-            }
-        }
-        // If AntiGravity's native `/` popup is visible right above the composer, stack cleanly right above it
-        let topEdge = anchorRect.top;
-        for (const pop of document.querySelectorAll('[role="listbox"], [role="menu"]')) {
-            if (pop === slashMenuEl || pop.closest('#agy-crossmem-panel, #agy-ctx-popover, #agy-bm-popover')) continue;
-            const r = pop.getBoundingClientRect();
-            if (r.width > 180 && r.height > 24 && r.bottom <= anchorRect.top + 18 && r.bottom >= anchorRect.top - 48) {
-                topEdge = Math.min(topEdge, r.top);
-            }
-        }
-        const width = Math.min(540, Math.max(300, Math.round(anchorRect.width)));
-        const leftPx = Math.max(10, Math.min(Math.round(anchorRect.left), window.innerWidth - width - 10));
-        const bottomPx = Math.max(12, Math.round(window.innerHeight - topEdge + 6));
-        slashMenuEl.style.width = width + 'px';
-        slashMenuEl.style.left = leftPx + 'px';
-        slashMenuEl.style.bottom = bottomPx + 'px';
-        slashMenuEl.style.top = 'auto';
-        slashMenuEl.style.display = 'flex';
-        slashMenuVisible = true;
-    }
-
-    function syncSmartCompactSlashMenu() {
-        if (window.self !== window.top || !window.__agy_crossmem_panel?.open) {
-            hideSmartCompactSlashMenu();
-            return;
-        }
-        const box = findActiveComposerEl();
-        if (!box || composerHasAttachments(box)) {
-            hideSmartCompactSlashMenu();
-            return;
-        }
-        const raw = ((box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
-            ? String(box.value || '')
-            : String(box.innerText || box.textContent || '')).replace(/\u200B/g, '');
-        if (slashDismissedRaw && raw.trim() !== slashDismissedRaw) slashDismissedRaw = '';
-        if (slashDismissedRaw && raw.trim() === slashDismissedRaw) {
-            hideSmartCompactSlashMenu();
-            return;
-        }
-        const hit = matchSmartCompactSlashPrefix(raw);
-        if (!hit) {
-            slashLastRaw = '';
-            hideSmartCompactSlashMenu();
-            return;
-        }
-        if (raw.trim() !== slashLastRaw) {
-            slashLastRaw = raw.trim();
-            slashMenuIdx = hit.defaultIdx;
-        }
-        if (document.body && !slashMenuEl.isConnected) document.body.appendChild(slashMenuEl);
-        renderSmartCompactSlashMenu(box);
-    }
-
-    function tryInterceptSmartCompactSubmission(e, box) {
-        if (!box || !window.__agy_crossmem_panel?.open || composerHasAttachments(box)) return false;
-        const raw = (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
-            ? String(box.value || '')
-            : String(box.innerText || box.textContent || '');
-        const match = raw.replace(/\u200B/g, '').trim().match(SMART_COMPACT_CMD_RE);
-        if (!match && !slashMenuVisible) return false;
-        const autoMode = match ? Boolean(match[1]) : (slashMenuIdx === 1);
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-        executeSmartCompactFromSlash(box, autoMode);
-        return true;
-    }
-
-    const onSmartCompactComposerInput = () => {
-        syncSmartCompactSlashMenu();
-    };
-
-    const onSmartCompactComposerKeydown = (e) => {
-        if (window.self !== window.top || !e || e.isComposing || e.keyCode === 229) return;
-        if (slashMenuVisible) {
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                e.stopPropagation();
-                if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-                slashMenuIdx = slashMenuIdx === 0 ? 1 : 0;
-                const box = findActiveComposerEl();
-                if (box) renderSmartCompactSlashMenu(box);
-                return;
-            }
-            if (e.key === 'Escape') {
-                const box = findActiveComposerEl();
-                if (box) {
-                    const raw = (box.tagName === 'TEXTAREA' || box.tagName === 'INPUT') ? box.value : (box.innerText || box.textContent || '');
-                    slashDismissedRaw = String(raw || '').replace(/\u200B/g, '').trim();
-                }
-                hideSmartCompactSlashMenu();
-                return;
-            }
-            if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
-                const box = findActiveComposerEl();
-                if (box && (e.target === box || box.contains(e.target))) {
-                    tryInterceptSmartCompactSubmission(e, box);
-                    return;
+    const slashMenu = desktop.smartCompactSlash({
+        mountTarget: document.body,
+        id: 'agy-cm-slash-menu',
+        isActive: () => window.self === window.top && Boolean(window.__agy_crossmem_panel?.open),
+        getLabels: () => getCrossmemUiStrings(),
+        getEditor: () => findActiveComposerEl(),
+        readText: (box) => {
+            if (!box || composerHasAttachments(box)) return null;
+            return ((box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
+                ? String(box.value || '')
+                : String(box.innerText || box.textContent || '')).replace(/\u200B/g, '');
+        },
+        clearEditor: (box) => clearActiveComposerEl(box),
+        getAnchorRect: (box) => {
+            for (let p = box.parentElement; p && p !== document.body; p = p.parentElement) {
+                if (p.matches('form, [data-testid="chat-composer"], [data-testid="composer"], [data-testid="agent-input-box"]')) {
+                    return p.getBoundingClientRect();
                 }
             }
-        }
-        if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
-        const box = findActiveComposerEl();
-        if (!box || (e.target !== box && !box.contains(e.target))) return;
-        tryInterceptSmartCompactSubmission(e, box);
-    };
-
-    const NATIVE_SMART_COMPACT_OPT_RE = /^(?:smartcompact|mcp:crossmem:crossmem-compact|crossmem-compact)(?:\s|$)/i;
-    let lastNativeSmartCompactInterceptAt = 0;
-    let lastNativeSmartCompactTarget = null;
-
-    function findNativeSmartCompactMenuOption(target, box) {
-        if (!target || typeof target.closest !== 'function' || !box) return null;
-        if (slashMenuEl.contains(target) || box.contains(target)) return null;
-        if (target.closest('#agy-crossmem-panel, #agy-ctx-popover, #agy-bm-popover, #antigravity-topbar-controls')) return null;
-        const directOpt = target.closest('[role="option"], [role="menuitem"], button, li');
-        if (directOpt && !directOpt.contains(slashMenuEl) && !directOpt.contains(box)) {
-            const txt = String(directOpt.textContent || '').replace(/\s+/g, ' ').trim();
-            if (txt && txt.length <= 320 && NATIVE_SMART_COMPACT_OPT_RE.test(txt)) return directOpt;
-        }
-        // AntiGravity 2.x slash popup rows can be clickable <div>s without role="option"
-        let el = target.nodeType === 1 ? target : target.parentElement;
-        for (let depth = 0; el && el !== document.body && depth < 6; depth++, el = el.parentElement) {
-            if (el.contains(box) || el.contains(slashMenuEl)) break;
-            const txt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
-            if (!txt || txt.length > 320 || !NATIVE_SMART_COMPACT_OPT_RE.test(txt)) continue;
-            const r = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
-            if (!r || (r.height > 14 && r.height < 96 && r.width > 80) || (r.width === 0 && r.height === 0)) return el;
-        }
-        return null;
-    }
-
-    const onNativeSmartCompactOptionEvent = (e) => {
-        if (window.self !== window.top || !e || !e.target?.closest) return;
-        if (slashMenuEl.contains(e.target)) return;
-        const now = Date.now();
-        if (now - lastNativeSmartCompactInterceptAt < 450 && e.type !== 'pointerdown') {
-            const sameTarget = lastNativeSmartCompactTarget
-                && (e.target === lastNativeSmartCompactTarget || lastNativeSmartCompactTarget.contains?.(e.target));
-            if (sameTarget) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-                return;
-            }
-        }
-        const box = findActiveComposerEl();
-        if (!box || !window.__agy_crossmem_panel?.open) return;
-        const raw = ((box.tagName === 'TEXTAREA' || box.tagName === 'INPUT')
-            ? String(box.value || '')
-            : String(box.innerText || box.textContent || '')).replace(/\u200B/g, '').trim();
-        if (!raw.startsWith('/')) return;
-        const nativeOpt = findNativeSmartCompactMenuOption(e.target, box);
-        if (!nativeOpt) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-        lastNativeSmartCompactTarget = nativeOpt;
-        if (now - lastNativeSmartCompactInterceptAt >= 450) {
-            lastNativeSmartCompactInterceptAt = now;
-            executeSmartCompactFromSlash(box, false);
-        }
-    };
-
-    const onSmartCompactComposerSendClick = (e) => {
-        if (window.self !== window.top || !e || !e.target?.closest) return;
-        if (slashMenuEl.contains(e.target)) return;
-        if (Date.now() - lastNativeSmartCompactInterceptAt < 450 && lastNativeSmartCompactTarget
-            && (e.target === lastNativeSmartCompactTarget || lastNativeSmartCompactTarget.contains?.(e.target))) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-            return;
-        }
-        const clickedBtn = e.target.closest('button, [role="button"]');
-        if (!clickedBtn || clickedBtn.closest('#agy-crossmem-panel, #antigravity-topbar-controls, #agy-ctx-popover, #agy-bm-popover')) {
-            if (slashMenuVisible) {
-                const box = findActiveComposerEl();
-                if (!box || (e.target !== box && !box.contains(e.target))) hideSmartCompactSlashMenu();
-            }
-            return;
-        }
-        const box = findActiveComposerEl();
-        if (!box) return;
-        const sendBtn = findActiveComposerSendButton(box);
-        if (sendBtn && (clickedBtn === sendBtn || sendBtn.contains(clickedBtn))) {
-            tryInterceptSmartCompactSubmission(e, box);
-        }
-    };
-    window.addEventListener('input', onSmartCompactComposerInput, true);
-    window.addEventListener('keyup', onSmartCompactComposerInput, true);
-    window.addEventListener('keydown', onSmartCompactComposerKeydown, true);
-    window.addEventListener('pointerdown', onNativeSmartCompactOptionEvent, true);
-    window.addEventListener('mousedown', onNativeSmartCompactOptionEvent, true);
-    window.addEventListener('click', onNativeSmartCompactOptionEvent, true);
-    window.addEventListener('click', onSmartCompactComposerSendClick, true);
+            return box.getBoundingClientRect();
+        },
+        isIgnoredPopup: (pop) => Boolean(pop.closest('#agy-crossmem-panel, #agy-ctx-popover, #agy-bm-popover')),
+        isIgnoredTarget: (target) => Boolean(target.closest?.('#agy-crossmem-panel, #agy-ctx-popover, #agy-bm-popover, #antigravity-topbar-controls')),
+        isSendButton: (clickedBtn, box) => {
+            const sendBtn = findActiveComposerSendButton(box);
+            return Boolean(sendBtn && (clickedBtn === sendBtn || sendBtn.contains(clickedBtn)));
+        },
+        onExecute: (_box, autoMode) => {
+            const trigger = document.getElementById('agy-ctx-mini-bar') || document.getElementById('antigravity-version-btn');
+            void window.__agy_crossmem_panel?.open('compact', trigger, {
+                forceOpen: true,
+                fromSlashCommand: true,
+                autoSubmit: Boolean(autoMode),
+            });
+        },
+    });
 
     const onChatSearchGlobalKeydown = (e) => {
         if (window.self !== window.top) return;
@@ -44090,7 +44495,7 @@ function initToolkitFeatures() {
             if (ctxToast.classList.contains('visible') && lastContextData) {
                 maybeTriggerThresholdToast(lastContextData);
             }
-            if (starToast.classList.contains('visible') && !starToastShowingThanks) {
+            if (starToast.classList.contains('visible') && !starCard.isShowingThanks()) {
                 renderStarToast();
             }
             if (welcomeToast.classList.contains('visible')) {
@@ -44119,16 +44524,16 @@ function initToolkitFeatures() {
         },
         toggleBookmarksPopover: toggleBookmarksPopover,
         openChatSearch: openChatSearchModal,
-        closePopovers: () => {
+        closePopovers: (opts) => {
             ctxLangMode = false;
             ctxPopover.classList.remove('open', 'is-lang-menu');
             closeQuotaPopover();
             closePromptDrawer();
-            window.__agy_crossmem_panel?.close();
-            if (!starToastShowingThanks) {
-                starToast.classList.remove('visible');
+            if (!opts?.keepPanel) window.__agy_crossmem_panel?.close();
+            if (!starCard.isShowingThanks()) {
+                starCard.hide();
             }
-            welcomeToast.classList.remove('visible');
+            welcomeCard.hide();
             whatsNewToast.classList.remove('visible');
         },
         exportChat: exportActiveChatMarkdown,
@@ -44366,11 +44771,8 @@ function initToolkitFeatures() {
             try { document.removeEventListener('pointerdown', onBtwPaneFocusCapture, true); } catch (e) {}
             try { document.removeEventListener('pointerdown', onStarUserActivity, true); } catch (e) {}
             try { document.removeEventListener('keydown', onStarUserActivity, true); } catch (e) {}
-            try { window.removeEventListener('input', onSmartCompactComposerInput, true); } catch (e) {}
-            try { window.removeEventListener('keyup', onSmartCompactComposerInput, true); } catch (e) {}
-            try { window.removeEventListener('keydown', onSmartCompactComposerKeydown, true); } catch (e) {}
-            try { window.removeEventListener('click', onSmartCompactComposerSendClick, true); } catch (e) {}
-            try { slashMenuEl.remove(); } catch (e) {}
+            try { slashMenu.dispose(); } catch (e) {}
+            try { cancelStarPromptTimers(); } catch (e) {}
             try { document.removeEventListener('keydown', onChatSearchGlobalKeydown, true); } catch (e) {}
             try { document.removeEventListener('click', onQuotaDocClick, true); } catch (e) {}
             try { document.removeEventListener('keydown', onQuotaComposerKeydown, true); } catch (e) {}
@@ -45635,10 +46037,10 @@ function initLanguageSwitcher() {
         buttons: { search: searchTopbarBtn, chronicle: chronicleTopbarBtn, bookmarks: bmTopbarBtn,
             context: ctxMiniBar, settings: versionBtn },
         handlers: {
-            search() { closeLangDropdown(); closePopup(); window.__agy_toolkit_api?.openChatSearch(); },
-            chronicle(btn) { closeLangDropdown(); closePopup(); window.__agy_toolkit_api?.openChronicle(btn); },
+            search(btn) { closeLangDropdown(); panel.open('search', btn); },
+            chronicle(btn) { closeLangDropdown(); panel.open('chronicle', btn); },
             bookmarks(btn) { closeLangDropdown(); closePopup(); window.__agy_toolkit_api?.toggleBookmarksPopover(btn); },
-            context(btn) { closeLangDropdown(); window.__agy_toolkit_api?.openContextPopover(btn); },
+            context(btn) { closeLangDropdown(); panel.open('context', btn); },
             settings(btn) { closeLangDropdown(); panel.open('settings', btn, { settingsTab: 'preferences' }); },
         },
     });

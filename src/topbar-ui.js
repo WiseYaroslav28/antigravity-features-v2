@@ -1236,10 +1236,10 @@ function initLanguageSwitcher() {
         buttons: { search: searchTopbarBtn, chronicle: chronicleTopbarBtn, bookmarks: bmTopbarBtn,
             context: ctxMiniBar, settings: versionBtn },
         handlers: {
-            search() { closeLangDropdown(); closePopup(); window.__agy_toolkit_api?.openChatSearch(); },
-            chronicle(btn) { closeLangDropdown(); closePopup(); window.__agy_toolkit_api?.openChronicle(btn); },
+            search(btn) { closeLangDropdown(); panel.open('search', btn); },
+            chronicle(btn) { closeLangDropdown(); panel.open('chronicle', btn); },
             bookmarks(btn) { closeLangDropdown(); closePopup(); window.__agy_toolkit_api?.toggleBookmarksPopover(btn); },
-            context(btn) { closeLangDropdown(); window.__agy_toolkit_api?.openContextPopover(btn); },
+            context(btn) { closeLangDropdown(); panel.open('context', btn); },
             settings(btn) { closeLangDropdown(); panel.open('settings', btn, { settingsTab: 'preferences' }); },
         },
     });
