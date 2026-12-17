@@ -87,6 +87,7 @@ const __dirname = path.dirname(__filename);
 
 const LOCALIZATION_FILE = path.join(__dirname, "localization_injected.js");
 const LOCALES_DIR = path.join(__dirname, "locales");
+const LOCALE_PACKS_DIR = path.join(LOCALES_DIR, "packs");
 const VERSION_FILE = path.join(__dirname, "version.json");
 const PACKAGE_FILE = path.join(__dirname, "package.json");
 const LOG_FILE = path.join(__dirname, "features_v2.log");
@@ -111,6 +112,7 @@ const ANTIGRAVITY_DECISIONS_SKILL_DIR = path.join(os.homedir(), ".gemini", "conf
 const LOCAL_DECISIONS_SKILL_FILE = path.join(__dirname, "skills", "antigravity-decisions", "SKILL.md");
 const LOCAL_DECISIONS_REF_FILE = path.join(__dirname, "skills", "antigravity-decisions", "references", "schemas-and-patterns.md");
 const ALLOWED_EXTERNAL_LOCALES = new Set(["zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
+const ALLOWED_PACK_LOCALES = new Set(["ru", "zh-CN", "zh-TW", "es", "pt-BR", "ja", "ko", "de", "fr", "uk", "tr"]);
 let cachedCrossmemUiI18n = null;
 async function loadCrossmemUiI18n() {
   if (cachedCrossmemUiI18n) return cachedCrossmemUiI18n;
@@ -159,7 +161,7 @@ const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 25; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 26; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -2853,7 +2855,39 @@ function resolveActiveUiLang() {
 async function syncActiveLocaleReleaseAsset(releaseTag) {
   if (!releaseTag) return;
   const activeLang = resolveActiveUiLang();
-  if (!activeLang || activeLang === 'ru') return; // Built-in RU is derived as (total - en - external)
+  if (!activeLang) return;
+  if (activeLang === 'ru') {
+    // Built-in RU main dict is embedded, but still refresh lazy pack-ru.json (templates + plugin READMEs)
+    const packName = 'pack-ru.json';
+    const packReleaseUrl = `${GITHUB_RELEASE_DOWNLOAD_BASE}/${encodeURIComponent(releaseTag)}/${encodeURIComponent(packName)}`;
+    const packRawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(releaseTag)}/locales/packs/${encodeURIComponent(packName)}`;
+    let packData = null;
+    try {
+      const text = await fetchHttpsText(packReleaseUrl);
+      JSON.parse(text);
+      packData = text;
+    } catch {
+      try {
+        const text = await fetchHttpsText(packRawUrl);
+        JSON.parse(text);
+        packData = text;
+      } catch (packErr) {
+        log(`[Locales] Warning refreshing ${packName} on upgrade: ${packErr.message}`);
+      }
+    }
+    if (packData) {
+      try {
+        fs.mkdirSync(LOCALE_PACKS_DIR, { recursive: true });
+        const tp = path.join(LOCALE_PACKS_DIR, packName);
+        const tmp = path.join(LOCALE_PACKS_DIR, `${packName}.tmp`);
+        fs.writeFileSync(tmp, packData, 'utf8');
+        fs.copyFileSync(tmp, tp);
+        try { fs.unlinkSync(tmp); } catch (e) {}
+        log(`[Locales] Synced active pack ${packName} (${releaseTag}, ${(packData.length / 1024).toFixed(1)} KB).`);
+      } catch (e) {}
+    }
+    return;
+  }
   const isEnglishMarker = activeLang === 'en';
   if (!isEnglishMarker && !ALLOWED_EXTERNAL_LOCALES.has(activeLang)) return;
 
@@ -2894,6 +2928,37 @@ async function syncActiveLocaleReleaseAsset(releaseTag) {
     log(`[Locales] Synced active locale ${assetName} (${releaseTag}, ${source}, ${(downloaded.length / 1024).toFixed(1)} KB).`);
   } catch (writeErr) {
     log(`[Locales] Warning saving ${assetName}: ${writeErr.message}`);
+  }
+  // Also refresh lazy templates + plugin READMEs pack (pack-<lang>.json) for any non-EN active locale including RU
+  if (ALLOWED_PACK_LOCALES.has(activeLang)) {
+    const packName = `pack-${activeLang}.json`;
+    const packReleaseUrl = `${GITHUB_RELEASE_DOWNLOAD_BASE}/${encodeURIComponent(releaseTag)}/${encodeURIComponent(packName)}`;
+    const packRawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${encodeURIComponent(releaseTag)}/locales/packs/${encodeURIComponent(packName)}`;
+    let packData = null;
+    try {
+      const text = await fetchHttpsText(packReleaseUrl);
+      JSON.parse(text);
+      packData = text;
+    } catch {
+      try {
+        const text = await fetchHttpsText(packRawUrl);
+        JSON.parse(text);
+        packData = text;
+      } catch (packErr) {
+        log(`[Locales] Warning refreshing ${packName} on upgrade: ${packErr.message}`);
+      }
+    }
+    if (packData) {
+      try {
+        fs.mkdirSync(LOCALE_PACKS_DIR, { recursive: true });
+        const tp = path.join(LOCALE_PACKS_DIR, packName);
+        const tmp = path.join(LOCALE_PACKS_DIR, `${packName}.tmp`);
+        fs.writeFileSync(tmp, packData, 'utf8');
+        fs.copyFileSync(tmp, tp);
+        try { fs.unlinkSync(tmp); } catch (e) {}
+        log(`[Locales] Synced active pack ${packName} (${releaseTag}, ${(packData.length / 1024).toFixed(1)} KB).`);
+      } catch (e) {}
+    }
   }
 }
 
@@ -3204,6 +3269,89 @@ const controlServer = http.createServer(async (req, res) => {
     });
     res.end(meta.content);
     return;
+  }
+
+  if (reqPath.startsWith('/locales/packs/pack-') && reqPath.endsWith('.json')) {
+    const langCode = reqPath.slice('/locales/packs/pack-'.length, -'.json'.length);
+    if (!ALLOWED_PACK_LOCALES.has(langCode)) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Unknown locale pack' }));
+      return;
+    }
+    const assetName = `pack-${langCode}.json`;
+    const localPackPath = path.join(LOCALE_PACKS_DIR, assetName);
+    try {
+      const parsedPackUrl = new URL(req.url, 'http://127.0.0.1:39228');
+      const requestedRev = parseInt(parsedPackUrl.searchParams.get('rev') || '0', 10) || 0;
+
+      if (fs.existsSync(localPackPath)) {
+        const content = fs.readFileSync(localPackPath, 'utf8');
+        let localRev = 0;
+        try {
+          const parsedLocal = JSON.parse(content);
+          localRev = Number(parsedLocal && parsedLocal.meta && parsedLocal.meta.rev) || 0;
+        } catch (e) {}
+        if (!requestedRev || localRev >= requestedRev) {
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-cache'
+          });
+          res.end(content);
+          return;
+        }
+      }
+
+      let releaseTag = '';
+      try {
+        const verMeta = JSON.parse(fs.readFileSync(VERSION_FILE, 'utf8'));
+        if (verMeta && verMeta.version) {
+          releaseTag = `v${String(verMeta.version).replace(/^v/i, '').trim()}`;
+        }
+      } catch (e) {}
+
+      let downloaded = null;
+      if (releaseTag) {
+        const releasePackUrl = `${GITHUB_RELEASE_DOWNLOAD_BASE}/${encodeURIComponent(releaseTag)}/${encodeURIComponent(assetName)}`;
+        try {
+          const text = await fetchHttpsText(releasePackUrl);
+          JSON.parse(text);
+          downloaded = text;
+          log(`[Locales] Downloaded ${assetName} from Release Asset ${releaseTag} (${(text.length / 1024).toFixed(1)} KB)`);
+        } catch (relErr) {
+          log(`[Locales] Release asset unavailable for ${assetName} (${releaseTag}): ${relErr.message}. Falling back to raw.githubusercontent.com...`);
+        }
+      }
+      if (!downloaded) {
+        const remoteUrl = `${GITHUB_RAW_BASE}/locales/packs/${encodeURIComponent(assetName)}?cb=${Date.now()}`;
+        downloaded = await fetchHttpsText(remoteUrl);
+        JSON.parse(downloaded);
+        log(`[Locales] Cached ${assetName} from raw fallback (${(downloaded.length / 1024).toFixed(1)} KB)`);
+      }
+
+      fs.mkdirSync(LOCALE_PACKS_DIR, { recursive: true });
+      fs.writeFileSync(localPackPath, downloaded, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-cache'
+      });
+      res.end(downloaded);
+      return;
+    } catch (err) {
+      if (fs.existsSync(localPackPath)) {
+        try {
+          const fallbackContent = fs.readFileSync(localPackPath, 'utf8');
+          res.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-cache'
+          });
+          res.end(fallbackContent);
+          return;
+        } catch (e) {}
+      }
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: err.message }));
+      return;
+    }
   }
 
   if (reqPath.startsWith('/locales/') && reqPath.endsWith('.json')) {

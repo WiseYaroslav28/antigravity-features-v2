@@ -1,10 +1,10 @@
 {
-  "version": "5.8.11",
+  "version": "5.8.12",
   "crossmemVersion": "1.12.20",
   "channel": "beta",
-  "backendApiVersion": 25,
-  "releasedAt": "2026-12-17T20:28:00.000Z",
-  "changelog": "AntiGravity Features v5.8.11 (со встроенным CrossMem v1.12.20). Полный аудит и перевод Google AntiGravity 2.41.1 и всех 127 плагинов на 12 языков: +731 новая строка интерфейса и терминала (включая Floating chat input, политику выполнения в терминале, Clear Terminal, Debug Console, Problems, Ports, Default Plugins, Computer Use и голосовой режим), +70 новых строк по плагинам, маркетплейсу, навыкам и панели Swarm Board, +239 динамических шаблонов для русского языка (336 шаблонов с переменными и множественными числами) и +16 универсальных динамических шаблонов для всех остальных 10 языков, а также обновление кэша локалей IndexedDB (rev 8 / 10 894 ключа в каждом пакете).",
+  "backendApiVersion": 26,
+  "releasedAt": "2026-12-17T23:55:00.000Z",
+  "changelog": "AntiGravity Features v5.8.12 (со встроенным CrossMem v1.12.20). Полная 12-язычная локализация Google AntiGravity 2.41.1, всех 127 плагинов и их 71 README.md через ленивые офлайн-пакеты: добавлены 11 языковых пакетов locales/packs/pack-*.json (1 043 динамических шаблона с правильной плюрализацией и 1 629 блоков из README плагинов и rich-text сообщений UI со ссылками), +225 статических строк интерфейса и +77 метаданных плагинов (включая описания plugin.json вроде Google Health Developer, suggestedPrompts и SKILL.md), блочный переводчик без innerHTML с сохранением ссылок/кода и защитой от частичного русско-английского перевода на будущих плагинах, исправление строк с многоточием (Working...), перевод 5 пунктов трея в app.asar, новый маршрут демона GET /locales/packs/ (backendApiVersion 26) и обновление кэша IndexedDB (rev 9 / 11 196 ключей).",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

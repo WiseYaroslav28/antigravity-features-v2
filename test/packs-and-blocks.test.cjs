@@ -1,0 +1,164 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
+
+const ROOT = path.resolve(__dirname, '..');
+
+test('Packs & Blocks: live Chromium verifies Google Health Developer card+README, modal detection, plurals, rich UI links, anti-Frankenstein guard, and lossless restore', {
+    skip: !process.env.CROSSMEM_TEST_CHROMIUM,
+}, async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-packs-test-'));
+    const htmlPath = path.join(tmpDir, 'fixture.html');
+    const bundleUrl = pathToFileURL(path.join(ROOT, 'localization_injected.js')).href;
+    const ruPack = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'packs', 'pack-ru.json'), 'utf8'));
+    const dePack = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'packs', 'pack-de.json'), 'utf8'));
+    const jaPack = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'packs', 'pack-ja.json'), 'utf8'));
+
+    const html = `<!doctype html><html><head><meta charset="utf-8"></head><body>
+    <div id="modal-host" data-testid="plugin-detail-modal">
+      <p id="gh-desc">Search and retrieve Google Health API documentation and Android Health Connect guides via the Health Developer MCP server.</p>
+      <div id="plugin-detail-tabpanel" role="tabpanel">
+        <section aria-label="Overview" class="markdown-body">
+          <p id="gh-readme-p1">Equip your coding agent with direct access to official <a id="gh-link-1" href="https://developers.google.com/health">Google Health API</a> documentation and <a id="gh-link-2" href="https://developer.android.com/health-and-fitness/health-connect">Android Health Connect</a> guides through the remote Google Health Developer Model Context Protocol (MCP) server (<code id="gh-code-1">https://healthdevelopers.googleapis.com/mcp</code>).</p>
+          <p id="future-unknown-p">Connect <a href="https://example.com">Settings</a> and <strong>Search</strong> with <code>my-future-plugin</code> to automate completely novel workflows across unknown future servers.</p>
+          <p id="future-add-prose">Add a new helper function to validate user sessions across multiple tabs.</p>
+        </section>
+      </div>
+    </div>
+    <div id="ui-controls">
+      <p id="rich-ui-1">Add <a id="ai-studio-link" href="https://aistudio.google.com">your Google AI Studio key</a> to use Gemini models at API pricing for chats on this computer.</p>
+      <span id="tpl-plural-1">1 tool enabled</span>
+      <span id="tpl-plural-2">2 tools enabled</span>
+      <span id="tpl-plural-5">5 tools enabled</span>
+      <span id="tpl-plain">Failed to create workspace: disk full</span>
+      <span id="tpl-mcp-err">3 MCP servers failed to start</span>
+      <span id="ellipsis-ru">Working…</span>
+    </div>
+    <div id="result"></div>
+    <script>
+      // Offline mock so test never hangs waiting on 127.0.0.1:39228 or SSE
+      window.fetch = () => Promise.resolve(new Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } }));
+      window.EventSource = class { close() {} addEventListener() {} };
+      window.__antigravity_force_shell = true;
+      localStorage.setItem('antigravity_ui_lang', 'ru');
+      localStorage.setItem('antigravity_lang', 'ru');
+    </script>
+    <script src="${bundleUrl}"></script>
+    <script>
+      const RU_PACK = ${JSON.stringify(ruPack)};
+      const DE_PACK = ${JSON.stringify(dePack)};
+      const JA_PACK = ${JSON.stringify(jaPack)};
+      setTimeout(() => {
+        const errors = [];
+        const check = (cond, msg) => { if (!cond) errors.push(msg); };
+        try {
+          window.__antigravity_load_pack_data('ru', RU_PACK);
+          window.__antigravity_load_pack_data('de', DE_PACK);
+          window.__antigravity_load_pack_data('ja', JA_PACK);
+          window.__antigravity_restore_tree();
+          window.__antigravity_translate_tree(document.body);
+
+          // 1. Google Health Developer header description (modal context)
+          const ghDesc = document.getElementById('gh-desc').textContent;
+          check(/[А-Яа-яЁё]/.test(ghDesc) && !ghDesc.includes('Search and retrieve'), 'gh-desc not translated: ' + ghDesc);
+
+          // 2. Google Health Developer README block with preserved <a> and <code>
+          const ghP1 = document.getElementById('gh-readme-p1');
+          check(ghP1.getAttribute('data-agy-block-translated') === 'true', 'gh-readme-p1 not block-translated: ' + ghP1.textContent);
+          check(/[А-Яа-яЁё]/.test(ghP1.textContent) && !ghP1.textContent.includes('Equip your coding agent'), 'gh-readme-p1 text mismatch: ' + ghP1.textContent);
+          check(document.getElementById('gh-link-1').getAttribute('href') === 'https://developers.google.com/health', 'gh-link-1 href lost');
+          check(document.getElementById('gh-code-1').textContent === 'https://healthdevelopers.googleapis.com/mcp', 'gh-code-1 mutated');
+
+          // 3. Anti-Frankenstein guards on unknown future plugin README & short-template prose protection
+          const futP = document.getElementById('future-unknown-p').textContent;
+          check(!/[А-Яа-яЁё]/.test(futP), 'Anti-Frankenstein failed (leaked Russian into unknown README): ' + futP);
+          const futAdd = document.getElementById('future-add-prose').textContent;
+          check(!/[А-Яа-яЁё]/.test(futAdd), 'Short-template guard failed (Add {0} mangled prose): ' + futAdd);
+
+          // 4. Rich UI $START_LINK$ block
+          const rich1 = document.getElementById('rich-ui-1');
+          check(rich1.getAttribute('data-agy-block-translated') === 'true', 'rich-ui-1 not block-translated: ' + rich1.textContent);
+          check(/[А-Яа-яЁё]/.test(rich1.textContent) && !rich1.textContent.includes('to use Gemini models'), 'rich-ui-1 partial: ' + rich1.textContent);
+          check(document.getElementById('ai-studio-link').getAttribute('href') === 'https://aistudio.google.com', 'ai-studio-link href lost');
+
+          // 5. Russian dynamic templates & 3-form plurals + Unicode ellipsis
+          const p2 = document.getElementById('tpl-plural-2').textContent;
+          const p5 = document.getElementById('tpl-plural-5').textContent;
+          const pl = document.getElementById('tpl-plain').textContent;
+          const mcpErr = document.getElementById('tpl-mcp-err').textContent;
+          const ell = document.getElementById('ellipsis-ru').textContent;
+          check(/[А-Яа-яЁё]/.test(p2) && p2.includes('2') && !/tools enabled/i.test(p2), 'p2 failed: ' + p2);
+          check(/[А-Яа-яЁё]/.test(p5) && p5.includes('5') && !/tools enabled/i.test(p5), 'p5 failed: ' + p5);
+          check(/[А-Яа-яЁё]/.test(pl) && pl.includes('disk full'), 'plain tpl failed: ' + pl);
+          check(/[А-Яа-яЁё]/.test(mcpErr) && mcpErr.includes('3'), 'mcpErr failed: ' + mcpErr);
+          check(/[А-Яа-яЁё]/.test(ell), 'Unicode ellipsis failed: ' + ell);
+
+          // 6. Test German & Japanese dynamic template switching via __antigravity_translate_string
+          localStorage.setItem('antigravity_ui_lang', 'de');
+          const de5 = window.__antigravity_translate_string('5 tools enabled');
+          check(de5.includes('5') && !/tools enabled/i.test(de5), 'DE plural failed: ' + de5);
+          localStorage.setItem('antigravity_ui_lang', 'ja');
+          const ja5 = window.__antigravity_translate_string('5 tools enabled');
+          check(ja5.includes('5') && /[\u3040-\u30ff\u4e00-\u9fff]/.test(ja5), 'JA plural failed: ' + ja5);
+
+          // 7. Lossless restore back to exact English
+          localStorage.setItem('antigravity_ui_lang', 'en');
+          window.__antigravity_restore_tree();
+          check(document.getElementById('gh-desc').textContent.startsWith('Search and retrieve Google Health API'), 'gh-desc restore failed: ' + document.getElementById('gh-desc').textContent);
+          check(ghP1.textContent.startsWith('Equip your coding agent with direct access to official Google Health API'), 'gh-readme-p1 restore failed: ' + ghP1.textContent);
+          check(rich1.textContent.startsWith('Add your Google AI Studio key to use Gemini models'), 'rich-ui-1 restore failed: ' + rich1.textContent);
+          check(document.getElementById('tpl-plural-5').textContent === '5 tools enabled', 'tpl-plural-5 restore failed: ' + document.getElementById('tpl-plural-5').textContent);
+        } catch (e) {
+          errors.push('EXCEPTION: ' + (e && e.stack ? e.stack : String(e)));
+        }
+        const res = document.getElementById('result');
+        res.dataset.test = errors.length === 0 ? 'passed' : 'failed';
+        res.textContent = JSON.stringify({ errors });
+      }, 150);
+    </script></body></html>`;
+
+    fs.writeFileSync(htmlPath, html, 'utf8');
+    const tools = path.join(ROOT, '../crossmem/dev/ui-tools/package.json');
+    try {
+        if (fs.existsSync(path.join(path.dirname(tools), 'node_modules/playwright/package.json'))) {
+            const { chromium } = require('node:module').createRequire(tools)('playwright');
+            const browser = await chromium.launch({
+                executablePath: process.env.CROSSMEM_TEST_CHROMIUM,
+                headless: true,
+                args: ['--disable-background-networking'],
+            });
+            try {
+                const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+                await page.goto(pathToFileURL(htmlPath).href);
+                await page.waitForFunction(() => {
+                    const el = document.getElementById('result');
+                    return el && (el.dataset.test === 'passed' || el.dataset.test === 'failed');
+                }, null, { timeout: 15000 });
+                const report = JSON.parse(await page.locator('#result').textContent());
+                assert.deepEqual(report.errors, []);
+                assert.equal(await page.locator('#result').getAttribute('data-test'), 'passed');
+            } finally {
+                await browser.close();
+            }
+            return;
+        }
+        const profileDir = path.join(tmpDir, 'profile');
+        const run = spawnSync(process.env.CROSSMEM_TEST_CHROMIUM, [
+            '--headless=new', '--disable-background-networking', '--no-first-run', '--disable-extensions',
+            '--no-default-browser-check', '--user-data-dir=' + profileDir, '--window-size=1024,768',
+            '--virtual-time-budget=5000', '--dump-dom', pathToFileURL(htmlPath).href,
+        ], { encoding: 'utf8', timeout: 30000, windowsHide: true, maxBuffer: 5 * 1024 * 1024 });
+        assert.equal(run.status, 0, run.error?.message || run.stderr.slice(-500));
+        const m = run.stdout.match(/<div id="result"[^>]*>([\s\S]*?)<\/div>/);
+        assert.ok(m, 'Missing #result in Chromium DOM output');
+        const report = JSON.parse(m[1]);
+        assert.deepEqual(report.errors, []);
+        assert.match(m[0], /data-test="passed"/);
+    } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+});

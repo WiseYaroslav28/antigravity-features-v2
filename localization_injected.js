@@ -118,15 +118,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.11";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.11 (со встроенным CrossMem v1.12.20). Полный аудит и перевод Google AntiGravity 2.41.1 и всех 127 плагинов на 12 языков: +731 новая строка интерфейса и терминала (включая Floating chat input, политику выполнения в терминале, Clear Terminal, Debug Console, Problems, Ports, Default Plugins, Computer Use и голосовой режим), +70 новых строк по плагинам, маркетплейсу, навыкам и панели Swarm Board, +239 динамических шаблонов для русского языка (336 шаблонов с переменными и множественными числами) и +16 универсальных динамических шаблонов для всех остальных 10 языков, а также обновление кэша локалей IndexedDB (rev 8 / 10 894 ключа в каждом пакете).";
+const AGY_BUILD_VERSION = "5.8.12";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.12 (со встроенным CrossMem v1.12.20). Полная 12-язычная локализация Google AntiGravity 2.41.1, всех 127 плагинов и их 71 README.md через ленивые офлайн-пакеты: добавлены 11 языковых пакетов locales/packs/pack-*.json (1 043 динамических шаблона с правильной плюрализацией и 1 629 блоков из README плагинов и rich-text сообщений UI со ссылками), +225 статических строк интерфейса и +77 метаданных плагинов (включая описания plugin.json вроде Google Health Developer, suggestedPrompts и SKILL.md), блочный переводчик без innerHTML с сохранением ссылок/кода и защитой от частичного русско-английского перевода на будущих плагинах, исправление строк с многоточием (Working...), перевод 5 пунктов трея в app.asar, новый маршрут демона GET /locales/packs/ (backendApiVersion 26) и обновление кэша IndexedDB (rev 9 / 11 196 ключей).";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_VERSION) ? AGY_BUILD_VERSION : '5.4.0';
-const AGY_LOCALE_CACHE_REV = 8;
+const AGY_LOCALE_CACHE_REV = 9;
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
 // Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
@@ -614,6 +614,268 @@ async function ensureLocaleLoaded(langCode, onFreshLoaded) {
         return await __agyLocalePromises[langCode];
     } finally {
         delete __agyLocalePromises[langCode];
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Lazy Templates + 71 Plugin READMEs Pack Loader & O(1)-Bucketed Matcher (11 non-EN locales)
+// ---------------------------------------------------------------------------
+const __agyPackCache = window.__agy_pack_cache || (window.__agy_pack_cache = {});
+const __agyPackPromises = {};
+
+function selectPackPluralForm(lang, numVal, forms) {
+    if (!Array.isArray(forms) || forms.length === 0) return '';
+    if (forms.length === 1) return forms[0];
+    const n = Math.abs(parseInt(numVal, 10) || 0);
+    if (lang === 'ru' || lang === 'uk') {
+        const mod100 = n % 100;
+        const mod10 = n % 10;
+        if (mod100 >= 11 && mod100 <= 19) return forms[2] || forms[forms.length - 1];
+        if (mod10 === 1) return forms[0];
+        if (mod10 >= 2 && mod10 <= 4) return forms[1] || forms[0];
+        return forms[2] || forms[forms.length - 1];
+    }
+    return n === 1 ? forms[0] : (forms[1] || forms[0]);
+}
+
+function escapePackRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function compilePackPayload(payload, langCode) {
+    const blocks = {};
+    const richTemplates = [];
+    const rawBlocks = (payload && typeof payload.blocks === 'object' && payload.blocks) ? payload.blocks : {};
+    for (const [k, v] of Object.entries(rawBlocks)) {
+        if (!k || typeof v !== 'string' || !v.trim()) continue;
+        const lk = k.toLowerCase();
+        if (/\{\d+\}/.test(lk)) {
+            const phIdxList = [];
+            const escaped = escapePackRegex(lk).replace(/\\\{(\d+)\\\}/g, (_, idxStr) => {
+                phIdxList.push(parseInt(idxStr, 10));
+                return '(.+?)';
+            });
+            try {
+                richTemplates.push({
+                    re: new RegExp('^' + escaped + '$', 'i'),
+                    phIdxList,
+                    tr: v.trim(),
+                    litLen: lk.replace(/\{\d+\}/g, '').length
+                });
+            } catch (e) {}
+        } else {
+            blocks[lk] = v.trim();
+        }
+    }
+    richTemplates.sort((a, b) => b.litLen - a.litLen);
+
+    const byFirst = new Map();
+    const byNum = [];
+    const bySuffix = new Map();
+    const byWild = [];
+    const rawTemplates = Array.isArray(payload && payload.templates) ? payload.templates : [];
+    for (let i = 0; i < rawTemplates.length; i++) {
+        const entry = rawTemplates[i];
+        if (!Array.isArray(entry) || entry.length < 2) continue;
+        const enPat = String(entry[0] || '').trim();
+        const trPat = String(entry[1] || '').trim();
+        const countIdx = (entry.length >= 3 && typeof entry[2] === 'number') ? entry[2] : -1;
+        if (!enPat || !trPat) continue;
+        const phIdxList = [];
+        const escaped = escapePackRegex(enPat).replace(/\\\{(\d+)\\\}/g, (_, idxStr) => {
+            const pIdx = parseInt(idxStr, 10);
+            phIdxList.push(pIdx);
+            return pIdx === countIdx ? '(\\d+)' : '(.+?)';
+        });
+        let re;
+        try { re = new RegExp('^' + escaped + '$', 'i'); } catch (e) { continue; }
+        const forms = countIdx >= 0 ? trPat.split('|') : null;
+        const litOnly = enPat.replace(/\{\d+\}/g, '').replace(/[^a-zA-Z0-9]+/g, ' ').trim();
+        const litWords = litOnly ? litOnly.split(/\s+/).length : 0;
+        const rule = {
+            re,
+            phIdxList,
+            tr: trPat,
+            forms,
+            countIdx,
+            litLen: litOnly.length,
+            isShortGeneric: countIdx < 0 && (litOnly.length <= 14 && litWords <= 2) && !enPat.includes(':')
+        };
+        const mFirst = enPat.match(/^([a-z0-9]+)/i);
+        if (mFirst) {
+            const fk = mFirst[1].toLowerCase();
+            if (!byFirst.has(fk)) byFirst.set(fk, []);
+            byFirst.get(fk).push(rule);
+        } else if (enPat.startsWith('{0}') && countIdx === 0) {
+            byNum.push(rule);
+        } else {
+            const mLast = enPat.match(/([a-z0-9]+)[^a-z0-9{}]*$/i);
+            if (mLast && !/\{\d+\}[^a-z0-9]*$/i.test(enPat)) {
+                const sk = mLast[1].toLowerCase();
+                if (!bySuffix.has(sk)) bySuffix.set(sk, []);
+                bySuffix.get(sk).push(rule);
+            } else {
+                byWild.push(rule);
+            }
+        }
+    }
+    const sortBySpecificity = (arr) => arr.sort((a, b) => b.litLen - a.litLen);
+    for (const arr of byFirst.values()) sortBySpecificity(arr);
+    sortBySpecificity(byNum);
+    for (const arr of bySuffix.values()) sortBySpecificity(arr);
+    sortBySpecificity(byWild);
+
+    return {
+        __rev: (payload && payload.meta && payload.meta.rev) || AGY_LOCALE_CACHE_REV,
+        lang: langCode,
+        blocks,
+        richTemplates,
+        byFirst,
+        byNum,
+        bySuffix,
+        byWild
+    };
+}
+
+function getActivePack(langCode) {
+    const lang = langCode || getSavedLanguage();
+    if (!lang || lang === 'en') return null;
+    return __agyPackCache[lang] || null;
+}
+
+function applyPackTemplateRule(rule, match, langCode) {
+    const values = {};
+    for (let i = 0; i < rule.phIdxList.length; i++) {
+        const val = match[i + 1];
+        if (rule.isShortGeneric && typeof val === 'string') {
+            // Prevent short 1-2 word templates (e.g. "Add {0}", "Open {0}") from mangling English prose sentences
+            if (val.length > 44 || /[.?!;]\s/.test(val)) return null;
+            const lowerProseWords = (val.match(/\b[a-z]{2,}\b/g) || []).length;
+            if (lowerProseWords >= 3) return null;
+        }
+        values[rule.phIdxList[i]] = val;
+    }
+    const tpl = (rule.countIdx >= 0 && rule.forms)
+        ? selectPackPluralForm(langCode, values[rule.countIdx], rule.forms)
+        : rule.tr;
+    if (!tpl) return null;
+    return tpl.replace(/\{(\d+)\}/g, (_, idxStr) => {
+        const v = values[parseInt(idxStr, 10)];
+        return v !== undefined ? v : '';
+    });
+}
+
+function translateWithPackTemplates(langCode, normalized) {
+    const pack = getActivePack(langCode);
+    if (!pack || !normalized || normalized.length > 420) return null;
+    if (normalized.includes('[[') || normalized.includes('{{c')) return null;
+    const normStr = normalized.replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d]/g, '"');
+    const tryBucket = (arr) => {
+        if (!arr || !arr.length) return null;
+        for (let i = 0; i < arr.length; i++) {
+            const r = arr[i];
+            const m = normStr.match(r.re);
+            if (m) {
+                const out = applyPackTemplateRule(r, m, pack.lang);
+                if (out && out !== normalized) return out;
+            }
+        }
+        return null;
+    };
+    const mFirst = normStr.match(/^([a-z0-9]+)/i);
+    if (mFirst) {
+        const hit = tryBucket(pack.byFirst.get(mFirst[1].toLowerCase()));
+        if (hit) return hit;
+    }
+    if (/^\d/.test(normStr)) {
+        const hit = tryBucket(pack.byNum);
+        if (hit) return hit;
+    }
+    const mLast = normStr.match(/([a-z0-9]+)[^a-z0-9]*$/i);
+    if (mLast) {
+        const hit = tryBucket(pack.bySuffix.get(mLast[1].toLowerCase()));
+        if (hit) return hit;
+    }
+    return tryBucket(pack.byWild);
+}
+
+function lookupPackBlock(langCode, lowerKey) {
+    const pack = getActivePack(langCode);
+    if (!pack || !lowerKey) return null;
+    const direct = lookupDictValue(pack.blocks, lowerKey);
+    if (direct) return direct;
+    if (pack.richTemplates && pack.richTemplates.length && (lowerKey.includes('[[') || lowerKey.includes('{{c'))) {
+        const normKey = lowerKey.replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d]/g, '"');
+        for (let i = 0; i < pack.richTemplates.length; i++) {
+            const rt = pack.richTemplates[i];
+            const m = normKey.match(rt.re);
+            if (m) {
+                const values = {};
+                for (let j = 0; j < rt.phIdxList.length; j++) {
+                    values[rt.phIdxList[j]] = m[j + 1];
+                }
+                return rt.tr.replace(/\{(\d+)\}/g, (_, idxStr) => {
+                    const v = values[parseInt(idxStr, 10)];
+                    return v !== undefined ? v : '';
+                });
+            }
+        }
+    }
+    return null;
+}
+
+async function ensurePackLoaded(langCode, onFreshLoaded) {
+    if (!langCode || langCode === 'en') return false;
+    if (!SUPPORTED_LOCALE_CODES.has(langCode)) return false;
+    if (__agyPackCache[langCode] && __agyPackCache[langCode].__rev >= AGY_LOCALE_CACHE_REV) {
+        return true;
+    }
+    if (__agyPackPromises[langCode]) {
+        return __agyPackPromises[langCode];
+    }
+    const dbKey = 'pack:' + langCode;
+    __agyPackPromises[langCode] = (async () => {
+        let loadedFromCache = false;
+        try {
+            const cached = await readLocaleFromDb(dbKey);
+            if (cached && cached.rev >= AGY_LOCALE_CACHE_REV && cached.dict && typeof cached.dict === 'object') {
+                __agyPackCache[langCode] = compilePackPayload(cached.dict, langCode);
+                loadedFromCache = true;
+                if (typeof onFreshLoaded === 'function') {
+                    try { onFreshLoaded(langCode, true); } catch (e) {}
+                }
+            }
+        } catch (e) {}
+
+        const assetName = `pack-${encodeURIComponent(langCode)}.json`;
+        // Fetch strictly through local HTTP daemon (which handles disk cache + release/raw download);
+        // never poll githubusercontent.com directly from the renderer shell.
+        const urls = [
+            `http://127.0.0.1:39228/locales/packs/${assetName}?rev=${AGY_LOCALE_CACHE_REV}`
+        ];
+        for (const url of urls) {
+            try {
+                const resp = await fetch(url, { cache: 'no-store' });
+                if (!resp.ok) continue;
+                const payload = await resp.json();
+                if (payload && (Array.isArray(payload.templates) || (payload.blocks && typeof payload.blocks === 'object'))) {
+                    const packRev = (payload.meta && payload.meta.rev) || AGY_LOCALE_CACHE_REV;
+                    __agyPackCache[langCode] = compilePackPayload(payload, langCode);
+                    __agyPackCache[langCode].__rev = packRev;
+                    writeLocaleToDb(dbKey, payload, packRev);
+                    if (typeof onFreshLoaded === 'function') {
+                        try { onFreshLoaded(langCode, false); } catch (e) {}
+                    }
+                    return true;
+                }
+            } catch (e) {}
+        }
+        return loadedFromCache;
+    })();
+    try {
+        return await __agyPackPromises[langCode];
+    } finally {
+        delete __agyPackPromises[langCode];
     }
 }
 
@@ -8055,7 +8317,233 @@ const dictUi = {
     "clear terminal": "Очистить терминал",
     "debug console": "Консоль отладки",
     "problems": "Проблемы",
-    "ports": "Порты"
+    "ports": "Порты",
+    // AntiGravity 2.41.1 Deep Audit Static UI Gaps
+    "show 1 more": "Показать ещё 1",
+    "reading terminal:": "Чтение терминала:",
+    "update anyway": "Всё равно обновить",
+    "hey there!": "Привет!",
+    "analyzed task log": "Журнал задачи проанализирован",
+    "1 item selected": "Выбран 1 элемент",
+    "creating workspace…": "Создание рабочей области…",
+    "add label": "Добавить метку",
+    "(1 subagent)": "(1 субагент)",
+    "moved conversation up": "Диалог перемещён вверх",
+    "creating worktree for the forked conversation...": "Создание рабочего дерева для ответвлённого диалога...",
+    "pushing...": "Отправка...",
+    "uninstalling...": "Удаление...",
+    "message pending. waiting for agent to stop.": "Сообщение в очереди. Ожидание остановки агента.",
+    "exceeded the customization token budget (1 tokens) and was excluded from context.": "Превышен бюджет токенов настроек (1 токен), элемент исключён из контекста.",
+    "processing...": "Обработка...",
+    "canceled creation of": "Отменено создание",
+    "error while viewing": "Ошибка при просмотре",
+    "failed to pin conversation": "Не удалось закрепить диалог",
+    "started during the main conversation. show in main conversation": "Запущено во время основного диалога. Показать в основном диалоге",
+    "1 second": "1 секунда",
+    "error while editing": "Ошибка при редактировании",
+    "available": "доступно",
+    "message pending. sends after the current step.": "Сообщение в очереди. Отправится после текущего шага.",
+    "commit 1 file change": "Зафиксировать изменение в 1 файле",
+    "1 lines removed": "Удалена 1 строка",
+    "1 tool enabled": "Включён 1 инструмент",
+    "… (1 line above hidden)": "… (скрыта 1 строка выше)",
+    "creating workspace for the forked conversation...": "Создание рабочей области для ответвлённого диалога...",
+    "1 tool excluded": "Исключён 1 инструмент",
+    "stop 1 selected": "Остановить 1 выбранный",
+    "moved conversation down": "Диалог перемещён вниз",
+    "executing notebook cells": "Выполнение ячеек блокнота",
+    "1 image": "1 изображение",
+    "checking availability…": "Проверка доступности…",
+    "imported 1 item into antigravity.": "Импортирован 1 элемент в Antigravity.",
+    "started from the main conversation. show in main conversation": "Запущено из основного диалога. Показать в основном диалоге",
+    "search plugins...": "Поиск плагинов...",
+    "scrolling down": "Прокрутка вниз",
+    "search workspace files": "Поиск файлов рабочей области",
+    "failed to create new workspace": "Не удалось создать новую рабочую область",
+    "failed to create automation.": "Не удалось создать автоматизацию.",
+    "1 banked reset available": "Доступен 1 запасной сброс",
+    "approved — continuing": "Одобрено, продолжаем",
+    "failed to archive conversation": "Не удалось архивировать диалог",
+    "1 project invitation": "1 приглашение в проект",
+    "remove this conversation from its project?": "Удалить этот диалог из проекта?",
+    "executed notebook": "Блокнот выполнен",
+    "read resource:": "Прочитан ресурс:",
+    "third-party": "Сторонний",
+    "all changes since the branch point": "Все изменения с момента ветвления",
+    "1 lines added": "Добавлена 1 строка",
+    "sign in to google drive": "Войти в Google Диск",
+    "1 active conversation": "1 активный диалог",
+    "couldn't pin conversation": "Не удалось закрепить диалог",
+    "canceled edit to": "Отменено редактирование",
+    "error while editing notebook": "Ошибка при редактировании блокнота",
+    "creating worktree": "Создание рабочего дерева",
+    "save rule to always allow using this mcp tool?": "Сохранить правило, чтобы всегда разрешать использование этого MCP-инструмента?",
+    "scrolling left": "Прокрутка влево",
+    "remove this conversation from its workspace?": "Удалить этот диалог из рабочей области?",
+    "marked 1 conversation as read": "Отмечен прочитанным 1 диалог",
+    "1 new team agent": "1 новый командный агент",
+    "+1 more (show all)": "Ещё +1 (Показать все)",
+    "model unavailable, retrying": "Модель недоступна, повторная попытка",
+    "read page": "Прочитать страницу",
+    "checking app identity…": "Проверка подлинности приложения…",
+    "1 left": "Осталось: 1",
+    "exceeded the rules token budget. full rule content (1 tokens) was replaced with a lightweight file-path pointer in context.": "Превышен бюджет токенов для правил. Полное содержимое правила (1 токен) заменено в контексте компактным указателем пути к файлу.",
+    "1 result": "1 результат",
+    "stopping 1 task": "Остановка 1 задачи",
+    "(1 tokens)": "(1 токен)",
+    "1 conflict": "1 конфликт",
+    "canceled deletion of": "Отменено удаление",
+    "failed to unpin conversation": "Не удалось открепить диалог",
+    "extracting dom elements": "Извлечение элементов DOM",
+    "... 1 lines": "... 1 строка",
+    "failed to create workspace": "Не удалось создать рабочую область",
+    "failed to create folder. please try again.": "Не удалось создать папку. Попробуйте снова.",
+    "double-clicking": "Выполнение двойного клика",
+    "add comment": "Добавить комментарий",
+    "yes, allow in this conversation": "Да, разрешить в этом диалоге",
+    "1 deletion (-)": "1 удаление (-)",
+    "recording...": "Запись...",
+    "review 1 comment": "Проверить 1 комментарий",
+    "non-admin": "Не администратор",
+    "1 invite": "1 приглашение",
+    "executed notebook cells": "Ячейки блокнота выполнены",
+    "starting computer view…": "Запуск просмотра экрана…",
+    "failed to start sign-in": "Не удалось начать вход",
+    "preparing tool calls (1)": "Подготовка вызовов инструментов (1)",
+    "1 task running": "Выполняется 1 задача",
+    "list network requests": "Список сетевых запросов",
+    "executing notebook": "Выполнение блокнота",
+    "failed to delete skill.": "Не удалось удалить навык.",
+    "started from the subagent conversation": "Запущено из диалога субагента",
+    "searching older messages…": "Поиск старых сообщений…",
+    "right-click": "Клик правой кнопкой",
+    "stop 1 item?": "Остановить 1 элемент?",
+    "1 text resource": "1 текстовый ресурс",
+    "1 rows": "1 строка",
+    "save rule to always allow access to this resource?": "Сохранить правило, чтобы всегда разрешать доступ к этому ресурсу?",
+    "runs on this machine": "Запускается на этом компьютере",
+    "save rule to always allow reading this url?": "Сохранить правило, чтобы всегда разрешать чтение этого URL?",
+    "failed to save configuration": "Не удалось сохранить конфигурацию",
+    "1 plugin": "1 плагин",
+    "canceled removal of bookmark": "Отменено удаление из закладок",
+    "1 rule item from selected apps": "1 правило из выбранных приложений",
+    "committing...": "Фиксация изменений...",
+    "run now": "Запустить сейчас",
+    "add env secret": "Добавить секрет окружения",
+    "reconnect this machine to view or manage its plugins, skills, and servers.": "Повторно подключите этот компьютер, чтобы просматривать его плагины, навыки и серверы и управлять ими.",
+    "select category to search...": "Выберите категорию для поиска...",
+    "save rule to always allow running this command outside the sandbox?": "Сохранить правило, чтобы всегда разрешать выполнение этой команды вне песочницы?",
+    "show 1 more subagent": "Показать ещё 1 субагента",
+    "creating project…": "Создание проекта…",
+    "1 tool disabled": "Отключён 1 инструмент",
+    "you can attach up to 1 file per message.": "К одному сообщению можно прикрепить не более 1 файла.",
+    "settings for conversations outside of workspaces.": "Настройки для диалогов вне рабочих областей.",
+    "runs on every user prompt": "Запускается при каждом запросе пользователя",
+    "add bundle": "Добавить пакет",
+    "save rule to always allow read access to this path?": "Сохранить правило, чтобы всегда разрешать чтение по этому пути?",
+    "started from the subagent conversation. show in subagent conversation": "Запущено из диалога субагента. Показать в диалоге субагента",
+    "1 recent local session from the last 30 days": "1 недавняя локальная сессия за последние 30 дней",
+    "1 attachment": "1 вложение",
+    "save rule to always allow running this command?": "Сохранить правило, чтобы всегда разрешать выполнение этой команды?",
+    "failed to save credential.": "Не удалось сохранить учётные данные.",
+    "double-click": "Двойной клик",
+    "1 pending message not sent. use send all or cancel.": "1 отложенное сообщение не отправлено. Нажмите «Отправить все» или отмените.",
+    "add secret": "Добавить секрет",
+    "verifying action…": "Проверка действия…",
+    "scrolling up": "Прокрутка вверх",
+    "canceled bookmark of": "Отменено добавление в закладки",
+    "started during the main conversation": "Запущено во время основного диалога",
+    "inspect window": "Инспектировать окно",
+    "failed to delete credential.": "Не удалось удалить учётные данные.",
+    "failed to save changes.": "Не удалось сохранить изменения.",
+    "yes, save rule in this conversation": "Да, сохранить правило в этом диалоге",
+    "started during the subagent conversation": "Запущено во время диалога субагента",
+    "couldn't rename conversation": "Не удалось переименовать диалог",
+    "created outline": "Создана структура",
+    "couldn't delete conversation": "Не удалось удалить диалог",
+    "all 1 will be revoked. the plugin will ask before doing this again.": "Все разрешения (1) будут отозваны. Плагин запросит подтверждение перед повторным выполнением.",
+    "remove from project": "Удалить из проекта",
+    "search settings": "Поиск настроек",
+    "closed 1 terminal": "Закрыт 1 терминал",
+    "from settings": "Из настроек",
+    "1 selected": "Выбрано: 1",
+    "1 reference": "1 ссылка",
+    "all tools in this mcp server (1 tokens) exceeded the customization budget and were excluded from context.": "Все инструменты этого MCP-сервера (1 токен) превысили бюджет токенов настроек и были исключены из контекста.",
+    "yes, and always allow": "Да, и всегда разрешать",
+    "failed to update permissions. please try again.": "Не удалось обновить разрешения. Попробуйте снова.",
+    "1 pending message not sent.": "1 отложенное сообщение не отправлено.",
+    "message pending. agent is idle.": "Сообщение в очереди. Агент бездействует.",
+    "resolving...": "Разрешение...",
+    "read url rejected": "Чтение URL отклонено",
+    "failed to delete plugin. please try again.": "Не удалось удалить плагин. Попробуйте снова.",
+    "1 on for this conversation": "1 включено для этого диалога",
+    "from workflow": "Из рабочего процесса",
+    "choose whether to show it in your sidebar.": "Выберите, показывать ли этот элемент на боковой панели.",
+    "scrolling right": "Прокрутка вправо",
+    "1 agent invitation": "1 приглашение от агента",
+    "search...": "Поиск...",
+    "yes, always allow in this project": "Да, всегда разрешать в этом проекте",
+    "save rule to always allow executing actions on this url?": "Сохранить правило, чтобы всегда разрешать выполнение действий по этому URL?",
+    "app view for tool": "Представление приложения для инструмента",
+    "use banked reset (1 left)": "Использовать запасной сброс (остался 1)",
+    "failed to save api key. please try again.": "Не удалось сохранить API-ключ. Попробуйте снова.",
+    "1 chat was already imported and was skipped.": "1 чат уже был импортирован и пропущен.",
+    "creating the forked conversation...": "Создание ответвлённого диалога...",
+    "pressing space": "Нажатие пробела",
+    "couldn't archive conversation": "Не удалось архивировать диалог",
+    "search workspace folders": "Поиск папок рабочей области",
+    "starting computer…": "Запуск компьютера…",
+    "search settings...": "Поиск настроек...",
+    "reading page": "Чтение страницы",
+    "1 line above hidden": "Скрыта 1 строка выше",
+    "1 skill, mcp server, or tool from selected apps": "1 навык, MCP-сервер или инструмент из выбранных приложений",
+    "message pending. agent is idle. use send all or cancel.": "Сообщение в очереди. Агент бездействует. Нажмите «Отправить все» или отмените.",
+    "1 insertion (+)": "1 вставка (+)",
+    "creating git worktree for the forked conversation...": "Создание рабочего дерева Git для ответвлённого диалога...",
+    "failed to delete workspace": "Не удалось удалить рабочую область",
+    "give each best of n fork its own clone of your git repository instead of a copy-on-write overlay. each fork is then a real repository, so commits it makes are kept when you choose it as the winner. forks take longer to create, and the wait grows with the size of your repository.": "Предоставить каждому ответвлению Best of N собственный клон вашего Git-репозитория вместо оверлея copy-on-write. В этом случае каждое ответвление является полноценным репозиторием, поэтому сделанные им коммиты сохраняются при выборе его победителем. Создание ответвлений занимает больше времени, и ожидание растёт пропорционально размеру репозитория.",
+    "failed to save configuration.": "Не удалось сохранить конфигурацию.",
+    "your quota for this model has been reached. switch to another available model to continue.": "Ваша квота для этой модели исчерпана. Переключитесь на другую доступную модель, чтобы продолжить.",
+    "run cleared": "Запуск очищен",
+    "proceed with implementation plan and 1 comment": "Перейти к плану реализации с 1 комментарием",
+    "started from the main conversation": "Запущено из основного диалога",
+    "started during the subagent conversation. show in subagent conversation": "Запущено во время диалога субагента. Показать в диалоге субагента",
+    "and 1 more": "и ещё 1",
+    "1 tokens": "1 токен",
+    "couldn't unpin conversation": "Не удалось открепить диалог",
+    "pressing key": "Нажатие клавиши",
+    "save rule to always allow write access to this path?": "Сохранить правило, чтобы всегда разрешать запись по этому пути?",
+    "auto-captured": "Автозахват",
+    "message pending.": "Сообщение в очереди.",
+    "+1 more line": "Ещё +1 строка",
+    "analyzed content": "Содержимое проанализировано",
+    "see 1 more": "Показать ещё 1",
+    "close (escape)": "Закрыть (Escape)",
+    "1 on": "1 вкл.",
+    "(1 step)": "(1 шаг)",
+    "1 account": "1 аккаунт",
+    "run (unsandboxed)": "Запустить (без песочницы)",
+    "1 archived conversation": "1 архивный диалог",
+    "allowed in this conversation": "Разрешено в этом диалоге",
+    "creating workspace": "Создание рабочей области",
+    "search conversations and commands...": "Поиск диалогов и команд...",
+    "save rule to always allow a one-time administrator (uac) elevation?": "Сохранить правило, чтобы всегда разрешать разовое повышение прав администратора (UAC)?",
+    "searching older messages": "Поиск старых сообщений",
+    "failed to delete project": "Не удалось удалить проект",
+    "remove from workspace": "Удалить из рабочей области",
+    "save rule to always allow browser downloads from this site?": "Сохранить правило, чтобы всегда разрешать загрузки в браузере с этого сайта?",
+    "you need more ai credits to send messages. to continue using this model now, purchase more ai credits.": "Для отправки сообщений требуется больше AI-кредитов. Чтобы продолжить использовать эту модель сейчас, приобретите дополнительные AI-кредиты.",
+    "list resources:": "Список ресурсов:",
+    "showing first 1 references": "Показана первая 1 ссылка",
+    "failed to delete plugin.": "Не удалось удалить плагин.",
+    "show 1 more...": "Показать ещё 1...",
+    "read terminal:": "Прочитан терминал:",
+    "connect to ssh host": "Подключиться к SSH-хосту",
+    "amending...": "Обновление коммита...",
+    "view file": "Открыть файл",
+    "show 1 breakdown": "Показать 1 разбивку",
+    "1 tools": "1 инструмент",
+    "1 mcp server failed to start": "Не удалось запустить 1 MCP-сервер",
 };
 
 // ===== [MODULE: src/dict-plugins.js] =====
@@ -12261,7 +12749,85 @@ const dictPlugins = {
     "translator: translate text between languages using the on-device translator api.": "translator: перевод текста между языками с помощью локального Translator API.",
     "animate-to-intrinsic-sizes: smoothly animate interactive components (like accordions, menus, and expanding cards) to and from their natural dimensions.": "animate-to-intrinsic-sizes: плавная анимация интерактивных компонентов (таких как аккордеоны, меню и раскрывающиеся карточки) к их естественным размерам и обратно.",
     "atrule-support-conditionals: conditionally apply certain css rules or declarations only if a certain at-rule is supported by the browser.": "atrule-support-conditionals: условное применение определенных правил или объявлений CSS только в том случае, если конкретная директива at-rule поддерживается браузером.",
-    "calculate-with-intrinsic-sizes: calculate the size of an element based on its intrinsic size, while ensuring it fits within given design constraints.": "calculate-with-intrinsic-sizes: вычисление размера элемента на основе его естественного размера с гарантией соответствия заданным ограничениям макета."
+    "calculate-with-intrinsic-sizes: calculate the size of an element based on its intrinsic size, while ensuring it fits within given design constraints.": "calculate-with-intrinsic-sizes: вычисление размера элемента на основе его естественного размера с гарантией соответствия заданным ограничениям макета.",
+    // All 127 Marketplace Plugin Archives (plugin.json, SKILL.md, commands, rules)
+    "guides users end-to-end through in-database entity resolution (er) in bigquery: deduplicating customer records, building an identity graph / customer 360, grouping households, and producing golden records with stable canonical customer ids. covers safe profiling and standardization, multi-pass blocking with ai.embed + vector_search, transparent 0-1 match scoring, bigquery graph k-hop clustering, survivorship rules, accuracy evaluation, daily incremental matching, (1-epsilon) cluster id stability, and pointers for scheduling and low-latency serving. use when the user wants to deduplicate or link records, resolve identities across tables, build unified customer profiles or households, or schedule an er pipeline. don't use for generic graph authoring or querying unrelated to identity resolution, or for non-bigquery engines.": "Проводит пользователя по всему процессу разрешения сущностей (Entity Resolution, ER) прямо в BigQuery: дедупликация клиентских записей, построение графа идентичности / Customer 360, группировка домохозяйств и формирование золотых записей (Golden Records) со стабильными каноническими идентификаторами клиентов. Охватывает безопасное профилирование и стандартизацию, многопроходное блокирование с AI.EMBED + VECTOR_SEARCH, прозрачную оценку совпадений в диапазоне 0-1, k-шаговую кластеризацию в BigQuery Graph, правила выживаемости (survivorship), оценку точности, ежедневное инкрементальное сопоставление, (1-epsilon)-стабильность идентификаторов кластеров, а также рекомендации по планированию и обслуживанию с низкой задержкой. Используйте, когда нужно удалить дубликаты или связать записи, сопоставить сущности между таблицами, построить единые профили клиентов или домохозяйств либо настроить расписание ER-конвейера. Не используйте для обычной работы с графами, не связанной с разрешением идентичности, и для движков, отличных от BigQuery.",
+    "provides workflows to optimize bigquery environments (capacity planning, editions), storage assets (partitioning, clustering, storage lifecycles, billing models), and sql queries. use when optimizing cost, modeling edition migrations, rightsizing reservations, evaluating logical vs. physical storage, designing table partitioning/clustering, generating table ddl, migrating unpartitioned tables, managing partition expiration, optimizing individual sql queries, including merge statements, or evaluating acceleration structures (search indexes, materialized views, bigquery bi engine). do not use for raw usage reporting (use bigquery-observability), query execution plan analysis, error troubleshooting, or diagnosing why a specific job was slow (use bigquery-troubleshooting).": "Предоставляет рабочие процессы для оптимизации сред BigQuery (планирование ёмкости, редакции Editions), ресурсов хранения (партиционирование, кластеризация, жизненные циклы хранилища, модели биллинга) и SQL-запросов. Используйте для снижения затрат, моделирования перехода между редакциями, подбора оптимального размера резерваций, сравнения логического и физического хранения, проектирования партиционирования и кластеризации таблиц, генерации DDL, миграции непартиционированных таблиц, управления сроком хранения партиций, оптимизации отдельных SQL-запросов (включая MERGE) или оценки ускоряющих структур (поисковые индексы, материализованные представления, BigQuery BI Engine). Не используйте для отчётов по сырому потреблению (используйте bigquery-observability), анализа планов выполнения, устранения ошибок или выяснения причин медленной работы конкретного задания (используйте bigquery-troubleshooting).",
+    "provides diagnostic workflows and step-by-step root-cause analysis procedures for actively broken, failing, or slow bigquery jobs, 403 access denied, permission_denied, or 401 unauthenticated errors (iam, authorized objects, column/row security, organization policy, vpc service controls, cmek), execution graph and query plan stage bottlenecks, system performance issues, or unexpectedly expensive workloads. use when interpreting symptoms, isolating bottlenecks, diagnosing permission failures or verifying pre-flight access, diagnosing cost spikes (on-demand query spend, capacity slot autoscaling, storage growth), execution graph stages or substep variables, identifying root causes, and determining remediation steps. don't use for writing or optimizing sql, proactive capacity planning, or storage layout design (use bigquery-optimization), or when the user already knows which telemetry they want and just needs the query (use bigquery-observability).": "Предоставляет диагностические процессы и пошаговые процедуры анализа первопричин (RCA) для неработающих, завершающихся с ошибкой или медленных заданий BigQuery, ошибок 403 Access Denied, PERMISSION_DENIED и 401 UNAUTHENTICATED (IAM, авторизованные объекты, безопасность на уровне столбцов и строк, политики организации, VPC Service Controls, CMEK), узких мест на этапах графа выполнения и плана запроса, проблем производительности системы и неожиданно дорогих нагрузок. Используйте для интерпретации симптомов, локализации узких мест, диагностики ошибок доступа и предварительной проверки прав, расследования скачков затрат (расходы на запросы on-demand, автомасштабирование слотов, рост хранилища), анализа этапов графа выполнения и переменных подшагов, выявления первопричин и выбора мер исправления. Не используйте для написания или оптимизации SQL, проактивного планирования ёмкости и проектирования структуры хранения (используйте bigquery-optimization), а также когда пользователь уже знает, какая телеметрия нужна, и требуется только запрос (используйте bigquery-observability).",
+    "creates, imports, pulls, edits, repairs, or publishes a knowledge catalog (kc) context set as open knowledge format (okf v0.3) markdown under `bundle/` with `kcmd`, for bigquery, spanner, biglake, cloud sql, alloydb, or hive metastore. load first whenever creating, importing, pulling, editing, repairing, or publishing a context set or okf bundle/folder, or using `kcmd`, before running `kcmd` (never unscoped `kcmd` from pip/npx or unconfirmed `./kcmd`) or editing files: e.g. \"build a context set from our sales tables and metric doc\", \"update churn in our context set and publish\". plans first, validates, and publishes only after user approval at both gates, even when told to work autonomously. keeps the user's okf folder/structure. if also asked for osi-g semantic models, ontology canvases, new glossary terms, access changes, or certification, still use it: builds the context set and declines those parts. never for read-only catalog search or data questions.": "Создаёт, импортирует, выгружает, редактирует, исправляет и публикует наборы контекста Knowledge Catalog (KC) в формате Markdown Open Knowledge Format (OKF v0.3) в каталоге `bundle/` с помощью `kcmd` для BigQuery, Spanner, BigLake, Cloud SQL, AlloyDB и Hive Metastore. Загружайте В ПЕРВУЮ ОЧЕРЕДЬ при любом создании, импорте, загрузке, редактировании, восстановлении или публикации набора контекста либо папки/пакета OKF, а также при работе с `kcmd` до запуска `kcmd` (никогда не вызывайте глобальный `kcmd` из pip/npx или неподтверждённый `./kcmd`) и до редактирования файлов: например, «собери набор контекста по нашим таблицам продаж и документу с метриками», «обнови churn в наборе контекста и опубликуй». Сначала строит план, затем валидирует и публикует только после одобрения пользователя на обоих этапах, даже если задан автономный режим. Сохраняет структуру папок OKF пользователя. Если дополнительно запрашиваются семантические модели OSI-G, канвы онтологий, новые термины глоссария, изменение прав доступа или сертификация, всё равно используйте этот навык: он создаст набор контекста и откажется от неподдерживаемых частей. Не используйте для поиска по каталогу в режиме чтения или вопросов по данным.",
+    "finds and inspects data assets across google cloud (bigquery, spanner, cloud sql, alloydb, and biglake/lakehouse). load first before listing instances, clusters, databases, datasets, or tables, reading ddl, or querying a database mcp tool, even when the project or database engine is already known, for any natural-language question needing data sources, schemas, metadata, or domain rules. relevant when: (1) finding, exploring, or inspecting gcp data assets; (2) retrieving schemas, metadata, or governance policies (including a named table); (3) you have a topic (e.g., \"sales data\") without full schemas; (4) the user asks for enterprise data, metrics, analytics, business terms, financial reports, or industry statistics without full table schemas. don't use for authoring or publishing context sets (`curate-context`), database provisioning/administration/monitoring, catalog federation, general knowledge unrelated to data, or when explicit table schemas and full sql/pipeline specs are already provided.": "Ищет и инспектирует активы данных в Google Cloud (BigQuery, Spanner, Cloud SQL, AlloyDB и BigLake/Lakehouse). Загружайте В ПЕРВУЮ ОЧЕРЕДЬ перед перечислением инстансов, кластеров, баз данных, наборов данных или таблиц, чтением DDL или вызовом MCP-инструмента базы данных (даже если проект или СУБД уже известны) для любых запросов на естественном языке, требующих источников данных, схем, метаданных или правил предметной области. Применяется, когда: (1) нужно найти, изучить или проверить активы данных GCP; (2) требуется получить схемы, метаданные или политики управления данными (включая указанную таблицу); (3) задана тема (например, «данные о продажах») без полных схем; (4) пользователь запрашивает корпоративные данные, метрики, аналитику, бизнес-термины, финансовые отчёты или отраслевую статистику без полных схем таблиц. Не используйте для создания и публикации наборов контекста (`curate-context`), развёртывания, администрирования или мониторинга БД, федерации каталогов, общих вопросов вне данных или когда точные схемы таблиц и полные спецификации SQL/конвейера уже предоставлены.",
+    "dataflow (apache beam) pipelines, templates, and job diagnostics/troubleshooting (batch or streaming). moves data between pub/sub, kafka, bigquery, spanner, bigtable, sql databases, splunk, datadog, elasticsearch, and gcs files (avro, parquet, csv, json). ml inference/embeddings (pytorch, tensorflow, hugging face). also: mongodb, firestore, datastream, and cdc sources; tfrecord files; custom python/java/go transforms, external api lookups, and cross-system joins; compacting or reshaping files; classic/flex templates; and streaming job health, bottlenecks, and autoscaling analysis.": "Конвейеры, шаблоны и диагностика/устранение неполадок заданий Dataflow (Apache Beam) в пакетном и потоковом режимах. Перенос данных между Pub/Sub, Kafka, BigQuery, Spanner, Bigtable, SQL-базами данных, Splunk, Datadog, Elasticsearch и файлами GCS (Avro, Parquet, CSV, JSON). ML-инференс и эмбеддинги (PyTorch, TensorFlow, Hugging Face). Также: MongoDB, Firestore, Datastream и CDC-источники; файлы TFRecord; пользовательские преобразования на Python/Java/Go, обращения к внешним API и межсистемные соединения; компактификация и реструктуризация файлов; шаблоны Classic и Flex; анализ состояния потоковых заданий, узких мест и автомасштабирования.",
+    "upgrades spark workloads on google cloud managed service for apache spark (formerly known as dataproc) clusters and serverless to a newer image or runtime version. supports static compatibility analysis, code upgrade, build checks against the target version, optional verification runs, event-log-driven synthetic input data generation at configurable scale (1mb to 1tb), and optional pre- and post-upgrade output parity validation using event-log-driven synthetic data. use when: - upgrading managed spark versions (major, minor, or sub-minor) or assessing upgrade readiness. example prompt: \"upgrade managed spark job [job_id] in project [project_id], region [region] to target version [target_version]. code location: [local path or gcs path]. target gcs path: [gcs_target_path]\" don't use when: - writing new spark code. - migrating non-spark workloads (e.g., hive/flink to spark). - troubleshooting a failed spark job that is not part of an upgrade.": "Обновляет рабочие нагрузки Spark в кластерах и бессерверной среде Google Cloud Managed Service for Apache Spark (ранее Dataproc) до новой версии образа или среды выполнения. Поддерживает статический анализ совместимости, обновление кода, проверку сборки для целевой версии, опциональные проверочные запуски, генерацию синтетических входных данных по журналам событий в настраиваемом масштабе (от 1 МБ до 1 ТБ) и опциональную проверку идентичности результатов до и после обновления на синтетических данных. Используйте при обновлении версий Managed Spark (мажорных, минорных и патч-версий) или оценке готовности к обновлению. Пример запроса: «Обнови задание Managed Spark [job_id] в проекте [project_id], регион [region], до целевой версии [target_version]. Расположение кода: [локальный путь или путь GCS]. Целевой путь GCS: [gcs_target_path]». Не используйте при написании нового кода Spark, миграции нагрузок не на Spark (например, с Hive/Flink на Spark) и при отладке упавших заданий Spark, не связанных с обновлением.",
+    "authors, optimizes, and runs pyspark and spark code on google cloud managed spark (dataproc serverless, clusters, and spark connect). use when: - authoring or running spark/pyspark notebooks in any kernel (local kernel, spark connect, managedsparksession, remote spark / remote kernel). - querying, transforming, or writing data with pyspark or spark sql (also `.sql` query files), including apache / biglake iceberg, bigquery, gcs, spanner, cloud sql, alloydb, amazon s3, or azure blob storage / adls gen2. - building pyspark etl pipelines, machine learning workloads, or batch jobs. - managing dataproc clusters, serverless batches, or interactive sessions. - optimizing pyspark or spark sql queries for performance, memory, and oom prevention. do not use when: - auditing multi-region fleet inventory, dcu/cost consumption, idle/zombie clusters, or workload observability (use @skill:gcp-spark-observability). - troubleshooting failed spark jobs or dataproc batches (use @skill:gcp-spark-troubleshooting).": "Создаёт, оптимизирует и запускает код PySpark и Spark в Google Cloud Managed Spark (Dataproc Serverless, кластеры и Spark Connect). Используйте для: создания и запуска ноутбуков Spark/PySpark в любом ядре (Local Kernel, Spark Connect, ManagedSparkSession, Remote Spark / Remote Kernel); запросов, преобразования и записи данных с помощью PySpark или Spark SQL (включая файлы `.sql`), в том числе Apache / BigLake Iceberg, BigQuery, GCS, Spanner, Cloud SQL, AlloyDB, Amazon S3 и Azure Blob Storage / ADLS Gen2; разработки ETL-конвейеров на PySpark, задач машинного обучения и пакетных заданий; управления кластерами Dataproc, бессерверными пакетами и интерактивными сессиями; оптимизации запросов PySpark и Spark SQL по производительности, памяти и защите от OOM. НЕ используйте для аудита мультирегионального парка, анализа расхода DCU/затрат, простаивающих кластеров и наблюдаемости (используйте @skill:gcp-spark-observability), а также для диагностики упавших заданий Spark или пакетов Dataproc (используйте @skill:gcp-spark-troubleshooting).",
+    "provides expert guidance for troubleshooting google cloud spark and dataproc workloads (dataproc serverless batches, interactive sessions, and standard dataproc clusters), and inspecting, streaming, searching, tailing, or summarizing spark driver outputs and event logs in cloud storage. use when debugging, diagnosing, or performing root cause analysis (rca) on failed or slow spark jobs (including failed reads or writes to bigquery, cloud storage, iceberg, or jdbc), pyspark scripts (.py), jvm archives (.jar), compressed event logs (.zst), or iam, vpc service controls, vpc, and classpath errors such as outofmemoryerror, 403 permission_denied, nosuchmethoderror, and classnotfoundexception. prefer it over bigquery skills when the failing job is a spark workload. do not use for authoring new spark jobs (use gcp-spark), planning or performing runtime version upgrades (use gcp-managed-spark-upgrades), or non-spark engines such as dataflow or bigquery data transfer service.": "Предоставляет экспертные рекомендации по устранению неполадок в рабочих нагрузках Google Cloud Spark и Dataproc (пакеты Dataproc Serverless, интерактивные сессии и стандартные кластеры Dataproc), а также по просмотру, потоковому чтению, поиску, отслеживанию и суммаризации вывода драйвера Spark и журналов событий в Cloud Storage. Используйте при отладке, диагностике и анализе первопричин (RCA) упавших или медленных заданий Spark (включая сбои чтения и записи в BigQuery, Cloud Storage, Iceberg или JDBC), скриптов PySpark (.py), JVM-архивов (.jar), сжатых журналов событий (.zst), а также ошибок IAM, VPC Service Controls, VPC и classpath, таких как OutOfMemoryError, 403 PERMISSION_DENIED, NoSuchMethodError и ClassNotFoundException. Предпочитайте этот навык навыкам BigQuery, если сбойное задание выполняется на Spark. НЕ используйте для написания новых заданий Spark (используйте gcp-spark), планирования и выполнения обновлений версии среды выполнения (используйте gcp-managed-spark-upgrades) или для движков вне Spark, таких как Dataflow или BigQuery Data Transfer Service.",
+    "cli workflow for google cloud managed service for mlflow rest apis (since there is no gcloud mlflow command group). manages managed mlflow namespaces, model registries, locations, and long-running operations, and inspects or governs experiments, runs, metric history, artifacts, registered models, model versions, tags, and aliases (such as @champion) via the bundled scripts/mlflow_api.py tool. use when listing, creating, updating, or deleting managed mlflow namespaces or registries, polling operations, searching experiments/runs/models, or resolving/setting model aliases from the cli. do not use for setting up local .venv/jupyter notebooks (use the managed-mlflow-notebook skill), training-loop metric/model logging (use the google-cloud-managed-mlflow python sdk), or open-source/databricks mlflow.": "CLI-процесс для работы с REST API сервиса Google Cloud Managed Service for MLflow (так как группа команд gcloud mlflow отсутствует). Управляет пространствами имён Managed MLflow, реестрами моделей, регионами и длительными операциями, а также проверяет и администрирует эксперименты, запуски, историю метрик, артефакты, зарегистрированные модели, версии моделей, теги и псевдонимы (например, @champion) через встроенный инструмент scripts/mlflow_api.py. Используйте для просмотра, создания, обновления и удаления пространств имён или реестров Managed MLflow, опроса статуса операций, поиска экспериментов/запусков/моделей и разрешения или назначения псевдонимов моделей из CLI. НЕ используйте для настройки локальных .venv и ноутбуков Jupyter (используйте навык managed-mlflow-notebook), логирования метрик и моделей в цикле обучения (используйте Python SDK google-cloud-managed-mlflow), а также для open-source или Databricks MLflow.",
+    "sets up a local python virtual environment (.venv) and jupyter kernel for google cloud managed mlflow notebooks. for a fresh folder, constructs managed mlflow tracking and registry uris from user-supplied project, location, namespace, and registry values and scaffolds a local python notebook (basic), a minimal managed spark connect notebook (spark-connect), or an end-to-end spark xgboost starter (spark-xgboost-demo) through the google-cloud-managed-mlflow plugin; for a folder that already has an mlflow notebook, sets up the environment for that notebook without generating a new one. also supports creating a new managed mlflow namespace or model registry via the rest api when requested. use when creating, scaffolding, or running a managed mlflow notebook, creating a managed mlflow namespace or registry, when setting up or fixing its .venv or kernel, or when %pip fails with \"no module named pip\". do not use for open-source mlflow servers, databricks mlflow, or mlflow server-side implementation changes.": "Настраивает локальное виртуальное окружение Python (.venv) и ядро Jupyter для ноутбуков Google Cloud Managed MLflow. Для новой папки формирует URI трекинга и реестра Managed MLflow из указанных пользователем значений project, location, namespace и registry и создаёт шаблон локального Python-ноутбука (basic), минимального ноутбука Managed Spark Connect (spark-connect) или полноценного стартового проекта Spark XGBoost (spark-xgboost-demo) через плагин google-cloud-managed-mlflow; для папки, в которой уже есть ноутбук MLflow, настраивает окружение для него без генерации нового файла. По запросу также создаёт новое пространство имён или реестр моделей Managed MLflow через REST API. Используйте при создании, генерации шаблона или запуске ноутбука Managed MLflow, создании пространства имён или реестра Managed MLflow, настройке или исправлении его .venv и ядра, а также когда %pip завершается ошибкой «No module named pip». НЕ используйте для open-source серверов MLflow, Databricks MLflow или изменений серверной реализации MLflow.",
+    "guides creating, editing, inspecting, and executing jupyter notebooks (.ipynb) for data analysis, exploration, visualization, bigquery (%%bqsql and bigframes), and machine learning workflows. use when: 1. a data analysis, exploration, visualization, or insights request requires multiple steps, queries, or charts. 2. the user explicitly requests a jupyter notebook (.ipynb). 3. creating, editing, inspecting, or executing cells in a jupyter notebook. 4. querying bigquery from within a notebook using %%bqsql magics and bigframes. do not use for single-value lookups (e.g., row count or table last-updated check), schema-only lookups, or standalone .py/.sql scripts.": "Помогает создавать, редактировать, просматривать и выполнять ноутбуки Jupyter (.ipynb) для анализа данных, исследования, визуализации, работы с BigQuery (%%bqsql и BigFrames) и задач машинного обучения. Используйте, когда: 1. Запрос на анализ данных, исследование, визуализацию или получение инсайтов требует нескольких шагов, запросов или графиков. 2. Пользователь явно запрашивает ноутбук Jupyter (.ipynb). 3. Требуется создать, отредактировать, проверить или выполнить ячейки в ноутбуке Jupyter. 4. Нужно обращаться к BigQuery из ноутбука с помощью магических команд %%bqsql и BigFrames. НЕ используйте для простых единичных выборок (например, подсчёт строк или проверка времени последнего обновления таблицы), запросов только к схемам и отдельных скриптов .py/.sql.",
+    "guides the process of analyzing, mapping, and documenting transformations between source and target schemas for any database, data warehouse, or data platform. focuses exclusively on creating a high-fidelity mapping plan (mapping manifesto). use when initiating an etl, elt, or data integration task with schema mapping specification for multiple tables (i.e. more than 3 tables) before writing code. do not use this skill for basic sql generation without mapping requirements, or when the user already has a complete mapping specification.": "Сопровождает процесс анализа, сопоставления и документирования преобразований между исходной и целевой схемами для любой базы данных, хранилища данных или платформы данных. Сосредоточен исключительно на создании детального плана сопоставления (Mapping Manifesto). Используйте при запуске задач ETL, ELT или интеграции данных, требующих спецификации маппинга схем для нескольких таблиц (более 3 таблиц), перед написанием кода. НЕ используйте этот навык для базовой генерации SQL без требований к маппингу или когда у пользователя уже есть готовая спецификация сопоставления.",
+    "use this skill when writing code that calls the gemini api for text generation, multi-turn chat, multimodal understanding, image generation, video generation, interactive world simulation (genie 4), audio transcription (speech-to-text), speech generation (tts), voice design, voice replication, voice remixing, music generation and editing, streaming responses, background research tasks, function calling, structured output, calibrated decisions (yes/no, choice, rubric scoring), or migrating from the old generatecontent api. covers sdk usage and best practices for gemini models and agents in python and typescript.": "Используйте этот навык при написании кода, обращающегося к Gemini API для генерации текста, многоходового чата, мультимодального анализа, генерации изображений и видео, интерактивной симуляции миров (Genie 4), расшифровки аудио (speech-to-text), синтеза речи (TTS), дизайна, клонирования и ремикса голосов, генерации и редактирования музыки, потоковых ответов, фоновых исследовательских задач, вызова функций, структурированного вывода, калиброванных решений (да/нет, выбор варианта, оценка по рубрике) или миграции со старого API generateContent. Охватывает работу с SDK и лучшие практики для моделей и агентов Gemini на Python и TypeScript.",
+    "use this skill when building real-time, bidirectional streaming applications with the gemini live api, or migrating legacy live models (2.0/2.5/3.1/3.5/3.8) to gemini 4 live, gemini 4 live translate, and gemini transcribe live 1. covers websocket-based audio/video/text streaming, proactive video, mid-session context updates, 2,000+ preset voices, voice activity detection (vad), background reasoning, asynchronous function calling, session management, ephemeral tokens, live transcription, and live translation. sdks covered - google-genai (python), @google/genai (javascript/typescript).": "Используйте этот навык при создании двунаправленных потоковых приложений реального времени на базе Gemini Live API или при миграции устаревших Live-моделей (2.0/2.5/3.1/3.5/3.8) на Gemini 4 Live, Gemini 4 Live Translate и Gemini Transcribe Live 1. Охватывает потоковую передачу аудио, видео и текста через WebSocket, Proactive Video, обновление контекста в ходе сессии, более 2 000 готовых голосов, определение речевой активности (VAD), фоновые рассуждения, асинхронный вызов функций, управление сессиями, эфемерные токены, расшифровку и перевод в реальном времени. Поддерживаемые SDK: google-genai (Python), @google/genai (JavaScript/TypeScript).",
+    "constructs deep-links and urls for the alphagenome atlas website. supports generating single-variant exploration links (1-based vcf-style coordinates), genomic locus views (1-based closed chr:start-end), candidate summary tables, and alphagenome reference vs. alternate predictions. use when visualizing, exploring, charting, or linking genetic variants and genomic loci on the alphagenome atlas, or when asked to inspect, view, or link predictions for a genomic variant. don't use for computing raw alphagenome variant predictions directly without atlas urls (use alphagenome-model or alphagenome-variant-impact-score).": "Формирует глубокие ссылки и URL для сайта AlphaGenome Atlas. Поддерживает создание ссылок для изучения отдельных вариантов (координаты в стиле VCF с 1-индексацией), просмотр геномных локусов (замкнутый интервал chr:start-end с 1-индексацией), сводные таблицы кандидатов и сравнение предсказаний AlphaGenome для референсного и альтернативного аллелей. Используйте для визуализации, исследования, построения графиков и формирования ссылок на генетические варианты и геномные локусы в AlphaGenome Atlas или при запросе на просмотр и ссылки на предсказания по геномному варианту. Не используйте для прямого вычисления сырых предсказаний AlphaGenome без URL Atlas (используйте alphagenome-model или alphagenome-variant-impact-score).",
+    "use when running live dna sequence predictions, variant or interval scoring, track plotting, in silico mutagenesis (ism), single-cell expression conditioning, input-gradient attribution, or gencode/condition lookups in human (grch38) or mouse (mm10) with the alphagenome python sdk (v2 default, v1 legacy). don't use for clinvar pathogenicity, empirical gtex eqtls, precomputed atlas avi / batch vcf scans, or atlas website deep links.": "Используйте при выполнении предсказаний по последовательностям ДНК в реальном времени, оценке вариантов или интервалов, построении геномных треков, in silico мутагенезе (ISM), обусловливании экспрессией одиночных клеток, атрибуции градиентов по входу или поиске по GENCODE и условиям для человека (GRCh38) и мыши (mm10) с помощью Python SDK alphagenome (v2 по умолчанию, v1 устаревшая). Не используйте для патогенности ClinVar, эмпирических eQTL из GTEx, предвычисленных оценок Atlas AVI / пакетного сканирования VCF или глубоких ссылок на сайт Atlas.",
+    "score, annotate, and analyze the functional impact of genetic variants using alphagenome variant impact (avi) scores. query variants by chromosome, position, and ref/alt alleles, annotate vcf/tabular callsets, perform saturation mutagenesis window scans (1-based closed chr:start-end), and extract gencode v46 gtf gene/exon/junction coordinates all via the alphagenome atlas api.": "Оценивает, аннотирует и анализирует функциональное влияние генетических вариантов с помощью оценок AlphaGenome Variant Impact (AVI). Выполняет запросы по хромосоме, позиции и аллелям ref/alt, аннотирует наборы вариантов VCF и таблицы, проводит сканирование окон насыщающего мутагенеза (замкнутый интервал chr:start-end с 1-индексацией) и извлекает координаты генов, экзонов и стыков из GENCODE v46 GTF через AlphaGenome Atlas API.",
+    "build, deploy, and manage google cloud with gcloud cli safety, iam/adc authentication, project onboarding, and grounded docs. includes developer knowledge mcp and on-demand skills for cloud run, gke, bigquery, gemini platform, and more.": "Разрабатывайте, развёртывайте и управляйте инфраструктурой Google Cloud с безопасным использованием gcloud CLI, аутентификацией IAM/ADC, подключением проектов и проверенной документацией. Включает Developer Knowledge MCP и подключаемые навыки для Cloud Run, GKE, BigQuery, платформы Gemini и других сервисов.",
+    "enable non-interactive gcloud oauth and environment-variable auth, project scoping, free starter tier onboarding, and skip interactive login or workstation setup on headless remote hosts.": "Включает неинтерактивную аутентификацию gcloud OAuth и авторизацию через переменные окружения, привязку к проекту, подключение бесплатного уровня Starter Tier и пропуск интерактивного входа или настройки рабочей станции на удалённых хостах без графического интерфейса.",
+    "search and retrieve google health api documentation and android health connect guides via the health developer mcp server.": "Поиск и получение документации Google Health API и руководств по Android Health Connect через MCP-сервер Health Developer.",
+    "ground google health, android health connect, and fitbit tasks in health developer mcp.": "Опора на Health Developer MCP при решении задач по Google Health, Android Health Connect и Fitbit.",
+    "dear imgui and implot user interface design for mujoco studio and mujoco viewer plugins (c++ ux/ components and python viewerplugin build_gui panels): immediate-mode layout, tables api alignment, tooltip formatting, usability and interaction guidelines (nn/g heuristics, status/mode clarity, safe defaults, touch/responsive ergonomics), build_gui vs render separation, id stack rules (## vs ###), imguilistclipper virtualization, theming, and wantcapturekeyboard. use only when building, reviewing, aligning, styling, or debugging mujoco studio ui, mobile/hud or responsive studio layouts, or dear imgui widgets and implot charts inside mujoco studio, mujoco viewer plugins, or mujoco/robotics simulation and control tools. don't use for general-purpose c++ or python dear imgui / implot / imgui_bundle desktop applications unrelated to mujoco or robotics, or for studio plugin lifecycle/messaging (use mujoco-studio) or core physics stepping (use mujoco-python).": "Проектирование пользовательского интерфейса на Dear ImGui и ImPlot для MuJoCo Studio и плагинов MuJoCo Viewer (компоненты C++ ux/ и панели build_gui в Python ViewerPlugin): компоновка immediate-mode, выравнивание через Tables API, оформление подсказок, принципы юзабилити и взаимодействия (эвристики NN/g, ясность статусов и режимов, безопасные значения по умолчанию, сенсорная и адаптивная эргономика), разделение build_gui и render, правила стека идентификаторов (## и ###), виртуализация ImGuiListClipper, темизация и WantCaptureKeyboard. Используйте только при разработке, ревью, выравнивании, стилизации или отладке интерфейса MuJoCo Studio, мобильных/HUD и адаптивных макетов Studio, а также виджетов Dear ImGui и графиков ImPlot внутри MuJoCo Studio, плагинов MuJoCo Viewer или инструментов симуляции и управления в MuJoCo и робототехнике. Не используйте для обычных настольных приложений C++/Python на Dear ImGui / ImPlot / imgui_bundle, не связанных с MuJoCo или робототехникой, а также для жизненного цикла и обмена сообщениями плагинов Studio (используйте mujoco-studio) или базового физического шага симуляции (используйте mujoco-python).",
+    "folds protein monomers, multimers, nucleic acids, and ligand complexes with alphafold 3 on google cloud by running full sharded genetic, rna, and pdb template searches on cloud batch followed by open-weights gpu structure prediction on cloud run or cloud batch, composing with the google-cloud-developer peer plugin. use when predicting 3d biomolecular structures, generating alphafold 3 msas and templates from full sequence databases, or evaluating ptm, iptm, plddt, pae, and clash metrics. don't use for classical molecular dynamics, small-molecule-only conformers without biopolymers, or sequence-only homology blast without 3d folding.": "Выполняет сворачивание белковых мономеров, мультимеров, нуклеиновых кислот и комплексов с лигандами с помощью AlphaFold 3 в Google Cloud: запускает полный шардированный поиск генетических баз, РНК и шаблонов PDB в Cloud Batch, а затем предсказывает 3D-структуру на GPU с открытыми весами в Cloud Run или Cloud Batch во взаимодействии с плагином google-cloud-developer. Используйте при предсказании трёхмерных биомолекулярных структур, построении MSA и шаблонов AlphaFold 3 по полным базам последовательностей, а также для оценки метрик pTM, ipTM, pLDDT, PAE и стерических конфликтов (clash). Не используйте для классической молекулярной динамики, конформеров одних лишь малых молекул без биополимеров или поиска гомологии BLAST без 3D-сворачивания.",
+    "use when finding upstream ser/thr kinases for a phosphosite, profiling predicted pser/pthr sites across a protein, or finding downstream substrates for a ser/thr kinase across human, model organisms (mouse, fruit fly, worm, budding yeast, fission yeast), or custom precomputed exports using alphafold kinome probabilities and confidence tiers. do not use for tyrosine (ptyr) phosphorylation or de novo sequences.": "Используйте при поиске вышестоящих Ser/Thr-киназ для сайта фосфорилирования, профилировании предсказанных сайтов pSer/pThr по белку или поиске нижестоящих субстратов Ser/Thr-киназы у человека, модельных организмов (мышь, дрозофила, нематода, почкующиеся и делящиеся дрожжи) или в пользовательских предвычисленных выгрузках на основе вероятностей и уровней достоверности AlphaFold Kinome. Не используйте для фосфорилирования тирозина (pTyr) или последовательностей de novo.",
+    "guide licensed professionals through licensing-board complaints, investigations, notices, ceu audits, document questions, deadlines, delivery options, and procedural next steps using boardwise mcp tools. use for general board-matter navigation; do not use for unrelated legal matters or to provide individualized legal advice.": "Помогает лицензированным специалистам ориентироваться в жалобах в лицензионные комиссии, расследованиях, уведомлениях, аудитах CEU, вопросах по документам, сроках, способах подачи и процедурных шагах с помощью MCP-инструментов BoardWise. Используйте для общей навигации по вопросам лицензионных комиссий; не используйте для сторонних юридических дел и не давайте индивидуальных юридических консультаций.",
+    "start here for any canva task. explains how to discover the canva mcp tools and skills available in the current session, which tool to use for which design job, the shape every multi-step canva workflow follows, and how to write a new canva skill. use whenever the user wants to create, edit, review, resize, brand-check, import, export, or bulk-produce a design, presentation, deck, slides, report, doc, poster, flyer, social post, image, or video, even when they do not name canva; when it is unclear which canva tool or skill applies; when no existing skill fits a multi-step canva workflow; or when asked to build or update a canva skill. for canva product questions, use the help center or the connected help tool if available.": "Начните здесь при любой задаче в Canva. Объясняет, как обнаружить доступные в текущей сессии MCP-инструменты и навыки Canva, какой инструмент подходит для конкретной дизайнерской задачи, как устроен многошаговый рабочий процесс Canva и как написать новый навык Canva. Используйте всегда, когда пользователь хочет создать, отредактировать, проверить, изменить размер, сверить с брендбуком, импортировать, экспортировать или массово выпустить дизайн, презентацию, слайды, отчёт, документ, постер, флаер, пост для соцсетей, изображение или видео (даже если Canva не упоминается); когда неясно, какой инструмент или навык Canva выбрать; когда ни один существующий навык не покрывает многошаговый процесс Canva; или при запросе на создание либо обновление навыка Canva. По общим вопросам о продукте Canva используйте Справочный центр или подключённый инструмент справки.",
+    "populate canva brand templates (or existing canva designs) with structured data through the canva mcp autofill flow - find a template with data fields, read its field schema, map the user's content to those fields, upload any media, call autofill-design, and hand back the finished design. use this skill whenever the user wants on-brand canva output from data rather than from a blank prompt - \"fill in our template\", \"autofill\", \"use the brand template\", \"make one of these for each row / product / store / event\", \"merge this spreadsheet into canva\", \"personalise this design for each customer\", \"refresh this design with the new numbers\", or any request that pairs a canva template or template id with names, copy, images, video or chart data. also use it when a user asks why a template can't be autofilled or how to set one up for autofill. prefer this over generating a new design whenever a suitable brand template exists.": "Заполняет фирменные шаблоны Canva (Brand Templates) или существующие дизайны Canva структурированными данными через процесс автозаполнения Canva MCP: находит шаблон с полями данных, читает схему полей, сопоставляет контент пользователя с полями, загружает медиафайлы, вызывает autofill-design и возвращает готовый дизайн. Используйте этот навык, когда пользователю нужен брендированный результат в Canva на основе данных, а не с чистого листа: «заполни наш шаблон», «автозаполнение», «используй фирменный шаблон», «сделай по экземпляру для каждой строки / товара / магазина / события», «подставь эту таблицу в Canva», «персонализируй дизайн для каждого клиента», «обнови дизайн новыми цифрами» или любой запрос, связывающий шаблон или ID шаблона Canva с именами, текстами, изображениями, видео или данными графиков. Также используйте, когда спрашивают, почему шаблон не заполняется автоматически или как подготовить его к автозаполнению. Предпочитайте этот способ генерации нового дизайна, если подходящий фирменный шаблон уже существует.",
+    "create a new single-page flyer in canva from a brief. collects the facts the flyer must carry, settles paper size and brand starting point, generates an editable design, checks every date, price and contact detail against the source, repairs defects, and returns the edit link plus a print-ready file when asked. use when the user asks to \"make a flyer\", \"design a flier for our event\", \"create a leaflet or handout\", \"i need something to pin up or hand out\", or wants a printable promo for an event, sale, opening, class, service, job ad or community notice, even if they do not name canva. creates a new design; never changes existing ones. not for many flyers from a spreadsheet (use canva-bulk-create or canva-autofill), changes to an existing flyer (canva-edit-design), social sizes of a flyer (canva-resize-for-social-media), or instagram posts (canva-instagram-post).": "Создаёт новый одностраничный флаер в Canva по брифу. Собирает все факты для макета, согласует формат бумаги и фирменную основу, генерирует редактируемый дизайн, сверяет каждую дату, цену и контакт с исходником, устраняет дефекты и возвращает ссылку на редактирование, а по запросу также файл для печати. Используйте при запросах вроде «сделай флаер», «нарисуй листовку для мероприятия», «создай буклет или раздаточный материал», «нужно объявление для печати или раздачи» либо для печатного промо мероприятия, распродажи, открытия, мастер-класса, услуги, вакансии или локального объявления, даже без упоминания Canva. Всегда создаёт новый дизайн и не изменяет существующие. Не подходит для массового выпуска флаеров из таблицы (используйте canva-bulk-create или canva-autofill), правок готового флаера (canva-edit-design), адаптации размеров для соцсетей (canva-resize-for-social-media) или постов для Instagram (canva-instagram-post).",
+    "create one editable instagram feed post, story, or multi-page carousel in canva from a brief or brand reference.": "Создаёт один редактируемый пост для ленты Instagram, сторис или многостраничную карусель в Canva по брифу или фирменному референсу.",
+    "create an editable ecommerce product ad in canva from the user's own product image. takes product details from a message, a csv or spreadsheet, a product page url, or a connected store such as shopify; uploads the product photo; generates the ad with create-design using the photo as a reference; confirms the product shown in the ad is the same product as the source photo; checks the price and offer against the source; repairs defects; and returns the edit link. use when the user asks to \"make an ad for this product\", \"create a product ad\", \"turn this product photo into an ad\", \"make ads for these products from my catalogue\", \"promo for our new sneaker / bottle / sofa\", \"sale ad\", \"launch ad\", or wants a shoppable-looking social or marketplace creative built around a product shot, even if they do not name canva. handles up to five products per run. creates a new design; never changes existing ones. not for filling a tagged brand template (canva-autofill), a printable flyer (canva-create-flyer), other sizes of a finished ad (canva-resize-for-social-media), or a general instagram post with no product (canva-instagram-post).": "Создаёт редактируемую товарную рекламу для e-commerce в Canva на основе фото товара пользователя. Берёт данные о товаре из сообщения, CSV или таблицы, URL страницы товара либо подключённого магазина (например, Shopify); загружает фото товара; генерирует креатив через create-design с фото в качестве референса; проверяет, что на рекламе изображён именно исходный товар; сверяет цену и оффер с источником; исправляет дефекты и возвращает ссылку на редактирование. Используйте при запросах «сделай рекламу этого товара», «создай товарный креатив», «преврати фото товара в рекламу», «сделай рекламу для товаров из каталога», «промо новых кроссовок / бутылки / дивана», «креатив для распродажи», «реклама запуска» или когда нужен продающий креатив для соцсетей или маркетплейса вокруг фото товара, даже без упоминания Canva. Обрабатывает до пяти товаров за один запуск. Всегда создаёт новый дизайн и не изменяет существующие. Не подходит для заполнения размеченного фирменного шаблона (canva-autofill), печатного флаера (canva-create-flyer), адаптации размеров готового креатива (canva-resize-for-social-media) или обычного поста Instagram без товара (canva-instagram-post).",
+    "resize existing canva artwork for tiktok, instagram, linkedin, facebook, youtube, pinterest, x or custom dimensions. use when users ask for size variants by channel, platform-ready resized copies, or vertical, square and landscape versions of the same artwork. use the default set in references/channel-formats.md when no placements or dimensions are given, and its lookup table when the user names a platform and placement.": "Адаптирует размеры готового макета Canva для TikTok, Instagram, LinkedIn, Facebook, YouTube, Pinterest, X или произвольных размеров. Используйте, когда пользователь просит варианты размеров по каналам, готовые копии под конкретные платформы или вертикальную, квадратную и горизонтальную версии одного макета. Применяйте набор по умолчанию из references/channel-formats.md, если площадки или размеры не указаны, и его справочную таблицу, если пользователь назвал платформу и формат размещения.",
+    "create a coordinated, editable social campaign in canva from a brief, website, product image, document or existing design. use for a campaign or a set of assets whose copy, crop and layout need adapting across formats or placements. confirm the plan and use the user's chosen formats. the default instagram set is a portrait post, a three-page carousel and a 15-second vertical video with a logo end card. a single instagram design uses canva-instagram-post, size variants use canva-resize-for-social-media, and product-photo ads use canva-product-ad.": "Создаёт согласованную редактируемую кампанию для соцсетей в Canva по брифу, сайту, фото товара, документу или существующему дизайну. Используйте для кампании или набора креативов, в которых текст, кадрирование и композицию нужно адаптировать под разные форматы и площадки. Согласуйте план и используйте выбранные пользователем форматы. Базовый набор для Instagram включает вертикальный пост, карусель из трёх страниц и 15-секундное вертикальное видео с финальной заставкой с логотипом. Для одного поста Instagram используйте canva-instagram-post, для вариантов размеров (ресайза) используйте canva-resize-for-social-media, а для рекламы по фото товара используйте canva-product-ad.",
+    "turn a canva design into a reusable, fillable template. use when someone wants to reuse, repurpose, scale or bulk-generate from a template, fill a design from emails, crm, sheets or other data, or prep a design for autofill (e.g. \"i'll use this deck every week with fresh data\", \"make this fillable\", \"tag this template\"). maps every text, image and chart element to named data fields, shows the schema for approval including what stays fixed, tags a working copy, checks the layout against the original, and hands back a reusable design. not for one-off designs, resizing across social formats (use canva-resize-for-social-media), or filling a design that is already tagged.": "Превращает дизайн Canva в многоразовый шаблон для заполнения. Используйте, когда нужно переиспользовать, масштабировать или массово генерировать макеты из шаблона, заполнять дизайн данными из писем, CRM, таблиц и других источников или подготовить макет к автозаполнению (например, «я буду использовать эту презентацию каждую неделю со свежими данными», «сделай этот макет заполняемым», «разметь шаблон»). Сопоставляет каждый текст, изображение и график с именованными полями данных, показывает схему на согласование (включая неизменяемые элементы), размечает рабочую копию, сверяет вёрстку с оригиналом и возвращает готовый шаблон. Не подходит для разовых дизайнов, ресайза под соцсети (используйте canva-resize-for-social-media) или заполнения уже размеченного дизайна.",
+    "create editable canva youtube thumbnails from a user's video or stills. when browser tools are available, research top thumbnails from the last 30 days in the video's category and use their design patterns to build a thumbnail with the user's real frames. use whenever the user wants a youtube thumbnail or thumbnail ideas, even if they only paste a video link.": "Создаёт редактируемые обложки YouTube в Canva из видео или кадров пользователя. При наличии инструментов браузера анализирует лучшие обложки за последние 30 дней в категории ролика и применяет их визуальные паттерны, используя реальные кадры пользователя. Используйте при любом запросе на обложку YouTube или идеи обложек, даже если пользователь прислал только ссылку на видео.",
+    "connect coderabbit mcp for remote tools and set up the standalone cli for local reviews. the connector and cli use separate sign-ins.": "Подключите CodeRabbit MCP для удалённых инструментов и настройте автономный CLI для локальных ревью кода. Коннектор и CLI используют раздельный вход.",
+    "build apps on databricks apps platform. use when asked to create data apps, analytics tools, or custom interactive visualizations. a plain \\\"create a dashboard\\\" request means a managed ai/bi (lakeview) dashboard → use databricks-aibi-dashboards, not this skill. evaluates data access patterns (analytics vs lakebase synced tables) before scaffolding. invoke before starting implementation.": "Разработка приложений на платформе Databricks Apps. Используйте при запросе на создание приложений для работы с данными, аналитических инструментов или кастомных интерактивных визуализаций. Простой запрос «создай дашборд» означает управляемый дашборд AI/BI (Lakeview) → используйте databricks-aibi-dashboards, а не этот навык. Перед генерацией проекта оценивает паттерны доступа к данным (аналитические запросы vs синхронизированные таблицы Lakebase). Вызывайте ДО начала реализации.",
+    "create, configure, validate, deploy, run, and manage declarative automation bundles (dabs, formerly databricks asset bundles). use when working with databricks resources via dabs including dashboards, jobs, pipelines, alerts, volumes, and apps. use whenever you read or edit a databricks.yml, or fix bundle validate or deploy errors (for example resource name conflicts between users in a shared workspace).": "Создание, настройка, валидация, развёртывание, запуск и управление пакетами Declarative Automation Bundles (DABs, ранее Databricks Asset Bundles). Используйте при работе с ресурсами Databricks через DABs, включая дашборды, задания, конвейеры, алерты, тома и приложения. Применяйте всегда при чтении или редактировании databricks.yml, а также при исправлении ошибок bundle validate или deploy (например, конфликтов имён ресурсов между пользователями в общей рабочей области).",
+    "unity catalog governance, access control, and observability. use to grant or revoke access (grant/revoke), reason about the privilege model and ownership, set up row-level security and column masks, create external locations and storage credentials, define catalogs/schemas/tables/volumes, answer \\\"who can read this table\\\", query system tables (audit, lineage, billing), work with volume files in /volumes/, and set up connection passwords (secret scopes, azure key vault, aws secrets manager).": "Управление данными, контроль доступа и наблюдаемость в Unity Catalog. Используйте для выдачи и отзыва прав (GRANT/REVOKE), анализа модели привилегий и владения, настройки безопасности на уровне строк и маскирования столбцов, создания внешних расположений и учётных данных хранилища, определения каталогов, схем, таблиц и томов, ответа на вопрос «кто может читать эту таблицу», запросов к системным таблицам (аудит, происхождение данных, биллинг), работы с файлами томов в /Volumes/ и настройки паролей подключений (secret scopes, Azure Key Vault, AWS Secrets Manager).",
+    "checks every legal citation in a document (brief, contract, opinion, memo or ai draft) against directcase sources: is each provision or decision found, does it say what the document makes of it, and does quoted wording match. trigger it for requests to verify or check the citations in a text.": "Проверяет каждую правовую ссылку в документе (исковом заявлении, договоре, заключении, меморандуме или черновике ИИ) по источникам DirectCase: существует ли указанная норма или судебное решение, соответствует ли оно утверждению в документе и совпадает ли приведённая цитата. Активируйте при запросах на проверку или сверку ссылок в тексте.",
+    "writes a legal memo on a defined question: the conclusion first, then the national and eu legislation, the case law and a legal assessment, with every source linked through directcase. use when the user asks for a memo, a research note or a written analysis of a legal issue.": "Составляет юридический меморандум по заданному вопросу: сначала вывод, затем национальное законодательство и право ЕС, судебная практика и правовая оценка, со ссылками на все источники через DirectCase. Используйте, когда пользователь просит меморандум, аналитическую справку или письменный разбор правового вопроса.",
+    "answers a legal question only from directcase sources (legislation, case law, regulators and eu bodies), with every source linked. use for any legal question that needs research. to check the citations in a document use citation-check; for a written memo use legal-memo.": "Отвечает на правовой вопрос исключительно на основе источников DirectCase (законодательство, судебная практика, регуляторы и органы ЕС) со ссылками на каждый источник. Используйте для любого юридического вопроса, требующего исследования. Для проверки ссылок в документе используйте citation-check; для письменного меморандума используйте legal-memo.",
+    "core dql syntax, pitfalls, query patterns, and query optimization. load to write, build, fix, or optimize a dql query — prevents syntax errors and makes queries faster, more efficient, and cheaper (less data scanned = lower query consumption/cost per run). covers fetch commands, data models, field namespaces, time alignment, entity/smartscape patterns, metric discovery, and performance/cost optimization (filter early, bucket filters, short time ranges, field selection, sampling, cardinality). trigger: \\\"write/build/fix a dql query\\\", \\\"dql syntax\\\", \\\"query logs/spans/metrics\\\", \\\"create a timeseries\\\", \\\"optimize my dql\\\", \\\"make my query faster/cheaper\\\", \\\"reduce dql cost/consumption/scanned data\\\", \\\"keep dql cost under control\\\". do not use to explain an existing query or answer product questions. for monitoring a tenant's actual query consumption/billing (how much queries cost, who scanned most, cost trends) use dt-platform-costs — this tunes the query text, not billing data.": "Базовый синтаксис DQL, типичные ошибки, шаблоны запросов и их оптимизация. Загружайте при написании, составлении, исправлении или ОПТИМИЗАЦИИ DQL-запроса: предотвращает синтаксические ошибки и делает запросы быстрее, эффективнее и дешевле (меньше сканируемых данных означает меньший расход и стоимость каждого запуска). Охватывает команды fetch, модели данных, пространства имён полей, выравнивание по времени, паттерны сущностей и Smartscape, поиск метрик, а также оптимизацию производительности и стоимости (ранняя фильтрация, фильтры бакетов, короткие интервалы времени, выбор полей, сэмплирование, кардинальность). Триггеры: «написать/составить/исправить DQL-запрос», «синтаксис DQL», «запросить логи/спаны/метрики», «создать временной ряд», «оптимизировать мой DQL», «сделать запрос быстрее/дешевле», «снизить стоимость/потребление/объём сканирования DQL», «контролировать расходы на DQL». НЕ используйте для объяснения существующего запроса или общих вопросов о продукте. Для МОНИТОРИНГА ФАКТИЧЕСКОГО потребления и биллинга запросов в тенанте (сколько стоят запросы, кто сканирует больше всех, динамика затрат) используйте dt-platform-costs (данный навык оптимизирует текст запроса, а не биллинговые данные).",
+    "build and submit ios and android apps with eas to testflight, the app store, or google play. supports expo and other react native projects, plus existing native apps. use for eas.json setup, release pipelines, signing, app versions and build numbers, store submissions, and listing metadata. for expo websites and api routes, use eas-hosting; for adding react native screens to a native app, use expo-brownfield.": "Сборка и публикация приложений iOS и Android с помощью EAS в TestFlight, App Store и Google Play. Поддерживает проекты Expo и другие проекты React Native, а также существующие нативные приложения. Используйте для настройки eas.json, релизных конвейеров, подписи сборок, управления версиями и номерами сборок, отправки в магазины и метаданных страниц приложений. Для веб-сайтов и API-маршрутов Expo используйте eas-hosting; для добавления экранов React Native в нативное приложение используйте expo-brownfield.",
+    "deploy expo websites and expo router api routes to eas hosting - export the web bundle, deploy to production or pr preview urls, manage environment secrets and custom domains, and work within the cloudflare workers runtime. also covers authoring api routes (+api.ts handlers, http methods, request handling, cors). use when deploying an expo web app or api routes, setting up eas hosting, or configuring hosting environments and domains. not for native builds or store releases - use the eas-app-stores skill for those.": "Развёртывание веб-сайтов Expo и API-маршрутов Expo Router в EAS Hosting: экспорт веб-бандла, деплой в продакшен или на URL предпросмотра PR, управление секретами окружения и пользовательскими доменами, работа в среде выполнения Cloudflare Workers. Также охватывает создание API-маршрутов (обработчики +api.ts, HTTP-методы, обработка запросов, CORS). Используйте при развёртывании веб-приложения или API-маршрутов Expo, настройке EAS Hosting, окружений хостинга и доменов. Не предназначено для нативных сборок и релизов в магазинах приложений (для этого используйте навык eas-app-stores).",
+    "use for anything related to eas observe - adding `expo-observe` to an expo project (observeroot/appmetricsroot, markinteractive, useobserve, observeinteractivemarker, the expo router / react navigation integrations for per-route metrics, the expo-image and reanimated integrations, `observe.logevent` events, error reporting via observeerrorboundary and `observe.reporterror`, native crashes, source map and ios dsym upload for symbolication, network traces, and config such as samplerate, errorsamplerate and networktraces), querying via the eas cli (`eas observe:metrics-summary`, `observe:metrics`, `observe:routes`, `observe:events`, `observe:session`, `observe:versions`, `observe:errors`, `observe:traces`, `observe:trace`, `observe:event`) or the expo mcp `observe_*` tools, interpreting the results (cold/warm launch, ttr, tti, navigation ttr, update download, and the tti framerate/device/network params for slow startups), or shipping an observe integration inside a third-party package.": "Используйте для любых задач с EAS Observe: добавления `expo-observe` в проект Expo (ObserveRoot/AppMetricsRoot, markInteractive, useObserve, ObserveInteractiveMarker, интеграции Expo Router / React Navigation для метрик по маршрутам, интеграции expo-image и Reanimated, события `Observe.logEvent`, отправка ошибок через ObserveErrorBoundary и `Observe.reportError`, нативные сбои, загрузка source map и iOS dSYM для символизации, сетевые трассировки и параметры конфигурации sampleRate, errorSampleRate, networkTraces), выполнения запросов через EAS CLI (`eas observe:metrics-summary`, `observe:metrics`, `observe:routes`, `observe:events`, `observe:session`, `observe:versions`, `observe:errors`, `observe:traces`, `observe:trace`, `observe:event`) или MCP-инструменты Expo `observe_*`, анализа результатов (холодный и тёплый запуск, TTR, TTI, TTR навигации, загрузка обновлений, параметры TTI frameRate/device/network при медленном старте), а также поставки интеграции Observe внутри стороннего пакета.",
+    "run and control a user's app on a remote ios/android simulator with expo simulators (also called eas simulator). read before running any `eas simulator:*` commands - it has the current syntax and workflow. use whenever the user needs a simulator they can't run locally - 'run my app on a cloud simulator', 'use eas simulator to run/install/screenshot my app', 'i'm on linux/cursor and need an ios device', 'no sim on this box / headless ci', 'let an agent click through my app and screenshot it', 'test my dev build on a remote sim with live reload', 'stream a sim to my browser' - even when they don't say 'expo simulators', 'eas simulator', or 'cloud'. on a host without a local simulator (linux, ci, cloud sandbox) it's the default; on macos, do not auto-trigger for a plain 'run on the simulator' - use it only for a cloud/remote/shareable sim, an ios version they lack, or an agent-driven session. not for local sims (expo run:ios, xcode, android studio), eas build/update, web preview, or physical devices.": "Запуск и управление приложением пользователя на удалённом симуляторе iOS/Android через Expo Simulators (также называется EAS Simulator). Прочитайте перед запуском любых команд `eas simulator:*`, поскольку навык содержит актуальный синтаксис и порядок работы. Используйте всякий раз, когда пользователю нужен симулятор, который невозможно запустить локально («запусти моё приложение на облачном симуляторе», «используй eas simulator для запуска/установки/скриншота приложения», «я на Linux/Cursor и мне нужно iOS-устройство», «нет симулятора на этой машине / headless CI», «пусть агент прокликает приложение и сделает скриншоты», «протестируй dev-сборку на удалённом симуляторе с live reload», «транслируй симулятор в браузер»), даже если пользователь не упоминает «Expo Simulators», «EAS Simulator» или «облако». На хосте БЕЗ локального симулятора (Linux, CI, облачная песочница) используется по умолчанию; на macOS НЕ запускайте автоматически по простому запросу «запусти на симуляторе», а применяйте только для облачного/удалённого/совместного симулятора, отсутствующей версии iOS или сессии под управлением агента. НЕ предназначено для локальных симуляторов (expo run:ios, Xcode, Android Studio), EAS Build/Update, веб-превью или физических устройств.",
+    "configure and use eas update for over-the-air javascript and asset updates with expo-updates and eas cli. use when setting up ota updates, configuring branches/channels/runtime versions, publishing to preview/staging/production, testing updates, or debugging why an installed build still shows old code. load for testflight, preview, or production updates that do not appear, including questions about cold launches or reopening the app. not for update health metrics; use eas-update-insights for adoption, crashes, and rollout monitoring.": "Настройка и использование EAS Update для обновлений JavaScript и ресурсов по воздуху (OTA) с помощью expo-updates и EAS CLI. Используйте для настройки OTA-обновлений, конфигурации веток, каналов и версий среды выполнения, публикации в preview/staging/production, тестирования обновлений и выяснения причин, по которым установленная сборка продолжает показывать старый код. Загружайте, если обновления в TestFlight, preview или production не применяются, включая вопросы о холодных запусках и перезапуске приложения. Не для метрик состояния обновлений; для мониторинга внедрения, сбоев и раскатки используйте eas-update-insights.",
+    "check the health of published eas update: crash rates, install/launch counts, unique users, payload size, and the split between embedded and ota users per channel. use when the user asks how an update is performing, whether a rollout is healthy, how many users are on the embedded build vs ota, or wants to gate ci on update health.": "Проверка состояния опубликованного EAS Update: частота сбоев, количество установок и запусков, уникальные пользователи, размер пакета и распределение между встроенной сборкой и OTA по каналам. Используйте, когда пользователь спрашивает, как работает обновление, стабильно ли проходит раскатка, сколько пользователей используют встроенную сборку или OTA, либо хочет добавить проверку состояния обновления в CI.",
+    "helps understand and write eas workflow yaml files for expo projects. use this skill when the user asks about ci/cd or workflows in an expo or eas context, mentions .eas/workflows/, or wants help with eas build pipelines or deployment automation.": "Помогает разбираться в YAML-файлах рабочих процессов EAS и писать их для проектов Expo. Используйте этот навык, когда пользователь спрашивает о CI/CD или рабочих процессах в контексте Expo или EAS, упоминает .eas/workflows/ или просит помощи с конвейерами сборки EAS и автоматизацией деплоя.",
+    "build animations in react native and expo, making the decisions in the order that determines whether they feel right — should it animate, which thread it runs on, which properties, spring or timing, how the gesture hands off, how it degrades. writes the implementation with reanimated, gesture handler, expo router and expo-haptics. use when animating anything in an expo app, adding gestures, sheets, screen transitions, press feedback or haptics, or fixing motion that stutters on device. for web animation use `animate`.": "Создание анимаций в React Native и Expo с последовательным принятием решений, от которых зависит их плавность: нужна ли анимация, в каком потоке она выполняется, какие свойства анимировать, пружина (spring) или тайминг, как передаётся жест и как анимация деградирует при ограничениях. Реализует код на Reanimated, Gesture Handler, Expo Router и expo-haptics. Используйте при создании любых анимаций в приложении Expo, добавлении жестов, шторок (sheets), переходов между экранами, тактильного отклика и реакции на нажатие или исправлении подтормаживающих на устройстве анимаций. Для веб-анимаций используйте `animate`.",
+    "add an ios app clip target to an expo app. use when the user mentions app clip, aasa, apple-app-site-association, appclips, smart app banner, or wants to ship a lightweight ios clip invoked from a url alongside their parent app.": "Добавление цели iOS App Clip в приложение Expo. Используйте, когда пользователь упоминает App Clip, AASA, apple-app-site-association, appclips, Smart App Banner или хочет выпустить лёгкий iOS Clip, запускаемый по URL вместе с основным приложением.",
+    "integrate expo and react native into an existing native ios or android app. use for brownfield, embedding a react native screen in swiftui/uikit or kotlin, or aar/xcframework packaging. covers isolated and integrated approaches. for building or distributing a purely native app with eas, use eas-app-stores.": "Интеграция Expo и React Native в существующее нативное приложение iOS или Android. Используйте для brownfield-проектов, встраивания экрана React Native в SwiftUI/UIKit или Kotlin, а также упаковки в AAR/XCFramework. Охватывает изолированный и интегрированный подходы. Для сборки и дистрибуции полностью нативного приложения через EAS используйте eas-app-stores.",
+    "implement or debug data fetching in expo apps. use for fetch api calls, react query, swr, authenticated requests, caching, retries, offline support, loading and error states, or expo router data loaders (useloaderdata).": "Реализация и отладка загрузки данных в приложениях Expo. Используйте для вызовов Fetch API, React Query, SWR, аутентифицированных запросов, кэширования, повторных попыток, офлайн-режима, состояний загрузки и ошибок, а также загрузчиков данных Expo Router (useLoaderData).",
+    "create or extend an expo app's theme, design tokens, and reusable component conventions. use for inconsistent styling, generic or ai-generated screens, component libraries, or audits of hardcoded colors, spacing, and fonts. works with existing nativewind, tamagui, restyle, and unistyles systems. for platform styling and native controls, use expo-native-ui; for new app folder layouts, use expo-project-structure.": "Создание и расширение темы приложения Expo, дизайн-токенов и соглашений для переиспользуемых компонентов. Используйте при несогласованных стилях, шаблонных или сгенерированных ИИ экранах, разработке библиотек компонентов, а также аудите захардкоженных цветов, отступов и шрифтов. Работает с существующими системами NativeWind, Tamagui, Restyle и Unistyles. Для платформенного оформления и нативных элементов управления используйте expo-native-ui; для структуры папок нового приложения используйте expo-project-structure.",
+    "build and distribute expo development clients locally or via testflight for internal testing. for production testflight releases and store submission, use the eas-app-stores skill.": "Сборка и распространение development-клиентов Expo локально или через TestFlight для внутреннего тестирования. Для продакшен-релизов в TestFlight и публикации в магазинах используйте навык eas-app-stores.",
+    "use expo dom components to run web code in a webview on native and as-is on web. migrate web code to native incrementally. for the end-to-end migration of a whole web app, use the expo-web-to-native skill.": "Использование компонентов Expo DOM для запуска веб-кода в WebView на нативных платформах и как есть в вебе. Поэтапная миграция веб-кода на нативную платформу. Для полной миграции всего веб-приложения используйте навык expo-web-to-native.",
+    "expo's official example projects - the expo/examples repo of ~70 `with-*` integrations (stripe, clerk, supabase, openai, maps, reanimated, sqlite, skia, nativewind, and more). use when integrating a third-party library or service into an existing expo app and you want the canonical, version-matched pattern to adapt, or when scaffolding a new project from one with the agent cli's `new --example`.": "Официальные примеры проектов Expo из репозитория expo/examples, содержащего около 70 интеграций `with-*` (Stripe, Clerk, Supabase, OpenAI, карты, Reanimated, SQLite, Skia, NativeWind и др.). Используйте при интеграции сторонней библиотеки или сервиса в существующее приложение Expo, когда нужен канонический шаблон под актуальную версию, либо при создании нового проекта из примера командой `new --example` в CLI агента.",
+    "guide for creating and writing expo native modules and views using the expo modules api (swift, kotlin, typescript). covers module definition dsl, native views, shared objects, config plugins, lifecycle hooks, autolinking, and type system. use when building or modifying native modules for expo. not for migrating an existing swift module from the definition dsl to the expo modules api 2.0 macros; use expo-migrate-module (from the expo-experiments plugin) for that.": "Руководство по созданию и разработке нативных модулей и представлений Expo с помощью Expo Modules API (Swift, Kotlin, TypeScript). Охватывает DSL определения модулей, нативные представления, общие объекты (Shared Objects), config-плагины, хуки жизненного цикла, автолинковку и систему типов. Используйте при создании или доработке нативных модулей для Expo. Не подходит для миграции существующего Swift-модуля с DSL определений на макросы Expo Modules API 2.0 (для этого используйте expo-migrate-module из плагина expo-experiments).",
+    "build beautiful, native-feeling expo screens. covers apple hig styling, semantic colors, native controls, sf symbols, media, visual effects, gradients, storage, and responsive layout. for routing and navigation, use the expo-router skill; for motion and animation, use the expo-animation skill.": "Создание красивых экранов Expo с ощущением нативного приложения. Охватывает оформление по Apple HIG, семантические цвета, нативные элементы управления, SF Symbols, медиа, визуальные эффекты, градиенты, хранилище и адаптивную вёрстку. Для маршрутизации и навигации используйте навык expo-router; для движения и анимаций используйте навык expo-animation.",
+    "entry point for expo and eas tasks. load first when the request mentions expo, eas, expo go, or an expo-* package, or the project has an expo dependency. identify the goal, apply shared sdk and setup rules, and select the relevant skill. includes fully specified tasks; excludes react native projects without expo or eas signals.": "Точка входа для задач по Expo и EAS. Загружайте в первую очередь, если в запросе упоминаются Expo, EAS, Expo Go или пакет expo-*, либо в проекте есть зависимость expo. Определяет цель, применяет общие правила SDK и настройки и выбирает подходящий навык. Включает полностью специфицированные задачи; исключает проекты React Native без признаков Expo или EAS.",
+    "folder structure for a new expo app. use when scaffolding or laying out a new expo project with expo router, or deciding where a file should live in one. for new projects only — never restructure an existing app to match.": "Структура папок для нового приложения Expo. Используйте при создании или проектировании структуры нового проекта Expo с Expo Router либо при выборе расположения файла. Только для новых проектов: никогда не перестраивайте существующее приложение под эту схему.",
+    "navigation and routing for expo router. covers file-based routes, groups and dynamic routes, folder organization, link with previews and context menus, native stack, page titles, modals and form sheets, nativetabs, headers and toolbars, and header search bars.": "Навигация и маршрутизация для Expo Router. Охватывает файловые маршруты, группы и динамические маршруты, организацию папок, Link с предпросмотром и контекстными меню, нативный Stack, заголовки страниц, модальные окна и шторки форм (form sheets), NativeTabs, заголовки, панели инструментов и строки поиска в шапке.",
+    "build native ui with the @expo/ui package: real swiftui on ios and jetpack compose on android. default to @expo/ui for sheets (bottomsheet), pickers, sliders, toggles, menus, and grouped-form sections — do not reach for reanimated, @gorhom/bottom-sheet, or rn built-in picker/switch; use @expo/ui instead. fall back to rn built-ins only when @expo/ui is missing the component. note: @expo/ui list renders native grouped rows like an ios settings screen — it is not a virtualized list; use flatlist/flashlist for large datasets. covers universal components (host, column, row, button, text, list, bottomsheet, fieldgroup, switch, slider, picker, menu), drop-in replacements for rn community libraries, and platform-specific swiftui/jetpack compose trees. not for expo router navigation, reanimated, or data fetching.": "Создание нативного UI с пакетом @expo/ui: настоящий SwiftUI на iOS и Jetpack Compose на Android. Используйте @expo/ui по умолчанию для шторок (BottomSheet), селекторов (pickers), ползунков, переключателей, меню и сгруппированных секций форм: НЕ берите Reanimated, @gorhom/bottom-sheet или встроенные Picker/Switch из RN, используйте @expo/ui. Возвращайтесь ко встроенным компонентам RN только тогда, когда нужного компонента нет в @expo/ui. ПРИМЕЧАНИЕ: @expo/ui List отображает нативные сгруппированные строки как на экране настроек iOS и НЕ является виртуализированным списком; для больших наборов данных используйте FlatList/FlashList. Охватывает универсальные компоненты (Host, Column, Row, Button, Text, List, BottomSheet, FieldGroup, Switch, Slider, Picker, Menu), прямые замены библиотек сообщества RN и платформенные деревья SwiftUI/Jetpack Compose. Не для навигации Expo Router, Reanimated или загрузки данных.",
+    "guidelines for upgrading expo sdk versions and fixing dependency issues": "Рекомендации по обновлению версий Expo SDK и устранению проблем с зависимостями",
+    "migrate an existing web react app to a native ios/android app with expo. use when the user wants to turn a website into a mobile app, port a next.js/vite/cra react codebase to react native, reuse web code on native incrementally, or asks how web idioms (the dom, css, react router, localstorage, window) map to native. this is the end-to-end migration guide; use the `expo-dom` skill for the dom-component mechanism itself.": "Миграция существующего веб-приложения React на нативное приложение iOS/Android с Expo. Используйте, когда пользователь хочет превратить сайт в мобильное приложение, портировать кодовую базу Next.js/Vite/CRA на React Native, постепенно переиспользовать веб-код в нативном приложении или спрашивает, как веб-идиомы (DOM, CSS, React Router, localStorage, window) сопоставляются с нативной средой. Это полное руководство по миграции; для самого механизма DOM-компонентов используйте навык `expo-dom`.",
+    "bring claude, gpt, kimi & more into antigravity. run a multi-model panel with cross-model reactions, or ask one model for a second opinion. us & canada only.": "Подключите Claude, GPT, Kimi и другие модели в Antigravity. Проводите мультимодельные обсуждения с перекрёстными реакциями моделей или запрашивайте второе мнение у одной модели. Только для США и Канады.",
+    "is there anything we've discussed recently, or in this project, that could benefit from another perspective? give me a few options, then have claude and gpt weigh in on the one i pick.": "Есть ли что-то из наших недавних обсуждений или в этом проекте, на что стоит взглянуть под другим углом? Предложи несколько вариантов, а затем пусть Claude и GPT выскажут своё мнение по тому, который я выберу.",
+    "summarize what we're building and the risks most likely to prevent a successful outcome. then have claude and gpt weigh in. ask specifically how we can best mitigate those risks, and if there are others we're missing.": "Кратко опиши, что мы строим, и главные риски, способные помешать успеху. Затем подключи Claude и GPT: попроси их конкретно объяснить, как лучше всего снизить эти риски и какие ещё риски мы упускаем.",
+    "ask claude and gpt: postgres or mongodb for a new saas app? show me where they agree and disagree, then give me your recommendation.": "Спроси Claude и GPT: Postgres или MongoDB для нового SaaS-приложения? Покажи, в чём они согласны и в чём расходятся, а затем дай свою рекомендацию.",
+    "for contested decisions or questions with multiple defensible framings, connects to ai models from different labs (claude, gpt, gemini, grok, kimi, and more) via mumo's mcp server. runs a multi-model deliberation, where the models answer the prompt and then react to each other's answers, or asks a single model for a second opinion. use for architecture/product decisions, design and plan review before implementation, pre-launch pressure tests, or when the user explicitly requests a panel, a second opinion from another model, or another lab's model. especially valuable before implementing changes touching auth, security, tokens, payments, data exposure, or migrations. also fits when the user says they are going in circles, wants fresh eyes on something, or asks what they are missing or what to cut. connects via mumo oauth sign-in in google antigravity.": "Для спорных решений и вопросов с несколькими обоснованными подходами подключает ИИ-модели из разных лабораторий (Claude, GPT, Gemini, Grok, Kimi и другие) через MCP-сервер mumo. Проводит мультимодельное обсуждение, в ходе которого модели отвечают на запрос и затем реагируют на ответы друг друга, либо запрашивает второе мнение у одной модели. Используйте для архитектурных и продуктовых решений, ревью дизайна и планов перед реализацией, стресс-тестов перед запуском или когда пользователь явно просит совет моделей, второе мнение другой модели или модель другой лаборатории. Особенно полезно перед внедрением изменений в авторизации, безопасности, токенах, платежах, раскрытии данных или миграциях. Также подходит, когда пользователь зашёл в тупик, хочет свежий взгляд или спрашивает, что упущено и что стоит сократить. Подключается через OAuth-вход mumo в Google Antigravity.",
+    "netlify platform skills — functions, edge functions, blobs, database, identity, image cdn, forms, config, cli, frameworks, caching, ai gateway, and deployment — plus the official netlify mcp server.": "Навыки платформы Netlify (функции, edge-функции, blobs, базы данных, identity, image CDN, формы, конфигурация, CLI, фреймворки, кэширование, AI Gateway и развёртывание), а также официальный MCP-сервер Netlify.",
+    "work with postman from your agent: bootstrap a repo's postman setup, mock an api before it's implemented, run collection and governance checks in ci, monitor a live endpoint, deploy and debug postman flows, and publish generated api documentation.": "Работайте с Postman напрямую из агента: настройте Postman в репозитории, создайте мок API до его реализации, запускайте проверки коллекций и стандартов в CI, отслеживайте рабочий эндпоинт, разворачивайте и отлаживайте Postman Flows и публикуйте сгенерированную документацию API.",
+    "meeting minutes from a recording or a transcript in your scriptivox library": "Протокол встречи на основе записи или расшифровки из вашей библиотеки Scriptivox",
+    "transcribe a recording with scriptivox (a link, or a file on this computer)": "Расшифровать запись с помощью Scriptivox (по ссылке или из файла на этом компьютере)",
+    "wyszukaj orzecznictwo, w którym sądy uznały zastrzeżoną w umowie karę umowną za rażąco wygórowaną i dokonały jej miarkowania.": "Найди судебную практику, в которой суды признали предусмотренную договором неустойку чрезмерно завышенной и снизили её размер.",
+    "rask teismų sprendimus, kuriuose sutartyje numatytos netesybos pripažintos aiškiai per didelėmis ir sumažintos.": "Найди судебные решения, в которых предусмотренная договором неустойка была признана явно завышенной и уменьшена.",
 };
 
 const translationDictionary = Object.assign({}, dictUi, dictPlugins);
@@ -23964,6 +24530,10 @@ window.__antigravity_translate_string = function(str) {
     const activeDict = getActiveDictionary();
     const dictHit = lookupDictValue(activeDict, lower);
     if (dictHit) return dictHit;
+    if (typeof translateWithPackTemplates === 'function') {
+        const tplHit = translateWithPackTemplates(activeLang, norm);
+        if (tplHit && tplHit !== norm) return tplHit;
+    }
     if (activeLang === 'ru') {
         for (const rule of regexTranslations) {
             const m = norm.match(rule.pattern);
@@ -23978,8 +24548,26 @@ window.__antigravity_translate_string = function(str) {
         const dyn = translateDynamicGeneric(activeLang, norm);
         if (dyn && dyn !== norm) return dyn;
     }
+    if (typeof lookupPackBlock === 'function') {
+        const blkHit = lookupPackBlock(activeLang, lower);
+        if (blkHit && !blkHit.includes('[[') && !blkHit.includes('{{c')) return blkHit;
+    }
     return str;
 };
+
+function isInsidePluginDetail(el) {
+    if (el && typeof el.closest === 'function') {
+        if (el.closest('#plugin-detail-tabpanel, [data-testid^="plugin-detail-"], [data-testid="plugin-card-fallback"]')) {
+            return true;
+        }
+    }
+    if (typeof window !== 'undefined' && window.location) {
+        if (window.location.protocol === 'plugin:') return true;
+        if (window.location.pathname && window.location.pathname.startsWith('/customizations')) return true;
+        if (window.location.search && window.location.search.includes('marketplace=')) return true;
+    }
+    return false;
+}
 
 let translationObserver = null;
 let isTranslating = false;
@@ -24045,7 +24633,7 @@ function shouldIgnore(node) {
     const isInsideSwarmPostOrCode = !!(checkEl && typeof checkEl.closest === 'function' && checkEl.closest('.msg-body, pre, code, kbd, .code-block, .code-line, .line-content'));
     const isInsideCodeOrPre = !!(checkEl && typeof checkEl.closest === 'function' && checkEl.closest('code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token'));
 
-    const isPluginMarketplaceOverlay = !!(typeof window !== 'undefined' && window.location && window.location.search && window.location.search.includes('marketplace=') && !(node.parentElement && typeof node.parentElement.closest === 'function' && node.parentElement.closest('.message-content, .message-text, .chat-output')));
+    const isPluginMarketplaceOverlay = !!(isInsidePluginDetail(checkEl) && !(checkEl && typeof checkEl.closest === 'function' && checkEl.closest('.message-content, .message-text, .chat-output')));
 
     const isMatchSpecial = (val) => {
         if (!val) return false;
@@ -25233,7 +25821,7 @@ function shouldIgnore(node) {
             lowerClass.includes('message-content') || 
             lowerClass.includes('message-text') ||
             lowerClass.includes('chat-output') ||
-            lowerClass.includes('markdown-body')
+            (lowerClass.includes('markdown-body') && !isPluginMarketplaceOverlay)
         )) {
             return true;
         }
@@ -26434,7 +27022,7 @@ function translateTextNode(node) {
         if (node.nodeType !== Node.TEXT_NODE) return;
         const pElFast = node.parentElement;
         if (pElFast && typeof pElFast.closest === 'function') {
-            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+            if (pElFast.closest('[data-agy-block-translated="true"], #antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
                 return;
             }
             if (
@@ -26463,11 +27051,20 @@ function translateTextNode(node) {
         if (pTag === 'A' && /^LICENSE(?:\.[A-Z]+)?$/i.test(normalized) && (normalized === 'LICENSE' || (pEl.getAttribute && (pEl.getAttribute('href') || '').toUpperCase().includes('LICENSE')))) {
             return;
         }
-        const isPluginPageCtx = !!(typeof window !== 'undefined' && window.location && (
-            window.location.protocol === 'plugin:' ||
-            (window.location.pathname && window.location.pathname.startsWith('/customizations')) ||
-            (window.location.search && window.location.search.includes('marketplace='))
-        ));
+        const isPluginPageCtx = isInsidePluginDetail(pEl);
+        // Anti-Frankenstein guard inside plugin README sections: if a prose paragraph with inline tags (<a>/<code>/<strong>)
+        // was NOT matched as a whole block by translateBlockElement (e.g. a future new Google plugin), do not translate
+        // isolated short words inside it so the paragraph stays cleanly in English instead of half-translated soup.
+        if (pEl && typeof pEl.closest === 'function' && pEl.closest('#plugin-detail-tabpanel section')) {
+            const rmBox = pEl.closest('p, li, td, th, blockquote');
+            if (rmBox && !rmBox.hasAttribute('data-agy-block-translated') && rmBox.querySelector('a, code, strong, b, em, i')) {
+                const rmWords = (rmBox.textContent || '').trim().split(/\s+/).length;
+                const nodeWords = normalized.split(/\s+/).length;
+                if (rmWords >= 5 && nodeWords <= 3 && !lookupDictValue(getActiveDictionary(), (rmBox.textContent || '').replace(/[\s\u00a0\r\n\t]+/g, ' ').trim().toLowerCase())) {
+                    return;
+                }
+            }
+        }
         const isCommonInlineWord = /^(?:you|your|note:?|tip:?|warning:?|important:?|to opt-out:?)$/.test(lowerText);
         if ((pTag === 'A' || pTag === 'STRONG' || pTag === 'B' || pTag === 'EM' || pTag === 'I' || pTag === 'SPAN') && typeof pEl.closest === 'function') {
             const proseContainer = pEl.closest('p, li');
@@ -26600,8 +27197,18 @@ function translateTextNode(node) {
                     const cachedVal = regexTranslationCache.get(cacheKey);
                     if (cachedVal) translated = cachedVal;
                 } else {
-                    const dyn = translateDynamicGeneric(activeLang, normalized);
-                    if (dyn && dyn !== normalized) translated = dyn;
+                    if (typeof translateWithPackTemplates === 'function') {
+                        const packTpl = translateWithPackTemplates(activeLang, normalized);
+                        if (packTpl && packTpl !== normalized) translated = packTpl;
+                    }
+                    if (!translated) {
+                        const dyn = translateDynamicGeneric(activeLang, normalized);
+                        if (dyn && dyn !== normalized) translated = dyn;
+                    }
+                    if (!translated && typeof lookupPackBlock === 'function') {
+                        const blkHit = lookupPackBlock(activeLang, lowerText);
+                        if (blkHit && !blkHit.includes('[[') && !blkHit.includes('{{c')) translated = blkHit;
+                    }
                     if (regexTranslationCache.size > 3000) regexTranslationCache.clear();
                     regexTranslationCache.set(cacheKey, translated || '');
                 }
@@ -26631,8 +27238,9 @@ function translateTextNode(node) {
         }
 
         if (!translated) {
-            if (translationDictionary[lowerText]) {
-                translated = translationDictionary[lowerText];
+            const ruDictHit = lookupDictValue(translationDictionary, lowerText);
+            if (ruDictHit) {
+                translated = ruDictHit;
                 if (lowerText === 'new') {
                     const pTestId = (node.parentElement && node.parentElement.getAttribute) ? (node.parentElement.getAttribute('data-testid') || '') : '';
                     const pClass = (node.parentElement && typeof node.parentElement.className === 'string') ? node.parentElement.className.toLowerCase() : '';
@@ -26729,15 +27337,25 @@ function translateTextNode(node) {
                     const cachedVal = regexTranslationCache.get(ruCacheKey);
                     if (cachedVal) translated = cachedVal;
                 } else {
-                    for (const rule of regexTranslations) {
-                        const match = normalized.match(rule.pattern);
-                        if (match) {
-                            const res = rule.replace(match);
-                            if (res && res !== normalized) {
-                                translated = res;
-                                break;
+                    if (typeof translateWithPackTemplates === 'function') {
+                        const packTplRu = translateWithPackTemplates('ru', normalized);
+                        if (packTplRu && packTplRu !== normalized) translated = packTplRu;
+                    }
+                    if (!translated) {
+                        for (const rule of regexTranslations) {
+                            const match = normalized.match(rule.pattern);
+                            if (match) {
+                                const res = rule.replace(match);
+                                if (res && res !== normalized) {
+                                    translated = res;
+                                    break;
+                                }
                             }
                         }
+                    }
+                    if (!translated && typeof lookupPackBlock === 'function') {
+                        const blkRu = lookupPackBlock('ru', lowerText);
+                        if (blkRu && !blkRu.includes('[[') && !blkRu.includes('{{c')) translated = blkRu;
                     }
                     if (regexTranslationCache.size > 3000) regexTranslationCache.clear();
                     regexTranslationCache.set(ruCacheKey, translated || '');
@@ -27129,6 +27747,9 @@ function translatePlaceholder(element) {
         const activeLang = getSavedLanguage();
         const activeDict = getActiveDictionary();
         let translatedValue = lookupDictValue(activeDict, lowerPlaceholder);
+        if (!translatedValue && typeof translateWithPackTemplates === 'function') {
+            translatedValue = translateWithPackTemplates(activeLang, normalized);
+        }
         if (!translatedValue && activeLang === 'ru') {
             for (const rule of regexTranslations) {
                 const match = normalized.match(rule.pattern);
@@ -27179,6 +27800,9 @@ function translateTitle(element) {
             if (!translated) {
                 translated = lookupDictValue(activeDict, lowerTitle);
             }
+            if (!translated && typeof translateWithPackTemplates === 'function') {
+                translated = translateWithPackTemplates(activeLang, normalized);
+            }
             if (!translated && activeLang === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
@@ -27227,6 +27851,9 @@ function translateTitle(element) {
             const activeDictTip = getActiveDictionary();
             
             let translated = lookupDictValue(activeDictTip, lowerTooltip);
+            if (!translated && typeof translateWithPackTemplates === 'function') {
+                translated = translateWithPackTemplates(activeLangTip, normalized);
+            }
             if (!translated && activeLangTip === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
@@ -27268,6 +27895,9 @@ function translateAriaLabel(element) {
             const activeLangAria = getSavedLanguage();
             const activeDictAria = getActiveDictionary();
             let translated = lookupDictValue(activeDictAria, lower);
+            if (!translated && typeof translateWithPackTemplates === 'function') {
+                translated = translateWithPackTemplates(activeLangAria, normalized);
+            }
             if (!translated && activeLangAria === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
@@ -27295,11 +27925,284 @@ function translateAriaLabel(element) {
     }
 }
 
+const AGY_BLOCK_TAGS = new Set(['P', 'LI', 'TD', 'TH', 'BLOCKQUOTE', 'SUMMARY', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'FIGCAPTION', 'DD', 'DT']);
+const AGY_INLINE_SLOT_TAGS = new Set(['A', 'STRONG', 'B', 'EM', 'I', 'CODE', 'KBD', 'SPAN']);
+const AGY_NESTED_BLOCK_TAGS = new Set(['P', 'DIV', 'UL', 'OL', 'TABLE', 'PRE', 'BLOCKQUOTE', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'FORM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
+
+function unwrapSimpleInlineSlot(el) {
+    let cur = el;
+    let isCode = (cur.tagName === 'CODE' || cur.tagName === 'KBD');
+    for (let depth = 0; depth < 3; depth++) {
+        if (cur.tagName === 'CODE' || cur.tagName === 'KBD') {
+            return { isCode: true, leafTextNode: null, text: '' };
+        }
+        const kids = [];
+        for (let i = 0; i < cur.childNodes.length; i++) {
+            const cn = cur.childNodes[i];
+            if (cn.nodeType === Node.TEXT_NODE && !cn.nodeValue.trim()) continue;
+            kids.push(cn);
+        }
+        if (kids.length === 1 && kids[0].nodeType === Node.ELEMENT_NODE && AGY_INLINE_SLOT_TAGS.has(kids[0].tagName)) {
+            cur = kids[0];
+            if (cur.tagName === 'CODE' || cur.tagName === 'KBD') isCode = true;
+            continue;
+        }
+        if (kids.length === 1 && kids[0].nodeType === Node.TEXT_NODE) {
+            const txt = normalizeText(kids[0].nodeValue);
+            if (!txt) return null;
+            if (isCode || /^https?:\/\//i.test(txt)) {
+                return { isCode: true, leafTextNode: null, text: txt };
+            }
+            return { isCode: false, leafTextNode: kids[0], text: txt };
+        }
+        // Multiple text nodes only (no nested elements)
+        if (kids.length > 0 && kids.every(k => k.nodeType === Node.TEXT_NODE)) {
+            const txt = normalizeText(cur.textContent || '');
+            if (!txt) return null;
+            if (isCode || /^https?:\/\//i.test(txt)) return { isCode: true, leafTextNode: null, text: txt };
+            return { isCode: false, leafTextNode: kids[0], extraTextNodes: kids.slice(1), text: txt };
+        }
+        return null; // Complex nested structure — do not mangle
+    }
+    return null;
+}
+
+function serializeBlockElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return null;
+    if (el.hasAttribute('data-agy-block-translated')) return null;
+    if (!AGY_BLOCK_TAGS.has(el.tagName) && el.tagName !== 'DIV') return null;
+    if (typeof el.closest === 'function') {
+        if (el.closest('[data-agy-block-translated="true"], #antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .monaco-editor, .xterm, .terminal-container, [data-testid="user-message-content"], [data-testid="agent-response"], [data-bubble-side="agent"], [data-testid="voice-user-message"], [data-testid="voice-agent-message"], [data-print-root], .notebook-markdown-cell')) {
+            return null;
+        }
+    }
+    const prefixNodes = [];
+    let stopNode = null;
+    for (let i = 0; i < el.childNodes.length; i++) {
+        const cn = el.childNodes[i];
+        if (cn.nodeType === Node.ELEMENT_NODE && AGY_NESTED_BLOCK_TAGS.has(cn.tagName)) {
+            stopNode = cn;
+            break;
+        }
+        prefixNodes.push(cn);
+    }
+    if (!prefixNodes.length) return null;
+
+    const slots = [];
+    let out = '';
+    let hasInlineElem = false;
+    let hasDirectText = false;
+    for (let i = 0; i < prefixNodes.length; i++) {
+        const cn = prefixNodes[i];
+        if (cn.nodeType === Node.TEXT_NODE) {
+            const tv = cn.nodeValue || '';
+            if (tv.trim()) hasDirectText = true;
+            out += tv;
+        } else if (cn.nodeType === Node.ELEMENT_NODE) {
+            if (cn.tagName === 'BR') {
+                out += ' ';
+                continue;
+            }
+            if (cn.tagName === 'IMG' || cn.tagName === 'SVG') continue;
+            if (!AGY_INLINE_SLOT_TAGS.has(cn.tagName)) return null;
+            const info = unwrapSimpleInlineSlot(cn);
+            if (!info) return null;
+            hasInlineElem = true;
+            const idx = slots.length;
+            slots.push({
+                idx,
+                el: cn,
+                isCode: info.isCode,
+                leafTextNode: info.leafTextNode,
+                extraTextNodes: info.extraTextNodes || null
+            });
+            out += info.isCode ? `{{c${idx}}}` : `[[${idx}:${info.text}]]`;
+        }
+    }
+    // For DIV, only translate if it actually mixes text and inline elements (avoids touching arbitrary layout divs)
+    if (el.tagName === 'DIV' && !(hasInlineElem && hasDirectText)) return null;
+    // Plain blocks without inline elements are still handled via pack.blocks if matched!
+    const canon = normalizeText(out);
+    if (!canon || canon.length < 3 || !/[a-zA-Z]{2,}/.test(canon)) return null;
+    return { canon, lowerKey: canon.toLowerCase(), slots, prefixNodes, stopNode };
+}
+
+function parseBlockTranslationSegments(trStr, expectedSlotCount) {
+    const segs = [];
+    const seen = new Set();
+    const re = /\{\{c(\d+)\}\}|\[\[(\d+):([\s\S]*?)\]\]/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(trStr)) !== null) {
+        if (m.index > last) {
+            segs.push({ type: 'text', value: trStr.slice(last, m.index) });
+        }
+        if (m[1] !== undefined) {
+            const idx = parseInt(m[1], 10);
+            if (idx < 0 || idx >= expectedSlotCount || seen.has(idx)) return null;
+            seen.add(idx);
+            segs.push({ type: 'slot', idx, isCode: true, text: null });
+        } else {
+            const idx = parseInt(m[2], 10);
+            if (idx < 0 || idx >= expectedSlotCount || seen.has(idx)) return null;
+            seen.add(idx);
+            segs.push({ type: 'slot', idx, isCode: false, text: m[3] });
+        }
+        last = re.lastIndex;
+    }
+    if (last < trStr.length) {
+        segs.push({ type: 'text', value: trStr.slice(last) });
+    }
+    if (seen.size !== expectedSlotCount) return null;
+    return segs;
+}
+
+function translateBlockElement(el) {
+    if (isEnglishMode()) return false;
+    const activeLang = getSavedLanguage();
+    if (typeof lookupPackBlock !== 'function') return false;
+    const ser = serializeBlockElement(el);
+    if (!ser) return false;
+    const translated = lookupPackBlock(activeLang, ser.lowerKey);
+    if (!translated || translated === ser.canon) return false;
+
+    const segs = parseBlockTranslationSegments(translated, ser.slots.length);
+    if (!segs) return false;
+
+    const origTextVals = new Map();
+    const reusableTextNodes = [];
+    for (let i = 0; i < ser.prefixNodes.length; i++) {
+        const cn = ser.prefixNodes[i];
+        if (cn.nodeType === Node.TEXT_NODE) {
+            origTextVals.set(cn, cn.nodeValue);
+            reusableTextNodes.push(cn);
+        }
+    }
+    const slotLeafOrig = ser.slots.map(s => ({
+        slot: s,
+        leafOrig: s.leafTextNode ? s.leafTextNode.nodeValue : null,
+        extraOrig: s.extraTextNodes ? s.extraTextNodes.map(n => n.nodeValue) : null
+    }));
+
+    // Update text inside translatable inline slots
+    for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i];
+        if (seg.type === 'slot' && !seg.isCode) {
+            const slot = ser.slots[seg.idx];
+            if (slot && slot.leafTextNode && typeof seg.text === 'string') {
+                slot.leafTextNode.nodeValue = seg.text;
+                if (slot.extraTextNodes) {
+                    for (let j = 0; j < slot.extraTextNodes.length; j++) slot.extraTextNodes[j].nodeValue = '';
+                }
+            }
+        }
+    }
+
+    // Build ordered DOM sequence preserving all live slot elements & minimizing DOM churn
+    const addedNodes = [];
+    let txtCursor = 0;
+    const orderedNodes = [];
+    for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i];
+        if (seg.type === 'text') {
+            if (!seg.value) continue;
+            if (txtCursor < reusableTextNodes.length) {
+                const tn = reusableTextNodes[txtCursor++];
+                tn.nodeValue = seg.value;
+                orderedNodes.push(tn);
+            } else {
+                const tn = document.createTextNode(seg.value);
+                addedNodes.push(tn);
+                orderedNodes.push(tn);
+            }
+        } else {
+            orderedNodes.push(ser.slots[seg.idx].el);
+        }
+    }
+    // Clear any unused original direct TextNodes without detaching them
+    while (txtCursor < reusableTextNodes.length) {
+        reusableTextNodes[txtCursor++].nodeValue = '';
+    }
+    // Ensure orderedNodes appear in the exact translated order before stopNode
+    let refNode = ser.stopNode || null;
+    for (let i = orderedNodes.length - 1; i >= 0; i--) {
+        const nd = orderedNodes[i];
+        if (nd.nextSibling !== refNode || nd.parentNode !== el) {
+            el.insertBefore(nd, refNode);
+        }
+        refNode = nd;
+    }
+
+    el.__agyBlockOrig = {
+        stopNode: ser.stopNode,
+        origChildNodes: ser.prefixNodes.slice(),
+        origTextVals,
+        slotLeafOrig,
+        addedNodes
+    };
+    el.setAttribute('data-agy-block-translated', 'true');
+    return true;
+}
+
+function restoreBlockElement(el) {
+    const orig = el && el.__agyBlockOrig;
+    if (orig) {
+        try {
+            for (let i = 0; i < orig.addedNodes.length; i++) {
+                const an = orig.addedNodes[i];
+                if (an.parentNode === el) el.removeChild(an);
+            }
+            for (const [tn, val] of orig.origTextVals.entries()) {
+                tn.nodeValue = val;
+            }
+            for (let i = 0; i < orig.slotLeafOrig.length; i++) {
+                const so = orig.slotLeafOrig[i];
+                if (so.slot && so.slot.leafTextNode && so.leafOrig !== null) {
+                    so.slot.leafTextNode.nodeValue = so.leafOrig;
+                }
+                if (so.slot && so.slot.extraTextNodes && so.extraOrig) {
+                    for (let j = 0; j < so.slot.extraTextNodes.length; j++) {
+                        so.slot.extraTextNodes[j].nodeValue = so.extraOrig[j];
+                    }
+                }
+            }
+            let refNode = (orig.stopNode && orig.stopNode.parentNode === el) ? orig.stopNode : null;
+            for (let i = orig.origChildNodes.length - 1; i >= 0; i--) {
+                const nd = orig.origChildNodes[i];
+                if (nd && (nd.parentNode === el || nd.nodeType === Node.TEXT_NODE)) {
+                    if (nd.nextSibling !== refNode || nd.parentNode !== el) {
+                        el.insertBefore(nd, refNode);
+                    }
+                    refNode = nd;
+                }
+            }
+        } catch (e) {}
+        delete el.__agyBlockOrig;
+    }
+    if (el && el.removeAttribute) el.removeAttribute('data-agy-block-translated');
+}
+
+function translateBlockElementsInRoot(root) {
+    if (!root || isEnglishMode() || typeof getActivePack !== 'function' || !getActivePack()) return;
+    if (root.nodeType === Node.ELEMENT_NODE) {
+        if (AGY_BLOCK_TAGS.has(root.tagName) || root.tagName === 'DIV') {
+            translateBlockElement(root);
+        }
+        if (typeof root.querySelectorAll === 'function') {
+            const blocks = root.querySelectorAll('p, li, td, th, blockquote, summary, h1, h2, h3, h4, h5, h6, figcaption, dd, dt, div');
+            for (let i = 0; i < blocks.length; i++) {
+                translateBlockElement(blocks[i]);
+            }
+        }
+    }
+}
+
 function translateTree(root) {
     if (isTranslating) return;
     isTranslating = true;
     
     try {
+        translateBlockElementsInRoot(root);
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
         let node;
         while (node = walker.nextNode()) {
@@ -27336,6 +28239,9 @@ function restoreOriginalTree() {
     isTranslating = true;
     
     try {
+        const blockEls = document.querySelectorAll('[data-agy-block-translated="true"]');
+        blockEls.forEach(restoreBlockElement);
+
         const elements = document.querySelectorAll('[data-translated="true"]');
         elements.forEach(el => {
             const directTextNodes = Array.from(el.childNodes).filter(n => n.nodeType === Node.TEXT_NODE);
@@ -27448,7 +28354,12 @@ function startObserving() {
                             if (node.nodeType === Node.ELEMENT_NODE) {
                                 translateTree(node);
                             } else if (node.nodeType === Node.TEXT_NODE) {
-                                translateTextNode(node);
+                                const blkParent = node.parentElement && typeof node.parentElement.closest === 'function'
+                                    ? node.parentElement.closest('p, li, td, th, blockquote, summary, h1, h2, h3, h4, h5, h6')
+                                    : null;
+                                if (!blkParent || !translateBlockElement(blkParent)) {
+                                    translateTextNode(node);
+                                }
                             }
                         });
                         if (mutation.type === 'characterData') {
@@ -47706,6 +48617,15 @@ function initLanguageSwitcher() {
             startObserving();
             translateTree(document.body);
         }
+        if (typeof ensurePackLoaded === 'function') {
+            ensurePackLoaded(target, (code) => {
+                if (getSavedLanguage() === code) {
+                    regexTranslationCache.clear();
+                    startObserving();
+                    translateTree(document.body);
+                }
+            });
+        }
         broadcastLanguageToSubframes(target);
         startTopbarTrackingBurst(350);
     }
@@ -48767,6 +49687,15 @@ const initInterval = setInterval(() => {
                         }
                     });
                 }
+                if (typeof ensurePackLoaded === 'function') {
+                    ensurePackLoaded(initLang, (code) => {
+                        if (getSavedLanguage() === code) {
+                            regexTranslationCache.clear();
+                            startObserving();
+                            translateTree(document.body);
+                        }
+                    });
+                }
             }
         } else if (isAntigravitySubframe) {
             const myEpoch = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
@@ -48819,6 +49748,15 @@ const initInterval = setInterval(() => {
                                     }
                                 });
                             }
+                            if (typeof ensurePackLoaded === 'function') {
+                                ensurePackLoaded(nextLang, (code) => {
+                                    if (window.__antigravity_subframe_lang === code) {
+                                        regexTranslationCache.clear();
+                                        startObserving();
+                                        translateTree(document.body);
+                                    }
+                                });
+                            }
                         }
                     }
                 } catch (e) {}
@@ -48856,6 +49794,15 @@ const initInterval = setInterval(() => {
                         }
                     });
                 }
+                if (typeof ensurePackLoaded === 'function') {
+                    ensurePackLoaded(subInit, (code) => {
+                        if (getSavedLanguage() === code) {
+                            regexTranslationCache.clear();
+                            startObserving();
+                            translateTree(document.body);
+                        }
+                    });
+                }
             }
         } else {
             // Guest web page (e.g. Built-in Browser tab on http://localhost:3000):
@@ -48885,5 +49832,11 @@ const initInterval = setInterval(() => {
 
 window.__antigravity_translate_tree = translateTree;
 window.__antigravity_restore_tree = restoreOriginalTree;
+window.__antigravity_load_pack_data = (lang, payload) => {
+    if (lang && payload && typeof compilePackPayload === 'function') {
+        __agyPackCache[lang] = compilePackPayload(payload, lang);
+        regexTranslationCache.clear();
+    }
+};
 
 })();

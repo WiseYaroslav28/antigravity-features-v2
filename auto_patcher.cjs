@@ -685,6 +685,16 @@ async function runUnpatchTo(targetOutPath) {
             c = c.replace(/'Соединение было закрыто до завершения подключения\.'/g, "'The connection was closed before it finished.'");
             fs.writeFileSync(sshErrFile, c, 'utf8');
         }
+        const desktopTrayFile = path.join(distDir, 'computer', 'desktopTrayController.js');
+        if (fs.existsSync(desktopTrayFile)) {
+            let c = fs.readFileSync(desktopTrayFile, 'utf8');
+            c = c.replace(/sanitizeTrayLabel\(a\.actor\.label\)\s*\|\|\s*'Агент'/g, "sanitizeTrayLabel(a.actor.label) || 'Agent'");
+            c = c.replace(/label:\s*'Агент',/g, "label: 'Agent',");
+            c = c.replace(/label:\s*'Открыть в Hub',/g, "label: 'Review in Hub',");
+            c = c.replace(/\?\s*'Отклонить и остановить'\s*:\s*'Остановить'/g, "? 'Deny && Stop' : 'Stop'");
+            c = c.replace(/label:\s*'Остановить всех агентов рабочего стола',/g, "label: 'Stop all desktop agents',");
+            fs.writeFileSync(desktopTrayFile, c, 'utf8');
+        }
 
         const checkJsFiles = [
             pFile, tFile, mFile, uFile, updFile, menuFile, ipcFile,
@@ -698,7 +708,8 @@ async function runUnpatchTo(targetOutPath) {
             sshPromptsFile,
             sshPromptPreloadFile,
             remoteMgrFile,
-            sshErrFile
+            sshErrFile,
+            desktopTrayFile
         ];
         for (const jf of checkJsFiles) {
             if (fs.existsSync(jf)) {
@@ -1659,9 +1670,19 @@ function buildContextMenuTemplate(items, onSelect) {`;
             seContent = seContent.replace(/'The connection was closed before it finished\.'/g, "'Соединение было закрыто до завершения подключения.'");
             fs.writeFileSync(sshErrorTextExtracted, seContent, 'utf8');
         }
+        const desktopTrayExtracted = path.join(tempDir, 'dist', 'computer', 'desktopTrayController.js');
+        if (fs.existsSync(desktopTrayExtracted)) {
+            let dtContent = fs.readFileSync(desktopTrayExtracted, 'utf8');
+            dtContent = dtContent.replace(/sanitizeTrayLabel\(a\.actor\.label\)\s*\|\|\s*'Agent'/g, "sanitizeTrayLabel(a.actor.label) || 'Агент'");
+            dtContent = dtContent.replace(/label:\s*'Agent',/g, "label: 'Агент',");
+            dtContent = dtContent.replace(/label:\s*'Review in Hub',/g, "label: 'Открыть в Hub',");
+            dtContent = dtContent.replace(/\?\s*'Deny && Stop'\s*:\s*'Stop'/g, "? 'Отклонить и остановить' : 'Остановить'");
+            dtContent = dtContent.replace(/label:\s*'Stop all desktop agents',/g, "label: 'Остановить всех агентов рабочего стола',");
+            fs.writeFileSync(desktopTrayExtracted, dtContent, 'utf8');
+        }
 
         // 8. VALIDATE ALL PATCHED JS FILES WITH NATIVE V8 IN-MEMORY COMPILER (ZERO CHILD PROCESSES)
-        const filesToValidate = [preloadExtracted, trayExtracted, mainExtracted, utilsExtracted, updaterExtracted, menuExtracted, ipcHandlersExtracted, provisionSplashExtracted, wizardHtmlExtracted, cablev2Extracted, deviceChooserExtracted, webauthnExtracted, webviewPopupSecurityExtracted, disconnectedPageExtracted, sshPromptsExtracted, sshPromptPreloadExtracted, remoteManagerExtracted, sshErrorTextExtracted];
+        const filesToValidate = [preloadExtracted, trayExtracted, mainExtracted, utilsExtracted, updaterExtracted, menuExtracted, ipcHandlersExtracted, provisionSplashExtracted, wizardHtmlExtracted, cablev2Extracted, deviceChooserExtracted, webauthnExtracted, webviewPopupSecurityExtracted, disconnectedPageExtracted, sshPromptsExtracted, sshPromptPreloadExtracted, remoteManagerExtracted, sshErrorTextExtracted, desktopTrayExtracted];
         for (const file of filesToValidate) {
             if (fs.existsSync(file)) {
                 const code = fs.readFileSync(file, 'utf8');

@@ -46,7 +46,7 @@ jobs:
           node build.cjs --offline --check
           export CROSSMEM_TEST_CHROMIUM="$(command -v google-chrome)"
           test -x "$CROSSMEM_TEST_CHROMIUM"
-          node --test test/shared-ui.test.cjs test/server-memory.test.mjs test/context-events.test.mjs test/context-menu-encoding.test.cjs test/release-packaging.test.cjs test/i18n-guard.test.cjs test/windows-console.test.cjs
+          node --test test/shared-ui.test.cjs test/server-memory.test.mjs test/context-events.test.mjs test/context-menu-encoding.test.cjs test/release-packaging.test.cjs test/i18n-guard.test.cjs test/packs-and-blocks.test.cjs test/windows-console.test.cjs
 
       - name: Validate JavaScript & Locale JSON syntax
         run: |
@@ -100,6 +100,16 @@ jobs:
                 }
                 if (!parsed || !parsed.dict || Object.keys(parsed.dict).length < 500) {
                   throw new Error("Invalid locale file: " + f);
+                }
+              }
+            }
+            const packsDir = path.join(dir, "packs");
+            if (fs.existsSync(packsDir)) {
+              for (const f of fs.readdirSync(packsDir)) {
+                if (!f.endsWith(".json")) continue;
+                const parsed = JSON.parse(fs.readFileSync(path.join(packsDir, f), "utf8"));
+                if (!parsed || !Array.isArray(parsed.templates) || !parsed.blocks || typeof parsed.blocks !== "object") {
+                  throw new Error("Invalid locale pack file: " + f);
                 }
               }
             }
@@ -161,6 +171,17 @@ jobs:
               locales/fr.json \
               locales/uk.json \
               locales/tr.json \
+              locales/packs/pack-ru.json \
+              locales/packs/pack-zh-CN.json \
+              locales/packs/pack-zh-TW.json \
+              locales/packs/pack-es.json \
+              locales/packs/pack-pt-BR.json \
+              locales/packs/pack-ja.json \
+              locales/packs/pack-ko.json \
+              locales/packs/pack-de.json \
+              locales/packs/pack-fr.json \
+              locales/packs/pack-uk.json \
+              locales/packs/pack-tr.json \
               --clobber
           else
             gh release create "$TAG_NAME" \
@@ -182,6 +203,17 @@ jobs:
               locales/fr.json \
               locales/uk.json \
               locales/tr.json \
+              locales/packs/pack-ru.json \
+              locales/packs/pack-zh-CN.json \
+              locales/packs/pack-zh-TW.json \
+              locales/packs/pack-es.json \
+              locales/packs/pack-pt-BR.json \
+              locales/packs/pack-ja.json \
+              locales/packs/pack-ko.json \
+              locales/packs/pack-de.json \
+              locales/packs/pack-fr.json \
+              locales/packs/pack-uk.json \
+              locales/packs/pack-tr.json \
               --title "$TAG_NAME" \
               --notes-file release_notes.md \
               $PRERELEASE_FLAG

@@ -204,6 +204,15 @@ const initInterval = setInterval(() => {
                         }
                     });
                 }
+                if (typeof ensurePackLoaded === 'function') {
+                    ensurePackLoaded(initLang, (code) => {
+                        if (getSavedLanguage() === code) {
+                            regexTranslationCache.clear();
+                            startObserving();
+                            translateTree(document.body);
+                        }
+                    });
+                }
             }
         } else if (isAntigravitySubframe) {
             const myEpoch = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
@@ -256,6 +265,15 @@ const initInterval = setInterval(() => {
                                     }
                                 });
                             }
+                            if (typeof ensurePackLoaded === 'function') {
+                                ensurePackLoaded(nextLang, (code) => {
+                                    if (window.__antigravity_subframe_lang === code) {
+                                        regexTranslationCache.clear();
+                                        startObserving();
+                                        translateTree(document.body);
+                                    }
+                                });
+                            }
                         }
                     }
                 } catch (e) {}
@@ -293,6 +311,15 @@ const initInterval = setInterval(() => {
                         }
                     });
                 }
+                if (typeof ensurePackLoaded === 'function') {
+                    ensurePackLoaded(subInit, (code) => {
+                        if (getSavedLanguage() === code) {
+                            regexTranslationCache.clear();
+                            startObserving();
+                            translateTree(document.body);
+                        }
+                    });
+                }
             }
         } else {
             // Guest web page (e.g. Built-in Browser tab on http://localhost:3000):
@@ -322,3 +349,9 @@ const initInterval = setInterval(() => {
 
 window.__antigravity_translate_tree = translateTree;
 window.__antigravity_restore_tree = restoreOriginalTree;
+window.__antigravity_load_pack_data = (lang, payload) => {
+    if (lang && payload && typeof compilePackPayload === 'function') {
+        __agyPackCache[lang] = compilePackPayload(payload, lang);
+        regexTranslationCache.clear();
+    }
+};
