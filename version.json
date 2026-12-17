@@ -1,10 +1,10 @@
 {
-  "version": "5.8.10-beta.1",
-  "crossmemVersion": "1.12.20-beta.1",
+  "version": "5.8.10-beta.2",
+  "crossmemVersion": "1.12.20-beta.2",
   "channel": "beta",
   "backendApiVersion": 25,
-  "releasedAt": "2026-12-17T03:20:00.000Z",
-  "changelog": "AntiGravity Features v5.8.10-beta.1 + CrossMem v1.12.20-beta.1 (бета): 1) убрано мерцание старого экрана при открытии Памяти проекта в AntiGravity за счёт единого контроллера панелей panelController в desktop_ui.js; 2) меню команды /smartcompact, тосты welcomeToast и starToast перенесены в общий модуль desktop_ui.js для всех сред с CI-гардами против дублирования и закрытой утечкой слушателей в AntiGravity; 3) песочные часы анализа памяти (chronicleBusy) теперь строго привязаны к активному чату и IDE, поэтому фоновая работа в AntiGravity больше не крутит индикатор в простое Codex или на экране настроек.",
+  "releasedAt": "2026-12-17T05:22:00.000Z",
+  "changelog": "AntiGravity Features v5.8.10-beta.2 + CrossMem v1.12.20-beta.2 (бета): 1) исправлен Issue #32: сборка vectors.db чинится в 1 клик и стартует автоматически при готовом кэше модели без ложного предупреждения во время индексации; 2) честная диагностика провайдеров во всех 5 IDE (AGY/Codex/Claude/Gemini CLI с проверкой авторизации и подсказкой agy/codex/claude login, доступность сервера и модели Ollama, Base URL, ключи и 401/403 для OpenAI-compat/OpenRouter/Anthropic) полностью на 12 языках; 3) в Диагностике добавлены точечные кнопки перехода и исправления для каждого проблемного пункта, в карточках CLI и поповере квот отображается статус авторизации, а закрытие баннера диагностики теперь сбрасывает красную точку на иконке настроек во всех IDE.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",

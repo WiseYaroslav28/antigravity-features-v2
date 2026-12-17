@@ -1508,6 +1508,7 @@ let quotaErrorStreak = 0;
 let quotaNextAllowedAt = 0;
 let quotaLastError = null;
 let lastQuotaForceAt = 0;
+let agyCliAuthState = 'unknown'; // 'unknown' | 'ok' | 'sign_in_required'
 const QUOTA_FORCE_COOLDOWN_MS = 8000;
 
 function isRunnableFile(filePath, requireExecutableBit = false) {
@@ -1725,6 +1726,7 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
   }
 
   const unsupportedUsageRe = /unexpected argument\s+["']?usage["']?|unknown (?:command|subcommand)\s+["']?usage["']?/i;
+  const signInRequiredRe = /please\s+sign\s+in\s+to\s+view\s+account\s+usage|launch\s+the\s+cli\s+without\s+arguments\s+to\s+sign\s+in/i;
   const binKey = (() => {
     try {
       const st = typeof fs !== 'undefined' && fs && typeof fs.statSync === 'function' ? fs.statSync(agyBin) : null;
@@ -1756,6 +1758,21 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
     lastQuotaForceAt = now;
   } else {
     if (now < quotaNextAllowedAt) {
+      if (agyCliAuthState === 'sign_in_required') {
+        return {
+          ok: true,
+          available: false,
+          stale: false,
+          agyFound: true,
+          reason: 'agy_sign_in_required',
+          description: '',
+          groups: [],
+          fetchedAt: 0,
+          updatedAt: Date.now(),
+          retryAfterMs: Math.max(0, quotaNextAllowedAt - now),
+          lastError: 'Sign in via agy CLI to enable account quota monitoring'
+        };
+      }
       return buildQuotaFallbackPayload(quotaLastError || 'Retry backoff active', true, lastQuotaResult, quotaNextAllowedAt - now);
     }
     if (lastQuotaResult && lastQuotaResult.available && !lastQuotaResult.stale && (now - lastQuotaResult.fetchedAt) < QUOTA_SERVER_COOLDOWN_MS) {
@@ -1797,6 +1814,8 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
       const fetchedAt = Date.now();
       refreshQuotaUsage._unsupportedBinKey = '';
       refreshQuotaUsage._unsupportedLoggedKey = '';
+      refreshQuotaUsage._signInLoggedKey = '';
+      agyCliAuthState = 'ok';
       quotaErrorStreak = 0;
       quotaNextAllowedAt = 0;
       quotaLastError = null;
@@ -1834,6 +1853,29 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
           fetchedAt: 0,
           updatedAt: Date.now(),
           lastError: 'Update agy CLI ("agy update") to enable quota monitoring'
+        };
+      }
+      if (signInRequiredRe.test(quotaLastError)) {
+        const authBackoffMs = 15 * 60_000;
+        agyCliAuthState = 'sign_in_required';
+        quotaNextAllowedAt = Date.now() + authBackoffMs;
+        quotaErrorStreak = 0;
+        if (refreshQuotaUsage._signInLoggedKey !== binKey) {
+          refreshQuotaUsage._signInLoggedKey = binKey;
+          log('[Quota] Local agy CLI is not signed in yet; pausing optional quota polling for 15m (sign in via agy CLI to enable).');
+        }
+        return {
+          ok: true,
+          available: false,
+          stale: false,
+          agyFound: true,
+          reason: 'agy_sign_in_required',
+          description: '',
+          groups: [],
+          fetchedAt: 0,
+          updatedAt: Date.now(),
+          retryAfterMs: authBackoffMs,
+          lastError: 'Sign in via agy CLI to enable account quota monitoring'
         };
       }
       quotaErrorStreak += 1;
@@ -4561,6 +4603,8 @@ const controlServer = http.createServer(async (req, res) => {
       updateChannel: settings.updateChannel === "beta" ? "beta" : "stable",
       updateChannelExplicit: Boolean(settings.updateChannelExplicit),
       quotaAvailable: Boolean(resolveAgyBinary(false)),
+      agyCliAuthState,
+      agyCliAuthRequired: agyCliAuthState === 'sign_in_required',
       toolkitSettings: settings.toolkitSettings || null,
       toolkitSettingsAuthoritative: Boolean(settings.authoritative),
       bookmarkRevision: settings.authoritative ? sharedMemory.getStore().bookmarkRevision() : null,

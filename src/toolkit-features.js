@@ -1633,12 +1633,17 @@ function initToolkitFeatures() {
         const raw = lastQuotaData?.available && Array.isArray(lastQuotaData.groups) ? lastQuotaData.groups : [];
         const active = raw.length && selectActiveQuotaGroup(raw, getActiveModelLabelFromDom(lastActiveQuotaPopoverTrigger));
         const updated = raw.length && formatQuotaUpdatedAgo(lastQuotaData.updatedAt, Date.now());
+        const curLang = getSavedLanguage();
+        const shared = getCrossmemUiStrings(curLang);
+        const unavailableHint = lastQuotaData?.reason === 'agy_sign_in_required'
+            ? (shared.quotaSignInAgy || 'Sign in to AGY CLI (run "agy login" in terminal) to enable quota monitoring.')
+            : (lastQuotaData?.reason === 'agy_usage_unsupported'
+                ? (shared.quotaUpdateAgyCli || 'Update AGY CLI ("agy update") to enable quota monitoring.')
+                : tk('quotaUnavailable'));
         const hint = raw.length ? [
             updated && tk('quotaUpdated', {time:updated}),
             lastQuotaData.stale && lastQuotaData.lastError && '⚠ ' + String(lastQuotaData.lastError).slice(0,32)
-        ].filter(Boolean).join(' · ') : tk(isQuotaLoading ? 'quotaLoading' : 'quotaUnavailable');
-        const curLang = getSavedLanguage();
-        const shared = getCrossmemUiStrings(curLang);
+        ].filter(Boolean).join(' · ') : (isQuotaLoading ? tk('quotaLoading') : unavailableHint);
         const localizeQuotaGroup = (rawName) => {
             const s = String(rawName || '').trim();
             if (!s) return s;

@@ -284,3 +284,55 @@ test('Issue #31: memory_vectors resolveNpmInvocation runs node + npm-cli.js dire
   assert.equal(r.args[0], winCli);
   assert.ok(r.env.PATH.includes('C:\\Program Files\\nodejs'));
 });
+
+test('Issue #32: agy CLI sign-in required tracks agyCliAuthState, exposes it in /status, pauses polling for 15m, and resets on login', async () => {
+  const first = source.indexOf('async function refreshQuotaUsage(');
+  const last = source.indexOf('function cleanExportUserText(', first);
+  assert.ok(first >= 0 && last > first);
+  assert.ok(source.includes('agyCliAuthState,') && source.includes("agyCliAuthRequired: agyCliAuthState === 'sign_in_required'"),
+    '/status must expose agyCliAuthState and agyCliAuthRequired for CrossMem diagnostics');
+  const toolkitSrc = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'toolkit-features.js'), 'utf8');
+  assert.ok(toolkitSrc.includes('shared.quotaSignInAgy') && toolkitSrc.includes('shared.quotaUpdateAgyCli'),
+    'toolkit-features.js quota popover must show localized agy login / update hints');
+  const calls = [];
+  const logs = [];
+  const vars = {
+    process: { env: {} }, IS_HEADLESS_SUBAGENT_CALL: false, QUOTA_CMD_TIMEOUT_MS: 20_000,
+    QUOTA_SERVER_COOLDOWN_MS: 60_000, QUOTA_BACKOFF_STEPS_MS: [60_000],
+    quotaNextAllowedAt: 0, quotaRefreshInFlight: null, lastQuotaResult: null,
+    quotaErrorStreak: 0, quotaLastError: null, lastQuotaForceAt: 0, QUOTA_FORCE_COOLDOWN_MS: 8000,
+    agyCliAuthState: 'unknown',
+    fs: { statSync: () => ({ size: 12345, mtimeMs: 1000 }) },
+    log: (m) => logs.push(m),
+    resolveAgyBinary: () => root + '\\agy.exe',
+    parseAgyUsageOutput: () => ({ description: 'Pro', groups: [{ name: 'Gemini', buckets: [] }] }),
+    buildQuotaFallbackPayload: (err, _s, _l, retryAfterMs) => ({ ok: true, available: false, lastError: err, retryAfterMs }),
+    saveQuotaCacheToDisk() {},
+    execFile(file, args, options, callback) { calls.push({ file, args, options, callback }); },
+  };
+  const refresh = vm.runInNewContext(source.slice(first, last) + '\nrefreshQuotaUsage', vars);
+
+  const p1 = refresh({ background: true });
+  assert.equal(calls.length, 1);
+  calls[0].callback(new Error('exit 1'), '', 'Error: Please sign in to view account usage. Launch the CLI without arguments to sign in.\n');
+  const r1 = await p1;
+  assert.equal(r1.reason, 'agy_sign_in_required');
+  assert.equal(r1.retryAfterMs, 15 * 60_000);
+  assert.equal(vars.agyCliAuthState, 'sign_in_required');
+  assert.equal(logs.length, 1);
+  assert.ok(!/failed|error/i.test(logs[0]), `Must log a clean non-error notice, got: ${logs[0]}`);
+
+  // Subsequent background poll stays paused within 15m window and preserves agy_sign_in_required reason
+  const r2 = await refresh({ background: true });
+  assert.equal(calls.length, 1);
+  assert.equal(logs.length, 1);
+  assert.equal(r2.reason, 'agy_sign_in_required');
+
+  // After user signs in and clicks Refresh (force: true), agyCliAuthState flips cleanly to 'ok'
+  const p3 = refresh({ force: true });
+  assert.equal(calls.length, 2);
+  calls[1].callback(null, '{"groups":[]}', '');
+  const r3 = await p3;
+  assert.equal(r3.available, true);
+  assert.equal(vars.agyCliAuthState, 'ok');
+});
