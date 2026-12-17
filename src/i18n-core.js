@@ -2,7 +2,7 @@
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_VERSION) ? AGY_BUILD_VERSION : '5.4.0';
-const AGY_LOCALE_CACHE_REV = 8;
+const AGY_LOCALE_CACHE_REV = 9;
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
 // Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
@@ -490,6 +490,268 @@ async function ensureLocaleLoaded(langCode, onFreshLoaded) {
         return await __agyLocalePromises[langCode];
     } finally {
         delete __agyLocalePromises[langCode];
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Lazy Templates + 71 Plugin READMEs Pack Loader & O(1)-Bucketed Matcher (11 non-EN locales)
+// ---------------------------------------------------------------------------
+const __agyPackCache = window.__agy_pack_cache || (window.__agy_pack_cache = {});
+const __agyPackPromises = {};
+
+function selectPackPluralForm(lang, numVal, forms) {
+    if (!Array.isArray(forms) || forms.length === 0) return '';
+    if (forms.length === 1) return forms[0];
+    const n = Math.abs(parseInt(numVal, 10) || 0);
+    if (lang === 'ru' || lang === 'uk') {
+        const mod100 = n % 100;
+        const mod10 = n % 10;
+        if (mod100 >= 11 && mod100 <= 19) return forms[2] || forms[forms.length - 1];
+        if (mod10 === 1) return forms[0];
+        if (mod10 >= 2 && mod10 <= 4) return forms[1] || forms[0];
+        return forms[2] || forms[forms.length - 1];
+    }
+    return n === 1 ? forms[0] : (forms[1] || forms[0]);
+}
+
+function escapePackRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function compilePackPayload(payload, langCode) {
+    const blocks = {};
+    const richTemplates = [];
+    const rawBlocks = (payload && typeof payload.blocks === 'object' && payload.blocks) ? payload.blocks : {};
+    for (const [k, v] of Object.entries(rawBlocks)) {
+        if (!k || typeof v !== 'string' || !v.trim()) continue;
+        const lk = k.toLowerCase();
+        if (/\{\d+\}/.test(lk)) {
+            const phIdxList = [];
+            const escaped = escapePackRegex(lk).replace(/\\\{(\d+)\\\}/g, (_, idxStr) => {
+                phIdxList.push(parseInt(idxStr, 10));
+                return '(.+?)';
+            });
+            try {
+                richTemplates.push({
+                    re: new RegExp('^' + escaped + '$', 'i'),
+                    phIdxList,
+                    tr: v.trim(),
+                    litLen: lk.replace(/\{\d+\}/g, '').length
+                });
+            } catch (e) {}
+        } else {
+            blocks[lk] = v.trim();
+        }
+    }
+    richTemplates.sort((a, b) => b.litLen - a.litLen);
+
+    const byFirst = new Map();
+    const byNum = [];
+    const bySuffix = new Map();
+    const byWild = [];
+    const rawTemplates = Array.isArray(payload && payload.templates) ? payload.templates : [];
+    for (let i = 0; i < rawTemplates.length; i++) {
+        const entry = rawTemplates[i];
+        if (!Array.isArray(entry) || entry.length < 2) continue;
+        const enPat = String(entry[0] || '').trim();
+        const trPat = String(entry[1] || '').trim();
+        const countIdx = (entry.length >= 3 && typeof entry[2] === 'number') ? entry[2] : -1;
+        if (!enPat || !trPat) continue;
+        const phIdxList = [];
+        const escaped = escapePackRegex(enPat).replace(/\\\{(\d+)\\\}/g, (_, idxStr) => {
+            const pIdx = parseInt(idxStr, 10);
+            phIdxList.push(pIdx);
+            return pIdx === countIdx ? '(\\d+)' : '(.+?)';
+        });
+        let re;
+        try { re = new RegExp('^' + escaped + '$', 'i'); } catch (e) { continue; }
+        const forms = countIdx >= 0 ? trPat.split('|') : null;
+        const litOnly = enPat.replace(/\{\d+\}/g, '').replace(/[^a-zA-Z0-9]+/g, ' ').trim();
+        const litWords = litOnly ? litOnly.split(/\s+/).length : 0;
+        const rule = {
+            re,
+            phIdxList,
+            tr: trPat,
+            forms,
+            countIdx,
+            litLen: litOnly.length,
+            isShortGeneric: countIdx < 0 && (litOnly.length <= 14 && litWords <= 2) && !enPat.includes(':')
+        };
+        const mFirst = enPat.match(/^([a-z0-9]+)/i);
+        if (mFirst) {
+            const fk = mFirst[1].toLowerCase();
+            if (!byFirst.has(fk)) byFirst.set(fk, []);
+            byFirst.get(fk).push(rule);
+        } else if (enPat.startsWith('{0}') && countIdx === 0) {
+            byNum.push(rule);
+        } else {
+            const mLast = enPat.match(/([a-z0-9]+)[^a-z0-9{}]*$/i);
+            if (mLast && !/\{\d+\}[^a-z0-9]*$/i.test(enPat)) {
+                const sk = mLast[1].toLowerCase();
+                if (!bySuffix.has(sk)) bySuffix.set(sk, []);
+                bySuffix.get(sk).push(rule);
+            } else {
+                byWild.push(rule);
+            }
+        }
+    }
+    const sortBySpecificity = (arr) => arr.sort((a, b) => b.litLen - a.litLen);
+    for (const arr of byFirst.values()) sortBySpecificity(arr);
+    sortBySpecificity(byNum);
+    for (const arr of bySuffix.values()) sortBySpecificity(arr);
+    sortBySpecificity(byWild);
+
+    return {
+        __rev: (payload && payload.meta && payload.meta.rev) || AGY_LOCALE_CACHE_REV,
+        lang: langCode,
+        blocks,
+        richTemplates,
+        byFirst,
+        byNum,
+        bySuffix,
+        byWild
+    };
+}
+
+function getActivePack(langCode) {
+    const lang = langCode || getSavedLanguage();
+    if (!lang || lang === 'en') return null;
+    return __agyPackCache[lang] || null;
+}
+
+function applyPackTemplateRule(rule, match, langCode) {
+    const values = {};
+    for (let i = 0; i < rule.phIdxList.length; i++) {
+        const val = match[i + 1];
+        if (rule.isShortGeneric && typeof val === 'string') {
+            // Prevent short 1-2 word templates (e.g. "Add {0}", "Open {0}") from mangling English prose sentences
+            if (val.length > 44 || /[.?!;]\s/.test(val)) return null;
+            const lowerProseWords = (val.match(/\b[a-z]{2,}\b/g) || []).length;
+            if (lowerProseWords >= 3) return null;
+        }
+        values[rule.phIdxList[i]] = val;
+    }
+    const tpl = (rule.countIdx >= 0 && rule.forms)
+        ? selectPackPluralForm(langCode, values[rule.countIdx], rule.forms)
+        : rule.tr;
+    if (!tpl) return null;
+    return tpl.replace(/\{(\d+)\}/g, (_, idxStr) => {
+        const v = values[parseInt(idxStr, 10)];
+        return v !== undefined ? v : '';
+    });
+}
+
+function translateWithPackTemplates(langCode, normalized) {
+    const pack = getActivePack(langCode);
+    if (!pack || !normalized || normalized.length > 420) return null;
+    if (normalized.includes('[[') || normalized.includes('{{c')) return null;
+    const normStr = normalized.replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d]/g, '"');
+    const tryBucket = (arr) => {
+        if (!arr || !arr.length) return null;
+        for (let i = 0; i < arr.length; i++) {
+            const r = arr[i];
+            const m = normStr.match(r.re);
+            if (m) {
+                const out = applyPackTemplateRule(r, m, pack.lang);
+                if (out && out !== normalized) return out;
+            }
+        }
+        return null;
+    };
+    const mFirst = normStr.match(/^([a-z0-9]+)/i);
+    if (mFirst) {
+        const hit = tryBucket(pack.byFirst.get(mFirst[1].toLowerCase()));
+        if (hit) return hit;
+    }
+    if (/^\d/.test(normStr)) {
+        const hit = tryBucket(pack.byNum);
+        if (hit) return hit;
+    }
+    const mLast = normStr.match(/([a-z0-9]+)[^a-z0-9]*$/i);
+    if (mLast) {
+        const hit = tryBucket(pack.bySuffix.get(mLast[1].toLowerCase()));
+        if (hit) return hit;
+    }
+    return tryBucket(pack.byWild);
+}
+
+function lookupPackBlock(langCode, lowerKey) {
+    const pack = getActivePack(langCode);
+    if (!pack || !lowerKey) return null;
+    const direct = lookupDictValue(pack.blocks, lowerKey);
+    if (direct) return direct;
+    if (pack.richTemplates && pack.richTemplates.length && (lowerKey.includes('[[') || lowerKey.includes('{{c'))) {
+        const normKey = lowerKey.replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d]/g, '"');
+        for (let i = 0; i < pack.richTemplates.length; i++) {
+            const rt = pack.richTemplates[i];
+            const m = normKey.match(rt.re);
+            if (m) {
+                const values = {};
+                for (let j = 0; j < rt.phIdxList.length; j++) {
+                    values[rt.phIdxList[j]] = m[j + 1];
+                }
+                return rt.tr.replace(/\{(\d+)\}/g, (_, idxStr) => {
+                    const v = values[parseInt(idxStr, 10)];
+                    return v !== undefined ? v : '';
+                });
+            }
+        }
+    }
+    return null;
+}
+
+async function ensurePackLoaded(langCode, onFreshLoaded) {
+    if (!langCode || langCode === 'en') return false;
+    if (!SUPPORTED_LOCALE_CODES.has(langCode)) return false;
+    if (__agyPackCache[langCode] && __agyPackCache[langCode].__rev >= AGY_LOCALE_CACHE_REV) {
+        return true;
+    }
+    if (__agyPackPromises[langCode]) {
+        return __agyPackPromises[langCode];
+    }
+    const dbKey = 'pack:' + langCode;
+    __agyPackPromises[langCode] = (async () => {
+        let loadedFromCache = false;
+        try {
+            const cached = await readLocaleFromDb(dbKey);
+            if (cached && cached.rev >= AGY_LOCALE_CACHE_REV && cached.dict && typeof cached.dict === 'object') {
+                __agyPackCache[langCode] = compilePackPayload(cached.dict, langCode);
+                loadedFromCache = true;
+                if (typeof onFreshLoaded === 'function') {
+                    try { onFreshLoaded(langCode, true); } catch (e) {}
+                }
+            }
+        } catch (e) {}
+
+        const assetName = `pack-${encodeURIComponent(langCode)}.json`;
+        // Fetch strictly through local HTTP daemon (which handles disk cache + release/raw download);
+        // never poll githubusercontent.com directly from the renderer shell.
+        const urls = [
+            `http://127.0.0.1:39228/locales/packs/${assetName}?rev=${AGY_LOCALE_CACHE_REV}`
+        ];
+        for (const url of urls) {
+            try {
+                const resp = await fetch(url, { cache: 'no-store' });
+                if (!resp.ok) continue;
+                const payload = await resp.json();
+                if (payload && (Array.isArray(payload.templates) || (payload.blocks && typeof payload.blocks === 'object'))) {
+                    const packRev = (payload.meta && payload.meta.rev) || AGY_LOCALE_CACHE_REV;
+                    __agyPackCache[langCode] = compilePackPayload(payload, langCode);
+                    __agyPackCache[langCode].__rev = packRev;
+                    writeLocaleToDb(dbKey, payload, packRev);
+                    if (typeof onFreshLoaded === 'function') {
+                        try { onFreshLoaded(langCode, false); } catch (e) {}
+                    }
+                    return true;
+                }
+            } catch (e) {}
+        }
+        return loadedFromCache;
+    })();
+    try {
+        return await __agyPackPromises[langCode];
+    } finally {
+        delete __agyPackPromises[langCode];
     }
 }
 

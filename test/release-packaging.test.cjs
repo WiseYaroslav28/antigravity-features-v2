@@ -311,5 +311,10 @@ test('live HTTP daemon serves /status and /api/adopt-parent without crashing', {
     assert.equal(adopt.status, 200);
     const adoptJson = await adopt.json();
     assert.equal(adoptJson.ok, true);
+    const packRes = await fetch(`http://127.0.0.1:${port}/locales/packs/pack-ru.json?rev=9`);
+    assert.equal(packRes.status, 200);
+    const packJson = await packRes.json();
+    assert.ok(Array.isArray(packJson.templates) && packJson.templates.length >= 1000);
+    assert.ok(packJson.blocks && Object.keys(packJson.blocks).length >= 1500);
     assert.equal(child.exitCode, null, `HTTP daemon exited unexpectedly: ${stderr}`);
 });

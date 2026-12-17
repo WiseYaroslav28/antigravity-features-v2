@@ -8,6 +8,10 @@ window.__antigravity_translate_string = function(str) {
     const activeDict = getActiveDictionary();
     const dictHit = lookupDictValue(activeDict, lower);
     if (dictHit) return dictHit;
+    if (typeof translateWithPackTemplates === 'function') {
+        const tplHit = translateWithPackTemplates(activeLang, norm);
+        if (tplHit && tplHit !== norm) return tplHit;
+    }
     if (activeLang === 'ru') {
         for (const rule of regexTranslations) {
             const m = norm.match(rule.pattern);
@@ -22,8 +26,26 @@ window.__antigravity_translate_string = function(str) {
         const dyn = translateDynamicGeneric(activeLang, norm);
         if (dyn && dyn !== norm) return dyn;
     }
+    if (typeof lookupPackBlock === 'function') {
+        const blkHit = lookupPackBlock(activeLang, lower);
+        if (blkHit && !blkHit.includes('[[') && !blkHit.includes('{{c')) return blkHit;
+    }
     return str;
 };
+
+function isInsidePluginDetail(el) {
+    if (el && typeof el.closest === 'function') {
+        if (el.closest('#plugin-detail-tabpanel, [data-testid^="plugin-detail-"], [data-testid="plugin-card-fallback"]')) {
+            return true;
+        }
+    }
+    if (typeof window !== 'undefined' && window.location) {
+        if (window.location.protocol === 'plugin:') return true;
+        if (window.location.pathname && window.location.pathname.startsWith('/customizations')) return true;
+        if (window.location.search && window.location.search.includes('marketplace=')) return true;
+    }
+    return false;
+}
 
 let translationObserver = null;
 let isTranslating = false;
@@ -89,7 +111,7 @@ function shouldIgnore(node) {
     const isInsideSwarmPostOrCode = !!(checkEl && typeof checkEl.closest === 'function' && checkEl.closest('.msg-body, pre, code, kbd, .code-block, .code-line, .line-content'));
     const isInsideCodeOrPre = !!(checkEl && typeof checkEl.closest === 'function' && checkEl.closest('code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token'));
 
-    const isPluginMarketplaceOverlay = !!(typeof window !== 'undefined' && window.location && window.location.search && window.location.search.includes('marketplace=') && !(node.parentElement && typeof node.parentElement.closest === 'function' && node.parentElement.closest('.message-content, .message-text, .chat-output')));
+    const isPluginMarketplaceOverlay = !!(isInsidePluginDetail(checkEl) && !(checkEl && typeof checkEl.closest === 'function' && checkEl.closest('.message-content, .message-text, .chat-output')));
 
     const isMatchSpecial = (val) => {
         if (!val) return false;
@@ -1277,7 +1299,7 @@ function shouldIgnore(node) {
             lowerClass.includes('message-content') || 
             lowerClass.includes('message-text') ||
             lowerClass.includes('chat-output') ||
-            lowerClass.includes('markdown-body')
+            (lowerClass.includes('markdown-body') && !isPluginMarketplaceOverlay)
         )) {
             return true;
         }
@@ -2478,7 +2500,7 @@ function translateTextNode(node) {
         if (node.nodeType !== Node.TEXT_NODE) return;
         const pElFast = node.parentElement;
         if (pElFast && typeof pElFast.closest === 'function') {
-            if (pElFast.closest('#antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
+            if (pElFast.closest('[data-agy-block-translated="true"], #antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .code-line, .line-content, .notebook-code-input, .notebook-code-outputs, [data-testid="background-task-command"], span.token, .view-lines, .view-line, .margin-view-overlays, .minimap, .xterm, .terminal-container')) {
                 return;
             }
             if (
@@ -2507,11 +2529,20 @@ function translateTextNode(node) {
         if (pTag === 'A' && /^LICENSE(?:\.[A-Z]+)?$/i.test(normalized) && (normalized === 'LICENSE' || (pEl.getAttribute && (pEl.getAttribute('href') || '').toUpperCase().includes('LICENSE')))) {
             return;
         }
-        const isPluginPageCtx = !!(typeof window !== 'undefined' && window.location && (
-            window.location.protocol === 'plugin:' ||
-            (window.location.pathname && window.location.pathname.startsWith('/customizations')) ||
-            (window.location.search && window.location.search.includes('marketplace='))
-        ));
+        const isPluginPageCtx = isInsidePluginDetail(pEl);
+        // Anti-Frankenstein guard inside plugin README sections: if a prose paragraph with inline tags (<a>/<code>/<strong>)
+        // was NOT matched as a whole block by translateBlockElement (e.g. a future new Google plugin), do not translate
+        // isolated short words inside it so the paragraph stays cleanly in English instead of half-translated soup.
+        if (pEl && typeof pEl.closest === 'function' && pEl.closest('#plugin-detail-tabpanel section')) {
+            const rmBox = pEl.closest('p, li, td, th, blockquote');
+            if (rmBox && !rmBox.hasAttribute('data-agy-block-translated') && rmBox.querySelector('a, code, strong, b, em, i')) {
+                const rmWords = (rmBox.textContent || '').trim().split(/\s+/).length;
+                const nodeWords = normalized.split(/\s+/).length;
+                if (rmWords >= 5 && nodeWords <= 3 && !lookupDictValue(getActiveDictionary(), (rmBox.textContent || '').replace(/[\s\u00a0\r\n\t]+/g, ' ').trim().toLowerCase())) {
+                    return;
+                }
+            }
+        }
         const isCommonInlineWord = /^(?:you|your|note:?|tip:?|warning:?|important:?|to opt-out:?)$/.test(lowerText);
         if ((pTag === 'A' || pTag === 'STRONG' || pTag === 'B' || pTag === 'EM' || pTag === 'I' || pTag === 'SPAN') && typeof pEl.closest === 'function') {
             const proseContainer = pEl.closest('p, li');
@@ -2644,8 +2675,18 @@ function translateTextNode(node) {
                     const cachedVal = regexTranslationCache.get(cacheKey);
                     if (cachedVal) translated = cachedVal;
                 } else {
-                    const dyn = translateDynamicGeneric(activeLang, normalized);
-                    if (dyn && dyn !== normalized) translated = dyn;
+                    if (typeof translateWithPackTemplates === 'function') {
+                        const packTpl = translateWithPackTemplates(activeLang, normalized);
+                        if (packTpl && packTpl !== normalized) translated = packTpl;
+                    }
+                    if (!translated) {
+                        const dyn = translateDynamicGeneric(activeLang, normalized);
+                        if (dyn && dyn !== normalized) translated = dyn;
+                    }
+                    if (!translated && typeof lookupPackBlock === 'function') {
+                        const blkHit = lookupPackBlock(activeLang, lowerText);
+                        if (blkHit && !blkHit.includes('[[') && !blkHit.includes('{{c')) translated = blkHit;
+                    }
                     if (regexTranslationCache.size > 3000) regexTranslationCache.clear();
                     regexTranslationCache.set(cacheKey, translated || '');
                 }
@@ -2675,8 +2716,9 @@ function translateTextNode(node) {
         }
 
         if (!translated) {
-            if (translationDictionary[lowerText]) {
-                translated = translationDictionary[lowerText];
+            const ruDictHit = lookupDictValue(translationDictionary, lowerText);
+            if (ruDictHit) {
+                translated = ruDictHit;
                 if (lowerText === 'new') {
                     const pTestId = (node.parentElement && node.parentElement.getAttribute) ? (node.parentElement.getAttribute('data-testid') || '') : '';
                     const pClass = (node.parentElement && typeof node.parentElement.className === 'string') ? node.parentElement.className.toLowerCase() : '';
@@ -2773,15 +2815,25 @@ function translateTextNode(node) {
                     const cachedVal = regexTranslationCache.get(ruCacheKey);
                     if (cachedVal) translated = cachedVal;
                 } else {
-                    for (const rule of regexTranslations) {
-                        const match = normalized.match(rule.pattern);
-                        if (match) {
-                            const res = rule.replace(match);
-                            if (res && res !== normalized) {
-                                translated = res;
-                                break;
+                    if (typeof translateWithPackTemplates === 'function') {
+                        const packTplRu = translateWithPackTemplates('ru', normalized);
+                        if (packTplRu && packTplRu !== normalized) translated = packTplRu;
+                    }
+                    if (!translated) {
+                        for (const rule of regexTranslations) {
+                            const match = normalized.match(rule.pattern);
+                            if (match) {
+                                const res = rule.replace(match);
+                                if (res && res !== normalized) {
+                                    translated = res;
+                                    break;
+                                }
                             }
                         }
+                    }
+                    if (!translated && typeof lookupPackBlock === 'function') {
+                        const blkRu = lookupPackBlock('ru', lowerText);
+                        if (blkRu && !blkRu.includes('[[') && !blkRu.includes('{{c')) translated = blkRu;
                     }
                     if (regexTranslationCache.size > 3000) regexTranslationCache.clear();
                     regexTranslationCache.set(ruCacheKey, translated || '');
@@ -3173,6 +3225,9 @@ function translatePlaceholder(element) {
         const activeLang = getSavedLanguage();
         const activeDict = getActiveDictionary();
         let translatedValue = lookupDictValue(activeDict, lowerPlaceholder);
+        if (!translatedValue && typeof translateWithPackTemplates === 'function') {
+            translatedValue = translateWithPackTemplates(activeLang, normalized);
+        }
         if (!translatedValue && activeLang === 'ru') {
             for (const rule of regexTranslations) {
                 const match = normalized.match(rule.pattern);
@@ -3223,6 +3278,9 @@ function translateTitle(element) {
             if (!translated) {
                 translated = lookupDictValue(activeDict, lowerTitle);
             }
+            if (!translated && typeof translateWithPackTemplates === 'function') {
+                translated = translateWithPackTemplates(activeLang, normalized);
+            }
             if (!translated && activeLang === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
@@ -3271,6 +3329,9 @@ function translateTitle(element) {
             const activeDictTip = getActiveDictionary();
             
             let translated = lookupDictValue(activeDictTip, lowerTooltip);
+            if (!translated && typeof translateWithPackTemplates === 'function') {
+                translated = translateWithPackTemplates(activeLangTip, normalized);
+            }
             if (!translated && activeLangTip === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
@@ -3312,6 +3373,9 @@ function translateAriaLabel(element) {
             const activeLangAria = getSavedLanguage();
             const activeDictAria = getActiveDictionary();
             let translated = lookupDictValue(activeDictAria, lower);
+            if (!translated && typeof translateWithPackTemplates === 'function') {
+                translated = translateWithPackTemplates(activeLangAria, normalized);
+            }
             if (!translated && activeLangAria === 'ru') {
                 for (const rule of regexTranslations) {
                     const match = normalized.match(rule.pattern);
@@ -3339,11 +3403,284 @@ function translateAriaLabel(element) {
     }
 }
 
+const AGY_BLOCK_TAGS = new Set(['P', 'LI', 'TD', 'TH', 'BLOCKQUOTE', 'SUMMARY', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'FIGCAPTION', 'DD', 'DT']);
+const AGY_INLINE_SLOT_TAGS = new Set(['A', 'STRONG', 'B', 'EM', 'I', 'CODE', 'KBD', 'SPAN']);
+const AGY_NESTED_BLOCK_TAGS = new Set(['P', 'DIV', 'UL', 'OL', 'TABLE', 'PRE', 'BLOCKQUOTE', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'FORM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
+
+function unwrapSimpleInlineSlot(el) {
+    let cur = el;
+    let isCode = (cur.tagName === 'CODE' || cur.tagName === 'KBD');
+    for (let depth = 0; depth < 3; depth++) {
+        if (cur.tagName === 'CODE' || cur.tagName === 'KBD') {
+            return { isCode: true, leafTextNode: null, text: '' };
+        }
+        const kids = [];
+        for (let i = 0; i < cur.childNodes.length; i++) {
+            const cn = cur.childNodes[i];
+            if (cn.nodeType === Node.TEXT_NODE && !cn.nodeValue.trim()) continue;
+            kids.push(cn);
+        }
+        if (kids.length === 1 && kids[0].nodeType === Node.ELEMENT_NODE && AGY_INLINE_SLOT_TAGS.has(kids[0].tagName)) {
+            cur = kids[0];
+            if (cur.tagName === 'CODE' || cur.tagName === 'KBD') isCode = true;
+            continue;
+        }
+        if (kids.length === 1 && kids[0].nodeType === Node.TEXT_NODE) {
+            const txt = normalizeText(kids[0].nodeValue);
+            if (!txt) return null;
+            if (isCode || /^https?:\/\//i.test(txt)) {
+                return { isCode: true, leafTextNode: null, text: txt };
+            }
+            return { isCode: false, leafTextNode: kids[0], text: txt };
+        }
+        // Multiple text nodes only (no nested elements)
+        if (kids.length > 0 && kids.every(k => k.nodeType === Node.TEXT_NODE)) {
+            const txt = normalizeText(cur.textContent || '');
+            if (!txt) return null;
+            if (isCode || /^https?:\/\//i.test(txt)) return { isCode: true, leafTextNode: null, text: txt };
+            return { isCode: false, leafTextNode: kids[0], extraTextNodes: kids.slice(1), text: txt };
+        }
+        return null; // Complex nested structure — do not mangle
+    }
+    return null;
+}
+
+function serializeBlockElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return null;
+    if (el.hasAttribute('data-agy-block-translated')) return null;
+    if (!AGY_BLOCK_TAGS.has(el.tagName) && el.tagName !== 'DIV') return null;
+    if (typeof el.closest === 'function') {
+        if (el.closest('[data-agy-block-translated="true"], #antigravity-topbar-controls, #antigravity-popup-backdrop, #agy-ctx-alert-toast, #agy-ctx-popover, #agy-prompt-nav, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #agy-lang-dropdown, #agy-search-backdrop, #agy-search-modal, script, style, [contenteditable="true"], code, pre, .code-block, .monaco-editor, .xterm, .terminal-container, [data-testid="user-message-content"], [data-testid="agent-response"], [data-bubble-side="agent"], [data-testid="voice-user-message"], [data-testid="voice-agent-message"], [data-print-root], .notebook-markdown-cell')) {
+            return null;
+        }
+    }
+    const prefixNodes = [];
+    let stopNode = null;
+    for (let i = 0; i < el.childNodes.length; i++) {
+        const cn = el.childNodes[i];
+        if (cn.nodeType === Node.ELEMENT_NODE && AGY_NESTED_BLOCK_TAGS.has(cn.tagName)) {
+            stopNode = cn;
+            break;
+        }
+        prefixNodes.push(cn);
+    }
+    if (!prefixNodes.length) return null;
+
+    const slots = [];
+    let out = '';
+    let hasInlineElem = false;
+    let hasDirectText = false;
+    for (let i = 0; i < prefixNodes.length; i++) {
+        const cn = prefixNodes[i];
+        if (cn.nodeType === Node.TEXT_NODE) {
+            const tv = cn.nodeValue || '';
+            if (tv.trim()) hasDirectText = true;
+            out += tv;
+        } else if (cn.nodeType === Node.ELEMENT_NODE) {
+            if (cn.tagName === 'BR') {
+                out += ' ';
+                continue;
+            }
+            if (cn.tagName === 'IMG' || cn.tagName === 'SVG') continue;
+            if (!AGY_INLINE_SLOT_TAGS.has(cn.tagName)) return null;
+            const info = unwrapSimpleInlineSlot(cn);
+            if (!info) return null;
+            hasInlineElem = true;
+            const idx = slots.length;
+            slots.push({
+                idx,
+                el: cn,
+                isCode: info.isCode,
+                leafTextNode: info.leafTextNode,
+                extraTextNodes: info.extraTextNodes || null
+            });
+            out += info.isCode ? `{{c${idx}}}` : `[[${idx}:${info.text}]]`;
+        }
+    }
+    // For DIV, only translate if it actually mixes text and inline elements (avoids touching arbitrary layout divs)
+    if (el.tagName === 'DIV' && !(hasInlineElem && hasDirectText)) return null;
+    // Plain blocks without inline elements are still handled via pack.blocks if matched!
+    const canon = normalizeText(out);
+    if (!canon || canon.length < 3 || !/[a-zA-Z]{2,}/.test(canon)) return null;
+    return { canon, lowerKey: canon.toLowerCase(), slots, prefixNodes, stopNode };
+}
+
+function parseBlockTranslationSegments(trStr, expectedSlotCount) {
+    const segs = [];
+    const seen = new Set();
+    const re = /\{\{c(\d+)\}\}|\[\[(\d+):([\s\S]*?)\]\]/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(trStr)) !== null) {
+        if (m.index > last) {
+            segs.push({ type: 'text', value: trStr.slice(last, m.index) });
+        }
+        if (m[1] !== undefined) {
+            const idx = parseInt(m[1], 10);
+            if (idx < 0 || idx >= expectedSlotCount || seen.has(idx)) return null;
+            seen.add(idx);
+            segs.push({ type: 'slot', idx, isCode: true, text: null });
+        } else {
+            const idx = parseInt(m[2], 10);
+            if (idx < 0 || idx >= expectedSlotCount || seen.has(idx)) return null;
+            seen.add(idx);
+            segs.push({ type: 'slot', idx, isCode: false, text: m[3] });
+        }
+        last = re.lastIndex;
+    }
+    if (last < trStr.length) {
+        segs.push({ type: 'text', value: trStr.slice(last) });
+    }
+    if (seen.size !== expectedSlotCount) return null;
+    return segs;
+}
+
+function translateBlockElement(el) {
+    if (isEnglishMode()) return false;
+    const activeLang = getSavedLanguage();
+    if (typeof lookupPackBlock !== 'function') return false;
+    const ser = serializeBlockElement(el);
+    if (!ser) return false;
+    const translated = lookupPackBlock(activeLang, ser.lowerKey);
+    if (!translated || translated === ser.canon) return false;
+
+    const segs = parseBlockTranslationSegments(translated, ser.slots.length);
+    if (!segs) return false;
+
+    const origTextVals = new Map();
+    const reusableTextNodes = [];
+    for (let i = 0; i < ser.prefixNodes.length; i++) {
+        const cn = ser.prefixNodes[i];
+        if (cn.nodeType === Node.TEXT_NODE) {
+            origTextVals.set(cn, cn.nodeValue);
+            reusableTextNodes.push(cn);
+        }
+    }
+    const slotLeafOrig = ser.slots.map(s => ({
+        slot: s,
+        leafOrig: s.leafTextNode ? s.leafTextNode.nodeValue : null,
+        extraOrig: s.extraTextNodes ? s.extraTextNodes.map(n => n.nodeValue) : null
+    }));
+
+    // Update text inside translatable inline slots
+    for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i];
+        if (seg.type === 'slot' && !seg.isCode) {
+            const slot = ser.slots[seg.idx];
+            if (slot && slot.leafTextNode && typeof seg.text === 'string') {
+                slot.leafTextNode.nodeValue = seg.text;
+                if (slot.extraTextNodes) {
+                    for (let j = 0; j < slot.extraTextNodes.length; j++) slot.extraTextNodes[j].nodeValue = '';
+                }
+            }
+        }
+    }
+
+    // Build ordered DOM sequence preserving all live slot elements & minimizing DOM churn
+    const addedNodes = [];
+    let txtCursor = 0;
+    const orderedNodes = [];
+    for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i];
+        if (seg.type === 'text') {
+            if (!seg.value) continue;
+            if (txtCursor < reusableTextNodes.length) {
+                const tn = reusableTextNodes[txtCursor++];
+                tn.nodeValue = seg.value;
+                orderedNodes.push(tn);
+            } else {
+                const tn = document.createTextNode(seg.value);
+                addedNodes.push(tn);
+                orderedNodes.push(tn);
+            }
+        } else {
+            orderedNodes.push(ser.slots[seg.idx].el);
+        }
+    }
+    // Clear any unused original direct TextNodes without detaching them
+    while (txtCursor < reusableTextNodes.length) {
+        reusableTextNodes[txtCursor++].nodeValue = '';
+    }
+    // Ensure orderedNodes appear in the exact translated order before stopNode
+    let refNode = ser.stopNode || null;
+    for (let i = orderedNodes.length - 1; i >= 0; i--) {
+        const nd = orderedNodes[i];
+        if (nd.nextSibling !== refNode || nd.parentNode !== el) {
+            el.insertBefore(nd, refNode);
+        }
+        refNode = nd;
+    }
+
+    el.__agyBlockOrig = {
+        stopNode: ser.stopNode,
+        origChildNodes: ser.prefixNodes.slice(),
+        origTextVals,
+        slotLeafOrig,
+        addedNodes
+    };
+    el.setAttribute('data-agy-block-translated', 'true');
+    return true;
+}
+
+function restoreBlockElement(el) {
+    const orig = el && el.__agyBlockOrig;
+    if (orig) {
+        try {
+            for (let i = 0; i < orig.addedNodes.length; i++) {
+                const an = orig.addedNodes[i];
+                if (an.parentNode === el) el.removeChild(an);
+            }
+            for (const [tn, val] of orig.origTextVals.entries()) {
+                tn.nodeValue = val;
+            }
+            for (let i = 0; i < orig.slotLeafOrig.length; i++) {
+                const so = orig.slotLeafOrig[i];
+                if (so.slot && so.slot.leafTextNode && so.leafOrig !== null) {
+                    so.slot.leafTextNode.nodeValue = so.leafOrig;
+                }
+                if (so.slot && so.slot.extraTextNodes && so.extraOrig) {
+                    for (let j = 0; j < so.slot.extraTextNodes.length; j++) {
+                        so.slot.extraTextNodes[j].nodeValue = so.extraOrig[j];
+                    }
+                }
+            }
+            let refNode = (orig.stopNode && orig.stopNode.parentNode === el) ? orig.stopNode : null;
+            for (let i = orig.origChildNodes.length - 1; i >= 0; i--) {
+                const nd = orig.origChildNodes[i];
+                if (nd && (nd.parentNode === el || nd.nodeType === Node.TEXT_NODE)) {
+                    if (nd.nextSibling !== refNode || nd.parentNode !== el) {
+                        el.insertBefore(nd, refNode);
+                    }
+                    refNode = nd;
+                }
+            }
+        } catch (e) {}
+        delete el.__agyBlockOrig;
+    }
+    if (el && el.removeAttribute) el.removeAttribute('data-agy-block-translated');
+}
+
+function translateBlockElementsInRoot(root) {
+    if (!root || isEnglishMode() || typeof getActivePack !== 'function' || !getActivePack()) return;
+    if (root.nodeType === Node.ELEMENT_NODE) {
+        if (AGY_BLOCK_TAGS.has(root.tagName) || root.tagName === 'DIV') {
+            translateBlockElement(root);
+        }
+        if (typeof root.querySelectorAll === 'function') {
+            const blocks = root.querySelectorAll('p, li, td, th, blockquote, summary, h1, h2, h3, h4, h5, h6, figcaption, dd, dt, div');
+            for (let i = 0; i < blocks.length; i++) {
+                translateBlockElement(blocks[i]);
+            }
+        }
+    }
+}
+
 function translateTree(root) {
     if (isTranslating) return;
     isTranslating = true;
     
     try {
+        translateBlockElementsInRoot(root);
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
         let node;
         while (node = walker.nextNode()) {
@@ -3380,6 +3717,9 @@ function restoreOriginalTree() {
     isTranslating = true;
     
     try {
+        const blockEls = document.querySelectorAll('[data-agy-block-translated="true"]');
+        blockEls.forEach(restoreBlockElement);
+
         const elements = document.querySelectorAll('[data-translated="true"]');
         elements.forEach(el => {
             const directTextNodes = Array.from(el.childNodes).filter(n => n.nodeType === Node.TEXT_NODE);
@@ -3492,7 +3832,12 @@ function startObserving() {
                             if (node.nodeType === Node.ELEMENT_NODE) {
                                 translateTree(node);
                             } else if (node.nodeType === Node.TEXT_NODE) {
-                                translateTextNode(node);
+                                const blkParent = node.parentElement && typeof node.parentElement.closest === 'function'
+                                    ? node.parentElement.closest('p, li, td, th, blockquote, summary, h1, h2, h3, h4, h5, h6')
+                                    : null;
+                                if (!blkParent || !translateBlockElement(blkParent)) {
+                                    translateTextNode(node);
+                                }
                             }
                         });
                         if (mutation.type === 'characterData') {

@@ -81,3 +81,47 @@ test('AGY i18n Guard: guide_ui.html & wrapped_ui.html cover 12 languages and too
   assert.ok(!/body\?\.lang\s*===\s*['"]ru['"]\s*\|\|\s*body\?\.lang\s*===\s*['"]en['"]/.test(idxSrc), 'index.js must accept all 12 VALID_UI_LANGS');
   assert.ok(!/pu\.searchParams\.get\(['"]lang['"]\)\s*\|\|\s*['"]ru['"]/.test(idxSrc), 'index.js must use resolveActiveUiLang() instead of defaulting to "ru"');
 });
+
+test('AGY i18n Guard: all 11 lazy locale packs (templates + 71 plugin READMEs) have 100% parity and valid slots', () => {
+  const PACK_LANGS = ['ru', 'uk', 'de', 'es', 'fr', 'pt-BR', 'tr', 'zh-CN', 'zh-TW', 'ja', 'ko'];
+  const packsDir = path.join(ROOT, 'locales', 'packs');
+  const ruPack = JSON.parse(fs.readFileSync(path.join(packsDir, 'pack-ru.json'), 'utf8'));
+  const ruTplKeys = (ruPack.templates || []).map((t) => t[0]);
+  const ruBlockKeys = Object.keys(ruPack.blocks || {}).sort();
+  assert.ok(ruTplKeys.length >= 1000, `Expected >=1000 dynamic templates in pack-ru.json, got ${ruTplKeys.length}`);
+  assert.ok(ruBlockKeys.length >= 1500, `Expected >=1500 README/rich blocks in pack-ru.json, got ${ruBlockKeys.length}`);
+
+  const extractPh = (s) => [...String(s).matchAll(/\{(\d+)\}/g)].map((m) => m[0]).sort().join(',');
+  const extractCode = (s) => [...String(s).matchAll(/\{\{c(\d+)\}\}/g)].map((m) => m[0]).sort().join(',');
+  const extractSlots = (s) => [...String(s).matchAll(/\[\[(\d+):/g)].map((m) => m[1]).sort((a, b) => Number(a) - Number(b)).join(',');
+
+  for (const lang of PACK_LANGS) {
+    const pPath = path.join(packsDir, `pack-${lang}.json`);
+    assert.ok(fs.existsSync(pPath), `Missing lazy pack: pack-${lang}.json`);
+    const pack = JSON.parse(fs.readFileSync(pPath, 'utf8'));
+    assert.equal(pack.meta?.lang, lang, `pack-${lang}.json meta.lang mismatch`);
+    assert.equal(pack.meta?.templatesCount, pack.templates.length, `pack-${lang}.json templatesCount mismatch`);
+    assert.equal(pack.meta?.blocksCount, Object.keys(pack.blocks).length, `pack-${lang}.json blocksCount mismatch`);
+    assert.deepEqual(pack.templates.map((t) => t[0]), ruTplKeys, `pack-${lang}.json template keys differ from RU`);
+    assert.deepEqual(Object.keys(pack.blocks).sort(), ruBlockKeys, `pack-${lang}.json block keys differ from RU`);
+
+    const expectedPluralForms = (lang === 'ru' || lang === 'uk') ? 3 : (['de', 'es', 'fr', 'pt-BR', 'tr'].includes(lang) ? 2 : 1);
+    for (const entry of pack.templates) {
+      const [enPat, trPat, countIdx] = entry;
+      assert.ok(typeof trPat === 'string' && trPat.trim(), `Empty template in pack-${lang}: ${enPat}`);
+      if (typeof countIdx === 'number' && countIdx >= 0) {
+        const forms = trPat.split('|');
+        assert.equal(forms.length, expectedPluralForms, `Plural form count in pack-${lang} for "${enPat}": got ${forms.length}`);
+        for (const f of forms) assert.equal(extractPh(f), extractPh(enPat), `Placeholder mismatch in plural pack-${lang} for "${enPat}"`);
+      } else {
+        assert.equal(extractPh(trPat), extractPh(enPat), `Placeholder mismatch in pack-${lang} for "${enPat}"`);
+      }
+    }
+    for (const [bk, bv] of Object.entries(pack.blocks)) {
+      assert.ok(typeof bv === 'string' && bv.trim(), `Empty block in pack-${lang}: ${bk.slice(0, 60)}`);
+      assert.equal(extractPh(bv), extractPh(bk), `Block {n} mismatch in pack-${lang}: ${bk.slice(0, 60)}`);
+      assert.equal(extractCode(bv), extractCode(bk), `Block {{cN}} mismatch in pack-${lang}: ${bk.slice(0, 60)}`);
+      assert.equal(extractSlots(bv), extractSlots(bk), `Block [[N:...]] mismatch in pack-${lang}: ${bk.slice(0, 60)}`);
+    }
+  }
+});

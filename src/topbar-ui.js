@@ -769,6 +769,15 @@ function initLanguageSwitcher() {
             startObserving();
             translateTree(document.body);
         }
+        if (typeof ensurePackLoaded === 'function') {
+            ensurePackLoaded(target, (code) => {
+                if (getSavedLanguage() === code) {
+                    regexTranslationCache.clear();
+                    startObserving();
+                    translateTree(document.body);
+                }
+            });
+        }
         broadcastLanguageToSubframes(target);
         startTopbarTrackingBurst(350);
     }
