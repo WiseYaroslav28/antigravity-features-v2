@@ -2,7 +2,7 @@
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_VERSION) ? AGY_BUILD_VERSION : '5.4.0';
-const AGY_LOCALE_CACHE_REV = 7;
+const AGY_LOCALE_CACHE_REV = 8;
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
 // Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
@@ -517,7 +517,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `您的套餐基础配额将于 ${dt} 刷新。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '极高', max: '最高', minimal: '极简' },
         files: (n) => `${n} 个文件`, comments: (n) => `${n} 条评论`, pinned: (n) => `${n} 个已置顶`,
-        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 轮`
+        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 轮`,
+        usedPct: (p) => `已使用 ${p}%`, version: (v) => `版本 ${v}`, mode: (v) => `模式：${v}`,
+        authAs: (v) => `已登录为 ${v}`, pluginsEnv: (v, off) => `插件环境：${v}${off ? '（离线）' : ''}`,
+        pluginInstalled: (v) => `已安装插件：${v}`, noSettingsMatch: (v) => `没有匹配 ${v} 的设置`,
+        nothingOnPort: (p) => `端口 ${p} 上没有运行任何服务`, confirmReq: (v) => `需要确认：${v}`,
+        questionOf: (a, b) => `第 ${a}/${b} 个问题`, itemsSelected: (n) => `已选择 ${n} 项`,
+        subagents: (n) => `（${n} 个子代理）`, managedBy: (v) => `由 ${v} 管理`,
+        browserNum: (n) => `浏览器 ${n}`, videoNum: (n) => `视频 ${n}`, topic: (v) => `主题：${v}`
     },
     'zh-TW': {
         d: '天', h: '小時', m: '分鐘', s: '秒', w: '週', mo: '個月', y: '年',
@@ -539,7 +546,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `您的方案基礎配額將於 ${dt} 重新整理。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '超高', extra: '極高', max: '最高', minimal: '極簡' },
         files: (n) => `${n} 個檔案`, comments: (n) => `${n} 則評論`, pinned: (n) => `${n} 個已釘選`,
-        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 輪`
+        stepOf: (a, b) => `第 ${a}/${b} 步`, turnOf: (a, b) => `第 ${a}/${b} 輪`,
+        usedPct: (p) => `已使用 ${p}%`, version: (v) => `版本 ${v}`, mode: (v) => `模式：${v}`,
+        authAs: (v) => `已登入為 ${v}`, pluginsEnv: (v, off) => `外掛環境：${v}${off ? '（離線）' : ''}`,
+        pluginInstalled: (v) => `已安裝外掛：${v}`, noSettingsMatch: (v) => `沒有符合 ${v} 的設定`,
+        nothingOnPort: (p) => `連接埠 ${p} 上沒有執行任何服務`, confirmReq: (v) => `需要確認：${v}`,
+        questionOf: (a, b) => `第 ${a}/${b} 個問題`, itemsSelected: (n) => `已選取 ${n} 項`,
+        subagents: (n) => `（${n} 個子代理）`, managedBy: (v) => `由 ${v} 管理`,
+        browserNum: (n) => `瀏覽器 ${n}`, videoNum: (n) => `影片 ${n}`, topic: (v) => `主題：${v}`
     },
     es: {
         d: 'd', h: 'h', m: 'min', s: 's', w: 'sem', mo: 'mes', y: 'a',
@@ -561,7 +575,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `La cuota base de tu plan se renovará el ${dt}.`,
         effort: { low: 'Bajo', medium: 'Medio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
         files: (n) => `${n} archivos`, comments: (n) => `${n} comentarios`, pinned: (n) => `${n} fijados`,
-        stepOf: (a, b) => `Paso ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
+        stepOf: (a, b) => `Paso ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`,
+        usedPct: (p) => `${p}% usado`, version: (v) => `Versión ${v}`, mode: (v) => `Modo: ${v}`,
+        authAs: (v) => `Autenticado como ${v}`, pluginsEnv: (v, off) => `Entorno de plugins: ${v}${off ? ' (Sin conexión)' : ''}`,
+        pluginInstalled: (v) => `Plugin instalado: ${v}`, noSettingsMatch: (v) => `Ningún ajuste coincide con ${v}`,
+        nothingOnPort: (p) => `No hay nada ejecutándose en el puerto ${p}`, confirmReq: (v) => `Confirmación requerida: ${v}`,
+        questionOf: (a, b) => `Pregunta ${a} de ${b}`, itemsSelected: (n) => `${n} elemento(s) seleccionado(s)`,
+        subagents: (n) => `(${n} subagente(s))`, managedBy: (v) => `Administrado por ${v}`,
+        browserNum: (n) => `Navegador ${n}`, videoNum: (n) => `Vídeo ${n}`, topic: (v) => `Tema: ${v}`
     },
     'pt-BR': {
         d: 'd', h: 'h', m: 'min', s: 's', w: 'sem', mo: 'mês', y: 'a',
@@ -583,7 +604,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `A cota base do seu plano será renovada em ${dt}.`,
         effort: { low: 'Baixo', medium: 'Médio', high: 'Alto', 'extra high': 'Extra alto', extra: 'Extra', max: 'Máx.', minimal: 'Mínimo' },
         files: (n) => `${n} arquivos`, comments: (n) => `${n} comentários`, pinned: (n) => `${n} fixados`,
-        stepOf: (a, b) => `Etapa ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`
+        stepOf: (a, b) => `Etapa ${a} de ${b}`, turnOf: (a, b) => `${a} de ${b}`,
+        usedPct: (p) => `${p}% usado`, version: (v) => `Versão ${v}`, mode: (v) => `Modo: ${v}`,
+        authAs: (v) => `Autenticado como ${v}`, pluginsEnv: (v, off) => `Ambiente de plugins: ${v}${off ? ' (Offline)' : ''}`,
+        pluginInstalled: (v) => `Plugin instalado: ${v}`, noSettingsMatch: (v) => `Nenhuma configuração corresponde a ${v}`,
+        nothingOnPort: (p) => `Nada está em execução na porta ${p}`, confirmReq: (v) => `Confirmação necessária: ${v}`,
+        questionOf: (a, b) => `Pergunta ${a} de ${b}`, itemsSelected: (n) => `${n} item(ns) selecionado(s)`,
+        subagents: (n) => `(${n} subagente(s))`, managedBy: (v) => `Gerenciado por ${v}`,
+        browserNum: (n) => `Navegador ${n}`, videoNum: (n) => `Vídeo ${n}`, topic: (v) => `Tópico: ${v}`
     },
     ja: {
         d: '日', h: '時間', m: '分', s: '秒', w: '週間', mo: 'か月', y: '年',
@@ -605,7 +633,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `プランの基本クォータは ${dt} にリセットされます。`,
         effort: { low: '低', medium: '中', high: '高', 'extra high': '特高', extra: 'エクストラ', max: '最大', minimal: '最小' },
         files: (n) => `${n} 件のファイル`, comments: (n) => `${n} 件のコメント`, pinned: (n) => `${n} 件ピン留め`,
-        stepOf: (a, b) => `ステップ ${a}/${b}`, turnOf: (a, b) => `${a}/${b}`
+        stepOf: (a, b) => `ステップ ${a}/${b}`, turnOf: (a, b) => `${a}/${b}`,
+        usedPct: (p) => `${p}% 使用済み`, version: (v) => `バージョン ${v}`, mode: (v) => `モード: ${v}`,
+        authAs: (v) => `${v} として認証済み`, pluginsEnv: (v, off) => `プラグイン環境: ${v}${off ? ' (オフライン)' : ''}`,
+        pluginInstalled: (v) => `プラグインをインストールしました: ${v}`, noSettingsMatch: (v) => `${v} に一致する設定はありません`,
+        nothingOnPort: (p) => `ポート ${p} で実行中のプロセスはありません`, confirmReq: (v) => `確認が必要です: ${v}`,
+        questionOf: (a, b) => `質問 ${a}/${b}`, itemsSelected: (n) => `${n} 件選択中`,
+        subagents: (n) => `(${n} サブエージェント)`, managedBy: (v) => `${v} による管理`,
+        browserNum: (n) => `ブラウザ ${n}`, videoNum: (n) => `動画 ${n}`, topic: (v) => `トピック: ${v}`
     },
     ko: {
         d: '일', h: '시간', m: '분', s: '초', w: '주', mo: '개월', y: '년',
@@ -627,7 +662,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `요금제의 기본 할당량이 ${dt}에 새로고침됩니다.`,
         effort: { low: '낮음', medium: '중간', high: '높음', 'extra high': '매우 높음', extra: '엑스트라', max: '최대', minimal: '최소' },
         files: (n) => `파일 ${n}개`, comments: (n) => `댓글 ${n}개`, pinned: (n) => `고정됨 ${n}개`,
-        stepOf: (a, b) => `${a}/${b} 단계`, turnOf: (a, b) => `${a}/${b}`
+        stepOf: (a, b) => `${a}/${b} 단계`, turnOf: (a, b) => `${a}/${b}`,
+        usedPct: (p) => `${p}% 사용됨`, version: (v) => `버전 ${v}`, mode: (v) => `모드: ${v}`,
+        authAs: (v) => `${v}(으)로 인증됨`, pluginsEnv: (v, off) => `플러그인 환경: ${v}${off ? ' (오프라인)' : ''}`,
+        pluginInstalled: (v) => `플러그인 설치됨: ${v}`, noSettingsMatch: (v) => `${v}와(과) 일치하는 설정이 없습니다`,
+        nothingOnPort: (p) => `포트 ${p}에서 실행 중인 항목이 없습니다`, confirmReq: (v) => `확인 필요: ${v}`,
+        questionOf: (a, b) => `질문 ${a}/${b}`, itemsSelected: (n) => `${n}개 항목 선택됨`,
+        subagents: (n) => `(하위 에이전트 ${n}개)`, managedBy: (v) => `${v}에서 관리`,
+        browserNum: (n) => `브라우저 ${n}`, videoNum: (n) => `동영상 ${n}`, topic: (v) => `주제: ${v}`
     },
     de: {
         d: 'T.', h: 'Std.', m: 'Min.', s: 'Sek.', w: 'Wo.', mo: 'Mon.', y: 'J.',
@@ -649,7 +691,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `Das Basiskontingent deines Plans wird am ${dt} aktualisiert.`,
         effort: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', 'extra high': 'Extra hoch', extra: 'Extra', max: 'Max.', minimal: 'Minimal' },
         files: (n) => `${n} Dateien`, comments: (n) => `${n} Kommentare`, pinned: (n) => `${n} angeheftet`,
-        stepOf: (a, b) => `Schritt ${a} von ${b}`, turnOf: (a, b) => `${a} von ${b}`
+        stepOf: (a, b) => `Schritt ${a} von ${b}`, turnOf: (a, b) => `${a} von ${b}`,
+        usedPct: (p) => `${p}% genutzt`, version: (v) => `Version ${v}`, mode: (v) => `Modus: ${v}`,
+        authAs: (v) => `Angemeldet als ${v}`, pluginsEnv: (v, off) => `Plugin-Umgebung: ${v}${off ? ' (Offline)' : ''}`,
+        pluginInstalled: (v) => `Plugin installiert: ${v}`, noSettingsMatch: (v) => `Keine Einstellungen für ${v}`,
+        nothingOnPort: (p) => `Auf Port ${p} läuft nichts`, confirmReq: (v) => `Bestätigung erforderlich: ${v}`,
+        questionOf: (a, b) => `Frage ${a} von ${b}`, itemsSelected: (n) => `${n} Element(e) ausgewählt`,
+        subagents: (n) => `(${n} Subagent(en))`, managedBy: (v) => `Verwaltet von ${v}`,
+        browserNum: (n) => `Browser ${n}`, videoNum: (n) => `Video ${n}`, topic: (v) => `Thema: ${v}`
     },
     fr: {
         d: 'j', h: 'h', m: 'min', s: 's', w: 'sem.', mo: 'mois', y: 'an',
@@ -671,7 +720,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `Le quota de base de votre forfait sera renouvelé le ${dt}.`,
         effort: { low: 'Faible', medium: 'Moyen', high: 'Élevé', 'extra high': 'Très élevé', extra: 'Extra', max: 'Max', minimal: 'Minimal' },
         files: (n) => `${n} fichiers`, comments: (n) => `${n} commentaires`, pinned: (n) => `${n} épinglés`,
-        stepOf: (a, b) => `Étape ${a} sur ${b}`, turnOf: (a, b) => `${a} sur ${b}`
+        stepOf: (a, b) => `Étape ${a} sur ${b}`, turnOf: (a, b) => `${a} sur ${b}`,
+        usedPct: (p) => `${p}% utilisé`, version: (v) => `Version ${v}`, mode: (v) => `Mode : ${v}`,
+        authAs: (v) => `Authentifié en tant que ${v}`, pluginsEnv: (v, off) => `Environnement des plugins : ${v}${off ? ' (Hors ligne)' : ''}`,
+        pluginInstalled: (v) => `Plugin installé : ${v}`, noSettingsMatch: (v) => `Aucun paramètre ne correspond à ${v}`,
+        nothingOnPort: (p) => `Rien ne s'exécute sur le port ${p}`, confirmReq: (v) => `Confirmation requise : ${v}`,
+        questionOf: (a, b) => `Question ${a} sur ${b}`, itemsSelected: (n) => `${n} élément(s) sélectionné(s)`,
+        subagents: (n) => `(${n} sous-agent(s))`, managedBy: (v) => `Géré par ${v}`,
+        browserNum: (n) => `Navigateur ${n}`, videoNum: (n) => `Vidéo ${n}`, topic: (v) => `Sujet : ${v}`
     },
     uk: {
         d: 'дн', h: 'год', m: 'хв', s: 'сек', w: 'тиж', mo: 'міс', y: 'р.',
@@ -693,7 +749,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `Базова квота вашого тарифу оновиться ${dt}.`,
         effort: { low: 'Низький', medium: 'Середній', high: 'Високий', 'extra high': 'Екстра', extra: 'Екстра', max: 'Макс.', minimal: 'Мінімальний' },
         files: (n) => `${n} файлів`, comments: (n) => `${n} коментарів`, pinned: (n) => `${n} закріплено`,
-        stepOf: (a, b) => `Крок ${a} з ${b}`, turnOf: (a, b) => `${a} з ${b}`
+        stepOf: (a, b) => `Крок ${a} з ${b}`, turnOf: (a, b) => `${a} з ${b}`,
+        usedPct: (p) => `Використано ${p}%`, version: (v) => `Версія ${v}`, mode: (v) => `Режим: ${v}`,
+        authAs: (v) => `Авторизовано як ${v}`, pluginsEnv: (v, off) => `Середовище плагінів: ${v}${off ? ' (Офлайн)' : ''}`,
+        pluginInstalled: (v) => `Плагін встановлено: ${v}`, noSettingsMatch: (v) => `Немає налаштувань для ${v}`,
+        nothingOnPort: (p) => `На порту ${p} нічого не запущено`, confirmReq: (v) => `Потрібне підтвердження: ${v}`,
+        questionOf: (a, b) => `Питання ${a} з ${b}`, itemsSelected: (n) => `Вибрано: ${n}`,
+        subagents: (n) => `(${n} субагент.)`, managedBy: (v) => `Керується ${v}`,
+        browserNum: (n) => `Браузер ${n}`, videoNum: (n) => `Відео ${n}`, topic: (v) => `Тема: ${v}`
     },
     tr: {
         d: 'g', h: 'sa', m: 'dk', s: 'sn', w: 'hf', mo: 'ay', y: 'yıl',
@@ -715,7 +778,14 @@ const GENERIC_DYN_PACKS = {
         baselineRefresh: (dt) => `Planınızın temel kotası ${dt} tarihinde yenilenecek.`,
         effort: { low: 'Düşük', medium: 'Orta', high: 'Yüksek', 'extra high': 'Çok Yüksek', extra: 'Ekstra', max: 'Maks.', minimal: 'Minimal' },
         files: (n) => `${n} dosya`, comments: (n) => `${n} yorum`, pinned: (n) => `${n} sabitlendi`,
-        stepOf: (a, b) => `Adım ${a} / ${b}`, turnOf: (a, b) => `${a} / ${b}`
+        stepOf: (a, b) => `Adım ${a} / ${b}`, turnOf: (a, b) => `${a} / ${b}`,
+        usedPct: (p) => `%${p} kullanıldı`, version: (v) => `Sürüm ${v}`, mode: (v) => `Mod: ${v}`,
+        authAs: (v) => `${v} olarak oturum açıldı`, pluginsEnv: (v, off) => `Eklenti ortamı: ${v}${off ? ' (Çevrimdışı)' : ''}`,
+        pluginInstalled: (v) => `Eklenti yüklendi: ${v}`, noSettingsMatch: (v) => `${v} ile eşleşen ayar yok`,
+        nothingOnPort: (p) => `${p} bağlantı noktasında çalışan bir şey yok`, confirmReq: (v) => `Onay gerekiyor: ${v}`,
+        questionOf: (a, b) => `Soru ${a} / ${b}`, itemsSelected: (n) => `${n} öğe seçildi`,
+        subagents: (n) => `(${n} alt ajan)`, managedBy: (v) => `${v} tarafından yönetiliyor`,
+        browserNum: (n) => `Tarayıcı ${n}`, videoNum: (n) => `Video ${n}`, topic: (v) => `Konu: ${v}`
     }
 };
 
@@ -811,6 +881,22 @@ function translateDynamicGeneric(langCode, norm) {
     if ((m = norm.match(/^(\d+)\s+pinned(?:\s+conversations?)?$/i))) return pack.pinned(m[1]);
     if ((m = norm.match(/^Step\s+(\d+)\s+of\s+(\d+)$/i))) return pack.stepOf(m[1], m[2]);
     if ((m = norm.match(/^(\d+)\s+of\s+(\d+)$/i))) return pack.turnOf(m[1], m[2]);
+    if ((m = norm.match(/^(\d+(?:\.\d+)?)%\s+used$/i))) return pack.usedPct(m[1]);
+    if ((m = norm.match(/^Version\s+([0-9][^\s]*)$/i))) return pack.version(m[1]);
+    if ((m = norm.match(/^Mode:\s+(.+)$/i))) return pack.mode(m[1].trim());
+    if ((m = norm.match(/^Authenticated as\s+(.+)$/i))) return pack.authAs(m[1].trim());
+    if ((m = norm.match(/^Plugins environment:\s+(.+?)(\s*\(Offline\))?$/i))) return pack.pluginsEnv(m[1].trim(), !!m[2]);
+    if ((m = norm.match(/^Plugin installed:\s+(.+)$/i))) return pack.pluginInstalled(m[1].trim());
+    if ((m = norm.match(/^No settings match\s+(.+)$/i))) return pack.noSettingsMatch(m[1].trim());
+    if ((m = norm.match(/^Nothing is running on port\s+(\d+)$/i))) return pack.nothingOnPort(m[1]);
+    if ((m = norm.match(/^Confirmation required:\s+(.+)$/i))) return pack.confirmReq(m[1].trim());
+    if ((m = norm.match(/^Question\s+(\d+)\s+of\s+(\d+)$/i))) return pack.questionOf(m[1], m[2]);
+    if ((m = norm.match(/^(\d+)\s+items?\s+selected$/i))) return pack.itemsSelected(m[1]);
+    if ((m = norm.match(/^\((\d+)\s+subagents?\)$/i))) return pack.subagents(m[1]);
+    if ((m = norm.match(/^Managed by\s+(.+)$/i))) return pack.managedBy(m[1].trim());
+    if ((m = norm.match(/^Browser\s+(\d+)$/i))) return pack.browserNum(m[1]);
+    if ((m = norm.match(/^Video\s+(\d+)$/i))) return pack.videoNum(m[1]);
+    if ((m = norm.match(/^Topic:\s+(.+)$/i))) return pack.topic(m[1].trim());
 
     return null;
 }

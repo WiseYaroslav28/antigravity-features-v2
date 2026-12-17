@@ -9319,5 +9319,1137 @@ const regexTranslations = [
     {
         pattern: /^Project\s+(.+?)\s+already\s+exists\s+for\s+this\s+(combination\s+of\s+folders|folder)\.\s*Would\s+you\s+like\s+to\s+continue\s+using\s+it\s+or\s+make\s+a\s+new\s+one\?$/i,
         replace: (m) => `Проект ${m[1].trim()} уже существует для ${/combination/i.test(m[2]) ? 'этой комбинации папок' : 'этой папки'}. Продолжить использовать его или создать новый?`
+    },
+    // AntiGravity 2.41.1 Dynamic Templates (+239 rules)
+// --- Plurals & Counts ---
+    {
+        pattern: /^(\d+)\s+items?\s+selected$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${pluralizeRuCount(c, 'Выбран', 'Выбрано', 'Выбрано')} ${c} ${pluralizeRuCount(c, 'элемент', 'элемента', 'элементов')}`;
+        }
+    },
+    {
+        pattern: /^\((\d+)\s+subagents?\)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `(${c} ${pluralizeRuCount(c, 'субагент', 'субагента', 'субагентов')})`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+banked\s+resets?\s+available$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${pluralizeRuCount(c, 'Доступен', 'Доступно', 'Доступно')} ${c} ${pluralizeRuCount(c, 'накопленный сброс', 'накопленных сброса', 'накопленных сбросов')}`;
+        }
+    },
+    {
+        pattern: /^Use\s+banked\s+reset\s+\((\d+)\s+left\)$/i,
+        replace: (match) => `Использовать накопленный сброс (осталось ${match[1]})`
+    },
+    {
+        pattern: /^Commit\s+(\d+)\s+file\s+changes?\s+to\s+(.+)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Зафиксировать ${c} ${pluralizeRuCount(c, 'изменение файла', 'изменения файлов', 'изменений файлов')} в ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^Commit\s+(\d+)\s+file\s+changes?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Зафиксировать ${c} ${pluralizeRuCount(c, 'изменение файла', 'изменения файлов', 'изменений файлов')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+tools?\s+excluded$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${pluralizeRuCount(c, 'Исключён', 'Исключено', 'Исключено')} ${c} ${pluralizeRuCount(c, 'инструмент', 'инструмента', 'инструментов')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+tools?\s+in\s+this\s+MCP\s+server\s+\(([\d,\s\u00a0]+)\s+tokens\)\s+exceeded\s+the\s+customization\s+budget\s+and\s+were\s+excluded\s+from\s+context\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'инструмент', 'инструмента', 'инструментов')} в этом MCP-сервере (${match[2].trim()} токенов) ${pluralizeRuCount(c, 'превысил', 'превысили', 'превысили')} лимит кастомизации и ${pluralizeRuCount(c, 'был исключён', 'были исключены', 'были исключены')} из контекста.`;
+        }
+    },
+    {
+        pattern: /^Imported\s+(\d+)\s+items?\s+into\s+Antigravity\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${pluralizeRuCount(c, 'Импортирован', 'Импортировано', 'Импортировано')} ${c} ${pluralizeRuCount(c, 'элемент', 'элемента', 'элементов')} в Antigravity.`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+(seconds?|images?|plugins?|accounts?|references?|Conflicts?)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const raw = match[2].toLowerCase();
+            const forms = {
+                second: ['секунда', 'секунды', 'секунд'],
+                image: ['изображение', 'изображения', 'изображений'],
+                plugin: ['плагин', 'плагина', 'плагинов'],
+                account: ['аккаунт', 'аккаунта', 'аккаунтов'],
+                reference: ['ссылка', 'ссылки', 'ссылок'],
+                conflict: ['конфликт', 'конфликта', 'конфликтов']
+            };
+            const key = raw.endsWith('s') ? raw.slice(0, -1) : raw;
+            const f = forms[key];
+            return `${c} ${pluralizeRuCount(c, f[0], f[1], f[2])}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+text\s+resources?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'текстовый ресурс', 'текстовых ресурса', 'текстовых ресурсов')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+lines?\s+(added|removed)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const verb = match[2].toLowerCase() === 'added'
+                ? pluralizeRuCount(c, 'Добавлена', 'Добавлено', 'Добавлено')
+                : pluralizeRuCount(c, 'Удалена', 'Удалено', 'Удалено');
+            return `${verb} ${c} ${pluralizeRuCount(c, 'строка', 'строки', 'строк')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+(insertions?\s+\(\+\)|deletions?\s+\(-\))$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            if (match[2].toLowerCase().startsWith('insertion')) {
+                return `${c} ${pluralizeRuCount(c, 'вставка', 'вставки', 'вставок')} (+)`;
+            }
+            return `${c} ${pluralizeRuCount(c, 'удаление', 'удаления', 'удалений')} (-)`;
+        }
+    },
+    {
+        pattern: /^…\s*\((\d+)\s+lines?\s+above\s+hidden\)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `… (${c} ${pluralizeRuCount(c, 'строка выше скрыта', 'строки выше скрыты', 'строк выше скрыто')})`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+lines?\s+above\s+hidden$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'строка выше скрыта', 'строки выше скрыты', 'строк выше скрыто')}`;
+        }
+    },
+    {
+        pattern: /^\((\d+)\s+steps?\)$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `(${c} ${pluralizeRuCount(c, 'шаг', 'шага', 'шагов')})`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+left$/i,
+        replace: (match) => `Осталось: ${match[1]}`
+    },
+    {
+        pattern: /^(\d+)\s+invites?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'приглашение', 'приглашения', 'приглашений')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+(project|agent)\s+invitations?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const target = match[2].toLowerCase() === 'project' ? 'в проект' : 'агента';
+            return `${c} ${pluralizeRuCount(c, 'приглашение', 'приглашения', 'приглашений')} ${target}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+new\s+team\s+agents?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'новый агент команды', 'новых агента команды', 'новых агентов команды')}`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+recent\s+local\s+sessions?\s+from\s+the\s+last\s+30\s+days$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'недавняя локальная сессия', 'недавние локальные сессии', 'недавних локальных сессий')} за последние 30 дней`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+pending\s+messages?\s+not\s+sent\.(\s+Use\s+Send\s+all\s+or\s+cancel\.)?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            const tail = match[2] ? ' Нажмите «Отправить все» или отмените.' : '';
+            return `${c} ${pluralizeRuCount(c, 'ожидающее сообщение не отправлено', 'ожидающих сообщения не отправлены', 'ожидающих сообщений не отправлено')}.${tail}`;
+        }
+    },
+    {
+        pattern: /^Message\s+pending\.(?:\s+(\d+)\s+messages\s+pending\.)?\s+Agent\s+is\s+idle\.(\s+Use\s+Send\s+all\s+or\s+cancel\.)?$/i,
+        replace: (match) => {
+            const prefix = match[1] ? `Ожидается отправка (${match[1]} в очереди). ` : 'Сообщение в очереди. ';
+            const tail = match[2] ? ' Нажмите «Отправить все» или отмените.' : '';
+            return `${prefix}Агент простаивает.${tail}`;
+        }
+    },
+    {
+        pattern: /^Message\s+pending\.(?:\s+(\d+)\s+messages\s+pending\.)?\s+Sends\s+after\s+the\s+current\s+step\.$/i,
+        replace: (match) => `${match[1] ? `Ожидается отправка (${match[1]} в очереди). ` : 'Сообщение в очереди. '}Будет отправлено после текущего шага.`
+    },
+    {
+        pattern: /^Message\s+pending\.(?:\s+(\d+)\s+messages\s+pending\.)?\s+Waiting\s+for\s+agent\s+to\s+stop\.$/i,
+        replace: (match) => `${match[1] ? `Ожидается отправка (${match[1]} в очереди). ` : 'Сообщение в очереди. '}Ожидание остановки агента.`
+    },
+    {
+        pattern: /^Message\s+pending\.\s+(\d+)\s+messages\s+pending\.$/i,
+        replace: (match) => `Ожидается отправка (${match[1]} в очереди).`
+    },
+    {
+        pattern: /^Preparing\s+tool\s+calls\s+\((\d+)\)$/i,
+        replace: (match) => `Подготовка вызовов инструментов (${match[1]})`
+    },
+    {
+        pattern: /^Show\s+(\d+)\s+more\s+\((\d+)\s+remaining\)$/i,
+        replace: (match) => `Показать ещё ${match[1]} (осталось ${match[2]})`
+    },
+    {
+        pattern: /^Plan,\s+(\d+)\s+of\s+(\d+)\s+steps\s+done$/i,
+        replace: (match) => `План: выполнено ${match[1]} из ${match[2]} шагов`
+    },
+    {
+        pattern: /^Proceed\s+with\s+implementation\s+plan\s+and\s+(\d+)\s+comments?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Продолжить выполнение плана и ${c} ${pluralizeRuCount(c, 'комментарий', 'комментария', 'комментариев')}`;
+        }
+    },
+    {
+        pattern: /^Review\s+(\d+)\s+comments?$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Просмотреть ${c} ${pluralizeRuCount(c, 'комментарий', 'комментария', 'комментариев')}`;
+        }
+    },
+    {
+        pattern: /^([\d,\s\u00a0]+)\s+\/\s+([\d,\s\u00a0]+)\s+tokens\s+\(([\d.]+)%\)$/i,
+        replace: (match) => `${match[1].trim()} / ${match[2].trim()} токенов (${match[3]}%)`
+    },
+    {
+        pattern: /^([\d,\s\u00a0]+)\s+of\s+([\d,\s\u00a0]+)\s+tokens$/i,
+        replace: (match) => `${match[1].trim()} из ${match[2].trim()} токенов`
+    },
+    {
+        pattern: /^([^:\n]{1,50}):\s+([\d,\s\u00a0]+)\s+tokens$/i,
+        replace: (match) => `${match[1].trim()}: ${match[2].trim()} токенов`
+    },
+    {
+        pattern: /^(\d+)\s+chats?\s+(?:was|were)\s+already\s+imported\s+and\s+(?:was|were)\s+skipped\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `${c} ${pluralizeRuCount(c, 'чат уже был импортирован и пропущен', 'чата уже были импортированы и пропущены', 'чатов уже были импортированы и пропущены')}.`;
+        }
+    },
+    {
+        pattern: /^(.+?)\s*·\s*(\d+)\s+items?\s+ready\s+to\s+import$/i,
+        replace: (match) => {
+            const c = parseInt(match[2], 10);
+            return `${match[1].trim()} · ${c} ${pluralizeRuCount(c, 'элемент готов', 'элемента готовы', 'элементов готовы')} к импорту`;
+        }
+    },
+    {
+        pattern: /^You\s+can\s+attach\s+up\s+to\s+(\d+)\s+files?\s+per\s+message\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `К одному сообщению можно прикрепить до ${c} ${pluralizeRuCount(c, 'файла', 'файлов', 'файлов')}.`;
+        }
+    },
+    {
+        pattern: /^The\s+folder\s+"([^"]+)"\s+exceeds\s+the\s+(\d+)\s+file\s+upload\s+limit\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[2], 10);
+            return `Папка «${match[1]}» превышает лимит загрузки в ${c} ${pluralizeRuCount(c, 'файл', 'файла', 'файлов')}.`;
+        }
+    },
+    {
+        pattern: /^The\s+folder\s+"([^"]+)"\s+is\s+nested\s+deeper\s+than\s+(\d+)\s+levels?\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[2], 10);
+            return `Папка «${match[1]}» имеет вложенность глубже ${c} ${pluralizeRuCount(c, 'уровня', 'уровней', 'уровней')}.`;
+        }
+    },
+    {
+        pattern: /^(\d+)\s+on\s+for\s+this\s+conversation$/i,
+        replace: (match) => `${match[1]} вкл. для этого диалога`
+    },
+    {
+        pattern: /^Direct\s+upload\s+limits:\s+up\s+to\s+(\d+)\s+files?\s+and\s+([^\s]+)\s+per\s+message,\s+or\s+(\d+)\s+files\s+per\s+folder\.$/i,
+        replace: (match) => {
+            const c = parseInt(match[1], 10);
+            return `Лимиты прямой загрузки: до ${c} ${pluralizeRuCount(c, 'файла', 'файлов', 'файлов')} и ${match[2]} на сообщение, либо ${match[3]} файлов на папку.`;
+        }
+    },
+    {
+        pattern: /^(\d[\d,\s\u00a0]*)\s+\/\s+(\d[\d,\s\u00a0]*)\s+rows$/i,
+        replace: (match) => `${match[1].trim()} / ${match[2].trim()} строк`
+    },
+    {
+        pattern: /^(\d[\d,\s\u00a0]*)\s+items$/i,
+        replace: (match) => {
+            const c = parseInt(match[1].replace(/[^\d]/g, ''), 10);
+            return `${match[1].trim()} ${pluralizeRuCount(c, 'элемент', 'элемента', 'элементов')}`;
+        }
+    },
+
+    // --- Settings, Themes, Modes, Models, Quotas & Accounts ---
+    {
+        pattern: /^Version\s+([^\s].*)$/i,
+        replace: (match) => `Версия ${match[1].trim()}`
+    },
+    {
+        pattern: /^Settings\s*-\s*(.+)$/i,
+        replace: (match) => `Настройки - ${match[1].trim()}`
+    },
+    {
+        pattern: /^No\s+settings\s+match\s+(.+)$/i,
+        replace: (match) => `Нет настроек, подходящих под ${match[1].trim()}`
+    },
+    {
+        pattern: /^Open\s+Settings\s+for\s+(.+)$/i,
+        replace: (match) => `Открыть настройки для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Select\s+(.+?)\s+Theme$/i,
+        replace: (match) => `Выберите тему ${match[1].trim()}`
+    },
+    {
+        pattern: /^Apply\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Применить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Applied\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Применена тема ${match[1].trim()}`
+    },
+    {
+        pattern: /^Enabling\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Включение ${match[1].trim()}`
+    },
+    {
+        pattern: /^Enable\s+&\s+apply\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Включить и применить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Toggle\s+Word\s+Wrap\s+\((.+)\)$/i,
+        replace: (match) => `Переключить перенос строк (${match[1].trim()})`
+    },
+    {
+        pattern: /^Toggle\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Переключить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Enable\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Включить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Mode:\s*(.+)$/i,
+        replace: (match) => `Режим: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Model:\s*(.+)$/i,
+        replace: (match) => `Модель: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Models\s+for\s+(.+)$/i,
+        replace: (match) => `Модели для режима «${match[1].trim()}»`
+    },
+    {
+        pattern: /^Choose\s+model\s+for\s+(.+)$/i,
+        replace: (match) => `Выберите модель для «${match[1].trim()}»`
+    },
+    {
+        pattern: /^Change\s+(.+?)\s+model,\s+currently\s+([^.]+)\.\s+(.+)$/i,
+        replace: (match) => `Сменить модель для «${match[1].trim()}» (сейчас ${match[2].trim()}). ${match[3].trim()}`
+    },
+    {
+        pattern: /^Change\s+(.+?)\s+model,\s+currently\s+(.+)$/i,
+        replace: (match) => `Сменить модель для «${match[1].trim()}» (сейчас ${match[2].trim()})`
+    },
+    {
+        pattern: /^Thinking\s+effort\s+for\s+(.+)$/i,
+        replace: (match) => `Уровень размышлений для ${match[1].trim()}`
+    },
+    {
+        pattern: /^(.+?)\s+\(latest\)$/i,
+        replace: (match) => `${match[1].trim()} (последняя)`
+    },
+    {
+        pattern: /^(.+?)\s+\(unavailable\)$/i,
+        replace: (match) => `${match[1].trim()} (недоступно)`
+    },
+    {
+        pattern: /^(.+?)\s+\(experimental\)$/i,
+        replace: (match) => `${match[1].trim()} (экспериментально)`
+    },
+    {
+        pattern: /^(.+?)\s+\(disabled\s+by\s+admin\)$/i,
+        replace: (match) => `${match[1].trim()} (отключено администратором)`
+    },
+    {
+        pattern: /^(\d+(?:\.\d+)?)%\s+used$/i,
+        replace: (match) => `Использовано ${match[1]}%`
+    },
+    {
+        pattern: /^(\d+(?:\.\d+)?%)\s+left$/i,
+        replace: (match) => `Осталось ${match[1]}`
+    },
+    {
+        pattern: /^(\d+(?:\.\d+)?)%\s+of\s+the\s+context\s+window\s+used$/i,
+        replace: (match) => `Использовано ${match[1]}% контекстного окна`
+    },
+    {
+        pattern: /^Context\s+window\s+(\d+(?:\.\d+)?)%\s+full$/i,
+        replace: (match) => `Контекстное окно заполнено на ${match[1]}%`
+    },
+    {
+        pattern: /^Context\s+window\s+about\s+(\d+(?:\.\d+)?)%\s+full,\s+compacted\s+since\s+the\s+last\s+response$/i,
+        replace: (match) => `Контекстное окно заполнено примерно на ${match[1]}%, сжато после последнего ответа`
+    },
+    {
+        pattern: /^Out\s+of\s+quota\s*·\s*resets\s+in\s+(.+)$/i,
+        replace: (match) => `Квота исчерпана · сброс через ${match[1].trim()}`
+    },
+    {
+        pattern: /^Your\s+quota\s+for\s+(this\s+model|.+?)\s+resets\s+on\s+(.+)\.$/i,
+        replace: (match) => `Ваша квота для ${/^this\s+model$/i.test(match[1]) ? 'этой модели' : match[1].trim()} обновится ${match[2].trim()}.`
+    },
+    {
+        pattern: /^Your\s+5-hour\s+usage\s+limit\s+has\s+been\s+reached\.\s+It\s+will\s+refresh\s+on\s+(.+)\.$/i,
+        replace: (match) => `Достигнут 5-часовой лимит использования. Он обновится ${match[1].trim()}.`
+    },
+    {
+        pattern: /^Redeemed\s+(.+?)!\s+(.+?)\s+(?:is|are)\s+back\s+to\s+100%\.$/i,
+        replace: (match) => `Использовано: ${match[1].trim()}! ${match[2].trim()} снова на 100%.`
+    },
+    {
+        pattern: /^You\s+have\s+(.+?)\s*[—–-]\s*use\s+it\s+now\s+to\s+restore\s+100%\.$/i,
+        replace: (match) => `У вас есть ${match[1].trim()} - используйте сейчас, чтобы восстановить 100%.`
+    },
+    {
+        pattern: /^Authenticated\s+as\s+(.+)$/i,
+        replace: (match) => `Выполнен вход как ${match[1].trim()}`
+    },
+    {
+        pattern: /^Managed\s+by\s+plugin\s+(.+)$/i,
+        replace: (match) => `Управляется плагином ${match[1].trim()}`
+    },
+    {
+        pattern: /^Managed\s+by\s+(.+)$/i,
+        replace: (match) => `Под управлением ${match[1].trim()}`
+    },
+    {
+        pattern: /^Organization:\s*(.+)$/i,
+        replace: (match) => `Организация: ${match[1].trim()}`
+    },
+    {
+        pattern: /^You\s+are\s+now\s+on\s+(.+)$/i,
+        replace: (match) => `Ваш текущий план: ${match[1].trim()}`
+    },
+    {
+        pattern: /^(.+?)\s+is\s+now\s+the\s+default\s+account$/i,
+        replace: (match) => `Аккаунт ${match[1].trim()} теперь используется по умолчанию`
+    },
+    {
+        pattern: /^Make\s+(.+?)\s+the\s+default\s+(.+?)\s+account$/i,
+        replace: (match) => `Сделать ${match[1].trim()} основным аккаунтом ${match[2].trim()}`
+    },
+    {
+        pattern: /^Couldn't\s+make\s+(.+?)\s+the\s+default:\s+(.+)$/i,
+        replace: (match) => `Не удалось сделать ${match[1].trim()} основным: ${match[2].trim()}`
+    },
+    {
+        pattern: /^Couldn't\s+switch\s+accounts:\s+(.+)$/i,
+        replace: (match) => `Не удалось переключить аккаунты: ${match[1].trim()}`
+    },
+
+    // --- Plugins, Skills & MCP Servers ---
+    {
+        pattern: /^Plugins\s+environment:\s*(.+?)\s+\(Offline\)$/i,
+        replace: (match) => `Окружение плагинов: ${match[1].trim()} (не в сети)`
+    },
+    {
+        pattern: /^Plugins\s+environment:\s*(.+)$/i,
+        replace: (match) => `Окружение плагинов: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Plugins\s*·\s*(.+)$/i,
+        replace: (match) => `Плагины · ${match[1].trim()}`
+    },
+    {
+        pattern: /^Plugin\s+installed:\s*(.+)$/i,
+        replace: (match) => `Плагин установлен: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Suggested\s+plugin:\s*(.+)$/i,
+        replace: (match) => `Рекомендуемый плагин: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Added\s+"([^"]+)"\.\s+Please\s+continue\.$/i,
+        replace: (match) => `Добавлен «${match[1]}». Пожалуйста, продолжайте.`
+    },
+    {
+        pattern: /^Connected\s+"([^"]+)"\.\s+Please\s+continue\.$/i,
+        replace: (match) => `Подключён «${match[1]}». Пожалуйста, продолжайте.`
+    },
+    {
+        pattern: /^([^.!?\n]{1,60})\s+(added|installed)$/i,
+        replace: (match) => `${match[2].toLowerCase() === 'added' ? 'Добавлено' : 'Установлено'}: ${match[1].trim()}`
+    },
+    {
+        pattern: /^([^.!?\n]{1,60}),\s+(Installing|Disabled|Blocked)$/i,
+        replace: (match) => {
+            const st = { installing: 'установка', disabled: 'отключено', blocked: 'заблокировано' }[match[2].toLowerCase()];
+            return `${match[1].trim()}, ${st}`;
+        }
+    },
+    {
+        pattern: /^([^.!?\n]{1,60})\s+uploaded\s+to\s+Remote$/i,
+        replace: (match) => `${match[1].trim()} загружен на удалённый сервер`
+    },
+    {
+        pattern: /^Upload\s+(.+?)\s+to\s+Remote$/i,
+        replace: (match) => `Загрузить ${match[1].trim()} на удалённый сервер`
+    },
+    {
+        pattern: /^Moved\s+(.+?)\s+(up|down)$/i,
+        replace: (match) => `${match[1].trim()} ${match[2].toLowerCase() === 'up' ? 'перемещён вверх' : 'перемещён вниз'}`
+    },
+    {
+        pattern: /^More\s+options\s+for\s+(.+)$/i,
+        replace: (match) => `Дополнительные параметры для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Retry\s+loading\s+sign-in\s+for\s+(.+)$/i,
+        replace: (match) => `Повторить загрузку входа для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Retry\s+loading\s+(.+?)\s+configuration$/i,
+        replace: (match) => `Повторить загрузку конфигурации ${match[1].trim()}`
+    },
+    {
+        pattern: /^No\s+(plugin|bundle)\s+found\s+for\s+(.+?)\.?$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'plugin' ? 'Плагин' : 'Набор'} для ${match[2].trim()} не найден.`
+    },
+    {
+        pattern: /^Filter\s+skills\s+and\s+rules:\s*(.+)$/i,
+        replace: (match) => `Фильтр навыков и правил: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Installed\s+in\s+(.+)$/i,
+        replace: (match) => `Установлено в ${match[1].trim()}`
+    },
+    {
+        pattern: /^Added\s+MCP\s+server\s+"([^"]+)",\s+but\s+it\s+failed\s+to\s+start:\s+(.+)$/i,
+        replace: (match) => `MCP-сервер «${match[1]}» добавлен, но не удалось запустить его: ${match[2].trim()}`
+    },
+    {
+        pattern: /^MCP\s+server\s+"([^"]+)"\s+not\s+found\s+in\s+the\s+store\.$/i,
+        replace: (match) => `MCP-сервер «${match[1]}» не найден в каталоге.`
+    },
+    {
+        pattern: /^MCP\s+server\s+"([^"]+)"\s+does\s+not\s+have\s+(?:any\s+installation\s+commands|a\s+supported\s+configuration|a\s+remote\s+configuration)\.$/i,
+        replace: (match) => {
+            const raw = match[0].toLowerCase();
+            if (raw.includes('installation')) return `У MCP-сервера «${match[1]}» нет команд установки.`;
+            if (raw.includes('supported')) return `У MCP-сервера «${match[1]}» нет поддерживаемой конфигурации.`;
+            return `У MCP-сервера «${match[1]}» нет удалённой конфигурации.`;
+        }
+    },
+    {
+        pattern: /^No\s+installation\s+command\s+found\s+for\s+MCP\s+server\s+"([^"]+)"\.$/i,
+        replace: (match) => `Не найдена команда установки для MCP-сервера «${match[1]}».`
+    },
+    {
+        pattern: /^Server\s+"([^"]+)"\s+not\s+found\s+in\s+config$/i,
+        replace: (match) => `Сервер «${match[1]}» не найден в конфигурации`
+    },
+    {
+        pattern: /^Failed\s+to\s+(turn\s+on|turn\s+off|remove)\s+(.+?):\s+(.+)$/i,
+        replace: (match) => {
+            const act = { 'turn on': 'включить', 'turn off': 'выключить', 'remove': 'удалить' }[match[1].toLowerCase().replace(/\s+/g, ' ')];
+            return `Не удалось ${act} ${match[2].trim()}: ${match[3].trim()}`;
+        }
+    },
+    {
+        pattern: /^Failed\s+to\s+add\s+server:\s+(.+)$/i,
+        replace: (match) => `Не удалось добавить сервер: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Failed\s+to\s+load\s+MCP\s+servers:\s+(.+)$/i,
+        replace: (match) => `Не удалось загрузить MCP-серверы: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Failed\s+to\s+write\s+MCP\s+config:\s+(.+)$/i,
+        replace: (match) => `Не удалось записать конфигурацию MCP: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Error\s+(refreshing|toggling|deleting|disconnecting|signing\s+in\s+to)\s+MCP\s+server(?:s)?:\s+(.+)$/i,
+        replace: (match) => {
+            const key = match[1].toLowerCase().replace(/\s+/g, ' ');
+            const map = {
+                refreshing: 'обновления MCP-серверов',
+                toggling: 'переключения MCP-сервера',
+                deleting: 'удаления MCP-сервера',
+                disconnecting: 'отключения MCP-сервера',
+                'signing in to': 'входа в MCP-сервер'
+            };
+            return `Ошибка ${map[key]}: ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^Error\s+toggling\s+tool:\s+(.+)$/i,
+        replace: (match) => `Ошибка переключения инструмента: ${match[1].trim()}`
+    },
+
+    // --- Automations & Workflows ---
+    {
+        pattern: /^Edit\s+(.+?)\s+in\s+chat$/i,
+        replace: (match) => `Редактировать ${match[1].trim()} в чате`
+    },
+    {
+        pattern: /^Pause\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Приостановить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Resume\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Возобновить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Set\s+up\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `Настроить ${match[1].trim()}`
+    },
+    {
+        pattern: /^Automation\s+(\d+)$/i,
+        replace: (match) => `Автоматизация ${match[1]}`
+    },
+    {
+        pattern: /^Automation\s+backlog\s+\((.+)\)$/i,
+        replace: (match) => `Очередь автоматизаций (${match[1].trim()})`
+    },
+    {
+        pattern: /^No\s+automations\s+match\s+[“"]([^”"]+)[”"]\.?$/i,
+        replace: (match) => `Нет автоматизаций, подходящих под «${match[1]}».`
+    },
+    {
+        pattern: /^An\s+automation\s+with\s+(?:the\s+)?ID\s+[“"]?([^”"]+)[”"]?\s+already\s+exists\.$/i,
+        replace: (match) => `Автоматизация с ID «${match[1].trim()}» уже существует.`
+    },
+    {
+        pattern: /^(.+?)\s+needs\s+a\s+few\s+details\s+from\s+you\s+before\s+it\s+can\s+run\.$/i,
+        replace: (match) => `Автоматизации ${match[1].trim()} нужно несколько уточнений перед запуском.`
+    },
+    {
+        pattern: /^This\s+project\s+was\s+created\s+for\s+the\s+(.+?)\s+automation\.$/i,
+        replace: (match) => `Этот проект был создан для автоматизации ${match[1].trim()}.`
+    },
+    {
+        pattern: /^Runs\s+(.+?)(?:\s+in\s+(.+?))?(?:\s+with\s+(.+?))?\s+on\s+this\s+computer\.$/i,
+        replace: (match) => `Запускается ${match[1].trim()}${match[2] ? ` в ${match[2].trim()}` : ''}${match[3] ? ` с моделью ${match[3].trim()}` : ''} на этом компьютере.`
+    },
+    {
+        pattern: /^From\s+workflow:\s*(.+?)\s+\(([^)]+)\)$/i,
+        replace: (match) => `Из рабочего процесса: ${match[1].trim()} (${match[2].trim()})`
+    },
+    {
+        pattern: /^From\s+workflow:\s*(.+)$/i,
+        replace: (match) => `Из рабочего процесса: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Workflow\s+(confirmation|permission|app\s+access)\s+\((.+)\)(:?)$/i,
+        replace: (match) => {
+            const k = match[1].toLowerCase().replace(/\s+/g, ' ');
+            const map = { confirmation: 'Подтверждение рабочего процесса', permission: 'Разрешение рабочего процесса', 'app access': 'Доступ рабочего процесса к приложению' };
+            return `${map[k]} (${match[2].trim()})${match[3] || ''}`;
+        }
+    },
+
+    // --- Swarm, Subagents, Agents, Conversations & Checkpoints ---
+    {
+        pattern: /^Message\s+([^.!?\n:]{1,40})$/i,
+        replace: (match) => `Написать ${match[1].trim()}`
+    },
+    {
+        pattern: /^Agent:\s*(.+?)\.\s+Change\s+it\s+in\s+the\s+model\s+menu\.$/i,
+        replace: (match) => `Агент: ${match[1].trim()}. Изменить можно в меню моделей.`
+    },
+    {
+        pattern: /^Agent:\s*(.+)$/i,
+        replace: (match) => `Агент: ${match[1].trim()}`
+    },
+    {
+        pattern: /^(Expand|Collapse)\s+threads\s+for\s+(.+)$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'expand' ? 'Развернуть' : 'Свернуть'} ветки для ${match[2].trim()}`
+    },
+    {
+        pattern: /^Hid\s+(.+?)\s+from\s+sidebar$/i,
+        replace: (match) => `${match[1].trim()} скрыт из боковой панели`
+    },
+    {
+        pattern: /^(.+?)\s+agents\s+are\s+busy$/i,
+        replace: (match) => `Агенты ${match[1].trim()} заняты`
+    },
+    {
+        pattern: /^Agent\s+permissions\s+preset:\s*(.+?),\s*(.+)$/i,
+        replace: (match) => `Набор прав агента: ${match[1].trim()}, ${match[2].trim()}`
+    },
+    {
+        pattern: /^Topic:\s*(.+)$/i,
+        replace: (match) => `Тема: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Question\s+(\d+)\s+of\s+(\d+)$/i,
+        replace: (match) => `Вопрос ${match[1]} из ${match[2]}`
+    },
+    {
+        pattern: /^Waiting\s+for\s+your\s+input:\s*(.+)$/i,
+        replace: (match) => `Ожидание вашего ответа: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Running:\s*(.+)$/i,
+        replace: (match) => `Выполняется: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Agent\s+note:\s*(.+)$/i,
+        replace: (match) => `Заметка агента: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Checkpoint\s+#(\d+)\s+\(Steps\s+(\d+)\s*[–-]\s*(\d+)\)(\s+\(Intent\s+Only\))?$/i,
+        replace: (match) => `Контрольная точка #${match[1]} (шаги ${match[2]}-${match[3]})${match[4] ? ' (только намерение)' : ''}`
+    },
+    {
+        pattern: /^Checkpoint\s+\(Steps\s+(\d+)\s*[–-]\s*(\d+)\)(\s+\(Intent\s+Only\))?$/i,
+        replace: (match) => `Контрольная точка (шаги ${match[1]}-${match[2]})${match[3] ? ' (только намерение)' : ''}`
+    },
+    {
+        pattern: /^Checkpoint\s+#(\d+)(\s+\(Intent\s+Only\))?$/i,
+        replace: (match) => `Контрольная точка #${match[1]}${match[2] ? ' (только намерение)' : ''}`
+    },
+    {
+        pattern: /^Turns\s+(\d+)\s*[–-]\s*(\d+)$/i,
+        replace: (match) => `Ходы ${match[1]}-${match[2]}`
+    },
+    {
+        pattern: /^Rewind\s+to\s+before\s+(.+)$/i,
+        replace: (match) => `Откатить до ${match[1].trim()}`
+    },
+    {
+        pattern: /^(.+?)\s+·\s+This\s+computer(\s+·\s+Same\s+conversation)?$/i,
+        replace: (match) => `${match[1].trim()} · Этот компьютер${match[2] ? ' · Тот же диалог' : ''}`
+    },
+
+    // --- Modals, Confirmations, Permissions & Errors ---
+    {
+        pattern: /^Confirmation\s+required:\s*(.+)$/i,
+        replace: (match) => `Требуется подтверждение: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Requesting\s+permission\s+to\s+run\s+\(unsandboxed\)\s+(.+)$/i,
+        replace: (match) => `Запрос разрешения на запуск (без песочницы): ${match[1].trim()}`
+    },
+    {
+        pattern: /^Requesting\s+permission\s+to\s+grant\s+administrator\s+access\s+for\s+(.+)$/i,
+        replace: (match) => `Запрос прав администратора для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Requesting\s+permission\s+to\s+download\s+from\s+(.+)$/i,
+        replace: (match) => `Запрос разрешения на загрузку из ${match[1].trim()}`
+    },
+    {
+        pattern: /^Requesting\s+permission\s+to\s+(access|run|read|write|use)\s+(.+)$/i,
+        replace: (match) => {
+            const map = { access: 'доступ к', run: 'запуск', read: 'чтение', write: 'запись', use: 'использование' };
+            return `Запрос разрешения на ${map[match[1].toLowerCase()]} ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^(Always|Never)\s+allow\s+([^.!?\n]{1,60})$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'always' ? 'Всегда' : 'Никогда не'} разрешать ${match[2].trim()}`
+    },
+    {
+        pattern: /^Trust\s+folders\s+in\s+(.+?)\?$/i,
+        replace: (match) => `Доверять папкам в ${match[1].trim()}?`
+    },
+    {
+        pattern: /^Trust\s+([^.!?\n]{1,80})$/i,
+        replace: (match) => `Доверять ${match[1].trim()}`
+    },
+    {
+        pattern: /^Untrust\s+([^.!?\n]{1,80})$/i,
+        replace: (match) => `Отозвать доверие для ${match[1].trim()}`
+    },
+    {
+        pattern: /^Are\s+you\s+sure\s+you\s+want\s+to\s+delete\s+the\s+workspace\s+(.+?)\?$/i,
+        replace: (match) => `Вы уверены, что хотите удалить рабочую область ${match[1].trim()}?`
+    },
+    {
+        pattern: /^Are\s+you\s+sure\s+you\s+want\s+to\s+delete\s+(.+?)\?(\s+This\s+action\s+cannot\s+be\s+undone\.)?$/i,
+        replace: (match) => `Вы уверены, что хотите удалить ${match[1].trim()}?${match[2] ? ' Это действие нельзя отменить.' : ''}`
+    },
+    {
+        pattern: /^Delete\s+All\s+(.+?)\s+Data(\??)$/i,
+        replace: (match) => `Удалить все данные ${match[1].trim()}${match[2] || ''}`
+    },
+    {
+        pattern: /^(Accept|Decline)\s+invitation\s+to\s+(.+)$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'accept' ? 'Принять' : 'Отклонить'} приглашение в ${match[2].trim()}`
+    },
+    {
+        pattern: /^Invited\s+by\s+(.+)$/i,
+        replace: (match) => `Приглашение от ${match[1].trim()}`
+    },
+    {
+        pattern: /^(Error|Failed|Blocked):\s*(.+)$/i,
+        replace: (match) => {
+            const map = { error: 'Ошибка', failed: 'Сбой', blocked: 'Заблокировано' };
+            return `${map[match[1].toLowerCase()]}: ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^(.+?)\s+blocked\s+by\s+organization\s+policy$/i,
+        replace: (match) => `${match[1].trim()} заблокировано политикой организации`
+    },
+    {
+        pattern: /^Sign-in\s+failed:\s*(.+)$/i,
+        replace: (match) => `Ошибка входа: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Error\s+starting\s+sign-in:\s*(.+)$/i,
+        replace: (match) => `Ошибка запуска входа: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Required\s+to\s+(continue|save|create):\s*(.+)$/i,
+        replace: (match) => {
+            const map = { continue: 'продолжения', save: 'сохранения', create: 'создания' };
+            return `Необходимо для ${map[match[1].toLowerCase()]}: ${match[2].trim()}`;
+        }
+    },
+    {
+        pattern: /^Please\s+fill\s+in\s+all\s+required\s+fields:\s*(.+)$/i,
+        replace: (match) => `Заполните все обязательные поля: ${match[1].trim()}`
+    },
+    {
+        pattern: /^(Minimum|Maximum)\s+(value|length)\s+is\s+(.+)$/i,
+        replace: (match) => {
+            const adj = match[1].toLowerCase() === 'minimum' ? (match[2].toLowerCase() === 'value' ? 'Минимальное' : 'Минимальная') : (match[2].toLowerCase() === 'value' ? 'Максимальное' : 'Максимальная');
+            const noun = match[2].toLowerCase() === 'value' ? 'значение' : 'длина';
+            return `${adj} ${noun}: ${match[3].trim()}`;
+        }
+    },
+    {
+        pattern: /^(.+?)\.\s+Click\s+to\s+retry\.$/i,
+        replace: (match) => `${match[1].trim()}. Нажмите, чтобы повторить.`
+    },
+
+    // --- Browser, Remote-SSH, Ports & Environments ---
+    {
+        pattern: /^Browser\s+(\d+)$/i,
+        replace: (match) => `Браузер ${match[1]}`
+    },
+    {
+        pattern: /^Browser\s+tools\s+\((.+)\)$/i,
+        replace: (match) => `Инструменты браузера (${match[1].trim()})`
+    },
+    {
+        pattern: /^Nothing\s+is\s+running\s+on\s+port\s+(\d+)$/i,
+        replace: (match) => `На порту ${match[1]} ничего не запущено`
+    },
+    {
+        pattern: /^The\s+preview\s+did\s+not\s+respond\s+on\s+port\s+(\d+)\.?$/i,
+        replace: (match) => `Предпросмотр не ответил на порту ${match[1]}.`
+    },
+    {
+        pattern: /^Select\s+Environment\s+\((.+)\)$/i,
+        replace: (match) => `Выбрать окружение (${match[1].trim()})`
+    },
+    {
+        pattern: /^Switch\s+environment\s+\((.+)\)$/i,
+        replace: (match) => `Переключить окружение (${match[1].trim()})`
+    },
+    {
+        pattern: /^SSH\s+config:\s*(.+)$/i,
+        replace: (match) => `Конфигурация SSH: ${match[1].trim()}`
+    },
+    {
+        pattern: /^SSH\s+Config\s+\((.+)\)$/i,
+        replace: (match) => `Конфигурация SSH (${match[1].trim()})`
+    },
+    {
+        pattern: /^Connecting\s+to\s+(.+?)(?:\.\.\.|…)$/i,
+        replace: (match) => `Подключение к ${match[1].trim()}…`
+    },
+    {
+        pattern: /^([^.!?\n]{1,60})\s+is\s+(not\s+responding|offline|unavailable|read-only)(\.?)$/i,
+        replace: (match) => {
+            const st = match[2].toLowerCase().replace(/\s+/g, ' ');
+            const map = {
+                'not responding': 'не отвечает',
+                offline: 'не в сети',
+                unavailable: 'недоступно',
+                'read-only': 'доступно только для чтения'
+            };
+            return `${match[1].trim()} ${map[st]}${match[3] || ''}`;
+        }
+    },
+    {
+        pattern: /^([^.!?\n]{1,60}),\s+Offline$/i,
+        replace: (match) => `${match[1].trim()}, не в сети`
+    },
+    {
+        pattern: /^The\s+(.+?)\s+workspace\s+is\s+not\s+running$/i,
+        replace: (match) => `Рабочая область ${match[1].trim()} не запущена`
+    },
+    {
+        pattern: /^Open\s+URL\s+in\s+system\s+browser:\s*(.+)$/i,
+        replace: (match) => `Открыть URL в системном браузере: ${match[1].trim()}`
+    },
+
+    // --- Attachments, Uploads, Media, Files & Voice Mode ---
+    {
+        pattern: /^Attachment\s+error:\s*(.+)$/i,
+        replace: (match) => `Ошибка вложения: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Upload\s+error:\s*(.+)$/i,
+        replace: (match) => `Ошибка загрузки: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Upload\s+failed\s+for\s+(.+)$/i,
+        replace: (match) => `Ошибка загрузки файла ${match[1].trim()}`
+    },
+    {
+        pattern: /^Uploading\s+([^.!?\n]{1,80}?)(?:\s*(\.\.\.|…))?$/i,
+        replace: (match) => `Загрузка ${match[1].trim()}${match[2] ? '…' : ''}`
+    },
+    {
+        pattern: /^Retry\s+uploading\s+(.+)$/i,
+        replace: (match) => `Повторить загрузку ${match[1].trim()}`
+    },
+    {
+        pattern: /^Image\s+(\d+)$/i,
+        replace: (match) => `Изображение ${match[1]}`
+    },
+    {
+        pattern: /^Image:\s*(.+)$/i,
+        replace: (match) => `Изображение: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Video\s+(\d+)$/i,
+        replace: (match) => `Видео ${match[1]}`
+    },
+    {
+        pattern: /^Open\s+image\s+preview\s+(\d+)\s+of\s+(\d+)$/i,
+        replace: (match) => `Открыть предпросмотр изображения ${match[1]} из ${match[2]}`
+    },
+    {
+        pattern: /^Open\s+image\s+(\d+)\s+of\s+(\d+),\s+(.+?),\s+(.+?)\s+more$/i,
+        replace: (match) => `Открыть изображение ${match[1]} из ${match[2]}, ${match[3].trim()}, ещё ${match[4].trim()}`
+    },
+    {
+        pattern: /^Open\s+image\s+(\d+)\s+of\s+(\d+),\s+(.+)$/i,
+        replace: (match) => `Открыть изображение ${match[1]} из ${match[2]}, ${match[3].trim()}`
+    },
+    {
+        pattern: /^Open\s+image\s+(\d+)\s+of\s+(\d+)$/i,
+        replace: (match) => `Открыть изображение ${match[1]} из ${match[2]}`
+    },
+    {
+        pattern: /^"([^"]+)"\s+exceeds\s+the\s+(\d+(?:\.\d+)?)\s*MB\s+file\s+size\s+limit$/i,
+        replace: (match) => `Файл «${match[1]}» превышает ограничение размера в ${match[2]} МБ`
+    },
+    {
+        pattern: /^(Total\s+media|File)\s+size\s+exceeds\s+(\d+(?:\.\d+)?)MB\s+limit$/i,
+        replace: (match) => `${/^total/i.test(match[1]) ? 'Общий размер медиафайлов' : 'Размер файла'} превышает лимит ${match[2]} МБ`
+    },
+    {
+        pattern: /^This\s+file\s+exceeds\s+the\s+(.+?)\s+upload\s+limit\.$/i,
+        replace: (match) => `Этот файл превышает лимит загрузки (${match[1].trim()}).`
+    },
+    {
+        pattern: /^Combined\s+attachments\s+can't\s+exceed\s+(.+?)\s+per\s+message\.$/i,
+        replace: (match) => `Общий размер вложений не может превышать ${match[1].trim()} на сообщение.`
+    },
+    {
+        pattern: /^The\s+folder\s+"([^"]+)"\s+exceeds\s+the\s+(.+?)\s+upload\s+limit\.$/i,
+        replace: (match) => `Папка «${match[1]}» превышает лимит загрузки (${match[2].trim()}).`
+    },
+    {
+        pattern: /^Folder\s+is\s+larger\s+than\s+(\d+(?:\.\d+)?)MB$/i,
+        replace: (match) => `Папка больше ${match[1]} МБ`
+    },
+    {
+        pattern: /^Folder\s+has\s+more\s+than\s+(\d+)\s+files$/i,
+        replace: (match) => `В папке более ${match[1]} файлов`
+    },
+    {
+        pattern: /^Folder\s+is\s+nested\s+deeper\s+than\s+(\d+)$/i,
+        replace: (match) => `Вложенность папки превышает ${match[1]}`
+    },
+    {
+        pattern: /^File\s+name\s+"([^"]+)"\s+is\s+not\s+allowed$/i,
+        replace: (match) => `Имя файла «${match[1]}» недопустимо`
+    },
+    {
+        pattern: /^"([^"]+)"\s+is\s+corrupted\s+or\s+not\s+a\s+valid\s+file$/i,
+        replace: (match) => `Файл «${match[1]}» повреждён или имеет недопустимый формат`
+    },
+    {
+        pattern: /^Failed\s+to\s+load\s+([^:]+):\s+(.+)$/i,
+        replace: (match) => `Не удалось загрузить ${match[1].trim()}: ${match[2].trim()}`
+    },
+    {
+        pattern: /^Could\s+not\s+attach\s+folder\s+"([^"]+)":\s+(.+)$/i,
+        replace: (match) => `Не удалось прикрепить папку «${match[1]}»: ${match[2].trim()}`
+    },
+    {
+        pattern: /^Could\s+not\s+attach\s+image:\s+(.+)$/i,
+        replace: (match) => `Не удалось прикрепить изображение: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Voice\s+mode,\s+(.+)$/i,
+        replace: (match) => `Голосовой режим, ${match[1].trim()}`
+    },
+    {
+        pattern: /^Voice\s+speed,\s+(.+)$/i,
+        replace: (match) => `Скорость речи: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Live\s+chat,\s+(.+)$/i,
+        replace: (match) => `Голосовой чат, ${match[1].trim()}`
+    },
+    {
+        pattern: /^(Mute|Unmute)\s+mic\s+\((.+)\)$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'mute' ? 'Отключить' : 'Включить'} микрофон (${match[2].trim()})`
+    },
+    {
+        pattern: /^(Mute|Unmute)\s+Antigravity\s+\((.+)\)$/i,
+        replace: (match) => `${match[1].toLowerCase() === 'mute' ? 'Отключить' : 'Включить'} звук Antigravity (${match[2].trim()})`
+    },
+    {
+        pattern: /^Open\s+(Voice|Live)\s+transcript,\s+(.+)$/i,
+        replace: (match) => `Открыть расшифровку ${match[1].toLowerCase() === 'voice' ? 'голоса' : 'в реальном времени'}, ${match[2].trim()}`
+    },
+    {
+        pattern: /^Retrying\s+transcription\s+\(attempt\s+(\d+)\)(?:\.\.\.|…)$/i,
+        replace: (match) => `Повторная попытка расшифровки (попытка ${match[1]})…`
+    },
+
+    // --- Git, Worktrees, Projects, Terminal & Editor ---
+    {
+        pattern: /^Select\s+Worktree\s+\((.+)\)$/i,
+        replace: (match) => `Выбрать рабочее дерево (${match[1].trim()})`
+    },
+    {
+        pattern: /^Clone\s+from\s+(.+)$/i,
+        replace: (match) => `Клонировать из ${match[1].trim()}`
+    },
+    {
+        pattern: /^Commit\s+([0-9a-f]{6,40})$/i,
+        replace: (match) => `Коммит ${match[1]}`
+    },
+    {
+        pattern: /^Select\s+project,\s+current:\s*(.+?)\s+\(([^)]+)\)$/i,
+        replace: (match) => `Выбрать проект, сейчас: ${match[1].trim()} (${match[2].trim()})`
+    },
+    {
+        pattern: /^Select\s+project,\s+current:\s*(.+)$/i,
+        replace: (match) => `Выбрать проект, сейчас: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Where\s+the\s+agent\s+runs,\s+current:\s*(.+?)\s+\(([^)]+)\)$/i,
+        replace: (match) => `Где работает агент, сейчас: ${match[1].trim()} (${match[2].trim()})`
+    },
+    {
+        pattern: /^Where\s+the\s+agent\s+runs,\s+current:\s*(.+)$/i,
+        replace: (match) => `Где работает агент, сейчас: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Project:\s*(.+)$/i,
+        replace: (match) => `Проект: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Project\s+ID:\s*(.+)$/i,
+        replace: (match) => `ID проекта: ${match[1].trim()}`
+    },
+    {
+        pattern: /^New\s+(.+?)\s+Project$/i,
+        replace: (match) => `Новый проект ${match[1].trim()}`
+    },
+    {
+        pattern: /^No\s+(.+?)\s+(projects|workspaces)$/i,
+        replace: (match) => `Нет ${match[2].toLowerCase() === 'projects' ? 'проектов' : 'рабочих областей'} ${match[1].trim()}`
+    },
+    {
+        pattern: /^Working\s+Directory:\s*(.+)$/i,
+        replace: (match) => `Рабочий каталог: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Command:\s*(.+)$/i,
+        replace: (match) => `Команда: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Tool:\s*(.+)$/i,
+        replace: (match) => `Инструмент: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Tools:\s*(.+)$/i,
+        replace: (match) => `Инструменты: ${match[1].trim()}`
+    },
+
+    {
+        pattern: /^Line\s+(\d+)\s*→\s*(\d+)$/i,
+        replace: (match) => `Строка ${match[1]} -> ${match[2]}`
+    },
+    {
+        pattern: /^Send\s+Message\s+(.+)$/i,
+        replace: (match) => `Отправить сообщение ${match[1].trim()}`
+    },
+    {
+        pattern: /^Comment\s+\((.+)\)$/i,
+        replace: (match) => `Комментарий (${match[1].trim()})`
+    },
+    {
+        pattern: /^Edit\s+comment:\s*(.+)$/i,
+        replace: (match) => `Редактировать комментарий: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Remove\s+from\s+history\s+\((.+)\)$/i,
+        replace: (match) => `Удалить из истории (${match[1].trim()})`
+    },
+    {
+        pattern: /^Show\s+in\s+Sidebar\s+\((\d+\/\d+)\)$/i,
+        replace: (match) => `Показать на боковой панели (${match[1]})`
+    },
+    {
+        pattern: /^Showing\s+all\s+(\d+)\s+instances$/i,
+        replace: (match) => `Показаны все экземпляры (${match[1]})`
+    },
+    {
+        pattern: /^Showing\s+(\d+)\s+of\s+(\d+)\s+instances$/i,
+        replace: (match) => `Показано ${match[1]} из ${match[2]} экземпляров`
+    },
+    {
+        pattern: /^Preview\s+unavailable\s*[—–-]\s*(.+)$/i,
+        replace: (match) => `Предпросмотр недоступен: ${match[1].trim()}`
+    },
+    {
+        pattern: /^Live\s+preview\s+unavailable\s*·\s*(.+)$/i,
+        replace: (match) => `Живой предпросмотр недоступен · ${match[1].trim()}`
+    },
+    {
+        pattern: /^Searched\s+(web|images)\s+for\s+"([^"]+)"$/i,
+        replace: (match) => `Выполнен ${match[1].toLowerCase() === 'web' ? 'веб-поиск' : 'поиск изображений'}: «${match[2]}»`
     }
 ];
