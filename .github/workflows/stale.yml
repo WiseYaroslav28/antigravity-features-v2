@@ -1,0 +1,44 @@
+name: Close Stale Needs-Info Issues
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: stale-issues
+  cancel-in-progress: false
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Process needs-info issues
+        uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          only-issue-labels: 'needs-info'
+          exempt-issue-labels: 'enhancement,fixed-in-beta,pinned'
+          days-before-issue-stale: 5
+          days-before-issue-close: 2
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: 'stale'
+          close-issue-reason: 'not_planned'
+          remove-issue-stale-when-updated: true
+          labels-to-remove-when-unstale: 'needs-info'
+          stale-issue-message: |
+            This issue has been waiting for additional details (`needs-info`) for 5 days. Please share the requested logs or reproduction steps within 2 days, otherwise it will be closed automatically (you can reopen it anytime by replying here).
+
+            ---
+
+            Этот тикет ждёт дополнительных данных (`needs-info`) уже 5 дней. Пришлите, пожалуйста, запрошенные логи или шаги воспроизведения в течение 2 дней, иначе он закроется автоматически (его всегда можно переоткрыть новым комментарием здесь).
+          close-issue-message: |
+            Closing automatically due to no response after requesting additional details (`needs-info`). If the issue still occurs, please reply here with the requested info and we will reopen it.
+
+            ---
+
+            Закрываю автоматически из-за отсутствия ответа после запроса деталей (`needs-info`). Если проблема сохраняется, просто напишите сюда с запрошенными данными, и мы переоткроем тикет.
