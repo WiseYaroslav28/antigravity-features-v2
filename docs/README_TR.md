@@ -9,7 +9,7 @@
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-dil-yerel-ide-teması-5h1w-kotaları-ve-günlük-deneyim)
 [![Hot Backend Handoff](https://img.shields.io/badge/Updates-Hot%20Backend%20Handoff%20(0%20Restart)-10b981.svg)](#-kesintisiz-güncellemeler-hot-backend-handoff-ve-stable--beta-kanalları)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=ZRVDhSiAtB8)
 
 <p align="center">
   <strong>🌐 README Dilleri (12):</strong><br/>
@@ -28,7 +28,7 @@
 </p>
 
 > **Dahili CrossMem ile Google AntiGravity 2.0 (Windows, macOS ve Linux) için %100 yerel modüler bir araç seti.**
-> Kutudan çıktığı anda (`0` API anahtarıyla): 12 dilli arayüz ve eklenti çevirisi, canlı **Yerel IDE Teması / CrossMem Varsayılanı** palet eşleştirme, 5 IDE arasında `<50 ms` IDE’ler arası arama (artı çevrimdışı PDF/DOCX/XLSX/Markdown ayrıştırma ve CPU `EmbeddingGemma 2` vektörleri), çift `5h/1w` kota çubukları, Bağlam X-Ray’i, yerel Yer İmleri (ana sohbet ve `/btw` dalları), Wrapped 2026 ve Kendi Kendini Tanılama. Ücretsiz bir Gemini API anahtarı, IDE CLI veya yerel Ollama ile 60 saniyede: **Yapay Zeka Proje Belleği («Chronicle»)**, **Uyku Birleştirme («Tidy Memory»)**, **Proaktif Çelişki Koruması** ve **etkileşimli Akıllı `/compact`** özelliklerini etkinleştirin.
+> Kutudan çıktığı anda (`0` API anahtarıyla): tam 12 dilli AntiGravity `2.41.1` arayüzü, **127 Marketplace eklentisinin ve 71 eklenti `README.md` dosyasının** tamamı (`11.196` anahtar + Anti-Frankenstein korumalı 11 tembel yüklenen çevrimdışı paket), canlı **Yerel IDE Teması / CrossMem Varsayılanı** palet eşleştirme, 5 IDE arasında `<50 ms` IDE’ler arası arama (artı çevrimdışı PDF/DOCX/XLSX/Markdown ayrıştırma ve CPU `EmbeddingGemma 2` vektörleri), çift `5h/1w` kota çubukları, Bağlam X-Ray’i, yerel Yer İmleri (ana sohbet ve `/btw` dalları), Wrapped 2026 ve Kendi Kendini Tanılama. Ücretsiz bir Gemini API anahtarı, IDE CLI veya yerel Ollama ile 60 saniyede: **Yapay Zeka Proje Belleği («Chronicle»)**, **Uyku Birleştirme («Tidy Memory»)**, **Proaktif Çelişki Koruması** ve **etkileşimli Akıllı `/compact`** özelliklerini etkinleştirin.
 
 ---
 
@@ -38,9 +38,10 @@
 - **Yalnızca OpenAI Codex Desktop / CLI, Claude Code / Desktop, OpenCode, Kiro IDE veya Cursor mı kullanıyorsunuz** *(AntiGravity olmadan)*? Bunun yerine bağımsız [**CrossMem**](https://github.com/WiseYaroslav28/crossmem)’i kurun — aynı `~/.crossmem/memory.db` beyni, birebir aynı arayüz, sıfır AntiGravity bağımlılığı.
 
 ### ✨ Son Öne Çıkanlar *(tam değişiklik günlüğü için bkz. [GitHub Releases](https://github.com/WiseYaroslav28/antigravity-features-v2/releases))*
-- **İlk Günden `Gemini Decision 2` + Çift 20B Ücretsiz Günlük İstek ve Titreşimsiz Birleşik Arayüz:** Dahili CrossMem Radar’ı (`When2Call`), Arama Yeniden Sıralamasını (ilk 24), Akıllı `/compact`’ı (`choice` + kalibre edilmiş `confidence`), çok modlu **Media Gate**’i, Uyku çelişki denetimlerini ve `gemini_decide` MCP aracını otomatik **`gemini-decision-1`** yedeklemesiyle **`gemini-decision-2`** modeline yükseltir (106 kartta `1.175 ms` yerine `665 ms`, `1,77x` daha hızlı; anahtar başına günlük **20.000’e kadar ücretsiz istek**); Proje Belleği denetleyicilerini birleştirir (açılışta sıfır titreşim), kısayola yeniden tıklandığında pencereleri tepsiden geri yükler ve IDE başına modül açma/kapama anahtarları + görev başına 12 dilli **`Kapalı` (`Off`)** seçeneği ekler.
+- **Tam 12 Dilli AntiGravity `2.41.1`, 127 Eklenti ve 71 `README.md` İçin Tembel Yüklenen Çevrimdışı Paketler:** Tüm 12 dil **`11.196` statik anahtara** (`locales/*.json` `rev 11`; AntiGravity `2.41.1`, terminal, Swarm Board ve `plugin.json`, `suggestedPrompts`, `SKILL.md`, komutlar ile kurallar dâhil **127 Marketplace eklentisinin** tamamını kapsar) ve **11 tembel yüklenen çevrimdışı yerel ayar paketine** (`locales/packs/pack-<lang>.json`, her biri `419–603 KB`, IndexedDB `rev 9` önbelleğinde) genişletildi; **71 eklenti `README.md` dosyasının** tamamı ve zengin metin arayüz bağlantıları için **`1.043` çoğul duyarlı dinamik şablon** ve **`1.629` satır içi biçim koruyan blok** (sıfır `innerHTML`, tıklanabilir `<a>`/`<code>`, 0 ms’de İngilizceye anında dönüş) eklendi; ayrıca **Anti-Frankenstein Koruması** (henüz görülmemiş gelecekteki eklenti README’leri karışık dilli parçalar yerine temiz İngilizce kalır), modal eklenti kartı algılama, Unicode üç nokta (`Working…`) düzeltmesi, `app.asar` içinde Rusça sistem tepsisi yerelleştirmesi ve `backendApiVersion 26` getirildi.
+- **İlk Günden `Gemini Decision 2` + Çift 20B Ücretsiz Günlük İstek ve Titreşimsiz Birleşik Arayüz:** Dahili CrossMem Radar’ı (`When2Call`), Arama Yeniden Sıralamasını (ilk 24), Akıllı `/compact`’ı (`choice` + kalibre edilmiş `confidence` + `i` gerekçe ipucu), çok modlu **Media Gate**’i, Uyku çelişki denetimlerini ve `gemini_decide` MCP aracını otomatik **`gemini-decision-1`** yedeklemesiyle **`gemini-decision-2`** modeline yükseltir (106 kartta `1.175 ms` yerine `665 ms`, `1,77x` daha hızlı; anahtar başına günlük **20.000’e kadar ücretsiz istek**); Proje Belleği denetleyicilerini birleştirir (açılışta sıfır titreşim), kısayola yeniden tıklandığında pencereleri tepsiden geri yükler ve IDE başına modül açma/kapama anahtarları + görev başına 12 dilli **`Kapalı` (`Off`)** seçeneği ekler.
 - **Yerel AntiGravity Tema Paleti, Canlı Değiştirici ve Yerel macOS Kısayolları ([PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) ve [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10) — [@MrRay57](https://github.com/MrRay57)):** Üst çubuk, açılır pencereler, CrossMem Menüsü, logo, durum etiketleri, gradyanlar ve profil afişi artık AntiGravity’nin etkin açık/koyu tema renkleriyle ve vurgu rengiyle (`--primary`) otomatik eşleşir; **Düğmeler ve Widget’lar** içinde 12 dilli canlı **«IDE teması / CrossMem varsayılanı»** değiştiricisi bulunur; macOS yerel `⌘⇧F` / `⌘Q` kısayol ipuçlarını gösterir; yerleşik CrossMem ise `ChatGPT.app` içindeki daha yeni macOS Codex sürümlerini algılar.
-- **%100 Birleşik 12 Dilli Yerelleştirme ve Yerel ONNX Çıkarım Aracısı:** Sıkı CI i18n korumaları altında her iki depodaki tüm sabit kodlanmış iki dilli yedek metinler kaldırıldı (12 dilde `10.000+` AntiGravity arayüz/eklenti anahtarı + her CrossMem denetimi), Core Daemon (`127.0.0.1:39229`, duraklatılmış sıra zamanlayıcıları) içine paylaşılan bir FIFO ONNX kuyruğu ve akış CLI etkinlik bekçisi eklendi ve Claude Code/Desktop Beta’dan Birincil düzeye yükseltildi.
+- **%100 Birleşik 12 Dilli Yerelleştirme ve Yerel ONNX Çıkarım Aracısı:** Sıkı CI i18n korumaları altında her iki depodaki tüm sabit kodlanmış iki dilli yedek metinler kaldırıldı (12 dilde `11.196` temel AntiGravity arayüz/eklenti anahtarı + `11` tembel yüklenen çevrimdışı paket + her CrossMem denetimi), Core Daemon (`127.0.0.1:39229`, duraklatılmış sıra zamanlayıcıları) içine paylaşılan bir FIFO ONNX kuyruğu ve akış CLI etkinlik bekçisi eklendi ve Claude Code/Desktop Beta’dan Birincil düzeye yükseltildi.
 - **60 Saniyede Birleşik Başlangıç, Remote-SSH MCP Sidecar ve Kurşun Geçirmez Kurulumlar:** `install.ps1` / `install.sh` artık CrossMem’in birebir aynı kurulum hattını (`setup`, çevrimdışı `index`, `daemon start`, temiz kurulumda Kurulum Sihirbazı) çalıştırır; ücretsiz bir Gemini API anahtarı eklemek `every_turn` belleğini ve `gemini-decision-2` yeniden sıralamasını anında etkinleştirir; Remote-SSH pencereleri (`--agy-backend=ssh`, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)) Electron güvenliğini aşmadan resmi `plugin://` MCP App sidecar’ını korur; Windows/macOS kurulumları ise `git fetch + reset --hard`, Job Object dışından Explorer COM `ShellWindows` yeniden başlatma, `\\?\` uzun yol çıkarma ve proxy uyumlu `curl` güncellemelerini sağlamlaştırır ([Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)).
 
 <details>
@@ -89,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 | Katman | API Anahtarı / YZ Gerekir mi? | Neler Çalışır |
 | :--- | :---: | :--- |
-| **Kutudan Çıktığı Gibi (Anında)** | **Hayır (`0` anahtar)** | Tam 12 dilli AntiGravity arayüz ve eklenti çevirisi, canlı **Yerel IDE Teması / CrossMem Varsayılanı** eşleştirme, `<50 ms` IDE’ler arası arama (`FTS5` + Grafik + CPU `EmbeddingGemma 2`), çevrimdışı **PDF/DOCX/XLSX/Markdown** dizinleme, çift `5h/1w` kota çubukları, Bağlam X-Ray’i (`%`), ana + `/btw` Yer İmleri, Sohbet Genişliği ön ayarları, Wrapped 2026 ve Kendi Kendini Tanılama. |
+| **Kutudan Çıktığı Gibi (Anında)** | **Hayır (`0` anahtar)** | Tam 12 dilli AntiGravity `2.41.1` arayüzü, **127 eklentinin ve 71 `README.md` dosyasının** tamamı (`11.196` anahtar + 11 tembel yüklenen çevrimdışı paket), canlı **Yerel IDE Teması / CrossMem Varsayılanı** eşleştirme, `<50 ms` IDE’ler arası arama (`FTS5` + Grafik + CPU `EmbeddingGemma 2`), çevrimdışı **PDF/DOCX/XLSX/Markdown** dizinleme, çift `5h/1w` kota çubukları, Bağlam X-Ray’i (`%`), ana + `/btw` Yer İmleri, Sohbet Genişliği ön ayarları, Wrapped 2026 ve Kendi Kendini Tanılama. |
 | **Yapay Zeka Belleği ve Sıkıştırma (60 sn Kurulum)** | **Evet** *(Ücretsiz Gemini API, IDE CLI veya yerel Ollama)* | 5 IDE genelinde proje kartlarını yakalayıp enjekte eden **Otomatik Proje Belleği («Chronicle»)**, **Uyku Birleştirme («Tidy Memory»)**, **Proaktif Çelişki Koruması**, **Etkileşimli Akıllı `/compact`** ve `~0,3 sn` **Hassas Arama Yeniden Sıralaması** (`gemini-decision-2` + `gemini-decision-1` yedeği). |
 
 ### Adım Adım İlk Başlatma
@@ -141,7 +142,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 **Neden ihtiyacınız var:** Yerleşik otomatik sıkıştırma kapalı kapılar ardında sessizce özetler ve kritik kuralları sık sık düşürür.
 - **Canlı Bağlam X-Ray’i (`<4 ms`):** Kompakt üst çubuk ölçeri (`42%`) + dağılım (`Temel / Sohbet / Araçlar / Medya`), etkin model, önbellek isabet oranı ve özelleştirilebilir uyarı eşiği (`%50–%95`).
-- **Etkileşimli Akıllı `/compact` ve `/smartcompact` Slash Menüsü:** Atomik tezleri + tembel medya `L0` açıklamalarını çıkarmak için `/sm` yazın veya bağlam çubuğuna tıklayın, canlı tasarruf önizlemesiyle (`%75–89`) konu başına **`Tut / Özetle / Çıkar`** seçin ve temiz bir sıkıştırma ya da kayıpsız Devir başlatın.
+- **Etkileşimli Akıllı `/compact` ve `/smartcompact` Slash Menüsü:** Atomik tezleri + tembel medya `L0` açıklamalarını çıkarmak için `/sm` yazın veya bağlam çubuğuna tıklayın, konu başına **`i` öneri gerekçesini** inceleyin, canlı tasarruf önizlemesiyle (`%75–89`) **`Tut / Özetle / Çıkar`** seçin ve temiz bir sıkıştırma ya da kayıpsız Devir başlatın.
 
 ![AntiGravity Features Etkileşimli Akıllı Compact (tr)](../assets/previews/tr/compact.webp)
 *Etkileşimli Akıllı `/compact`: canlı `84.2k → 14.2k (≈−83%)` tasarruf ölçeri, etkin yönlendirilen model, renkli konu etiketleri ve konu başına `Tut / Özetle / Çıkar` triyajı.*
@@ -150,7 +151,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🌍 4. 12 Dil, Yerel IDE Teması, `5h/1w` Kotaları ve Günlük Deneyim
 
-- **12 Dilli Yerel IDE ve Eklenti Çevirisi (`0` anahtar):** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`10.000+` arayüz ve eklenti anahtarı, OS otomatik algılama, IndexedDB’ye tembel yükleme, %100 CI korumalı).
+- **12 Dilli Yerel IDE, 127 Eklenti ve 71 `README.md` Çevirisi (`0` anahtar):** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`11.196` temel anahtar + `1.043` çoğul duyarlı şablon ve `1.629` satır içi biçim koruyan blok içeren `11` tembel yüklenen çevrimdışı paket, görülmemiş eklentiler için Anti-Frankenstein koruması, OS otomatik algılama, IndexedDB `rev 9` önbelleği, %100 CI korumalı).
 - **Canlı Yerel IDE Teması ve Değiştirici:** Her açık ve koyu AntiGravity temasına (özel vurgu renkleri dahil) otomatik uyum sağlar; dilediğiniz zaman tek tıkla klasik CrossMem zümrütüne geri dönebilirsiniz.
 - **Her Zaman Görünür `5h / 1w` Model Kota Çubukları** ([@BasimovIF-AI](https://github.com/BasimovIF-AI) tarafından): Model seçicinin hemen yanında canlı `5h` ve `1w` kullanım çubukları; model değiştirildiğinde anında eşitlenir.
 - **Yerel Sohbet Yer İmleri (`🔖`):** Tek tıkla atlayarak gezinme için hem ana sohbette hem de `/btw` yan dallarında önemli istemleri ve yanıtları işaretleyin.
@@ -163,7 +164,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ![Çok Dilli Yerelleştirme KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
 
-[![YouTube'da Tanıtımı İzleyin (12 Dil)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![YouTube'da Tanıtımı İzleyin (12 Dil)](https://img.youtube.com/vi/ZRVDhSiAtB8/maxresdefault.jpg)](https://www.youtube.com/watch?v=ZRVDhSiAtB8)
 
 </details>
 
@@ -205,7 +206,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | Dosya / Klasör | Amaç |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | `localization_injected.js` dosyasını birleştiren sıfır bağımlılıklı modüler arayüz derleyicisi (`version.json` ile eşitli). |
-| [`locales/`](../locales/) | Tembel yüklenen 10 yerel ayar paketi (her biri `10.000+` terim, %100 CI denetimli). |
+| [`locales/`](../locales/) | 10 temel yerel ayar sözlüğü (her biri `11.196` anahtar) + [`locales/packs/`](../locales/packs/) (71 eklenti README’si için `1.043` çoğul duyarlı şablon ve `1.629` blok içeren 11 tembel yüklenen çevrimdışı paket, %100 CI denetimli). |
 | [`index.js`](../index.js) | `127.0.0.1:39228` üzerinde yerel MCP sunucusu, Hot Backend Handoff arka plan servisi, Stable/Beta otomatik güncelleyici, Bağlam X-Ray’i, Arama ve CrossMem API’leri. |
 | [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | Gömülü [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) köprüsü (yerel projeler, dal birleştirme, Chronicle, Akıllı `/compact`, ONNX aracısı, birleşik Core Daemon). |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | Güvenli V8 doğrulamalı `app.asar` yamacısı, Explorer üzerinden başlatılan tepsi-çıkış değiştiricisi ve macOS Google-imza doğrulamalı güncelleyici. |

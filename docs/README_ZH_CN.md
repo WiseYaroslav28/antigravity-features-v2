@@ -9,7 +9,7 @@
 [![Languages](https://img.shields.io/badge/语言-12%20种%20(自动检测系统)-8b5cf6.svg)](#-4-12-种语言原生-ide-主题5h1w-额度与日常体验)
 [![Hot Backend Handoff](https://img.shields.io/badge/更新-Hot%20Backend%20Handoff%20(免重启)-10b981.svg)](#-无缝更新hot-backend-handoff与-stable--beta-通道)
 [![Donate Tribute](https://img.shields.io/badge/💜_支持项目-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-演示视频%20(12%20种语言)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-演示视频%20(12%20种语言)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=ZRVDhSiAtB8)
 
 <p align="center">
   <strong>🌐 README 语言 (12):</strong><br/>
@@ -28,7 +28,7 @@
 </p>
 
 > **100% 本地运行的 Google AntiGravity 2.0（Windows、macOS 与 Linux）模块化工具套件，内置 CrossMem。**
-> 开箱即用（`0` API 密钥）：12 语言 UI 与插件翻译、实时 **原生 IDE 主题 / CrossMem 默认**配色适配、横跨 5 款 IDE 的 `<50 ms` 跨 IDE 搜索（外加离线 PDF/DOCX/XLSX/Markdown 解析与 CPU `EmbeddingGemma 2` 向量）、双 `5h/1w` 额度条、Context X-Ray、本地书签（主对话与 `/btw` 分支）、Wrapped 2026 以及自检诊断。只要连接免费的 Gemini API 密钥、IDE CLI 或本地 Ollama，即可在 60 秒内开启 **AI 项目记忆（「Chronicle」）**、**睡眠整合（「Tidy Memory」）**、**主动矛盾守卫**以及**交互式智能 `/compact`**。
+> 开箱即用（`0` API 密钥）：完整 12 语言 AntiGravity `2.41.1` 界面、全部 **127 款 Marketplace 插件与 71 份插件 `README.md` 文件**（`11,196` 条词条 + 11 个带 Anti-Frankenstein 防护的离线懒加载语言包）、实时 **原生 IDE 主题 / CrossMem 默认**配色适配、横跨 5 款 IDE 的 `<50 ms` 跨 IDE 搜索（外加离线 PDF/DOCX/XLSX/Markdown 解析与 CPU `EmbeddingGemma 2` 向量）、双 `5h/1w` 额度条、Context X-Ray、本地书签（主对话与 `/btw` 分支）、Wrapped 2026 以及自检诊断。只要连接免费的 Gemini API 密钥、IDE CLI 或本地 Ollama，即可在 60 秒内开启 **AI 项目记忆（「Chronicle」）**、**睡眠整合（「Tidy Memory」）**、**主动矛盾守卫**以及**交互式智能 `/compact`**。
 
 ---
 
@@ -38,9 +38,10 @@
 - **仅使用 OpenAI Codex Desktop / CLI、Claude Code / Desktop、OpenCode、Kiro IDE 或 Cursor** *(不使用 AntiGravity)*？请改用独立版 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) —— 同样的 `~/.crossmem/memory.db` 大脑、同样的 1-in-1 界面，且完全不依赖 AntiGravity。
 
 ### ✨ 最新亮点 *(完整更新日志见 [GitHub Releases](https://github.com/WiseYaroslav28/antigravity-features-v2/releases))*
-- **Day-1 首发支持 `Gemini Decision 2` + 双模型 20K 免费每日限额与零闪烁统一界面：** 将内置 CrossMem 的 `When2Call` 雷达、搜索重排（Top-24）、智能 `/compact`（`choice` + 校准后的 `confidence`）、多模态 **Media Gate**、睡眠整合矛盾审计以及 `gemini_decide` MCP 工具全部升级至 **`gemini-decision-2`**（实测 106 张卡片耗时 `665 ms` 对比 `1,175 ms`，提速 `1.77x`），并支持自动回退至 **`gemini-decision-1`**（每把密钥每日最高 **20,000 次免费请求**）；统一「项目记忆」控制器以实现零闪烁开启，再次点击快捷方式可从托盘恢复窗口，并新增按 IDE 独立的模块开关与支持 12 种语言的按任务 **`关闭（Off）`** 选项（[crossmem#12](https://github.com/WiseYaroslav28/crossmem/issues/12)）。
+- **完整 12 语言 AntiGravity `2.41.1`、127 款插件与 71 份 `README.md` 离线懒加载语言包：** 将全部 12 种语言扩展至 **`11,196` 条静态词条**（`locales/*.json` `rev 11`，覆盖 AntiGravity `2.41.1`、终端、Swarm Board 以及全部 **127 款 Marketplace 插件**的 `plugin.json`、`suggestedPrompts`、`SKILL.md`、命令与规则），外加 **11 个离线懒加载语言包**（`locales/packs/pack-<lang>.json`，每个 `419–603 KB`，缓存于 IndexedDB `rev 9`），内置 **`1,043` 个复数感知动态模板**与 **`1,629` 个保留行内格式文本块**，覆盖全部 **71 份插件 `README.md` 文件**及富文本 UI 链接（零 `innerHTML`、可点击 `<a>`/`<code>`、0 ms 热切回 EN）；新增 **Anti-Frankenstein 防护**（未收录的未来插件 README 将保持纯正英文，避免出现混杂语言碎片）、模态框插件卡片检测、Unicode 省略号（`Working…`）修复、`app.asar` 中的俄语系统托盘本地化以及 `backendApiVersion 26`。
+- **Day-1 首发支持 `Gemini Decision 2` + 双模型 20K 免费每日限额与零闪烁统一界面：** 将内置 CrossMem 的 `When2Call` 雷达、搜索重排（Top-24）、智能 `/compact`（`choice` + 校准后的 `confidence` + `i` 推荐理由提示）、多模态 **Media Gate**、睡眠整合矛盾审计以及 `gemini_decide` MCP 工具全部升级至 **`gemini-decision-2`**（实测 106 张卡片耗时 `665 ms` 对比 `1,175 ms`，提速 `1.77x`），并支持自动回退至 **`gemini-decision-1`**（每把密钥每日最高 **20,000 次免费请求**）；统一「项目记忆」控制器以实现零闪烁开启，再次点击快捷方式可从托盘恢复窗口，并新增按 IDE 独立的模块开关与支持 12 种语言的按任务 **`关闭（Off）`** 选项（[crossmem#12](https://github.com/WiseYaroslav28/crossmem/issues/12)）。
 - **原生 AntiGravity 主题配色、实时切换器与原生 macOS 快捷键（[@MrRay57](https://github.com/MrRay57) 提交的 [PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) 与 [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10)）：** 顶栏、弹出面板、CrossMem 菜单、图标、状态标签、渐变与个人资料横幅现已自动适配 AntiGravity 当前亮色/暗色主题色彩与强调色（`--primary`），并在 **按钮与小组件** 中提供支持 12 语言的实时 **「IDE 主题 / CrossMem 默认」**切换开关；macOS 显示原生 `⌘⇧F` / `⌘Q` 快捷键提示；内置 CrossMem 现可检测打包在 `ChatGPT.app` 中的新版 macOS Codex。
-- **100% 统一 12 语言本地化与本地 ONNX 推理代理：** 在严格 CI 国际化校验下消除两大仓库中所有硬编码双语回退（覆盖 12 种语言的 `10,000+` 条 AntiGravity UI/插件词条与每一个 CrossMem 控件），在 Core Daemon（`127.0.0.1:39229`，排队时暂停计时器）中新增共享 FIFO ONNX 队列和流式 CLI 活动看门狗，并将 Claude Code/Desktop 从 Beta 晋升为主力支持。
+- **100% 统一 12 语言本地化与本地 ONNX 推理代理：** 在严格 CI 国际化校验下消除两大仓库中所有硬编码双语回退（覆盖 12 种语言的 `11,196` 条基础 AntiGravity UI/插件词条 + `11` 个离线懒加载语言包与每一个 CrossMem 控件），在 Core Daemon（`127.0.0.1:39229`，排队时暂停计时器）中新增共享 FIFO ONNX 队列和流式 CLI 活动看门狗，并将 Claude Code/Desktop 从 Beta 晋升为主力支持。
 - **统一 60 秒引导、Remote-SSH MCP 侧边栏与高可靠安装器：** `install.ps1` / `install.sh` 现已执行与 CrossMem 完全一致的配置流水线（`setup`、离线 `index`、`daemon start`、全新安装设置向导）；添加免费 Gemini API 密钥会立即启用 `every_turn` 记忆与 `gemini-decision-2` 重排；Remote-SSH 窗口（`--agy-backend=ssh`，[Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)）在不绕过 Electron 安全机制的前提下保留官方 `plugin://` MCP App 侧边栏；Windows/macOS 安装器加固了 `git fetch + reset --hard`、脱离 Job Object 的 Explorer COM `ShellWindows` 重启、`\\?\` 长路径解压以及感知代理的 `curl` 更新（[Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)）。
 
 <details>
@@ -89,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 | 层级 | 是否需要 API 密钥 / AI？ | 立即可用能力 |
 | :--- | :---: | :--- |
-| **开箱即用（立即生效）** | **否（`0` 密钥）** | 完整 12 语言 AntiGravity 界面与插件翻译、实时**原生 IDE 主题 / CrossMem 默认**配色适配、`<50 ms` 跨 IDE 搜索（`FTS5` + 图谱 + CPU `EmbeddingGemma 2`）、离线 **PDF/DOCX/XLSX/Markdown** 索引、双 `5h/1w` 额度条、Context X-Ray（`%`）、主对话 + `/btw` 书签、对话宽度预设、Wrapped 2026 以及自检诊断。 |
+| **开箱即用（立即生效）** | **否（`0` 密钥）** | 完整 12 语言 AntiGravity `2.41.1` 界面、全部 **127 款插件与 71 份 `README.md` 文件**（`11,196` 条词条 + 11 个离线懒加载语言包）、实时**原生 IDE 主题 / CrossMem 默认**配色适配、`<50 ms` 跨 IDE 搜索（`FTS5` + 图谱 + CPU `EmbeddingGemma 2`）、离线 **PDF/DOCX/XLSX/Markdown** 索引、双 `5h/1w` 额度条、Context X-Ray（`%`）、主对话 + `/btw` 书签、对话宽度预设、Wrapped 2026 以及自检诊断。 |
 | **AI 记忆与压缩（60 秒配置）** | **是** *（免费 Gemini API、IDE CLI 或本地 Ollama）* | 横跨 5 款 IDE 的**自动项目记忆（「Chronicle」）**卡片捕获与注入、**睡眠整合（「Tidy Memory」）**、**主动矛盾守卫**、**交互式智能 `/compact`**，以及约 `0.3 s` **精准搜索重排**（`gemini-decision-2` + `gemini-decision-1` 备用）。 |
 
 ### 首次启动步骤
@@ -141,7 +142,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 **为什么需要它：** 内置自动压缩在黑箱中静默总结，经常把关键规则丢掉。
 - **实时 Context X-Ray（`<4 ms`）：** 紧凑的顶栏指示器（`42%`）+ 占用明细（`Base / Chat / Tools / Media`）、当前模型、缓存命中率以及可自定义的预警阈值（`50%–95%`）。
-- **交互式智能 `/compact` 与 `/smartcompact` 斜杠菜单：** 输入 `/sm` 或点击上下文进度条，即可提取原子化论点与惰性媒体 `L0` 描述，按主题选择 **`保留 / 简述 / 丢弃`** 并实时预览压缩收益（`75–89%`），随后触发干净压缩或无损交接。
+- **交互式智能 `/compact` 与 `/smartcompact` 斜杠菜单：** 输入 `/sm` 或点击上下文进度条，即可提取原子化论点与惰性媒体 `L0` 描述，查看每个主题的 **`i` 推荐理由**，选择 **`保留 / 简述 / 丢弃`** 并实时预览压缩收益（`75–89%`），随后触发干净压缩或无损交接。
 
 ![AntiGravity Features 交互式智能压缩 (zh-CN)](../assets/previews/zh-CN/compact.webp)
 *交互式智能 `/compact`：实时 `84.2k → 14.2k (≈−83%)` 收益表、当前路由模型、彩色主题标签以及逐主题 `保留 / 简述 / 丢弃` 分拣。*
@@ -150,7 +151,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🌍 4. 12 种语言、原生 IDE 主题、`5h/1w` 额度与日常体验
 
-- **12 种语言原生 IDE 与插件翻译（`0` 密钥）：** `EN`、`RU`、`UK`、`DE`、`ES`、`FR`、`PT-BR`、`TR`、`ZH-CN`、`ZH-TW`、`JA`、`KO`（`10,000+` 条 UI 与插件词条，自动检测系统语言，按需懒加载至 IndexedDB，100% CI 校验）。
+- **12 种语言原生 IDE、127 款插件与 71 份 `README.md` 翻译（`0` 密钥）：** `EN`、`RU`、`UK`、`DE`、`ES`、`FR`、`PT-BR`、`TR`、`ZH-CN`、`ZH-TW`、`JA`、`KO`（`11,196` 条基础词条 + `11` 个包含 `1,043` 个复数感知模板与 `1,629` 个保留行内格式文本块的离线懒加载语言包，面向未收录插件的 Anti-Frankenstein 防护、自动检测系统语言、IndexedDB `rev 9` 缓存，100% CI 校验）。
 - **实时原生 IDE 主题与切换器：** 自动适配每一种亮色与暗色 AntiGravity 主题（含自定义强调色），并支持随时一键切回经典 CrossMem 祖母绿配色。
 - **常驻可见的 `5h / 1w` 模型额度条**（由 [@BasimovIF-AI](https://github.com/BasimovIF-AI) 贡献）：模型选择器旁实时显示 `5h` 与 `1w` 用量条，切换模型时即时同步。
 - **本地对话书签（`🔖`）：** 在主对话与 `/btw` 侧边分支中标记关键提问和回答，一键跳转定位。
@@ -163,7 +164,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ![多语言本地化 KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
 
-[![在 YouTube 观看演示视频（12 种语言）](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![在 YouTube 观看演示视频（12 种语言）](https://img.youtube.com/vi/ZRVDhSiAtB8/maxresdefault.jpg)](https://www.youtube.com/watch?v=ZRVDhSiAtB8)
 
 </details>
 
@@ -205,7 +206,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | 文件 / 目录 | 用途 |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | 零依赖模块化 UI 构建器（与 `version.json` 同步），用于组装 `localization_injected.js`。 |
-| [`locales/`](../locales/) | 10 个懒加载语言包（每个包含 `10,000+` 词条，100% CI 校验）。 |
+| [`locales/`](../locales/) | 10 份基础语言词典（每份 `11,196` 条词条）+ [`locales/packs/`](../locales/packs/)（11 个离线懒加载语言包，含 `1,043` 个复数感知模板与 `1,629` 个文本块，覆盖 71 份插件 README，100% CI 校验）。 |
 | [`index.js`](../index.js) | 运行在 `127.0.0.1:39228` 的本地 MCP 服务器、Hot Backend Handoff 守护进程、Stable/Beta 自动更新器、Context X-Ray、搜索与 CrossMem API。 |
 | [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 内嵌的 [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) 桥接层（原生项目、分支合并、Chronicle、智能 `/compact`、ONNX 代理、统一 Core Daemon）。 |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | 经 V8 校验的安全 `app.asar` 修补器、由 Explorer 拉起的托盘退出替换器，以及验证 Google 签名的 macOS 更新器。 |

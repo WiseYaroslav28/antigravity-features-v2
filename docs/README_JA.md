@@ -9,7 +9,7 @@
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-言語ネイティブ-ide-テーマ5h1w-クォータ--日常-ux)
 [![Hot Backend Handoff](https://img.shields.io/badge/Updates-Hot%20Backend%20Handoff%20(0%20Restart)-10b981.svg)](#-シームレス更新hot-backend-handoff-stable--beta-チャンネル)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=ZRVDhSiAtB8)
 
 <p align="center">
   <strong>🌐 README 言語 (12):</strong><br/>
@@ -28,7 +28,7 @@
 </p>
 
 > **CrossMem を同梱した、Google AntiGravity 2.0（Windows / macOS / Linux）向け 100% ローカル動作モジュラーツールキット。**
-> 導入直後から（API キー `0` 個で）：12 言語 UI＆プラグイン翻訳、リアルタイムの **ネイティブ IDE テーマ / CrossMem デフォルト** 配色同期、5 IDE 横断 `<50 ms` 検索（さらにオフライン PDF/DOCX/XLSX/Markdown 解析＆CPU `EmbeddingGemma 2` ベクトル）、デュアル `5h/1w` クォータバー、Context X-Ray、ローカルブックマーク（メインチャット＆ `/btw` ブランチ対応）、Wrapped 2026、自己診断がすべて動作します。さらに無料の Gemini API キー、IDE CLI、またはローカル Ollama を 60 秒で接続すれば、**AI プロジェクトメモリ（「Chronicle」）**、**睡眠統合（「Tidy Memory」）**、**先回り矛盾ガード**、**対話型スマート `/compact`** を有効化できます。
+> 導入直後から（API キー `0` 個で）：完全な 12 言語 AntiGravity `2.41.1` UI、全 **127 個のマーケットプレイスプラグイン＆ 71 個のプラグイン `README.md` ファイル**（`11,196` キー ＋ Anti-Frankenstein ガード付き 11 個の遅延オフラインパック）、リアルタイムの **ネイティブ IDE テーマ / CrossMem デフォルト** 配色同期、5 IDE 横断 `<50 ms` 検索（さらにオフライン PDF/DOCX/XLSX/Markdown 解析＆CPU `EmbeddingGemma 2` ベクトル）、デュアル `5h/1w` クォータバー、Context X-Ray、ローカルブックマーク（メインチャット＆ `/btw` ブランチ対応）、Wrapped 2026、自己診断がすべて動作します。さらに無料の Gemini API キー、IDE CLI、またはローカル Ollama を 60 秒で接続すれば、**AI プロジェクトメモリ（「Chronicle」）**、**睡眠統合（「Tidy Memory」）**、**先回り矛盾ガード**、**対話型スマート `/compact`** を有効化できます。
 
 ---
 
@@ -38,9 +38,10 @@
 - **OpenAI Codex Desktop / CLI、Claude Code / Desktop、OpenCode、Kiro IDE、または Cursor のみをお使いですか** *（AntiGravity 未使用）*？ 代わりにスタンドアロン版の [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) をインストールしてください — 同じ `~/.crossmem/memory.db` 頭脳と 1:1 同一 UI を AntiGravity 非依存で利用できます。
 
 ### ✨ 最新のハイライト *（全変更履歴は [GitHub Releases](https://github.com/WiseYaroslav28/antigravity-features-v2/releases) を参照）*
-- **Day-1 `Gemini Decision 2` ＋ デュアル 20K 無料枠 ＆ ゼロちらつき統一 UI：** 同梱 CrossMem のレーダー（`When2Call`）、検索リランク（上位 24 件）、スマート `/compact`（`choice` ＋ 較正済み `confidence`）、マルチモーダル **Media Gate**、睡眠中の矛盾監査、および `gemini_decide` MCP ツールを **`gemini-decision-2`**（カード 106 件で `665 ms` vs `1,175 ms`、`1.77x` 高速化）へアップグレードし、**`gemini-decision-1`** への自動フォールバック（**キー 1 本あたり最大 20,000 req/日 無料**）に対応。プロジェクトメモリコントローラーの統合（開閉時のちらつきゼロ）、ショートカット再クリックによるトレイからのウィンドウ復元、IDE ごとのモジュール ON/OFF トグル＋タスク別 12 言語 **`Off`** 設定を追加しました。
+- **AntiGravity `2.41.1` 完全 12 言語化、127 プラグイン ＆ 71 `README.md` 遅延オフラインパック：** 全 12 言語を **`11,196` 個の静的キー**（`locales/*.json` `rev 11`：AntiGravity `2.41.1`、ターミナル、Swarm Board、`plugin.json` / `suggestedPrompts` / `SKILL.md` / コマンド / ルールを含む全 **127 個のマーケットプレイスプラグイン**を網羅）へ拡張し、さらに全 **71 個のプラグイン `README.md` ファイル**とリッチテキスト UI リンク向けの **`1,043` 個の複数形対応動的テンプレート**および **`1,629` 個のインライン保持ブロック**を備えた **11 個の遅延オフラインロケールパック**（`locales/packs/pack-<lang>.json`、各 `419–603 KB`、IndexedDB `rev 9` キャッシュ、`innerHTML` 不使用、クリック可能な `<a>`/`<code>`、英語への 0 ms ホットスワップ切替）を追加しました。あわせて、未収録の将来プラグイン README が混成言語にならずきれいな英語のまま維持される **Anti-Frankenstein ガード**、モーダルプラグインカード検出、Unicode 省略記号（`Working…`）修正、`app.asar` 内ロシア語システムトレイ対応、`backendApiVersion 26` を実装しています。
+- **Day-1 `Gemini Decision 2` ＋ デュアル 20K 無料枠 ＆ ゼロちらつき統一 UI：** 同梱 CrossMem のレーダー（`When2Call`）、検索リランク（上位 24 件）、スマート `/compact`（`choice` ＋ 較正済み `confidence` ＋ `i` 推奨根拠ツールチップ）、マルチモーダル **Media Gate**、睡眠中の矛盾監査、および `gemini_decide` MCP ツールを **`gemini-decision-2`**（カード 106 件で `665 ms` vs `1,175 ms`、`1.77x` 高速化）へアップグレードし、**`gemini-decision-1`** への自動フォールバック（**キー 1 本あたり最大 20,000 req/日 無料**）に対応。プロジェクトメモリコントローラーの統合（開閉時のちらつきゼロ）、ショートカット再クリックによるトレイからのウィンドウ復元、IDE ごとのモジュール ON/OFF トグル＋タスク別 12 言語 **`Off`** 設定を追加しました。
 - **ネイティブ AntiGravity テーマパレット、ライブ切替、macOS ネイティブショートカット（[@MrRay57](https://github.com/MrRay57) 氏による [PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) & [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10)）：** トップバー、ポップオーバー、CrossMem メニュー、ロゴ、ステータスラベル、グラデーション、プロフィールバナーが AntiGravity の現在のライト/ダークテーマ色とアクセント（`--primary`）に自動追従。**ボタン＆ウィジェット**には 12 言語対応の **「IDE テーマ / CrossMem デフォルト」** ライブ切替を追加しました。macOS ではネイティブ `⌘⇧F` / `⌘Q` ショートカットヒントが表示され、同梱 CrossMem は `ChatGPT.app` 内の新しい macOS Codex ビルドも検出します。
-- **100% 統一された 12 言語ローカライズ ＆ ローカル ONNX 推論ブローカー：** 厳格な CI i18n ガードのもと両リポジトリからハードコードされた二言語フォールバックを全廃（12 言語で `10,000+` の AntiGravity UI/プラグインキー＋全 CrossMem コントロールを網羅）。Core Daemon（`127.0.0.1:39229`、キュータイマー一時停止付き）内に共有 FIFO ONNX キューとストリーミング CLI 活動ウォッチドッグを追加し、Claude Code/Desktop をベータから主要サポートへ昇格しました。
+- **100% 統一された 12 言語ローカライズ ＆ ローカル ONNX 推論ブローカー：** 厳格な CI i18n ガードのもと両リポジトリからハードコードされた二言語フォールバックを全廃（12 言語で `11,196` のベース AntiGravity UI/プラグインキー＋ `11` 個の遅延オフラインパック＋全 CrossMem コントロールを網羅）。Core Daemon（`127.0.0.1:39229`、キュータイマー一時停止付き）内に共有 FIFO ONNX キューとストリーミング CLI 活動ウォッチドッグを追加し、Claude Code/Desktop をベータから主要サポートへ昇格しました。
 - **統合 60 秒オンボーディング、Remote-SSH MCP サイドカー、堅牢なインストーラー：** `install.ps1` / `install.sh` が CrossMem と完全に同じセットアップパイプライン（`setup`、オフライン `index`、`daemon start`、初回セットアップウィザード）を実行。無料の Gemini API キーを追加するだけで即座に `every_turn` メモリ＆ `gemini-decision-2` リランクが有効になります。Remote-SSH ウィンドウ（`--agy-backend=ssh`、[Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)）は Electron セキュリティを迂回せず公式 `plugin://` MCP App サイドカーを保持し、Windows/macOS インストーラーは `git fetch + reset --hard`、Job Object 外での Explorer COM `ShellWindows` 再起動、`\\?\` 長いパス展開、プロキシ対応 `curl` 更新を強化しました（[Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)）。
 
 <details>
@@ -89,7 +90,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 | レイヤー | API キー / AI は必要？ | 動作する機能 |
 | :--- | :---: | :--- |
-| **導入直後からすぐ使える（即時）** | **不要（`0` キー）** | 完全な 12 言語 AntiGravity UI＆プラグイン翻訳、ライブ **ネイティブ IDE テーマ / CrossMem デフォルト** 配色一致、`<50 ms` クロス IDE 検索（`FTS5` + グラフ + CPU `EmbeddingGemma 2`）、オフライン **PDF/DOCX/XLSX/Markdown** 索引、デュアル `5h/1w` クォータバー、Context X-Ray（`%`）、メイン＆ `/btw` ブックマーク、チャット幅プリセット、Wrapped 2026、自己診断。 |
+| **導入直後からすぐ使える（即時）** | **不要（`0` キー）** | 完全な 12 言語 AntiGravity `2.41.1` UI、全 **127 プラグイン＆ 71 `README.md` ファイル**（`11,196` キー ＋ 11 個の遅延オフラインパック）、ライブ **ネイティブ IDE テーマ / CrossMem デフォルト** 配色一致、`<50 ms` クロス IDE 検索（`FTS5` + グラフ + CPU `EmbeddingGemma 2`）、オフライン **PDF/DOCX/XLSX/Markdown** 索引、デュアル `5h/1w` クォータバー、Context X-Ray（`%`）、メイン＆ `/btw` ブックマーク、チャット幅プリセット、Wrapped 2026、自己診断。 |
 | **AI メモリ ＆ 圧縮（60 秒セットアップ）** | **必要** *（無料 Gemini API、IDE CLI、またはローカル Ollama）* | 5 IDE 横断でプロジェクトカードを抽出・注入する **自動プロジェクトメモリ（「Chronicle」）**、**睡眠統合（「Tidy Memory」）**、**先回り矛盾ガード**、**対話型スマート `/compact`**、`~0.3 s` **高精度検索リランク**（`gemini-decision-2` ＋ `gemini-decision-1` 予備）。 |
 
 ### 初回起動ステップ・バイ・ステップ
@@ -141,7 +142,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 **なぜ必要か：** 標準の自動圧縮は裏側で静かに要約するため、重要なルールまで抜け落ちてしまうことがよくあります。
 - **リアルタイム Context X-Ray（`<4 ms`）：** コンパクトなトップバーメーター（`42%`）＋内訳（`Base / Chat / Tools / Media`）、アクティブモデル、キャッシュヒット率、カスタマイズ可能な警告しきい値（`50%–95%`）。
-- **対話型スマート `/compact` ＆ `/smartcompact` スラッシュメニュー：** `/sm` と入力するかコンテキストバーをクリックして、原子的テーゼ＋遅延メディア `L0` 説明を抽出し、リアルタイム削減率プレビュー（`75–89%`）を見ながらトピックごとに **`保持 / 要約 / 除外`** を選んでクリーンな圧縮や無損失ハンドオフを実行できます。
+- **対話型スマート `/compact` ＆ `/smartcompact` スラッシュメニュー：** `/sm` と入力するかコンテキストバーをクリックして、原子的テーゼ＋遅延メディア `L0` 説明を抽出し、トピックごとに **`i` 推奨根拠** を確認しながらリアルタイム削減率プレビュー（`75–89%`）を見て **`保持 / 要約 / 除外`** を選び、クリーンな圧縮や無損失ハンドオフを実行できます。
 
 ![AntiGravity Features 対話型スマート Compact (ja)](../assets/previews/ja/compact.webp)
 *対話型スマート `/compact`：リアルタイム削減メーター `84.2k → 14.2k (≈−83%)`、使用中ルーティングモデル、色分けトピックタグ、トピック別 `保持 / 要約 / 除外` 仕分け。*
@@ -150,7 +151,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🌍 4. 12 言語、ネイティブ IDE テーマ、`5h/1w` クォータ ＆ 日常 UX
 
-- **12 言語ネイティブ IDE ＆ プラグイン翻訳（キー不要）：** `EN`、`RU`、`UK`、`DE`、`ES`、`FR`、`PT-BR`、`TR`、`ZH-CN`、`ZH-TW`、`JA`、`KO`（`10,000+` の UI＆プラグインキー、OS 自動検出、IndexedDB への遅延読み込み、100% CI 保護）。
+- **12 言語ネイティブ IDE、127 プラグイン ＆ 71 `README.md` 翻訳（キー不要）：** `EN`、`RU`、`UK`、`DE`、`ES`、`FR`、`PT-BR`、`TR`、`ZH-CN`、`ZH-TW`、`JA`、`KO`（`11,196` のベースキー ＋ `1,043` の複数形対応テンプレート＆ `1,629` のインライン保持ブロックを含む `11` 個の遅延オフラインパック、未収録プラグイン向けの Anti-Frankenstein ガード、OS 自動検出、IndexedDB `rev 9` キャッシュ、100% CI 保護）。
 - **ライブ ネイティブ IDE テーマ ＆ 切替スイッチ：** AntiGravity のあらゆるライト/ダークテーマ（カスタムアクセントカラー含む）に自動適応し、好みに応じていつでも 1 クリックでクラシック CrossMem エメラルドへ戻せます。
 - **常時表示の `5h / 1w` モデルクォータバー**（[@BasimovIF-AI](https://github.com/BasimovIF-AI) 氏による）：モデル切替に即座に連動するライブ `5h` および `1w` 使用量バーをモデル選択欄のすぐ隣に表示。
 - **ローカルチャットブックマーク（`🔖`）：** メインチャットと `/btw` サイドブランチの両方で重要なプロンプトや回答をマークし、1 クリックでジャンプ移動。
@@ -163,7 +164,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ![多言語ローカライズ KO, DE, FR, PT-BR](../assets/preview-multilang-more.png)
 
-[![YouTube で解説動画を見る（12 言語対応）](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![YouTube で解説動画を見る（12 言語対応）](https://img.youtube.com/vi/ZRVDhSiAtB8/maxresdefault.jpg)](https://www.youtube.com/watch?v=ZRVDhSiAtB8)
 
 </details>
 
@@ -205,7 +206,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | ファイル / フォルダ | 用途 |
 | :--- | :--- |
 | [`src/`](../src/) + [`build.cjs`](../build.cjs) | `localization_injected.js` を組み立てる依存関係ゼロのモジュラー UI ビルダー（`version.json` と同期）。 |
-| [`locales/`](../locales/) | 遅延読み込みされる 10 個のロケールパック（各 `10,000+` 用語、100% CI チェック済み）。 |
+| [`locales/`](../locales/) | 10 個のベースロケール辞書（各 `11,196` キー） ＋ [`locales/packs/`](../locales/packs/)（71 個のプラグイン README 用 `1,043` 複数形対応テンプレート＆ `1,629` ブロックを備えた 11 個の遅延オフラインパック、100% CI チェック済み）。 |
 | [`index.js`](../index.js) | ローカル MCP サーバー、Hot Backend Handoff デーモン、Stable/Beta 自動アップデーター、Context X-Ray、検索＆ CrossMem API（`127.0.0.1:39228`）。 |
 | [`crossmem_bridge.js`](../crossmem_bridge.js) + [`modules.json`](../modules.json) | 組み込み [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) ブリッジ（ネイティブプロジェクト、ブランチマージ、Chronicle、スマート `/compact`、ONNX ブローカー、統合 Core Daemon）。 |
 | [`auto_patcher.cjs`](../auto_patcher.cjs) / [`exit_patcher.cjs`](../exit_patcher.cjs) / [`mac_updater.cjs`](../mac_updater.cjs) | V8 検証済みの安全な `app.asar` パッチャー、Explorer 経由トレイ終了スワッパー、macOS Google 署名検証済みアップデーター。 |
