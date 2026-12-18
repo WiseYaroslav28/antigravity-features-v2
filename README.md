@@ -9,7 +9,7 @@
 [![Languages](https://img.shields.io/badge/languages-12%20(OS%20Auto--Detect)-8b5cf6.svg)](#-4-12-languages-native-ide-theme-5h1w-quotas--daily-ux)
 [![Hot Backend Handoff](https://img.shields.io/badge/Updates-Hot%20Backend%20Handoff%20(0%20Restart)-10b981.svg)](#-seamless-updates-hot-backend-handoff--stable--beta-channels)
 [![Donate Tribute](https://img.shields.io/badge/💜_Support_/_Поддержать-Tribute-a855f7.svg)](https://web.tribute.tg/d/Wiv)
-[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![YouTube Demo](https://img.shields.io/badge/YouTube-Demo%20(12%20Languages)-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=ZRVDhSiAtB8)
 
 <p align="center">
   <strong>🌐 README Languages (12):</strong><br/>
@@ -28,7 +28,7 @@
 </p>
 
 > **A 100% local modular toolkit for Google AntiGravity 2.0 (Windows, macOS & Linux) with bundled CrossMem.**
-> Out of the box (`0` API keys): 12-language UI & plugin translation, live **Native IDE Theme / CrossMem Default** palette matching, `<50 ms` cross-IDE search across 5 IDEs (plus offline PDF/DOCX/XLSX/Markdown parsing & CPU `EmbeddingGemma 2` vectors), dual `5h/1w` quota bars, Context X-Ray, local Bookmarks (main chat & `/btw` branches), Wrapped 2026, and Self-Diagnostics. In 60 seconds with a free Gemini API key, IDE CLI, or local Ollama: activate **AI Project Memory («Chronicle»)**, **Sleep Consolidation («Tidy Memory»)**, **Proactive Contradiction Guard**, and **interactive Smart `/compact`**.
+> Out of the box (`0` API keys): full 12-language AntiGravity `2.41.1` UI, all **127 Marketplace plugins & 71 plugin `README.md` files** (`11,196` keys + 11 lazy offline packs with Anti-Frankenstein guard), live **Native IDE Theme / CrossMem Default** palette matching, `<50 ms` cross-IDE search across 5 IDEs (plus offline PDF/DOCX/XLSX/Markdown parsing & CPU `EmbeddingGemma 2` vectors), dual `5h/1w` quota bars, Context X-Ray, local Bookmarks (main chat & `/btw` branches), Wrapped 2026, and Self-Diagnostics. In 60 seconds with a free Gemini API key, IDE CLI, or local Ollama: activate **AI Project Memory («Chronicle»)**, **Sleep Consolidation («Tidy Memory»)**, **Proactive Contradiction Guard**, and **interactive Smart `/compact`**.
 >
 > **🇷🇺 Ищете русификатор, память проекта и инструменты для Google AntiGravity 2.0?** 👉 [**Читать полное руководство на русском**](docs/README_RU.md)
 
@@ -40,9 +40,10 @@
 - **Only using OpenAI Codex Desktop / CLI, Claude Code / Desktop, OpenCode, Kiro IDE, or Cursor** *(without AntiGravity)*? Install standalone [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) instead — same `~/.crossmem/memory.db` brain, same 1-in-1 UI, zero AntiGravity dependency.
 
 ### ✨ Latest Highlights *(see full changelog in [GitHub Releases](https://github.com/WiseYaroslav28/antigravity-features-v2/releases))*
-- **Day-1 `Gemini Decision 2` + Dual 20K Free RPD & Unified Zero-Flicker UI:** Upgrades bundled CrossMem Radar (`When2Call`), Search Rerank (top-24), Smart `/compact` (`choice` + calibrated `confidence`), multimodal **Media Gate**, Sleep contradiction audits, and `gemini_decide` MCP tool to **`gemini-decision-2`** (`665 ms` vs `1,175 ms` on 106 cards, `1.77x` faster) with automatic fallback to **`gemini-decision-1`** (up to **20,000 free req/day per key**); unifies Project Memory controllers (zero opening flicker), restores windows from tray on shortcut re-click, and adds per-IDE module toggles + 12-language **`Off`** per task.
+- **Complete 12-Language AntiGravity `2.41.1`, 127 Plugins & 71 `README.md` Lazy Offline Packs:** Expanded all 12 languages to **`11,196` static keys** (`locales/*.json` `rev 11`, covering AntiGravity `2.41.1`, terminal, Swarm Board, and all **127 Marketplace plugins** including `plugin.json`, `suggestedPrompts`, `SKILL.md`, commands, and rules) plus **11 lazy offline locale packs** (`locales/packs/pack-<lang>.json`, `419–603 KB` each, cached in IndexedDB `rev 9`) with **`1,043` plural-aware dynamic templates** and **`1,629` inline-preserving blocks** for all **71 plugin `README.md` files** and rich-text UI links (zero `innerHTML`, clickable `<a>`/`<code>`, 0 ms hot-swap back to EN); added an **Anti-Frankenstein Guard** (unseen future plugin READMEs stay clean English instead of mixed-language fragments), modal plugin card detection, Unicode ellipsis (`Working…`) fix, Russian system tray localization in `app.asar`, and `backendApiVersion 26`.
+- **Day-1 `Gemini Decision 2` + Dual 20K Free RPD & Unified Zero-Flicker UI:** Upgrades bundled CrossMem Radar (`When2Call`), Search Rerank (top-24), Smart `/compact` (`choice` + calibrated `confidence` + `i` rationale tooltip), multimodal **Media Gate**, Sleep contradiction audits, and `gemini_decide` MCP tool to **`gemini-decision-2`** (`665 ms` vs `1,175 ms` on 106 cards, `1.77x` faster) with automatic fallback to **`gemini-decision-1`** (up to **20,000 free req/day per key**); unifies Project Memory controllers (zero opening flicker), restores windows from tray on shortcut re-click, and adds per-IDE module toggles + 12-language **`Off`** per task.
 - **Native AntiGravity Theme Palette, Live Switcher & Native macOS Shortcuts ([PR #30](https://github.com/WiseYaroslav28/antigravity-features-v2/pull/30) & [crossmem#10](https://github.com/WiseYaroslav28/crossmem/pull/10) by [@MrRay57](https://github.com/MrRay57)):** The topbar, popovers, CrossMem Menu, logo, status labels, gradients, and profile banner now automatically match AntiGravity's active light/dark theme colors and accent (`--primary`), with a live 12-language **«IDE theme / CrossMem default»** switcher in **Buttons & Widgets**; macOS shows native `⌘⇧F` / `⌘Q` shortcut hints; and bundled CrossMem detects newer macOS Codex builds inside `ChatGPT.app`.
-- **100% Unified 12-Language Localization & Local ONNX Inference Broker:** Eliminated all hardcoded bilingual fallbacks across both repos under strict CI i18n guards (`10,000+` AntiGravity UI/plugin keys + every CrossMem control across 12 languages), added a shared FIFO ONNX queue inside Core Daemon (`127.0.0.1:39229`, paused queue timers) and streaming CLI activity watchdog, and promoted Claude Code/Desktop out of Beta.
+- **100% Unified 12-Language Localization & Local ONNX Inference Broker:** Eliminated all hardcoded bilingual fallbacks across both repos under strict CI i18n guards (`11,196` base AntiGravity UI/plugin keys + `11` lazy offline packs + every CrossMem control across 12 languages), added a shared FIFO ONNX queue inside Core Daemon (`127.0.0.1:39229`, paused queue timers) and streaming CLI activity watchdog, and promoted Claude Code/Desktop out of Beta.
 - **Unified 60-Second Onboarding, Remote-SSH MCP Sidecar & Bulletproof Installers:** `install.ps1` / `install.sh` now run the exact same CrossMem setup pipeline (`setup`, offline `index`, `daemon start`, fresh-install Setup Wizard); adding a free Gemini API key immediately activates `every_turn` memory & `gemini-decision-2` reranking; Remote-SSH windows (`--agy-backend=ssh`, [Issue #20](https://github.com/WiseYaroslav28/antigravity-features-v2/issues/20)) preserve the official `plugin://` MCP App sidecar without bypassing Electron security; and Windows/macOS installers harden `git fetch + reset --hard`, Explorer COM `ShellWindows` restart out of Job Objects, `\\?\` long-path extraction, and proxy-aware `curl` updates ([Issues #25–#29](https://github.com/WiseYaroslav28/antigravity-features-v2/issues)).
 
 <details>
@@ -91,7 +92,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 | Layer | Needs API Key / AI? | What Works |
 | :--- | :---: | :--- |
-| **Out of the Box (Immediate)** | **No (`0` keys)** | Full 12-language AntiGravity UI & plugin translation, live **Native IDE Theme / CrossMem Default** matching, `<50 ms` cross-IDE search (`FTS5` + Graph + CPU `EmbeddingGemma 2`), offline **PDF/DOCX/XLSX/Markdown** indexing, dual `5h/1w` quota bars, Context X-Ray (`%`), main + `/btw` Bookmarks, Chat Width presets, Wrapped 2026, and Self-Diagnostics. |
+| **Out of the Box (Immediate)** | **No (`0` keys)** | Full 12-language AntiGravity `2.41.1` UI, all **127 plugins & 71 `README.md` files** (`11,196` keys + 11 lazy offline packs), live **Native IDE Theme / CrossMem Default** matching, `<50 ms` cross-IDE search (`FTS5` + Graph + CPU `EmbeddingGemma 2`), offline **PDF/DOCX/XLSX/Markdown** indexing, dual `5h/1w` quota bars, Context X-Ray (`%`), main + `/btw` Bookmarks, Chat Width presets, Wrapped 2026, and Self-Diagnostics. |
 | **AI Memory & Compaction (60s Setup)** | **Yes** *(Free Gemini API, IDE CLI, or local Ollama)* | **Automatic Project Memory («Chronicle»)** capturing & injecting project cards across 5 IDEs, **Sleep Consolidation («Tidy Memory»)**, **Proactive Contradiction Guard**, **Interactive Smart `/compact`**, and `~0.3 s` **Precision Search Rerank** (`gemini-decision-2` + `gemini-decision-1` reserve). |
 
 ### Step-by-Step First Launch
@@ -143,7 +144,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 **Why you need it:** Built-in auto-compact silently summarizes behind closed doors and often drops critical rules.
 - **Live Context X-Ray (`<4 ms`):** Compact topbar meter (`42%`) + breakdown (`Base / Chat / Tools / Media`), active model, cache hit rate, and customizable warning threshold (`50%–95%`).
-- **Interactive Smart `/compact` & `/smartcompact` Slash Menu:** Type `/sm` or click the context bar to extract atomic theses + lazy media `L0` descriptions, choose **`Keep / Brief / Drop`** per topic with live savings preview (`75–89%`), and trigger a clean compact or lossless Handoff.
+- **Interactive Smart `/compact` & `/smartcompact` Slash Menu:** Type `/sm` or click the context bar to extract atomic theses + lazy media `L0` descriptions, inspect the **`i` recommendation rationale** per topic, choose **`Keep / Brief / Drop`** with live savings preview (`75–89%`), and trigger a clean compact or lossless Handoff.
 
 ![AntiGravity Features Interactive Smart Compact (en)](assets/previews/en/compact.webp)
 *Interactive Smart `/compact`: live `84.2k → 14.2k (≈−83%)` savings meter, active routed model, colored topic tags, and per-topic `Keep / Brief / Drop` triage.*
@@ -152,7 +153,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ## 🌍 4. 12 Languages, Native IDE Theme, `5h/1w` Quotas & Daily UX
 
-- **12-Language Native IDE & Plugin Translation (`0` keys):** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`10,000+` UI & plugin keys, OS auto-detection, lazy-loaded into IndexedDB, 100% CI-guarded).
+- **12-Language Native IDE, 127 Plugins & 71 `README.md` Translation (`0` keys):** `EN`, `RU`, `UK`, `DE`, `ES`, `FR`, `PT-BR`, `TR`, `ZH-CN`, `ZH-TW`, `JA`, `KO` (`11,196` base keys + `11` lazy offline packs with `1,043` plural-aware templates & `1,629` inline-preserving blocks, Anti-Frankenstein guard for unseen plugins, OS auto-detection, IndexedDB `rev 9` cache, 100% CI-guarded).
 - **Live Native IDE Theme & Switcher:** Automatically adapts to every light and dark AntiGravity theme (including custom accent colors), with a 1-click toggle back to classic CrossMem emerald whenever you prefer.
 - **Always-Visible `5h / 1w` Model Quota Bars** (by [@BasimovIF-AI](https://github.com/BasimovIF-AI)): Live `5h` and `1w` usage bars right next to the model selector, synced instantly when switching models.
 - **Local Chat Bookmarks (`🔖`):** Flag key prompts and answers in both the main chat and `/btw` side branches for 1-click jump navigation.
@@ -165,7 +166,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 
 ![Multi-Language Localization KO, DE, FR, PT-BR](assets/preview-multilang-more.png)
 
-[![Watch Walkthrough on YouTube (12 Languages)](https://img.youtube.com/vi/pFqSHtb3S3g/maxresdefault.jpg)](https://www.youtube.com/watch?v=pFqSHtb3S3g)
+[![Watch Walkthrough on YouTube (12 Languages)](https://img.youtube.com/vi/ZRVDhSiAtB8/maxresdefault.jpg)](https://www.youtube.com/watch?v=ZRVDhSiAtB8)
 
 </details>
 
@@ -207,7 +208,7 @@ curl -fsSL https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features
 | File / Folder | Purpose |
 | :--- | :--- |
 | [`src/`](src/) + [`build.cjs`](build.cjs) | Zero-dependency modular UI builder (`version.json`-synced) assembling `localization_injected.js`. |
-| [`locales/`](locales/) | 10 lazy-loaded locale packs (`10,000+` terms each, 100% CI-checked). |
+| [`locales/`](locales/) | 10 base locale dictionaries (`11,196` keys each) + [`locales/packs/`](locales/packs/) (11 lazy offline packs with `1,043` plural-aware templates & `1,629` blocks for 71 plugin READMEs, 100% CI-checked). |
 | [`index.js`](index.js) | Local MCP server, Hot Backend Handoff daemon, Stable/Beta auto-updater, Context X-Ray, Search & CrossMem APIs on `127.0.0.1:39228`. |
 | [`crossmem_bridge.js`](crossmem_bridge.js) + [`modules.json`](modules.json) | Embedded [**CrossMem**](https://github.com/WiseYaroslav28/crossmem) bridge (native projects, branch merge, Chronicle, Smart `/compact`, ONNX broker, unified Core Daemon). |
 | [`auto_patcher.cjs`](auto_patcher.cjs) / [`exit_patcher.cjs`](exit_patcher.cjs) / [`mac_updater.cjs`](mac_updater.cjs) | Safe V8-validated `app.asar` patcher, Explorer-launched tray-quit swapper, and macOS Google-signature-verified updater. |
