@@ -125,3 +125,72 @@ test('AGY i18n Guard: all 11 lazy locale packs (templates + 71 plugin READMEs) h
     }
   }
 });
+
+test('AGY i18n Guard: auto_patcher.cjs 12-language main-process tray & menu module is ASCII-only and switches dynamically across all 12 locales', () => {
+  const os = require('node:os');
+  const apSrc = fs.readFileSync(path.join(ROOT, 'auto_patcher.cjs'), 'utf8');
+  const startFn = apSrc.indexOf('function serializeAsciiJsObject(');
+  const endFn = apSrc.indexOf('function contextMenuRuMap(', startFn);
+  const startMain = apSrc.indexOf('const NATIVE_MAIN_I18N_12 =');
+  const endMain = apSrc.indexOf('function detectUnpackedDirs(', startMain);
+  assert.ok(startFn >= 0 && endFn > startFn && startMain >= 0 && endMain > startMain, 'Main i18n helper anchors missing in auto_patcher.cjs');
+
+  const sb = {};
+  vm.runInNewContext(
+    apSrc.slice(startFn, endFn) + '\n' + apSrc.slice(startMain, endMain) + '\nthis.modSrc = buildMainI18nModuleSource(); this.dict12 = NATIVE_MAIN_I18N_12;',
+    sb
+  );
+  assert.doesNotMatch(sb.modSrc, /[^\x00-\x7f]/, 'Generated __ag_main_i18n.js must be pure ASCII (\\uXXXX)');
+  const enKeys = Object.keys(sb.dict12.en).sort();
+  assert.ok(enKeys.length >= 30, `Expected >=30 native main keys, got ${enKeys.length}`);
+  for (const lang of REQUIRED_12) {
+    assert.ok(sb.dict12[lang], `Missing ${lang} in NATIVE_MAIN_I18N_12`);
+    assert.deepEqual(Object.keys(sb.dict12[lang]).sort(), enKeys, `Key parity mismatch in NATIVE_MAIN_I18N_12[${lang}]`);
+  }
+
+  // Evaluate generated module against a temporary app_storage.json
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-main-i18n-'));
+  const storagePath = path.join(tmpDir, 'app_storage.json');
+  try {
+    const mod = { exports: {} };
+    const fn = new Function('require', 'module', 'exports', 'process', sb.modSrc);
+    fn((id) => (id === 'electron' ? { app: null } : require(id)), mod, mod.exports, process);
+    const api = mod.exports;
+
+    const setLang = (lang) => {
+      fs.writeFileSync(storagePath, JSON.stringify({ agy_ui_lang: lang }), 'utf8');
+      api._resetCacheForTest(storagePath);
+    };
+
+    setLang('en');
+    assert.equal(api.getLang(), 'en');
+    assert.equal(api.t('stop_all_agents'), 'Stop all desktop agents');
+    assert.equal(api.agentsRunning(0), 'No agents running');
+    assert.equal(api.agentsRunning(1), '1 agent running');
+    assert.equal(api.agentsRunning(3), '3 agents running');
+
+    setLang('ru');
+    assert.equal(api.t('review_in_hub'), 'Открыть в Hub');
+    assert.equal(api.agentsRunning(1), '1 активный агент');
+    assert.equal(api.agentsRunning(2), '2 активных агента');
+    assert.equal(api.agentsRunning(5), '5 активных агентов');
+
+    setLang('uk');
+    assert.equal(api.agentsRunning(2), '2 активні агенти');
+    assert.equal(api.agentsRunning(5), '5 активних агентів');
+
+    setLang('de');
+    assert.equal(api.t('new_window'), 'Neues Fenster');
+    assert.equal(api.t('open_app', 'Antigravity'), 'Antigravity öffnen');
+    assert.equal(api.agentsRunning(2), '2 Agents aktiv');
+
+    setLang('ja');
+    assert.match(api.t('stop_all_agents'), /デスクトップ/);
+    assert.match(api.agentsRunning(3), /3/);
+
+    setLang('zh-TW');
+    assert.match(api.t('agent'), /代理程式/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

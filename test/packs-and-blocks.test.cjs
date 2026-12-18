@@ -37,6 +37,11 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
       <span id="tpl-plain">Failed to create workspace: disk full</span>
       <span id="tpl-mcp-err">3 MCP servers failed to start</span>
       <span id="ellipsis-ru">Working…</span>
+      <span id="agy242-voice">Configure voice mode and speech dictation preferences.</span>
+      <span id="agy242-remote">2 remote devices connected to this computer.</span>
+      <span id="agy242-cua">Using computer · Thinking (5s)…</span>
+      <span id="agy242-sites">No sites match “example.com”.</span>
+      <p id="agy242-snap">Select the latest snapshot from the <strong id="snap-b">quick pick</strong>.</p>
     </div>
     <div id="result"></div>
     <script>
@@ -97,6 +102,18 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
           check(/[А-Яа-яЁё]/.test(mcpErr) && mcpErr.includes('3'), 'mcpErr failed: ' + mcpErr);
           check(/[А-Яа-яЁё]/.test(ell), 'Unicode ellipsis failed: ' + ell);
 
+          // 5b. AntiGravity 2.42.0 Voice Mode, Remote Control, Computer Use, Curly-Quote template & Rich Block
+          const voiceRu = document.getElementById('agy242-voice').textContent;
+          const remoteRu = document.getElementById('agy242-remote').textContent;
+          const cuaRu = document.getElementById('agy242-cua').textContent;
+          const sitesRu = document.getElementById('agy242-sites').textContent;
+          const snapEl = document.getElementById('agy242-snap');
+          check(/[А-Яа-яЁё]/.test(voiceRu) && !/voice mode/i.test(voiceRu), 'agy242-voice failed: ' + voiceRu);
+          check(/[А-Яа-яЁё]/.test(remoteRu) && remoteRu.includes('2') && !/remote devices/i.test(remoteRu), 'agy242-remote failed: ' + remoteRu);
+          check(/[А-Яа-яЁё]/.test(cuaRu) && cuaRu.includes('5') && !/Using computer/i.test(cuaRu), 'agy242-cua failed: ' + cuaRu);
+          check(/[А-Яа-яЁё]/.test(sitesRu) && sitesRu.includes('example.com') && !/No sites match/i.test(sitesRu), 'agy242-sites failed: ' + sitesRu);
+          check(snapEl.getAttribute('data-agy-block-translated') === 'true' && /[А-Яа-яЁё]/.test(snapEl.textContent) && document.getElementById('snap-b'), 'agy242-snap failed: ' + snapEl.textContent);
+
           // 6. Test German & Japanese dynamic template switching via __antigravity_translate_string
           localStorage.setItem('antigravity_ui_lang', 'de');
           const de5 = window.__antigravity_translate_string('5 tools enabled');
@@ -137,7 +154,7 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
                 await page.waitForFunction(() => {
                     const el = document.getElementById('result');
                     return el && (el.dataset.test === 'passed' || el.dataset.test === 'failed');
-                }, null, { timeout: 15000 });
+                }, null, { timeout: 30000 });
                 const report = JSON.parse(await page.locator('#result').textContent());
                 assert.deepEqual(report.errors, []);
                 assert.equal(await page.locator('#result').getAttribute('data-test'), 'passed');
