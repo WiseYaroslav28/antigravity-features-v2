@@ -288,6 +288,523 @@ function isAntigravityRunning() {
     }
 }
 
+// 12-Language Electron main-process i18n dictionary (pure ASCII \uXXXX, dynamically reads agy_ui_lang from app_storage.json)
+const NATIVE_MAIN_I18N_12 = {
+    "en": {
+        "agent": "Agent",
+        "review_in_hub": "Review in Hub",
+        "deny_and_stop": "Deny && Stop",
+        "stop": "Stop",
+        "stop_all_agents": "Stop all desktop agents",
+        "no_agents_running": "No agents running",
+        "agents_running_plural": "{0} agent running|{0} agents running",
+        "open_app": "Open {0}",
+        "quit": "Quit",
+        "cancel": "Cancel",
+        "confirm_quit": "Confirm Quit",
+        "confirm_quit_msg": "Are you sure you want to quit?",
+        "confirm_quit_detail": "There may be agents or background tasks running.",
+        "new_window": "New Window",
+        "docs": "Docs",
+        "actual_size": "Actual Size",
+        "zoom_in": "Zoom In",
+        "zoom_out": "Zoom Out",
+        "connect_wsl": "Connect to WSL",
+        "reopen_locally": "Reopen Locally",
+        "check_updates": "Check for Updates",
+        "checking_updates": "Checking for Updates...",
+        "downloading_update": "Downloading Update...",
+        "restart_to_update": "Restart to Update",
+        "no_updates": "No updates available",
+        "ok": "OK",
+        "cannot_open_folder": "Cannot open folder",
+        "folder_win_fs": "Folder is on the Windows filesystem",
+        "open_workspace": "Open workspace",
+        "open_workspaces": "Open workspaces",
+        "select_download_folder": "Select Download Folder"
+    },
+    "ru": {
+        "agent": "\u0410\u0433\u0435\u043d\u0442",
+        "review_in_hub": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0432 Hub",
+        "deny_and_stop": "\u041e\u0442\u043a\u043b\u043e\u043d\u0438\u0442\u044c \u0438 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c",
+        "stop": "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c",
+        "stop_all_agents": "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0432\u0441\u0435\u0445 \u0430\u0433\u0435\u043d\u0442\u043e\u0432 \u0440\u0430\u0431\u043e\u0447\u0435\u0433\u043e \u0441\u0442\u043e\u043b\u0430",
+        "no_agents_running": "\u041d\u0435\u0442 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043d\u044b\u0445 \u0430\u0433\u0435\u043d\u0442\u043e\u0432",
+        "agents_running_plural": "{0} \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0439 \u0430\u0433\u0435\u043d\u0442|{0} \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u0430\u0433\u0435\u043d\u0442\u0430|{0} \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u0430\u0433\u0435\u043d\u0442\u043e\u0432",
+        "open_app": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c {0}",
+        "quit": "\u0412\u044b\u0445\u043e\u0434",
+        "cancel": "\u041e\u0442\u043c\u0435\u043d\u0430",
+        "confirm_quit": "\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435 \u0432\u044b\u0445\u043e\u0434\u0430",
+        "confirm_quit_msg": "\u0412\u044b \u0443\u0432\u0435\u0440\u0435\u043d\u044b, \u0447\u0442\u043e \u0445\u043e\u0442\u0438\u0442\u0435 \u0432\u044b\u0439\u0442\u0438?",
+        "confirm_quit_detail": "\u0412 \u0444\u043e\u043d\u043e\u0432\u043e\u043c \u0440\u0435\u0436\u0438\u043c\u0435 \u043c\u043e\u0433\u0443\u0442 \u0432\u044b\u043f\u043e\u043b\u043d\u044f\u0442\u044c\u0441\u044f \u0430\u0433\u0435\u043d\u0442\u044b \u0438\u043b\u0438 \u0437\u0430\u0434\u0430\u0447\u0438.",
+        "new_window": "\u041d\u043e\u0432\u043e\u0435 \u043e\u043a\u043d\u043e",
+        "docs": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u044f",
+        "actual_size": "\u0424\u0430\u043a\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0440\u0430\u0437\u043c\u0435\u0440",
+        "zoom_in": "\u0423\u0432\u0435\u043b\u0438\u0447\u0438\u0442\u044c \u043c\u0430\u0441\u0448\u0442\u0430\u0431",
+        "zoom_out": "\u0423\u043c\u0435\u043d\u044c\u0448\u0438\u0442\u044c \u043c\u0430\u0441\u0448\u0442\u0430\u0431",
+        "connect_wsl": "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c\u0441\u044f \u043a WSL",
+        "reopen_locally": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0437\u0430\u043d\u043e\u0432\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e",
+        "check_updates": "\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f",
+        "checking_updates": "\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0439...",
+        "downloading_update": "\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f...",
+        "restart_to_update": "\u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c \u0434\u043b\u044f \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f",
+        "no_updates": "\u041d\u0435\u0442 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u0445 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0439",
+        "ok": "\u041e\u041a",
+        "cannot_open_folder": "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u043f\u0430\u043f\u043a\u0443",
+        "folder_win_fs": "\u041f\u0430\u043f\u043a\u0430 \u043d\u0430\u0445\u043e\u0434\u0438\u0442\u0441\u044f \u0432 \u0444\u0430\u0439\u043b\u043e\u0432\u043e\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u0435 Windows",
+        "open_workspace": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0440\u0430\u0431\u043e\u0447\u0443\u044e \u043e\u0431\u043b\u0430\u0441\u0442\u044c",
+        "open_workspaces": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0440\u0430\u0431\u043e\u0447\u0438\u0435 \u043e\u0431\u043b\u0430\u0441\u0442\u0438",
+        "select_download_folder": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 \u0434\u043b\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043e\u043a"
+    },
+    "uk": {
+        "agent": "\u0410\u0433\u0435\u043d\u0442",
+        "review_in_hub": "\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u0432 Hub",
+        "deny_and_stop": "\u0412\u0456\u0434\u0445\u0438\u043b\u0438\u0442\u0438 \u0442\u0430 \u0437\u0443\u043f\u0438\u043d\u0438\u0442\u0438",
+        "stop": "\u0417\u0443\u043f\u0438\u043d\u0438\u0442\u0438",
+        "stop_all_agents": "\u0417\u0443\u043f\u0438\u043d\u0438\u0442\u0438 \u0432\u0441\u0456\u0445 \u0430\u0433\u0435\u043d\u0442\u0456\u0432 \u0440\u043e\u0431\u043e\u0447\u043e\u0433\u043e \u0441\u0442\u043e\u043b\u0443",
+        "no_agents_running": "\u041d\u0435\u043c\u0430\u0454 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u0438\u0445 \u0430\u0433\u0435\u043d\u0442\u0456\u0432",
+        "agents_running_plural": "{0} \u0430\u043a\u0442\u0438\u0432\u043d\u0438\u0439 \u0430\u0433\u0435\u043d\u0442|{0} \u0430\u043a\u0442\u0438\u0432\u043d\u0456 \u0430\u0433\u0435\u043d\u0442\u0438|{0} \u0430\u043a\u0442\u0438\u0432\u043d\u0438\u0445 \u0430\u0433\u0435\u043d\u0442\u0456\u0432",
+        "open_app": "\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 {0}",
+        "quit": "\u0412\u0438\u0445\u0456\u0434",
+        "cancel": "\u0421\u043a\u0430\u0441\u0443\u0432\u0430\u0442\u0438",
+        "confirm_quit": "\u041f\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0436\u0435\u043d\u043d\u044f \u0432\u0438\u0445\u043e\u0434\u0443",
+        "confirm_quit_msg": "\u0412\u0438 \u0432\u043f\u0435\u0432\u043d\u0435\u043d\u0456, \u0449\u043e \u0445\u043e\u0447\u0435\u0442\u0435 \u0432\u0438\u0439\u0442\u0438?",
+        "confirm_quit_detail": "\u0423 \u0444\u043e\u043d\u043e\u0432\u043e\u043c\u0443 \u0440\u0435\u0436\u0438\u043c\u0456 \u043c\u043e\u0436\u0443\u0442\u044c \u0432\u0438\u043a\u043e\u043d\u0443\u0432\u0430\u0442\u0438\u0441\u044f \u0430\u0433\u0435\u043d\u0442\u0438 \u0430\u0431\u043e \u0437\u0430\u0432\u0434\u0430\u043d\u043d\u044f.",
+        "new_window": "\u041d\u043e\u0432\u0435 \u0432\u0456\u043a\u043d\u043e",
+        "docs": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0456\u044f",
+        "actual_size": "\u0424\u0430\u043a\u0442\u0438\u0447\u043d\u0438\u0439 \u0440\u043e\u0437\u043c\u0456\u0440",
+        "zoom_in": "\u0417\u0431\u0456\u043b\u044c\u0448\u0438\u0442\u0438 \u043c\u0430\u0441\u0448\u0442\u0430\u0431",
+        "zoom_out": "\u0417\u043c\u0435\u043d\u0448\u0438\u0442\u0438 \u043c\u0430\u0441\u0448\u0442\u0430\u0431",
+        "connect_wsl": "\u041f\u0456\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u0438\u0441\u044f \u0434\u043e WSL",
+        "reopen_locally": "\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u0437\u0430\u043d\u043e\u0432\u043e \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e",
+        "check_updates": "\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u0438\u0442\u0438 \u043e\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f",
+        "checking_updates": "\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u043e\u043d\u043e\u0432\u043b\u0435\u043d\u044c...",
+        "downloading_update": "\u0417\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u043d\u044f \u043e\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f...",
+        "restart_to_update": "\u041f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0438 \u0434\u043b\u044f \u043e\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f",
+        "no_updates": "\u041d\u0435\u043c\u0430\u0454 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0438\u0445 \u043e\u043d\u043e\u0432\u043b\u0435\u043d\u044c",
+        "ok": "\u041e\u041a",
+        "cannot_open_folder": "\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u043f\u0430\u043f\u043a\u0443",
+        "folder_win_fs": "\u041f\u0430\u043f\u043a\u0430 \u0440\u043e\u0437\u0442\u0430\u0448\u043e\u0432\u0430\u043d\u0430 \u0443 \u0444\u0430\u0439\u043b\u043e\u0432\u0456\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u0456 Windows",
+        "open_workspace": "\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u0440\u043e\u0431\u043e\u0447\u0443 \u043e\u0431\u043b\u0430\u0441\u0442\u044c",
+        "open_workspaces": "\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u0440\u043e\u0431\u043e\u0447\u0456 \u043e\u0431\u043b\u0430\u0441\u0442\u0456",
+        "select_download_folder": "\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043f\u0430\u043f\u043a\u0443 \u0434\u043b\u044f \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u044c"
+    },
+    "de": {
+        "agent": "Agent",
+        "review_in_hub": "Im Hub pr\u00fcfen",
+        "deny_and_stop": "Ablehnen && stoppen",
+        "stop": "Stoppen",
+        "stop_all_agents": "Alle Desktop-Agents stoppen",
+        "no_agents_running": "Keine Agents aktiv",
+        "agents_running_plural": "{0} Agent aktiv|{0} Agents aktiv",
+        "open_app": "{0} \u00f6ffnen",
+        "quit": "Beenden",
+        "cancel": "Abbrechen",
+        "confirm_quit": "Beenden best\u00e4tigen",
+        "confirm_quit_msg": "M\u00f6chten Sie die Anwendung wirklich beenden?",
+        "confirm_quit_detail": "M\u00f6glicherweise werden noch Agents oder Hintergrundaufgaben ausgef\u00fchrt.",
+        "new_window": "Neues Fenster",
+        "docs": "Dokumentation",
+        "actual_size": "Tats\u00e4chliche Gr\u00f6\u00dfe",
+        "zoom_in": "Vergr\u00f6\u00dfern",
+        "zoom_out": "Verkleinern",
+        "connect_wsl": "Mit WSL verbinden",
+        "reopen_locally": "Lokal erneut \u00f6ffnen",
+        "check_updates": "Nach Updates suchen",
+        "checking_updates": "Suche nach Updates...",
+        "downloading_update": "Update wird heruntergeladen...",
+        "restart_to_update": "Zum Aktualisieren neu starten",
+        "no_updates": "Keine Updates verf\u00fcgbar",
+        "ok": "OK",
+        "cannot_open_folder": "Ordner kann nicht ge\u00f6ffnet werden",
+        "folder_win_fs": "Der Ordner befindet sich im Windows-Dateisystem",
+        "open_workspace": "Arbeitsbereich \u00f6ffnen",
+        "open_workspaces": "Arbeitsbereiche \u00f6ffnen",
+        "select_download_folder": "Download-Ordner ausw\u00e4hlen"
+    },
+    "es": {
+        "agent": "Agente",
+        "review_in_hub": "Revisar en Hub",
+        "deny_and_stop": "Denegar y detener",
+        "stop": "Detener",
+        "stop_all_agents": "Detener todos los agentes de escritorio",
+        "no_agents_running": "No hay agentes en ejecuci\u00f3n",
+        "agents_running_plural": "{0} agente en ejecuci\u00f3n|{0} agentes en ejecuci\u00f3n",
+        "open_app": "Abrir {0}",
+        "quit": "Salir",
+        "cancel": "Cancelar",
+        "confirm_quit": "Confirmar salida",
+        "confirm_quit_msg": "\u00bfSeguro que quieres salir?",
+        "confirm_quit_detail": "Puede haber agentes o tareas en segundo plano en ejecuci\u00f3n.",
+        "new_window": "Nueva ventana",
+        "docs": "Documentaci\u00f3n",
+        "actual_size": "Tama\u00f1o real",
+        "zoom_in": "Acercar",
+        "zoom_out": "Alejar",
+        "connect_wsl": "Conectar a WSL",
+        "reopen_locally": "Volver a abrir localmente",
+        "check_updates": "Buscar actualizaciones",
+        "checking_updates": "Buscando actualizaciones...",
+        "downloading_update": "Descargando actualizaci\u00f3n...",
+        "restart_to_update": "Reiniciar para actualizar",
+        "no_updates": "No hay actualizaciones disponibles",
+        "ok": "Aceptar",
+        "cannot_open_folder": "No se puede abrir la carpeta",
+        "folder_win_fs": "La carpeta est\u00e1 en el sistema de archivos de Windows",
+        "open_workspace": "Abrir espacio de trabajo",
+        "open_workspaces": "Abrir espacios de trabajo",
+        "select_download_folder": "Seleccionar carpeta de descargas"
+    },
+    "fr": {
+        "agent": "Agent",
+        "review_in_hub": "Examiner dans le Hub",
+        "deny_and_stop": "Refuser && arr\u00eater",
+        "stop": "Arr\u00eater",
+        "stop_all_agents": "Arr\u00eater tous les agents de bureau",
+        "no_agents_running": "Aucun agent actif",
+        "agents_running_plural": "{0} agent actif|{0} agents actifs",
+        "open_app": "Ouvrir {0}",
+        "quit": "Quitter",
+        "cancel": "Annuler",
+        "confirm_quit": "Confirmer la fermeture",
+        "confirm_quit_msg": "Voulez-vous vraiment quitter ?",
+        "confirm_quit_detail": "Des agents ou des t\u00e2ches en arri\u00e8re-plan sont peut-\u00eatre en cours d'ex\u00e9cution.",
+        "new_window": "Nouvelle fen\u00eatre",
+        "docs": "Documentation",
+        "actual_size": "Taille r\u00e9elle",
+        "zoom_in": "Zoom avant",
+        "zoom_out": "Zoom arri\u00e8re",
+        "connect_wsl": "Se connecter \u00e0 WSL",
+        "reopen_locally": "Rouvrir en local",
+        "check_updates": "Rechercher des mises \u00e0 jour",
+        "checking_updates": "Recherche de mises \u00e0 jour...",
+        "downloading_update": "T\u00e9l\u00e9chargement de la mise \u00e0 jour...",
+        "restart_to_update": "Red\u00e9marrer pour mettre \u00e0 jour",
+        "no_updates": "Aucune mise \u00e0 jour disponible",
+        "ok": "OK",
+        "cannot_open_folder": "Impossible d'ouvrir le dossier",
+        "folder_win_fs": "Le dossier se trouve sur le syst\u00e8me de fichiers Windows",
+        "open_workspace": "Ouvrir l'espace de travail",
+        "open_workspaces": "Ouvrir les espaces de travail",
+        "select_download_folder": "S\u00e9lectionner le dossier de t\u00e9l\u00e9chargement"
+    },
+    "pt-BR": {
+        "agent": "Agente",
+        "review_in_hub": "Revisar no Hub",
+        "deny_and_stop": "Recusar e parar",
+        "stop": "Parar",
+        "stop_all_agents": "Parar todos os agentes de desktop",
+        "no_agents_running": "Nenhum agente em execu\u00e7\u00e3o",
+        "agents_running_plural": "{0} agente em execu\u00e7\u00e3o|{0} agentes em execu\u00e7\u00e3o",
+        "open_app": "Abrir {0}",
+        "quit": "Sair",
+        "cancel": "Cancelar",
+        "confirm_quit": "Confirmar sa\u00edda",
+        "confirm_quit_msg": "Tem certeza de que deseja sair?",
+        "confirm_quit_detail": "Pode haver agentes ou tarefas em segundo plano em execu\u00e7\u00e3o.",
+        "new_window": "Nova janela",
+        "docs": "Documenta\u00e7\u00e3o",
+        "actual_size": "Tamanho real",
+        "zoom_in": "Ampliar",
+        "zoom_out": "Reduzir",
+        "connect_wsl": "Conectar ao WSL",
+        "reopen_locally": "Reabrir localmente",
+        "check_updates": "Verificar atualiza\u00e7\u00f5es",
+        "checking_updates": "Verificando atualiza\u00e7\u00f5es...",
+        "downloading_update": "Baixando atualiza\u00e7\u00e3o...",
+        "restart_to_update": "Reiniciar para atualizar",
+        "no_updates": "Nenhuma atualiza\u00e7\u00e3o dispon\u00edvel",
+        "ok": "OK",
+        "cannot_open_folder": "N\u00e3o \u00e9 poss\u00edvel abrir a pasta",
+        "folder_win_fs": "A pasta est\u00e1 no sistema de arquivos do Windows",
+        "open_workspace": "Abrir workspace",
+        "open_workspaces": "Abrir workspaces",
+        "select_download_folder": "Selecionar pasta de downloads"
+    },
+    "tr": {
+        "agent": "Ajan",
+        "review_in_hub": "Hub'da incele",
+        "deny_and_stop": "Reddet ve Durdur",
+        "stop": "Durdur",
+        "stop_all_agents": "T\u00fcm masa\u00fcst\u00fc ajanlar\u0131n\u0131 durdur",
+        "no_agents_running": "\u00c7al\u0131\u015fan ajan yok",
+        "agents_running_plural": "{0} ajan \u00e7al\u0131\u015f\u0131yor|{0} ajan \u00e7al\u0131\u015f\u0131yor",
+        "open_app": "{0} uygulamas\u0131n\u0131 a\u00e7",
+        "quit": "\u00c7\u0131k\u0131\u015f",
+        "cancel": "\u0130ptal",
+        "confirm_quit": "\u00c7\u0131k\u0131\u015f\u0131 Onayla",
+        "confirm_quit_msg": "\u00c7\u0131kmak istedi\u011finizden emin misiniz?",
+        "confirm_quit_detail": "\u00c7al\u0131\u015fan ajanlar veya arka plan g\u00f6revleri olabilir.",
+        "new_window": "Yeni Pencere",
+        "docs": "Belgeler",
+        "actual_size": "Ger\u00e7ek Boyut",
+        "zoom_in": "Yak\u0131nla\u015ft\u0131r",
+        "zoom_out": "Uzakla\u015ft\u0131r",
+        "connect_wsl": "WSL'ye Ba\u011flan",
+        "reopen_locally": "Yerel Olarak Yeniden A\u00e7",
+        "check_updates": "G\u00fcncellemeleri Denetle",
+        "checking_updates": "G\u00fcncellemeler Denetleniyor...",
+        "downloading_update": "G\u00fcncelleme \u0130ndiriliyor...",
+        "restart_to_update": "G\u00fcncellemek \u0130\u00e7in Yeniden Ba\u015flat",
+        "no_updates": "Kullan\u0131labilir g\u00fcncelleme yok",
+        "ok": "Tamam",
+        "cannot_open_folder": "Klas\u00f6r a\u00e7\u0131lam\u0131yor",
+        "folder_win_fs": "Klas\u00f6r Windows dosya sisteminde bulunuyor",
+        "open_workspace": "\u00c7al\u0131\u015fma alan\u0131 a\u00e7",
+        "open_workspaces": "A\u00e7\u0131k \u00e7al\u0131\u015fma alanlar\u0131",
+        "select_download_folder": "\u0130ndirme Klas\u00f6r\u00fc Se\u00e7"
+    },
+    "zh-CN": {
+        "agent": "\u4ee3\u7406",
+        "review_in_hub": "\u5728 Hub \u4e2d\u67e5\u770b",
+        "deny_and_stop": "\u62d2\u7edd\u5e76\u505c\u6b62",
+        "stop": "\u505c\u6b62",
+        "stop_all_agents": "\u505c\u6b62\u6240\u6709\u684c\u9762\u4ee3\u7406",
+        "no_agents_running": "\u6ca1\u6709\u6b63\u5728\u8fd0\u884c\u7684\u4ee3\u7406",
+        "agents_running_plural": "{0} \u4e2a\u4ee3\u7406\u6b63\u5728\u8fd0\u884c",
+        "open_app": "\u6253\u5f00 {0}",
+        "quit": "\u9000\u51fa",
+        "cancel": "\u53d6\u6d88",
+        "confirm_quit": "\u786e\u8ba4\u9000\u51fa",
+        "confirm_quit_msg": "\u786e\u5b9a\u8981\u9000\u51fa\u5417\uff1f",
+        "confirm_quit_detail": "\u53ef\u80fd\u6709\u4ee3\u7406\u6216\u540e\u53f0\u4efb\u52a1\u6b63\u5728\u8fd0\u884c\u3002",
+        "new_window": "\u65b0\u5efa\u7a97\u53e3",
+        "docs": "\u6587\u6863",
+        "actual_size": "\u5b9e\u9645\u5927\u5c0f",
+        "zoom_in": "\u653e\u5927",
+        "zoom_out": "\u7f29\u5c0f",
+        "connect_wsl": "\u8fde\u63a5\u5230 WSL",
+        "reopen_locally": "\u5728\u672c\u5730\u91cd\u65b0\u6253\u5f00",
+        "check_updates": "\u68c0\u67e5\u66f4\u65b0",
+        "checking_updates": "\u6b63\u5728\u68c0\u67e5\u66f4\u65b0...",
+        "downloading_update": "\u6b63\u5728\u4e0b\u8f7d\u66f4\u65b0...",
+        "restart_to_update": "\u91cd\u542f\u4ee5\u66f4\u65b0",
+        "no_updates": "\u6682\u65e0\u53ef\u7528\u66f4\u65b0",
+        "ok": "\u786e\u5b9a",
+        "cannot_open_folder": "\u65e0\u6cd5\u6253\u5f00\u6587\u4ef6\u5939",
+        "folder_win_fs": "\u6587\u4ef6\u5939\u4f4d\u4e8e Windows \u6587\u4ef6\u7cfb\u7edf\u4e2d",
+        "open_workspace": "\u6253\u5f00\u5de5\u4f5c\u533a",
+        "open_workspaces": "\u6253\u5f00\u5de5\u4f5c\u533a",
+        "select_download_folder": "\u9009\u62e9\u4e0b\u8f7d\u6587\u4ef6\u5939"
+    },
+    "zh-TW": {
+        "agent": "\u4ee3\u7406\u7a0b\u5f0f",
+        "review_in_hub": "\u5728 Hub \u4e2d\u6aa2\u8996",
+        "deny_and_stop": "\u62d2\u7d55\u4e26\u505c\u6b62",
+        "stop": "\u505c\u6b62",
+        "stop_all_agents": "\u505c\u6b62\u6240\u6709\u684c\u9762\u4ee3\u7406\u7a0b\u5f0f",
+        "no_agents_running": "\u6c92\u6709\u57f7\u884c\u4e2d\u7684\u4ee3\u7406\u7a0b\u5f0f",
+        "agents_running_plural": "{0} \u500b\u4ee3\u7406\u7a0b\u5f0f\u57f7\u884c\u4e2d",
+        "open_app": "\u958b\u555f {0}",
+        "quit": "\u7d50\u675f",
+        "cancel": "\u53d6\u6d88",
+        "confirm_quit": "\u78ba\u8a8d\u7d50\u675f",
+        "confirm_quit_msg": "\u78ba\u5b9a\u8981\u7d50\u675f\u55ce\uff1f",
+        "confirm_quit_detail": "\u76ee\u524d\u53ef\u80fd\u6709\u4ee3\u7406\u7a0b\u5f0f\u6216\u80cc\u666f\u5de5\u4f5c\u6b63\u5728\u57f7\u884c\u3002",
+        "new_window": "\u65b0\u589e\u8996\u7a97",
+        "docs": "\u8aaa\u660e\u6587\u4ef6",
+        "actual_size": "\u5be6\u969b\u5927\u5c0f",
+        "zoom_in": "\u653e\u5927",
+        "zoom_out": "\u7e2e\u5c0f",
+        "connect_wsl": "\u9023\u7dda\u81f3 WSL",
+        "reopen_locally": "\u5728\u672c\u6a5f\u91cd\u65b0\u958b\u555f",
+        "check_updates": "\u6aa2\u67e5\u66f4\u65b0",
+        "checking_updates": "\u6b63\u5728\u6aa2\u67e5\u66f4\u65b0...",
+        "downloading_update": "\u6b63\u5728\u4e0b\u8f09\u66f4\u65b0...",
+        "restart_to_update": "\u91cd\u65b0\u555f\u52d5\u4ee5\u66f4\u65b0",
+        "no_updates": "\u76ee\u524d\u6c92\u6709\u53ef\u7528\u7684\u66f4\u65b0",
+        "ok": "\u78ba\u5b9a",
+        "cannot_open_folder": "\u7121\u6cd5\u958b\u555f\u8cc7\u6599\u593e",
+        "folder_win_fs": "\u8cc7\u6599\u593e\u4f4d\u65bc Windows \u6a94\u6848\u7cfb\u7d71\u4e0a",
+        "open_workspace": "\u958b\u555f\u5de5\u4f5c\u5340",
+        "open_workspaces": "\u958b\u555f\u5de5\u4f5c\u5340",
+        "select_download_folder": "\u9078\u64c7\u4e0b\u8f09\u8cc7\u6599\u593e"
+    },
+    "ja": {
+        "agent": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8",
+        "review_in_hub": "Hub\u3067\u78ba\u8a8d",
+        "deny_and_stop": "\u62d2\u5426\u3057\u3066\u505c\u6b62",
+        "stop": "\u505c\u6b62",
+        "stop_all_agents": "\u3059\u3079\u3066\u306e\u30c7\u30b9\u30af\u30c8\u30c3\u30d7\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u3092\u505c\u6b62",
+        "no_agents_running": "\u5b9f\u884c\u4e2d\u306e\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u306f\u3042\u308a\u307e\u305b\u3093",
+        "agents_running_plural": "{0}\u4ef6\u306e\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u304c\u5b9f\u884c\u4e2d",
+        "open_app": "{0}\u3092\u958b\u304f",
+        "quit": "\u7d42\u4e86",
+        "cancel": "\u30ad\u30e3\u30f3\u30bb\u30eb",
+        "confirm_quit": "\u7d42\u4e86\u306e\u78ba\u8a8d",
+        "confirm_quit_msg": "\u672c\u5f53\u306b\u7d42\u4e86\u3057\u307e\u3059\u304b\uff1f",
+        "confirm_quit_detail": "\u5b9f\u884c\u4e2d\u306e\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u307e\u305f\u306f\u30d0\u30c3\u30af\u30b0\u30e9\u30a6\u30f3\u30c9\u30bf\u30b9\u30af\u304c\u3042\u308b\u53ef\u80fd\u6027\u304c\u3042\u308a\u307e\u3059\u3002",
+        "new_window": "\u65b0\u3057\u3044\u30a6\u30a3\u30f3\u30c9\u30a6",
+        "docs": "\u30c9\u30ad\u30e5\u30e1\u30f3\u30c8",
+        "actual_size": "\u5b9f\u969b\u306e\u30b5\u30a4\u30ba",
+        "zoom_in": "\u62e1\u5927",
+        "zoom_out": "\u7e2e\u5c0f",
+        "connect_wsl": "WSL\u306b\u63a5\u7d9a",
+        "reopen_locally": "\u30ed\u30fc\u30ab\u30eb\u3067\u518d\u5ea6\u958b\u304f",
+        "check_updates": "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u3092\u78ba\u8a8d",
+        "checking_updates": "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u3092\u78ba\u8a8d\u4e2d...",
+        "downloading_update": "\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u3092\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u4e2d...",
+        "restart_to_update": "\u518d\u8d77\u52d5\u3057\u3066\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8",
+        "no_updates": "\u5229\u7528\u53ef\u80fd\u306a\u30a2\u30c3\u30d7\u30c7\u30fc\u30c8\u306f\u3042\u308a\u307e\u305b\u3093",
+        "ok": "OK",
+        "cannot_open_folder": "\u30d5\u30a9\u30eb\u30c0\u30fc\u3092\u958b\u3051\u307e\u305b\u3093",
+        "folder_win_fs": "\u30d5\u30a9\u30eb\u30c0\u30fc\u304cWindows\u30d5\u30a1\u30a4\u30eb\u30b7\u30b9\u30c6\u30e0\u4e0a\u306b\u3042\u308a\u307e\u3059",
+        "open_workspace": "\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u3092\u958b\u304f",
+        "open_workspaces": "\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u3092\u958b\u304f",
+        "select_download_folder": "\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u30d5\u30a9\u30eb\u30c0\u30fc\u3092\u9078\u629e"
+    },
+    "ko": {
+        "agent": "\uc5d0\uc774\uc804\ud2b8",
+        "review_in_hub": "Hub\uc5d0\uc11c \uac80\ud1a0",
+        "deny_and_stop": "\uac70\ubd80 \ubc0f \uc911\uc9c0",
+        "stop": "\uc911\uc9c0",
+        "stop_all_agents": "\ubaa8\ub4e0 \ub370\uc2a4\ud06c\ud1b1 \uc5d0\uc774\uc804\ud2b8 \uc911\uc9c0",
+        "no_agents_running": "\uc2e4\ud589 \uc911\uc778 \uc5d0\uc774\uc804\ud2b8 \uc5c6\uc74c",
+        "agents_running_plural": "{0}\uac1c\uc758 \uc5d0\uc774\uc804\ud2b8 \uc2e4\ud589 \uc911",
+        "open_app": "{0} \uc5f4\uae30",
+        "quit": "\uc885\ub8cc",
+        "cancel": "\ucde8\uc18c",
+        "confirm_quit": "\uc885\ub8cc \ud655\uc778",
+        "confirm_quit_msg": "\uc815\ub9d0\ub85c \uc885\ub8cc\ud558\uc2dc\uaca0\uc2b5\ub2c8\uae4c?",
+        "confirm_quit_detail": "\uc2e4\ud589 \uc911\uc778 \uc5d0\uc774\uc804\ud2b8\ub098 \ubc31\uadf8\ub77c\uc6b4\ub4dc \uc791\uc5c5\uc774 \uc788\uc744 \uc218 \uc788\uc2b5\ub2c8\ub2e4.",
+        "new_window": "\uc0c8 \ucc3d",
+        "docs": "\ubb38\uc11c",
+        "actual_size": "\uc2e4\uc81c \ud06c\uae30",
+        "zoom_in": "\ud655\ub300",
+        "zoom_out": "\ucd95\uc18c",
+        "connect_wsl": "WSL\uc5d0 \uc5f0\uacb0",
+        "reopen_locally": "\ub85c\uceec\uc5d0\uc11c \ub2e4\uc2dc \uc5f4\uae30",
+        "check_updates": "\uc5c5\ub370\uc774\ud2b8 \ud655\uc778",
+        "checking_updates": "\uc5c5\ub370\uc774\ud2b8 \ud655\uc778 \uc911...",
+        "downloading_update": "\uc5c5\ub370\uc774\ud2b8 \ub2e4\uc6b4\ub85c\ub4dc \uc911...",
+        "restart_to_update": "\ub2e4\uc2dc \uc2dc\uc791\ud558\uc5ec \uc5c5\ub370\uc774\ud2b8",
+        "no_updates": "\uc0ac\uc6a9 \uac00\ub2a5\ud55c \uc5c5\ub370\uc774\ud2b8 \uc5c6\uc74c",
+        "ok": "\ud655\uc778",
+        "cannot_open_folder": "\ud3f4\ub354\ub97c \uc5f4 \uc218 \uc5c6\uc74c",
+        "folder_win_fs": "\ud3f4\ub354\uac00 Windows \ud30c\uc77c \uc2dc\uc2a4\ud15c\uc5d0 \uc788\uc2b5\ub2c8\ub2e4",
+        "open_workspace": "\uc791\uc5c5 \uc601\uc5ed \uc5f4\uae30",
+        "open_workspaces": "\uc5f4\ub9b0 \uc791\uc5c5 \uc601\uc5ed",
+        "select_download_folder": "\ub2e4\uc6b4\ub85c\ub4dc \ud3f4\ub354 \uc120\ud0dd"
+    }
+};
+
+function buildMainI18nModuleSource() {
+    const dictJson = serializeAsciiJsObject(NATIVE_MAIN_I18N_12);
+    return [
+        "'use strict';",
+        "const fs = require('fs');",
+        "const path = require('path');",
+        "const os = require('os');",
+        "let electronApp = null;",
+        "try { electronApp = require('electron').app || null; } catch (e) {}",
+        "const NATIVE_MAIN_I18N_12 = " + dictJson + ";",
+        "const SUPPORTED = new Set(['en','ru','uk','de','es','fr','pt-BR','tr','zh-CN','zh-TW','ja','ko']);",
+        "function normLocale(raw) {",
+        "    if (!raw || typeof raw !== 'string') return '';",
+        "    const t = raw.trim().replace(/_/g, '-').toLowerCase();",
+        "    if (!t) return '';",
+        "    if (t.startsWith('zh')) return (t.includes('hant') || t.includes('-tw') || t.includes('-hk') || t.includes('-mo')) ? 'zh-TW' : 'zh-CN';",
+        "    if (t.startsWith('pt')) return 'pt-BR';",
+        "    if (t.startsWith('ru') || t.startsWith('be')) return 'ru';",
+        "    if (t.startsWith('uk')) return 'uk';",
+        "    if (t.startsWith('de')) return 'de';",
+        "    if (t.startsWith('es')) return 'es';",
+        "    if (t.startsWith('fr')) return 'fr';",
+        "    if (t.startsWith('tr')) return 'tr';",
+        "    if (t.startsWith('ja')) return 'ja';",
+        "    if (t.startsWith('ko')) return 'ko';",
+        "    if (t.startsWith('en')) return 'en';",
+        "    return '';",
+        "}",
+        "let cachedMtime = -1;",
+        "let cachedLang = '';",
+        "let cachedStoragePath = '';",
+        "function resolveStoragePath() {",
+        "    if (cachedStoragePath) return cachedStoragePath;",
+        "    try {",
+        "        if (electronApp && typeof electronApp.getPath === 'function') {",
+        "            cachedStoragePath = path.join(electronApp.getPath('userData'), 'app_storage.json');",
+        "            return cachedStoragePath;",
+        "        }",
+        "    } catch (e) {}",
+        "    if (process.platform === 'win32') {",
+        "        cachedStoragePath = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Antigravity', 'app_storage.json');",
+        "    } else if (process.platform === 'darwin') {",
+        "        cachedStoragePath = path.join(os.homedir(), 'Library', 'Application Support', 'Antigravity', 'app_storage.json');",
+        "    } else {",
+        "        cachedStoragePath = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'Antigravity', 'app_storage.json');",
+        "    }",
+        "    return cachedStoragePath;",
+        "}",
+        "function getLang() {",
+        "    try {",
+        "        const sp = resolveStoragePath();",
+        "        if (sp && fs.existsSync(sp)) {",
+        "            const st = fs.statSync(sp);",
+        "            if (st.mtimeMs !== cachedMtime) {",
+        "                cachedMtime = st.mtimeMs;",
+        "                const data = JSON.parse(fs.readFileSync(sp, 'utf8'));",
+        "                const raw = data.agy_ui_lang || data.antigravity_ui_lang || data.antigravity_lang || data.agy_pref_locale || '';",
+        "                cachedLang = SUPPORTED.has(raw) ? raw : normLocale(raw);",
+        "            }",
+        "            if (cachedLang && SUPPORTED.has(cachedLang)) return cachedLang;",
+        "        }",
+        "    } catch (e) {}",
+        "    try {",
+        "        if (electronApp && typeof electronApp.getLocale === 'function') {",
+        "            const sys = normLocale(electronApp.getLocale());",
+        "            if (sys && SUPPORTED.has(sys)) return sys;",
+        "        }",
+        "    } catch (e) {}",
+        "    try {",
+        "        const intlLoc = normLocale(Intl.DateTimeFormat().resolvedOptions().locale);",
+        "        if (intlLoc && SUPPORTED.has(intlLoc)) return intlLoc;",
+        "    } catch (e) {}",
+        "    return 'en';",
+        "}",
+        "function t(key, arg0) {",
+        "    const lang = getLang();",
+        "    const table = NATIVE_MAIN_I18N_12[lang] || NATIVE_MAIN_I18N_12.en;",
+        "    let str = (table && Object.prototype.hasOwnProperty.call(table, key)) ? table[key] : (NATIVE_MAIN_I18N_12.en[key] || key);",
+        "    if (arg0 !== undefined) str = str.split('{0}').join(String(arg0));",
+        "    return str;",
+        "}",
+        "function agentsRunning(count) {",
+        "    const n = Number(count) || 0;",
+        "    if (n <= 0) return t('no_agents_running');",
+        "    const lang = getLang();",
+        "    const raw = t('agents_running_plural');",
+        "    const forms = raw.split('|');",
+        "    let tpl = forms[0];",
+        "    if (forms.length > 1) {",
+        "        const abs = Math.abs(Math.trunc(n));",
+        "        if (lang === 'ru' || lang === 'uk') {",
+        "            const m100 = abs % 100, m10 = abs % 10;",
+        "            if (m100 >= 11 && m100 <= 19) tpl = forms[2] || forms[forms.length - 1];",
+        "            else if (m10 === 1) tpl = forms[0];",
+        "            else if (m10 >= 2 && m10 <= 4) tpl = forms[1] || forms[0];",
+        "            else tpl = forms[2] || forms[forms.length - 1];",
+        "        } else {",
+        "            tpl = abs === 1 ? forms[0] : (forms[1] || forms[0]);",
+        "        }",
+        "    }",
+        "    return tpl.split('{0}').join(String(n));",
+        "}",
+        "function _resetCacheForTest(storagePathOverride) {",
+        "    cachedMtime = -1;",
+        "    cachedLang = '';",
+        "    cachedStoragePath = storagePathOverride || '';",
+        "}",
+        "module.exports = { getLang, t, agentsRunning, NATIVE_MAIN_I18N_12, _resetCacheForTest };",
+        ""
+    ].join('\n');
+}
+
+function ensureMainI18nRequire(code, relPath) {
+    const clean = code.replace(/^const __agM18n = require\([^\n]+\); \/\/ ANTIGRAVITY MAIN I18N REQUIRE\r?\n/m, '');
+    return `const __agM18n = require('${relPath}'); // ANTIGRAVITY MAIN I18N REQUIRE\n` + clean;
+}
+
 function detectUnpackedDirs(archivePath) {
     try {
         if (!archivePath || !fs.existsSync(archivePath)) return [];
@@ -448,13 +965,18 @@ async function runUnpatchTo(targetOutPath) {
             fs.writeFileSync(pFile, c, 'utf8');
         }
 
+        const mainI18nFile = path.join(distDir, '__ag_main_i18n.js');
+        if (fs.existsSync(mainI18nFile)) fs.unlinkSync(mainI18nFile);
+        const stripMainI18nReq = (s) => s.replace(/^const __agM18n = require\([^\n]+\); \/\/ ANTIGRAVITY MAIN I18N REQUIRE\r?\n/m, '');
+
         // 2. Unpatch tray.js
         const tFile = path.join(distDir, 'tray.js');
         if (fs.existsSync(tFile)) {
             let c = fs.readFileSync(tFile, 'utf8');
             c = c.replace(/\s*\/\/ ANTIGRAVITY TRAY CLICK PATCH(?: V2)?[\s\S]*?tray\.on\('double-click',\s*handleTrayClick\);/, '');
+            c = stripMainI18nReq(c);
             c = c.replace(
-                /\(count > 0 \? \(count \+[\s\S]*?'Нет запущенных агентов'\)/,
+                /__agM18n\.agentsRunning\(count\)|\(count > 0 \? \(count \+[\s\S]*?'Нет запущенных агентов'\)/,
                 "(count > 0 ? `${count}` : 'No') + ' agent' + (count === 1 ? '' : 's') + ' running'"
             );
             fs.writeFileSync(tFile, c, 'utf8');
@@ -471,14 +993,15 @@ async function runUnpatchTo(targetOutPath) {
                 /for\s*\(\s*const\s+win\s+of\s+windows\s*\)\s*\{\s*try\s*\{\s*if\s*\(typeof\s+win\.__saveWindowStateNow[\s\S]*?win\.destroy\(\);\s*\}/,
                 "for (const win of windows) {\n            win.destroy();\n        }"
             );
-            c = c.replace(/label:\s*'Нет запущенных агентов',/g, "label: 'No agents running',");
-            c = c.replace(/label:\s*`Открыть \$\{electron_1\.app\.getName\(\)\}`,/g, "label: `Open ${electron_1.app.getName()}`,");
-            c = c.replace(/label:\s*'Выход',/g, "label: 'Quit',");
-            c = c.replace(/label:\s*'Новое окно',/g, "label: 'New Window',");
-            c = c.replace(/buttons:\s*\['Отмена',\s*'Выход'\],/g, "buttons: ['Cancel', 'Quit'],");
-            c = c.replace(/title:\s*'Подтверждение выхода',/g, "title: 'Confirm Quit',");
-            c = c.replace(/message:\s*'Вы уверены, что хотите выйти\?',/g, "message: 'Are you sure you want to quit?',");
-            c = c.replace(/detail:\s*'В фоновом режиме могут выполняться агенты или задачи\.',/g, "detail: 'There may be agents or background tasks running.',");
+            c = stripMainI18nReq(c);
+            c = c.replace(/label:\s*(?:__agM18n\.t\('no_agents_running'\)|'Нет запущенных агентов'),/g, "label: 'No agents running',");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('open_app',\s*electron_1\.app\.getName\(\)\)|`Открыть \$\{electron_1\.app\.getName\(\)\}`),/g, "label: `Open ${electron_1.app.getName()}`,");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('quit'\)|'Выход'),/g, "label: 'Quit',");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('new_window'\)|'Новое окно'),/g, "label: 'New Window',");
+            c = c.replace(/buttons:\s*(?:\[__agM18n\.t\('cancel'\),\s*__agM18n\.t\('quit'\)\]|\['Отмена',\s*'Выход'\]),/g, "buttons: ['Cancel', 'Quit'],");
+            c = c.replace(/title:\s*(?:__agM18n\.t\('confirm_quit'\)|'Подтверждение выхода'),/g, "title: 'Confirm Quit',");
+            c = c.replace(/message:\s*(?:__agM18n\.t\('confirm_quit_msg'\)|'Вы уверены, что хотите выйти\?'),/g, "message: 'Are you sure you want to quit?',");
+            c = c.replace(/detail:\s*(?:__agM18n\.t\('confirm_quit_detail'\)|'В фоновом режиме могут выполняться агенты или задачи\.'),/g, "detail: 'There may be agents or background tasks running.',");
             c = c.replace(/title:\s*'Дистрибутив WSL не найден',/g, "title: 'WSL distro not found',");
             c = c.replace(/message:\s*`Дистрибутив WSL «\$\{WSL_DISTRO\}» больше не установлен\.`,/g, 'message: `The WSL distro "${WSL_DISTRO}" is no longer installed.`,');
             c = c.replace(/detail:\s*'Приложение Antigravity открыто локально в Windows\.',/g, "detail: 'Antigravity opened on Windows instead.',");
@@ -507,13 +1030,14 @@ async function runUnpatchTo(targetOutPath) {
         const updFile = path.join(distDir, 'updater.js');
         if (fs.existsSync(updFile)) {
             let c = fs.readFileSync(updFile, 'utf8');
-            c = c.replace(/title:\s*'Проверка обновлений',/g, "title: 'Check for Updates',");
-            c = c.replace(/message:\s*'Нет доступных обновлений',/g, "message: 'No updates available',");
-            c = c.replace(/buttons:\s*\['ОК'\],/g, "buttons: ['OK'],");
-            c = c.replace(/MenuUpdateStep\["CheckForUpdates"\] = "Проверить обновления";/g, 'MenuUpdateStep["CheckForUpdates"] = "Check for Updates";');
-            c = c.replace(/MenuUpdateStep\["CheckingForUpdates"\] = "Проверка обновлений\.\.\.";/g, 'MenuUpdateStep["CheckingForUpdates"] = "Checking for Updates...";');
-            c = c.replace(/MenuUpdateStep\["DownloadingUpdate"\] = "Загрузка обновления\.\.\.";/g, 'MenuUpdateStep["DownloadingUpdate"] = "Downloading Update...";');
-            c = c.replace(/MenuUpdateStep\["RestartToUpdate"\] = "Перезапустить для обновления";/g, 'MenuUpdateStep["RestartToUpdate"] = "Restart to Update";');
+            c = stripMainI18nReq(c);
+            c = c.replace(/title:\s*(?:__agM18n\.t\('check_updates'\)|'Проверка обновлений'),/g, "title: 'Check for Updates',");
+            c = c.replace(/message:\s*(?:__agM18n\.t\('no_updates'\)|'Нет доступных обновлений'),/g, "message: 'No updates available',");
+            c = c.replace(/buttons:\s*(?:\[__agM18n\.t\('ok'\)\]|\['ОК'\]),/g, "buttons: ['OK'],");
+            c = c.replace(/MenuUpdateStep\["CheckForUpdates"\] = (?:__agM18n\.t\("check_updates"\)|"Проверить обновления");/g, 'MenuUpdateStep["CheckForUpdates"] = "Check for Updates";');
+            c = c.replace(/MenuUpdateStep\["CheckingForUpdates"\] = (?:__agM18n\.t\("checking_updates"\)|"Проверка обновлений\.\.\.");/g, 'MenuUpdateStep["CheckingForUpdates"] = "Checking for Updates...";');
+            c = c.replace(/MenuUpdateStep\["DownloadingUpdate"\] = (?:__agM18n\.t\("downloading_update"\)|"Загрузка обновления\.\.\.");/g, 'MenuUpdateStep["DownloadingUpdate"] = "Downloading Update...";');
+            c = c.replace(/MenuUpdateStep\["RestartToUpdate"\] = (?:__agM18n\.t\("restart_to_update"\)|"Перезапустить для обновления");/g, 'MenuUpdateStep["RestartToUpdate"] = "Restart to Update";');
             c = c.replace(/\s*if \(process\.platform === 'darwin'\) __agMacInitHook\(\);/g, '');
             c = c.replace(/\s*if \(process\.platform === 'darwin'\) __agMacSetPending\(info(?:,\s*true)?\);/g, '');
             c = c.replace(/\s*if \(process\.platform === 'darwin' && __agMacHandleSigError\(err\)\) return;/g, '');
@@ -525,13 +1049,14 @@ async function runUnpatchTo(targetOutPath) {
         const menuFile = path.join(distDir, 'menu.js');
         if (fs.existsSync(menuFile)) {
             let c = fs.readFileSync(menuFile, 'utf8');
-            c = c.replace(/label:\s*'Новое окно',/g, "label: 'New Window',");
-            c = c.replace(/label:\s*'Документация',/g, "label: 'Docs',");
-            c = c.replace(/label:\s*'Фактический размер',/g, "label: item.label || 'Actual Size',");
-            c = c.replace(/label:\s*'Увеличить масштаб',/g, "label: item.label || 'Zoom In',");
-            c = c.replace(/label:\s*'Уменьшить масштаб',/g, "label: item.label || 'Zoom Out',");
-            c = c.replace(/label:\s*'Подключиться к WSL'/g, "label: 'Connect to WSL'");
-            c = c.replace(/label:\s*'Открыть заново локально'/g, "label: 'Reopen Locally'");
+            c = stripMainI18nReq(c);
+            c = c.replace(/label:\s*(?:__agM18n\.t\('new_window'\)|'Новое окно'),/g, "label: 'New Window',");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('docs'\)|'Документация'),/g, "label: 'Docs',");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('actual_size'\)|'Фактический размер'),/g, "label: item.label || 'Actual Size',");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('zoom_in'\)|'Увеличить масштаб'),/g, "label: item.label || 'Zoom In',");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('zoom_out'\)|'Уменьшить масштаб'),/g, "label: item.label || 'Zoom Out',");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('connect_wsl'\)|'Подключиться к WSL')/g, "label: 'Connect to WSL'");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('reopen_locally'\)|'Открыть заново локально')/g, "label: 'Reopen Locally'");
             fs.writeFileSync(menuFile, c, 'utf8');
         }
 
@@ -540,11 +1065,12 @@ async function runUnpatchTo(targetOutPath) {
             let c = fs.readFileSync(ipcFile, 'utf8');
             c = c.replace(/\/\/ ANTIGRAVITY CONTEXT MENU LOCALIZATION PATCH[\s\S]*?function buildContextMenuTemplate\(items,\s*onSelect\)\s*\{/, 'function buildContextMenuTemplate(items, onSelect) {');
             c = c.replace(/label:\s*translateContextMenuLabel\(item\.label(?:,\s*item\.__agNoRuFallback)?\)\s*\?\?\s*'',/g, "label: item.label ?? '',");
-            c = c.replace(/showErrorBox\('Не удалось открыть папку',/g, "showErrorBox('Cannot open folder',");
-            c = c.replace(/message:\s*'Папка находится в файловой системе Windows',/g, "message: 'Folder is on the Windows filesystem',");
-            c = c.replace(/title:\s*'Открыть рабочую область',/g, "title: 'Open workspace',");
-            c = c.replace(/title:\s*'Открыть рабочие области',/g, "title: 'Open workspaces',");
-            c = c.replace(/title:\s*'Выберите папку для загрузок',/g, "title: 'Select Download Folder',");
+            c = stripMainI18nReq(c);
+            c = c.replace(/showErrorBox\((?:__agM18n\.t\('cannot_open_folder'\)|'Не удалось открыть папку'),/g, "showErrorBox('Cannot open folder',");
+            c = c.replace(/message:\s*(?:__agM18n\.t\('folder_win_fs'\)|'Папка находится в файловой системе Windows'),/g, "message: 'Folder is on the Windows filesystem',");
+            c = c.replace(/title:\s*(?:__agM18n\.t\('open_workspace'\)|'Открыть рабочую область'),/g, "title: 'Open workspace',");
+            c = c.replace(/title:\s*(?:__agM18n\.t\('open_workspaces'\)|'Открыть рабочие области'),/g, "title: 'Open workspaces',");
+            c = c.replace(/title:\s*(?:__agM18n\.t\('select_download_folder'\)|'Выберите папку для загрузок'),/g, "title: 'Select Download Folder',");
             c = c.replace(
                 /\/\/ ANTIGRAVITY TITLEBAR OVERLAY MAXIMIZE GUARD\s*const wasMax = win\.isMaximized\(\);\s*(win\.setTitleBarOverlay\(\{[\s\S]*?\}\);)\s*if\s*\(wasMax && !win\.isMaximized\(\)\)\s*\{\s*win\.maximize\(\);\s*\}/,
                 '$1'
@@ -688,11 +1214,12 @@ async function runUnpatchTo(targetOutPath) {
         const desktopTrayFile = path.join(distDir, 'computer', 'desktopTrayController.js');
         if (fs.existsSync(desktopTrayFile)) {
             let c = fs.readFileSync(desktopTrayFile, 'utf8');
-            c = c.replace(/sanitizeTrayLabel\(a\.actor\.label\)\s*\|\|\s*'Агент'/g, "sanitizeTrayLabel(a.actor.label) || 'Agent'");
-            c = c.replace(/label:\s*'Агент',/g, "label: 'Agent',");
-            c = c.replace(/label:\s*'Открыть в Hub',/g, "label: 'Review in Hub',");
-            c = c.replace(/\?\s*'Отклонить и остановить'\s*:\s*'Остановить'/g, "? 'Deny && Stop' : 'Stop'");
-            c = c.replace(/label:\s*'Остановить всех агентов рабочего стола',/g, "label: 'Stop all desktop agents',");
+            c = stripMainI18nReq(c);
+            c = c.replace(/sanitizeTrayLabel\(a\.actor\.label\)\s*\|\|\s*(?:__agM18n\.t\('agent'\)|'Агент')/g, "sanitizeTrayLabel(a.actor.label) || 'Agent'");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('agent'\)|'Агент'),/g, "label: 'Agent',");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('review_in_hub'\)|'Открыть в Hub'),/g, "label: 'Review in Hub',");
+            c = c.replace(/\?\s*(?:__agM18n\.t\('deny_and_stop'\)|'Отклонить и остановить')\s*:\s*(?:__agM18n\.t\('stop'\)|'Остановить')/g, "? 'Deny && Stop' : 'Stop'");
+            c = c.replace(/label:\s*(?:__agM18n\.t\('stop_all_agents'\)|'Остановить всех агентов рабочего стола'),/g, "label: 'Stop all desktop agents',");
             fs.writeFileSync(desktopTrayFile, c, 'utf8');
         }
 
@@ -767,6 +1294,12 @@ async function runPatch() {
 
         // Pure JS Extraction (Zero cmd.exe / Zero console windows)
         extractAsarSafe(asarPath, tempDir);
+
+        // 0. WRITE 12-LANGUAGE MAIN-PROCESS I18N MODULE (pure ASCII, reads agy_ui_lang from app_storage.json)
+        const mainI18nExtracted = path.join(tempDir, 'dist', '__ag_main_i18n.js');
+        if (fs.existsSync(path.join(tempDir, 'dist'))) {
+            fs.writeFileSync(mainI18nExtracted, buildMainI18nModuleSource(), 'utf8');
+        }
 
         // 1. PATCH PRELOAD.JS (Inject Localization & UI Controls natively into Chromium)
         const preloadExtracted = path.join(tempDir, 'dist', 'preload.js');
@@ -867,7 +1400,8 @@ if (!window.__antigravity_translation_initialized) {
             return;
         }
         if (Array.isArray(actions)) {
-            const openAction = actions.find(a => a && a.label && (String(a.label).includes('Open') || String(a.label).includes('Открыть'))) || actions[2];
+            const appName = (electron_1.app && typeof electron_1.app.getName === 'function') ? electron_1.app.getName() : 'Antigravity';
+            const openAction = actions.find(a => a && a.label && (String(a.label).includes(appName) || String(a.label).includes('Open') || String(a.label).includes('\u041e\u0442\u043a\u0440\u044b\u0442\u044c'))) || actions[2];
             if (openAction && typeof openAction.click === 'function') {
                 openAction.click();
                 return;
@@ -885,9 +1419,10 @@ if (!window.__antigravity_translation_initialized) {
     }
     tray.on('double-click', handleTrayClick);`
             );
+            trayContent = ensureMainI18nRequire(trayContent, './__ag_main_i18n');
             trayContent = trayContent.replace(
-                /\(count > 0 \? `\$\{count\}` : 'No'\) \+\s*' agent' \+\s*\(count === 1 \? '' : 's'\) \+\s*' running'/,
-                `(count > 0 ? (count + (count % 10 === 1 && count % 100 !== 11 ? ' активный агент' : (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20) ? ' активных агента' : ' активных агентов'))) : 'Нет запущенных агентов')`
+                /\(count > 0 \? `\${count}` : 'No'\) \+\s*' agent' \+\s*\(count === 1 \? '' : 's'\) \+\s*' running'|\(count > 0 \? \(count \+[\s\S]*?'Нет запущенных агентов'\)/,
+                "__agM18n.agentsRunning(count)"
             );
             fs.writeFileSync(trayExtracted, trayContent, 'utf8');
             console.log('[AutoPatcher-v2] Patched dist/tray.js (V2) for BaseWindow left-click/double-click & localization!');
@@ -915,14 +1450,15 @@ if (!window.__antigravity_translation_initialized) {
     }`
                 );
             }
-            mainContent = mainContent.replace(/label:\s*['"]No agents running['"],/g, "label: 'Нет запущенных агентов',");
-            mainContent = mainContent.replace(/label:\s*`Open \${electron_1\.app\.getName\(\)}`,/g, "label: `Открыть ${electron_1.app.getName()}`,");
-            mainContent = mainContent.replace(/label:\s*['"]Quit['"],/g, "label: 'Выход',");
-            mainContent = mainContent.replace(/label:\s*['"]New Window['"],/g, "label: 'Новое окно',");
-            mainContent = mainContent.replace(/buttons:\s*\[['"]Cancel['"],\s*['"]Quit['"]\],/g, "buttons: ['Отмена', 'Выход'],");
-            mainContent = mainContent.replace(/title:\s*['"]Confirm Quit['"],/g, "title: 'Подтверждение выхода',");
-            mainContent = mainContent.replace(/message:\s*['"]Are you sure you want to quit\?['"],/g, "message: 'Вы уверены, что хотите выйти?',");
-            mainContent = mainContent.replace(/detail:\s*['"]There may be agents or background tasks running\.['"],/g, "detail: 'В фоновом режиме могут выполняться агенты или задачи.',");
+            mainContent = ensureMainI18nRequire(mainContent, './__ag_main_i18n');
+            mainContent = mainContent.replace(/label:\s*(?:['"]No agents running['"]|'Нет запущенных агентов'),/g, "label: __agM18n.t('no_agents_running'),");
+            mainContent = mainContent.replace(/label:\s*(?:`Open \${electron_1\.app\.getName\(\)}`|`Открыть \${electron_1\.app\.getName\(\)}`),/g, "label: __agM18n.t('open_app', electron_1.app.getName()),");
+            mainContent = mainContent.replace(/label:\s*(?:['"]Quit['"]|'Выход'),/g, "label: __agM18n.t('quit'),");
+            mainContent = mainContent.replace(/label:\s*(?:['"]New Window['"]|'Новое окно'),/g, "label: __agM18n.t('new_window'),");
+            mainContent = mainContent.replace(/buttons:\s*(?:\[['"]Cancel['"],\s*['"]Quit['"]\]|\['Отмена',\s*'Выход'\]),/g, "buttons: [__agM18n.t('cancel'), __agM18n.t('quit')],");
+            mainContent = mainContent.replace(/title:\s*(?:['"]Confirm Quit['"]|'Подтверждение выхода'),/g, "title: __agM18n.t('confirm_quit'),");
+            mainContent = mainContent.replace(/message:\s*(?:['"]Are you sure you want to quit\?['"]|'Вы уверены, что хотите выйти\?'),/g, "message: __agM18n.t('confirm_quit_msg'),");
+            mainContent = mainContent.replace(/detail:\s*(?:['"]There may be agents or background tasks running\.['"]|'В фоновом режиме могут выполняться агенты или задачи\.'),/g, "detail: __agM18n.t('confirm_quit_detail'),");
             mainContent = mainContent.replace(/title:\s*['"]WSL distro not found['"],/g, "title: 'Дистрибутив WSL не найден',");
             mainContent = mainContent.replace(/message:\s*`The WSL distro "\$\{WSL_DISTRO\}" is no longer installed\.`,/g, "message: `Дистрибутив WSL «${WSL_DISTRO}» больше не установлен.`,");
             mainContent = mainContent.replace(/detail:\s*['"]Antigravity opened on Windows instead\.['"],/g, "detail: 'Приложение Antigravity открыто локально в Windows.',");
@@ -1260,33 +1796,34 @@ try {
         const updaterExtracted = path.join(tempDir, 'dist', 'updater.js');
         if (fs.existsSync(updaterExtracted)) {
             let updaterContent = fs.readFileSync(updaterExtracted, 'utf8');
+            updaterContent = ensureMainI18nRequire(updaterContent, './__ag_main_i18n');
             updaterContent = updaterContent.replace(
-                /title:\s*['"]Check for Updates['"],/g,
-                "title: 'Проверка обновлений',"
+                /title:\s*(?:['"]Check for Updates['"]|'Проверка обновлений'),/g,
+                "title: __agM18n.t('check_updates'),"
             );
             updaterContent = updaterContent.replace(
-                /message:\s*['"]No updates available['"],/g,
-                "message: 'Нет доступных обновлений',"
+                /message:\s*(?:['"]No updates available['"]|'Нет доступных обновлений'),/g,
+                "message: __agM18n.t('no_updates'),"
             );
             updaterContent = updaterContent.replace(
-                /buttons:\s*\[['"]OK['"]\],/g,
-                "buttons: ['ОК'],"
+                /buttons:\s*(?:\[['"]OK['"]\]|\['ОК'\]),/g,
+                "buttons: [__agM18n.t('ok')],"
             );
             updaterContent = updaterContent.replace(
-                /MenuUpdateStep\[['"]CheckForUpdates['"]\]\s*=\s*['"]Check for Updates['"];/g,
-                'MenuUpdateStep["CheckForUpdates"] = "Проверить обновления";'
+                /MenuUpdateStep\[['"]CheckForUpdates['"]\]\s*=\s*(?:['"]Check for Updates['"]|"Проверить обновления");/g,
+                'MenuUpdateStep["CheckForUpdates"] = __agM18n.t("check_updates");'
             );
             updaterContent = updaterContent.replace(
-                /MenuUpdateStep\[['"]CheckingForUpdates['"]\]\s*=\s*['"]Checking for Updates\.\.\.['"];/g,
-                'MenuUpdateStep["CheckingForUpdates"] = "Проверка обновлений...";'
+                /MenuUpdateStep\[['"]CheckingForUpdates['"]\]\s*=\s*(?:['"]Checking for Updates\.\.\.['"]|"Проверка обновлений\.\.\.");/g,
+                'MenuUpdateStep["CheckingForUpdates"] = __agM18n.t("checking_updates");'
             );
             updaterContent = updaterContent.replace(
-                /MenuUpdateStep\[['"]DownloadingUpdate['"]\]\s*=\s*['"]Downloading Update\.\.\.['"];/g,
-                'MenuUpdateStep["DownloadingUpdate"] = "Загрузка обновления...";'
+                /MenuUpdateStep\[['"]DownloadingUpdate['"]\]\s*=\s*(?:['"]Downloading Update\.\.\.['"]|"Загрузка обновления\.\.\.");/g,
+                'MenuUpdateStep["DownloadingUpdate"] = __agM18n.t("downloading_update");'
             );
             updaterContent = updaterContent.replace(
-                /MenuUpdateStep\[['"]RestartToUpdate['"]\]\s*=\s*['"]Restart to Update['"];/g,
-                'MenuUpdateStep["RestartToUpdate"] = "Перезапустить для обновления";'
+                /MenuUpdateStep\[['"]RestartToUpdate['"]\]\s*=\s*(?:['"]Restart to Update['"]|"Перезапустить для обновления");/g,
+                'MenuUpdateStep["RestartToUpdate"] = __agM18n.t("restart_to_update");'
             );
 
             // 5.1. Короткий macOS-хук автообновления (обход ошибки подписи Squirrel.Mac через внешний mac_updater.cjs)
@@ -1469,14 +2006,15 @@ __agMacInitHook();
         const menuExtracted = path.join(tempDir, 'dist', 'menu.js');
         if (fs.existsSync(menuExtracted)) {
             let menuContent = fs.readFileSync(menuExtracted, 'utf8');
-            menuContent = menuContent.replace(/label:\s*['"]New Window['"],/g, "label: 'Новое окно',");
-            menuContent = menuContent.replace(/label:\s*['"]Docs['"],/g, "label: 'Документация',");
-            menuContent = menuContent.replace(/label:\s*item\.label\s*\|\|\s*['"]Actual Size['"],/g, "label: 'Фактический размер',");
-            menuContent = menuContent.replace(/label:\s*item\.label\s*\|\|\s*['"]Zoom In['"],/g, "label: 'Увеличить масштаб',");
-            menuContent = menuContent.replace(/label:\s*['"]Zoom In['"],/g, "label: 'Увеличить масштаб',");
-            menuContent = menuContent.replace(/label:\s*item\.label\s*\|\|\s*['"]Zoom Out['"],/g, "label: 'Уменьшить масштаб',");
-            menuContent = menuContent.replace(/label:\s*['"]Connect to WSL['"]/g, "label: 'Подключиться к WSL'");
-            menuContent = menuContent.replace(/label:\s*['"]Reopen Locally['"]/g, "label: 'Открыть заново локально'");
+            menuContent = ensureMainI18nRequire(menuContent, './__ag_main_i18n');
+            menuContent = menuContent.replace(/label:\s*(?:['"]New Window['"]|'Новое окно'),/g, "label: __agM18n.t('new_window'),");
+            menuContent = menuContent.replace(/label:\s*(?:['"]Docs['"]|'Документация'),/g, "label: __agM18n.t('docs'),");
+            menuContent = menuContent.replace(/label:\s*(?:item\.label\s*\|\|\s*['"]Actual Size['"]|'Фактический размер'),/g, "label: __agM18n.t('actual_size'),");
+            menuContent = menuContent.replace(/label:\s*(?:item\.label\s*\|\|\s*['"]Zoom In['"]|'Увеличить масштаб'),/g, "label: __agM18n.t('zoom_in'),");
+            menuContent = menuContent.replace(/label:\s*['"]Zoom In['"],/g, "label: __agM18n.t('zoom_in'),");
+            menuContent = menuContent.replace(/label:\s*(?:item\.label\s*\|\|\s*['"]Zoom Out['"]|'Уменьшить масштаб'),/g, "label: __agM18n.t('zoom_out'),");
+            menuContent = menuContent.replace(/label:\s*(?:['"]Connect to WSL['"]|'Подключиться к WSL')/g, "label: __agM18n.t('connect_wsl')");
+            menuContent = menuContent.replace(/label:\s*(?:['"]Reopen Locally['"]|'Открыть заново локально')/g, "label: __agM18n.t('reopen_locally')");
             fs.writeFileSync(menuExtracted, menuContent, 'utf8');
             console.log('[AutoPatcher-v2] Patched dist/menu.js for application menu, zoom & WSL localization!');
         }
@@ -1509,11 +2047,12 @@ function buildContextMenuTemplate(items, onSelect) {`;
                 /label:\s*(?:translateContextMenuLabel\(item\.label(?:,\s*item\.__agNoRuFallback)?\)|item\.label)\s*\?\?\s*'',/g,
                 `label: translateContextMenuLabel(item.label, item.__agNoRuFallback) ?? '',`
             );
-            ipcContent = ipcContent.replace(/showErrorBox\(['"]Cannot open folder['"],/g, "showErrorBox('Не удалось открыть папку',");
-            ipcContent = ipcContent.replace(/message:\s*['"]Folder is on the Windows filesystem['"],/g, "message: 'Папка находится в файловой системе Windows',");
-            ipcContent = ipcContent.replace(/title:\s*['"]Open workspace['"],/g, "title: 'Открыть рабочую область',");
-            ipcContent = ipcContent.replace(/title:\s*['"]Open workspaces['"],/g, "title: 'Открыть рабочие области',");
-            ipcContent = ipcContent.replace(/title:\s*['"]Select Download Folder['"],/g, "title: 'Выберите папку для загрузок',");
+            ipcContent = ipcContent.replace(/showErrorBox\((?:['"]Cannot open folder['"]|'Не удалось открыть папку'),/g, "showErrorBox(__agM18n.t('cannot_open_folder'),");
+            ipcContent = ensureMainI18nRequire(ipcContent, './__ag_main_i18n');
+            ipcContent = ipcContent.replace(/message:\s*(?:['"]Folder is on the Windows filesystem['"]|'Папка находится в файловой системе Windows'),/g, "message: __agM18n.t('folder_win_fs'),");
+            ipcContent = ipcContent.replace(/title:\s*(?:['"]Open workspace['"]|'Открыть рабочую область'),/g, "title: __agM18n.t('open_workspace'),");
+            ipcContent = ipcContent.replace(/title:\s*(?:['"]Open workspaces['"]|'Открыть рабочие области'),/g, "title: __agM18n.t('open_workspaces'),");
+            ipcContent = ipcContent.replace(/title:\s*(?:['"]Select Download Folder['"]|'Выберите папку для загрузок'),/g, "title: __agM18n.t('select_download_folder'),");
             if (!ipcContent.includes('ANTIGRAVITY TITLEBAR OVERLAY MAXIMIZE GUARD')) {
                 ipcContent = ipcContent.replace(
                     /(win\.setTitleBarOverlay\(\{\s*color:\s*options\.color,\s*symbolColor:\s*options\.symbolColor,\s*(?:height:\s*30,?|\.\.\.\(height !== undefined \? \{ height \} : \{\}\),?)\s*\}\);)/,
@@ -1673,16 +2212,17 @@ function buildContextMenuTemplate(items, onSelect) {`;
         const desktopTrayExtracted = path.join(tempDir, 'dist', 'computer', 'desktopTrayController.js');
         if (fs.existsSync(desktopTrayExtracted)) {
             let dtContent = fs.readFileSync(desktopTrayExtracted, 'utf8');
-            dtContent = dtContent.replace(/sanitizeTrayLabel\(a\.actor\.label\)\s*\|\|\s*'Agent'/g, "sanitizeTrayLabel(a.actor.label) || 'Агент'");
-            dtContent = dtContent.replace(/label:\s*'Agent',/g, "label: 'Агент',");
-            dtContent = dtContent.replace(/label:\s*'Review in Hub',/g, "label: 'Открыть в Hub',");
-            dtContent = dtContent.replace(/\?\s*'Deny && Stop'\s*:\s*'Stop'/g, "? 'Отклонить и остановить' : 'Остановить'");
-            dtContent = dtContent.replace(/label:\s*'Stop all desktop agents',/g, "label: 'Остановить всех агентов рабочего стола',");
+            dtContent = ensureMainI18nRequire(dtContent, '../__ag_main_i18n');
+            dtContent = dtContent.replace(/sanitizeTrayLabel\(a\.actor\.label\)\s*\|\|\s*(?:'Agent'|'Агент')/g, "sanitizeTrayLabel(a.actor.label) || __agM18n.t('agent')");
+            dtContent = dtContent.replace(/label:\s*(?:'Agent'|'Агент'),/g, "label: __agM18n.t('agent'),");
+            dtContent = dtContent.replace(/label:\s*(?:'Review in Hub'|'Открыть в Hub'),/g, "label: __agM18n.t('review_in_hub'),");
+            dtContent = dtContent.replace(/\?\s*(?:'Deny && Stop'|'Отклонить и остановить')\s*:\s*(?:'Stop'|'Остановить')/g, "? __agM18n.t('deny_and_stop') : __agM18n.t('stop')");
+            dtContent = dtContent.replace(/label:\s*(?:'Stop all desktop agents'|'Остановить всех агентов рабочего стола'),/g, "label: __agM18n.t('stop_all_agents'),");
             fs.writeFileSync(desktopTrayExtracted, dtContent, 'utf8');
         }
 
         // 8. VALIDATE ALL PATCHED JS FILES WITH NATIVE V8 IN-MEMORY COMPILER (ZERO CHILD PROCESSES)
-        const filesToValidate = [preloadExtracted, trayExtracted, mainExtracted, utilsExtracted, updaterExtracted, menuExtracted, ipcHandlersExtracted, provisionSplashExtracted, wizardHtmlExtracted, cablev2Extracted, deviceChooserExtracted, webauthnExtracted, webviewPopupSecurityExtracted, disconnectedPageExtracted, sshPromptsExtracted, sshPromptPreloadExtracted, remoteManagerExtracted, sshErrorTextExtracted, desktopTrayExtracted];
+        const filesToValidate = [mainI18nExtracted, preloadExtracted, trayExtracted, mainExtracted, utilsExtracted, updaterExtracted, menuExtracted, ipcHandlersExtracted, provisionSplashExtracted, wizardHtmlExtracted, cablev2Extracted, deviceChooserExtracted, webauthnExtracted, webviewPopupSecurityExtracted, disconnectedPageExtracted, sshPromptsExtracted, sshPromptPreloadExtracted, remoteManagerExtracted, sshErrorTextExtracted, desktopTrayExtracted];
         for (const file of filesToValidate) {
             if (fs.existsSync(file)) {
                 const code = fs.readFileSync(file, 'utf8');
