@@ -318,3 +318,34 @@ test('live HTTP daemon serves /status and /api/adopt-parent without crashing', {
     assert.ok(packJson.blocks && Object.keys(packJson.blocks).length >= 1500);
     assert.equal(child.exitCode, null, `HTTP daemon exited unexpectedly: ${stderr}`);
 });
+
+test('Issues #33 & #34: AutoUpdater unwraps Node AggregateError and Linux exit_patcher guards root EACCES', () => {
+    const vm = require('node:vm');
+    const idx = read('index.js');
+    const start = idx.indexOf('function formatNetworkError(err)');
+    const end = idx.indexOf('function hasEnvProxyConfig()', start);
+    assert.ok(start >= 0 && end > start, 'formatNetworkError / isTransientNetworkErrorMessage must exist in index.js');
+    const fnSrc = idx.slice(start, end) + '\n({ formatNetworkError, isTransientNetworkErrorMessage })';
+    const { formatNetworkError, isTransientNetworkErrorMessage } = vm.runInNewContext(fnSrc, {});
+
+    // Node 22/26 Happy-Eyeballs AggregateError has empty .message === ""
+    const agg = new AggregateError([
+        Object.assign(new Error(''), { code: 'ETIMEDOUT' }),
+        Object.assign(new Error(''), { code: 'ECONNREFUSED' }),
+    ], '');
+    const formatted = formatNetworkError(agg);
+    assert.match(formatted, /ETIMEDOUT/);
+    assert.match(formatted, /ECONNREFUSED/);
+    assert.equal(isTransientNetworkErrorMessage(agg), true);
+    assert.equal(isTransientNetworkErrorMessage(new Error('SyntaxError: unexpected token')), false);
+
+    // index.js passes full error object into isTransientNetworkErrorMessage & guards non-writable Linux app.asar
+    assert.match(idx, /if \(!isTransientNetworkErrorMessage\(directErr\)\) throw directErr;/);
+    assert.match(idx, /else if \(isTransientNetworkErrorMessage\(err\)\)/);
+    assert.match(idx, /fs\.accessSync\(ASAR_PATH,\s*fs\.constants\.W_OK\)/);
+
+    // exit_patcher.cjs exits immediately on Linux EACCES/EPERM and supports pkexec on explicit --restart
+    const ep = read('exit_patcher.cjs');
+    assert.match(ep, /execFileSync\('pkexec',\s*\['cp',\s*PATCHED_PATH,\s*ASAR_PATH\]/);
+    assert.match(ep, /if \(isLinux && \(err\.code === 'EACCES' \|\| err\.code === 'EPERM'\)\)/);
+});

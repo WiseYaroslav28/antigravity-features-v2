@@ -373,6 +373,18 @@ function applyAsarWithRetry() {
   if (readAsarOk && !currentIsAlreadyPatched && fs.existsSync(ASAR_PATH)) {
     try { fs.copyFileSync(ASAR_PATH, BAK_PATH); } catch (e) {}
   }
+  const tryApplyViaPkexec = () => {
+    if (!isLinux || !isRestartMode) return false;
+    if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) return false;
+    try {
+      execFileSync('pkexec', ['cp', PATCHED_PATH, ASAR_PATH], { stdio: 'ignore', timeout: 30000 });
+      log('Successfully applied app.asar.patched to system app.asar via pkexec!');
+      return true;
+    } catch (pkErr) {
+      log(`Linux pkexec apply skipped or cancelled (${pkErr.code || pkErr.message}).`);
+      return false;
+    }
+  };
   let lastCopyErr = null;
   for (let i = 0; i < 12; i++) {
     try {
@@ -429,6 +441,12 @@ function applyAsarWithRetry() {
       return true;
     } catch (err) {
       lastCopyErr = err;
+      // Issue #34: On Linux, EACCES/EPERM on system-owned app.asar will never clear via retries.
+      if (isLinux && (err.code === 'EACCES' || err.code === 'EPERM')) {
+        if (tryApplyViaPkexec()) return true;
+        log("Skipping automatic app.asar apply: system install requires root permissions (EACCES). Run 'sudo bash ~/.antigravity-features-v2/install.sh' once to apply.");
+        return false;
+      }
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
     }
   }
