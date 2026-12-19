@@ -1026,8 +1026,36 @@ function compareSemver(vA, vB) {
   return 0;
 }
 
-function isTransientNetworkErrorMessage(msg) {
-  return /Timeout\s+fetching|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|socket\s+hang\s+up|Failed\s+to\s+connect|Could\s+not\s+resolve\s+host|Operation\s+timed\s+out/i.test(String(msg || ''));
+function formatNetworkError(err) {
+  if (!err) return 'unknown error';
+  if (typeof err === 'string') return err.trim() || 'unknown error';
+  const parts = [];
+  const push = (v) => {
+    const s = String(v || '').trim();
+    if (s && !parts.includes(s)) parts.push(s);
+  };
+  push(err.message);
+  if (err.code) push(err.code);
+  if (Array.isArray(err.errors) && err.errors.length) {
+    for (const sub of err.errors.slice(0, 4)) {
+      if (!sub) continue;
+      const subCode = String(sub.code || '').trim();
+      const subMsg = String(sub.message || '').trim();
+      push(subCode && subMsg && !subMsg.includes(subCode) ? `${subCode}: ${subMsg}` : (subMsg || subCode || sub.name));
+    }
+  }
+  if (err.cause && err.cause !== err) {
+    const c = err.cause;
+    if (typeof c === 'string') push(c);
+    else push(c.code && c.message ? `${c.code}: ${c.message}` : (c.message || c.code || c.name));
+  }
+  if (!parts.length) push(err.name || String(err));
+  return parts.join(' | ') || 'unknown error';
+}
+
+function isTransientNetworkErrorMessage(errOrMsg) {
+  const txt = (errOrMsg && typeof errOrMsg === 'object') ? formatNetworkError(errOrMsg) : String(errOrMsg || '');
+  return /Timeout\s+fetching|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|EPIPE|ECONNABORTED|UND_ERR_CONNECT_TIMEOUT|AggregateError|socket\s+hang\s+up|Failed\s+to\s+connect|Could\s+not\s+resolve\s+host|Operation\s+timed\s+out/i.test(txt);
 }
 
 function hasEnvProxyConfig() {
@@ -1120,7 +1148,7 @@ async function fetchHttpsText(url, redirectsLeft = 5) {
   try {
     return await fetchHttpsTextDirect(url, redirectsLeft);
   } catch (directErr) {
-    if (!isTransientNetworkErrorMessage(directErr?.message)) throw directErr;
+    if (!isTransientNetworkErrorMessage(directErr)) throw directErr;
     try {
       return await fetchHttpsTextViaCurl(url);
     } catch {
@@ -1140,8 +1168,24 @@ if (!IS_HEADLESS_SUBAGENT_CALL) {
   log(`Starting AntiGravity Features v2 Service (v${getLocalVersionInfo().version})...`);
 }
 
+let linuxRootAsarNoticeLogged = false;
 function spawnExitPatcher(extraArgs = []) {
   const exitPatcherPath = path.join(__dirname, 'exit_patcher.cjs');
+  const isRestartArg = Array.isArray(extraArgs) && extraArgs.includes('--restart');
+  // Issue #34: On Linux system installs (/usr/lib/antigravity, /opt/antigravity owned by root),
+  // a non-root silent background exit-patcher cannot overwrite app.asar (EACCES).
+  // Skip futile background spawns (1-Click Restart still runs and elevates via pkexec).
+  if (isLinux && !isRestartArg && ASAR_PATH && fs.existsSync(ASAR_PATH)) {
+    try {
+      fs.accessSync(ASAR_PATH, fs.constants.W_OK);
+    } catch {
+      if (!linuxRootAsarNoticeLogged) {
+        linuxRootAsarNoticeLogged = true;
+        log("[ExitPatcher] Linux system app.asar requires root permissions; skipping background exit-patcher (use 1-Click Restart or run 'sudo bash ~/.antigravity-features-v2/install.sh' to apply).");
+      }
+      return;
+    }
+  }
   if (isMac || isLinux) {
     const child = spawn('/bin/sh', ['-c', 'trap "" TERM HUP INT; exec "$0" "$@"', process.execPath, exitPatcherPath, ...extraArgs], {
       detached: true,
@@ -6364,19 +6408,20 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     for (const item of stagedFiles) {
       try { fs.unlinkSync(item.tmpPath); } catch (e) {}
     }
+    const errDetail = formatNetworkError(err);
     if (attemptedRemoteVersion) {
       consecutiveUpdateFailures = Math.min(consecutiveUpdateFailures + 1, 6);
       lastFailedRemoteVersion = attemptedRemoteVersion;
       const delayMs = Math.min(4 * 60 * 60 * 1000, 30 * 60 * 1000 * Math.pow(2, consecutiveUpdateFailures));
       nextAutoUpdateAllowedAt = Date.now() + delayMs;
-      log(`[AutoUpdater] Check/update error for v${attemptedRemoteVersion} (#${consecutiveUpdateFailures}, backoff ${Math.round(delayMs / 60000)}m): ${err.message}`);
-    } else if (isTransientNetworkErrorMessage(err?.message)) {
-      const brief = String(err.message || '').replace(/\r?\n+/g, ' ').trim().slice(0, 220);
+      log(`[AutoUpdater] Check/update error for v${attemptedRemoteVersion} (#${consecutiveUpdateFailures}, backoff ${Math.round(delayMs / 60000)}m): ${errDetail}`);
+    } else if (isTransientNetworkErrorMessage(err)) {
+      const brief = errDetail.replace(/\r?\n+/g, ' ').trim().slice(0, 220);
       log(`[AutoUpdater] Update check skipped (network unreachable or timeout): ${brief}`);
     } else {
-      log(`[AutoUpdater] Check/update error: ${err.message}`);
+      log(`[AutoUpdater] Check/update error: ${errDetail}`);
     }
-    return { status: "error", error: err.message };
+    return { status: "error", error: errDetail };
   } finally {
     isCheckingUpdate = false;
     signalHostStatus();
