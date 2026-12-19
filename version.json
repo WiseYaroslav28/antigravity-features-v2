@@ -1,7 +1,7 @@
 {
   "version": "5.8.16",
   "crossmemVersion": "1.12.22",
-  "channel": "stable",
+  "channel": "beta",
   "backendApiVersion": 26,
   "releasedAt": "2026-12-19T15:45:00.000Z",
   "changelog": "AntiGravity Features v5.8.16 (со встроенным CrossMem v1.12.22). Исправлены 3 диагностических и пользовательских тикета: (1) Issue #33: в AutoUpdater добавлен разворот AggregateError (Node 22/24/26) с пустым err.message, благодаря чему корректно срабатывает curl-фолбэк за прокси/VPN и не падают пустые ошибки в диагностику; (2) Issue #34: на Linux с системным app.asar (root) exit_patcher.cjs больше не бьётся 12 раз в EACCES, при ручном 1-click рестарте использует pkexec, а в фоне пропускает бесполезный перезапуск с понятной подсказкой; (3) CrossMem v1.12.22 (crossmem#13): обнаружение live-сервиса OpenCode CLI через ~/.local/state/opencode/service.json с проверкой PID, чтение кэша моделей ~/.cache/opencode/models.json, live-лимиты в MCP overview и честная пометка оценочного лимита (~%) без ложных красных предупреждений.",
