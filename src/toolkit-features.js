@@ -1590,10 +1590,20 @@ function initToolkitFeatures() {
         wrap.setAttribute('aria-expanded', String(quotaPopover.classList.contains('open') && lastQuotaPopoverAnchorEl === wrap));
         const group = lastQuotaData?.available && selectActiveQuotaGroup(lastQuotaData.groups || [], modelLabel);
         if (!group) {
+            const regionBlocked = !isQuotaLoading && lastQuotaData?.reason === 'agy_region_blocked';
+            wrap.classList.toggle('is-blocked', regionBlocked);
+            if (regionBlocked) {
+                const shared = getCrossmemUiStrings(getSavedLanguage());
+                wrap.title = shared.quotaRegionBlockedAgy || 'Google blocked the 5h/1w subscription quota check by region or VPN (agy.exe -> daily-cloudcode-pa.googleapis.com). Route agy.exe through a non-RU VPN or disable this widget. The local chat context monitor works offline.';
+                wrap.setAttribute('aria-label', wrap.title);
+                desktop.quotaPill(wrap, [{ shortLabel: '5h', statusText: '!' }, { shortLabel: '1w', statusText: '!' }]);
+                return true;
+            }
             wrap.title = tk('quotaLoading');
             desktop.quotaPill(wrap, [{shortLabel:'5h'},{shortLabel:'1w'}]);
             return isQuotaLoading;
         }
+        wrap.classList.toggle('is-blocked', false);
         const windows = quotaWindows(group);
         if (!windows.some(w => w.remainingPercent != null)) return false;
         wrap.title = [group.name || tk('quotaTitle'), ...windows.map(w =>
@@ -1609,8 +1619,9 @@ function initToolkitFeatures() {
             removeQuotaPillEl();
             return;
         }
+        const regionBlocked = lastQuotaData?.reason === 'agy_region_blocked';
         if (!lastQuotaData || !lastQuotaData.available || !Array.isArray(lastQuotaData.groups) || lastQuotaData.groups.length === 0) {
-            if (!isQuotaLoading) {
+            if (!isQuotaLoading && !regionBlocked) {
                 removeQuotaPillEl();
                 return;
             }
@@ -1636,11 +1647,13 @@ function initToolkitFeatures() {
         const updated = raw.length && formatQuotaUpdatedAgo(lastQuotaData.updatedAt, Date.now());
         const curLang = getSavedLanguage();
         const shared = getCrossmemUiStrings(curLang);
-        const unavailableHint = lastQuotaData?.reason === 'agy_sign_in_required'
-            ? (shared.quotaSignInAgy || 'Sign in to AGY CLI (run "agy login" in terminal) to enable quota monitoring.')
-            : (lastQuotaData?.reason === 'agy_usage_unsupported'
-                ? (shared.quotaUpdateAgyCli || 'Update AGY CLI ("agy update") to enable quota monitoring.')
-                : tk('quotaUnavailable'));
+        const unavailableHint = lastQuotaData?.reason === 'agy_region_blocked'
+            ? (shared.quotaRegionBlockedAgy || 'Google blocked the 5h/1w subscription quota check by region or VPN (agy.exe -> daily-cloudcode-pa.googleapis.com). Route agy.exe through a non-RU VPN or disable this widget. The local chat context monitor works offline.')
+            : (lastQuotaData?.reason === 'agy_sign_in_required'
+                ? (shared.quotaSignInAgy || 'Sign in to AGY CLI (run "agy login" in terminal) to enable quota monitoring.')
+                : (lastQuotaData?.reason === 'agy_usage_unsupported'
+                    ? (shared.quotaUpdateAgyCli || 'Update AGY CLI ("agy update") to enable quota monitoring.')
+                    : tk('quotaUnavailable')));
         const hint = raw.length ? [
             updated && tk('quotaUpdated', {time:updated}),
             lastQuotaData.stale && lastQuotaData.lastError && '⚠ ' + String(lastQuotaData.lastError).slice(0,32)
@@ -1652,9 +1665,20 @@ function initToolkitFeatures() {
             if (/^claude and gpt models$/i.test(s)) return shared.quotaGroupClaudeGpt || s;
             return s;
         };
+        const disableAction = (!raw.length && !isQuotaLoading)
+            ? {
+                label: shared.quotaDisableWidgetBtn || 'Disable 5h/1w quota widget',
+                run: () => {
+                    const next = saveToolkitSettings({ quotaEnabled: false });
+                    applyToolkitSettingsUiSideEffects(next);
+                    closeQuotaPopover();
+                },
+            }
+            : null;
         desktop.quotaPanel(quotaPopover, {
             agy:true, lang: curLang, labels: shared, title:tk('quotaTitle'), hint, loading:isQuotaLoading,
             refresh:{label:tk('quotaRefresh')}, close:{label: shared.close || shared.wizClose || 'Close'},
+            disable: disableAction,
             groups:raw.map(g => ({ name:localizeQuotaGroup(g.name), active:raw.length > 1 && g === active,
                 description:String(g.description || '').replace(/^Models within this group:\s*/i,'').trim(),
                 windows:quotaWindows(g) })),

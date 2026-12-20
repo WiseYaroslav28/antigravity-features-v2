@@ -377,3 +377,48 @@ test('Issue #11: quota and auto_patcher --build-only error logs include stdout/t
   assert.equal(rStdout.reason, 'agy_sign_in_required');
   assert.equal(vars.agyCliAuthState, 'sign_in_required');
 });
+
+test('Issue #35: refreshQuotaUsage classifies Google Eligibility check failed as agy_region_blocked with 10m backoff', async () => {
+  const first = source.indexOf('async function refreshQuotaUsage(');
+  const last = source.indexOf('function cleanExportUserText(', first);
+  const calls = [];
+  const logs = [];
+  const vars = {
+    process: { env: {} }, IS_HEADLESS_SUBAGENT_CALL: false, QUOTA_CMD_TIMEOUT_MS: 20_000,
+    QUOTA_SERVER_COOLDOWN_MS: 60_000, QUOTA_BACKOFF_STEPS_MS: [60_000],
+    quotaNextAllowedAt: 0, quotaRefreshInFlight: null, lastQuotaResult: null,
+    quotaErrorStreak: 0, quotaLastError: null, lastQuotaForceAt: 0, QUOTA_FORCE_COOLDOWN_MS: 8000,
+    agyCliAuthState: 'unknown',
+    fs: { statSync: () => ({ size: 12345, mtimeMs: 2000 }) },
+    log: (m) => logs.push(m),
+    resolveAgyBinary: () => root + '\\agy.exe',
+    parseAgyUsageOutput: () => ({ description: 'Pro', groups: [] }),
+    buildQuotaFallbackPayload: (err, _s, _l, retryAfterMs) => ({ ok: true, available: false, lastError: err, retryAfterMs }),
+    saveQuotaCacheToDisk() {},
+    execFile(file, args, options, callback) { calls.push({ file, args, options, callback }); },
+  };
+  const refresh = vm.runInNewContext(source.slice(first, last) + '\nrefreshQuotaUsage', vars);
+
+  const p1 = refresh({ background: true });
+  assert.equal(calls.length, 1);
+  calls[0].callback(new Error('exit 1'), '', 'Error: Eligibility check failed: Post "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist": region blocked\n');
+  const r1 = await p1;
+  assert.equal(r1.reason, 'agy_region_blocked');
+  assert.equal(r1.retryAfterMs, 10 * 60_000);
+  assert.equal(vars.agyCliAuthState, 'region_blocked');
+  assert.equal(logs.length, 1);
+
+  // Subsequent background poll stays paused within 10m window and keeps agy_region_blocked reason
+  const r2 = await refresh({ background: true });
+  assert.equal(calls.length, 1);
+  assert.equal(logs.length, 1);
+  assert.equal(r2.reason, 'agy_region_blocked');
+
+  // After switching VPN and clicking Refresh (force: true), state recovers cleanly to 'ok'
+  const p3 = refresh({ force: true });
+  assert.equal(calls.length, 2);
+  calls[1].callback(null, '{"groups":[]}', '');
+  const r3 = await p3;
+  assert.equal(r3.available, true);
+  assert.equal(vars.agyCliAuthState, 'ok');
+});

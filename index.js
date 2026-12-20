@@ -1647,7 +1647,7 @@ let quotaErrorStreak = 0;
 let quotaNextAllowedAt = 0;
 let quotaLastError = null;
 let lastQuotaForceAt = 0;
-let agyCliAuthState = 'unknown'; // 'unknown' | 'ok' | 'sign_in_required'
+let agyCliAuthState = 'unknown'; // 'unknown' | 'ok' | 'sign_in_required' | 'region_blocked'
 const QUOTA_FORCE_COOLDOWN_MS = 8000;
 
 function isRunnableFile(filePath, requireExecutableBit = false) {
@@ -1866,6 +1866,7 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
 
   const unsupportedUsageRe = /unexpected argument\s+["']?usage["']?|unknown (?:command|subcommand)\s+["']?usage["']?/i;
   const signInRequiredRe = /please\s+sign\s+in\s+to\s+view\s+account\s+usage|launch\s+the\s+cli\s+without\s+arguments\s+to\s+sign\s+in/i;
+  const regionBlockedRe = /eligibility\s+check\s+failed|user\s+location\s+is\s+not\s+supported|daily-cloudcode-pa\.googleapis\.com/i;
   const binKey = (() => {
     try {
       const st = typeof fs !== 'undefined' && fs && typeof fs.statSync === 'function' ? fs.statSync(agyBin) : null;
@@ -1910,6 +1911,21 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
           updatedAt: Date.now(),
           retryAfterMs: Math.max(0, quotaNextAllowedAt - now),
           lastError: 'Sign in via agy CLI to enable account quota monitoring'
+        };
+      }
+      if (agyCliAuthState === 'region_blocked') {
+        return {
+          ok: true,
+          available: false,
+          stale: false,
+          agyFound: true,
+          reason: 'agy_region_blocked',
+          description: '',
+          groups: [],
+          fetchedAt: 0,
+          updatedAt: Date.now(),
+          retryAfterMs: Math.max(0, quotaNextAllowedAt - now),
+          lastError: 'Google blocked AGY CLI 5h/1w quota check by region/VPN'
         };
       }
       return buildQuotaFallbackPayload(quotaLastError || 'Retry backoff active', true, lastQuotaResult, quotaNextAllowedAt - now);
@@ -1960,6 +1976,7 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
       refreshQuotaUsage._unsupportedBinKey = '';
       refreshQuotaUsage._unsupportedLoggedKey = '';
       refreshQuotaUsage._signInLoggedKey = '';
+      refreshQuotaUsage._regionBlockedLoggedKey = '';
       agyCliAuthState = 'ok';
       quotaErrorStreak = 0;
       quotaNextAllowedAt = 0;
@@ -2021,6 +2038,29 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
           updatedAt: Date.now(),
           retryAfterMs: authBackoffMs,
           lastError: 'Sign in via agy CLI to enable account quota monitoring'
+        };
+      }
+      if (regionBlockedRe.test(quotaLastError)) {
+        const regionBackoffMs = 10 * 60_000;
+        agyCliAuthState = 'region_blocked';
+        quotaNextAllowedAt = Date.now() + regionBackoffMs;
+        quotaErrorStreak = 0;
+        if (refreshQuotaUsage._regionBlockedLoggedKey !== binKey) {
+          refreshQuotaUsage._regionBlockedLoggedKey = binKey;
+          log('[Quota] AGY CLI quota endpoint blocked by region/VPN; pausing 5h/1w polling for 10m.');
+        }
+        return {
+          ok: true,
+          available: false,
+          stale: false,
+          agyFound: true,
+          reason: 'agy_region_blocked',
+          description: '',
+          groups: [],
+          fetchedAt: 0,
+          updatedAt: Date.now(),
+          retryAfterMs: regionBackoffMs,
+          lastError: 'Google blocked AGY CLI 5h/1w quota check by region/VPN'
         };
       }
       quotaErrorStreak += 1;
