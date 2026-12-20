@@ -1228,20 +1228,113 @@ function spawnExitPatcher(extraArgs = []) {
 }
 
 // Fast local transcript reader for Context Window Monitor (<2ms tail-read, zero external API calls)
+const __agyModelsCacheMemo = { mtimeMs: 0, checkedAt: 0, path: '', data: null };
+
+function readAgyModelsCacheFast() {
+  const cmHome = String(process.env.CROSSMEM_HOME || '').trim() || path.join(os.homedir(), '.crossmem');
+  const cachePath = path.join(cmHome, 'agy_models_cache.json');
+  const now = Date.now();
+  if (__agyModelsCacheMemo.path === cachePath && (now - __agyModelsCacheMemo.checkedAt) < 60000) {
+    return __agyModelsCacheMemo.data;
+  }
+  __agyModelsCacheMemo.path = cachePath;
+  __agyModelsCacheMemo.checkedAt = now;
+  try {
+    if (!fs.existsSync(cachePath)) {
+      __agyModelsCacheMemo.mtimeMs = 0;
+      __agyModelsCacheMemo.data = null;
+      return null;
+    }
+    const st = fs.statSync(cachePath);
+    if (__agyModelsCacheMemo.data && __agyModelsCacheMemo.mtimeMs === st.mtimeMs) {
+      return __agyModelsCacheMemo.data;
+    }
+    const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    __agyModelsCacheMemo.mtimeMs = st.mtimeMs;
+    __agyModelsCacheMemo.data = parsed && typeof parsed === 'object' ? parsed : null;
+    return __agyModelsCacheMemo.data;
+  } catch {
+    return __agyModelsCacheMemo.data;
+  }
+}
+
+async function syncAntigravityModelMetadataQuietly() {
+  if (IS_TEST_MINIMAL || process.env.CROSSMEM_NO_AUTO_SYNC === '1') return;
+  try {
+    const loc = resolveCrossmemRoot(__dirname);
+    const modPath = loc?.root ? path.join(loc.root, 'src', 'model_metadata.js') : '';
+    if (!modPath || !fs.existsSync(modPath)) return;
+    const mod = await import(pathToFileURL(modPath).href);
+    if (typeof mod?.refreshAntigravityModelMetadata === 'function') {
+      const res = await mod.refreshAntigravityModelMetadata();
+      if (res && res.ok && !res.skipped) {
+        __agyModelsCacheMemo.checkedAt = 0;
+        log(`[ModelMetadata] Synced AntiGravity official model catalog (${res.modelsCount} models) to ${res.cachePath}`);
+      }
+    }
+  } catch (e) {}
+}
+
 function inferContextCeiling(modelName, currentUsed) {
-  const m = String(modelName || '').toLowerCase();
-  let limit = 256000;
-  if (m.includes('gemini-4') || m.includes('gemini-3') || m.includes('gemini-2.5')) {
-    // AntiGravity triggers auto-compaction around ~512k tokens on Gemini 4 / 3.8
-    limit = 512000;
-  } else if (m.includes('claude')) {
-    limit = 200000;
-  } else if (m.includes('gpt-oss') || m.includes('gpt-4') || m.includes('gpt-5')) {
-    limit = 128000;
+  const m = String(modelName || '').trim().toLowerCase();
+  const base = m
+    .replace(/\(\s*(?:none|low|medium|high|xhigh|extra|max|thinking)\s*\)/gi, '')
+    .trim()
+    .replace(/[^a-z0-9.]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-(?:tiered-)?(?:none|low|medium|high|xhigh|extra|max)$/i, '')
+    .replace(/-tiered$/i, '');
+  const cands = [...new Set([
+    m,
+    base,
+    base.startsWith('gemini-pro-orchestrator-') ? 'gemini-pro-orchestrator' : '',
+  ].filter(Boolean))];
+
+  let limit = 0;
+  let fullLimit = 0;
+  const cache = readAgyModelsCacheFast();
+  if (cache && cands.length > 0) {
+    for (const c of cands) {
+      const hit = cache.statusLineWindows?.[c];
+      if (hit && Number(hit.contextWindow) >= 1000) {
+        limit = Number(hit.contextWindow);
+        fullLimit = Number(hit.fullContextWindow || limit);
+        break;
+      }
+    }
+    if (!limit && cache.models && typeof cache.models === 'object') {
+      for (const c of cands) {
+        const hit = cache.models[c];
+        if (hit && Number(hit.contextWindow) >= 1000) {
+          limit = Number(hit.contextWindow);
+          fullLimit = Number(hit.fullContextWindow || limit);
+          break;
+        }
+      }
+    }
+  }
+
+  if (!limit) {
+    limit = 256000;
+    if (
+      m.includes('gemini-4')
+      || m.includes('gemini-helium')
+      || m.includes('gemini-pro-orchestrator')
+      || m.includes('gemini-3')
+      || m.includes('gemini-2.5')
+    ) {
+      // AntiGravity triggers auto-compaction around ~512k tokens on first-party Gemini 4 / Helium / Orchestrator
+      limit = 512000;
+    } else if (m.includes('claude')) {
+      limit = 200000;
+    } else if (m.includes('gpt-oss') || m.includes('gpt-4') || m.includes('gpt-5')) {
+      limit = 128000;
+    }
   }
   if (currentUsed > limit * 1.05) {
-    if (currentUsed <= 512000) limit = 512000;
-    else if (currentUsed <= 1000000) limit = 1000000;
+    if (fullLimit > limit && currentUsed <= fullLimit) limit = fullLimit;
+    else if (currentUsed <= 512000) limit = 512000;
+    else if (currentUsed <= 1048576) limit = 1048576;
     else limit = 2000000;
   }
   return limit;
@@ -6899,6 +6992,18 @@ function startPrimaryLoops() {
       checkAndApplyGithubUpdate({ checkOnly: !autoUpd }).catch(() => {});
     }
   }, 10000));
+
+  // Periodically sync official AntiGravity model catalog & context ceilings into ~/.crossmem/agy_models_cache.json
+  trackTimer(setTimeout(() => {
+    if (isPrimaryUiInstance) {
+      syncAntigravityModelMetadataQuietly().catch(() => {});
+    }
+  }, 16000));
+  trackTimer(setInterval(() => {
+    if (isPrimaryUiInstance) {
+      syncAntigravityModelMetadataQuietly().catch(() => {});
+    }
+  }, 6 * 60 * 60 * 1000));
 
   // Backfill local skills/ files for legacy v2.2.x installs that auto-healed via flat version.json.files
   trackTimer(setTimeout(() => {

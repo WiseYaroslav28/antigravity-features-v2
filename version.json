@@ -1,10 +1,10 @@
 {
-  "version": "5.8.16",
-  "crossmemVersion": "1.12.22",
-  "channel": "beta",
+  "version": "5.8.18",
+  "crossmemVersion": "1.12.23",
+  "channel": "stable",
   "backendApiVersion": 26,
-  "releasedAt": "2026-12-19T15:45:00.000Z",
-  "changelog": "AntiGravity Features v5.8.16 (со встроенным CrossMem v1.12.22). Исправлены 3 диагностических и пользовательских тикета: (1) Issue #33: в AutoUpdater добавлен разворот AggregateError (Node 22/24/26) с пустым err.message, благодаря чему корректно срабатывает curl-фолбэк за прокси/VPN и не падают пустые ошибки в диагностику; (2) Issue #34: на Linux с системным app.asar (root) exit_patcher.cjs больше не бьётся 12 раз в EACCES, при ручном 1-click рестарте использует pkexec, а в фоне пропускает бесполезный перезапуск с понятной подсказкой; (3) CrossMem v1.12.22 (crossmem#13): обнаружение live-сервиса OpenCode CLI через ~/.local/state/opencode/service.json с проверкой PID, чтение кэша моделей ~/.cache/opencode/models.json, live-лимиты в MCP overview и честная пометка оценочного лимита (~%) без ложных красных предупреждений.",
+  "releasedAt": "2026-12-20T01:22:00.000Z",
+  "changelog": "AntiGravity Features v5.8.18 (со встроенным CrossMem v1.12.23). Добавлена автоматическая синхронизация официального каталога моделей и лимитов контекста AntiGravity (agy models, statusLine JSON и документация antigravity.google/docs/models.md) в общий локальный кэш ~/.crossmem/agy_models_cache.json, включая корректный лимит 512K для Gemini Helium и Orchestrator. Введена строгая изоляция лимитов контекстного окна по каждой IDE без смешивания между средами и отображение фактических токенов без выдуманных процентов, если IDE не передаёт потолок. Добавлены единый 12-язычный бейдж экономии после сжатия (например, −397k и баннер «Сжато 90% → 12%»), однострочная подсказка бюджета контекста агенту от 70% и защита Smart /compact и сна Летописца от промпт-инъекций в логах.",
   "requiresRestart": true,
   "files": [
     "auto_patcher.cjs",
@@ -25,5 +25,5 @@
     "mac_updater.cjs",
     "localization_injected.js"
   ],
-  "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/beta/localization_injected.js"
+  "downloadUrl": "https://raw.githubusercontent.com/WiseYaroslav28/antigravity-features-v2/main/localization_injected.js"
 }
