@@ -1117,7 +1117,8 @@ function initToolkitFeatures() {
                 tk('ctxTitle') + ' ' + data.percent + '% (' + formatCompactTokens(data.contextUsed) + ' / ' + formatCompactTokens(data.contextLimit) + ')'
             ].filter(Boolean).join(' · ');
             desktop.paintMeter(el, { percent:data?.percent, threshold:cfg.contextThreshold, title,
-                loading:isLoadingContext, unavailable:!data?.available });
+                loading:isLoadingContext, unavailable:!data?.available,
+                sessionKey:convId, tokensUsed:Number(data?.contextUsed || 0) });
         }
         window.__agy_sync_topbar?.();
     }
