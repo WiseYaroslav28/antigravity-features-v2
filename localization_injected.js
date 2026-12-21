@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.19";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.19 (со встроенным CrossMem v1.12.25). Внедрён единый принцип прозрачной диагностики и нейтральной полноты модулей: если подключённый ключ Gemini API или виджет квот подписки 5ч/1н заблокирован Google по региону или split-tunnel VPN (User location is not supported, fetch failed, Eligibility check failed), диагностика и поповер квот прямо объясняют причину и дают кнопку отключения в 1 клик. Неподключённые соседние IDE на диске больше не выдают ложных жёлтых предупреждений и отображаются нейтрально. На экранах Поиска, Памяти проекта, Контекста чата и Подключений сред добавлены единые 12-язычные индикаторы полноты X из Y. Встроенный CrossMem v1.12.25 дополнительно добавляет эксклюзивную блокировку CDP-моста и запуска Codex (исключает дублирование мостов и отказ Smart /compact при сохранении контрольной точки), перевод верхнеуровневой записи карточек SQLite на BEGIN IMMEDIATE и межпроцессную дедупликацию диагностических отчётов.";
+const AGY_BUILD_VERSION = "5.8.20";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.20 (со встроенным CrossMem v1.12.26). Исправлена диагностика и восстановление ключей Gemini API (Issue #36): успешная проверка кнопкой Тест и повторная вставка или выбор Gemini в мастере теперь сбрасывают залипшие сетевые ошибки в кэше модельных корзин providers.json и автоматически включают отключённые ключи, а рядом с выключенным ключом в мастере появилась кнопка Включить и в настройках моделей добавлена кнопка Тест на каждый ключ. Исправлена работа сторонних OpenAI-совместимых шлюзов (например, plusvibeapi.ru) и OpenCode: подключения, модели, автозапись и хуки теперь сохраняются напрямую в профиль выбранной среды, добавлена автоподстановка /v1/chat/completions для голых доменов, защита от ответов HTML и JSON-ошибок с кодом 200, а также кнопки Тест и удаления на карточках подключений. Устранено мигание верхней панели OpenCode при динамическом обновлении заголовка вкладки и фоновых событиях базы.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -28587,7 +28587,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "4a69ac0209fd3ba89fee6a2cabf4918c8d6c603a12b9af4ef3c5ad20afff8236";
+window.__agy_crossmem_panel_hash = "adbd796af3009711ce07fcf138c49c3541236ac8310c8697c1be577d04b3ff07";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -33370,8 +33370,12 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
       try {
         if (root.querySelector('input:focus, textarea:focus, select:focus, [contenteditable="true"]:focus')) return true;
         if (root.querySelector('.cm-tip-pop:popover-open')) return true;
+        const srActive = root.getRootNode?.()?.activeElement;
+        if (srActive && root.contains(srActive) && /^(INPUT|TEXTAREA|SELECT)$/i.test(srActive.tagName || '')) return true;
       } catch {}
-      return Boolean(state.langMenuOpen || state.connFormProto || state.showAddGeminiKey || state.chrDrawer === 'consolidate');
+      const d = state.connFormDraft;
+      const hasConnDraft = Boolean(d && (d.label || d.baseUrl || d.apiKey || d.model));
+      return Boolean(state.langMenuOpen || state.connFormProto || hasConnDraft || state.showAddGeminiKey || state.chrDrawer === 'consolidate' || state.wizardBusy || state.settingsSaving);
     }
 
     function loadOverview(silent = false, { join = false, background = false } = {}) {
@@ -39070,15 +39074,24 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
                 el('button', {
                   type: 'button', class: 'cm-btn sm primary', text: t('save'),
                   onclick: async () => {
+                    const mVal = mo.value.trim();
                     const r = await adapter.saveConnection({
-                      protocol: state.connFormProto, label: lb.value.trim(),
-                      baseUrl: bu.value.trim(), apiKey: ak.value.trim(), liveModel: mo.value.trim(), backgroundModel: mo.value.trim(),
+                      ...(draft.id ? { id: draft.id } : {}),
+                      protocol: state.connFormProto,
+                      label: lb.value.trim(),
+                      baseUrl: bu.value.trim(),
+                      apiKey: ak.value.trim(),
+                      model: mVal,
+                      liveModel: mVal,
+                      backgroundModel: mVal,
+                      targetIde: modelsTargetIde,
+                      hostSource: state.hostSource,
                     });
                     if (r?.ok) {
                       state.connFormProto = '';
                       state.connFormDraft = { label: '', baseUrl: '', apiKey: '', model: '' };
                       showToast(t('saved'));
-                      await loadOverview(true);
+                      await Promise.all([loadOverview(true), loadDiagnostics(true)]);
                     } else {
                       showToast(t('errPrefix') + (r?.error || 'Error'), true);
                     }
@@ -39141,27 +39154,69 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
 
         for (const cn of namedConns) {
           const isCnAct = curProv === cn.protocol && String(cp.activeConnectionId || '') === String(cn.id || '');
+          const cnModel = String(cn.liveModel || cn.backgroundModel || '').trim();
+          const cnMeta = [cnModel, cn.baseUrl].filter(Boolean).join(' · ');
           modelsCard.append(
             el('div', { class: 'cm-prov-row' + (isCnAct ? ' active' : '') },
-              el('div', { class: 'cm-row' },
-                el('span', { class: 'cm-dot-sm ok' }),
-                el('strong', { style: 'font-size:12px;', text: cn.label || cn.protocol }),
-                el('span', { class: 'cm-host-badge', text: cn.protocol || 'API' }),
+              el('div', { style: 'display:flex;flex-direction:column;gap:2px;min-width:0;' },
+                el('div', { class: 'cm-row' },
+                  el('span', { class: 'cm-dot-sm ok' }),
+                  el('strong', { style: 'font-size:12px;', text: cn.label || cn.protocol }),
+                  el('span', { class: 'cm-host-badge', text: cn.protocol || 'API' }),
+                ),
+                cnMeta ? el('span', { class: 'cm-muted', style: 'font-size:10.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;', text: cnMeta }) : null,
               ),
-              el('button', {
-                type: 'button', class: 'cm-btn sm' + (isCnAct ? ' primary' : ''),
-                text: isCnAct ? t('activeBtn') : t('selectBtn'),
-                onclick: async () => {
-                  const assigned = { ...routing.byTask };
-                  const ids = { ...routing.connectionByTask };
-                  for (const role of ['chronicle','compact','historySync']) {
-                    assigned[role] = cn.protocol;
-                    ids[role] = cn.id;
-                  }
-                  await saveModelCfg({ provider: cn.protocol, activeConnectionId: cn.id,
-                    routing: { ...routing, byTask: assigned, connectionByTask: ids } });
-                },
-              }),
+              el('div', { class: 'cm-row', style: 'flex-shrink:0;gap:5px;' },
+                typeof adapter.testProvider === 'function'
+                  ? el('button', {
+                      type: 'button', class: 'cm-btn sm',
+                      'data-action': 'test-named-conn',
+                      text: t('testBtn'),
+                      onclick: async () => {
+                        const r = await adapter.testProvider({
+                          provider: cn.protocol,
+                          connectionId: cn.id,
+                          model: cnModel || undefined,
+                          targetIde: modelsTargetIde,
+                        });
+                        showToast(
+                          r?.ok
+                            ? `✓ ${cn.label || cn.protocol} OK (${Number(r.elapsedMs || 0)}ms)`
+                            : (r?.error || 'Failed'),
+                          !r?.ok,
+                        );
+                        await Promise.all([loadOverview(true), loadDiagnostics(true)]);
+                      },
+                    })
+                  : null,
+                el('button', {
+                  type: 'button', class: 'cm-btn sm' + (isCnAct ? ' primary' : ''),
+                  text: isCnAct ? t('activeBtn') : t('selectBtn'),
+                  onclick: async () => {
+                    const assigned = { ...routing.byTask };
+                    const ids = { ...routing.connectionByTask };
+                    for (const role of ['chronicle','compact','historySync']) {
+                      assigned[role] = cn.protocol;
+                      ids[role] = cn.id;
+                    }
+                    await saveModelCfg({ provider: cn.protocol, activeConnectionId: cn.id,
+                      ...(cnModel ? { model: cnModel } : {}),
+                      routing: { ...routing, byTask: assigned, connectionByTask: ids } });
+                  },
+                }),
+                typeof adapter.deleteConnection === 'function'
+                  ? el('button', {
+                      type: 'button', class: 'cm-btn sm danger', title: t('del'),
+                      'data-action': 'delete-named-conn',
+                      text: '✕',
+                      onclick: async () => {
+                        const r = await adapter.deleteConnection({ id: cn.id, targetIde: modelsTargetIde, hostSource: state.hostSource });
+                        showToast(r?.ok ? t('saved') : (r?.error || 'Error'), !r?.ok);
+                        await Promise.all([loadOverview(true), loadDiagnostics(true)]);
+                      },
+                    })
+                  : null,
+              ),
             ),
           );
         }
@@ -39388,13 +39443,36 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
                 ),
                 el('div', { class: 'cm-row' },
                   el('span', { class: 'cm-muted', style: 'font-variant-numeric:tabular-nums;', text: `${kUsed} req` }),
+                  typeof adapter.testProvider === 'function'
+                    ? el('button', {
+                        type: 'button', class: 'cm-btn sm',
+                        'data-action': 'test-settings-gemini-key',
+                        text: t('testBtn'),
+                        onclick: async () => {
+                          const r = await adapter.testProvider({ provider: 'byok-gemini', keyId: k.id });
+                          showToast(
+                            r?.ok
+                              ? `✓ ${k.label || 'Gemini'} OK (${Number(r.elapsedMs || 0)}ms)`
+                              : (r?.error || 'Failed'),
+                            !r?.ok,
+                          );
+                          await Promise.all([loadOverview(true), loadDiagnostics(true)]);
+                        },
+                      })
+                    : null,
                   el('button', {
                     type: 'button', class: 'cm-btn sm', text: k.disabled ? t('enable') : t('disable'),
-                    onclick: async () => { await adapter.manageKey({ action: 'toggle', id: k.id }); await loadOverview(true); },
+                    onclick: async () => {
+                      await adapter.manageKey({ action: 'toggle', id: k.id });
+                      await Promise.all([loadOverview(true), loadDiagnostics(true)]);
+                    },
                   }),
                   el('button', {
                     type: 'button', class: 'cm-btn sm danger', text: '✕',
-                    onclick: async () => { await adapter.manageKey({ action: 'delete', id: k.id }); await loadOverview(true); },
+                    onclick: async () => {
+                      await adapter.manageKey({ action: 'delete', id: k.id });
+                      await Promise.all([loadOverview(true), loadDiagnostics(true)]);
+                    },
                   }),
                 ),
               ),
@@ -40760,11 +40838,13 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
         state.wizardKeyTests[keyId] = { busy: true, ok: null, msg: t('wizS2Testing') };
         render();
         try {
-          const r = await adapter.testProvider({ provider: 'byok-gemini', keyId });
+          const r = await adapter.testProvider({ provider: 'byok-gemini', keyId, reenableOnSuccess: true });
           if (r?.ok) {
             state.wizardKeyTests[keyId] = { busy: false, ok: true, msg: `✓ ${t('wizS2TestOk', { ms: Number(r.elapsedMs || 0) })}` };
+            await Promise.all([loadOverview(true), loadDiagnostics(true)]);
           } else if (r?.code === 'AUTH_ERROR') {
             state.wizardKeyTests[keyId] = { busy: false, ok: false, msg: `✕ ${t('wizS2TestAuthErr')}` };
+            await Promise.all([loadOverview(true), loadDiagnostics(true)]);
           } else if (r?.code === 'RATE_LIMITED' || r?.code === 'QUOTA_EXHAUSTED') {
             state.wizardKeyTests[keyId] = { busy: false, ok: false, warn: true, msg: `⚠ ${t('wizS2TestQuotaErr')}` };
           } else {
@@ -41116,7 +41196,10 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
             // Never silently use a paid account. A positive probe precedes the
             // profile write, and applies to the selected IDE only.
             const connect = (provider, label) => action('wiz-record-' + provider, label, () => stayOrSave(async () => {
-              const probe = await adapter.testProvider({ provider, targetIde });
+              if (provider === 'byok-gemini' && savedKeys.length > 0 && savedKeys.every((k) => k.disabled) && typeof adapter.manageKey === 'function') {
+                await adapter.manageKey({ action: 'enable-all' });
+              }
+              const probe = await adapter.testProvider({ provider, targetIde, ...(provider === 'byok-gemini' ? { reenableOnSuccess: true } : {}) });
               if (!probe?.ok) return probe;
               if (provider === 'ollama' && !probe.modelCount) return { ok: false, error: t('wizEmptyOllama') };
               if (!effSearch.vectorEnabled && !uiPrefs.vectorUserToggled && typeof adapter.vectorInstall === 'function') {
@@ -41124,7 +41207,7 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
               }
               return adapter.saveConfig({ targetIde, recordEnabled: true, injectMode: 'every_turn',
                 provider, ...(effChronicle.routing?.enabled ? { routing: { byTask: { ...effChronicle.routing.byTask, chronicle: provider } } } : {}) });
-            }, () => loadOverview(true)), false, typeof adapter.testProvider !== 'function');
+            }, () => Promise.all([loadOverview(true), loadDiagnostics(true)])), false, typeof adapter.testProvider !== 'function');
 
             const canInlineGemini = typeof adapter.manageKey === 'function';
             let goldBox = null;
@@ -41435,10 +41518,23 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
                     el('span', { class: 'cm-dot-sm' + (!k.disabled ? ' ok' : '') }),
                     el('strong', { style: 'font-size:12px;', text: k.label || 'Primary' }),
                     el('span', { class: 'cm-muted', style: 'font-family:ui-monospace,monospace;font-size:11px;', text: k.masked || '' }),
+                    k.disabled ? el('span', { class: 'cm-host-badge', style: 'color:var(--cm-amber);', text: t('roleOff') }) : null,
                   ),
                   el('span', { class: 'cm-muted', style: 'font-size:10.8px;', text: metaParts.join(' · ') }),
                 ),
                 el('div', { class: 'cm-row', style: 'flex-shrink:0;gap:5px;' },
+                  k.disabled
+                    ? el('button', {
+                        type: 'button', class: 'cm-btn sm primary',
+                        'data-action': 'enable-gemini-key',
+                        text: t('enable'),
+                        onclick: async () => {
+                          await adapter.manageKey({ action: 'toggle', id: k.id });
+                          showToast(t('saved'));
+                          await Promise.all([loadOverview(true), loadDiagnostics(true)]);
+                        },
+                      })
+                    : null,
                   el('button', {
                     type: 'button', class: 'cm-btn sm', disabled: Boolean(tst?.busy),
                     'data-action': 'test-gemini-key',
@@ -41452,7 +41548,7 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
                       await adapter.manageKey({ action: 'delete', id: k.id });
                       delete state.wizardKeyTests[k.id];
                       showToast(t('saved'));
-                      await loadOverview(true);
+                      await Promise.all([loadOverview(true), loadDiagnostics(true)]);
                     },
                   }),
                 ),
@@ -41532,9 +41628,12 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
         const applyPreset = async (patch) => {
           state.wizardBusy = true; render();
           try {
+            if (patch?.provider === 'byok-gemini' && savedKeys.length > 0 && savedKeys.every((k) => k.disabled) && typeof adapter.manageKey === 'function') {
+              await adapter.manageKey({ action: 'enable-all' });
+            }
             await adapter.saveConfig({ ...patch, targetIde });
             showToast(t('saved'));
-            await loadOverview(true);
+            await Promise.all([loadOverview(true), loadDiagnostics(true)]);
           } finally { state.wizardBusy = false; render(); }
         };
 
@@ -43045,7 +43144,8 @@ function createCrossmemHttpAdapter(api, origin = '') {
     vectorAbort: () => api('/api/vectors/abort', 'POST', {}),
     vectorUninstall: () => api('/api/vectors/uninstall', 'POST', {}),
     installAgyFeatures: (d) => api('/api/setup/install-agy-features', 'POST', d || {}),
-    saveConnection: (d) => api('/api/connections/save', 'POST', d),
+    saveConnection: (d) => api('/api/connections/save', 'POST', (d && !d.hostSource && lastHost) ? { ...d, hostSource: lastHost } : d),
+    deleteConnection: (d) => api('/api/connections/delete', 'POST', (d && !d.hostSource && lastHost) ? { ...d, hostSource: lastHost } : d),
     refreshCliStatus: () => api('/api/cli/status?force=1'),
     testProvider: (d) => api('/api/providers/test', 'POST', d),
     manageKey: (d) => {
