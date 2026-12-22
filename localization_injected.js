@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.20";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.20 (со встроенным CrossMem v1.12.26). Исправлена диагностика и восстановление ключей Gemini API (Issue #36): успешная проверка кнопкой Тест и повторная вставка или выбор Gemini в мастере теперь сбрасывают залипшие сетевые ошибки в кэше модельных корзин providers.json и автоматически включают отключённые ключи, а рядом с выключенным ключом в мастере появилась кнопка Включить и в настройках моделей добавлена кнопка Тест на каждый ключ. Исправлена работа сторонних OpenAI-совместимых шлюзов (например, plusvibeapi.ru) и OpenCode: подключения, модели, автозапись и хуки теперь сохраняются напрямую в профиль выбранной среды, добавлена автоподстановка /v1/chat/completions для голых доменов, защита от ответов HTML и JSON-ошибок с кодом 200, а также кнопки Тест и удаления на карточках подключений. Устранено мигание верхней панели OpenCode при динамическом обновлении заголовка вкладки и фоновых событиях базы.";
+const AGY_BUILD_VERSION = "5.8.21-beta.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.21-beta.1 (со встроенным CrossMem v1.12.27-beta.1). Исправлено ложное предупреждение sqlite (vectors.db not built yet) в самодиагностике после удаления или недоступности локальной ONNX-модели (crossmem#17): удаление и отмена загрузки модели теперь синхронно выключают флаг vectorEnabled во всех профилях сред и отключают повторную фоновую автозагрузку, фоновый старт ONNX включает vectorEnabled только после успешного скачивания и индексации, самодиагностика автоматически очищает осиротевший флаг v1.12.26, а кнопка Починить учитывает профиль текущей среды и при необходимости докачивает ONNX-рантайм.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -28587,7 +28587,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "adbd796af3009711ce07fcf138c49c3541236ac8310c8697c1be577d04b3ff07";
+window.__agy_crossmem_panel_hash = "430a2c8efccd80ecddb69aaa0cb50dd941e69a979493860be74f9a3c6b5a8e5f";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -43142,7 +43142,7 @@ function createCrossmemHttpAdapter(api, origin = '') {
     vectorSync: (d) => api('/api/vectors/sync', 'POST', d || {}),
     vectorPrune: (d) => api('/api/vectors/prune', 'POST', d || {}),
     vectorAbort: () => api('/api/vectors/abort', 'POST', {}),
-    vectorUninstall: () => api('/api/vectors/uninstall', 'POST', {}),
+    vectorUninstall: (d) => api('/api/vectors/uninstall', 'POST', d || {}),
     installAgyFeatures: (d) => api('/api/setup/install-agy-features', 'POST', d || {}),
     saveConnection: (d) => api('/api/connections/save', 'POST', (d && !d.hostSource && lastHost) ? { ...d, hostSource: lastHost } : d),
     deleteConnection: (d) => api('/api/connections/delete', 'POST', (d && !d.hostSource && lastHost) ? { ...d, hostSource: lastHost } : d),
