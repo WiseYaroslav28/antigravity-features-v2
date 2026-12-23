@@ -4279,4 +4279,7 @@ const dictPlugins = {
     "transcribe a recording with scriptivox (a link, or a file on this computer)": "Расшифровать запись с помощью Scriptivox (по ссылке или из файла на этом компьютере)",
     "wyszukaj orzecznictwo, w którym sądy uznały zastrzeżoną w umowie karę umowną za rażąco wygórowaną i dokonały jej miarkowania.": "Найди судебную практику, в которой суды признали предусмотренную договором неустойку чрезмерно завышенной и снизили её размер.",
     "rask teismų sprendimus, kuriuose sutartyje numatytos netesybos pripažintos aiškiai per didelėmis ir sumažintos.": "Найди судебные решения, в которых предусмотренная договором неустойка была признана явно завышенной и уменьшена.",
+    // --- v5.8.21: Google AntiGravity 2.43.0 Builtin /memory Skill & Swarm Board UI ---
+    "review, understand, update, or delete what the agent remembers across chats.": "Просматривайте, изучайте, обновляйте или удаляйте то, что агент помнит между диалогами.",
+    "live view of the native swarm board, roster and @mention graph for the current conversation's swarm.": "Живой просмотр встроенной доски роя, состава агентов и графа @упоминаний для роя текущего диалога.",
 };
