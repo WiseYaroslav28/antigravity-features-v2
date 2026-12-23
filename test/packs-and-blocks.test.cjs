@@ -42,6 +42,11 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
       <span id="agy242-cua">Using computer · Thinking (5s)…</span>
       <span id="agy242-sites">No sites match “example.com”.</span>
       <p id="agy242-snap">Select the latest snapshot from the <strong id="snap-b">quick pick</strong>.</p>
+      <span id="agy243-rc">Checking Remote Control…</span>
+      <span id="agy243-mkt">Add marketplace</span>
+      <span id="agy243-holiday">Holiday reset gift</span>
+      <span id="agy243-upd">Updated 3 plugins</span>
+      <span id="agy243-mem">Review, understand, update, or delete what the agent remembers across chats.</span>
     </div>
     <div id="result"></div>
     <script>
@@ -114,6 +119,18 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
           check(/[А-Яа-яЁё]/.test(sitesRu) && sitesRu.includes('example.com') && !/No sites match/i.test(sitesRu), 'agy242-sites failed: ' + sitesRu);
           check(snapEl.getAttribute('data-agy-block-translated') === 'true' && /[А-Яа-яЁё]/.test(snapEl.textContent) && document.getElementById('snap-b'), 'agy242-snap failed: ' + snapEl.textContent);
 
+          // 5c. AntiGravity 2.43.0 UI (Remote Control, Marketplaces, Holiday Reset, Plurals & /memory skill)
+          const rcRu = document.getElementById('agy243-rc').textContent;
+          const mktRu = document.getElementById('agy243-mkt').textContent;
+          const holRu = document.getElementById('agy243-holiday').textContent;
+          const updRu = document.getElementById('agy243-upd').textContent;
+          const memRu = document.getElementById('agy243-mem').textContent;
+          check(/[А-Яа-яЁё]/.test(rcRu) && !/Checking Remote Control/i.test(rcRu), 'agy243-rc failed: ' + rcRu);
+          check(/[А-Яа-яЁё]/.test(mktRu) && !/Add marketplace/i.test(mktRu), 'agy243-mkt failed: ' + mktRu);
+          check(/[А-Яа-яЁё]/.test(holRu) && !/Holiday reset gift/i.test(holRu), 'agy243-holiday failed: ' + holRu);
+          check(/[А-Яа-яЁё]/.test(updRu) && updRu.includes('3') && !/Updated 3 plugins/i.test(updRu), 'agy243-upd failed: ' + updRu);
+          check(/[А-Яа-яЁё]/.test(memRu) && !/Review, understand/i.test(memRu), 'agy243-mem failed: ' + memRu);
+
           // 6. Test German & Japanese dynamic template switching via __antigravity_translate_string
           localStorage.setItem('antigravity_ui_lang', 'de');
           const de5 = window.__antigravity_translate_string('5 tools enabled');
@@ -129,6 +146,8 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
           check(ghP1.textContent.startsWith('Equip your coding agent with direct access to official Google Health API'), 'gh-readme-p1 restore failed: ' + ghP1.textContent);
           check(rich1.textContent.startsWith('Add your Google AI Studio key to use Gemini models'), 'rich-ui-1 restore failed: ' + rich1.textContent);
           check(document.getElementById('tpl-plural-5').textContent === '5 tools enabled', 'tpl-plural-5 restore failed: ' + document.getElementById('tpl-plural-5').textContent);
+          check(document.getElementById('agy243-mkt').textContent === 'Add marketplace', 'agy243-mkt restore failed: ' + document.getElementById('agy243-mkt').textContent);
+          check(document.getElementById('agy243-upd').textContent === 'Updated 3 plugins', 'agy243-upd restore failed: ' + document.getElementById('agy243-upd').textContent);
         } catch (e) {
           errors.push('EXCEPTION: ' + (e && e.stack ? e.stack : String(e)));
         }

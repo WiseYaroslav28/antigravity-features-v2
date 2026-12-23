@@ -321,7 +321,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "Folder is on the Windows filesystem",
         "open_workspace": "Open workspace",
         "open_workspaces": "Open workspaces",
-        "select_download_folder": "Select Download Folder"
+        "select_download_folder": "Select Download Folder",
+        "toggle_devtools": "Toggle Developer Tools",
+        "agent_needs_confirmation": "An agent needs your confirmation",
+        "agent_needs_permission": "An agent needs your permission"
     },
     "ru": {
         "agent": "\u0410\u0433\u0435\u043d\u0442",
@@ -354,7 +357,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "\u041f\u0430\u043f\u043a\u0430 \u043d\u0430\u0445\u043e\u0434\u0438\u0442\u0441\u044f \u0432 \u0444\u0430\u0439\u043b\u043e\u0432\u043e\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u0435 Windows",
         "open_workspace": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0440\u0430\u0431\u043e\u0447\u0443\u044e \u043e\u0431\u043b\u0430\u0441\u0442\u044c",
         "open_workspaces": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0440\u0430\u0431\u043e\u0447\u0438\u0435 \u043e\u0431\u043b\u0430\u0441\u0442\u0438",
-        "select_download_folder": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 \u0434\u043b\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043e\u043a"
+        "select_download_folder": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 \u0434\u043b\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043e\u043a",
+        "toggle_devtools": "\u0418\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0440\u0430\u0437\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a\u0430",
+        "agent_needs_confirmation": "\u0410\u0433\u0435\u043d\u0442\u0443 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u0432\u0430\u0448\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435",
+        "agent_needs_permission": "\u0410\u0433\u0435\u043d\u0442\u0443 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u0432\u0430\u0448\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0435"
     },
     "uk": {
         "agent": "\u0410\u0433\u0435\u043d\u0442",
@@ -387,7 +393,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "\u041f\u0430\u043f\u043a\u0430 \u0440\u043e\u0437\u0442\u0430\u0448\u043e\u0432\u0430\u043d\u0430 \u0443 \u0444\u0430\u0439\u043b\u043e\u0432\u0456\u0439 \u0441\u0438\u0441\u0442\u0435\u043c\u0456 Windows",
         "open_workspace": "\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u0440\u043e\u0431\u043e\u0447\u0443 \u043e\u0431\u043b\u0430\u0441\u0442\u044c",
         "open_workspaces": "\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u0440\u043e\u0431\u043e\u0447\u0456 \u043e\u0431\u043b\u0430\u0441\u0442\u0456",
-        "select_download_folder": "\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043f\u0430\u043f\u043a\u0443 \u0434\u043b\u044f \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u044c"
+        "select_download_folder": "\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043f\u0430\u043f\u043a\u0443 \u0434\u043b\u044f \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u044c",
+        "toggle_devtools": "\u0406\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u0438 \u0440\u043e\u0437\u0440\u043e\u0431\u043d\u0438\u043a\u0430",
+        "agent_needs_confirmation": "\u0410\u0433\u0435\u043d\u0442\u0443 \u043f\u043e\u0442\u0440\u0456\u0431\u043d\u0435 \u0432\u0430\u0448\u0435 \u043f\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0436\u0435\u043d\u043d\u044f",
+        "agent_needs_permission": "\u0410\u0433\u0435\u043d\u0442\u0443 \u043f\u043e\u0442\u0440\u0456\u0431\u0435\u043d \u0432\u0430\u0448 \u0434\u043e\u0437\u0432\u0456\u043b"
     },
     "de": {
         "agent": "Agent",
@@ -420,7 +429,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "Der Ordner befindet sich im Windows-Dateisystem",
         "open_workspace": "Arbeitsbereich \u00f6ffnen",
         "open_workspaces": "Arbeitsbereiche \u00f6ffnen",
-        "select_download_folder": "Download-Ordner ausw\u00e4hlen"
+        "select_download_folder": "Download-Ordner ausw\u00e4hlen",
+        "toggle_devtools": "Entwicklertools umschalten",
+        "agent_needs_confirmation": "Ein Agent ben\u00f6tigt Ihre Best\u00e4tigung",
+        "agent_needs_permission": "Ein Agent ben\u00f6tigt Ihre Berechtigung"
     },
     "es": {
         "agent": "Agente",
@@ -453,7 +465,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "La carpeta est\u00e1 en el sistema de archivos de Windows",
         "open_workspace": "Abrir espacio de trabajo",
         "open_workspaces": "Abrir espacios de trabajo",
-        "select_download_folder": "Seleccionar carpeta de descargas"
+        "select_download_folder": "Seleccionar carpeta de descargas",
+        "toggle_devtools": "Alternar herramientas para desarrolladores",
+        "agent_needs_confirmation": "Un agente necesita tu confirmaci\u00f3n",
+        "agent_needs_permission": "Un agente necesita tu permiso"
     },
     "fr": {
         "agent": "Agent",
@@ -486,7 +501,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "Le dossier se trouve sur le syst\u00e8me de fichiers Windows",
         "open_workspace": "Ouvrir l'espace de travail",
         "open_workspaces": "Ouvrir les espaces de travail",
-        "select_download_folder": "S\u00e9lectionner le dossier de t\u00e9l\u00e9chargement"
+        "select_download_folder": "S\u00e9lectionner le dossier de t\u00e9l\u00e9chargement",
+        "toggle_devtools": "Outils de d\u00e9veloppement",
+        "agent_needs_confirmation": "Un agent a besoin de votre confirmation",
+        "agent_needs_permission": "Un agent a besoin de votre autorisation"
     },
     "pt-BR": {
         "agent": "Agente",
@@ -519,7 +537,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "A pasta est\u00e1 no sistema de arquivos do Windows",
         "open_workspace": "Abrir workspace",
         "open_workspaces": "Abrir workspaces",
-        "select_download_folder": "Selecionar pasta de downloads"
+        "select_download_folder": "Selecionar pasta de downloads",
+        "toggle_devtools": "Alternar ferramentas do desenvolvedor",
+        "agent_needs_confirmation": "Um agente precisa da sua confirma\u00e7\u00e3o",
+        "agent_needs_permission": "Um agente precisa da sua permiss\u00e3o"
     },
     "tr": {
         "agent": "Ajan",
@@ -552,7 +573,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "Klas\u00f6r Windows dosya sisteminde bulunuyor",
         "open_workspace": "\u00c7al\u0131\u015fma alan\u0131 a\u00e7",
         "open_workspaces": "A\u00e7\u0131k \u00e7al\u0131\u015fma alanlar\u0131",
-        "select_download_folder": "\u0130ndirme Klas\u00f6r\u00fc Se\u00e7"
+        "select_download_folder": "\u0130ndirme Klas\u00f6r\u00fc Se\u00e7",
+        "toggle_devtools": "Geli\u015ftirici Ara\u00e7lar\u0131n\u0131 A\u00e7/Kapat",
+        "agent_needs_confirmation": "Bir arac\u0131n\u0131n onay\u0131n\u0131za ihtiyac\u0131 var",
+        "agent_needs_permission": "Bir arac\u0131n\u0131n izninize ihtiyac\u0131 var"
     },
     "zh-CN": {
         "agent": "\u4ee3\u7406",
@@ -585,7 +609,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "\u6587\u4ef6\u5939\u4f4d\u4e8e Windows \u6587\u4ef6\u7cfb\u7edf\u4e2d",
         "open_workspace": "\u6253\u5f00\u5de5\u4f5c\u533a",
         "open_workspaces": "\u6253\u5f00\u5de5\u4f5c\u533a",
-        "select_download_folder": "\u9009\u62e9\u4e0b\u8f7d\u6587\u4ef6\u5939"
+        "select_download_folder": "\u9009\u62e9\u4e0b\u8f7d\u6587\u4ef6\u5939",
+        "toggle_devtools": "\u5207\u6362\u5f00\u53d1\u8005\u5de5\u5177",
+        "agent_needs_confirmation": "\u4ee3\u7406\u9700\u8981\u60a8\u7684\u786e\u8ba4",
+        "agent_needs_permission": "\u4ee3\u7406\u9700\u8981\u60a8\u7684\u6743\u9650"
     },
     "zh-TW": {
         "agent": "\u4ee3\u7406\u7a0b\u5f0f",
@@ -618,7 +645,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "\u8cc7\u6599\u593e\u4f4d\u65bc Windows \u6a94\u6848\u7cfb\u7d71\u4e0a",
         "open_workspace": "\u958b\u555f\u5de5\u4f5c\u5340",
         "open_workspaces": "\u958b\u555f\u5de5\u4f5c\u5340",
-        "select_download_folder": "\u9078\u64c7\u4e0b\u8f09\u8cc7\u6599\u593e"
+        "select_download_folder": "\u9078\u64c7\u4e0b\u8f09\u8cc7\u6599\u593e",
+        "toggle_devtools": "\u5207\u63db\u958b\u767c\u4eba\u54e1\u5de5\u5177",
+        "agent_needs_confirmation": "\u4ee3\u7406\u7a0b\u5f0f\u9700\u8981\u60a8\u7684\u78ba\u8a8d",
+        "agent_needs_permission": "\u4ee3\u7406\u7a0b\u5f0f\u9700\u8981\u60a8\u7684\u6b0a\u9650"
     },
     "ja": {
         "agent": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8",
@@ -651,7 +681,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "\u30d5\u30a9\u30eb\u30c0\u30fc\u304cWindows\u30d5\u30a1\u30a4\u30eb\u30b7\u30b9\u30c6\u30e0\u4e0a\u306b\u3042\u308a\u307e\u3059",
         "open_workspace": "\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u3092\u958b\u304f",
         "open_workspaces": "\u30ef\u30fc\u30af\u30b9\u30da\u30fc\u30b9\u3092\u958b\u304f",
-        "select_download_folder": "\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u30d5\u30a9\u30eb\u30c0\u30fc\u3092\u9078\u629e"
+        "select_download_folder": "\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u30d5\u30a9\u30eb\u30c0\u30fc\u3092\u9078\u629e",
+        "toggle_devtools": "\u30c7\u30d9\u30ed\u30c3\u30d1\u30fc \u30c4\u30fc\u30eb\u3092\u5207\u308a\u66ff\u3048",
+        "agent_needs_confirmation": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u304c\u78ba\u8a8d\u3092\u6c42\u3081\u3066\u3044\u307e\u3059",
+        "agent_needs_permission": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u304c\u6a29\u9650\u3092\u6c42\u3081\u3066\u3044\u307e\u3059"
     },
     "ko": {
         "agent": "\uc5d0\uc774\uc804\ud2b8",
@@ -684,7 +717,10 @@ const NATIVE_MAIN_I18N_12 = {
         "folder_win_fs": "\ud3f4\ub354\uac00 Windows \ud30c\uc77c \uc2dc\uc2a4\ud15c\uc5d0 \uc788\uc2b5\ub2c8\ub2e4",
         "open_workspace": "\uc791\uc5c5 \uc601\uc5ed \uc5f4\uae30",
         "open_workspaces": "\uc5f4\ub9b0 \uc791\uc5c5 \uc601\uc5ed",
-        "select_download_folder": "\ub2e4\uc6b4\ub85c\ub4dc \ud3f4\ub354 \uc120\ud0dd"
+        "select_download_folder": "\ub2e4\uc6b4\ub85c\ub4dc \ud3f4\ub354 \uc120\ud0dd",
+        "toggle_devtools": "\uac1c\ubc1c\uc790 \ub3c4\uad6c \uc804\ud658",
+        "agent_needs_confirmation": "\uc5d0\uc774\uc804\ud2b8\uc5d0 \ud655\uc778\uc774 \ud544\uc694\ud569\ub2c8\ub2e4",
+        "agent_needs_permission": "\uc5d0\uc774\uc804\ud2b8\uc5d0 \uad8c\ud55c\uc774 \ud544\uc694\ud569\ub2c8\ub2e4"
     }
 };
 
@@ -2013,6 +2049,7 @@ __agMacInitHook();
             menuContent = menuContent.replace(/label:\s*(?:item\.label\s*\|\|\s*['"]Zoom In['"]|'Увеличить масштаб'),/g, "label: __agM18n.t('zoom_in'),");
             menuContent = menuContent.replace(/label:\s*['"]Zoom In['"],/g, "label: __agM18n.t('zoom_in'),");
             menuContent = menuContent.replace(/label:\s*(?:item\.label\s*\|\|\s*['"]Zoom Out['"]|'Уменьшить масштаб'),/g, "label: __agM18n.t('zoom_out'),");
+            menuContent = menuContent.replace(/label:\s*(?:item\.label\s*\|\|\s*['"]Toggle Developer Tools['"]|__agM18n\.t\(['"]toggle_devtools['"]\)),/g, "label: __agM18n.t('toggle_devtools'),");
             menuContent = menuContent.replace(/label:\s*(?:['"]Connect to WSL['"]|'Подключиться к WSL')/g, "label: __agM18n.t('connect_wsl')");
             menuContent = menuContent.replace(/label:\s*(?:['"]Reopen Locally['"]|'Открыть заново локально')/g, "label: __agM18n.t('reopen_locally')");
             fs.writeFileSync(menuExtracted, menuContent, 'utf8');
@@ -2220,9 +2257,17 @@ function buildContextMenuTemplate(items, onSelect) {`;
             dtContent = dtContent.replace(/label:\s*(?:'Stop all desktop agents'|'Остановить всех агентов рабочего стола'),/g, "label: __agM18n.t('stop_all_agents'),");
             fs.writeFileSync(desktopTrayExtracted, dtContent, 'utf8');
         }
+        const computerTrayExtracted = path.join(tempDir, 'dist', 'computer', 'computerTray.js');
+        if (fs.existsSync(computerTrayExtracted)) {
+            let ctContent = fs.readFileSync(computerTrayExtracted, 'utf8');
+            ctContent = ensureMainI18nRequire(ctContent, '../__ag_main_i18n');
+            ctContent = ctContent.replace(/\?\s*(?:['"]An agent needs your confirmation['"]|__agM18n\.t\(['"]agent_needs_confirmation['"]\))/g, "? __agM18n.t('agent_needs_confirmation')");
+            ctContent = ctContent.replace(/:\s*(?:['"]An agent needs your permission['"]|__agM18n\.t\(['"]agent_needs_permission['"]\))/g, ": __agM18n.t('agent_needs_permission')");
+            fs.writeFileSync(computerTrayExtracted, ctContent, 'utf8');
+        }
 
         // 8. VALIDATE ALL PATCHED JS FILES WITH NATIVE V8 IN-MEMORY COMPILER (ZERO CHILD PROCESSES)
-        const filesToValidate = [mainI18nExtracted, preloadExtracted, trayExtracted, mainExtracted, utilsExtracted, updaterExtracted, menuExtracted, ipcHandlersExtracted, provisionSplashExtracted, wizardHtmlExtracted, cablev2Extracted, deviceChooserExtracted, webauthnExtracted, webviewPopupSecurityExtracted, disconnectedPageExtracted, sshPromptsExtracted, sshPromptPreloadExtracted, remoteManagerExtracted, sshErrorTextExtracted, desktopTrayExtracted];
+        const filesToValidate = [mainI18nExtracted, preloadExtracted, trayExtracted, mainExtracted, utilsExtracted, updaterExtracted, menuExtracted, ipcHandlersExtracted, provisionSplashExtracted, wizardHtmlExtracted, cablev2Extracted, deviceChooserExtracted, webauthnExtracted, webviewPopupSecurityExtracted, disconnectedPageExtracted, sshPromptsExtracted, sshPromptPreloadExtracted, remoteManagerExtracted, sshErrorTextExtracted, desktopTrayExtracted, computerTrayExtracted];
         for (const file of filesToValidate) {
             if (fs.existsSync(file)) {
                 const code = fs.readFileSync(file, 'utf8');

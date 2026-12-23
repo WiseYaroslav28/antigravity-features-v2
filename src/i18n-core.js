@@ -2,7 +2,7 @@
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_VERSION) ? AGY_BUILD_VERSION : '5.4.0';
-const AGY_LOCALE_CACHE_REV = 12;
+const AGY_LOCALE_CACHE_REV = 15;
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
 // Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
@@ -318,7 +318,7 @@ function setSavedLanguage(lang, opts) {
             }
         }
         writeAgyCookie('agy_ui_lang', safeLang);
-        const nativePatch = { agy_ui_lang: safeLang };
+        const nativePatch = { agy_ui_lang: safeLang, 'agy.locale': safeLang };
         if (safeLang !== 'en') {
             writeAgyCookie('agy_pref_locale', safeLang);
             nativePatch.agy_pref_locale = safeLang;

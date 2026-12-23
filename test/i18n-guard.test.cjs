@@ -165,12 +165,18 @@ test('AGY i18n Guard: auto_patcher.cjs 12-language main-process tray & menu modu
     setLang('en');
     assert.equal(api.getLang(), 'en');
     assert.equal(api.t('stop_all_agents'), 'Stop all desktop agents');
+    assert.equal(api.t('toggle_devtools'), 'Toggle Developer Tools');
+    assert.equal(api.t('agent_needs_confirmation'), 'An agent needs your confirmation');
+    assert.equal(api.t('agent_needs_permission'), 'An agent needs your permission');
     assert.equal(api.agentsRunning(0), 'No agents running');
     assert.equal(api.agentsRunning(1), '1 agent running');
     assert.equal(api.agentsRunning(3), '3 agents running');
 
     setLang('ru');
     assert.equal(api.t('review_in_hub'), 'Открыть в Hub');
+    assert.equal(api.t('toggle_devtools'), 'Инструменты разработчика');
+    assert.equal(api.t('agent_needs_confirmation'), 'Агенту требуется ваше подтверждение');
+    assert.equal(api.t('agent_needs_permission'), 'Агенту требуется ваше разрешение');
     assert.equal(api.agentsRunning(1), '1 активный агент');
     assert.equal(api.agentsRunning(2), '2 активных агента');
     assert.equal(api.agentsRunning(5), '5 активных агентов');
@@ -181,11 +187,13 @@ test('AGY i18n Guard: auto_patcher.cjs 12-language main-process tray & menu modu
 
     setLang('de');
     assert.equal(api.t('new_window'), 'Neues Fenster');
+    assert.equal(api.t('toggle_devtools'), 'Entwicklertools umschalten');
     assert.equal(api.t('open_app', 'Antigravity'), 'Antigravity öffnen');
     assert.equal(api.agentsRunning(2), '2 Agents aktiv');
 
     setLang('ja');
     assert.match(api.t('stop_all_agents'), /デスクトップ/);
+    assert.match(api.t('toggle_devtools'), /デベロッパー/);
     assert.match(api.agentsRunning(3), /3/);
 
     setLang('zh-TW');
