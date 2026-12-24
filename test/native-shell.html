@@ -65,6 +65,15 @@ const api = {
     '/api/compact/plan': { headline:'Demo', theses: Array.from({length:60}, (_,i)=>({
         id:'m'+i,title:'Topic '+i, detail:'A test decision', recommendedMode:'keep' })) },
     '/api/compact/compile': { compactPrompt:'/compact demo', handoffDraft:{title:'Demo', projectKey:'demo', kind:'handoff', fullText:'long'}, handoffMarkdown:'long',mcpRelayPrompt:'short',stats:{} },
+    '/api/search': {
+        elapsedMs: 12,
+        hits: [
+            { sessionUid: 'agy:' + id, source: 'agy', title: 'Primary name', role: 'assistant', turnIndex: 1, snippet: '…Detailed **agent** explanation about search links…' },
+            { sessionUid: 'agy:11111111-1111-4111-8111-111111111113', source: 'agy', title: 'Unrelated conversation', role: 'user', turnIndex: 0, snippet: 'Second conversation target prompt' },
+        ],
+        chronicleHits: [],
+        mediaHits: [],
+    },
 };
 let bookmarkPostStatus;
 window.fetch = async (url, opts={}) => {
@@ -168,6 +177,40 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     $('#agy-search-topbar-btn').click();
     await wait(100);
     check('search', !!ui('[data-view="search"]'));
+    // Issue #37: Smart Search hit click scrolls & flashes active [data-bubble-side="agent"] turn and switches chats for other conversations.
+    const otherConvId = '11111111-1111-4111-8111-111111111113';
+    const otherNavLink = $('a[href="/c/' + otherConvId + '"]');
+    const primaryArticle = $('main article:first-child');
+    const savedPrimaryHtml = primaryArticle.innerHTML;
+    primaryArticle.insertAdjacentHTML('beforeend', '<div id="agent-reply" data-bubble-side="agent">Detailed agent explanation about search links and scrolling context</div>');
+    otherNavLink.addEventListener('click', e => {
+        e.preventDefault();
+        location.hash = '/c/' + otherConvId;
+        setTimeout(() => {
+            primaryArticle.innerHTML = '<p id="other-chat-msg" data-bubble-side="user">Second conversation target prompt</p>';
+        }, 50);
+    });
+    const searchInput = ui('[data-search-focus="query"]');
+    searchInput.value = 'scrolling';
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    await click(ui('[data-search-focus="submit"]'));
+    await wait(120);
+    const searchHitBtns = panel.shadowRoot.querySelectorAll('.cm-find-hit .cm-link-btn');
+    check('search renders clickable hits', searchHitBtns.length === 2);
+    searchHitBtns[0].click();
+    await wait(80);
+    check('in-chat search hit flashes agent bubble', panel.hidden && $('#agent-reply').classList.contains('agy-prompt-flash'));
+    $('#agy-search-topbar-btn').click();
+    await wait(100);
+    const secondHitBtn = panel.shadowRoot.querySelectorAll('.cm-find-hit .cm-link-btn')[1];
+    check('second search hit rendered after reopen', !!secondHitBtn);
+    secondHitBtn.click();
+    await wait(280);
+    const crossOk = panel.hidden && location.hash.includes(otherConvId) && !!$('#other-chat-msg')?.classList.contains('agy-prompt-flash');
+    check('cross-chat search hit switches chat and flashes target turn' + (crossOk ? '' : ' [' + JSON.stringify({ hidden: panel.hidden, hash: location.hash, html: primaryArticle.innerHTML, cls: $('#other-chat-msg')?.className }) + ']'), crossOk);
+    primaryArticle.innerHTML = savedPrimaryHtml;
+    location.hash = '/c/' + id;
+    await wait(120);
     await click($('#agy-chronicle-topbar-btn'));
     check('memory', !!ui('[data-view="chronicle"]'));
     await click(ctxBtn);

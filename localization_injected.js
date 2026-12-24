@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.21";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.21 (со встроенным CrossMem v1.12.27). Полная 12-язычная локализация обновления Google AntiGravity 2.43.0: добавлены 245 новых строк интерфейса и встроенных навыков (магазины плагинов Marketplaces, облачные среды, разрешения Remote Control, медиаплееры, праздничный сброс лимитов, системный навык /memory и панель Swarm Board), 69 динамических и множественных шаблонов, 8 составных блоков, нативный пункт меню Toggle Developer Tools и уведомления трея Computer Use в auto_patcher.cjs, а также синхронизация ключа agy.locale с переключателем языка. Встроенный CrossMem v1.12.27 закрывает crossmem#17: синхронное отключение vectorEnabled при удалении ONNX в профилях IDE и автоочистка ложного предупреждения sqlite.";
+const AGY_BUILD_VERSION = "5.8.22-beta.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.22-beta.1 (со встроенным CrossMem v1.12.27). Исправлен переход по клику на найденные реплики в Умном поиске (Issue #37): при поиске в текущем чате клик теперь находит сообщения пользователя и ИИ в разметке AntiGravity 2.43 ([data-bubble-side=\"agent\"|\"user\"], role=\"assistant\"), сопоставляет очищенный от Markdown сниппет, словоформы запроса и индекс хода turnIndex, закрывает окно поиска, плавно прокручивает чат к нужной реплике и подсвечивает её; при клике на реплику из другого чата переключает активный диалог через боковую панель или SPA-роутер и после отрисовки сообщений автоматически докручивает чат до найденного контекста.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -47347,6 +47347,7 @@ function initToolkitFeatures() {
             refreshContextUi();
         }
         syncPromptNavigator();
+        tryFlushPendingSearchJump();
     }
 
     function openContextPopoverNearMiniBar(anchorEl) {
@@ -48407,59 +48408,363 @@ function initToolkitFeatures() {
         return okAny;
     }
 
-    function tryScrollToMessageInCurrentChat(item, rawQuery) {
-        const viewport = getActiveChatViewport();
-        if (!viewport) return false;
-        const selector = item.role === 'user'
-            ? '[data-testid="user-message-content"]'
-            : (item.role === 'agent' ? '[data-testid="agent-response"]' : '[data-testid="user-message-content"], [data-testid="agent-response"]');
-        let nodes = Array.from(viewport.querySelectorAll(selector));
-        if (!nodes.length) nodes = Array.from(viewport.querySelectorAll('[data-testid="user-message-content"], [data-testid="agent-response"]'));
-        if (!nodes.length) return false;
+    const PENDING_SEARCH_JUMP_STORAGE_KEY = 'agy_pending_search_jump_v1';
+    let pendingSearchJump = null;
+    let pendingSearchJumpTimer = null;
+    let pendingNavFallbackTimer = null;
+    let searchSettleTimer = null;
 
-        const anchor = String(item.matchAnchor || '').replace(/\s+/g, ' ').trim().toLowerCase();
-        const terms = String(rawQuery || '').toLowerCase().split(/\s+/).filter((t) => t.length >= 2);
+    function normalizeSearchHitText(str) {
+        return String(str || '')
+            .replace(/<\/?mark>/gi, ' ')
+            .replace(/\[\[|\]\]/g, ' ')
+            .replace(/^[\s.…]+|[\s.…]+$/g, '')
+            .replace(/[`*_~>#]/g, ' ')
+            .replace(/[^\p{L}\p{N}]+/gu, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+    }
+
+    function stemSearchWord(word) {
+        return word.length >= 5 ? word.slice(0, word.length - 2) : word;
+    }
+
+    function scrollAndFlashSearchElement(el) {
+        if (!el || !el.isConnected) return false;
+        try {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.remove('agy-prompt-flash');
+            void el.offsetWidth;
+            el.classList.add('agy-prompt-flash');
+            if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(() => {
+                    if (el.isConnected) {
+                        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+                    }
+                });
+            }
+            setTimeout(() => {
+                try { el.classList.remove('agy-prompt-flash'); } catch (e) {}
+            }, 1500);
+        } catch (e) {}
+        return true;
+    }
+
+    function tryScrollToMessageInCurrentChat(item, rawQuery, explicitViewport, opts = {}) {
+        const viewport = explicitViewport || getActiveChatViewport();
+        if (!viewport || !viewport.isConnected) return null;
+        const collected = collectAllChatMessages(viewport);
+        const allItems = collected?.allItems || [];
+        if (!allItems.length) return null;
+
+        const wantRole = item?.role === 'user'
+            ? 'user'
+            : ((item?.role === 'assistant' || item?.role === 'agent') ? 'agent' : '');
+        const rawAnchor = String(item?.matchAnchor || item?.snippet || '');
+        const normAnchor = normalizeSearchHitText(rawAnchor);
+        const anchorWords = [...new Set(normAnchor.split(' ').filter((w) => w.length >= 3))];
+        const anchorMid = normAnchor.length >= 24
+            ? normAnchor.slice(Math.floor(normAnchor.length * 0.2), Math.floor(normAnchor.length * 0.2) + 40).trim()
+            : '';
+        const phrases = [];
+        const rawAnchorWords = normAnchor ? normAnchor.split(' ').filter(Boolean) : [];
+        for (const n of [4, 3]) {
+            if (rawAnchorWords.length >= n && phrases.length < 6) {
+                const step = Math.max(1, Math.floor((rawAnchorWords.length - n) / 4));
+                for (let i = 0; i <= rawAnchorWords.length - n && phrases.length < 6; i += step) {
+                    const ph = rawAnchorWords.slice(i, i + n).join(' ');
+                    if (ph.length >= 12 && !phrases.includes(ph)) phrases.push(ph);
+                }
+            }
+        }
+        const normQuery = normalizeSearchHitText(rawQuery);
+        const queryWords = [...new Set(normQuery.split(' ').filter((w) => w.length >= 2))];
+        const turnIdx = Number.isInteger(item?.turnIndex) && item.turnIndex >= 0 ? item.turnIndex : -1;
+
         let bestEl = null;
         let bestScore = 0;
 
-        for (const el of nodes) {
-            const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-            if (!txt) continue;
-            if (anchor.length >= 16 && txt.includes(anchor.slice(0, 40))) {
-                bestEl = el;
-                bestScore = 10000;
-                break;
+        for (const msg of allItems) {
+            const normMsg = normalizeSearchHitText(msg.el?.textContent || msg.text || '');
+            if (!normMsg) continue;
+            let textScore = 0;
+            if (normAnchor.length >= 12 && normMsg.includes(normAnchor)) {
+                textScore += 10000;
+            } else if (anchorMid.length >= 16 && normMsg.includes(anchorMid)) {
+                textScore += 6000;
             }
-            let score = 0;
-            for (const t of terms) {
-                if (txt.includes(t)) score += 10;
+            if (phrases.length) {
+                let phraseHits = 0;
+                for (const ph of phrases) {
+                    if (normMsg.includes(ph)) phraseHits++;
+                }
+                textScore += Math.min(4000, phraseHits * 800);
             }
-            if (score > bestScore) {
-                bestScore = score;
-                bestEl = el;
+            if (anchorWords.length) {
+                const msgWords = new Set(normMsg.split(' '));
+                for (const w of anchorWords) {
+                    if (msgWords.has(w) || normMsg.includes(w)) textScore += 45;
+                    else {
+                        const stem = stemSearchWord(w);
+                        if (stem.length >= 3 && normMsg.includes(stem)) textScore += 25;
+                    }
+                }
+            }
+            if (queryWords.length) {
+                for (const qw of queryWords) {
+                    if (normMsg.includes(qw)) textScore += 60;
+                    else {
+                        const qStem = stemSearchWord(qw);
+                        if (qStem.length >= 3 && normMsg.includes(qStem)) textScore += 35;
+                    }
+                }
+            }
+            if (textScore <= 0) continue;
+            let totalScore = textScore;
+            if (wantRole) totalScore += (msg.role === wantRole ? 150 : -60);
+            if (turnIdx >= 0) totalScore += Math.max(0, 80 - Math.abs(msg.idx - turnIdx) * 6);
+            if (totalScore > bestScore) {
+                bestScore = totalScore;
+                bestEl = msg.el;
             }
         }
-        if (bestEl && bestScore > 0) {
-            try {
-                bestEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                bestEl.classList.add('agy-prompt-flash');
-                setTimeout(() => bestEl.classList.remove('agy-prompt-flash'), 1400);
-            } catch (e) {}
-            return true;
+
+        if (!bestEl && !opts.strictMatch && turnIdx >= 0) {
+            let fallback = null;
+            if (wantRole) {
+                let bestDist = Infinity;
+                for (const msg of allItems) {
+                    if (msg.role !== wantRole) continue;
+                    const dist = Math.abs(msg.idx - turnIdx);
+                    if (dist <= 3 && dist < bestDist) {
+                        bestDist = dist;
+                        fallback = msg.el;
+                    }
+                }
+            }
+            bestEl = fallback || allItems[Math.min(allItems.length - 1, turnIdx)]?.el || null;
+        }
+
+        if (bestEl && scrollAndFlashSearchElement(bestEl)) {
+            return bestEl;
+        }
+        return null;
+    }
+
+    function resolveSearchHitViewport(convId) {
+        const mainId = getUrlConversationId() || lastContextData?.convId || activeConvId || null;
+        const info = getSplitLayoutInfo();
+        if (info.isSplit && convId && convId !== mainId && convId === resolvePaneConvId(1)) {
+            return {
+                matchedActive: true,
+                viewport: info.panes[info.panes.length - 1]?.el || getActiveChatViewport(),
+                selectSide: convId,
+            };
+        }
+        if (convId && (convId === mainId || convId === getActiveConversationId())) {
+            return {
+                matchedActive: true,
+                viewport: (info.isSplit ? info.panes[0]?.el : null) || getActiveChatViewport(),
+                selectSide: (info.isSplit && isViewingBtwBranch() && convId === mainId) ? null : undefined,
+            };
+        }
+        return { matchedActive: false, mainId, viewport: getActiveChatViewport() };
+    }
+
+    function clearPendingSearchJump(clearStorage = true) {
+        pendingSearchJump = null;
+        if (pendingSearchJumpTimer) {
+            clearTimeout(pendingSearchJumpTimer);
+            pendingSearchJumpTimer = null;
+        }
+        if (pendingNavFallbackTimer) {
+            clearTimeout(pendingNavFallbackTimer);
+            pendingNavFallbackTimer = null;
+        }
+        if (clearStorage) {
+            try { sessionStorage.removeItem(PENDING_SEARCH_JUMP_STORAGE_KEY); } catch (e) {}
+        }
+    }
+
+    function tryFlushPendingSearchJump() {
+        if (!pendingSearchJump || contextDisposed) return false;
+        const jump = pendingSearchJump;
+        if (Date.now() > jump.expiresAt) {
+            clearPendingSearchJump(true);
+            return false;
+        }
+        const urlId = getUrlConversationId();
+        const curActiveId = getActiveConversationId();
+        const onTargetRoute = (urlId === jump.convId) || (curActiveId === jump.convId);
+        if (onTargetRoute) {
+            const resolved = resolveSearchHitViewport(jump.convId);
+            const vp = resolved.viewport || getActiveChatViewport();
+            const items = vp ? (collectAllChatMessages(vp).allItems || []) : [];
+            const nowSnap = vp?.textContent?.slice(0, 120) || '';
+            const prevElGone = Boolean(jump.prevFirstEl && (!jump.prevFirstEl.isConnected || items[0]?.el !== jump.prevFirstEl));
+            const domChanged = (!jump.prevSnapshot && !jump.prevFirstEl) || nowSnap !== jump.prevSnapshot || prevElGone;
+            const nearExpiry = (jump.expiresAt - Date.now()) <= 1200;
+            if (vp && items.length > 0 && (domChanged || nearExpiry)) {
+                const strict = !nearExpiry;
+                const hitEl = tryScrollToMessageInCurrentChat(jump.item, jump.query, vp, { strictMatch: strict });
+                if (hitEl) {
+                    clearPendingSearchJump(true);
+                    if (searchSettleTimer) clearTimeout(searchSettleTimer);
+                    searchSettleTimer = setTimeout(() => {
+                        searchSettleTimer = null;
+                        if (!contextDisposed && hitEl.isConnected) {
+                            try { hitEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+                        }
+                    }, 240);
+                    return true;
+                }
+            }
+        }
+        if (!pendingSearchJumpTimer) {
+            pendingSearchJumpTimer = setTimeout(() => {
+                pendingSearchJumpTimer = null;
+                tryFlushPendingSearchJump();
+            }, 100);
         }
         return false;
     }
 
-    function navigateToConversationById(targetConvId) {
-        if (!targetConvId) return;
+    function schedulePendingSearchJump(convId, item, query) {
+        clearPendingSearchJump(true);
+        const curVp = getActiveChatViewport();
+        const curItems = curVp ? (collectAllChatMessages(curVp).allItems || []) : [];
+        const payload = {
+            convId,
+            prevSnapshot: curVp?.textContent?.slice(0, 120) || '',
+            prevFirstEl: curItems[0]?.el || null,
+            item: {
+                sessionUid: item?.sessionUid || item?.session_uid || ('agy:' + convId),
+                role: item?.role || '',
+                turnIndex: Number.isInteger(item?.turnIndex) ? item.turnIndex : -1,
+                snippet: String(item?.snippet || '').slice(0, 320),
+                matchAnchor: String(item?.matchAnchor || '').slice(0, 160),
+                title: String(item?.title || '').slice(0, 160),
+            },
+            query: String(query || '').slice(0, 200),
+            expiresAt: Date.now() + 8000,
+        };
+        pendingSearchJump = payload;
+        try {
+            const { prevFirstEl, ...serializable } = payload;
+            sessionStorage.setItem(PENDING_SEARCH_JUMP_STORAGE_KEY, JSON.stringify({ ...serializable, prevSnapshot: '', expiresAt: Date.now() + 10000 }));
+        } catch (e) {}
+        pendingSearchJumpTimer = setTimeout(() => {
+            pendingSearchJumpTimer = null;
+            tryFlushPendingSearchJump();
+        }, 100);
+    }
+
+    function restorePendingSearchJumpFromStorage() {
+        try {
+            const raw = sessionStorage.getItem(PENDING_SEARCH_JUMP_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.convId || !parsed.expiresAt || Date.now() > parsed.expiresAt) {
+                sessionStorage.removeItem(PENDING_SEARCH_JUMP_STORAGE_KEY);
+                return;
+            }
+            pendingSearchJump = parsed;
+            tryFlushPendingSearchJump();
+        } catch (e) {}
+    }
+
+    function findConversationNavTarget(targetConvId, targetTitle) {
+        if (!targetConvId) return null;
+        const escapedId = targetConvId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const hrefRe = new RegExp('(?:#)?/c/' + escapedId + '(?:[/?#]|$)', 'i');
         const links = Array.from(document.querySelectorAll('a[href*="/c/"]'));
-        const exact = links.find((a) => String(a.getAttribute('href') || '').includes(targetConvId));
-        if (exact) {
-            try { exact.click(); return; } catch (e) {}
+        const sidebarLink = links.find((a) => !a.closest('[data-testid="autoscroll-viewport"], #agy-crossmem-panel') && hrefRe.test(String(a.getAttribute('href') || '')));
+        if (sidebarLink) return sidebarLink;
+        const anyLink = links.find((a) => !a.closest('#agy-crossmem-panel') && hrefRe.test(String(a.getAttribute('href') || '')));
+        if (anyLink) return anyLink;
+
+        const attrNodes = Array.from(document.querySelectorAll('[data-conversation-id], [data-chat-id], [data-side-question-id]'));
+        for (const el of attrNodes) {
+            if (el.closest('[data-testid="autoscroll-viewport"], #agy-crossmem-panel')) continue;
+            const idVal = el.getAttribute('data-conversation-id') || el.getAttribute('data-chat-id') || el.getAttribute('data-side-question-id');
+            if (idVal === targetConvId) {
+                return el.matches('a, button') ? el : (el.querySelector('a, button') || el);
+            }
+        }
+
+        const wantTitle = String(targetTitle || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (wantTitle.length >= 3) {
+            const candidates = [];
+            const items = document.querySelectorAll('nav a, nav button, aside a, aside button, [aria-label^="Conversation:" i], [aria-label^="Диалог:" i], [data-original-aria^="Conversation:" i]');
+            for (const el of items) {
+                if (el.closest('[data-testid="autoscroll-viewport"], #agy-crossmem-panel, #antigravity-topbar-controls')) continue;
+                const rawLbl = String(el.getAttribute('aria-label') || el.dataset?.originalAria || el.textContent || '')
+                    .replace(/^(?:Conversation|Диалог|Чат):\s*/i, '')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                    .toLowerCase();
+                if (rawLbl === wantTitle) candidates.push(el);
+            }
+            if (candidates.length === 1) return candidates[0];
+        }
+        return null;
+    }
+
+    function navigateToConversationById(targetConvId, targetTitle) {
+        if (!targetConvId) return false;
+        const navTarget = findConversationNavTarget(targetConvId, targetTitle);
+        if (navTarget) {
+            try { navTarget.click(); return true; } catch (e) {}
+        }
+        const encoded = encodeURIComponent(targetConvId);
+        const targetPath = '/c/' + encoded;
+        if (String(window.location.hash || '').startsWith('#/c/') || window.location.protocol === 'file:') {
+            try {
+                window.location.hash = targetPath;
+                return true;
+            } catch (e) {}
         }
         try {
-            window.location.assign('/c/' + encodeURIComponent(targetConvId));
+            const hostEl = document.getElementById('root') || document.getElementById('app') || document.body;
+            if (hostEl && typeof MouseEvent === 'function') {
+                const link = document.createElement('a');
+                link.href = targetPath;
+                link.style.display = 'none';
+                hostEl.appendChild(link);
+                const guard = (ev) => { if (!ev.defaultPrevented) ev.preventDefault(); };
+                window.addEventListener('click', guard, { once: true });
+                try {
+                    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, button: 0 }));
+                } finally {
+                    window.removeEventListener('click', guard);
+                    link.remove();
+                }
+                if (getUrlConversationId() === targetConvId) return true;
+            }
         } catch (e) {}
+        try {
+            history.pushState(null, '', targetPath);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+            if (String(window.location.protocol || '').startsWith('http')) {
+                const startText = getActiveChatViewport()?.textContent?.slice(0, 120) || '';
+                if (pendingNavFallbackTimer) clearTimeout(pendingNavFallbackTimer);
+                pendingNavFallbackTimer = setTimeout(() => {
+                    pendingNavFallbackTimer = null;
+                    if (contextDisposed || !pendingSearchJump || pendingSearchJump.convId !== targetConvId) return;
+                    const nowText = getActiveChatViewport()?.textContent?.slice(0, 120) || '';
+                    if (nowText === startText) {
+                        try { window.location.assign(targetPath); } catch (e) {}
+                    }
+                }, 350);
+            }
+            return true;
+        } catch (e) {}
+        try {
+            window.location.assign(targetPath);
+            return true;
+        } catch (e) {}
+        return false;
     }
 
     function openChatSearchModal() {
@@ -48471,15 +48776,25 @@ function initToolkitFeatures() {
     }
 
     function openSearchHit(item, query) {
-        const target = String(item.sessionUid || item.session_uid || '');
+        const target = String(item?.sessionUid || item?.session_uid || '');
         if (!/^agy:[a-f0-9-]+$/i.test(target)) return false;
         const convId = target.slice(4);
-        closeChatSearchModal();
-        if (convId === getActiveConversationId()) {
-            return tryScrollToMessageInCurrentChat(item, query);
+        const resolved = resolveSearchHitViewport(convId);
+        if (resolved.matchedActive) {
+            if (resolved.selectSide !== undefined) setSelectedBtwBranch(resolved.selectSide);
+            closeChatSearchModal();
+            return Boolean(tryScrollToMessageInCurrentChat(item, query, resolved.viewport));
         }
-        navigateToConversationById(convId);
-        return true;
+        if (!resolved.mainId && resolved.viewport) {
+            const directHit = tryScrollToMessageInCurrentChat(item, query, resolved.viewport, { strictMatch: true });
+            if (directHit) {
+                closeChatSearchModal();
+                return true;
+            }
+        }
+        closeChatSearchModal();
+        schedulePendingSearchJump(convId, item, query);
+        return navigateToConversationById(convId, item?.title || '');
     }
 
     const slashMenu = desktop.smartCompactSlash({
@@ -48662,6 +48977,7 @@ function initToolkitFeatures() {
     syncContextSubscription();
     pollContextUsage(180);
     void pollSideChatsForParent(true);
+    restorePendingSearchJumpFromStorage();
     document.addEventListener('visibilitychange', onContextVisibilityChange);
     window.addEventListener('pagehide', stopContextSubscription);
     window.addEventListener('pageshow', onContextVisibilityChange);
@@ -48839,6 +49155,8 @@ function initToolkitFeatures() {
             document.removeEventListener('visibilitychange', onResumeTelemetry);
             chrRequest?.abort();
             clearTimeout(chrChangeTimer);
+            clearPendingSearchJump(false);
+            if (searchSettleTimer) { clearTimeout(searchSettleTimer); searchSettleTimer = null; }
             clearTimeout(quotaBootTimer);
             if (quotaModelSwitchTimer) clearTimeout(quotaModelSwitchTimer);
             disconnectQuotaModelLabelObserver();

@@ -83,6 +83,130 @@ test('the bundle has one renderer and no legacy modals', () => {
     assert.ok(read('index.js').includes('const BACKEND_API_VERSION = ' + JSON.parse(read('version.json')).backendApiVersion + ';'));
 });
 
+test('Issue #37: Smart Search click scrolls to assistant bubble by snippet/stem/turnIndex and queues cross-chat jump', async () => {
+    const src = read('src/toolkit-features.js');
+    const start = src.indexOf("    const PENDING_SEARCH_JUMP_STORAGE_KEY = 'agy_pending_search_jump_v1';");
+    const end = src.indexOf('    const slashMenu = desktop.smartCompactSlash(', start);
+    assert.ok(start > 0 && end > start, 'Search jump helpers must exist in src/toolkit-features.js');
+    const body = src.slice(start, end);
+
+    const makeEl = (text, role, attrs = {}) => {
+        const classes = new Set();
+        return {
+            textContent: text,
+            isConnected: true,
+            scrolled: 0,
+            role,
+            attrs,
+            classList: {
+                add: c => classes.add(c),
+                remove: c => classes.delete(c),
+                contains: c => classes.has(c),
+            },
+            scrollIntoView() { this.scrolled++; },
+            closest: () => null,
+            matches: () => false,
+            getAttribute: k => attrs[k] ?? null,
+        };
+    };
+
+    const mainId = '11111111-1111-4111-8111-111111111111';
+    const otherId = '11111111-1111-4111-8111-111111111113';
+    let currentId = mainId;
+    let closedSearch = 0;
+    let clickedHref = '';
+    const store = new Map();
+
+    const msg0 = makeEl('У нас есть ссылка на документ в базе', 'user');
+    const msg1 = makeEl('Клик по ссылке перелистывает чат к найденному контексту и подсвечивает блок', 'agent');
+    const msg2 = makeEl('Повторное упоминание контекста позже в диалоге', 'agent');
+    const otherMsg0 = makeEl('Целевая реплика во втором чате проекта', 'user');
+
+    let activeItems = [
+        { el: msg0, role: 'user', idx: 0, text: msg0.textContent },
+        { el: msg1, role: 'agent', idx: 1, text: msg1.textContent },
+        { el: msg2, role: 'agent', idx: 2, text: msg2.textContent },
+    ];
+    const viewport = {
+        isConnected: true,
+        get textContent() { return activeItems.map(m => m.text).join(' '); },
+    };
+    const otherLink = {
+        closest: () => null,
+        getAttribute: k => k === 'href' ? '/c/' + otherId : null,
+        click() {
+            clickedHref = '/c/' + otherId;
+            currentId = otherId;
+            setTimeout(() => {
+                activeItems = [{ el: otherMsg0, role: 'user', idx: 0, text: otherMsg0.textContent }];
+            }, 30);
+        },
+    };
+    const decoys = [{ closest: () => null, getAttribute: () => '/c/' + otherId + '99', click() { throw Error('Matched prefix instead of exact ID'); } }];
+
+    const sandbox = {
+        Date, Math, Set, Map, RegExp, JSON, Object, Array, Number, String, Boolean,
+        encodeURIComponent, setTimeout, clearTimeout,
+        requestAnimationFrame: fn => fn(),
+        contextDisposed: false,
+        lastContextData: { convId: mainId },
+        activeConvId: mainId,
+        getUrlConversationId: () => currentId,
+        getActiveConversationId: () => currentId,
+        getSplitLayoutInfo: () => ({ isSplit: false, panes: [{ el: viewport }] }),
+        resolvePaneConvId: () => mainId,
+        isViewingBtwBranch: () => false,
+        setSelectedBtwBranch: () => {},
+        getActiveChatViewport: () => viewport,
+        collectAllChatMessages: () => ({ allItems: activeItems }),
+        sessionStorage: {
+            getItem: k => store.get(k) ?? null,
+            setItem: (k, v) => store.set(k, String(v)),
+            removeItem: k => store.delete(k),
+        },
+        window: {
+            __agy_crossmem_panel: { isOpen: () => true, close: () => { closedSearch++; } },
+            location: { hash: '#/c/' + mainId, protocol: 'http:', assign() {} },
+            addEventListener() {}, removeEventListener() {}, dispatchEvent() {},
+        },
+        document: {
+            querySelectorAll: sel => sel.includes('a[href*="/c/"]') ? [...decoys, otherLink] : [],
+            getElementById: () => null,
+            body: null,
+        },
+        history: { pushState() {} },
+    };
+    const api = require('node:vm').runInNewContext(
+        body + '\n({ openSearchHit, tryScrollToMessageInCurrentChat, clearPendingSearchJump })',
+        sandbox
+    );
+
+    // 1. Assistant hit with Markdown snippet, no matchAnchor, and Russian inflected query ("ссылка" -> "ссылкой"/"ссылке")
+    const okInChat = api.openSearchHit({
+        sessionUid: 'agy:' + mainId,
+        role: 'assistant',
+        turnIndex: 1,
+        snippet: '…Клик по **ссылке** перелистывает чат к найденному контексту…',
+    }, 'ссылка');
+    assert.equal(okInChat, true);
+    assert.equal(closedSearch, 1);
+    assert.ok(msg1.scrolled >= 1 && msg1.classList.contains('agy-prompt-flash'));
+    assert.equal(msg0.scrolled, 0);
+
+    // 2. Cross-chat hit switches conversation via exact /c/<id> link and flushes pending scroll once target messages mount
+    const okCross = api.openSearchHit({
+        sessionUid: 'agy:' + otherId,
+        role: 'user',
+        turnIndex: 0,
+        snippet: 'Целевая реплика во втором чате проекта',
+    }, 'реплика');
+    assert.equal(okCross, true);
+    assert.equal(clickedHref, '/c/' + otherId);
+    await new Promise(r => setTimeout(r, 180));
+    assert.ok(otherMsg0.scrolled >= 1 && otherMsg0.classList.contains('agy-prompt-flash'));
+    api.clearPendingSearchJump(true);
+});
+
 // Optional Chromium smoke test. All API calls are in-memory fakes. CSP also
 // denies real connections. A fresh private profile keeps browser data isolated.
 test('AGY titlebar, scopes, bilingual preferences, compact and hot reload', {
