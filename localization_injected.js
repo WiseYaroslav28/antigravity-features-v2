@@ -118,15 +118,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.22-beta.1";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.22-beta.1 (со встроенным CrossMem v1.12.27). Исправлен переход по клику на найденные реплики в Умном поиске (Issue #37): при поиске в текущем чате клик теперь находит сообщения пользователя и ИИ в разметке AntiGravity 2.43 ([data-bubble-side=\"agent\"|\"user\"], role=\"assistant\"), сопоставляет очищенный от Markdown сниппет, словоформы запроса и индекс хода turnIndex, закрывает окно поиска, плавно прокручивает чат к нужной реплике и подсвечивает её; при клике на реплику из другого чата переключает активный диалог через боковую панель или SPA-роутер и после отрисовки сообщений автоматически докручивает чат до найденного контекста.";
+const AGY_BUILD_VERSION = "5.8.22";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.22 (со встроенным CrossMem v1.12.28). 1) Полная 12-язычная локализация Google AntiGravity 2.43.1: переведены оставшиеся фразы интерфейса, встроенная панель Swarm Board (с мгновенной синхронизацией языка в plugin://) и системные диалоги трея и буфера обмена. 2) Исправлено падение авто-патчера на Windows при очистке временной папки (syscall rm / EBUSY) до записи patch-hash.json (Issue #38). 3) Увеличен таймаут проверки хуков Codex на Windows (с 3.5 с до 12 с) и добавлена честная отметка самовосстановления квоты agy usage без маскировки реальных сбоев (Issue #38). 4) В стабильный канал перенесён фикс перехода по клику на найденные реплики в Умном поиске внутри чата и между диалогами (Issue #37).";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
 // AntiGravity Features (Toolkit) v3.0 — Modular Multi-Language Engine & OS Auto-Detect
 // ---------------------------------------------------------------------------
 const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_VERSION) ? AGY_BUILD_VERSION : '5.4.0';
-const AGY_LOCALE_CACHE_REV = 15;
+const AGY_LOCALE_CACHE_REV = 16;
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
 // Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
@@ -7682,7 +7682,7 @@ const dictUi = {
     "qr code": "QR-код",
     "no organization-approved mcp servers are available": "Нет доступных MCP-серверов, одобренных организацией",
     "opening page": "Открытие страницы",
-    "enterprise": "Enterprise",
+    "enterprise": "Корпоративный",
     "deleting": "Удаление",
     "file system provider not available": "Поставщик файловой системы недоступен",
     "(opens in a new tab)": "(откроется в новой вкладке)",
@@ -7831,7 +7831,7 @@ const dictUi = {
     "an embedded page on this page wants to connect to a usb device": "Встроенная страница хочет подключиться к USB-устройству",
     "virtual file": "Виртуальный файл",
     "no microphone was found on this machine. connect or enable an input device and try again.": "На этом устройстве не найден микрофон. Подключите или включите устройство ввода и повторите попытку.",
-    "google doc · prd": "Google Doc · PRD",
+    "google doc · prd": "Google Документ · PRD",
     "+ add pull request policy": "+ Добавить политику Pull Request",
     "your organization's allowlist controls which mcp servers can be installed.": "Список разрешений вашей организации определяет, какие MCP-серверы можно устанавливать.",
     "deliverable": "Результат",
@@ -8789,7 +8789,7 @@ const dictUi = {
     "add bundle installs 1 plugin; the ones you already have stay as they are.": "Кнопка \"Добавить набор\" установит 1 плагин; уже имеющиеся у вас останутся без изменений.",
     "managed by the memory plugin. disable the plugin to turn off or switch to built-in memory.": "Управляется плагином \"Память\". Отключите плагин, чтобы выключить эту функцию или переключиться на встроенную Память.",
     "browser tools are disabled in this conversation.": "Инструменты браузера отключены в этом разговоре.",
-    "hide holiday hat": "Hide holiday hat",
+    "hide holiday hat": "Скрыть праздничный колпак",
     "remote execution": "Удаленное выполнение",
     "this account is ineligible for higher rate limits through a google ai plan at this time.": "Этот аккаунт сейчас не соответствует требованиям для получения более высоких лимитов запросов по тарифу Google AI.",
     "alt": "Alt",
@@ -8811,7 +8811,7 @@ const dictUi = {
     "updated 1 site.": "Обновлен 1 сайт.",
     "rules, skills, plugins, and mcp servers": "Правила, навыки, плагины и MCP-серверы",
     "username:password": "логин:пароль",
-    "loading pdf viewer": "Loading PDF viewer",
+    "loading pdf viewer": "Загрузка средства просмотра PDF",
     "revert": "Отменить",
     "1 plugin.": "1 плагин.",
     "esc": "Esc",
@@ -8859,16 +8859,16 @@ const dictUi = {
     "update all": "Обновить все",
     "summary": "Сводка",
     "could not enable cloud device access": "Не удалось включить облачный доступ к устройству",
-    "unable to load pdf viewer.": "Unable to load PDF viewer.",
+    "unable to load pdf viewer.": "Не удалось загрузить средство просмотра PDF.",
     "add extra header": "Добавить дополнительный заголовок",
-    "enjoy the reset! happy holidays.": "Enjoy the reset! Happy holidays.",
+    "enjoy the reset! happy holidays.": "Пользуйтесь обновлёнными лимитами! Счастливых праздников!",
     "available to your cloud conversations": "Доступно для ваших облачных разговоров",
     "connecting to your cloud conversations...": "Подключение к вашим облачным разговорам…",
     "1 plugin blocked by organization policy is skipped.": "1 плагин, заблокированный политикой организации, пропускается.",
     "off until reviewed": "Отключено до проверки",
     "hours": "ч.",
     "e.g., dutch (nederlands), ukrainian (українська), or concise formal japanese": "Например, нидерландский (Nederlands), украинский (Українська) или лаконичный официальный японский",
-    "holiday gift": "Holiday gift",
+    "holiday gift": "Праздничный подарок",
     "saved memories": "Сохраненные записи",
     "show tool arguments": "Показать аргументы инструмента",
     "beta": "Бета",
@@ -8888,7 +8888,7 @@ const dictUi = {
     "hide dismissed options": "Скрыть закрытые варианты",
     "review available items before importing": "Проверьте доступные элементы перед импортом",
     "create a new project.": "Создать новый проект.",
-    "your gemini usage limits have been reset!": "Your Gemini usage limits have been reset!",
+    "your gemini usage limits have been reset!": "Ваши лимиты использования Gemini сброшены!",
     "1 hour": "1 час",
     "select element": "Выбрать элемент",
     "third-party models use pay-as-you-go billing. contact your administrator for access.": "Для сторонних моделей применяется оплата по мере использования. Чтобы получить доступ, обратитесь к администратору.",
@@ -8944,6 +8944,32 @@ const dictUi = {
     "upgrade to ai ultra access to receive the highest rate limits.": "Перейдите на AI Ultra Access, чтобы получить максимальные лимиты запросов.",
     "git ref": "Ссылка Git",
     "fetching...": "Загрузка…",
+    // --- v5.8.22: Google AntiGravity 2.43.1 UI & Built-in Swarm Board Plugin ---
+    "close preview": "Закрыть предпросмотр",
+    "exported swarm graph replay": "Экспортированный повтор графа роя",
+    "searching earlier posts…": "Поиск более ранних записей…",
+    "retry loading earlier posts": "Повторить загрузку ранних записей",
+    "no posts match": "Подходящих записей нет",
+    "could not load earlier posts": "Не удалось загрузить более ранние записи",
+    "exporting…": "Экспорт…",
+    "nothing to export yet.": "Пока нечего экспортировать.",
+    "could not download gif from embedded pane.": "Не удалось скачать GIF из встроенной панели.",
+    "could not export gif.": "Не удалось экспортировать GIF.",
+    "loading the narrator view": "Загрузка обзора рассказчика",
+    "click to open conversation": "Нажмите, чтобы открыть диалог",
+    "(you)": "(вы)",
+    "(archived)": "(в архиве)",
+    "another machine": "другом компьютере",
+    "waiting on @coordinator": "Ожидает @coordinator",
+    "stuck": "Завис",
+    "stuck: no recent progress": "Завис: давно нет прогресса",
+    "the coordinator asked. answer it in its chat.": "Координатор задал вопрос. Ответьте в его чате.",
+    "resting": "Ожидает",
+    "fit the whole swarm": "Показать весь рой целиком",
+    "where each worker is, by thread": "Где находится каждый воркер по веткам",
+    "no tasks": "нет задач",
+    "ctrl+enter": "Ctrl + Ввод",
+    "cmd+enter": "Cmd + Ввод",
 };
 
 // ===== [MODULE: src/dict-plugins.js] =====

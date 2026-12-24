@@ -47,6 +47,12 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
       <span id="agy243-holiday">Holiday reset gift</span>
       <span id="agy243-upd">Updated 3 plugins</span>
       <span id="agy243-mem">Review, understand, update, or delete what the agent remembers across chats.</span>
+      <span id="agy2431-hat">Hide holiday hat</span>
+      <span id="agy2431-pdf">Loading PDF viewer</span>
+      <span id="agy2431-bill">Billing is not enabled for your organization. Please ask your administrator to review billing in the Gemini Admin Console at https://admin.google.com.</span>
+      <span id="agy2431-swarm-stuck">Stuck: no recent progress</span>
+      <span id="agy2431-swarm-tpl">Narrator read up to #12 of 24</span>
+      <p id="agy2431-swarm-empty">Swarms started in this conversation appear here automatically, with their board, members and @mention graph. Start one with <code id="swarm-cmd">/swarm</code>.</p>
     </div>
     <div id="result"></div>
     <script>
@@ -131,6 +137,20 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
           check(/[А-Яа-яЁё]/.test(updRu) && updRu.includes('3') && !/Updated 3 plugins/i.test(updRu), 'agy243-upd failed: ' + updRu);
           check(/[А-Яа-яЁё]/.test(memRu) && !/Review, understand/i.test(memRu), 'agy243-mem failed: ' + memRu);
 
+          // 5d. AntiGravity 2.43.1 English-leak fixes & Swarm Board plugin UI/templates/blocks
+          const hatRu = document.getElementById('agy2431-hat').textContent;
+          const pdfRu = document.getElementById('agy2431-pdf').textContent;
+          const billRu = document.getElementById('agy2431-bill').textContent;
+          const stuckRu = document.getElementById('agy2431-swarm-stuck').textContent;
+          const swTplRu = document.getElementById('agy2431-swarm-tpl').textContent;
+          const swEmptyEl = document.getElementById('agy2431-swarm-empty');
+          check(/[А-Яа-яЁё]/.test(hatRu) && !/Hide holiday hat/i.test(hatRu), 'agy2431-hat failed: ' + hatRu);
+          check(/[А-Яа-яЁё]/.test(pdfRu) && !/Loading PDF viewer/i.test(pdfRu), 'agy2431-pdf failed: ' + pdfRu);
+          check(/[А-Яа-яЁё]/.test(billRu) && billRu.includes('https://admin.google.com') && !/Billing is not enabled/i.test(billRu), 'agy2431-bill failed: ' + billRu);
+          check(/[А-Яа-яЁё]/.test(stuckRu) && !/no recent progress/i.test(stuckRu), 'agy2431-swarm-stuck failed: ' + stuckRu);
+          check(/[А-Яа-яЁё]/.test(swTplRu) && swTplRu.includes('12') && swTplRu.includes('24') && !/Narrator read/i.test(swTplRu), 'agy2431-swarm-tpl failed: ' + swTplRu);
+          check(swEmptyEl.getAttribute('data-agy-block-translated') === 'true' && /[А-Яа-яЁё]/.test(swEmptyEl.textContent) && document.getElementById('swarm-cmd')?.textContent === '/swarm', 'agy2431-swarm-empty failed: ' + swEmptyEl.textContent);
+
           // 6. Test German & Japanese dynamic template switching via __antigravity_translate_string
           localStorage.setItem('antigravity_ui_lang', 'de');
           const de5 = window.__antigravity_translate_string('5 tools enabled');
@@ -148,6 +168,8 @@ test('Packs & Blocks: live Chromium verifies Google Health Developer card+README
           check(document.getElementById('tpl-plural-5').textContent === '5 tools enabled', 'tpl-plural-5 restore failed: ' + document.getElementById('tpl-plural-5').textContent);
           check(document.getElementById('agy243-mkt').textContent === 'Add marketplace', 'agy243-mkt restore failed: ' + document.getElementById('agy243-mkt').textContent);
           check(document.getElementById('agy243-upd').textContent === 'Updated 3 plugins', 'agy243-upd restore failed: ' + document.getElementById('agy243-upd').textContent);
+          check(document.getElementById('agy2431-hat').textContent === 'Hide holiday hat', 'agy2431-hat restore failed: ' + document.getElementById('agy2431-hat').textContent);
+          check(swEmptyEl.textContent.startsWith('Swarms started in this conversation appear here automatically'), 'agy2431-swarm-empty restore failed: ' + swEmptyEl.textContent);
         } catch (e) {
           errors.push('EXCEPTION: ' + (e && e.stack ? e.stack : String(e)));
         }

@@ -422,3 +422,55 @@ test('Issue #35: refreshQuotaUsage classifies Google Eligibility check failed as
   assert.equal(r3.available, true);
   assert.equal(vars.agyCliAuthState, 'ok');
 });
+
+test('Issue #38: refreshQuotaUsage logs explicit recovery milestone after transient timeout & auto_patcher retries locked tempDir rmSync', async () => {
+  const first = source.indexOf('async function refreshQuotaUsage(');
+  const last = source.indexOf('function cleanExportUserText(', first);
+  assert.ok(first >= 0 && last > first);
+  const calls = [];
+  const logs = [];
+  let stdinEnded = 0;
+  const vars = {
+    process: { env: {} }, IS_HEADLESS_SUBAGENT_CALL: false, QUOTA_CMD_TIMEOUT_MS: 20_000,
+    QUOTA_SERVER_COOLDOWN_MS: 60_000, QUOTA_BACKOFF_STEPS_MS: [60_000, 120_000, 300_000],
+    quotaNextAllowedAt: 0, quotaRefreshInFlight: null, lastQuotaResult: null,
+    quotaErrorStreak: 0, quotaLastError: null, lastQuotaForceAt: 0, QUOTA_FORCE_COOLDOWN_MS: 8000,
+    agyCliAuthState: 'unknown',
+    fs: { statSync: () => ({ size: 12345, mtimeMs: 3000 }) },
+    log: (m) => logs.push(m),
+    resolveAgyBinary: () => root + '\\agy.exe',
+    parseAgyUsageOutput: () => ({ description: 'Pro', groups: [] }),
+    buildQuotaFallbackPayload: (err, _s, _l, retryAfterMs) => ({ ok: true, available: false, lastError: err, retryAfterMs }),
+    saveQuotaCacheToDisk() {},
+    execFile(file, args, options, callback) {
+      calls.push({ file, args, options, callback });
+      return { stdin: { end() { stdinEnded++; } } };
+    },
+  };
+  const refresh = vm.runInNewContext(source.slice(first, last) + '\nrefreshQuotaUsage', vars);
+
+  // 1) Transient timeout logs #1 failure and closes child stdin immediately
+  const p1 = refresh({ background: true });
+  assert.equal(stdinEnded, 1);
+  const timeoutErr = Object.assign(new Error('Command failed: agy.exe usage --json'), { killed: true });
+  calls[0].callback(timeoutErr, '', '');
+  await p1;
+  assert.equal(vars.quotaErrorStreak, 1);
+  assert.match(logs[0], /\[Quota\] agy usage failed \(#1/);
+
+  // 2) Subsequent success logs explicit recovery milestone (zero error keywords)
+  const p2 = refresh({ force: true });
+  calls[1].callback(null, '{"groups":[]}', '');
+  const r2 = await p2;
+  assert.equal(r2.available, true);
+  assert.equal(vars.quotaErrorStreak, 0);
+  assert.match(logs[1], /\[Quota\] agy usage recovered after 1 retry attempt\(s\)\./);
+  assert.doesNotMatch(logs[1], /\b(?:error|fail(?:ed|ure)?)\b/i);
+
+  // 3) Verify auto_patcher.cjs uses removeDirWithRetrySync after saving patch-hash.json
+  const apSrc = fs.readFileSync(path.join(__dirname, '..', 'auto_patcher.cjs'), 'utf8');
+  assert.match(apSrc, /function removeDirWithRetrySync\(/);
+  const hashSaveIdx = apSrc.indexOf("Saved patch SHA-256 hash:");
+  const tempCleanIdx = apSrc.indexOf("removeDirWithRetrySync(tempDir, { swallowOnFinalBusy: true });", hashSaveIdx);
+  assert.ok(hashSaveIdx > 0 && tempCleanIdx > hashSaveIdx, 'tempDir cleanup must run AFTER patch-hash.json is written');
+});

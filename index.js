@@ -1950,7 +1950,7 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
           AGY_CLI_DISABLE_AUTO_UPDATE: 'true',
           NO_COLOR: '1'
         };
-        execFile(agyBin, ['usage', '--json'], {
+        const child = execFile(agyBin, ['usage', '--json'], {
           windowsHide: true,
           timeout: QUOTA_CMD_TIMEOUT_MS,
           maxBuffer: 1024 * 1024,
@@ -1969,6 +1969,7 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
           }
           resolve(out);
         });
+        try { if (child && child.stdin) child.stdin.end(); } catch (e) {}
       });
 
       const parsed = parseAgyUsageOutput(stdout);
@@ -1978,9 +1979,13 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
       refreshQuotaUsage._signInLoggedKey = '';
       refreshQuotaUsage._regionBlockedLoggedKey = '';
       agyCliAuthState = 'ok';
+      const prevQuotaErrorStreak = (typeof quotaErrorStreak === 'number') ? quotaErrorStreak : 0;
       quotaErrorStreak = 0;
       quotaNextAllowedAt = 0;
       quotaLastError = null;
+      if (prevQuotaErrorStreak > 0 && typeof log === 'function') {
+        log(`[Quota] agy usage recovered after ${prevQuotaErrorStreak} retry attempt(s).`);
+      }
       lastQuotaResult = {
         ok: true,
         available: true,
@@ -2067,7 +2072,7 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
       const stepIdx = Math.min(quotaErrorStreak - 1, QUOTA_BACKOFF_STEPS_MS.length - 1);
       const backoffMs = QUOTA_BACKOFF_STEPS_MS[stepIdx];
       quotaNextAllowedAt = Date.now() + backoffMs;
-      if (!background || quotaErrorStreak === 1) {
+      if (!background || quotaErrorStreak === 1 || quotaErrorStreak === 3) {
         log(`[Quota] agy usage failed (#${quotaErrorStreak}, backoff ${Math.round(backoffMs / 60000)}m): ${quotaLastError}`);
       }
       return buildQuotaFallbackPayload(quotaLastError, true, lastQuotaResult, backoffMs);

@@ -18,6 +18,56 @@ const isMac = process.platform === 'darwin';
 const isLinux = process.platform === 'linux';
 const appDirCacheFile = path.join(__dirname, 'backups', 'app-dir.json');
 
+/**
+ * Windows-resilient recursive directory removal: retries transient EBUSY/EPERM
+ * locks (e.g. Windows Defender / Search Indexer scanning extracted ASAR trees),
+ * falls back to renaming aside on win32 so tempDir is vacated immediately, and
+ * optionally defers final cleanup instead of aborting an already-packed build.
+ */
+function removeDirWithRetrySync(dirPath, opts = {}) {
+    const swallowOnFinalBusy = Boolean(opts && opts.swallowOnFinalBusy);
+    if (!dirPath || !fs.existsSync(dirPath)) return true;
+    try {
+        fs.rmSync(dirPath, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
+        return true;
+    } catch (err) {
+        const code = String(err && err.code || '');
+        const isWinLock = process.platform === 'win32' && /^(?:EBUSY|EPERM|ENOTEMPTY|EACCES)$/.test(code);
+        if (isWinLock) {
+            const asidePath = `${dirPath}.cleanup-${process.pid}-${Date.now()}`;
+            let movedAside = false;
+            try {
+                fs.renameSync(dirPath, asidePath);
+                movedAside = true;
+            } catch (renameErr) {}
+            if (movedAside) {
+                try {
+                    fs.rmSync(asidePath, { recursive: true, force: true, maxRetries: 4, retryDelay: 150 });
+                } catch (rmAsideErr) {
+                    console.log(`[AutoPatcher-v2] Deferred locked temp cleanup (${code}) for ${path.basename(asidePath)}`);
+                }
+                return true;
+            }
+        }
+        if (swallowOnFinalBusy) {
+            console.log(`[AutoPatcher-v2] Deferred locked temp cleanup (${code || (err && err.message) || 'unknown'})`);
+            return false;
+        }
+        throw err;
+    }
+}
+
+function sweepStaleTempCleanupDirs(parentDir, basePrefix) {
+    try {
+        if (!parentDir || !fs.existsSync(parentDir)) return;
+        const prefix = `${basePrefix}.cleanup-`;
+        for (const name of fs.readdirSync(parentDir)) {
+            if (!name.startsWith(prefix)) continue;
+            removeDirWithRetrySync(path.join(parentDir, name), { swallowOnFinalBusy: true });
+        }
+    } catch (e) {}
+}
+
 function resolveMacAppBundle() {
     if (process.env.AG_APP_BUNDLE && fs.existsSync(process.env.AG_APP_BUNDLE)) {
         return path.resolve(process.env.AG_APP_BUNDLE);
@@ -324,7 +374,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "Select Download Folder",
         "toggle_devtools": "Toggle Developer Tools",
         "agent_needs_confirmation": "An agent needs your confirmation",
-        "agent_needs_permission": "An agent needs your permission"
+        "agent_needs_permission": "An agent needs your permission",
+        "needs_confirmation": "Needs confirmation",
+        "needs_permission": "Needs permission",
+        "youre_in_control": "You're in control",
+        "working": "Working",
+        "allow": "Allow",
+        "block": "Block",
+        "clipboard_access": "Clipboard access",
+        "clipboard_read_msg": "{0} wants to read your clipboard.",
+        "clipboard_read_detail": "Only allow clipboard access if you expect this site to paste text or data."
     },
     "ru": {
         "agent": "\u0410\u0433\u0435\u043d\u0442",
@@ -360,7 +419,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0430\u043f\u043a\u0443 \u0434\u043b\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043e\u043a",
         "toggle_devtools": "\u0418\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0440\u0430\u0437\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a\u0430",
         "agent_needs_confirmation": "\u0410\u0433\u0435\u043d\u0442\u0443 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u0432\u0430\u0448\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435",
-        "agent_needs_permission": "\u0410\u0433\u0435\u043d\u0442\u0443 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u0432\u0430\u0448\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0435"
+        "agent_needs_permission": "\u0410\u0433\u0435\u043d\u0442\u0443 \u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u0432\u0430\u0448\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0435",
+        "needs_confirmation": "\u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435",
+        "needs_permission": "\u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0435",
+        "youre_in_control": "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u0443 \u0432\u0430\u0441",
+        "working": "\u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u0442\u0441\u044f",
+        "allow": "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044c",
+        "block": "\u0411\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u0442\u044c",
+        "clipboard_access": "\u0414\u043e\u0441\u0442\u0443\u043f \u043a \u0431\u0443\u0444\u0435\u0440\u0443 \u043e\u0431\u043c\u0435\u043d\u0430",
+        "clipboard_read_msg": "\u0421\u0430\u0439\u0442 {0} \u0437\u0430\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u0435\u0442 \u0447\u0442\u0435\u043d\u0438\u0435 \u0431\u0443\u0444\u0435\u0440\u0430 \u043e\u0431\u043c\u0435\u043d\u0430.",
+        "clipboard_read_detail": "\u0420\u0430\u0437\u0440\u0435\u0448\u0430\u0439\u0442\u0435 \u0434\u043e\u0441\u0442\u0443\u043f \u043a \u0431\u0443\u0444\u0435\u0440\u0443 \u043e\u0431\u043c\u0435\u043d\u0430, \u0442\u043e\u043b\u044c\u043a\u043e \u0435\u0441\u043b\u0438 \u043e\u0436\u0438\u0434\u0430\u0435\u0442\u0435 \u0432\u0441\u0442\u0430\u0432\u043a\u0443 \u0442\u0435\u043a\u0441\u0442\u0430 \u0438\u043b\u0438 \u0434\u0430\u043d\u043d\u044b\u0445 \u043d\u0430 \u044d\u0442\u043e\u043c \u0441\u0430\u0439\u0442\u0435."
     },
     "uk": {
         "agent": "\u0410\u0433\u0435\u043d\u0442",
@@ -396,7 +464,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043f\u0430\u043f\u043a\u0443 \u0434\u043b\u044f \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u044c",
         "toggle_devtools": "\u0406\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u0438 \u0440\u043e\u0437\u0440\u043e\u0431\u043d\u0438\u043a\u0430",
         "agent_needs_confirmation": "\u0410\u0433\u0435\u043d\u0442\u0443 \u043f\u043e\u0442\u0440\u0456\u0431\u043d\u0435 \u0432\u0430\u0448\u0435 \u043f\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0436\u0435\u043d\u043d\u044f",
-        "agent_needs_permission": "\u0410\u0433\u0435\u043d\u0442\u0443 \u043f\u043e\u0442\u0440\u0456\u0431\u0435\u043d \u0432\u0430\u0448 \u0434\u043e\u0437\u0432\u0456\u043b"
+        "agent_needs_permission": "\u0410\u0433\u0435\u043d\u0442\u0443 \u043f\u043e\u0442\u0440\u0456\u0431\u0435\u043d \u0432\u0430\u0448 \u0434\u043e\u0437\u0432\u0456\u043b",
+        "needs_confirmation": "\u041f\u043e\u0442\u0440\u0456\u0431\u043d\u0435 \u043f\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0436\u0435\u043d\u043d\u044f",
+        "needs_permission": "\u041f\u043e\u0442\u0440\u0456\u0431\u0435\u043d \u0434\u043e\u0437\u0432\u0456\u043b",
+        "youre_in_control": "\u041a\u0435\u0440\u0443\u0432\u0430\u043d\u043d\u044f \u0443 \u0432\u0430\u0441",
+        "working": "\u0412\u0438\u043a\u043e\u043d\u0443\u0454\u0442\u044c\u0441\u044f",
+        "allow": "\u0414\u043e\u0437\u0432\u043e\u043b\u0438\u0442\u0438",
+        "block": "\u0417\u0430\u0431\u043b\u043e\u043a\u0443\u0432\u0430\u0442\u0438",
+        "clipboard_access": "\u0414\u043e\u0441\u0442\u0443\u043f \u0434\u043e \u0431\u0443\u0444\u0435\u0440\u0430 \u043e\u0431\u043c\u0456\u043d\u0443",
+        "clipboard_read_msg": "\u0421\u0430\u0439\u0442 {0} \u0437\u0430\u043f\u0438\u0442\u0443\u0454 \u0447\u0438\u0442\u0430\u043d\u043d\u044f \u0431\u0443\u0444\u0435\u0440\u0430 \u043e\u0431\u043c\u0456\u043d\u0443.",
+        "clipboard_read_detail": "\u0414\u043e\u0437\u0432\u043e\u043b\u044f\u0439\u0442\u0435 \u0434\u043e\u0441\u0442\u0443\u043f \u0434\u043e \u0431\u0443\u0444\u0435\u0440\u0430 \u043e\u0431\u043c\u0456\u043d\u0443, \u043b\u0438\u0448\u0435 \u044f\u043a\u0449\u043e \u043e\u0447\u0456\u043a\u0443\u0454\u0442\u0435 \u0432\u0441\u0442\u0430\u0432\u043a\u0443 \u0442\u0435\u043a\u0441\u0442\u0443 \u0430\u0431\u043e \u0434\u0430\u043d\u0438\u0445 \u043d\u0430 \u0446\u044c\u043e\u043c\u0443 \u0441\u0430\u0439\u0442\u0456."
     },
     "de": {
         "agent": "Agent",
@@ -432,7 +509,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "Download-Ordner ausw\u00e4hlen",
         "toggle_devtools": "Entwicklertools umschalten",
         "agent_needs_confirmation": "Ein Agent ben\u00f6tigt Ihre Best\u00e4tigung",
-        "agent_needs_permission": "Ein Agent ben\u00f6tigt Ihre Berechtigung"
+        "agent_needs_permission": "Ein Agent ben\u00f6tigt Ihre Berechtigung",
+        "needs_confirmation": "Best\u00e4tigung erforderlich",
+        "needs_permission": "Berechtigung erforderlich",
+        "youre_in_control": "Sie haben die Kontrolle",
+        "working": "Wird ausgef\u00fchrt",
+        "allow": "Zulassen",
+        "block": "Blockieren",
+        "clipboard_access": "Zugriff auf Zwischenablage",
+        "clipboard_read_msg": "{0} m\u00f6chte Ihre Zwischenablage lesen.",
+        "clipboard_read_detail": "Erlauben Sie den Zugriff nur, wenn Sie erwarten, dass diese Website Text oder Daten einf\u00fcgt."
     },
     "es": {
         "agent": "Agente",
@@ -468,7 +554,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "Seleccionar carpeta de descargas",
         "toggle_devtools": "Alternar herramientas para desarrolladores",
         "agent_needs_confirmation": "Un agente necesita tu confirmaci\u00f3n",
-        "agent_needs_permission": "Un agente necesita tu permiso"
+        "agent_needs_permission": "Un agente necesita tu permiso",
+        "needs_confirmation": "Requiere confirmaci\u00f3n",
+        "needs_permission": "Requiere permiso",
+        "youre_in_control": "Tienes el control",
+        "working": "Trabajando",
+        "allow": "Permitir",
+        "block": "Bloquear",
+        "clipboard_access": "Acceso al portapapeles",
+        "clipboard_read_msg": "{0} quiere leer tu portapapeles.",
+        "clipboard_read_detail": "Permite el acceso al portapapeles solo si esperas que este sitio pegue texto o datos."
     },
     "fr": {
         "agent": "Agent",
@@ -504,7 +599,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "S\u00e9lectionner le dossier de t\u00e9l\u00e9chargement",
         "toggle_devtools": "Outils de d\u00e9veloppement",
         "agent_needs_confirmation": "Un agent a besoin de votre confirmation",
-        "agent_needs_permission": "Un agent a besoin de votre autorisation"
+        "agent_needs_permission": "Un agent a besoin de votre autorisation",
+        "needs_confirmation": "Confirmation requise",
+        "needs_permission": "Autorisation requise",
+        "youre_in_control": "Vous avez le contr\u00f4le",
+        "working": "En cours",
+        "allow": "Autoriser",
+        "block": "Bloquer",
+        "clipboard_access": "Acc\u00e8s au presse-papiers",
+        "clipboard_read_msg": "{0} souhaite lire votre presse-papiers.",
+        "clipboard_read_detail": "N'autorisez l'acc\u00e8s au presse-papiers que si vous attendez que ce site colle du texte ou des donn\u00e9es."
     },
     "pt-BR": {
         "agent": "Agente",
@@ -540,7 +644,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "Selecionar pasta de downloads",
         "toggle_devtools": "Alternar ferramentas do desenvolvedor",
         "agent_needs_confirmation": "Um agente precisa da sua confirma\u00e7\u00e3o",
-        "agent_needs_permission": "Um agente precisa da sua permiss\u00e3o"
+        "agent_needs_permission": "Um agente precisa da sua permiss\u00e3o",
+        "needs_confirmation": "Requer confirma\u00e7\u00e3o",
+        "needs_permission": "Requer permiss\u00e3o",
+        "youre_in_control": "Voc\u00ea est\u00e1 no controle",
+        "working": "Trabalhando",
+        "allow": "Permitir",
+        "block": "Bloquear",
+        "clipboard_access": "Acesso \u00e0 \u00e1rea de transfer\u00eancia",
+        "clipboard_read_msg": "{0} quer ler sua \u00e1rea de transfer\u00eancia.",
+        "clipboard_read_detail": "Permita o acesso \u00e0 \u00e1rea de transfer\u00eancia apenas se esperar que este site cole texto ou dados."
     },
     "tr": {
         "agent": "Ajan",
@@ -576,7 +689,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "\u0130ndirme Klas\u00f6r\u00fc Se\u00e7",
         "toggle_devtools": "Geli\u015ftirici Ara\u00e7lar\u0131n\u0131 A\u00e7/Kapat",
         "agent_needs_confirmation": "Bir arac\u0131n\u0131n onay\u0131n\u0131za ihtiyac\u0131 var",
-        "agent_needs_permission": "Bir arac\u0131n\u0131n izninize ihtiyac\u0131 var"
+        "agent_needs_permission": "Bir arac\u0131n\u0131n izninize ihtiyac\u0131 var",
+        "needs_confirmation": "Onay gerekiyor",
+        "needs_permission": "\u0130zin gerekiyor",
+        "youre_in_control": "Kontrol sizde",
+        "working": "\u00c7al\u0131\u015f\u0131yor",
+        "allow": "\u0130zin ver",
+        "block": "Engelle",
+        "clipboard_access": "Pano eri\u015fimi",
+        "clipboard_read_msg": "{0} panonuzu okumak istiyor.",
+        "clipboard_read_detail": "Pano eri\u015fimine yaln\u0131zca bu sitenin metin veya veri yap\u0131\u015ft\u0131rmas\u0131n\u0131 bekliyorsan\u0131z izin verin."
     },
     "zh-CN": {
         "agent": "\u4ee3\u7406",
@@ -612,7 +734,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "\u9009\u62e9\u4e0b\u8f7d\u6587\u4ef6\u5939",
         "toggle_devtools": "\u5207\u6362\u5f00\u53d1\u8005\u5de5\u5177",
         "agent_needs_confirmation": "\u4ee3\u7406\u9700\u8981\u60a8\u7684\u786e\u8ba4",
-        "agent_needs_permission": "\u4ee3\u7406\u9700\u8981\u60a8\u7684\u6743\u9650"
+        "agent_needs_permission": "\u4ee3\u7406\u9700\u8981\u60a8\u7684\u6743\u9650",
+        "needs_confirmation": "\u9700\u8981\u786e\u8ba4",
+        "needs_permission": "\u9700\u8981\u6743\u9650",
+        "youre_in_control": "\u7531\u60a8\u63a7\u5236",
+        "working": "\u6b63\u5728\u8fd0\u884c",
+        "allow": "\u5141\u8bb8",
+        "block": "\u963b\u6b62",
+        "clipboard_access": "\u526a\u8d34\u677f\u8bbf\u95ee\u6743\u9650",
+        "clipboard_read_msg": "{0} \u60f3\u8981\u8bfb\u53d6\u60a8\u7684\u526a\u8d34\u677f\u3002",
+        "clipboard_read_detail": "\u4ec5\u5728\u60a8\u9884\u671f\u6b64\u7f51\u7ad9\u7c98\u8d34\u6587\u672c\u6216\u6570\u636e\u65f6\u624d\u5141\u8bb8\u8bbf\u95ee\u526a\u8d34\u677f\u3002"
     },
     "zh-TW": {
         "agent": "\u4ee3\u7406\u7a0b\u5f0f",
@@ -648,7 +779,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "\u9078\u64c7\u4e0b\u8f09\u8cc7\u6599\u593e",
         "toggle_devtools": "\u5207\u63db\u958b\u767c\u4eba\u54e1\u5de5\u5177",
         "agent_needs_confirmation": "\u4ee3\u7406\u7a0b\u5f0f\u9700\u8981\u60a8\u7684\u78ba\u8a8d",
-        "agent_needs_permission": "\u4ee3\u7406\u7a0b\u5f0f\u9700\u8981\u60a8\u7684\u6b0a\u9650"
+        "agent_needs_permission": "\u4ee3\u7406\u7a0b\u5f0f\u9700\u8981\u60a8\u7684\u6b0a\u9650",
+        "needs_confirmation": "\u9700\u8981\u78ba\u8a8d",
+        "needs_permission": "\u9700\u8981\u6b0a\u9650",
+        "youre_in_control": "\u7531\u60a8\u63a7\u5236",
+        "working": "\u57f7\u884c\u4e2d",
+        "allow": "\u5141\u8a31",
+        "block": "\u5c01\u9396",
+        "clipboard_access": "\u526a\u8cbc\u7c3f\u5b58\u53d6\u6b0a",
+        "clipboard_read_msg": "{0} \u60f3\u8981\u8b80\u53d6\u60a8\u7684\u526a\u8cbc\u7c3f\u3002",
+        "clipboard_read_detail": "\u50c5\u5728\u60a8\u9810\u671f\u6b64\u7db2\u7ad9\u8cbc\u4e0a\u6587\u5b57\u6216\u8cc7\u6599\u6642\u624d\u5141\u8a31\u5b58\u53d6\u526a\u8cbc\u7c3f\u3002"
     },
     "ja": {
         "agent": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8",
@@ -684,7 +824,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u30d5\u30a9\u30eb\u30c0\u30fc\u3092\u9078\u629e",
         "toggle_devtools": "\u30c7\u30d9\u30ed\u30c3\u30d1\u30fc \u30c4\u30fc\u30eb\u3092\u5207\u308a\u66ff\u3048",
         "agent_needs_confirmation": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u304c\u78ba\u8a8d\u3092\u6c42\u3081\u3066\u3044\u307e\u3059",
-        "agent_needs_permission": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u304c\u6a29\u9650\u3092\u6c42\u3081\u3066\u3044\u307e\u3059"
+        "agent_needs_permission": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8\u304c\u6a29\u9650\u3092\u6c42\u3081\u3066\u3044\u307e\u3059",
+        "needs_confirmation": "\u78ba\u8a8d\u304c\u5fc5\u8981",
+        "needs_permission": "\u6a29\u9650\u304c\u5fc5\u8981",
+        "youre_in_control": "\u64cd\u4f5c\u4e2d",
+        "working": "\u5b9f\u884c\u4e2d",
+        "allow": "\u8a31\u53ef",
+        "block": "\u30d6\u30ed\u30c3\u30af",
+        "clipboard_access": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u306e\u30a2\u30af\u30bb\u30b9",
+        "clipboard_read_msg": "{0} \u304c\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u306e\u8aad\u307f\u53d6\u308a\u3092\u8981\u6c42\u3057\u3066\u3044\u307e\u3059\u3002",
+        "clipboard_read_detail": "\u3053\u306e\u30b5\u30a4\u30c8\u3067\u30c6\u30ad\u30b9\u30c8\u3084\u30c7\u30fc\u30bf\u306e\u8cbc\u308a\u4ed8\u3051\u3092\u671f\u5f85\u3057\u3066\u3044\u308b\u5834\u5408\u306e\u307f\u8a31\u53ef\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
     },
     "ko": {
         "agent": "\uc5d0\uc774\uc804\ud2b8",
@@ -720,7 +869,16 @@ const NATIVE_MAIN_I18N_12 = {
         "select_download_folder": "\ub2e4\uc6b4\ub85c\ub4dc \ud3f4\ub354 \uc120\ud0dd",
         "toggle_devtools": "\uac1c\ubc1c\uc790 \ub3c4\uad6c \uc804\ud658",
         "agent_needs_confirmation": "\uc5d0\uc774\uc804\ud2b8\uc5d0 \ud655\uc778\uc774 \ud544\uc694\ud569\ub2c8\ub2e4",
-        "agent_needs_permission": "\uc5d0\uc774\uc804\ud2b8\uc5d0 \uad8c\ud55c\uc774 \ud544\uc694\ud569\ub2c8\ub2e4"
+        "agent_needs_permission": "\uc5d0\uc774\uc804\ud2b8\uc5d0 \uad8c\ud55c\uc774 \ud544\uc694\ud569\ub2c8\ub2e4",
+        "needs_confirmation": "\ud655\uc778 \ud544\uc694",
+        "needs_permission": "\uad8c\ud55c \ud544\uc694",
+        "youre_in_control": "\uc81c\uc5b4 \uc911",
+        "working": "\uc791\uc5c5 \uc911",
+        "allow": "\ud5c8\uc6a9",
+        "block": "\ucc28\ub2e8",
+        "clipboard_access": "\ud074\ub9bd\ubcf4\ub4dc \uc561\uc138\uc2a4",
+        "clipboard_read_msg": "{0}\uc5d0\uc11c \ud074\ub9bd\ubcf4\ub4dc\ub97c \uc77d\uc73c\ub824\uace0 \ud569\ub2c8\ub2e4.",
+        "clipboard_read_detail": "\uc774 \uc0ac\uc774\ud2b8\uc5d0\uc11c \ud14d\uc2a4\ud2b8\ub098 \ub370\uc774\ud130\ub97c \ubd99\uc5ec\ub123\uc744 \uc608\uc815\uc778 \uacbd\uc6b0\uc5d0\ub9cc \ud074\ub9bd\ubcf4\ub4dc \uc561\uc138\uc2a4\ub97c \ud5c8\uc6a9\ud558\uc138\uc694."
     }
 };
 
@@ -1256,7 +1414,26 @@ async function runUnpatchTo(targetOutPath) {
             c = c.replace(/label:\s*(?:__agM18n\.t\('review_in_hub'\)|'Открыть в Hub'),/g, "label: 'Review in Hub',");
             c = c.replace(/\?\s*(?:__agM18n\.t\('deny_and_stop'\)|'Отклонить и остановить')\s*:\s*(?:__agM18n\.t\('stop'\)|'Остановить')/g, "? 'Deny && Stop' : 'Stop'");
             c = c.replace(/label:\s*(?:__agM18n\.t\('stop_all_agents'\)|'Остановить всех агентов рабочего стола'),/g, "label: 'Stop all desktop agents',");
+            c = c.replace(/\(__agM18n\.t\(r\.status === 'in_control' \? 'youre_in_control' : r\.status\) \|\| STATUS_TEXT\[r\.status\]\)/g, 'STATUS_TEXT[r.status]');
             fs.writeFileSync(desktopTrayFile, c, 'utf8');
+        }
+        const computerTrayFile = path.join(distDir, 'computer', 'computerTray.js');
+        if (fs.existsSync(computerTrayFile)) {
+            let c = fs.readFileSync(computerTrayFile, 'utf8');
+            c = stripMainI18nReq(c);
+            c = c.replace(/\?\s*__agM18n\.t\('agent_needs_confirmation'\)/g, "? 'An agent needs your confirmation'");
+            c = c.replace(/:\s*__agM18n\.t\('agent_needs_permission'\)/g, ": 'An agent needs your permission'");
+            fs.writeFileSync(computerTrayFile, c, 'utf8');
+        }
+        const webviewBrowserFile = path.join(distDir, 'webviewBrowser.js');
+        if (fs.existsSync(webviewBrowserFile)) {
+            let c = fs.readFileSync(webviewBrowserFile, 'utf8');
+            c = stripMainI18nReq(c);
+            c = c.replace(/buttons:\s*\[__agM18n\.t\('allow'\),\s*__agM18n\.t\('block'\)\],/g, "buttons: ['Allow', 'Block'],");
+            c = c.replace(/title:\s*__agM18n\.t\('clipboard_access'\),/g, "title: 'Clipboard access',");
+            c = c.replace(/message:\s*__agM18n\.t\('clipboard_read_msg',\s*origin\),/g, 'message: `${origin} wants to read your clipboard.`,');
+            c = c.replace(/detail:\s*__agM18n\.t\('clipboard_read_detail'\),/g, "detail: 'Only allow clipboard access if you expect this site to paste text or data.',");
+            fs.writeFileSync(webviewBrowserFile, c, 'utf8');
         }
 
         const checkJsFiles = [
@@ -1272,7 +1449,9 @@ async function runUnpatchTo(targetOutPath) {
             sshPromptPreloadFile,
             remoteMgrFile,
             sshErrFile,
-            desktopTrayFile
+            desktopTrayFile,
+            computerTrayFile,
+            webviewBrowserFile
         ];
         for (const jf of checkJsFiles) {
             if (fs.existsSync(jf)) {
@@ -1283,9 +1462,7 @@ async function runUnpatchTo(targetOutPath) {
         await asar.createPackage(unpatchTempDir, targetOutPath);
         console.log(`[AutoPatcher-v2] Surgical unpatch validated and packed -> ${targetOutPath}`);
     } finally {
-        if (fs.existsSync(unpatchTempDir)) {
-            fs.rmSync(unpatchTempDir, { recursive: true, force: true });
-        }
+        removeDirWithRetrySync(unpatchTempDir, { swallowOnFinalBusy: true });
     }
 }
 
@@ -1323,9 +1500,8 @@ async function runPatch() {
                 }
             } catch (e) {}
         }
-        if (fs.existsSync(tempDir)) {
-            fs.rmSync(tempDir, { recursive: true, force: true });
-        }
+        sweepStaleTempCleanupDirs(path.dirname(tempDir), path.basename(tempDir));
+        removeDirWithRetrySync(tempDir);
         fs.mkdirSync(tempDir, { recursive: true });
 
         // Pure JS Extraction (Zero cmd.exe / Zero console windows)
@@ -1530,7 +1706,9 @@ try {
                     const fUrl = frame.url || '';
                     if (fUrl.startsWith('plugin://') || fUrl.startsWith('vscode-webview://')) {
                         try {
-                            await frame.executeJavaScript(code);
+                            const __subLang = (typeof __agM18n !== 'undefined' && __agM18n.getLang) ? __agM18n.getLang() : '';
+                            const __prefix = __subLang ? ('window.__antigravity_subframe_lang=' + JSON.stringify(__subLang) + ';') : '';
+                            await frame.executeJavaScript(__prefix + code);
                             reloaded++;
                         } catch (e) {}
                     }
@@ -1796,6 +1974,7 @@ try {
             );
             const hubLoadRe = /(void\s+(?:win\.loadURL\(url\)|loadHubWindowUrl\(win,\s*url[^;]*\));)/;
             if (utilsContent.includes('const hubContents = getHubWebContents(win);') && hubLoadRe.test(utilsContent)) {
+                utilsContent = ensureMainI18nRequire(utilsContent, './__ag_main_i18n');
                 utilsContent = utilsContent.replace(
                     hubLoadRe,
                     `// BEGIN ANTIGRAVITY PLUGIN SUBFRAME PATCH
@@ -1813,7 +1992,9 @@ try {
                 if (idx !== -1) global.__antigravity_cached_subframe_loc = pCode.slice(idx);
             }
             if (global.__antigravity_cached_subframe_loc) {
-                void frame.executeJavaScript(global.__antigravity_cached_subframe_loc).catch(() => {});
+                const __subLang = (typeof __agM18n !== 'undefined' && __agM18n.getLang) ? __agM18n.getLang() : '';
+                const __prefix = __subLang ? ('window.__antigravity_subframe_lang=' + JSON.stringify(__subLang) + ';') : '';
+                void frame.executeJavaScript(__prefix + global.__antigravity_cached_subframe_loc).catch(() => {});
             }
         } catch (e) {}
     };
@@ -2255,6 +2436,7 @@ function buildContextMenuTemplate(items, onSelect) {`;
             dtContent = dtContent.replace(/label:\s*(?:'Review in Hub'|'Открыть в Hub'),/g, "label: __agM18n.t('review_in_hub'),");
             dtContent = dtContent.replace(/\?\s*(?:'Deny && Stop'|'Отклонить и остановить')\s*:\s*(?:'Stop'|'Остановить')/g, "? __agM18n.t('deny_and_stop') : __agM18n.t('stop')");
             dtContent = dtContent.replace(/label:\s*(?:'Stop all desktop agents'|'Остановить всех агентов рабочего стола'),/g, "label: __agM18n.t('stop_all_agents'),");
+            dtContent = dtContent.replace(/(?<!\|\|\s*)STATUS_TEXT\[r\.status\]/g, "(__agM18n.t(r.status === 'in_control' ? 'youre_in_control' : r.status) || STATUS_TEXT[r.status])");
             fs.writeFileSync(desktopTrayExtracted, dtContent, 'utf8');
         }
         const computerTrayExtracted = path.join(tempDir, 'dist', 'computer', 'computerTray.js');
@@ -2265,9 +2447,21 @@ function buildContextMenuTemplate(items, onSelect) {`;
             ctContent = ctContent.replace(/:\s*(?:['"]An agent needs your permission['"]|__agM18n\.t\(['"]agent_needs_permission['"]\))/g, ": __agM18n.t('agent_needs_permission')");
             fs.writeFileSync(computerTrayExtracted, ctContent, 'utf8');
         }
+        const webviewBrowserExtracted = path.join(tempDir, 'dist', 'webviewBrowser.js');
+        if (fs.existsSync(webviewBrowserExtracted)) {
+            let wvbContent = fs.readFileSync(webviewBrowserExtracted, 'utf8');
+            if (/title:\s*(?:['"]Clipboard access['"]|__agM18n\.t\(['"]clipboard_access['"]\))/.test(wvbContent)) {
+                wvbContent = ensureMainI18nRequire(wvbContent, './__ag_main_i18n');
+                wvbContent = wvbContent.replace(/buttons:\s*\['Allow',\s*'Block'\],/g, "buttons: [__agM18n.t('allow'), __agM18n.t('block')],");
+                wvbContent = wvbContent.replace(/title:\s*'Clipboard access',/g, "title: __agM18n.t('clipboard_access'),");
+                wvbContent = wvbContent.replace(/message:\s*`\$\{origin\} wants to read your clipboard\.`,/g, "message: __agM18n.t('clipboard_read_msg', origin),");
+                wvbContent = wvbContent.replace(/detail:\s*'Only allow clipboard access if you expect this site to paste text or data\.',/g, "detail: __agM18n.t('clipboard_read_detail'),");
+                fs.writeFileSync(webviewBrowserExtracted, wvbContent, 'utf8');
+            }
+        }
 
         // 8. VALIDATE ALL PATCHED JS FILES WITH NATIVE V8 IN-MEMORY COMPILER (ZERO CHILD PROCESSES)
-        const filesToValidate = [mainI18nExtracted, preloadExtracted, trayExtracted, mainExtracted, utilsExtracted, updaterExtracted, menuExtracted, ipcHandlersExtracted, provisionSplashExtracted, wizardHtmlExtracted, cablev2Extracted, deviceChooserExtracted, webauthnExtracted, webviewPopupSecurityExtracted, disconnectedPageExtracted, sshPromptsExtracted, sshPromptPreloadExtracted, remoteManagerExtracted, sshErrorTextExtracted, desktopTrayExtracted, computerTrayExtracted];
+        const filesToValidate = [mainI18nExtracted, preloadExtracted, trayExtracted, mainExtracted, utilsExtracted, updaterExtracted, menuExtracted, ipcHandlersExtracted, provisionSplashExtracted, wizardHtmlExtracted, cablev2Extracted, deviceChooserExtracted, webauthnExtracted, webviewPopupSecurityExtracted, disconnectedPageExtracted, sshPromptsExtracted, sshPromptPreloadExtracted, remoteManagerExtracted, sshErrorTextExtracted, desktopTrayExtracted, computerTrayExtracted, webviewBrowserExtracted];
         for (const file of filesToValidate) {
             if (fs.existsSync(file)) {
                 const code = fs.readFileSync(file, 'utf8');
@@ -2312,8 +2506,6 @@ function buildContextMenuTemplate(items, onSelect) {`;
         if (fs.existsSync(patchedUnpacked)) {
             try { fs.rmSync(patchedUnpacked, { recursive: true, force: true }); } catch (e) {}
         }
-
-        fs.rmSync(tempDir, { recursive: true, force: true });
 
         // 6.5 APPLY TO resources/app.asar ONLY WHEN ANTIGRAVITY IS NOT RUNNING
         // Overwriting resources/app.asar live invalidates Electron's cached ASAR byte-offset table,
@@ -2417,13 +2609,13 @@ function buildContextMenuTemplate(items, onSelect) {`;
         }, null, 2), 'utf8');
         fs.renameSync(tmpHashPath, hashPath);
         console.log('[AutoPatcher-v2] Saved patch SHA-256 hash:', patchHash);
+        // Clean up tempDir AFTER patch-hash.json is recorded, with Windows retry + rename-aside fallback
+        removeDirWithRetrySync(tempDir, { swallowOnFinalBusy: true });
         console.log('[AutoPatcher-v2] Patch completed successfully! Output:', patchedAsar);
 
     } catch (err) {
         console.error('[AutoPatcher-v2] Error during patching:', err.message);
-        if (fs.existsSync(tempDir)) {
-            fs.rmSync(tempDir, { recursive: true, force: true });
-        }
+        removeDirWithRetrySync(tempDir, { swallowOnFinalBusy: true });
         process.exit(1);
     }
 }

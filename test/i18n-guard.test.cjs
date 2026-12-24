@@ -16,12 +16,18 @@ test('AGY i18n Guard: every key in evaluated dictUi & dictPlugins exists in all 
   const ruKeys = Object.keys(sandbox.__all || {});
   assert.ok(ruKeys.length > 9500, `Expected >9500 evaluated Russian dict keys, got ${ruKeys.length}`);
 
+  const i18nCoreSrc = fs.readFileSync(path.join(ROOT, 'src', 'i18n-core.js'), 'utf8');
+  const revMatch = i18nCoreSrc.match(/const\s+AGY_LOCALE_CACHE_REV\s*=\s*(\d+)/);
+  assert.ok(revMatch, 'AGY_LOCALE_CACHE_REV must exist in src/i18n-core.js');
+  const expectedRev = Number(revMatch[1]);
+
   for (const lf of LOCALE_FILES) {
     const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', lf), 'utf8'));
     const dict = j.dict || {};
     const missing = ruKeys.filter((k) => !(k in dict) || typeof dict[k] !== 'string' || !dict[k].trim());
     assert.deepEqual(missing, [], `${lf} is missing keys from RU dict: ${missing.slice(0, 10).join(', ')}`);
     assert.equal(j.meta?.count, Object.keys(dict).length, `${lf} meta.count (${j.meta?.count}) must match actual dict size (${Object.keys(dict).length})`);
+    assert.equal(j.meta?.rev, expectedRev, `${lf} meta.rev (${j.meta?.rev}) must match AGY_LOCALE_CACHE_REV (${expectedRev})`);
   }
 });
 
@@ -95,11 +101,17 @@ test('AGY i18n Guard: all 11 lazy locale packs (templates + 71 plugin READMEs) h
   const extractCode = (s) => [...String(s).matchAll(/\{\{c(\d+)\}\}/g)].map((m) => m[0]).sort().join(',');
   const extractSlots = (s) => [...String(s).matchAll(/\[\[(\d+):/g)].map((m) => m[1]).sort((a, b) => Number(a) - Number(b)).join(',');
 
+  const i18nCoreSrc = fs.readFileSync(path.join(ROOT, 'src', 'i18n-core.js'), 'utf8');
+  const revMatch = i18nCoreSrc.match(/const\s+AGY_LOCALE_CACHE_REV\s*=\s*(\d+)/);
+  assert.ok(revMatch, 'AGY_LOCALE_CACHE_REV must exist in src/i18n-core.js');
+  const expectedRev = Number(revMatch[1]);
+
   for (const lang of PACK_LANGS) {
     const pPath = path.join(packsDir, `pack-${lang}.json`);
     assert.ok(fs.existsSync(pPath), `Missing lazy pack: pack-${lang}.json`);
     const pack = JSON.parse(fs.readFileSync(pPath, 'utf8'));
     assert.equal(pack.meta?.lang, lang, `pack-${lang}.json meta.lang mismatch`);
+    assert.equal(pack.meta?.rev, expectedRev, `pack-${lang}.json meta.rev (${pack.meta?.rev}) must match AGY_LOCALE_CACHE_REV (${expectedRev})`);
     assert.equal(pack.meta?.templatesCount, pack.templates.length, `pack-${lang}.json templatesCount mismatch`);
     assert.equal(pack.meta?.blocksCount, Object.keys(pack.blocks).length, `pack-${lang}.json blocksCount mismatch`);
     assert.deepEqual(pack.templates.map((t) => t[0]), ruTplKeys, `pack-${lang}.json template keys differ from RU`);
@@ -168,6 +180,9 @@ test('AGY i18n Guard: auto_patcher.cjs 12-language main-process tray & menu modu
     assert.equal(api.t('toggle_devtools'), 'Toggle Developer Tools');
     assert.equal(api.t('agent_needs_confirmation'), 'An agent needs your confirmation');
     assert.equal(api.t('agent_needs_permission'), 'An agent needs your permission');
+    assert.equal(api.t('needs_confirmation'), 'Needs confirmation');
+    assert.equal(api.t('clipboard_access'), 'Clipboard access');
+    assert.equal(api.t('clipboard_read_msg', 'https://example.com'), 'https://example.com wants to read your clipboard.');
     assert.equal(api.agentsRunning(0), 'No agents running');
     assert.equal(api.agentsRunning(1), '1 agent running');
     assert.equal(api.agentsRunning(3), '3 agents running');
@@ -177,6 +192,10 @@ test('AGY i18n Guard: auto_patcher.cjs 12-language main-process tray & menu modu
     assert.equal(api.t('toggle_devtools'), 'Инструменты разработчика');
     assert.equal(api.t('agent_needs_confirmation'), 'Агенту требуется ваше подтверждение');
     assert.equal(api.t('agent_needs_permission'), 'Агенту требуется ваше разрешение');
+    assert.equal(api.t('needs_confirmation'), 'Требуется подтверждение');
+    assert.equal(api.t('youre_in_control'), 'Управление у вас');
+    assert.equal(api.t('clipboard_access'), 'Доступ к буферу обмена');
+    assert.equal(api.t('clipboard_read_msg', 'https://example.com'), 'Сайт https://example.com запрашивает чтение буфера обмена.');
     assert.equal(api.agentsRunning(1), '1 активный агент');
     assert.equal(api.agentsRunning(2), '2 активных агента');
     assert.equal(api.agentsRunning(5), '5 активных агентов');
@@ -188,6 +207,7 @@ test('AGY i18n Guard: auto_patcher.cjs 12-language main-process tray & menu modu
     setLang('de');
     assert.equal(api.t('new_window'), 'Neues Fenster');
     assert.equal(api.t('toggle_devtools'), 'Entwicklertools umschalten');
+    assert.equal(api.t('clipboard_access'), 'Zugriff auf Zwischenablage');
     assert.equal(api.t('open_app', 'Antigravity'), 'Antigravity öffnen');
     assert.equal(api.agentsRunning(2), '2 Agents aktiv');
 
