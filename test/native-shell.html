@@ -668,6 +668,31 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     check('visible bookmark keeps existing note', only(id)?.note==='Keep' && Object.keys(mirror()[id].items).length===1);
     await pressBm('#agy-bm-popover [data-bm-jump]');
     check('jump to live row', mainMessage.classList.contains('agy-prompt-flash') && !$('#agy-bm-popover.open'));
+    // Virtualized long chat: off-screen bookmark stays enabled and seeks upward until mounted.
+    const mainVp = mainMessage.parentElement;
+    mainMessage.classList.remove('agy-prompt-flash');
+    mainVp.style.overflowY = 'auto';
+    const vSpacer = document.createElement('div');
+    vSpacer.style.height = '1600px';
+    mainMessage.remove();
+    mainVp.append(vSpacer);
+    mainVp.scrollTop = 1200;
+    const onVirtualSeekScroll = () => {
+        if (mainVp.scrollTop <= 240 && !mainMessage.isConnected) mainVp.prepend(mainMessage);
+    };
+    mainVp.addEventListener('scroll', onVirtualSeekScroll);
+    await pressBm('#agy-bm-topbar-btn');
+    check('virtualized offscreen bookmark stays clickable', !$('#agy-bm-popover [data-bm-jump]')?.disabled);
+    await pressBm('#agy-bm-popover [data-bm-jump]');
+    for (let t = 0; t < 35 && (!mainMessage.isConnected || !mainMessage.classList.contains('agy-prompt-flash')); t++) {
+        await wait(25);
+    }
+    check('virtualized offscreen bookmark seeks and flashes', mainMessage.isConnected &&
+        mainMessage.classList.contains('agy-prompt-flash') && mainVp.scrollTop <= 240);
+    mainVp.removeEventListener('scroll', onVirtualSeekScroll);
+    vSpacer.remove();
+    mainVp.style.overflowY = '';
+    mainVp.scrollTop = 0;
     await marker(sideMessage);
     check('independent side pane bookmark', only(side)?.preview==='Side' && only(id)?.note==='Keep');
     await pressBm('[data-bm-add-note]');

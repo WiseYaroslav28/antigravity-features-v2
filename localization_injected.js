@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.22";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.22 (со встроенным CrossMem v1.12.28). 1) Полная 12-язычная локализация Google AntiGravity 2.43.1: переведены оставшиеся фразы интерфейса, встроенная панель Swarm Board (с мгновенной синхронизацией языка в plugin://) и системные диалоги трея и буфера обмена. 2) Исправлено падение авто-патчера на Windows при очистке временной папки (syscall rm / EBUSY) до записи patch-hash.json (Issue #38). 3) Увеличен таймаут проверки хуков Codex на Windows (с 3.5 с до 12 с) и добавлена честная отметка самовосстановления квоты agy usage без маскировки реальных сбоев (Issue #38). 4) В стабильный канал перенесён фикс перехода по клику на найденные реплики в Умном поиске внутри чата и между диалогами (Issue #37).";
+const AGY_BUILD_VERSION = "5.8.23";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.23 (со встроенным CrossMem v1.12.29). 1) Исправлен переход по закладкам в длинных виртуализированных чатах AntiGravity, Codex Desktop и OpenCode: сообщения выше или ниже текущего экрана больше не становятся серыми и не блокируются, а по клику плагин автоматически прокручивает ленту, подгружает нужный участок, центрирует реплику и подсвечивает её. 2) Добавлено сохранение ориентира высоты скролла, устойчивое сопоставление закладок по тексту якоря при смещении виртуального окна и автообновление значков закладок во время прокрутки. 3) Предусмотрена мгновенная отмена автопрокрутки колесом мыши или клавишей Esc и отметка действительно удалённых сообщений после полного прохода.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -28860,7 +28860,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "430a2c8efccd80ecddb69aaa0cb50dd941e69a979493860be74f9a3c6b5a8e5f";
+window.__agy_crossmem_panel_hash = "5b15d93e725e7d766cebe6ebe0a46eaeddc32ee0f52d04ddb544122634bb9aa5";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -31252,6 +31252,7 @@ window.createCrossmemBookmarks = function createCrossmemBookmarks(options) {
     expire();
   }
   function errorLabel(code) {
+    if (code === 'BOOKMARK_ORPHAN') return label('orphan');
     if (code === 'BOOKMARK_OFFLINE') return label('offline');
     if (['BOOKMARK_BUSY', 'BOOKMARK_EXPIRED', 'BOOKMARK_TIMEOUT'].includes(code)) return label('busy');
     return label('error');
@@ -31442,6 +31443,271 @@ window.createCrossmemBookmarks = function createCrossmemBookmarks(options) {
   function destroy() { reset(); destroyed = true; store?.destroy(); }
   return { render, toggle, added, remove, error, syncPending, label, reset, destroy };
 };
+
+(() => {
+  const LOAD_EARLIER_RE = /\b(?:load|show|view|fetch)\s+(?:earlier|older|previous|more)\b|(?:загрузить|показать)\s+(?:ранн|предыдущ|стар|ещ[её])/i;
+  let activeSeekCancel = null;
+
+  function findLoadEarlierControl(scroller) {
+    if (!scroller || !scroller.isConnected) return null;
+    try {
+      const buttons = scroller.querySelectorAll('button, [role="button"]');
+      for (let i = 0; i < buttons.length; i++) {
+        const b = buttons[i];
+        if (!b || b.disabled || !b.isConnected) continue;
+        if (b.closest('form, [data-testid="chat-composer"], [data-cm-bm-surface]')) continue;
+        const r = b.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        const txt = String(b.getAttribute('aria-label') || b.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt && txt.length <= 100 && LOAD_EARLIER_RE.test(txt)) return b;
+      }
+    } catch {}
+    return null;
+  }
+
+  window.canCrossmemVirtualSeek = function canCrossmemVirtualSeek(scroller) {
+    if (!scroller || !scroller.isConnected) return false;
+    if ((scroller.scrollTop || 0) > 2) return true;
+    if (((scroller.scrollHeight || 0) - (scroller.clientHeight || 0)) > 8) return true;
+    return Boolean(findLoadEarlierControl(scroller));
+  };
+
+  window.seekCrossmemVirtualBookmark = function seekCrossmemVirtualBookmark(options) {
+    const {
+      getScroller,
+      findTarget,
+      onFound,
+      onNotFound,
+      scrollRatio,
+      isAlive = () => true,
+    } = options || {};
+
+    if (typeof activeSeekCancel === 'function') {
+      try { activeSeekCancel(); } catch {}
+      activeSeekCancel = null;
+    }
+
+    const initialScroller = typeof getScroller === 'function' ? getScroller() : null;
+    if (!initialScroller || !initialScroller.isConnected || !isAlive()) return Promise.resolve(false);
+
+    const direct = typeof findTarget === 'function' ? findTarget(initialScroller) : null;
+    if (direct && direct.isConnected) {
+      try { onFound?.(direct, initialScroller); } catch {}
+      return Promise.resolve(true);
+    }
+
+    if (!window.canCrossmemVirtualSeek(initialScroller)) {
+      try { onNotFound?.(initialScroller); } catch {}
+      return Promise.resolve(false);
+    }
+
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    activeSeekCancel = cancel;
+
+    const onWheel = () => { cancelled = true; };
+    const onTouchMove = () => { cancelled = true; };
+    const onKeyDown = (e) => {
+      if (['Escape', 'PageUp', 'PageDown', 'Home', 'End'].includes(e?.key)) cancelled = true;
+    };
+    const onPointerDown = (e) => {
+      const sc = typeof getScroller === 'function' ? getScroller() : null;
+      if (sc && e?.target && sc.contains(e.target)) cancelled = true;
+    };
+
+    let pointerAttached = false;
+    window.addEventListener('wheel', onWheel, { passive: true, capture: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true, capture: true });
+    window.addEventListener('keydown', onKeyDown, true);
+    queueMicrotask(() => {
+      if (cancelled) return;
+      pointerAttached = true;
+      window.addEventListener('pointerdown', onPointerDown, true);
+    });
+
+    const cleanup = () => {
+      if (activeSeekCancel === cancel) activeSeekCancel = null;
+      window.removeEventListener('wheel', onWheel, { capture: true });
+      window.removeEventListener('touchmove', onTouchMove, { capture: true });
+      window.removeEventListener('keydown', onKeyDown, true);
+      if (pointerAttached) window.removeEventListener('pointerdown', onPointerDown, true);
+    };
+
+    const waitTick = (ms = 20) => new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      setTimeout(() => {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(finish);
+          setTimeout(finish, 16);
+        } else {
+          finish();
+        }
+      }, ms);
+    });
+
+    const scrollToAndCommit = async (scroller, nextTop) => {
+      const maxTop = Math.max(0, (scroller.scrollHeight || 0) - (scroller.clientHeight || 0));
+      scroller.scrollTop = Math.max(0, Math.min(maxTop, Math.round(nextTop)));
+      try { scroller.dispatchEvent(new Event('scroll')); } catch {}
+      await waitTick(18);
+    };
+
+    const run = async () => {
+      const originTop = initialScroller.scrollTop || 0;
+      const deadline = Date.now() + 4500;
+      const maxSteps = 160;
+      let steps = 0;
+      let loadClicks = 0;
+
+      const checkNow = () => {
+        const sc = typeof getScroller === 'function' ? getScroller() : null;
+        if (!sc || !sc.isConnected) return null;
+        const hit = typeof findTarget === 'function' ? findTarget(sc) : null;
+        return (hit && hit.isConnected) ? { hit, sc } : null;
+      };
+
+      const sweepUp = async (fromTop) => {
+        let sc = typeof getScroller === 'function' ? getScroller() : null;
+        if (!sc || !sc.isConnected) return null;
+        const startTop = Math.max(0, Math.min(fromTop, Math.max(0, sc.scrollHeight - sc.clientHeight)));
+        if (Math.abs((sc.scrollTop || 0) - startTop) > 2) {
+          steps++;
+          await scrollToAndCommit(sc, startTop);
+          const found = checkNow();
+          if (found) return found;
+        }
+        while (!cancelled && isAlive() && Date.now() < deadline && steps < maxSteps) {
+          sc = typeof getScroller === 'function' ? getScroller() : null;
+          if (!sc || !sc.isConnected) return null;
+          const foundBefore = checkNow();
+          if (foundBefore) return foundBefore;
+          const stepPx = Math.max(180, Math.floor((sc.clientHeight || 360) * 0.78));
+          if ((sc.scrollTop || 0) <= 2) {
+            const loadBtn = findLoadEarlierControl(sc);
+            if (loadBtn && loadClicks < 6) {
+              loadClicks++;
+              try { loadBtn.click(); } catch {}
+              await waitTick(80);
+              const afterLoad = checkNow();
+              if (afterLoad) return afterLoad;
+              if ((sc.scrollTop || 0) > 2) continue;
+            }
+            const prevHAtTop = sc.scrollHeight || 0;
+            await waitTick(35);
+            const afterSettle = checkNow();
+            if (afterSettle) return afterSettle;
+            if ((sc.scrollHeight || 0) > prevHAtTop + 8 && (sc.scrollTop || 0) > 2) continue;
+            break;
+          }
+          const prevH = sc.scrollHeight || 0;
+          const prevTop = sc.scrollTop || 0;
+          const targetTop = Math.max(0, prevTop - stepPx);
+          steps++;
+          await scrollToAndCommit(sc, targetTop);
+          const foundAfter = checkNow();
+          if (foundAfter) return foundAfter;
+          if ((sc.scrollHeight || 0) > prevH + 40 && (sc.scrollTop || 0) >= prevTop && targetTop > 0) {
+            steps++;
+            await scrollToAndCommit(sc, Math.max(0, (sc.scrollTop || 0) - stepPx));
+            const foundNudge = checkNow();
+            if (foundNudge) return foundNudge;
+          }
+        }
+        return null;
+      };
+
+      const sweepDown = async (fromTop) => {
+        let sc = typeof getScroller === 'function' ? getScroller() : null;
+        if (!sc || !sc.isConnected) return null;
+        const maxInit = Math.max(0, (sc.scrollHeight || 0) - (sc.clientHeight || 0));
+        const startTop = Math.max(0, Math.min(fromTop, maxInit));
+        if (Math.abs((sc.scrollTop || 0) - startTop) > 2) {
+          steps++;
+          await scrollToAndCommit(sc, startTop);
+          const found = checkNow();
+          if (found) return found;
+        }
+        while (!cancelled && isAlive() && Date.now() < deadline && steps < maxSteps) {
+          sc = typeof getScroller === 'function' ? getScroller() : null;
+          if (!sc || !sc.isConnected) return null;
+          const foundBefore = checkNow();
+          if (foundBefore) return foundBefore;
+          const maxTop = Math.max(0, (sc.scrollHeight || 0) - (sc.clientHeight || 0));
+          if ((sc.scrollTop || 0) >= maxTop - 2) {
+            await waitTick(30);
+            const afterSettle = checkNow();
+            if (afterSettle) return afterSettle;
+            const nextMax = Math.max(0, (sc.scrollHeight || 0) - (sc.clientHeight || 0));
+            if (nextMax <= maxTop + 8) break;
+          }
+          const stepPx = Math.max(180, Math.floor((sc.clientHeight || 360) * 0.78));
+          const targetTop = Math.min(maxTop, (sc.scrollTop || 0) + stepPx);
+          steps++;
+          await scrollToAndCommit(sc, targetTop);
+          const foundAfter = checkNow();
+          if (foundAfter) return foundAfter;
+        }
+        return null;
+      };
+
+      try {
+        let result = null;
+        if (Number.isFinite(scrollRatio) && scrollRatio >= 0 && scrollRatio <= 1) {
+          const sc = typeof getScroller === 'function' ? getScroller() : null;
+          if (sc && sc.isConnected) {
+            const maxTop = Math.max(0, (sc.scrollHeight || 0) - (sc.clientHeight || 0));
+            steps++;
+            await scrollToAndCommit(sc, scrollRatio * maxTop);
+            result = checkNow();
+          }
+        }
+        if (!result && !cancelled && isAlive()) {
+          if (originTop > 4) {
+            result = await sweepUp(originTop);
+            if (!result && !cancelled && isAlive()) {
+              const sc = typeof getScroller === 'function' ? getScroller() : null;
+              const maxTop = sc ? Math.max(0, (sc.scrollHeight || 0) - (sc.clientHeight || 0)) : 0;
+              if (originTop < maxTop - 4) {
+                result = await sweepDown(Math.min(maxTop, originTop + 180));
+              }
+            }
+          } else {
+            result = await sweepDown(0);
+            if (!result && !cancelled && isAlive()) {
+              const sc = typeof getScroller === 'function' ? getScroller() : null;
+              if (sc && (sc.scrollTop || 0) > 2) {
+                result = await sweepUp(sc.scrollTop);
+              }
+            }
+          }
+        }
+        if (result && result.hit?.isConnected && !cancelled && isAlive()) {
+          try { onFound?.(result.hit, result.sc); } catch {}
+          setTimeout(() => {
+            if (!cancelled && isAlive() && result.hit.isConnected) {
+              try { result.hit.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch {}
+            }
+          }, 120);
+          return true;
+        }
+        if (!cancelled && isAlive()) {
+          const sc = typeof getScroller === 'function' ? getScroller() : initialScroller;
+          if (sc && sc.isConnected) {
+            sc.scrollTop = originTop;
+            try { sc.dispatchEvent(new Event('scroll')); } catch {}
+          }
+          try { onNotFound?.(sc); } catch {}
+        }
+        return false;
+      } finally {
+        cleanup();
+      }
+    };
+
+    return run();
+  };
+})();
 
 // Renderer-side progress is scoped to the original request (one CDP ID or
 // HTTP response). The deadline is a silence limit, not a total run time.
@@ -47292,11 +47558,72 @@ function initToolkitFeatures() {
     function getConvBookmarks(scope) {
         return Object.fromEntries(bookmarks.itemsIn(scope).map(item => [item.id, item]));
     }
+    const confirmedOrphanBookmarks = new Set();
+
+    function resolveBookmarkViewport(scope) {
+        const info = getSplitLayoutInfo();
+        if (info.isSplit && scope && scope === resolvePaneConvId(1)) {
+            return info.panes[info.panes.length - 1]?.el || getActiveChatViewport();
+        }
+        return (info.isSplit ? info.panes[0]?.el : null) || getActiveChatViewport();
+    }
+
+    function findAgyBookmarkMessage(item, allItems) {
+        if (!item || !Array.isArray(allItems) || !allItems.length) return null;
+        const wantKey = String(item.messageKey || item.id || '');
+        if (wantKey) {
+            const exact = allItems.find((m) => m.key === wantKey);
+            if (exact) return exact;
+            const baseKey = wantKey.split('#')[0];
+            if (baseKey) {
+                const sameHash = allItems.filter((m) => m.key.split('#')[0] === baseKey);
+                if (sameHash.length === 1) return sameHash[0];
+            }
+        }
+        const rawAnchor = String(item.anchorText || item.preview || '').trim();
+        const normAnchor = normalizeSearchHitText(rawAnchor);
+        if (normAnchor.length < 4) return null;
+        const wantRole = (item.role === 'user' || item.native?.role === 'user') ? 'user' : 'agent';
+        for (let i = 0; i < allItems.length; i++) {
+            const m = allItems[i];
+            if (!m || m.role !== wantRole) continue;
+            const normMsg = normalizeSearchHitText(m.text || m.el?.textContent || '');
+            if (!normMsg) continue;
+            if (normMsg === normAnchor) return m;
+            if (normAnchor.length >= 12 && normMsg.startsWith(normAnchor.slice(0, 72))) return m;
+            if (normAnchor.length >= 18 && normMsg.includes(normAnchor.slice(0, 60))) return m;
+        }
+        return null;
+    }
+
+    function highlightAgyBookmarkEl(target, instant = false) {
+        if (!target || !target.isConnected) return false;
+        try {
+            target.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'center' });
+            target.classList.remove('agy-prompt-flash');
+            void target.offsetWidth;
+            target.classList.add('agy-prompt-flash');
+            setTimeout(() => {
+                try { target.classList.remove('agy-prompt-flash'); } catch (e) {}
+            }, 1400);
+            scheduleOverlayUpdate();
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
     function bookmarkMessageData(scope, message) {
         if (!scope || !message?.el?.isConnected) return null;
+        const vp = message.viewport || resolveBookmarkViewport(scope);
+        const maxScroll = vp ? Math.max(0, (vp.scrollHeight || 0) - (vp.clientHeight || 0)) : 0;
+        const scrollRatio = (vp && maxScroll > 8)
+            ? Math.round(Math.max(0, Math.min(1, (vp.scrollTop || 0) / maxScroll)) * 10000) / 10000
+            : undefined;
         return {
             scope, messageKey: message.key, anchorText: String(message.text || '').slice(0, 120),
-            role: message.role === 'agent' ? 'assistant' : 'user', native: { role: message.role },
+            role: message.role === 'agent' ? 'assistant' : 'user',
+            native: scrollRatio !== undefined ? { role: message.role, scrollRatio } : { role: message.role },
         };
     }
 
@@ -47332,14 +47659,33 @@ function initToolkitFeatures() {
         store: bookmarks, container: bmPopover, lang: () => getSavedLanguage(), maxNoteLength: 80, onClose: closePromptDrawer,
         capture: () => bookmarkMessageData(bookmarkScope, visibleBookmarkMessage()),
         onJump(item) {
-            if (item.orphan || !bookmarkIsCurrent(item.scope)) return false;
-            const viewport = getActiveChatViewport();
-            const target = viewport && collectAllChatMessages(viewport).allItems.find(m => m.key === item.id)?.el;
-            if (!target?.isConnected) return false;
-            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            target.classList.add('agy-prompt-flash');
-            setTimeout(() => target.classList.remove('agy-prompt-flash'), 1200);
+            if (!item || item.orphan || !bookmarkIsCurrent(item.scope)) return false;
+            const targetScope = item.scope;
+            const vpNow = resolveBookmarkViewport(targetScope);
+            const direct = vpNow && findAgyBookmarkMessage(item, collectAllChatMessages(vpNow).allItems)?.el;
+            if (direct?.isConnected) {
+                confirmedOrphanBookmarks.delete(targetScope + '::' + item.id);
+                highlightAgyBookmarkEl(direct);
+                closePromptDrawer();
+                return true;
+            }
+            if (!vpNow || typeof window.seekCrossmemVirtualBookmark !== 'function') return false;
             closePromptDrawer();
+            void window.seekCrossmemVirtualBookmark({
+                scrollRatio: item.native?.scrollRatio,
+                isAlive: () => !contextDisposed && bookmarkIsCurrent(targetScope),
+                getScroller: () => resolveBookmarkViewport(targetScope),
+                findTarget: (scroller) => findAgyBookmarkMessage(item, collectAllChatMessages(scroller).allItems)?.el || null,
+                onFound: (el) => {
+                    confirmedOrphanBookmarks.delete(targetScope + '::' + item.id);
+                    highlightAgyBookmarkEl(el, true);
+                },
+                onNotFound: () => {
+                    confirmedOrphanBookmarks.add(targetScope + '::' + item.id);
+                    bp.error('BOOKMARK_ORPHAN');
+                    if (bmPopover.classList.contains('open')) syncPromptNavigator();
+                },
+            });
             return true;
         },
     });
@@ -47348,6 +47694,7 @@ function initToolkitFeatures() {
         const nextConvId = getActiveConversationId();
         if (contextDisposed || (nextConvId === activeConvId &&
             (!contextSubscription || contextSubscription.parentId === (getUrlConversationId() || '')))) return;
+        confirmedOrphanBookmarks.clear();
         syncContextSubscription();
         void pollSideChatsForParent(true);
         bp.reset();
@@ -47609,7 +47956,7 @@ function initToolkitFeatures() {
             }
 
             const paneChanged = slot.viewport !== viewport || slot.convId !== pane.convId;
-            if (!isScrollSync || paneChanged || slot.msgs.length === 0) {
+            if (!isScrollSync || paneChanged || slot.msgs.length === 0 || slot.msgs.some((m) => !m.el || !m.el.isConnected)) {
                 slot.msgs = collectAllChatMessages(viewport).allItems;
             }
             slot.viewport = viewport;
@@ -47620,18 +47967,31 @@ function initToolkitFeatures() {
             const colRight = (colRect && colRect.width > 120) ? colRect.right : 0;
 
             const convBms = getConvBookmarks(pane.convId);
+            const convBmList = Object.values(convBms);
             const visiblePlan = [];
             const seenKeys = new Set();
+            const usedBmIds = new Set();
 
             for (let i = 0; i < slot.msgs.length; i++) {
                 const it = slot.msgs[i];
-                const bm = convBms[it.key];
+                let bm = convBms[it.key];
+                if (!bm && convBmList.length > 0 && convBmList.length <= 32) {
+                    for (let j = 0; j < convBmList.length; j++) {
+                        const cand = convBmList[j];
+                        if (cand && !usedBmIds.has(cand.id) && findAgyBookmarkMessage(cand, [it]) === it) {
+                            bm = cand;
+                            break;
+                        }
+                    }
+                }
                 if (!bm || !it.el || !it.el.isConnected) continue;
                 const r = it.el.getBoundingClientRect();
                 if (r.height <= 0 || r.bottom <= vpRect.top - 48 || r.top >= vpRect.bottom + 48) continue;
+                usedBmIds.add(bm.id);
                 seenKeys.add(it.key);
                 visiblePlan.push({
                     item: it,
+                    bmId: bm.id,
                     noteText: String(bm.note || '').trim(),
                     rect: r,
                     badge: slot.badgeMap.get(it.key) || null
@@ -47681,7 +48041,8 @@ function initToolkitFeatures() {
                         } else if (boundSlot === paneStageSlots[0] && isViewingBtwBranch()) {
                             setSelectedBtwBranch(null);
                         }
-                        const saved = getConvBookmarks(targetConvId)[itemRef.key];
+                        const savedMap = getConvBookmarks(targetConvId);
+                        const saved = savedMap[badge.dataset.bmId || itemRef.key] || savedMap[itemRef.key];
                         if (saved) {
                             hoveredMsgItem = null;
                             void bp.toggle(saved, null, ev.detail);
@@ -47692,6 +48053,7 @@ function initToolkitFeatures() {
                     entry.badge = badge;
                 }
                 badge.dataset.bmKey = entry.item.key;
+                badge.dataset.bmId = entry.bmId || entry.item.key;
                 badge.title = [entry.noteText, bp.label('remove')].filter(Boolean).join(' \u2014 ');
                 badge.setAttribute('aria-label', badge.title);
                 const prevNote = badge.dataset.noteVal || '';
@@ -47966,19 +48328,21 @@ function initToolkitFeatures() {
         }
 
         if (!bmPopover.classList.contains('open')) return;
-        const viewport = getActiveChatViewport();
-        const unmatched = new Set(Object.keys(convBms));
+        const viewport = resolveBookmarkViewport(convId);
+        const allMounted = viewport ? collectAllChatMessages(viewport).allItems : [];
+        const canSeek = Boolean(viewport && (typeof window.canCrossmemVirtualSeek === 'function'
+            ? window.canCrossmemVirtualSeek(viewport)
+            : ((viewport.scrollTop || 0) > 2 || ((viewport.scrollHeight || 0) - (viewport.clientHeight || 0)) > 8)));
         const items = [];
-        if (viewport) {
-            for (const message of collectAllChatMessages(viewport).allItems) {
-                if (!unmatched.delete(message.key)) continue;
-                const item = convBms[message.key];
-                items.push({ ...item, preview: (message.text || item.anchorText).slice(0, 120) });
+        for (const item of Object.values(convBms)) {
+            const matched = findAgyBookmarkMessage(item, allMounted);
+            if (matched) {
+                confirmedOrphanBookmarks.delete(convId + '::' + item.id);
+                items.push({ ...item, orphan: false, preview: (matched.text || item.anchorText).slice(0, 120) });
+            } else {
+                const isOrphan = !canSeek || confirmedOrphanBookmarks.has(convId + '::' + item.id);
+                items.push({ ...item, orphan: isOrphan, preview: item.anchorText });
             }
-        }
-        for (const key of unmatched) {
-            const item = convBms[key];
-            items.push({ ...item, orphan: true, preview: item.anchorText });
         }
         bookmarkScope = convId;
         bp.render({ scope: convId, items });

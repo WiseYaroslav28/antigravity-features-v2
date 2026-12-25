@@ -3082,11 +3082,72 @@ function initToolkitFeatures() {
     function getConvBookmarks(scope) {
         return Object.fromEntries(bookmarks.itemsIn(scope).map(item => [item.id, item]));
     }
+    const confirmedOrphanBookmarks = new Set();
+
+    function resolveBookmarkViewport(scope) {
+        const info = getSplitLayoutInfo();
+        if (info.isSplit && scope && scope === resolvePaneConvId(1)) {
+            return info.panes[info.panes.length - 1]?.el || getActiveChatViewport();
+        }
+        return (info.isSplit ? info.panes[0]?.el : null) || getActiveChatViewport();
+    }
+
+    function findAgyBookmarkMessage(item, allItems) {
+        if (!item || !Array.isArray(allItems) || !allItems.length) return null;
+        const wantKey = String(item.messageKey || item.id || '');
+        if (wantKey) {
+            const exact = allItems.find((m) => m.key === wantKey);
+            if (exact) return exact;
+            const baseKey = wantKey.split('#')[0];
+            if (baseKey) {
+                const sameHash = allItems.filter((m) => m.key.split('#')[0] === baseKey);
+                if (sameHash.length === 1) return sameHash[0];
+            }
+        }
+        const rawAnchor = String(item.anchorText || item.preview || '').trim();
+        const normAnchor = normalizeSearchHitText(rawAnchor);
+        if (normAnchor.length < 4) return null;
+        const wantRole = (item.role === 'user' || item.native?.role === 'user') ? 'user' : 'agent';
+        for (let i = 0; i < allItems.length; i++) {
+            const m = allItems[i];
+            if (!m || m.role !== wantRole) continue;
+            const normMsg = normalizeSearchHitText(m.text || m.el?.textContent || '');
+            if (!normMsg) continue;
+            if (normMsg === normAnchor) return m;
+            if (normAnchor.length >= 12 && normMsg.startsWith(normAnchor.slice(0, 72))) return m;
+            if (normAnchor.length >= 18 && normMsg.includes(normAnchor.slice(0, 60))) return m;
+        }
+        return null;
+    }
+
+    function highlightAgyBookmarkEl(target, instant = false) {
+        if (!target || !target.isConnected) return false;
+        try {
+            target.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'center' });
+            target.classList.remove('agy-prompt-flash');
+            void target.offsetWidth;
+            target.classList.add('agy-prompt-flash');
+            setTimeout(() => {
+                try { target.classList.remove('agy-prompt-flash'); } catch (e) {}
+            }, 1400);
+            scheduleOverlayUpdate();
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
     function bookmarkMessageData(scope, message) {
         if (!scope || !message?.el?.isConnected) return null;
+        const vp = message.viewport || resolveBookmarkViewport(scope);
+        const maxScroll = vp ? Math.max(0, (vp.scrollHeight || 0) - (vp.clientHeight || 0)) : 0;
+        const scrollRatio = (vp && maxScroll > 8)
+            ? Math.round(Math.max(0, Math.min(1, (vp.scrollTop || 0) / maxScroll)) * 10000) / 10000
+            : undefined;
         return {
             scope, messageKey: message.key, anchorText: String(message.text || '').slice(0, 120),
-            role: message.role === 'agent' ? 'assistant' : 'user', native: { role: message.role },
+            role: message.role === 'agent' ? 'assistant' : 'user',
+            native: scrollRatio !== undefined ? { role: message.role, scrollRatio } : { role: message.role },
         };
     }
 
@@ -3122,14 +3183,33 @@ function initToolkitFeatures() {
         store: bookmarks, container: bmPopover, lang: () => getSavedLanguage(), maxNoteLength: 80, onClose: closePromptDrawer,
         capture: () => bookmarkMessageData(bookmarkScope, visibleBookmarkMessage()),
         onJump(item) {
-            if (item.orphan || !bookmarkIsCurrent(item.scope)) return false;
-            const viewport = getActiveChatViewport();
-            const target = viewport && collectAllChatMessages(viewport).allItems.find(m => m.key === item.id)?.el;
-            if (!target?.isConnected) return false;
-            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            target.classList.add('agy-prompt-flash');
-            setTimeout(() => target.classList.remove('agy-prompt-flash'), 1200);
+            if (!item || item.orphan || !bookmarkIsCurrent(item.scope)) return false;
+            const targetScope = item.scope;
+            const vpNow = resolveBookmarkViewport(targetScope);
+            const direct = vpNow && findAgyBookmarkMessage(item, collectAllChatMessages(vpNow).allItems)?.el;
+            if (direct?.isConnected) {
+                confirmedOrphanBookmarks.delete(targetScope + '::' + item.id);
+                highlightAgyBookmarkEl(direct);
+                closePromptDrawer();
+                return true;
+            }
+            if (!vpNow || typeof window.seekCrossmemVirtualBookmark !== 'function') return false;
             closePromptDrawer();
+            void window.seekCrossmemVirtualBookmark({
+                scrollRatio: item.native?.scrollRatio,
+                isAlive: () => !contextDisposed && bookmarkIsCurrent(targetScope),
+                getScroller: () => resolveBookmarkViewport(targetScope),
+                findTarget: (scroller) => findAgyBookmarkMessage(item, collectAllChatMessages(scroller).allItems)?.el || null,
+                onFound: (el) => {
+                    confirmedOrphanBookmarks.delete(targetScope + '::' + item.id);
+                    highlightAgyBookmarkEl(el, true);
+                },
+                onNotFound: () => {
+                    confirmedOrphanBookmarks.add(targetScope + '::' + item.id);
+                    bp.error('BOOKMARK_ORPHAN');
+                    if (bmPopover.classList.contains('open')) syncPromptNavigator();
+                },
+            });
             return true;
         },
     });
@@ -3138,6 +3218,7 @@ function initToolkitFeatures() {
         const nextConvId = getActiveConversationId();
         if (contextDisposed || (nextConvId === activeConvId &&
             (!contextSubscription || contextSubscription.parentId === (getUrlConversationId() || '')))) return;
+        confirmedOrphanBookmarks.clear();
         syncContextSubscription();
         void pollSideChatsForParent(true);
         bp.reset();
@@ -3399,7 +3480,7 @@ function initToolkitFeatures() {
             }
 
             const paneChanged = slot.viewport !== viewport || slot.convId !== pane.convId;
-            if (!isScrollSync || paneChanged || slot.msgs.length === 0) {
+            if (!isScrollSync || paneChanged || slot.msgs.length === 0 || slot.msgs.some((m) => !m.el || !m.el.isConnected)) {
                 slot.msgs = collectAllChatMessages(viewport).allItems;
             }
             slot.viewport = viewport;
@@ -3410,18 +3491,31 @@ function initToolkitFeatures() {
             const colRight = (colRect && colRect.width > 120) ? colRect.right : 0;
 
             const convBms = getConvBookmarks(pane.convId);
+            const convBmList = Object.values(convBms);
             const visiblePlan = [];
             const seenKeys = new Set();
+            const usedBmIds = new Set();
 
             for (let i = 0; i < slot.msgs.length; i++) {
                 const it = slot.msgs[i];
-                const bm = convBms[it.key];
+                let bm = convBms[it.key];
+                if (!bm && convBmList.length > 0 && convBmList.length <= 32) {
+                    for (let j = 0; j < convBmList.length; j++) {
+                        const cand = convBmList[j];
+                        if (cand && !usedBmIds.has(cand.id) && findAgyBookmarkMessage(cand, [it]) === it) {
+                            bm = cand;
+                            break;
+                        }
+                    }
+                }
                 if (!bm || !it.el || !it.el.isConnected) continue;
                 const r = it.el.getBoundingClientRect();
                 if (r.height <= 0 || r.bottom <= vpRect.top - 48 || r.top >= vpRect.bottom + 48) continue;
+                usedBmIds.add(bm.id);
                 seenKeys.add(it.key);
                 visiblePlan.push({
                     item: it,
+                    bmId: bm.id,
                     noteText: String(bm.note || '').trim(),
                     rect: r,
                     badge: slot.badgeMap.get(it.key) || null
@@ -3471,7 +3565,8 @@ function initToolkitFeatures() {
                         } else if (boundSlot === paneStageSlots[0] && isViewingBtwBranch()) {
                             setSelectedBtwBranch(null);
                         }
-                        const saved = getConvBookmarks(targetConvId)[itemRef.key];
+                        const savedMap = getConvBookmarks(targetConvId);
+                        const saved = savedMap[badge.dataset.bmId || itemRef.key] || savedMap[itemRef.key];
                         if (saved) {
                             hoveredMsgItem = null;
                             void bp.toggle(saved, null, ev.detail);
@@ -3482,6 +3577,7 @@ function initToolkitFeatures() {
                     entry.badge = badge;
                 }
                 badge.dataset.bmKey = entry.item.key;
+                badge.dataset.bmId = entry.bmId || entry.item.key;
                 badge.title = [entry.noteText, bp.label('remove')].filter(Boolean).join(' \u2014 ');
                 badge.setAttribute('aria-label', badge.title);
                 const prevNote = badge.dataset.noteVal || '';
@@ -3756,19 +3852,21 @@ function initToolkitFeatures() {
         }
 
         if (!bmPopover.classList.contains('open')) return;
-        const viewport = getActiveChatViewport();
-        const unmatched = new Set(Object.keys(convBms));
+        const viewport = resolveBookmarkViewport(convId);
+        const allMounted = viewport ? collectAllChatMessages(viewport).allItems : [];
+        const canSeek = Boolean(viewport && (typeof window.canCrossmemVirtualSeek === 'function'
+            ? window.canCrossmemVirtualSeek(viewport)
+            : ((viewport.scrollTop || 0) > 2 || ((viewport.scrollHeight || 0) - (viewport.clientHeight || 0)) > 8)));
         const items = [];
-        if (viewport) {
-            for (const message of collectAllChatMessages(viewport).allItems) {
-                if (!unmatched.delete(message.key)) continue;
-                const item = convBms[message.key];
-                items.push({ ...item, preview: (message.text || item.anchorText).slice(0, 120) });
+        for (const item of Object.values(convBms)) {
+            const matched = findAgyBookmarkMessage(item, allMounted);
+            if (matched) {
+                confirmedOrphanBookmarks.delete(convId + '::' + item.id);
+                items.push({ ...item, orphan: false, preview: (matched.text || item.anchorText).slice(0, 120) });
+            } else {
+                const isOrphan = !canSeek || confirmedOrphanBookmarks.has(convId + '::' + item.id);
+                items.push({ ...item, orphan: isOrphan, preview: item.anchorText });
             }
-        }
-        for (const key of unmatched) {
-            const item = convBms[key];
-            items.push({ ...item, orphan: true, preview: item.anchorText });
         }
         bookmarkScope = convId;
         bp.render({ scope: convId, items });
