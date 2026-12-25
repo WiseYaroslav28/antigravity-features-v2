@@ -516,11 +516,16 @@ function initLanguageSwitcher() {
     `;
     document.head.appendChild(nativeThemeStyle);
     let nativeAccentsStyle = null;
+    function setThemeSheetEnabled(sheetEl, enabled) {
+        if (!sheetEl) return;
+        sheetEl.media = enabled ? 'all' : 'not all';
+        sheetEl.disabled = !enabled;
+    }
     function applyPanelTheme(mode) {
         const useNative = mode !== 'crossmem';
-        nativeThemeStyle.disabled = !useNative;
-        standardThemeStyle.disabled = useNative;
-        if (nativeAccentsStyle) nativeAccentsStyle.disabled = !useNative;
+        setThemeSheetEnabled(nativeThemeStyle, useNative);
+        setThemeSheetEnabled(standardThemeStyle, !useNative);
+        setThemeSheetEnabled(nativeAccentsStyle, useNative);
         try { document.documentElement.dataset.agyPanelTheme = useNative ? 'native' : 'crossmem'; } catch (e) {}
     }
     applyPanelTheme(getToolkitSettings().panelTheme);

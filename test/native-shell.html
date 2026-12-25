@@ -535,6 +535,17 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     flushTransitions();
     check('crossmem standard theme applied live', document.documentElement.dataset.agyPanelTheme === 'crossmem' &&
         window.__agy_toolkit_api.getSettings().panelTheme === 'crossmem' &&
+        document.getElementById('agy-cm-native-theme-style').media === 'not all' &&
+        document.getElementById('agy-cm-standard-theme-style').media === 'all' &&
+        getComputedStyle(ctxBtn.querySelector('.cm-ctx-fill')).backgroundColor === 'rgb(52, 211, 153)');
+    toolkit.syncFromServerStatus({
+        toolkitSettings: { ...toolkit.getSettings(), panelTheme: 'crossmem' },
+        toolkitSettingsAuthoritative: true,
+    });
+    await wait(60);
+    check('crossmem theme survives authoritative status sync after minimize',
+        document.documentElement.dataset.agyPanelTheme === 'crossmem' &&
+        document.getElementById('agy-cm-native-theme-style').media === 'not all' &&
         getComputedStyle(ctxBtn.querySelector('.cm-ctx-fill')).backgroundColor === 'rgb(52, 211, 153)');
     await click(backBtn());
     check('crossmem theme restores classic menu accents',

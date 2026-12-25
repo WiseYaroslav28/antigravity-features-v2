@@ -123,8 +123,12 @@ fixture('Native preferences use the effective AGY profile, preserving other host
   assert.equal(cfg.profiles.codex.ui.chatWidth, 'wide');
   assert.equal(cfg.profiles.codex.search.vectorEnabled, true);
   assert.equal(cfg.search.vectorEnabled, false);
-  cm.patchIdeProfile('agy', { ui: { chatWidth: 'default' }, search: { rerankEnabled: false } });
+  cm.patchIdeProfile('agy', { ui: { chatWidth: 'default', panelTheme: 'crossmem' }, search: { rerankEnabled: false } });
   assert.equal(store.getSettings().toolkitSettings.chatWidth, 'default');
+  assert.equal(store.getSettings().toolkitSettings.panelTheme, 'crossmem');
+  store.saveSettings({ toolkitSettings: { panelTheme: 'native' } });
+  assert.equal(cm.loadConfig().profiles.agy.ui.panelTheme, 'native');
+  assert.equal(store.getSettings().toolkitSettings.panelTheme, 'native');
   assert.equal(fs.readFileSync(files.settingsFile, 'utf8'), saved);
 });
 

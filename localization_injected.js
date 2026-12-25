@@ -118,8 +118,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.23";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.23 (со встроенным CrossMem v1.12.29). 1) Исправлен переход по закладкам в длинных виртуализированных чатах AntiGravity, Codex Desktop и OpenCode: сообщения выше или ниже текущего экрана больше не становятся серыми и не блокируются, а по клику плагин автоматически прокручивает ленту, подгружает нужный участок, центрирует реплику и подсвечивает её. 2) Добавлено сохранение ориентира высоты скролла, устойчивое сопоставление закладок по тексту якоря при смещении виртуального окна и автообновление значков закладок во время прокрутки. 3) Предусмотрена мгновенная отмена автопрокрутки колесом мыши или клавишей Esc и отметка действительно удалённых сообщений после полного прохода.";
+const AGY_BUILD_VERSION = "5.8.25-beta.1";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.25-beta.1 (со встроенным CrossMem v1.12.30-beta.1). 1) Исправлен сброс темы «Оформление виджетов» со «Стандартная CrossMem» на «Тема среды» после сворачивания или перезапуска окна AntiGravity (#39): поле panelTheme добавлено в проекцию настроек antigravity_store и профиль IDE, а переключение стилей дополнительно закреплено атрибутом media=\"not all\". 2) Повышена устойчивость проверки обновлений и диагностики (#40): AutoUpdater теперь повторяет запрос при кратковременных HTTP 502/503/504 на CDN GitHub, использует резервный манифест из releases/latest/download/version.json и делает контрольную перепроверку через 90 секунд; диагностика recent_logs снимает старые предупреждения AutoUpdater и квоты после фактического подтверждения успешного опроса (в логе или в quota-cache.json), не скрывая продолжающиеся ошибки.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -28860,7 +28860,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "5b15d93e725e7d766cebe6ebe0a46eaeddc32ee0f52d04ddb544122634bb9aa5";
+window.__agy_crossmem_panel_hash = "c5478f0afb2e057bc9014565963380c5e2f32e8b34cc1ac0e56b787a1b6a89f1";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -39023,6 +39023,7 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
         const defaults = Object.fromEntries(buttons.map(([key]) => [key, key === 'showLangPill' ? features : true]));
         defaults.ctxTopbarIndicator = true;
         if (desktop) Object.assign(defaults, { bookmarksEnabled: true, quotaEnabled: true });
+        if (features) defaults.panelTheme = 'native';
         appendSection(note(t('prefKeepHidden')),
           el('div', { class: 'cm-card' },
             el('div', { class: 'cm-panel-head' },
@@ -41118,6 +41119,7 @@ window.resolveCrossmemLang=function(pref,nav){var ls=window.CROSSMEM_I18N.langs;
             ctxAutoAlert: uiPrefs.ctxAutoAlert !== false,
             ctxAlertThreshold: Number(uiPrefs.ctxAlertThreshold || 80),
             chatWidth: String(uiPrefs.chatWidth || 'default'),
+            panelTheme: uiPrefs.panelTheme === 'crossmem' ? 'crossmem' : 'native',
             bookmarksEnabled: uiPrefs.bookmarksEnabled !== false,
             showSearchButton: uiPrefs.showSearchButton !== false,
             showMemoryButton: uiPrefs.showMemoryButton !== false,
@@ -50135,11 +50137,16 @@ function initLanguageSwitcher() {
     `;
     document.head.appendChild(nativeThemeStyle);
     let nativeAccentsStyle = null;
+    function setThemeSheetEnabled(sheetEl, enabled) {
+        if (!sheetEl) return;
+        sheetEl.media = enabled ? 'all' : 'not all';
+        sheetEl.disabled = !enabled;
+    }
     function applyPanelTheme(mode) {
         const useNative = mode !== 'crossmem';
-        nativeThemeStyle.disabled = !useNative;
-        standardThemeStyle.disabled = useNative;
-        if (nativeAccentsStyle) nativeAccentsStyle.disabled = !useNative;
+        setThemeSheetEnabled(nativeThemeStyle, useNative);
+        setThemeSheetEnabled(standardThemeStyle, !useNative);
+        setThemeSheetEnabled(nativeAccentsStyle, useNative);
         try { document.documentElement.dataset.agyPanelTheme = useNative ? 'native' : 'crossmem'; } catch (e) {}
     }
     applyPanelTheme(getToolkitSettings().panelTheme);

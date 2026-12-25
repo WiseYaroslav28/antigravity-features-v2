@@ -1058,6 +1058,22 @@ function isTransientNetworkErrorMessage(errOrMsg) {
   return /Timeout\s+fetching|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|EPIPE|ECONNABORTED|UND_ERR_CONNECT_TIMEOUT|AggregateError|socket\s+hang\s+up|Failed\s+to\s+connect|Could\s+not\s+resolve\s+host|Operation\s+timed\s+out/i.test(txt);
 }
 
+function isTransientUpstreamHttpError(errOrMsg) {
+  const txt = (errOrMsg && typeof errOrMsg === 'object') ? formatNetworkError(errOrMsg) : String(errOrMsg || '');
+  return /\bHTTP\s+(?:502|503|504|429)\b/i.test(txt);
+}
+
+function schedulePrimaryOneShot(fn, delayMs) {
+  const tid = setTimeout(() => {
+    const idx = __primaryTimers.indexOf(tid);
+    if (idx >= 0) __primaryTimers.splice(idx, 1);
+    fn();
+  }, delayMs);
+  if (typeof tid.unref === 'function') tid.unref();
+  __primaryTimers.push(tid);
+  return tid;
+}
+
 function hasEnvProxyConfig() {
   return Boolean(
     process.env.HTTPS_PROXY || process.env.https_proxy ||
@@ -1135,8 +1151,9 @@ function fetchHttpsTextDirect(url, redirectsLeft = 5) {
   });
 }
 
-// Issue #29: Node's built-in https.get ignores HTTPS_PROXY / VPN system proxies on macOS/Windows/Linux.
-// Prefer curl when proxy env vars are configured, and fall back to curl on transient timeout/DNS failures.
+// Issue #29 & #40: Node's built-in https.get ignores HTTPS_PROXY / VPN system proxies on macOS/Windows/Linux,
+// and Fastly CDN can emit brief HTTP 502/503/504 blips. Prefer curl when proxy env vars are configured,
+// retry once on transient upstream 5xx, and fall back to curl on transient network/5xx failures.
 async function fetchHttpsText(url, redirectsLeft = 5) {
   if (hasEnvProxyConfig()) {
     try {
@@ -1148,6 +1165,18 @@ async function fetchHttpsText(url, redirectsLeft = 5) {
   try {
     return await fetchHttpsTextDirect(url, redirectsLeft);
   } catch (directErr) {
+    if (isTransientUpstreamHttpError(directErr)) {
+      await new Promise((r) => setTimeout(r, 650));
+      try {
+        return await fetchHttpsTextDirect(url, redirectsLeft);
+      } catch {
+        try {
+          return await fetchHttpsTextViaCurl(url);
+        } catch {
+          throw directErr;
+        }
+      }
+    }
     if (!isTransientNetworkErrorMessage(directErr)) throw directErr;
     try {
       return await fetchHttpsTextViaCurl(url);
@@ -1985,7 +2014,10 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
       quotaLastError = null;
       if (prevQuotaErrorStreak > 0 && typeof log === 'function') {
         log(`[Quota] agy usage recovered after ${prevQuotaErrorStreak} retry attempt(s).`);
+      } else if (!refreshQuotaUsage._initialOkLogged && typeof log === 'function') {
+        log('[Quota] agy usage ready (snapshot ok).');
       }
+      refreshQuotaUsage._initialOkLogged = true;
       lastQuotaResult = {
         ok: true,
         available: true,
@@ -2074,6 +2106,19 @@ async function refreshQuotaUsage({ force = false, background = false } = {}) {
       quotaNextAllowedAt = Date.now() + backoffMs;
       if (!background || quotaErrorStreak === 1 || quotaErrorStreak === 3) {
         log(`[Quota] agy usage failed (#${quotaErrorStreak}, backoff ${Math.round(backoffMs / 60000)}m): ${quotaLastError}`);
+      }
+      if (background && typeof isPrimaryUiInstance !== 'undefined' && isPrimaryUiInstance &&
+          !(typeof IS_TEST_MINIMAL !== 'undefined' && IS_TEST_MINIMAL) &&
+          typeof schedulePrimaryOneShot === 'function' &&
+          typeof QUOTA_POLL_INTERVAL_MS === 'number' &&
+          quotaErrorStreak <= 2 && backoffMs < QUOTA_POLL_INTERVAL_MS && !refreshQuotaUsage._retryTimer) {
+        refreshQuotaUsage._retryTimer = schedulePrimaryOneShot(() => {
+          refreshQuotaUsage._retryTimer = null;
+          if (!isPrimaryUiInstance) return;
+          if ((getSettings().toolkitSettings || {}).quotaEnabled === false) return;
+          if (!contextStreams.size && (!lastUiHeartbeatAt || (Date.now() - lastUiHeartbeatAt) > 5 * 60 * 1000)) return;
+          refreshQuotaUsage({ background: true }).catch(() => {});
+        }, backoffMs + 500);
       }
       return buildQuotaFallbackPayload(quotaLastError, true, lastQuotaResult, backoffMs);
     }
@@ -6258,8 +6303,22 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
     const activeChannel = getSettings().updateChannel === "beta" ? "beta" : "stable";
     let activeBranch = GITHUB_BRANCH;
     const stableVersionUrl = `${GITHUB_RAW_BASE}/version.json?cb=${Date.now()}`;
-    const rawStableJson = await fetchHttpsText(stableVersionUrl);
-    let remoteMeta = JSON.parse(rawStableJson);
+    let remoteMeta;
+    try {
+      const rawStableJson = await fetchHttpsText(stableVersionUrl);
+      remoteMeta = JSON.parse(rawStableJson);
+    } catch (rawErr) {
+      const releaseVersionUrl = `${GITHUB_RELEASE_DOWNLOAD_BASE.replace(/\/download$/, '/latest/download')}/version.json`;
+      try {
+        const fallbackJson = await fetchHttpsText(releaseVersionUrl);
+        const parsedFallback = JSON.parse(fallbackJson);
+        if (!parsedFallback || !parsedFallback.version) throw new Error('Invalid fallback manifest');
+        remoteMeta = parsedFallback;
+        log(`[AutoUpdater] Raw stable manifest unavailable (${formatNetworkError(rawErr)}); using releases/latest manifest.`);
+      } catch {
+        throw rawErr;
+      }
+    }
 
     if (activeChannel === "beta") {
       try {
@@ -6558,6 +6617,16 @@ async function checkAndApplyGithubUpdate({ force = false, checkOnly = false } = 
       log(`[AutoUpdater] Update check skipped (network unreachable or timeout): ${brief}`);
     } else {
       log(`[AutoUpdater] Check/update error: ${errDetail}`);
+    }
+    if (!attemptedRemoteVersion && isPrimaryUiInstance && !IS_TEST_MINIMAL &&
+        (isTransientNetworkErrorMessage(err) || isTransientUpstreamHttpError(err)) &&
+        !checkAndApplyGithubUpdate._recoveryTimer) {
+      checkAndApplyGithubUpdate._recoveryTimer = schedulePrimaryOneShot(() => {
+        checkAndApplyGithubUpdate._recoveryTimer = null;
+        if (!isPrimaryUiInstance) return;
+        const autoUpd = getSettings().autoUpdate !== false;
+        checkAndApplyGithubUpdate({ checkOnly: !autoUpd }).catch(() => {});
+      }, 90_000);
     }
     return { status: "error", error: errDetail };
   } finally {
@@ -7026,7 +7095,7 @@ function startPrimaryLoops() {
   trackTimer(setInterval(() => {
     if (!isPrimaryUiInstance) return;
     if ((getSettings().toolkitSettings || {}).quotaEnabled === false) return;
-    if (!lastUiHeartbeatAt || (Date.now() - lastUiHeartbeatAt) > 5 * 60 * 1000) return;
+    if (!contextStreams.size && (!lastUiHeartbeatAt || (Date.now() - lastUiHeartbeatAt) > 5 * 60 * 1000)) return;
     refreshQuotaUsage({ background: true }).catch(() => {});
   }, QUOTA_POLL_INTERVAL_MS));
 
