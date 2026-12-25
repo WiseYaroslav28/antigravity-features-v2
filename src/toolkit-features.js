@@ -89,6 +89,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     quotaEnabled: true,
     hideUpgradeBanner: false,
     hideLangCapsule: false,
+    domTranslationEnabled: true,
     smartSearch: true,
     graphEnabled: true,
     vectorEnabled: false,
@@ -130,6 +131,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.quotaEnabled = merged.quotaEnabled !== false;
     merged.hideUpgradeBanner = merged.hideUpgradeBanner === true;
     merged.hideLangCapsule = merged.hideLangCapsule === true;
+    merged.domTranslationEnabled = merged.domTranslationEnabled !== false;
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
     merged.vectorEnabled = merged.vectorEnabled === true;
@@ -2100,6 +2102,30 @@ function initToolkitFeatures() {
         titleEl.className = 'agy-lang-drop-title';
         titleEl.textContent = payload.title || 'Interface Language';
         ctxPopover.appendChild(titleEl);
+        // Тумблер отключения перевода DOM (удобно, когда включён нативный русский в AntiGravity)
+        const domEnabled = getToolkitSettings().domTranslationEnabled !== false;
+        const domToggleRow = document.createElement('button');
+        domToggleRow.type = 'button';
+        domToggleRow.className = 'agy-lang-dom-toggle-row';
+        domToggleRow.setAttribute('aria-pressed', String(domEnabled));
+        const domLabel = document.createElement('span');
+        domLabel.className = 'agy-lang-dom-toggle-label';
+        domLabel.textContent = payload.domToggleLabel || tk('domTranslationToggle');
+        const domSwitch = document.createElement('span');
+        domSwitch.className = 'agy-lang-switch' + (domEnabled ? ' on' : '');
+        domToggleRow.append(domLabel, domSwitch);
+        domToggleRow.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const nextVal = !(getToolkitSettings().domTranslationEnabled !== false);
+            if (typeof payload.onToggleDomTranslation === 'function') {
+                payload.onToggleDomTranslation(nextVal);
+            } else {
+                saveToolkitSettings({ domTranslationEnabled: nextVal });
+            }
+            payload.domTranslationEnabled = nextVal;
+            renderLangMenuInsidePopover();
+        });
+        ctxPopover.appendChild(domToggleRow);
         (payload.locales || []).forEach((loc) => {
             const isSel = loc.code === payload.active;
             const isOs = (loc.code === payload.detectedOs && loc.code !== 'en');
@@ -3921,9 +3947,11 @@ function initToolkitFeatures() {
     // React-safe optional hiding of Google AI Pro / Upgrade to AI Ultra promo banners (PR #8 by @MrRay57)
     let upgradeBannerMo = null;
     let upgradeScanTimer = null;
-    const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+тариф|улучшить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
-    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|upgrade\s+to\s+(?:google\s+)?ai\s+(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?ai\s+(?:ultra|pro))/i;
-    const UPGRADE_EXPLICIT_BANNER_TEXT_RE = /(?:higher\s+limits\s+(?:on|in)\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro)(?:\s*[↗→›»>])?$)/i;
+    const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|(?:google\s+)?ai\s+(?:pro|ultra)|перейти\s+на\s+(?:тариф\s+|план\s+)?(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|план|подписку|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+(?:тариф|план|уровень)|сменить\s+(?:тариф|план)|улучшить\s+(?:тариф|план|подписку|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|оформить\s+(?:подписку\s+)?(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|получить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
+    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra|plus)|ai\s+ultra|(?:higher|more|increased)\s+(?:rate\s+)?limits|(?:повышенн[а-яё]+|более\s+высок[а-яё]+|увеличенн[а-яё]+|больш[а-яё]+)\s+лимит[а-яё]*|(?:более\s+высокий\s+)?(?:тариф|план|подписк[а-яё]*)\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|(?:upgrade|get)\s+(?:to\s+)?(?:google\s+)?ai\s+(?:ultra|pro)|(?:перейти|улучшить|обновить|оформить|подключить|получить)\s+(?:на\s+|до\s+)?(?:тариф\s+|план\s+)?(?:google\s+)?ai\s+(?:ultra|pro))/i;
+    const UPGRADE_EXPLICIT_BANNER_TEXT_RE = /(?:(?:higher|more|increased)\s+(?:rate\s+)?limits\s+(?:on|in|with|for)\s+(?:google\s+)?ai\s+(?:ultra|pro)|(?:повышенн[а-яё]+|более\s+высок[а-яё]+|увеличенн[а-яё]+|больш[а-яё]+)\s+лимит[а-яё]*\s+(?:в|с|на|для)\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на|улучшить\s+до|оформить)\s+(?:тариф\s+|план\s+)?(?:google\s+)?ai\s+(?:ultra|pro)(?:\s*[↗→›»>])?$)/i;
+    const UPGRADE_TITLE_ONLY_RE = /^google\s+ai\s+(?:pro|ultra)$/i;
+    const UPGRADE_SINGLE_ACTION_RE = /^(?:upgrade|улучшить|обновить|перейти|оформить|подключить|подробнее)(?:\s*[↗→›»>])?$/i;
     const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, #agy-lang-dropdown, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
     const UPGRADE_STOP_RE = /gemini\s*\d|claude\s+opus|claude\s+sonnet|gpt-\d|new\s+chat|новый\s+чат|settings|настройки/i;
     // Protect quota / limits / View usage blocks from ever being hidden
@@ -3949,7 +3977,7 @@ function initToolkitFeatures() {
                 const kTxt = (kid.textContent || '').replace(/\s+/g, ' ').trim();
                 if (!kTxt) continue;
                 if (hasQuotaOrLimitsIndicator(kid, kTxt)) return true;
-                if (!UPGRADE_PROMO_TEXT_RE.test(kTxt) && !UPGRADE_CTA_RE.test(kTxt)) {
+                if (!UPGRADE_PROMO_TEXT_RE.test(kTxt) && !UPGRADE_CTA_RE.test(kTxt) && !UPGRADE_SINGLE_ACTION_RE.test(kTxt)) {
                     return true;
                 }
             }
@@ -3976,8 +4004,17 @@ function initToolkitFeatures() {
                     hits.push(b);
                     continue;
                 }
+                // Короткая кнопка действия («Улучшить», «Обновить», «Оформить») внутри компактной карточки Google AI Pro/Ultra
+                if (txt.length <= 28 && UPGRADE_SINGLE_ACTION_RE.test(txt)) {
+                    const parentCard = b.parentElement && b.parentElement.parentElement ? b.parentElement.parentElement : b.parentElement;
+                    const pTxt = parentCard ? (parentCard.textContent || '').replace(/\s+/g, ' ').trim() : '';
+                    if (pTxt && pTxt.length <= 240 && UPGRADE_PROMO_TEXT_RE.test(pTxt) && !UPGRADE_STOP_RE.test(pTxt) && !hasQuotaOrLimitsIndicator(parentCard, pTxt)) {
+                        hits.push(b);
+                        continue;
+                    }
+                }
                 // Whole promo card wrapped in a single link/button
-                if (txt.length <= 220 && UPGRADE_PROMO_TEXT_RE.test(txt) && /(?:upgrade|перейти|улучшить|обновить|повысить|подключить|upgraden|cambiar|passer|升级|升級)/i.test(txt)) {
+                if (txt.length <= 220 && UPGRADE_PROMO_TEXT_RE.test(txt) && /(?:upgrade|перейти|улучшить|обновить|повысить|сменить|оформить|получить|подключить|upgraden|cambiar|passer|升级|升級)/i.test(txt)) {
                     hits.push(b);
                 }
             }
@@ -4060,12 +4097,22 @@ function initToolkitFeatures() {
                 const rawTxt = el.textContent;
                 if (!rawTxt || rawTxt.length > 260) continue;
                 const txt = rawTxt.replace(/\s+/g, ' ').trim();
-                if (!txt || txt.length > 180 || !UPGRADE_EXPLICIT_BANNER_TEXT_RE.test(txt)) continue;
+                if (!txt || txt.length > 180) continue;
+                const isExplicit = UPGRADE_EXPLICIT_BANNER_TEXT_RE.test(txt);
+                const isTitleOnly = !isExplicit && UPGRADE_TITLE_ONLY_RE.test(txt);
+                if (!isExplicit && !isTitleOnly) continue;
                 if (el.closest('[data-agy-upgrade-banner="1"]') || el.closest(UPGRADE_EXCLUDE_SEL)) continue;
                 if (UPGRADE_STOP_RE.test(txt) || hasQuotaOrLimitsIndicator(el, txt)) continue;
                 if (el.querySelectorAll('button, a, [role="button"]').length > 1) continue;
                 const rect = el.getBoundingClientRect();
                 if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) continue;
+                if (isTitleOnly) {
+                    // Для заголовка «Google AI Pro» требуем наличие кнопки апгрейда внутри его компактной карточки
+                    const card = promoteToUpgradeBannerCard(el);
+                    if (!card || card === el || !card.querySelector || card.querySelectorAll('button, a, [role="button"]').length !== 1) continue;
+                    candidates.push(card);
+                    continue;
+                }
                 candidates.push(el);
             }
             for (let i = 0; i < candidates.length; i++) {
@@ -4127,6 +4174,9 @@ function initToolkitFeatures() {
     function applyToolkitSettingsUiSideEffects(next) {
         applyToolkitLayoutCss();
         syncUpgradeBannerVisibility();
+        if (typeof window.__agy_sync_dom_translation === 'function') {
+            void window.__agy_sync_dom_translation(next.domTranslationEnabled !== false);
+        }
         if (!next.contextEnabled) {
             ctxPopover.classList.remove('open');
             ctxToast.classList.remove('visible');

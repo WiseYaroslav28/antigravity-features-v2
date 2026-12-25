@@ -239,8 +239,12 @@ const initInterval = setInterval(() => {
                     if (ev && ev.data && ev.data.type === 'ANTIGRAVITY_LANG_SYNC') {
                         const nextLang = SUPPORTED_LOCALE_CODES.has(ev.data.lang) ? ev.data.lang : 'en';
                         const prevSub = window.__antigravity_subframe_lang || 'en';
+                        if (typeof ev.data.domTranslationEnabled === 'boolean') {
+                            window.__antigravity_subframe_dom_translation = ev.data.domTranslationEnabled;
+                        }
+                        const domEnabled = window.__antigravity_subframe_dom_translation !== false;
                         window.__antigravity_subframe_lang = nextLang;
-                        if (nextLang === 'en') {
+                        if (nextLang === 'en' || !domEnabled) {
                             stopObserving();
                             restoreOriginalTree();
                         } else {
