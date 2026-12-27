@@ -135,7 +135,18 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
     if (window.nativeStorage &&
         typeof window.nativeStorage.getItems === 'function' &&
         typeof window.nativeStorage.updateItems === 'function') {
-        const AGY_NATIVE_KEYS = ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale', 'agy.locale', 'agy_bookmarks_v1', 'agy_auto_update', 'agy_update_channel'];
+        const AGY_NATIVE_KEYS = ['agy_toolkit_settings', 'agy_ui_lang', 'agy_pref_locale', 'agy.locale', 'agy_native_i18n_capsule_migrated_v1', 'agy_bookmarks_v1', 'agy_auto_update', 'agy_update_channel'];
+        const publishNativeI18nState = () => {
+            try {
+                const hasNative = !!(window.chrome && window.chrome.i18n && typeof window.chrome.i18n.getUILanguage === 'function');
+                if (hasNative) document.documentElement.dataset.agyHasNativeI18n = '1';
+                const uiLang = hasNative ? String(window.chrome.i18n.getUILanguage() || '').trim() : '';
+                if (uiLang && document.documentElement.dataset.agyNativeUiLang !== uiLang) {
+                    document.documentElement.dataset.agyNativeUiLang = uiLang;
+                    document.dispatchEvent(new Event('agy-native-i18n-sync-v1'));
+                }
+            } catch (e) {}
+        };
         const publishNativeSnapshot = () => {
             try {
                 const p = window.nativeStorage.getItems();
@@ -151,6 +162,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                         }
                         document.documentElement.dataset.agyNativeStorageData = JSON.stringify(subset);
                         document.dispatchEvent(new Event('agy-native-storage-loaded-v3'));
+                        publishNativeI18nState();
                     }).catch(() => {});
                 }
             } catch (e) {}
@@ -170,8 +182,25 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
                 } catch (e) {}
             });
             document.addEventListener('agy-native-storage-read-v3', publishNativeSnapshot);
+            if (typeof window.nativeStorage.onDidChange === 'function') {
+                try {
+                    window.nativeStorage.onDidChange(() => {
+                        publishNativeSnapshot();
+                        setTimeout(publishNativeI18nState, 25);
+                    });
+                } catch (e) {}
+            }
+            if (typeof MutationObserver !== 'undefined' && document.documentElement) {
+                try {
+                    new MutationObserver(() => publishNativeI18nState()).observe(document.documentElement, {
+                        attributes: true,
+                        attributeFilter: ['lang']
+                    });
+                } catch (e) {}
+            }
         }
         publishNativeSnapshot();
+        publishNativeI18nState();
     }
     document.documentElement.dataset.agyMainBridgeVer = '3';
     return;
