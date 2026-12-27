@@ -465,8 +465,46 @@ function setSavedLanguage(lang, opts) {
     return safeLang;
 }
 
+// Проверяет, включён ли DOM-перевод интерфейса AntiGravity (при отключении остаётся нативный язык IDE)
+function isDomTranslationEnabled() {
+    try {
+        if (typeof window !== 'undefined' && window.__agy_toolkit_api && typeof window.__agy_toolkit_api.getSettings === 'function') {
+            return window.__agy_toolkit_api.getSettings().domTranslationEnabled !== false;
+        }
+    } catch (e) {}
+    try {
+        if (typeof window !== 'undefined' && window !== window.top && typeof window.__antigravity_subframe_dom_translation === 'boolean') {
+            return window.__antigravity_subframe_dom_translation;
+        }
+    } catch (e) {}
+    try {
+        if (typeof localStorage !== 'undefined') {
+            const raw = localStorage.getItem('antigravity_toolkit_settings');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed.domTranslationEnabled === 'boolean') return parsed.domTranslationEnabled;
+            }
+        }
+    } catch (e) {}
+    try {
+        const nativeRaw = readAgyNativeStorageKey('agy_toolkit_settings');
+        if (nativeRaw) {
+            const parsed = JSON.parse(nativeRaw);
+            if (parsed && typeof parsed.domTranslationEnabled === 'boolean') return parsed.domTranslationEnabled;
+        }
+    } catch (e) {}
+    try {
+        const cookieRaw = readAgyCookie('agy_toolkit_settings');
+        if (cookieRaw) {
+            const parsed = JSON.parse(cookieRaw);
+            if (parsed && typeof parsed.domTranslationEnabled === 'boolean') return parsed.domTranslationEnabled;
+        }
+    } catch (e) {}
+    return true;
+}
+
 function isEnglishMode() {
-    return getSavedLanguage() === 'en';
+    return getSavedLanguage() === 'en' || !isDomTranslationEnabled();
 }
 
 function isRussianMode() {
@@ -1294,6 +1332,7 @@ const TOOLKIT_I18N = {
     en: {
         langMenuTitle: 'Interface Language',
         langAutoOs: 'OS auto',
+        domTranslationToggle: 'Translate IDE UI',
         ctxTitle: "Chat Memory",
         ctxLoading: 'Updating chat context…',
         ctxCopyCompact: 'Copy /compact',
@@ -1341,6 +1380,7 @@ const TOOLKIT_I18N = {
     ru: {
         langMenuTitle: 'Язык интерфейса',
         langAutoOs: 'язык ОС',
+        domTranslationToggle: 'Перевод интерфейса IDE',
         ctxTitle: "Память чата",
         ctxLoading: 'Обновление данных чата…',
         ctxCopyCompact: 'Скопировать /compact',
@@ -1388,6 +1428,7 @@ const TOOLKIT_I18N = {
     'zh-CN': {
         langMenuTitle: '界面语言',
         langAutoOs: '跟随系统',
+        domTranslationToggle: '翻译 IDE 界面',
         ctxTitle: '当前对话上下文',
         ctxLoading: '正在加载对话上下文…',
         ctxCopyCompact: '复制 /compact',
@@ -1418,6 +1459,7 @@ const TOOLKIT_I18N = {
     'zh-TW': {
         langMenuTitle: '介面語言',
         langAutoOs: '跟隨系統',
+        domTranslationToggle: '翻譯 IDE 介面',
         ctxTitle: '目前對話上下文',
         ctxLoading: '正在載入對話上下文…',
         ctxCopyCompact: '複製 /compact',
@@ -1448,6 +1490,7 @@ const TOOLKIT_I18N = {
     es: {
         langMenuTitle: 'Idioma de la interfaz',
         langAutoOs: 'auto SO',
+        domTranslationToggle: 'Traducir interfaz IDE',
         ctxTitle: 'Contexto del chat actual',
         ctxLoading: 'Actualizando contexto…',
         ctxCopyCompact: 'Copiar /compact',
@@ -1478,6 +1521,7 @@ const TOOLKIT_I18N = {
     'pt-BR': {
         langMenuTitle: 'Idioma da interface',
         langAutoOs: 'auto SO',
+        domTranslationToggle: 'Traduzir interface IDE',
         ctxTitle: 'Contexto do chat atual',
         ctxLoading: 'Atualizando contexto…',
         ctxCopyCompact: 'Copiar /compact',
@@ -1508,6 +1552,7 @@ const TOOLKIT_I18N = {
     ja: {
         langMenuTitle: '表示言語',
         langAutoOs: 'OS自動',
+        domTranslationToggle: 'IDE UIを翻訳',
         ctxTitle: '現在のチャットコンテキスト',
         ctxLoading: 'コンテキストを読み込み中…',
         ctxCopyCompact: '/compact をコピー',
@@ -1538,6 +1583,7 @@ const TOOLKIT_I18N = {
     ko: {
         langMenuTitle: '인터페이스 언어',
         langAutoOs: 'OS 자동',
+        domTranslationToggle: 'IDE UI 번역',
         ctxTitle: '현재 채팅 컨텍스트',
         ctxLoading: '컨텍스트 불러오는 중…',
         ctxCopyCompact: '/compact 복사',
@@ -1568,6 +1614,7 @@ const TOOLKIT_I18N = {
     de: {
         langMenuTitle: 'Oberflächensprache',
         langAutoOs: 'OS auto',
+        domTranslationToggle: 'IDE-UI übersetzen',
         ctxTitle: 'Aktueller Chat-Kontext',
         ctxLoading: 'Kontext wird aktualisiert…',
         ctxCopyCompact: '/compact kopieren',
@@ -1598,6 +1645,7 @@ const TOOLKIT_I18N = {
     fr: {
         langMenuTitle: "Langue de l'interface",
         langAutoOs: 'auto OS',
+        domTranslationToggle: "Traduire l'UI IDE",
         ctxTitle: 'Contexte du chat actuel',
         ctxLoading: 'Mise à jour du contexte…',
         ctxCopyCompact: 'Copier /compact',
@@ -1628,6 +1676,7 @@ const TOOLKIT_I18N = {
     uk: {
         langMenuTitle: 'Мова інтерфейсу',
         langAutoOs: 'мова ОС',
+        domTranslationToggle: 'Переклад інтерфейсу IDE',
         ctxTitle: "Памʼять чату",
         ctxLoading: 'Оновлення даних чату…',
         ctxCopyCompact: 'Скопіювати /compact',
@@ -1658,6 +1707,7 @@ const TOOLKIT_I18N = {
     tr: {
         langMenuTitle: 'Arayüz Dili',
         langAutoOs: 'OS oto',
+        domTranslationToggle: 'IDE arayüzünü çevir',
         ctxTitle: 'Mevcut Sohbet Bağlamı',
         ctxLoading: 'Bağlam güncelleniyor…',
         ctxCopyCompact: '/compact kopyala',
@@ -44567,6 +44617,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     quotaEnabled: true,
     hideUpgradeBanner: false,
     hideLangCapsule: false,
+    domTranslationEnabled: true,
     smartSearch: true,
     graphEnabled: true,
     vectorEnabled: false,
@@ -44608,6 +44659,7 @@ function sanitizeToolkitSettingsClient(raw) {
     merged.quotaEnabled = merged.quotaEnabled !== false;
     merged.hideUpgradeBanner = merged.hideUpgradeBanner === true;
     merged.hideLangCapsule = merged.hideLangCapsule === true;
+    merged.domTranslationEnabled = merged.domTranslationEnabled !== false;
     merged.smartSearch = merged.smartSearch !== false;
     merged.graphEnabled = merged.graphEnabled !== false;
     merged.vectorEnabled = merged.vectorEnabled === true;
@@ -46578,6 +46630,30 @@ function initToolkitFeatures() {
         titleEl.className = 'agy-lang-drop-title';
         titleEl.textContent = payload.title || 'Interface Language';
         ctxPopover.appendChild(titleEl);
+        // Тумблер отключения перевода DOM (удобно, когда включён нативный русский в AntiGravity)
+        const domEnabled = getToolkitSettings().domTranslationEnabled !== false;
+        const domToggleRow = document.createElement('button');
+        domToggleRow.type = 'button';
+        domToggleRow.className = 'agy-lang-dom-toggle-row';
+        domToggleRow.setAttribute('aria-pressed', String(domEnabled));
+        const domLabel = document.createElement('span');
+        domLabel.className = 'agy-lang-dom-toggle-label';
+        domLabel.textContent = payload.domToggleLabel || tk('domTranslationToggle');
+        const domSwitch = document.createElement('span');
+        domSwitch.className = 'agy-lang-switch' + (domEnabled ? ' on' : '');
+        domToggleRow.append(domLabel, domSwitch);
+        domToggleRow.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const nextVal = !(getToolkitSettings().domTranslationEnabled !== false);
+            if (typeof payload.onToggleDomTranslation === 'function') {
+                payload.onToggleDomTranslation(nextVal);
+            } else {
+                saveToolkitSettings({ domTranslationEnabled: nextVal });
+            }
+            payload.domTranslationEnabled = nextVal;
+            renderLangMenuInsidePopover();
+        });
+        ctxPopover.appendChild(domToggleRow);
         (payload.locales || []).forEach((loc) => {
             const isSel = loc.code === payload.active;
             const isOs = (loc.code === payload.detectedOs && loc.code !== 'en');
@@ -48399,9 +48475,11 @@ function initToolkitFeatures() {
     // React-safe optional hiding of Google AI Pro / Upgrade to AI Ultra promo banners (PR #8 by @MrRay57)
     let upgradeBannerMo = null;
     let upgradeScanTimer = null;
-    const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+тариф|улучшить\s+(?:тариф|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
-    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra)|ai\s+ultra|higher\s+limits|повышенные\s+лимиты|более\s+высокий\s+тариф\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|upgrade\s+to\s+(?:google\s+)?ai\s+(?:ultra|pro)|перейти\s+на\s+(?:google\s+)?ai\s+(?:ultra|pro))/i;
-    const UPGRADE_EXPLICIT_BANNER_TEXT_RE = /(?:higher\s+limits\s+(?:on|in)\s+(?:google\s+)?ai\s+(?:ultra|pro)|повышенные\s+лимиты\s+в\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на)\s+(?:google\s+)?ai\s+(?:ultra|pro)(?:\s*[↗→›»>])?$)/i;
+    const UPGRADE_CTA_RE = /^(?:upgrade(?:\s+now|\s+your\s+plan|\s+plan|\s+to\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus))?|get\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|(?:google\s+)?ai\s+(?:pro|ultra)|перейти\s+на\s+(?:тариф\s+|план\s+)?(?:google\s+)?(?:ai\s+)?(?:ultra|pro|plus)|обновление\s+to\s+ai\s+(?:ultra|pro)|обновить\s+(?:тариф|план|подписку|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|повысить\s+(?:тариф|план|уровень)|сменить\s+(?:тариф|план)|улучшить\s+(?:тариф|план|подписку|до\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro))|оформить\s+(?:подписку\s+)?(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|получить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|подключить\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|auf\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)\s+upgraden|cambiar\s+a\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|passer\s+à\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|fazer\s+upgrade\s+para\s+(?:google\s+)?(?:ai\s+)?(?:ultra|pro)|ai\s+(?:ultra|pro)\s*(?:にアップグレード|로\s*업그레이드|planına\s*geç)|升级到\s*(?:google\s+)?ai\s*(?:ultra|pro)|升級至\s*(?:google\s+)?ai\s*(?:ultra|pro))(?:\s*[↗→›»>])?$/i;
+    const UPGRADE_PROMO_TEXT_RE = /(?:google\s+ai\s+(?:pro|ultra|plus)|ai\s+ultra|(?:higher|more|increased)\s+(?:rate\s+)?limits|(?:повышенн[а-яё]+|более\s+высок[а-яё]+|увеличенн[а-яё]+|больш[а-яё]+)\s+лимит[а-яё]*|(?:более\s+высокий\s+)?(?:тариф|план|подписк[а-яё]*)\s+google\s+ai|higher\s+google\s+ai\s+ultra\s+plan|(?:upgrade|get)\s+(?:to\s+)?(?:google\s+)?ai\s+(?:ultra|pro)|(?:перейти|улучшить|обновить|оформить|подключить|получить)\s+(?:на\s+|до\s+)?(?:тариф\s+|план\s+)?(?:google\s+)?ai\s+(?:ultra|pro))/i;
+    const UPGRADE_EXPLICIT_BANNER_TEXT_RE = /(?:(?:higher|more|increased)\s+(?:rate\s+)?limits\s+(?:on|in|with|for)\s+(?:google\s+)?ai\s+(?:ultra|pro)|(?:повышенн[а-яё]+|более\s+высок[а-яё]+|увеличенн[а-яё]+|больш[а-яё]+)\s+лимит[а-яё]*\s+(?:в|с|на|для)\s+(?:google\s+)?ai\s+(?:ultra|pro)|you\s+can\s+upgrade\s+to\s+a\s+higher\s+google\s+ai|вы\s+можете\s+перейти\s+на\s+более\s+высокий\s+тариф\s+google\s+ai|^(?:upgrade\s+to|перейти\s+на|улучшить\s+до|оформить)\s+(?:тариф\s+|план\s+)?(?:google\s+)?ai\s+(?:ultra|pro)(?:\s*[↗→›»>])?$)/i;
+    const UPGRADE_TITLE_ONLY_RE = /^google\s+ai\s+(?:pro|ultra)$/i;
+    const UPGRADE_SINGLE_ACTION_RE = /^(?:upgrade|улучшить|обновить|перейти|оформить|подключить|подробнее)(?:\s*[↗→›»>])?$/i;
     const UPGRADE_EXCLUDE_SEL = '#antigravity-topbar-controls, #agy-lang-dropdown, .agy-search-backdrop, .agy-bm-popover, .agy-ctx-popover, #agy-quota-popover, #agy-model-quota-wrap, .agy-model-quota-wrap, #update-popover, .monaco-editor, pre, code, blockquote, textarea, input';
     const UPGRADE_STOP_RE = /gemini\s*\d|claude\s+opus|claude\s+sonnet|gpt-\d|new\s+chat|новый\s+чат|settings|настройки/i;
     // Protect quota / limits / View usage blocks from ever being hidden
@@ -48427,7 +48505,7 @@ function initToolkitFeatures() {
                 const kTxt = (kid.textContent || '').replace(/\s+/g, ' ').trim();
                 if (!kTxt) continue;
                 if (hasQuotaOrLimitsIndicator(kid, kTxt)) return true;
-                if (!UPGRADE_PROMO_TEXT_RE.test(kTxt) && !UPGRADE_CTA_RE.test(kTxt)) {
+                if (!UPGRADE_PROMO_TEXT_RE.test(kTxt) && !UPGRADE_CTA_RE.test(kTxt) && !UPGRADE_SINGLE_ACTION_RE.test(kTxt)) {
                     return true;
                 }
             }
@@ -48454,8 +48532,17 @@ function initToolkitFeatures() {
                     hits.push(b);
                     continue;
                 }
+                // Короткая кнопка действия («Улучшить», «Обновить», «Оформить») внутри компактной карточки Google AI Pro/Ultra
+                if (txt.length <= 28 && UPGRADE_SINGLE_ACTION_RE.test(txt)) {
+                    const parentCard = b.parentElement && b.parentElement.parentElement ? b.parentElement.parentElement : b.parentElement;
+                    const pTxt = parentCard ? (parentCard.textContent || '').replace(/\s+/g, ' ').trim() : '';
+                    if (pTxt && pTxt.length <= 240 && UPGRADE_PROMO_TEXT_RE.test(pTxt) && !UPGRADE_STOP_RE.test(pTxt) && !hasQuotaOrLimitsIndicator(parentCard, pTxt)) {
+                        hits.push(b);
+                        continue;
+                    }
+                }
                 // Whole promo card wrapped in a single link/button
-                if (txt.length <= 220 && UPGRADE_PROMO_TEXT_RE.test(txt) && /(?:upgrade|перейти|улучшить|обновить|повысить|подключить|upgraden|cambiar|passer|升级|升級)/i.test(txt)) {
+                if (txt.length <= 220 && UPGRADE_PROMO_TEXT_RE.test(txt) && /(?:upgrade|перейти|улучшить|обновить|повысить|сменить|оформить|получить|подключить|upgraden|cambiar|passer|升级|升級)/i.test(txt)) {
                     hits.push(b);
                 }
             }
@@ -48538,12 +48625,22 @@ function initToolkitFeatures() {
                 const rawTxt = el.textContent;
                 if (!rawTxt || rawTxt.length > 260) continue;
                 const txt = rawTxt.replace(/\s+/g, ' ').trim();
-                if (!txt || txt.length > 180 || !UPGRADE_EXPLICIT_BANNER_TEXT_RE.test(txt)) continue;
+                if (!txt || txt.length > 180) continue;
+                const isExplicit = UPGRADE_EXPLICIT_BANNER_TEXT_RE.test(txt);
+                const isTitleOnly = !isExplicit && UPGRADE_TITLE_ONLY_RE.test(txt);
+                if (!isExplicit && !isTitleOnly) continue;
                 if (el.closest('[data-agy-upgrade-banner="1"]') || el.closest(UPGRADE_EXCLUDE_SEL)) continue;
                 if (UPGRADE_STOP_RE.test(txt) || hasQuotaOrLimitsIndicator(el, txt)) continue;
                 if (el.querySelectorAll('button, a, [role="button"]').length > 1) continue;
                 const rect = el.getBoundingClientRect();
                 if (rect.height > 240 || (rect.width > 520 && rect.height > 200)) continue;
+                if (isTitleOnly) {
+                    // Для заголовка «Google AI Pro» требуем наличие кнопки апгрейда внутри его компактной карточки
+                    const card = promoteToUpgradeBannerCard(el);
+                    if (!card || card === el || !card.querySelector || card.querySelectorAll('button, a, [role="button"]').length !== 1) continue;
+                    candidates.push(card);
+                    continue;
+                }
                 candidates.push(el);
             }
             for (let i = 0; i < candidates.length; i++) {
@@ -48605,6 +48702,9 @@ function initToolkitFeatures() {
     function applyToolkitSettingsUiSideEffects(next) {
         applyToolkitLayoutCss();
         syncUpgradeBannerVisibility();
+        if (typeof window.__agy_sync_dom_translation === 'function') {
+            void window.__agy_sync_dom_translation(next.domTranslationEnabled !== false);
+        }
         if (!next.contextEnabled) {
             ctxPopover.classList.remove('open');
             ctxToast.classList.remove('visible');
@@ -49906,6 +50006,67 @@ function initLanguageSwitcher() {
             color: var(--muted-foreground, #9aa0a6);
             padding: 4px 8px 6px;
         }
+        /* Тумблер отключения DOM-перевода интерфейса IDE внутри меню выбора языка */
+        .agy-lang-dom-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px 8px;
+            margin-bottom: 4px;
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.22)));
+            border-radius: 8px;
+            background: var(--muted, rgba(128, 128, 128, 0.08));
+            color: var(--foreground, #e8eaed);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.12s ease, border-color 0.12s ease;
+        }
+        .agy-lang-dom-toggle-row:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.16));
+        }
+        .agy-lang-dom-toggle-label {
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            color: inherit;
+        }
+        .agy-lang-switch {
+            position: relative;
+            flex-shrink: 0;
+            width: 28px;
+            height: 16px;
+            border-radius: 999px;
+            background: rgba(128, 128, 128, 0.36);
+            transition: background 0.16s ease;
+        }
+        .agy-lang-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+            transition: transform 0.16s ease;
+        }
+        .agy-lang-switch.on {
+            background: var(--cm-emerald, #10b981);
+        }
+        .agy-lang-switch.on::after {
+            transform: translateX(12px);
+        }
+        .lang-switcher.agy-dom-trans-off .lang-btn.active {
+            opacity: 0.62;
+        }
         .agy-lang-option {
             display: flex;
             align-items: center;
@@ -50192,11 +50353,12 @@ function initLanguageSwitcher() {
     }
 
     function broadcastLanguageToSubframes(lang) {
+        const domEnabled = typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true;
         try {
             document.querySelectorAll('iframe').forEach(frame => {
                 try {
                     if (frame.contentWindow) {
-                        frame.contentWindow.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang }, '*');
+                        frame.contentWindow.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang, domTranslationEnabled: domEnabled }, '*');
                     }
                 } catch (e) {}
             });
@@ -50208,11 +50370,56 @@ function initLanguageSwitcher() {
         window.addEventListener('message', (ev) => {
             try {
                 if (ev && ev.data && ev.data.type === 'ANTIGRAVITY_LANG_QUERY' && ev.source && typeof ev.source.postMessage === 'function') {
-                    ev.source.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang: getSavedLanguage() }, '*');
+                    const domEnabled = typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true;
+                    ev.source.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang: getSavedLanguage(), domTranslationEnabled: domEnabled }, '*');
                 }
             } catch (e) {}
         });
     }
+
+    // Синхронизирует DOM-переводчик при переключении тумблера «Перевод интерфейса IDE»
+    async function syncDomTranslationState(explicitEnabled) {
+        const domEnabled = explicitEnabled !== undefined
+            ? Boolean(explicitEnabled)
+            : (typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true);
+        const swEl = document.getElementById('antigravity-lang-switcher');
+        if (swEl) swEl.classList.toggle('agy-dom-trans-off', !domEnabled);
+        const active = getSavedLanguage();
+        if (!domEnabled || active === 'en') {
+            stopObserving();
+            restoreOriginalTree();
+            broadcastLanguageToSubframes(active);
+            return;
+        }
+        regexTranslationCache.clear();
+        if (active !== 'ru') {
+            const loaded = await ensureLocaleLoaded(active, (code) => {
+                if (getSavedLanguage() === code && isDomTranslationEnabled()) {
+                    restoreOriginalTree();
+                    startObserving();
+                    translateTree(document.body);
+                }
+            });
+            if (loaded && getSavedLanguage() === active && isDomTranslationEnabled()) {
+                startObserving();
+                translateTree(document.body);
+            }
+        } else {
+            startObserving();
+            translateTree(document.body);
+        }
+        if (typeof ensurePackLoaded === 'function') {
+            ensurePackLoaded(active, (code) => {
+                if (getSavedLanguage() === code && isDomTranslationEnabled()) {
+                    regexTranslationCache.clear();
+                    startObserving();
+                    translateTree(document.body);
+                }
+            });
+        }
+        broadcastLanguageToSubframes(active);
+    }
+    window.__agy_sync_dom_translation = syncDomTranslationState;
 
     function renderLangPillAndMenu() {
         const active = getSavedLanguage();
@@ -50239,8 +50446,28 @@ function initLanguageSwitcher() {
             infoLangBadge.textContent = `${getLocaleMeta(active).short} ▾`;
         }
 
+        const domEnabled = typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true;
+        const swElForDom = document.getElementById('antigravity-lang-switcher');
+        if (swElForDom) swElForDom.classList.toggle('agy-dom-trans-off', !domEnabled);
+
         // Populate 12-language dropdown
         langDropdown.innerHTML = `<div class="agy-lang-drop-title">${tk('langMenuTitle')}</div>`;
+        const domToggleBtn = document.createElement('button');
+        domToggleBtn.type = 'button';
+        domToggleBtn.className = 'agy-lang-dom-toggle-row';
+        domToggleBtn.setAttribute('aria-pressed', String(domEnabled));
+        domToggleBtn.innerHTML = `<span class="agy-lang-dom-toggle-label">${tk('domTranslationToggle')}</span><span class="agy-lang-switch${domEnabled ? ' on' : ''}"></span>`;
+        domToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const nextVal = !(typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true);
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.saveSettings === 'function') {
+                window.__agy_toolkit_api.saveSettings({ domTranslationEnabled: nextVal });
+            } else {
+                void syncDomTranslationState(nextVal);
+            }
+            renderLangPillAndMenu();
+        });
+        langDropdown.appendChild(domToggleBtn);
         SUPPORTED_LOCALES.forEach((loc) => {
             const opt = document.createElement('button');
             opt.type = 'button';
@@ -50288,6 +50515,15 @@ function initLanguageSwitcher() {
                 detectedOs: DETECTED_OS_LOCALE,
                 title: tk('langMenuTitle'),
                 autoOsLabel: tk('langAutoOs'),
+                domTranslationEnabled: typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true,
+                domToggleLabel: tk('domTranslationToggle'),
+                onToggleDomTranslation: (nextVal) => {
+                    if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.saveSettings === 'function') {
+                        window.__agy_toolkit_api.saveSettings({ domTranslationEnabled: nextVal });
+                    } else {
+                        void syncDomTranslationState(nextVal);
+                    }
+                },
                 onSelect: (code) => {
                     if (btnLangMenu) btnLangMenu.setAttribute('aria-expanded', 'false');
                     selectLanguage(code);
@@ -50365,10 +50601,10 @@ function initLanguageSwitcher() {
         renderLangPillAndMenu();
         applyToolkitUiTranslations();
 
-        if (target === 'en') {
+        if (target === 'en' || (typeof isDomTranslationEnabled === 'function' && !isDomTranslationEnabled())) {
             stopObserving();
             restoreOriginalTree();
-            broadcastLanguageToSubframes('en');
+            broadcastLanguageToSubframes(target);
             startTopbarTrackingBurst(350);
             return;
         }
@@ -51500,8 +51736,12 @@ const initInterval = setInterval(() => {
                     if (ev && ev.data && ev.data.type === 'ANTIGRAVITY_LANG_SYNC') {
                         const nextLang = SUPPORTED_LOCALE_CODES.has(ev.data.lang) ? ev.data.lang : 'en';
                         const prevSub = window.__antigravity_subframe_lang || 'en';
+                        if (typeof ev.data.domTranslationEnabled === 'boolean') {
+                            window.__antigravity_subframe_dom_translation = ev.data.domTranslationEnabled;
+                        }
+                        const domEnabled = window.__antigravity_subframe_dom_translation !== false;
                         window.__antigravity_subframe_lang = nextLang;
-                        if (nextLang === 'en') {
+                        if (nextLang === 'en' || !domEnabled) {
                             stopObserving();
                             restoreOriginalTree();
                         } else {
@@ -51617,4 +51857,92 @@ window.__antigravity_load_pack_data = (lang, payload) => {
     }
 };
 
+})();
+
+/* __AGY_HIDE_SNOW_BTN_V3__ */
+(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (window.__agyHideSnowV3) return;
+    window.__agyHideSnowV3 = true;
+
+    const RE = /^(скрыть снег|показать снег|hide snow|show snow|hide seasonal touches|show seasonal touches|скрыть сезонное оформление|показать сезонное оформление)$/i;
+    const norm = (s) => (s || '').replace(/[\s\u00a0]+/g, ' ').trim();
+    const hide = (el) => { if (el && el.nodeType === 1) el.setAttribute('data-agy-no-snow', '1'); };
+
+    const ensureStyle = () => {
+        if (!document.head || document.getElementById('agy-no-snow-style')) return;
+        const st = document.createElement('style');
+        st.id = 'agy-no-snow-style';
+        st.textContent = '[data-agy-no-snow="1"] { display: none !important; }';
+        document.head.appendChild(st);
+    };
+
+    const scan = () => {
+        try {
+            ensureStyle();
+            const root = document.body;
+            if (!root) return;
+
+            // 1. Кнопки/ссылки с текстом или атрибутом
+            for (const el of root.querySelectorAll('button, [role="button"], a')) {
+                if (el.hasAttribute('data-agy-no-snow')) continue;
+                const vals = [el.textContent, el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('data-tooltip')];
+                if (vals.some((v) => RE.test(norm(v)))) {
+                    hide(el);
+                }
+            }
+
+            // 2. Тултипы (скрытые в обёртке с 1 кнопкой или всплывающие через aria-describedby / hover)
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                if (!RE.test(norm(node.nodeValue))) continue;
+                const el = node.parentElement;
+                if (!el) continue;
+
+                // Случай А: Radix/ARIA tooltip с id -> кнопка с aria-describedby
+                const tip = el.closest('[role="tooltip"], [id]');
+                if (tip && tip.id) {
+                    const owner = root.querySelector(`[aria-describedby="${CSS.escape(tip.id)}"]`);
+                    if (owner) {
+                        hide(owner.closest('button, [role="button"], a') || owner);
+                        hide(tip);
+                        continue;
+                    }
+                }
+
+                // Случай Б: Текст внутри обёртки, содержащей ровно одну кнопку (например group-hover тултип)
+                let box = el.parentElement;
+                for (let d = 0; d < 4 && box && box !== root; d++, box = box.parentElement) {
+                    const btns = box.querySelectorAll('button, [role="button"]');
+                    if (btns.length === 1) {
+                        hide(btns[0]);
+                        hide(el.closest('[role="tooltip"]') || el);
+                        break;
+                    }
+                }
+
+                // Случай В: Портальный тултип без aria-describedby при наведении на кнопку
+                const hovered = root.querySelector('button:hover, [role="button"]:hover');
+                if (hovered) {
+                    hide(hovered);
+                    hide(el.closest('[role="tooltip"]') || el);
+                }
+            }
+        } catch (e) {}
+    };
+
+    const start = () => {
+        scan();
+        if (typeof MutationObserver === 'undefined' || !document.body) return;
+        let t = null;
+        const schedule = () => { if (!t) t = setTimeout(() => { t = null; scan(); }, 50); };
+        new MutationObserver(schedule).observe(document.body, {
+            childList: true, subtree: true, attributes: true,
+            attributeFilter: ['aria-label', 'title', 'data-tooltip', 'aria-describedby']
+        });
+    };
+
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start, { once: true });
 })();

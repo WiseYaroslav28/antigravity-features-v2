@@ -549,6 +549,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
   quotaEnabled: true,
   hideUpgradeBanner: false,
   hideLangCapsule: false,
+  domTranslationEnabled: true,
   smartSearch: true,
   graphEnabled: true,
   vectorEnabled: false,
@@ -584,6 +585,7 @@ function sanitizeToolkitSettings(raw) {
     quotaEnabled: merged.quotaEnabled !== false,
     hideUpgradeBanner: merged.hideUpgradeBanner === true,
     hideLangCapsule: merged.hideLangCapsule === true,
+    domTranslationEnabled: merged.domTranslationEnabled !== false,
     smartSearch: merged.smartSearch !== false,
     graphEnabled: merged.graphEnabled !== false,
     vectorEnabled: merged.vectorEnabled === true,
@@ -4780,6 +4782,7 @@ const controlServer = http.createServer(async (req, res) => {
           body.quotaEnabled !== undefined ||
           body.hideUpgradeBanner !== undefined ||
           body.hideLangCapsule !== undefined ||
+          body.domTranslationEnabled !== undefined ||
           body.smartSearch !== undefined ||
           body.graphEnabled !== undefined ||
           body.vectorEnabled !== undefined ||
@@ -4839,6 +4842,7 @@ const controlServer = http.createServer(async (req, res) => {
             body.quotaEnabled !== undefined ||
             body.hideUpgradeBanner !== undefined ||
             body.hideLangCapsule !== undefined ||
+            body.domTranslationEnabled !== undefined ||
             body.smartSearch !== undefined ||
             body.graphEnabled !== undefined ||
             body.vectorEnabled !== undefined ||

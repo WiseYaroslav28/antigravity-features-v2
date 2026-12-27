@@ -285,6 +285,67 @@ function initLanguageSwitcher() {
             color: var(--muted-foreground, #9aa0a6);
             padding: 4px 8px 6px;
         }
+        /* Тумблер отключения DOM-перевода интерфейса IDE внутри меню выбора языка */
+        .agy-lang-dom-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px 8px;
+            margin-bottom: 4px;
+            border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.22)));
+            border-radius: 8px;
+            background: var(--muted, rgba(128, 128, 128, 0.08));
+            color: var(--foreground, #e8eaed);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.12s ease, border-color 0.12s ease;
+        }
+        .agy-lang-dom-toggle-row:hover {
+            background: var(--secondary, rgba(128, 128, 128, 0.16));
+        }
+        .agy-lang-dom-toggle-label {
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            color: inherit;
+        }
+        .agy-lang-switch {
+            position: relative;
+            flex-shrink: 0;
+            width: 28px;
+            height: 16px;
+            border-radius: 999px;
+            background: rgba(128, 128, 128, 0.36);
+            transition: background 0.16s ease;
+        }
+        .agy-lang-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+            transition: transform 0.16s ease;
+        }
+        .agy-lang-switch.on {
+            background: var(--cm-emerald, #10b981);
+        }
+        .agy-lang-switch.on::after {
+            transform: translateX(12px);
+        }
+        .lang-switcher.agy-dom-trans-off .lang-btn.active {
+            opacity: 0.62;
+        }
         .agy-lang-option {
             display: flex;
             align-items: center;
@@ -571,11 +632,12 @@ function initLanguageSwitcher() {
     }
 
     function broadcastLanguageToSubframes(lang) {
+        const domEnabled = typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true;
         try {
             document.querySelectorAll('iframe').forEach(frame => {
                 try {
                     if (frame.contentWindow) {
-                        frame.contentWindow.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang }, '*');
+                        frame.contentWindow.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang, domTranslationEnabled: domEnabled }, '*');
                     }
                 } catch (e) {}
             });
@@ -587,11 +649,56 @@ function initLanguageSwitcher() {
         window.addEventListener('message', (ev) => {
             try {
                 if (ev && ev.data && ev.data.type === 'ANTIGRAVITY_LANG_QUERY' && ev.source && typeof ev.source.postMessage === 'function') {
-                    ev.source.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang: getSavedLanguage() }, '*');
+                    const domEnabled = typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true;
+                    ev.source.postMessage({ type: 'ANTIGRAVITY_LANG_SYNC', lang: getSavedLanguage(), domTranslationEnabled: domEnabled }, '*');
                 }
             } catch (e) {}
         });
     }
+
+    // Синхронизирует DOM-переводчик при переключении тумблера «Перевод интерфейса IDE»
+    async function syncDomTranslationState(explicitEnabled) {
+        const domEnabled = explicitEnabled !== undefined
+            ? Boolean(explicitEnabled)
+            : (typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true);
+        const swEl = document.getElementById('antigravity-lang-switcher');
+        if (swEl) swEl.classList.toggle('agy-dom-trans-off', !domEnabled);
+        const active = getSavedLanguage();
+        if (!domEnabled || active === 'en') {
+            stopObserving();
+            restoreOriginalTree();
+            broadcastLanguageToSubframes(active);
+            return;
+        }
+        regexTranslationCache.clear();
+        if (active !== 'ru') {
+            const loaded = await ensureLocaleLoaded(active, (code) => {
+                if (getSavedLanguage() === code && isDomTranslationEnabled()) {
+                    restoreOriginalTree();
+                    startObserving();
+                    translateTree(document.body);
+                }
+            });
+            if (loaded && getSavedLanguage() === active && isDomTranslationEnabled()) {
+                startObserving();
+                translateTree(document.body);
+            }
+        } else {
+            startObserving();
+            translateTree(document.body);
+        }
+        if (typeof ensurePackLoaded === 'function') {
+            ensurePackLoaded(active, (code) => {
+                if (getSavedLanguage() === code && isDomTranslationEnabled()) {
+                    regexTranslationCache.clear();
+                    startObserving();
+                    translateTree(document.body);
+                }
+            });
+        }
+        broadcastLanguageToSubframes(active);
+    }
+    window.__agy_sync_dom_translation = syncDomTranslationState;
 
     function renderLangPillAndMenu() {
         const active = getSavedLanguage();
@@ -618,8 +725,28 @@ function initLanguageSwitcher() {
             infoLangBadge.textContent = `${getLocaleMeta(active).short} ▾`;
         }
 
+        const domEnabled = typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true;
+        const swElForDom = document.getElementById('antigravity-lang-switcher');
+        if (swElForDom) swElForDom.classList.toggle('agy-dom-trans-off', !domEnabled);
+
         // Populate 12-language dropdown
         langDropdown.innerHTML = `<div class="agy-lang-drop-title">${tk('langMenuTitle')}</div>`;
+        const domToggleBtn = document.createElement('button');
+        domToggleBtn.type = 'button';
+        domToggleBtn.className = 'agy-lang-dom-toggle-row';
+        domToggleBtn.setAttribute('aria-pressed', String(domEnabled));
+        domToggleBtn.innerHTML = `<span class="agy-lang-dom-toggle-label">${tk('domTranslationToggle')}</span><span class="agy-lang-switch${domEnabled ? ' on' : ''}"></span>`;
+        domToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const nextVal = !(typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true);
+            if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.saveSettings === 'function') {
+                window.__agy_toolkit_api.saveSettings({ domTranslationEnabled: nextVal });
+            } else {
+                void syncDomTranslationState(nextVal);
+            }
+            renderLangPillAndMenu();
+        });
+        langDropdown.appendChild(domToggleBtn);
         SUPPORTED_LOCALES.forEach((loc) => {
             const opt = document.createElement('button');
             opt.type = 'button';
@@ -667,6 +794,15 @@ function initLanguageSwitcher() {
                 detectedOs: DETECTED_OS_LOCALE,
                 title: tk('langMenuTitle'),
                 autoOsLabel: tk('langAutoOs'),
+                domTranslationEnabled: typeof isDomTranslationEnabled === 'function' ? isDomTranslationEnabled() : true,
+                domToggleLabel: tk('domTranslationToggle'),
+                onToggleDomTranslation: (nextVal) => {
+                    if (window.__agy_toolkit_api && typeof window.__agy_toolkit_api.saveSettings === 'function') {
+                        window.__agy_toolkit_api.saveSettings({ domTranslationEnabled: nextVal });
+                    } else {
+                        void syncDomTranslationState(nextVal);
+                    }
+                },
                 onSelect: (code) => {
                     if (btnLangMenu) btnLangMenu.setAttribute('aria-expanded', 'false');
                     selectLanguage(code);
@@ -744,10 +880,10 @@ function initLanguageSwitcher() {
         renderLangPillAndMenu();
         applyToolkitUiTranslations();
 
-        if (target === 'en') {
+        if (target === 'en' || (typeof isDomTranslationEnabled === 'function' && !isDomTranslationEnabled())) {
             stopObserving();
             restoreOriginalTree();
-            broadcastLanguageToSubframes('en');
+            broadcastLanguageToSubframes(target);
             startTopbarTrackingBurst(350);
             return;
         }

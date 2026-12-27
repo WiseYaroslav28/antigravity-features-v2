@@ -341,8 +341,46 @@ function setSavedLanguage(lang, opts) {
     return safeLang;
 }
 
+// Проверяет, включён ли DOM-перевод интерфейса AntiGravity (при отключении остаётся нативный язык IDE)
+function isDomTranslationEnabled() {
+    try {
+        if (typeof window !== 'undefined' && window.__agy_toolkit_api && typeof window.__agy_toolkit_api.getSettings === 'function') {
+            return window.__agy_toolkit_api.getSettings().domTranslationEnabled !== false;
+        }
+    } catch (e) {}
+    try {
+        if (typeof window !== 'undefined' && window !== window.top && typeof window.__antigravity_subframe_dom_translation === 'boolean') {
+            return window.__antigravity_subframe_dom_translation;
+        }
+    } catch (e) {}
+    try {
+        if (typeof localStorage !== 'undefined') {
+            const raw = localStorage.getItem('antigravity_toolkit_settings');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed.domTranslationEnabled === 'boolean') return parsed.domTranslationEnabled;
+            }
+        }
+    } catch (e) {}
+    try {
+        const nativeRaw = readAgyNativeStorageKey('agy_toolkit_settings');
+        if (nativeRaw) {
+            const parsed = JSON.parse(nativeRaw);
+            if (parsed && typeof parsed.domTranslationEnabled === 'boolean') return parsed.domTranslationEnabled;
+        }
+    } catch (e) {}
+    try {
+        const cookieRaw = readAgyCookie('agy_toolkit_settings');
+        if (cookieRaw) {
+            const parsed = JSON.parse(cookieRaw);
+            if (parsed && typeof parsed.domTranslationEnabled === 'boolean') return parsed.domTranslationEnabled;
+        }
+    } catch (e) {}
+    return true;
+}
+
 function isEnglishMode() {
-    return getSavedLanguage() === 'en';
+    return getSavedLanguage() === 'en' || !isDomTranslationEnabled();
 }
 
 function isRussianMode() {
@@ -1170,6 +1208,7 @@ const TOOLKIT_I18N = {
     en: {
         langMenuTitle: 'Interface Language',
         langAutoOs: 'OS auto',
+        domTranslationToggle: 'Translate IDE UI',
         ctxTitle: "Chat Memory",
         ctxLoading: 'Updating chat context…',
         ctxCopyCompact: 'Copy /compact',
@@ -1217,6 +1256,7 @@ const TOOLKIT_I18N = {
     ru: {
         langMenuTitle: 'Язык интерфейса',
         langAutoOs: 'язык ОС',
+        domTranslationToggle: 'Перевод интерфейса IDE',
         ctxTitle: "Память чата",
         ctxLoading: 'Обновление данных чата…',
         ctxCopyCompact: 'Скопировать /compact',
@@ -1264,6 +1304,7 @@ const TOOLKIT_I18N = {
     'zh-CN': {
         langMenuTitle: '界面语言',
         langAutoOs: '跟随系统',
+        domTranslationToggle: '翻译 IDE 界面',
         ctxTitle: '当前对话上下文',
         ctxLoading: '正在加载对话上下文…',
         ctxCopyCompact: '复制 /compact',
@@ -1294,6 +1335,7 @@ const TOOLKIT_I18N = {
     'zh-TW': {
         langMenuTitle: '介面語言',
         langAutoOs: '跟隨系統',
+        domTranslationToggle: '翻譯 IDE 介面',
         ctxTitle: '目前對話上下文',
         ctxLoading: '正在載入對話上下文…',
         ctxCopyCompact: '複製 /compact',
@@ -1324,6 +1366,7 @@ const TOOLKIT_I18N = {
     es: {
         langMenuTitle: 'Idioma de la interfaz',
         langAutoOs: 'auto SO',
+        domTranslationToggle: 'Traducir interfaz IDE',
         ctxTitle: 'Contexto del chat actual',
         ctxLoading: 'Actualizando contexto…',
         ctxCopyCompact: 'Copiar /compact',
@@ -1354,6 +1397,7 @@ const TOOLKIT_I18N = {
     'pt-BR': {
         langMenuTitle: 'Idioma da interface',
         langAutoOs: 'auto SO',
+        domTranslationToggle: 'Traduzir interface IDE',
         ctxTitle: 'Contexto do chat atual',
         ctxLoading: 'Atualizando contexto…',
         ctxCopyCompact: 'Copiar /compact',
@@ -1384,6 +1428,7 @@ const TOOLKIT_I18N = {
     ja: {
         langMenuTitle: '表示言語',
         langAutoOs: 'OS自動',
+        domTranslationToggle: 'IDE UIを翻訳',
         ctxTitle: '現在のチャットコンテキスト',
         ctxLoading: 'コンテキストを読み込み中…',
         ctxCopyCompact: '/compact をコピー',
@@ -1414,6 +1459,7 @@ const TOOLKIT_I18N = {
     ko: {
         langMenuTitle: '인터페이스 언어',
         langAutoOs: 'OS 자동',
+        domTranslationToggle: 'IDE UI 번역',
         ctxTitle: '현재 채팅 컨텍스트',
         ctxLoading: '컨텍스트 불러오는 중…',
         ctxCopyCompact: '/compact 복사',
@@ -1444,6 +1490,7 @@ const TOOLKIT_I18N = {
     de: {
         langMenuTitle: 'Oberflächensprache',
         langAutoOs: 'OS auto',
+        domTranslationToggle: 'IDE-UI übersetzen',
         ctxTitle: 'Aktueller Chat-Kontext',
         ctxLoading: 'Kontext wird aktualisiert…',
         ctxCopyCompact: '/compact kopieren',
@@ -1474,6 +1521,7 @@ const TOOLKIT_I18N = {
     fr: {
         langMenuTitle: "Langue de l'interface",
         langAutoOs: 'auto OS',
+        domTranslationToggle: "Traduire l'UI IDE",
         ctxTitle: 'Contexte du chat actuel',
         ctxLoading: 'Mise à jour du contexte…',
         ctxCopyCompact: 'Copier /compact',
@@ -1504,6 +1552,7 @@ const TOOLKIT_I18N = {
     uk: {
         langMenuTitle: 'Мова інтерфейсу',
         langAutoOs: 'мова ОС',
+        domTranslationToggle: 'Переклад інтерфейсу IDE',
         ctxTitle: "Памʼять чату",
         ctxLoading: 'Оновлення даних чату…',
         ctxCopyCompact: 'Скопіювати /compact',
@@ -1534,6 +1583,7 @@ const TOOLKIT_I18N = {
     tr: {
         langMenuTitle: 'Arayüz Dili',
         langAutoOs: 'OS oto',
+        domTranslationToggle: 'IDE arayüzünü çevir',
         ctxTitle: 'Mevcut Sohbet Bağlamı',
         ctxLoading: 'Bağlam güncelleniyor…',
         ctxCopyCompact: '/compact kopyala',
