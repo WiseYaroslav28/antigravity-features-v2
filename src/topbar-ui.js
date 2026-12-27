@@ -851,6 +851,33 @@ function initLanguageSwitcher() {
     let hasManualLangSelectionInSession = false;
     let serverLangHydrated = false;
 
+    function syncFromNativeIdeLocale() {
+        try {
+            const raw = typeof getNativeAgyRawLocale === 'function' ? getNativeAgyRawLocale() : '';
+            if (!raw) return;
+            const mapped = normalizeSystemLocaleTag(raw);
+            if (!mapped) {
+                if (typeof window !== 'undefined') delete window.__agy_explicit_widget_lang;
+                void syncDomTranslationState(false);
+                renderLangPillAndMenu();
+                applyToolkitUiTranslations();
+                return;
+            }
+            if (SUPPORTED_LOCALE_CODES.has(mapped)) {
+                if (typeof window !== 'undefined') delete window.__agy_explicit_widget_lang;
+                if (mapped !== getSavedLanguage()) {
+                    void selectLanguage(mapped, { fromNativeIdeSync: true, skipNativeSync: true });
+                } else {
+                    void syncDomTranslationState();
+                    renderLangPillAndMenu();
+                    applyToolkitUiTranslations();
+                }
+            }
+        } catch (e) {}
+    }
+    window.__agy_sync_from_native_ide_locale = syncFromNativeIdeLocale;
+    document.addEventListener('agy-native-i18n-sync-v1', syncFromNativeIdeLocale);
+
     function applyHydratedLangIfIdle(uiLang, preferredLocale) {
         if (hasManualLangSelectionInSession) return;
         if (preferredLocale && preferredLocale !== 'en' && SUPPORTED_LOCALE_CODES.has(preferredLocale)) {
@@ -871,10 +898,17 @@ function initLanguageSwitcher() {
 
     async function selectLanguage(nextLang, opts) {
         const prevLang = getSavedLanguage();
-        if (!(opts && opts.fromServerHydration)) hasManualLangSelectionInSession = true;
+        const isAutomatic = !!(opts && (opts.fromServerHydration || opts.fromNativeIdeSync));
+        if (!isAutomatic) {
+            hasManualLangSelectionInSession = true;
+            if (typeof isUnsupportedNativeAgyLocale === 'function' && isUnsupportedNativeAgyLocale() && typeof window !== 'undefined') {
+                window.__agy_explicit_widget_lang = SUPPORTED_LOCALE_CODES.has(nextLang) ? nextLang : 'en';
+            }
+        }
         const target = setSavedLanguage(nextLang, {
             skipServerSync: !!(opts && opts.fromServerHydration),
-            skipNativeSync: !!(opts && opts.fromServerHydration)
+            skipNativeSync: !!(opts && (opts.fromServerHydration || opts.fromNativeIdeSync || opts.skipNativeSync)),
+            fromNativeIdeSync: !!(opts && opts.fromNativeIdeSync)
         });
         regexTranslationCache.clear();
         renderLangPillAndMenu();
@@ -1715,6 +1749,7 @@ function initLanguageSwitcher() {
             try { document.removeEventListener('click', onLangCaptureClick, true); } catch (e) {}
             try { document.removeEventListener('pointerdown', onOutsidePointerDown, true); } catch (e) {}
             try { document.removeEventListener('keydown', onPopupKeyDown, true); } catch (e) {}
+            try { document.removeEventListener('agy-native-i18n-sync-v1', syncFromNativeIdeLocale); } catch (e) {}
             try { window.removeEventListener('blur', onWindowBlurClosePopup); } catch (e) {}
             if (localTopbarRo) { try { localTopbarRo.disconnect(); } catch (e) {} }
             if (localCornerMo) { try { localCornerMo.disconnect(); } catch (e) {} }
@@ -1751,19 +1786,19 @@ function initLanguageSwitcher() {
 
     // Boot active language cleanly (including lazy-loading non-RU OS auto-detected locales)
     const bootLang = getSavedLanguage();
-    if (bootLang !== 'en') {
+    if (bootLang !== 'en' && (typeof isDomTranslationEnabled !== 'function' || isDomTranslationEnabled())) {
         if (bootLang === 'ru') {
             startObserving();
             translateTree(document.body);
         } else {
             ensureLocaleLoaded(bootLang, (code) => {
-                if (getSavedLanguage() === code) {
+                if (getSavedLanguage() === code && (typeof isDomTranslationEnabled !== 'function' || isDomTranslationEnabled())) {
                     restoreOriginalTree();
                     startObserving();
                     translateTree(document.body);
                 }
             }).then((loaded) => {
-                if (loaded && getSavedLanguage() === bootLang) {
+                if (loaded && getSavedLanguage() === bootLang && (typeof isDomTranslationEnabled !== 'function' || isDomTranslationEnabled())) {
                     startObserving();
                     translateTree(document.body);
                 }

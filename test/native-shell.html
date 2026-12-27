@@ -91,6 +91,12 @@ window.fetch = async (url, opts={}) => {
         return new Response(JSON.stringify({ available:true, convId:side, contextUsed:2300, contextLimit:10000,
             percent:23, model:'Side model' }));
     }
+    if (path==='/locales/de.json') {
+        return new Response(JSON.stringify({ meta: { rev: 99 }, dict: Object.fromEntries(Array.from({ length: 55 }, (_, i) => ['k' + i, 'v' + i])) }));
+    }
+    if (path==='/locales/packs/pack-de.json') {
+        return new Response(JSON.stringify({ meta: { rev: 99 }, templates: [], blocks: {} }));
+    }
     return new Response(JSON.stringify({ok:true,...api[path]}));
 };
 const wait = n => new Promise(r => setTimeout(r,n));
@@ -149,6 +155,24 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
         await click(toggle());
         check(key+' restores the button', getComputedStyle($(selector)).display!=='none');
     }
+    await click(ui('.cm-brand-hdr-left button'));
+    await click(ui('[data-page="languages"]'));
+    check('languages page has AGY DOM toggle and lang pill toggle', !!ui('[data-pref="domTranslationEnabled"]') && !!ui('[data-pref="showLangPill"]'));
+    await click(ui('[data-pref="domTranslationEnabled"]'));
+    check('domTranslationEnabled toggles off via CrossMem settings', window.__agy_toolkit_api.getSettings().domTranslationEnabled === false);
+    await click(ui('[data-pref="domTranslationEnabled"]'));
+    check('domTranslationEnabled toggles back on', window.__agy_toolkit_api.getSettings().domTranslationEnabled === true);
+    document.documentElement.dataset.agyHasNativeI18n = '1';
+    document.documentElement.dataset.agyNativeUiLang = 'de';
+    document.dispatchEvent(new Event('agy-native-i18n-sync-v1'));
+    await wait(100);
+    check('native AGY 2.43+ locale sync switches widget to de', window.__antigravity_get_lang() === 'de');
+    document.documentElement.dataset.agyNativeUiLang = 'pl';
+    document.dispatchEvent(new Event('agy-native-i18n-sync-v1'));
+    await wait(100);
+    check('unsupported native AGY locale (pl) falls back widget cleanly to en', window.__antigravity_get_lang() === 'en');
+    delete document.documentElement.dataset.agyHasNativeI18n;
+    delete document.documentElement.dataset.agyNativeUiLang;
     await click(ui('.cm-brand-hdr-left button'));
     await click(ui('[data-page="connections"]'));
     await click(ui('[data-page="memory"]'));

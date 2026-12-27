@@ -108,3 +108,37 @@ test('Features #7: without ICU, recover CP1251 labels and retain accelerators in
     assert.deepEqual(labels(ipc(menu(['constructor', '__proto__']))), ['constructor', '__proto__']);
     assert.deepEqual(labels(ipc(preload([{ label: bad[0], __agNoRuFallback: true }]))), [bad[0]]);
 });
+
+test('Electron main-process i18n module honors native AntiGravity 2.43+ agy.locale', () => {
+    const os = require('node:os');
+    const helperFrom = source.indexOf('function serializeAsciiJsObject(');
+    const helperTo = source.indexOf('\nfunction ', helperFrom + 10);
+    const mainFrom = source.indexOf('const NATIVE_MAIN_I18N_12 =');
+    const mainTo = source.indexOf('function buildMainI18nModuleSource(', mainFrom);
+    const fnEnd = source.indexOf('\nfunction ', mainTo + 10);
+    assert.ok(helperFrom >= 0 && mainFrom >= 0 && mainTo > mainFrom && fnEnd > mainTo);
+    const genCode = vm.runInNewContext([
+        source.slice(helperFrom, helperTo),
+        source.slice(mainFrom, fnEnd),
+        'buildMainI18nModuleSource()',
+    ].join('\n'), {});
+    const mod = { exports: {} };
+    vm.runInNewContext(genCode, { require, module: mod, exports: mod.exports, process, console });
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-main-i18n-'));
+    const sp = path.join(tmpDir, 'app_storage.json');
+    try {
+        fs.writeFileSync(sp, JSON.stringify({ 'agy.locale': 'ru', agy_ui_lang: 'en' }));
+        mod.exports._resetCacheForTest(sp);
+        assert.equal(mod.exports.getLang(), 'ru');
+
+        fs.writeFileSync(sp, JSON.stringify({ 'agy.locale': 'es-419', agy_ui_lang: 'ru' }));
+        mod.exports._resetCacheForTest(sp);
+        assert.equal(mod.exports.getLang(), 'es');
+
+        fs.writeFileSync(sp, JSON.stringify({ 'agy.locale': 'pl', agy_ui_lang: 'ru' }));
+        mod.exports._resetCacheForTest(sp);
+        assert.equal(mod.exports.getLang(), 'en');
+    } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+});

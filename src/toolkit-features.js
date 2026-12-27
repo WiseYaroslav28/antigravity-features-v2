@@ -88,7 +88,7 @@ const DEFAULT_TOOLKIT_SETTINGS = {
     promptNavEnabled: true,
     quotaEnabled: true,
     hideUpgradeBanner: false,
-    hideLangCapsule: false,
+    hideLangCapsule: true,
     domTranslationEnabled: true,
     smartSearch: true,
     graphEnabled: true,
@@ -4250,6 +4250,7 @@ function initToolkitFeatures() {
             } else {
                 applyToolkitLayoutCss();
             }
+            maybeMigrateCapsuleForNativeI18nOnce();
             return;
         }
 
@@ -4258,7 +4259,36 @@ function initToolkitFeatures() {
             pushToolkitSettingsToServer(getToolkitSettings());
         }
         settingsHydratedFromServer = true;
+        maybeMigrateCapsuleForNativeI18nOnce();
     }
+
+    function maybeMigrateCapsuleForNativeI18nOnce() {
+        try {
+            if (typeof hasNativeAgyI18nRuntime !== 'function' || !hasNativeAgyI18nRuntime()) return;
+            const localDone = (typeof localStorage !== 'undefined') && localStorage.getItem('agy_native_i18n_capsule_migrated_v1') === '1';
+            const nativeDone = (typeof readAgyNativeStorageKey === 'function') && readAgyNativeStorageKey('agy_native_i18n_capsule_migrated_v1') === '1';
+            if (localDone || nativeDone) {
+                if (!localDone && typeof localStorage !== 'undefined') {
+                    try { localStorage.setItem('agy_native_i18n_capsule_migrated_v1', '1'); } catch (e) {}
+                }
+                return;
+            }
+            if (typeof localStorage !== 'undefined') {
+                try { localStorage.setItem('agy_native_i18n_capsule_migrated_v1', '1'); } catch (e) {}
+            }
+            if (typeof writeAgyNativeStorage === 'function') {
+                writeAgyNativeStorage({ agy_native_i18n_capsule_migrated_v1: '1' });
+            }
+            if (!getToolkitSettings().hideLangCapsule) {
+                saveToolkitSettings({ hideLangCapsule: true });
+            }
+        } catch (e) {}
+    }
+
+    const onNativeI18nSyncInToolkit = () => {
+        maybeMigrateCapsuleForNativeI18nOnce();
+    };
+    document.addEventListener('agy-native-i18n-sync-v1', onNativeI18nSyncInToolkit);
 
     function applyNativeStorageSnapshot(items) {
         if (!items || typeof items !== 'object') return;
@@ -4302,12 +4332,17 @@ function initToolkitFeatures() {
                 }
             } catch (e) {}
         }
-        // 3) Hydrate manual language selection
-        if (typeof window.__agy_apply_hydrated_lang === 'function' && (items.agy_ui_lang || items.agy_pref_locale)) {
+        // 3) Hydrate manual language selection or follow native AntiGravity 2.43+ agy.locale
+        if (typeof items['agy.locale'] === 'string' && items['agy.locale'].trim() && typeof window.__agy_sync_from_native_ide_locale === 'function') {
+            try {
+                window.__agy_sync_from_native_ide_locale();
+            } catch (e) {}
+        } else if (typeof window.__agy_apply_hydrated_lang === 'function' && (items.agy_ui_lang || items.agy_pref_locale)) {
             try {
                 window.__agy_apply_hydrated_lang(items.agy_ui_lang || null, items.agy_pref_locale || null);
             } catch (e) {}
         }
+        maybeMigrateCapsuleForNativeI18nOnce();
         // 4) Hydrate auto-update & update-channel preferences across Electron dynamic-port restarts
         if (typeof window.__agy_apply_hydrated_update_prefs === 'function' && (items.agy_auto_update != null || items.agy_update_channel != null)) {
             try {
@@ -5151,6 +5186,7 @@ function initToolkitFeatures() {
             }
             try { document.removeEventListener('scroll', onDocumentScrollCapture, true); } catch (e) {}
             try { document.removeEventListener('agy-native-storage-loaded-v3', onNativeStorageBridgeLoaded); } catch (e) {}
+            try { document.removeEventListener('agy-native-i18n-sync-v1', onNativeI18nSyncInToolkit); } catch (e) {}
             try { document.removeEventListener('pointermove', onChatPointerMove); } catch (e) {}
             try { window.removeEventListener('resize', scheduleOverlayUpdate); } catch (e) {}
             try { window.removeEventListener('popstate', handleConversationRouteChange); } catch (e) {}

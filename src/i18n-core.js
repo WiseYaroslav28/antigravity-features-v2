@@ -219,11 +219,75 @@ function detectSystemLocale() {
 
 const DETECTED_OS_LOCALE = detectSystemLocale();
 
+function hasNativeAgyI18nRuntime() {
+    try {
+        if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyHasNativeI18n === '1') {
+            return true;
+        }
+        if (typeof window !== 'undefined' && window.chrome && window.chrome.i18n && typeof window.chrome.i18n.getUILanguage === 'function') {
+            return true;
+        }
+        if (readAgyNativeStorageKey('agy.locale')) {
+            return true;
+        }
+    } catch (e) {}
+    return false;
+}
+
+function getNativeAgyRawLocale() {
+    try {
+        let raw = '';
+        if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyNativeUiLang) {
+            raw = String(document.documentElement.dataset.agyNativeUiLang || '').trim();
+        }
+        if (!raw && typeof window !== 'undefined' && window.chrome && window.chrome.i18n && typeof window.chrome.i18n.getUILanguage === 'function') {
+            raw = String(window.chrome.i18n.getUILanguage() || '').trim();
+        }
+        if (!raw) {
+            raw = String(readAgyNativeStorageKey('agy.locale') || '').trim();
+        }
+        if (!raw || raw.toLowerCase() === 'auto') return '';
+        return raw;
+    } catch (e) {}
+    return '';
+}
+
+function isUnsupportedNativeAgyLocale() {
+    const raw = getNativeAgyRawLocale();
+    if (!raw) return false;
+    return normalizeSystemLocaleTag(raw) === null;
+}
+
 function getSavedLanguage() {
     try {
         if (window !== window.top && window.__antigravity_subframe_lang) {
             if (SUPPORTED_LOCALE_CODES.has(window.__antigravity_subframe_lang)) {
                 return window.__antigravity_subframe_lang;
+            }
+        }
+    } catch (e) {}
+    try {
+        const nativeRaw = getNativeAgyRawLocale();
+        if (nativeRaw) {
+            const mapped = normalizeSystemLocaleTag(nativeRaw);
+            if (!mapped) {
+                if (typeof window !== 'undefined' && window.__agy_explicit_widget_lang && SUPPORTED_LOCALE_CODES.has(window.__agy_explicit_widget_lang)) {
+                    return window.__agy_explicit_widget_lang;
+                }
+                return 'en';
+            }
+            if (SUPPORTED_LOCALE_CODES.has(mapped)) {
+                const lastSeenNative = (typeof localStorage !== 'undefined') ? localStorage.getItem('antigravity_last_native_locale') : null;
+                if (lastSeenNative !== mapped) {
+                    try {
+                        if (typeof localStorage !== 'undefined') {
+                            localStorage.setItem('antigravity_last_native_locale', mapped);
+                            localStorage.setItem('antigravity_ui_lang', mapped);
+                            localStorage.setItem('antigravity_lang', mapped);
+                        }
+                    } catch (e) {}
+                    return mapped;
+                }
             }
         }
     } catch (e) {}
@@ -309,10 +373,12 @@ function getPreferredNonEnLanguage() {
 function setSavedLanguage(lang, opts) {
     const safeLang = SUPPORTED_LOCALE_CODES.has(lang) ? lang : 'en';
     const skipServerSync = !!(opts && opts.skipServerSync);
+    const skipNativeSync = !!(opts && (opts.skipNativeSync || opts.fromNativeIdeSync));
     try {
         if (typeof localStorage !== 'undefined') {
             localStorage.setItem('antigravity_ui_lang', safeLang);
             localStorage.setItem('antigravity_lang', safeLang);
+            localStorage.setItem('antigravity_last_native_locale', safeLang);
             if (safeLang !== 'en') {
                 localStorage.setItem('antigravity_preferred_locale', safeLang);
             }
@@ -323,7 +389,7 @@ function setSavedLanguage(lang, opts) {
             writeAgyCookie('agy_pref_locale', safeLang);
             nativePatch.agy_pref_locale = safeLang;
         }
-        if (!(opts && opts.skipNativeSync)) {
+        if (!skipNativeSync) {
             writeAgyNativeStorage(nativePatch);
         }
         window.name = 'antigravity_lang=' + safeLang;
@@ -343,6 +409,9 @@ function setSavedLanguage(lang, opts) {
 
 // Проверяет, включён ли DOM-перевод интерфейса AntiGravity (при отключении остаётся нативный язык IDE)
 function isDomTranslationEnabled() {
+    try {
+        if (isUnsupportedNativeAgyLocale()) return false;
+    } catch (e) {}
     try {
         if (typeof window !== 'undefined' && window.__agy_toolkit_api && typeof window.__agy_toolkit_api.getSettings === 'function') {
             return window.__agy_toolkit_api.getSettings().domTranslationEnabled !== false;
