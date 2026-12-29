@@ -60,18 +60,26 @@ test('Issue #42: user_ports ESM, CJS, browser i18n-core, and CrossMem produce bi
   assert.equal(seenAgyPorts.size, cases.length);
 });
 
-test('Issue #42: AntiGravity Features HTTP daemon steps past foreign OS user on port collision without exiting', async (t) => {
+test('Issue #42: AntiGravity Features HTTP daemon steps past foreign OS user on port collision without exiting', {
+  skip: !fs.existsSync(path.join(ROOT, 'node_modules', '@modelcontextprotocol', 'sdk')),
+}, async (t) => {
   const userEnvB = { USERNAME: 'CollisionBob', USERDOMAIN: 'MULTIHOST' };
-  const userKeyB = agyPorts.resolveOsUserKey({ platform: 'win32', env: userEnvB });
-  const slot0 = agyPorts.computeUserPortSetForStep(userKeyB, 0);
-  const slot1 = agyPorts.computeUserPortSetForStep(userKeyB, 1);
+  const runtimeEnv = {
+    USERNAME: userEnvB.USERNAME,
+    USERDOMAIN: userEnvB.USERDOMAIN,
+    USER: userEnvB.USERNAME,
+    LOGNAME: userEnvB.USERNAME,
+  };
+  const userKeyRuntime = agyPorts.resolveOsUserKey({ platform: process.platform, env: runtimeEnv });
+  const expectedRuntimeSlot0 = agyPorts.computeUserPortSetForStep(userKeyRuntime, 0);
+  const expectedRuntimeSlot1 = agyPorts.computeUserPortSetForStep(userKeyRuntime, 1);
   const foreignOwnerId = agyPorts.computeOwnerIdFromKey('win32:multihost\\collisionalice');
 
-  // Occupy User B's primary slot0.agyPort with a foreign OS user's AGY server
+  // Occupy User B's primary slot0.agyPort BEFORE spawning User B's daemon
   const foreignServer = http.createServer((req, res) => {
     if (req.url && req.url.startsWith('/status')) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ version: '5.8.27', ownerId: foreignOwnerId, port: slot0.agyPort }));
+      res.end(JSON.stringify({ version: '5.8.27', ownerId: foreignOwnerId, port: expectedRuntimeSlot0.agyPort }));
       return;
     }
     res.writeHead(404);
@@ -79,7 +87,7 @@ test('Issue #42: AntiGravity Features HTTP daemon steps past foreign OS user on 
   });
   await new Promise((resolve, reject) => {
     foreignServer.once('error', reject);
-    foreignServer.listen(slot0.agyPort, '127.0.0.1', resolve);
+    foreignServer.listen(expectedRuntimeSlot0.agyPort, '127.0.0.1', resolve);
   });
   t.after(() => new Promise((r) => foreignServer.close(r)));
 
@@ -97,45 +105,10 @@ test('Issue #42: AntiGravity Features HTTP daemon steps past foreign OS user on 
       CROSSMEM_FIXED_DEFAULT_PORTS: '',
       AGY_FIXED_DEFAULT_PORTS: '',
       AGY_CONTROL_PORT: '',
-      USERNAME: userEnvB.USERNAME,
-      USERDOMAIN: userEnvB.USERDOMAIN,
-      USER: userEnvB.USERNAME,
-      LOGNAME: userEnvB.USERNAME,
+      ...runtimeEnv,
     },
   });
   t.after(() => { try { child.kill(); } catch {} });
-
-  // Wait for User B's daemon to step to slot1 (or any step > 0) and respond with User B's ownerId
-  const userKeyRuntime = agyPorts.resolveOsUserKey({
-    platform: process.platform,
-    env: {
-      USERNAME: userEnvB.USERNAME,
-      USERDOMAIN: userEnvB.USERDOMAIN,
-      USER: userEnvB.USERNAME,
-      LOGNAME: userEnvB.USERNAME,
-    },
-  });
-  const expectedRuntimeSlot0 = agyPorts.computeUserPortSetForStep(userKeyRuntime, 0);
-  const expectedRuntimeSlot1 = agyPorts.computeUserPortSetForStep(userKeyRuntime, 1);
-
-  // On non-win32 CI (Linux/macOS), foreignServer occupied win32 slot0 unless we bind runtime slot0 too
-  let runtimeBlocker = null;
-  if (expectedRuntimeSlot0.agyPort !== slot0.agyPort) {
-    runtimeBlocker = http.createServer((req, res) => {
-      if (req.url && req.url.startsWith('/status')) {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ version: '5.8.27', ownerId: foreignOwnerId, port: expectedRuntimeSlot0.agyPort }));
-        return;
-      }
-      res.writeHead(404);
-      res.end();
-    });
-    await new Promise((resolve, reject) => {
-      runtimeBlocker.once('error', reject);
-      runtimeBlocker.listen(expectedRuntimeSlot0.agyPort, '127.0.0.1', resolve);
-    });
-    t.after(() => new Promise((r) => runtimeBlocker.close(r)));
-  }
 
   let statusB = null;
   const deadline = Date.now() + 7000;
