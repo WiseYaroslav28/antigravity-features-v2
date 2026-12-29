@@ -5,6 +5,173 @@ const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_
 const AGY_LOCALE_CACHE_REV = 16;
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
 
+// Per-OS-user isolated localhost ports (Issue #42): bit-identical FNV-1a math to user_ports.js.
+// Falls back to legacy 39228/39229 in pure browser shells without Electron process.env or __AGY_RUNTIME_PORTS__.
+function __agyFnv1a32(input) {
+    const str = String(input || '');
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+}
+
+function __agyComputeOwnerId(userKey) {
+    const norm = String(userKey || '').trim();
+    if (!norm) return 'legacy-default';
+    return __agyFnv1a32('cm-owner-a:' + norm).toString(16).padStart(8, '0')
+        + __agyFnv1a32('cm-owner-b:' + norm).toString(16).padStart(8, '0');
+}
+
+function __agyComputeUserPortSet(userKey, step) {
+    const norm = String(userKey || '').trim();
+    if (!norm) {
+        return { agyPort: 39228, corePort: 39229, ownerId: 'legacy-default', userKey: '', step: 0, isLegacy: true };
+    }
+    const baseSlot = __agyFnv1a32('crossmem-ports-v1:' + norm) % 1000;
+    const cleanStep = Math.max(0, Math.floor(Number(step) || 0));
+    const slot = (baseSlot + (cleanStep % 1000)) % 1000;
+    const basePort = 39300 + slot * 10;
+    return {
+        agyPort: basePort,
+        corePort: basePort + 1,
+        ownerId: __agyComputeOwnerId(norm),
+        userKey: norm,
+        step: cleanStep,
+        isLegacy: false,
+    };
+}
+
+function __agyResolveBrowserUserKey() {
+    try {
+        if (typeof window !== 'undefined' && window.__AGY_RUNTIME_PORTS__ && typeof window.__AGY_RUNTIME_PORTS__.userKey === 'string' && window.__AGY_RUNTIME_PORTS__.userKey.trim()) {
+            return window.__AGY_RUNTIME_PORTS__.userKey.trim();
+        }
+        if (typeof process !== 'undefined' && process && process.env) {
+            const env = process.env;
+            if (env.CROSSMEM_FIXED_DEFAULT_PORTS === '1' || env.AGY_FIXED_DEFAULT_PORTS === '1') return '';
+            const plat = process.platform || '';
+            if (plat === 'win32') {
+                const up = String(env.USERPROFILE || '').replace(/[\\/]+$/, '');
+                const upBase = up.slice(Math.max(up.lastIndexOf('\\'), up.lastIndexOf('/')) + 1);
+                const u = String(env.USERNAME || upBase || '').trim().toLowerCase();
+                const d = String(env.USERDOMAIN || '').trim().toLowerCase();
+                if (u) return d ? ('win32:' + d + '\\' + u) : ('win32:' + u);
+            } else if (plat) {
+                const hp = String(env.HOME || '').replace(/\/+$/, '');
+                const hpBase = hp.slice(hp.lastIndexOf('/') + 1);
+                const u = String(env.USER || env.LOGNAME || hpBase || '').trim();
+                if (u) return plat + ':' + u;
+            }
+        }
+    } catch (e) {}
+    return '';
+}
+
+const __agyPortState = (() => {
+    let runtime = null;
+    try {
+        if (typeof window !== 'undefined' && window.__AGY_RUNTIME_PORTS__ && typeof window.__AGY_RUNTIME_PORTS__ === 'object') {
+            runtime = window.__AGY_RUNTIME_PORTS__;
+        } else if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyRuntimePorts) {
+            runtime = JSON.parse(document.documentElement.dataset.agyRuntimePorts);
+        }
+    } catch (e) {}
+    const userKey = (runtime && typeof runtime.userKey === 'string' && runtime.userKey.trim())
+        ? runtime.userKey.trim()
+        : __agyResolveBrowserUserKey();
+    const base = __agyComputeUserPortSet(userKey, 0);
+    let agyPort = (runtime && Number(runtime.agyPort) >= 1024 && Number(runtime.agyPort) <= 65535) ? Number(runtime.agyPort) : base.agyPort;
+    let corePort = (runtime && Number(runtime.corePort) >= 1024 && Number(runtime.corePort) <= 65535) ? Number(runtime.corePort) : base.corePort;
+    const ownerId = (runtime && typeof runtime.ownerId === 'string' && runtime.ownerId.trim()) ? runtime.ownerId.trim() : base.ownerId;
+    try {
+        if (typeof process !== 'undefined' && process && process.env) {
+            if (Number(process.env.AGY_CONTROL_PORT) >= 1024) agyPort = Number(process.env.AGY_CONTROL_PORT);
+            if (Number(process.env.CROSSMEM_DAEMON_PORT) >= 1024) corePort = Number(process.env.CROSSMEM_DAEMON_PORT);
+        }
+    } catch (e) {}
+    const state = { agyPort, corePort, ownerId, userKey, step: 0 };
+    try {
+        if (typeof window !== 'undefined') window.__AGY_RUNTIME_PORTS__ = Object.assign({}, state);
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.dataset.agyRuntimePorts = JSON.stringify(state);
+        }
+    } catch (e) {}
+    return state;
+})();
+
+function getAgyHostOrigin() {
+    return 'http://127.0.0.1:' + __agyPortState.agyPort;
+}
+
+function getAgyCoreOrigin() {
+    return 'http://127.0.0.1:' + __agyPortState.corePort;
+}
+
+function __agySyncRuntimePortsOut() {
+    try {
+        const snap = {
+            agyPort: __agyPortState.agyPort,
+            corePort: __agyPortState.corePort,
+            ownerId: __agyPortState.ownerId,
+            userKey: __agyPortState.userKey,
+        };
+        if (typeof window !== 'undefined') window.__AGY_RUNTIME_PORTS__ = snap;
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.dataset.agyRuntimePorts = JSON.stringify(snap);
+        }
+    } catch (e) {}
+}
+
+let __agyStepProbePromise = null;
+async function __agyStepCandidatePorts(maxProbes = 6) {
+    if (!__agyPortState.userKey || !__agyPortState.ownerId || __agyPortState.ownerId === 'legacy-default') return false;
+    if (__agyStepProbePromise) return __agyStepProbePromise;
+    __agyStepProbePromise = (async () => {
+        try {
+            for (let step = 0; step < maxProbes; step++) {
+                const cand = __agyComputeUserPortSet(__agyPortState.userKey, step);
+                try {
+                    const r = await fetch('http://127.0.0.1:' + cand.agyPort + '/status?internal=1', { cache: 'no-store' });
+                    if (!r.ok) continue;
+                    const data = await r.json().catch(() => null);
+                    if (!data || typeof data.version !== 'string') continue;
+                    if (data.ownerId && data.ownerId !== 'legacy-default' && data.ownerId !== __agyPortState.ownerId) continue;
+                    const changed = (__agyPortState.agyPort !== cand.agyPort)
+                        || (Number(data.corePort) >= 1024 && __agyPortState.corePort !== Number(data.corePort));
+                    __agyPortState.agyPort = cand.agyPort;
+                    __agyPortState.corePort = (Number(data.corePort) >= 1024 && Number(data.corePort) <= 65535)
+                        ? Number(data.corePort)
+                        : cand.corePort;
+                    __agyPortState.step = step;
+                    __agySyncRuntimePortsOut();
+                    return changed || step > 0;
+                } catch (e) {}
+            }
+            return false;
+        } finally {
+            __agyStepProbePromise = null;
+        }
+    })();
+    return __agyStepProbePromise;
+}
+
+if (typeof window !== 'undefined') {
+    window.__agy_get_host_origin = getAgyHostOrigin;
+    window.__agy_get_core_origin = getAgyCoreOrigin;
+    window.__agy_get_expected_owner_id = () => __agyPortState.ownerId;
+    window.__agy_set_core_port = (port) => {
+        const p = Number(port);
+        if (Number.isInteger(p) && p >= 1024 && p <= 65535 && __agyPortState.corePort !== p) {
+            __agyPortState.corePort = p;
+            __agySyncRuntimePortsOut();
+        }
+    };
+    window.__agy_step_candidate_ports = __agyStepCandidatePorts;
+    window.__agy_compute_user_ports = __agyComputeUserPortSet;
+}
+
 // Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
 // Survives random localhost ports, macOS & Windows restarts, and works even without HTTP/cookies.
 function getDirectNativeStorageApi() {
@@ -399,7 +566,7 @@ function setSavedLanguage(lang, opts) {
             const payload = { uiLang: safeLang };
             if (safeLang !== 'en') payload.preferredLocale = safeLang;
             // Zero-preflight GET request (never blocked by Chromium Private Network Access / CORS preflight)
-            fetch('http://127.0.0.1:39228/set-toolkit-settings?data=' + encodeURIComponent(JSON.stringify(payload)), {
+            fetch(getAgyHostOrigin() + '/set-toolkit-settings?data=' + encodeURIComponent(JSON.stringify(payload)), {
                 cache: 'no-store'
             }).catch(() => {});
         } catch (e) {}
@@ -563,7 +730,7 @@ async function ensureLocaleLoaded(langCode, onFreshLoaded) {
 
         // Fetch fresh locale pack from local HTTP daemon first, then GitHub raw fallback
         const urls = [
-            `http://127.0.0.1:39228/locales/${encodeURIComponent(langCode)}.json?rev=${AGY_LOCALE_CACHE_REV}`,
+            `${getAgyHostOrigin()}/locales/${encodeURIComponent(langCode)}.json?rev=${AGY_LOCALE_CACHE_REV}`,
             `https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/locales/${encodeURIComponent(langCode)}.json?rev=${AGY_LOCALE_CACHE_REV}`
         ];
         for (const url of urls) {
@@ -834,7 +1001,7 @@ async function ensurePackLoaded(langCode, onFreshLoaded) {
         // Fetch strictly through local HTTP daemon (which handles disk cache + release/raw download);
         // never poll githubusercontent.com directly from the renderer shell.
         const urls = [
-            `http://127.0.0.1:39228/locales/packs/${assetName}?rev=${AGY_LOCALE_CACHE_REV}`
+            `${getAgyHostOrigin()}/locales/packs/${assetName}?rev=${AGY_LOCALE_CACHE_REV}`
         ];
         for (const url of urls) {
             try {

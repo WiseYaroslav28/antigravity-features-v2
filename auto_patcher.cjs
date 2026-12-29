@@ -1577,16 +1577,27 @@ if (!window.__antigravity_translation_initialized) {
         if (__agProto === 'https:' || __agProto === 'http:' || __agProto === 'vscode-file:' || __agProto === 'antigravity-ide:') {
             window.__antigravity_force_shell = true;
         }
-        window.__antigravity_open_external = (url) => electron_1.ipcRenderer.invoke('shell:open-external', url);
-        window.__antigravity_reload_subframes = (code) => electron_1.ipcRenderer.invoke('ag-loc:hot-reload-subframes', code);
-        window.__antigravity_reload_main = (code) => electron_1.ipcRenderer.invoke('ag-loc:hot-reload-main', code);
-        window.__antigravity_set_portal_overlay = (open) => electron_1.ipcRenderer.invoke('wcv:set-portal-overlay-open', !!open);
-        window.__antigravity_on_wcv_zorder = (cb) => { const h = (_e, p) => { try { cb(p); } catch (e) {} }; electron_1.ipcRenderer.on('wcv:z-order-changed', h); return () => electron_1.ipcRenderer.removeListener('wcv:z-order-changed', h); };
+        window.__antigravity_open_external = (url) => typeof electron_1 !== 'undefined' ? electron_1.ipcRenderer.invoke('shell:open-external', url) : undefined;
+        window.__antigravity_reload_subframes = (code) => typeof electron_1 !== 'undefined' ? electron_1.ipcRenderer.invoke('ag-loc:hot-reload-subframes', code) : undefined;
+        window.__antigravity_reload_main = (code) => typeof electron_1 !== 'undefined' ? electron_1.ipcRenderer.invoke('ag-loc:hot-reload-main', code) : undefined;
+        window.__antigravity_set_portal_overlay = (open) => typeof electron_1 !== 'undefined' ? electron_1.ipcRenderer.invoke('wcv:set-portal-overlay-open', !!open) : undefined;
+        window.__antigravity_on_wcv_zorder = (cb) => { if (typeof electron_1 === 'undefined') return () => {}; const h = (_e, p) => { try { cb(p); } catch (e) {} }; electron_1.ipcRenderer.on('wcv:z-order-changed', h); return () => electron_1.ipcRenderer.removeListener('wcv:z-order-changed', h); };
         window.__antigravity_native_storage = {
-            getItemsSync: () => { try { return electron_1.ipcRenderer.sendSync('storage:get-items-sync') || {}; } catch (e) { return {}; } },
-            getItems: () => electron_1.ipcRenderer.invoke('storage:get-items'),
-            updateItems: (changes) => electron_1.ipcRenderer.invoke('storage:update-items', changes)
+            getItemsSync: () => { try { return typeof electron_1 !== 'undefined' ? (electron_1.ipcRenderer.sendSync('storage:get-items-sync') || {}) : {}; } catch (e) { return {}; } },
+            getItems: () => typeof electron_1 !== 'undefined' ? electron_1.ipcRenderer.invoke('storage:get-items') : Promise.resolve({}),
+            updateItems: (changes) => typeof electron_1 !== 'undefined' ? electron_1.ipcRenderer.invoke('storage:update-items', changes) : Promise.resolve()
         };
+        try {
+            if (!window.__AGY_RUNTIME_PORTS__ && typeof electron_1 !== 'undefined' && electron_1.ipcRenderer && typeof electron_1.ipcRenderer.sendSync === 'function') {
+                const __up = electron_1.ipcRenderer.sendSync('ag-loc:get-user-ports-sync');
+                if (__up && typeof __up === 'object' && Number(__up.agyPort) >= 1024) {
+                    window.__AGY_RUNTIME_PORTS__ = __up;
+                    if (typeof document !== 'undefined' && document.documentElement) {
+                        document.documentElement.dataset.agyRuntimePorts = JSON.stringify(__up);
+                    }
+                }
+            }
+        } catch (e) {}
         ${localizationCode}
         window.__antigravity_translation_success = true;
     } catch(e) {
@@ -1690,6 +1701,64 @@ if (!window.__antigravity_translation_initialized) {
 
 // BEGIN ANTIGRAVITY HTTP HOT-RELOAD IPC PATCH
 try {
+    const __agResolveMainUserPorts = () => {
+        try {
+            const osMod = require('os');
+            const fsMod = require('fs');
+            const pathMod = require('path');
+            const env = process.env || {};
+            const fnv = (s) => { let h = 0x811c9dc5; const str = String(s || ''); for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; };
+            const isAlive = (pid) => { const n = Number(pid); if (!Number.isInteger(n) || n <= 0) return false; try { process.kill(n, 0); return true; } catch (e) { return !!(e && e.code === 'EPERM'); } };
+            const fixed = env.CROSSMEM_FIXED_DEFAULT_PORTS === '1' || env.AGY_FIXED_DEFAULT_PORTS === '1';
+            let userKey = '';
+            if (!fixed) {
+                let osUser = '';
+                try { osUser = String(osMod.userInfo().username || '').trim(); } catch (e) {}
+                if (process.platform === 'win32') {
+                    const u = String(env.USERNAME || osUser || pathMod.basename(env.USERPROFILE || osMod.homedir() || '')).trim().toLowerCase();
+                    const d = String(env.USERDOMAIN || '').trim().toLowerCase();
+                    if (u) userKey = d ? ('win32:' + d + '\\\\' + u) : ('win32:' + u);
+                } else {
+                    const u = String(env.USER || env.LOGNAME || osUser || pathMod.basename(env.HOME || osMod.homedir() || '')).trim();
+                    if (u) userKey = process.platform + ':' + u;
+                }
+            }
+            const ownerId = userKey ? (fnv('cm-owner-a:' + userKey).toString(16).padStart(8, '0') + fnv('cm-owner-b:' + userKey).toString(16).padStart(8, '0')) : 'legacy-default';
+            const slot = userKey ? (fnv('crossmem-ports-v1:' + userKey) % 1000) : -1;
+            let agyPort = slot >= 0 ? (39300 + slot * 10) : 39228;
+            let corePort = slot >= 0 ? (39300 + slot * 10 + 1) : 39229;
+            const locksDir = pathMod.join(env.CROSSMEM_HOME || pathMod.join(osMod.homedir(), '.crossmem'), 'locks');
+            try {
+                const upFile = pathMod.join(locksDir, 'user-ports.json');
+                if (fsMod.existsSync(upFile)) {
+                    const up = JSON.parse(fsMod.readFileSync(upFile, 'utf8'));
+                    if (up && (!up.ownerId || ownerId === 'legacy-default' || up.ownerId === ownerId)) {
+                        if (Number(up.agyPort) >= 1024 && isAlive(up.agyPid)) agyPort = Number(up.agyPort);
+                        if (Number(up.corePort) >= 1024 && isAlive(up.corePid)) corePort = Number(up.corePort);
+                    }
+                }
+            } catch (e) {}
+            try {
+                const cdFile = pathMod.join(locksDir, 'core-daemon.json');
+                if (fsMod.existsSync(cdFile)) {
+                    const cd = JSON.parse(fsMod.readFileSync(cdFile, 'utf8'));
+                    if (cd && (!cd.ownerId || ownerId === 'legacy-default' || cd.ownerId === ownerId) && Number(cd.port) >= 1024 && isAlive(cd.pid)) {
+                        corePort = Number(cd.port);
+                    }
+                }
+            } catch (e) {}
+            if (Number(env.AGY_CONTROL_PORT) >= 1024) agyPort = Number(env.AGY_CONTROL_PORT);
+            if (Number(env.CROSSMEM_DAEMON_PORT) >= 1024) corePort = Number(env.CROSSMEM_DAEMON_PORT);
+            return { agyPort, corePort, ownerId, userKey };
+        } catch (e) {
+            return { agyPort: 39228, corePort: 39229, ownerId: 'legacy-default', userKey: '' };
+        }
+    };
+    global.__agResolveMainUserPorts = __agResolveMainUserPorts;
+    electron_1.ipcMain.removeAllListeners('ag-loc:get-user-ports-sync');
+    electron_1.ipcMain.on('ag-loc:get-user-ports-sync', (event) => {
+        event.returnValue = __agResolveMainUserPorts();
+    });
     const isTrustedAgHubUrl = (u) => typeof u === 'string' && (
         /^https?:\\/\\/(?:127\\.0\\.0\\.1|localhost):\\d+\\//.test(u) ||
         u.startsWith('vscode-file://') ||
@@ -1706,13 +1775,14 @@ try {
         try {
             const rootFrame = event?.sender?.mainFrame;
             if (rootFrame && Array.isArray(rootFrame.framesInSubtree)) {
+                const __upPrefix = 'window.__AGY_RUNTIME_PORTS__=' + JSON.stringify(__agResolveMainUserPorts()) + ';';
                 for (const frame of rootFrame.framesInSubtree) {
                     if (!frame || frame === rootFrame || frame.isDestroyed?.()) continue;
                     const fUrl = frame.url || '';
                     if (fUrl.startsWith('plugin://') || fUrl.startsWith('vscode-webview://')) {
                         try {
                             const __subLang = (typeof __agM18n !== 'undefined' && __agM18n.getLang) ? __agM18n.getLang() : '';
-                            const __prefix = __subLang ? ('window.__antigravity_subframe_lang=' + JSON.stringify(__subLang) + ';') : '';
+                            const __prefix = __upPrefix + (__subLang ? ('window.__antigravity_subframe_lang=' + JSON.stringify(__subLang) + ';') : '');
                             await frame.executeJavaScript(__prefix + code);
                             reloaded++;
                         } catch (e) {}
@@ -1730,7 +1800,8 @@ try {
         global.__antigravity_cached_subframe_loc = code;
         try {
             if (event?.sender && !event.sender.isDestroyed?.()) {
-                await event.sender.executeJavaScript(code);
+                const __upPrefix = 'window.__AGY_RUNTIME_PORTS__=' + JSON.stringify(__agResolveMainUserPorts()) + ';';
+                await event.sender.executeJavaScript(__upPrefix + code);
                 return { ok: true };
             }
         } catch (e) {
@@ -1998,7 +2069,8 @@ try {
             }
             if (global.__antigravity_cached_subframe_loc) {
                 const __subLang = (typeof __agM18n !== 'undefined' && __agM18n.getLang) ? __agM18n.getLang() : '';
-                const __prefix = __subLang ? ('window.__antigravity_subframe_lang=' + JSON.stringify(__subLang) + ';') : '';
+                const __subPorts = (typeof global.__agResolveMainUserPorts === 'function') ? ('window.__AGY_RUNTIME_PORTS__=' + JSON.stringify(global.__agResolveMainUserPorts()) + ';') : '';
+                const __prefix = __subPorts + (__subLang ? ('window.__antigravity_subframe_lang=' + JSON.stringify(__subLang) + ';') : '');
                 void frame.executeJavaScript(__prefix + global.__antigravity_cached_subframe_loc).catch(() => {});
             }
         } catch (e) {}

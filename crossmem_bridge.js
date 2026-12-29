@@ -4,11 +4,26 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
+import {
+  isForeignOwnerId,
+  resolveActiveCoreDaemonPort,
+  resolveUserPorts,
+} from './user_ports.js';
 
 export const CROSSMEM_REPO = 'WiseYaroslav28/crossmem';
 
-export const CROSSMEM_UI_PORT = 39229;
+export const CROSSMEM_UI_PORT = resolveUserPorts().corePort;
 export const CROSSMEM_UI_URL = `http://127.0.0.1:${CROSSMEM_UI_PORT}`;
+
+const CURRENT_OWNER_ID = resolveUserPorts().ownerId;
+
+export function getCrossmemUiPort() {
+  return resolveActiveCoreDaemonPort();
+}
+
+export function getCrossmemUiUrl() {
+  return `http://127.0.0.1:${getCrossmemUiPort()}`;
+}
 
 let spawnedUiChild = null;
 let startPromise = null;
@@ -98,7 +113,7 @@ export function runCrossmemPostInstall(toolkitDir, opts = {}) {
         timeout: timeoutMs,
       });
 
-  const summary = { ok: true, setup: false, index: false, daemon: false, wizardOpened: false, errors: [] };
+  const summary = { ok: true, setup: false, index: false, daemon: false, wizardOpened: false, corePort: getCrossmemUiPort(), errors: [] };
   const tryStep = (name, args, timeoutMs) => {
     try {
       const out = String(runStep(args, timeoutMs) || '');
@@ -113,6 +128,7 @@ export function runCrossmemPostInstall(toolkitDir, opts = {}) {
   tryStep('setup', ['setup'], 35_000);
   tryStep('index', ['index'], 60_000);
   tryStep('daemon', ['daemon', 'start'], 20_000);
+  summary.corePort = getCrossmemUiPort();
 
   const allowOpen = opts.interactive !== false
     && opts.openWizard !== false
@@ -334,29 +350,44 @@ export async function syncCrossmemFromRelease(toolkitDir, targetVersion, logFn =
       }
     } catch {}
 
-    // On Windows, a running CrossMem Core Daemon (:39229) holds file handles inside crossmem-bundle/
-    // and causes fs.renameSync to fail with EPERM. Politely stop Core first so handles release cleanly.
+    // On Windows, a running CrossMem Core Daemon holds file handles inside crossmem-bundle/
+    // and causes fs.renameSync to fail with EPERM. Politely stop only OUR user's Core first.
     const existingNm = path.join(bundleDir, 'node_modules');
     const hadNm = fs.existsSync(existingNm);
     let stoppedCoreForSwap = false;
     if (process.platform === 'win32' && fs.existsSync(bundleDir)) {
+      const uiUrl = getCrossmemUiUrl();
       try {
-        const stopCtrl = new AbortController();
-        const stopTimer = setTimeout(() => stopCtrl.abort(), 900);
+        let sameOwnerRunning = false;
         try {
-          const stopRes = await fetch('http://127.0.0.1:39229/api/daemon/stop', { method: 'POST', signal: stopCtrl.signal });
-          if (stopRes.ok) stoppedCoreForSwap = true;
-        } finally {
-          clearTimeout(stopTimer);
-        }
-        const waitUntil = Date.now() + 1400;
-        while (Date.now() < waitUntil) {
-          await new Promise((r) => setTimeout(r, 140));
+          const preH = await fetch(`${uiUrl}/api/daemon/health`, { signal: AbortSignal.timeout(450) });
+          if (preH.ok) {
+            const hd = await preH.json().catch(() => null);
+            sameOwnerRunning = Boolean(hd?.ok && !isForeignOwnerId(hd.ownerId, CURRENT_OWNER_ID));
+          }
+        } catch {}
+        if (sameOwnerRunning) {
+          const stopCtrl = new AbortController();
+          const stopTimer = setTimeout(() => stopCtrl.abort(), 900);
           try {
-            const h = await fetch('http://127.0.0.1:39229/api/daemon/health', { signal: AbortSignal.timeout(250) });
-            if (!h.ok) break;
-          } catch {
-            break;
+            const stopRes = await fetch(`${uiUrl}/api/daemon/stop`, {
+              method: 'POST',
+              headers: { 'x-crossmem-owner': CURRENT_OWNER_ID },
+              signal: stopCtrl.signal,
+            });
+            if (stopRes.ok) stoppedCoreForSwap = true;
+          } finally {
+            clearTimeout(stopTimer);
+          }
+          const waitUntil = Date.now() + 1400;
+          while (Date.now() < waitUntil) {
+            await new Promise((r) => setTimeout(r, 140));
+            try {
+              const h = await fetch(`${uiUrl}/api/daemon/health`, { signal: AbortSignal.timeout(250) });
+              if (!h.ok) break;
+            } catch {
+              break;
+            }
           }
         }
       } catch {}
@@ -518,7 +549,7 @@ export function getCrossmemLocalSnapshot(toolkitDir) {
     dbExists: fs.existsSync(dbPath),
     dbSizeMb: 0,
     providerMode,
-    uiUrl: CROSSMEM_UI_URL,
+    uiUrl: getCrossmemUiUrl(),
     stats: { sessions: 0, messages: 0, cards: 0, media: 0, bySource: {} },
   };
 
@@ -542,7 +573,7 @@ export async function getCrossmemDetailedStatus(toolkitDir) {
   try {
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), 700);
-    const r = await fetch(`${CROSSMEM_UI_URL}/api/status`, { signal: ctrl.signal });
+    const r = await fetch(`${getCrossmemUiUrl()}/api/status`, { signal: ctrl.signal });
     clearTimeout(tid);
     if (r.ok) {
       const d = await r.json();
@@ -596,11 +627,15 @@ export async function getCrossmemDetailedStatus(toolkitDir) {
 
 async function pingUi(timeoutMs = 600) {
   try {
+    const uiUrl = getCrossmemUiUrl();
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), timeoutMs);
-    const r = await fetch(`${CROSSMEM_UI_URL}/api/status`, { signal: ctrl.signal });
+    const r = await fetch(`${uiUrl}/api/daemon/health`, { signal: ctrl.signal });
     clearTimeout(tid);
-    return r.ok;
+    if (!r.ok) return false;
+    const d = await r.json().catch(() => null);
+    if (d && d.ok && !isForeignOwnerId(d.ownerId, CURRENT_OWNER_ID)) return true;
+    return false;
   } catch {
     return false;
   }
@@ -612,7 +647,7 @@ export async function ensureCrossmemWebUi(toolkitDir) {
     return { ok: false, error: 'CrossMem module not found locally.' };
   }
   if (await pingUi(500)) {
-    return { ok: true, url: CROSSMEM_UI_URL, startedNow: false };
+    return { ok: true, url: getCrossmemUiUrl(), startedNow: false };
   }
   if (startPromise) return startPromise;
   const [nMaj, nMin] = String(process.versions?.node || '0.0').split('.').map((n) => parseInt(n, 10) || 0);
@@ -621,7 +656,7 @@ export async function ensureCrossmemWebUi(toolkitDir) {
   }
 
   startPromise = (async () => {
-    const child = spawn(process.execPath, [loc.bin, 'ui', '--port', String(CROSSMEM_UI_PORT)], {
+    const child = spawn(process.execPath, [loc.bin, 'ui'], {
       cwd: loc.root,
       detached: true,
       stdio: 'ignore',
@@ -639,10 +674,10 @@ export async function ensureCrossmemWebUi(toolkitDir) {
     for (let i = 0; i < 16; i++) {
       await new Promise((r) => setTimeout(r, 180));
       if (await pingUi(400)) {
-        return { ok: true, url: CROSSMEM_UI_URL, startedNow: true };
+        return { ok: true, url: getCrossmemUiUrl(), startedNow: true };
       }
     }
-    return { ok: false, error: 'Timed out starting CrossMem local Web UI on 127.0.0.1:39229.' };
+    return { ok: false, error: `Timed out starting CrossMem local Web UI on ${getCrossmemUiUrl()}.` };
   })().finally(() => {
     startPromise = null;
   });
@@ -2161,7 +2196,7 @@ let lastCoreOwner = null;
 async function daemonWatcher() {
   if (process.env.CROSSMEM_NO_AUTO_SYNC === '1') return { started: false, lastOutcome: 'disabled' };
   try {
-    const r = await fetch(CROSSMEM_UI_URL + '/api/daemon/health', { signal: AbortSignal.timeout(1800) });
+    const r = await fetch(getCrossmemUiUrl() + '/api/daemon/health', { signal: AbortSignal.timeout(1800) });
     const data = r.ok && await r.json();
     if (data?.ok && data.daemon === 'crossmem-core' && Object.hasOwn(data, 'chronicleWatcher')) {
       // null is an explicit opt-out. Old daemons do not expose this field.
@@ -2510,7 +2545,6 @@ export async function startCrossmemCoreDaemonLease(toolkitDir, logFn = null, opt
       // delegates ownership, so old clients retain their existing worker.
       const delegate = process.env.CROSSMEM_NO_AUTO_SYNC !== '1' && /^antigravity-features(?:-|$)/.test(kind);
       const client = cm.startCoreDaemonLeaseClient({
-        port: CROSSMEM_UI_PORT,
         binScript: loc.bin,
         clientKind: delegate ? kind.replace(/^antigravity-features(?:-core)?-?/, 'antigravity-features-core-') : kind,
         host: 'agy',
@@ -2520,7 +2554,7 @@ export async function startCrossmemCoreDaemonLease(toolkitDir, logFn = null, opt
       activeCoreDaemonLease = client;
       const first = await client.ready;
       if (first?.ok && typeof logFn === 'function') {
-        logFn(`[CrossMem Core] Lease active on 127.0.0.1:${CROSSMEM_UI_PORT} (daemonPid=${first.daemonPid || '?'}, activeLeases=${first.activeLeases || 1})`);
+        logFn(`[CrossMem Core] Lease active on 127.0.0.1:${client.getState().port || getCrossmemUiPort()} (daemonPid=${first.daemonPid || '?'}, activeLeases=${first.activeLeases || 1})`);
       }
       return { ok: Boolean(first?.ok), clientId: client.clientId, ...client.getState() };
     }
@@ -2552,11 +2586,10 @@ export async function ensureCrossmemCoreDaemon(toolkitDir, logFn = null) {
     const cm = await loadCrossmemModule(toolkitDir);
     if (cm && typeof cm.ensureCoreDaemonRunning === 'function') {
       const res = await cm.ensureCoreDaemonRunning({
-        port: CROSSMEM_UI_PORT,
         binScript: loc.bin,
       });
       if (res?.ok && !res.alreadyRunning && typeof logFn === 'function') {
-        logFn(`[CrossMem Core] Started unified daemon on 127.0.0.1:${res.port || CROSSMEM_UI_PORT} (pid=${res.pid || res.spawnedPid || '?'})`);
+        logFn(`[CrossMem Core] Started unified daemon on 127.0.0.1:${res.port || getCrossmemUiPort()} (pid=${res.pid || res.spawnedPid || '?'})`);
       }
       return res;
     }
@@ -2571,15 +2604,17 @@ export async function ensureCrossmemCoreDaemon(toolkitDir, logFn = null) {
  * live Codex 5h/1w quota, and shared cross-IDE bookmark summary.
  */
 export async function getCrossmemCoreDaemonInfo(toolkitDir) {
-  let health = { running: false, port: CROSSMEM_UI_PORT };
+  const uiPort = getCrossmemUiPort();
+  const uiUrl = `http://127.0.0.1:${uiPort}`;
+  let health = { running: false, port: uiPort };
   try {
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), 1200);
-    const r = await fetch(`${CROSSMEM_UI_URL}/api/daemon/health`, { signal: ctrl.signal });
+    const r = await fetch(`${uiUrl}/api/daemon/health`, { signal: ctrl.signal });
     clearTimeout(tid);
     if (r.ok) {
       const d = await r.json().catch(() => null);
-      if (d?.ok && d.daemon === 'crossmem-core') {
+      if (d?.ok && d.daemon === 'crossmem-core' && !isForeignOwnerId(d.ownerId, CURRENT_OWNER_ID)) {
         health = { running: true, ...d };
       }
     }
@@ -2590,7 +2625,7 @@ export async function getCrossmemCoreDaemonInfo(toolkitDir) {
     try {
       const ctrl = new AbortController();
       const tid = setTimeout(() => ctrl.abort(), 1200);
-      const r = await fetch(`${CROSSMEM_UI_URL}/api/quota?source=codex`, { signal: ctrl.signal });
+      const r = await fetch(`${uiUrl}/api/quota?source=codex`, { signal: ctrl.signal });
       clearTimeout(tid);
       if (r.ok) codexQuota = await r.json().catch(() => codexQuota);
     } catch {}
@@ -2629,7 +2664,7 @@ export async function getCrossmemBookmarks(toolkitDir, opts = {}) {
   try {
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), 1200);
-    const r = await fetch(`${CROSSMEM_UI_URL}/api/bookmarks${qs.toString() ? `?${qs.toString()}` : ''}`, { signal: ctrl.signal });
+    const r = await fetch(`${getCrossmemUiUrl()}/api/bookmarks${qs.toString() ? `?${qs.toString()}` : ''}`, { signal: ctrl.signal });
     clearTimeout(tid);
     if (r.ok) return await r.json();
   } catch {}

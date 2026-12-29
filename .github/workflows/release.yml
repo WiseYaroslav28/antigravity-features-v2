@@ -46,7 +46,7 @@ jobs:
           node build.cjs --offline --check
           export CROSSMEM_TEST_CHROMIUM="$(command -v google-chrome)"
           test -x "$CROSSMEM_TEST_CHROMIUM"
-          node --test test/shared-ui.test.cjs test/server-memory.test.mjs test/context-events.test.mjs test/context-menu-encoding.test.cjs test/release-packaging.test.cjs test/i18n-guard.test.cjs test/packs-and-blocks.test.cjs test/windows-console.test.cjs
+          node --test test/shared-ui.test.cjs test/server-memory.test.mjs test/context-events.test.mjs test/context-menu-encoding.test.cjs test/release-packaging.test.cjs test/i18n-guard.test.cjs test/packs-and-blocks.test.cjs test/windows-console.test.cjs test/multi-user-ports.test.mjs
 
       - name: Validate JavaScript & Locale JSON syntax
         run: |
@@ -54,6 +54,8 @@ jobs:
           node --check auto_patcher.cjs
           node --check index.js
           node --check crossmem_bridge.js
+          node --check user_ports.js
+          node --check user_ports.cjs
           node -e '
             const fs = require("fs");
             JSON.parse(fs.readFileSync("modules.json", "utf8"));

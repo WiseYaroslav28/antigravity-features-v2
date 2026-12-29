@@ -217,7 +217,7 @@ function pushToolkitSettingsToServer(patch) {
     void flushWrite(AGY_TOOLKIT_PENDING_SYNC_KEY, pending => {
         const toolkitSettings = pending === 1 ? getToolkitSettings() : pending;
         const encoded = encodeURIComponent(JSON.stringify({ toolkitSettings }));
-        return fetch('http://127.0.0.1:39228/set-toolkit-settings?data=' + encoded, { cache: 'no-store' });
+        return fetch(getAgyHostOrigin() + '/set-toolkit-settings?data=' + encoded, { cache: 'no-store' });
     });
 }
 
@@ -532,7 +532,7 @@ async function exportActiveChatMarkdown(opts = {}) {
 
     if (convId) {
         try {
-            const resp = await fetch('http://127.0.0.1:39228/export-chat?convId=' + encodeURIComponent(convId), { cache: 'no-store' });
+            const resp = await fetch(getAgyHostOrigin() + '/export-chat?convId=' + encodeURIComponent(convId), { cache: 'no-store' });
             if (resp.ok) {
                 const txt = await resp.text();
                 if (txt && txt.trim().length > 20) md = txt;
@@ -1174,7 +1174,7 @@ function initToolkitFeatures() {
         }
         try {
             const query = new URLSearchParams({ host: 'agy', parentId, convId, since: String(Date.now()) });
-            const stream = sub.stream = new EventSource('http://127.0.0.1:39228/api/context-events?' + query);
+            const stream = sub.stream = new EventSource(getAgyHostOrigin() + '/api/context-events?' + query);
             stream.onopen = () => {
                 if (!current() || sub.retry) return;
                 sub.connected = true;
@@ -1294,7 +1294,7 @@ function initToolkitFeatures() {
         const request = sideRequest = new AbortController();
         lastSideChatsPollTs = now;
         try {
-            const r = await fetch('http://127.0.0.1:39228/api/side-chats?parentId=' + encodeURIComponent(mainId), { cache: 'no-store', signal: request.signal });
+            const r = await fetch(getAgyHostOrigin() + '/api/side-chats?parentId=' + encodeURIComponent(mainId), { cache: 'no-store', signal: request.signal });
             if (!r.ok) return;
             const data = await r.json();
             if (request !== sideRequest || getUrlConversationId() !== mainId || data?.ok === false ||
@@ -1740,8 +1740,8 @@ function initToolkitFeatures() {
         const reqPromise = (async () => {
             try {
                 const url = force
-                    ? 'http://127.0.0.1:39228/quota-usage?force=1&cb=' + Date.now()
-                    : 'http://127.0.0.1:39228/quota-usage?cb=' + Date.now();
+                    ? getAgyHostOrigin() + '/quota-usage?force=1&cb=' + Date.now()
+                    : getAgyHostOrigin() + '/quota-usage?cb=' + Date.now();
                 const resp = await fetch(url, { cache: 'no-store' });
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
                 const data = await resp.json();
@@ -2263,7 +2263,7 @@ function initToolkitFeatures() {
         ctxChrLastConvId = convId;
         try {
             const qs = '?convId=' + encodeURIComponent(convId) + '&projectKey=current&badge=1';
-            const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle' + qs, { cache: 'no-store', signal:req.signal });
+            const r = await fetch(getAgyHostOrigin() + '/api/crossmem/chronicle' + qs, { cache: 'no-store', signal:req.signal });
             const d = await r.json();
             if (req !== chrRequest || contextDisposed) return;
             if (!r.ok || !d.ok) throw new Error(d?.error || ('HTTP ' + r.status));
@@ -2359,7 +2359,7 @@ function initToolkitFeatures() {
             try {
                 let code = typeof window.__antigravity_last_loc_code === 'string' ? window.__antigravity_last_loc_code : '';
                 if (!code || code.length < 50000 || !code.includes('agy-native-storage-write-v3')) {
-                    const resp = await fetch('http://127.0.0.1:39228/localization.js?bridge=3&cb=' + Date.now(), { cache: 'no-store' });
+                    const resp = await fetch(getAgyHostOrigin() + '/localization.js?bridge=3&cb=' + Date.now(), { cache: 'no-store' });
                     if (!resp.ok) return false;
                     code = await resp.text();
                 }
@@ -2561,7 +2561,7 @@ function initToolkitFeatures() {
         welcomeCard.hide();
         syncNativePortalOverlay();
         try {
-            fetch('http://127.0.0.1:39229/api/ui-prefs', {
+            fetch(getAgyCoreOrigin() + '/api/ui-prefs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -2594,7 +2594,7 @@ function initToolkitFeatures() {
         cancelStarPromptTimers();
         saveToolkitSettings({ starPromptDone: true });
         try {
-            fetch('http://127.0.0.1:39229/api/ui-prefs', {
+            fetch(getAgyCoreOrigin() + '/api/ui-prefs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ starPromptDone: true }),
@@ -3012,7 +3012,7 @@ function initToolkitFeatures() {
         const request = contextRequest = new AbortController();
         const startedAt = Date.now();
         try {
-            const resp = await fetch('http://127.0.0.1:39228/context-usage?convId=' + encodeURIComponent(convId), { cache: 'no-store', signal: request.signal });
+            const resp = await fetch(getAgyHostOrigin() + '/context-usage?convId=' + encodeURIComponent(convId), { cache: 'no-store', signal: request.signal });
             if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return;
             if (!resp.ok) {
                 isLoadingContext = false;
@@ -3090,11 +3090,11 @@ function initToolkitFeatures() {
             try { localStorage.removeItem(AGY_BOOKMARKS_PENDING_SYNC_KEY); } catch {}
         },
         async receive() {
-            const res = await fetch('http://127.0.0.1:39228/bookmarks', { cache: 'no-store', signal: AbortSignal.timeout(3800) });
+            const res = await fetch(getAgyHostOrigin() + '/bookmarks', { cache: 'no-store', signal: AbortSignal.timeout(3800) });
             return res.ok ? res.json() : null;
         },
         async send(data) {
-            const res = await fetch('http://127.0.0.1:39228/bookmarks', {
+            const res = await fetch(getAgyHostOrigin() + '/bookmarks', {
                 method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(data), signal: AbortSignal.timeout(3800),
             });
@@ -4388,7 +4388,7 @@ function initToolkitFeatures() {
         let okAny = false;
         if (!settingsHydratedFromServer) {
             try {
-                const resp = await fetch('http://127.0.0.1:39228/toolkit-settings', { cache: 'no-store' });
+                const resp = await fetch(getAgyHostOrigin() + '/toolkit-settings', { cache: 'no-store' });
                 if (resp.ok) {
                     const data = await resp.json();
                     if (!settingsHydratedFromServer) reconcileToolkitSettingsFromServer(data.toolkitSettings, !!data.hasSaved, !!data.authoritative);
