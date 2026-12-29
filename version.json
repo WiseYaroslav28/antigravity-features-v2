@@ -1,7 +1,7 @@
 {
   "version": "5.8.27",
   "crossmemVersion": "1.12.32",
-  "channel": "stable",
+  "channel": "beta",
   "backendApiVersion": 28,
   "releasedAt": "2026-12-30T00:45:00.000Z",
   "changelog": "AntiGravity Features v5.8.27 (со встроенным CrossMem v1.12.32). 1) Изоляция локальных портов по пользователям ОС (тикет #42): каждый аккаунт Windows, macOS и Linux получает собственный детерминированный блок портов (39300..49299) с проверкой ownerId и автоматическим сдвигом при коллизии, что устраняет конфликты на многопользовательских машинах и серверах (включая общий app.asar в /Applications и /usr/share). 2) Встроенный CrossMem обновлён до стабильной v1.12.32 (тикет #18): добавлены автопробуждение Core Daemon при диагностике и ремонте из MCP App, точная проверка локальной Ollama через /api/tags, извлечение reasoning_content и thinking, а также надёжное создание ярлыков Codex в Windows.",
