@@ -177,7 +177,7 @@ let legacyCompatServer = null;
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 28; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 29; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -5977,12 +5977,14 @@ function onControlServerListening() {
     agyPid: process.pid,
   });
   log(`Control HTTP server listening on 127.0.0.1:${CONTROL_PORT} (pid=${process.pid}, daemon=${IS_HTTP_DAEMON}, owner=${CURRENT_OWNER_ID})`);
-  // Seamless one-session hot-reload bridge when upgrading live from <=5.8.26 (which polled :39228)
+  // Seamless best-effort hot-reload bridge on legacy port 39228 so un-restarted <=5.8.26 windows
+  // can fetch /status and /localization.js to switch live onto CONTROL_PORT (silently skipped on EADDRINUSE).
   if (
     !legacyCompatServer
     && !IS_TEST_MINIMAL
+    && process.env.AGY_NO_LEGACY_BRIDGE !== '1'
+    && (!EXPLICIT_CONTROL_PORT || EXPLICIT_CONTROL_PORT === USER_PORTS.agyPort)
     && CONTROL_PORT !== 39228
-    && String(process.env.AGY_HANDOFF_FROM_VER || '').trim()
   ) {
     try {
       const reqListener = controlServer.listeners('request')[0];
@@ -6142,6 +6144,27 @@ if (!IS_HEADLESS_SUBAGENT_CALL) {
 // Fast SHA-256 hash comparison: verifies if app.asar is already our patched version with zero file scanning
 let __lastAsarStatSig = '';
 let __lastUnpatchedBuildSig = '';
+let __lastInputsRebuildSig = '';
+let __patchInputHashCache = { sig: '', patcherSha256: '', locSha256: '' };
+
+function getCurrentPatchInputHashes() {
+  try {
+    const patcherPath = path.join(__dirname, 'auto_patcher.cjs');
+    const locPath = path.join(__dirname, 'localization_injected.js');
+    const pStat = fs.existsSync(patcherPath) ? fs.statSync(patcherPath) : null;
+    const lStat = fs.existsSync(locPath) ? fs.statSync(locPath) : null;
+    const sig = `${pStat ? `${pStat.size}:${Math.trunc(pStat.mtimeMs)}` : ''}|${lStat ? `${lStat.size}:${Math.trunc(lStat.mtimeMs)}` : ''}`;
+    if (sig && __patchInputHashCache.sig === sig) {
+      return { patcherSha256: __patchInputHashCache.patcherSha256, locSha256: __patchInputHashCache.locSha256 };
+    }
+    const patcherSha256 = pStat ? crypto.createHash('sha256').update(fs.readFileSync(patcherPath)).digest('hex') : '';
+    const locSha256 = lStat ? crypto.createHash('sha256').update(fs.readFileSync(locPath)).digest('hex') : '';
+    __patchInputHashCache = { sig, patcherSha256, locSha256 };
+    return { patcherSha256, locSha256 };
+  } catch {
+    return { patcherSha256: '', locSha256: '' };
+  }
+}
 
 function checkAsarHashAndAutoBuildPatch(opts = {}) {
   const trigger = String(opts?.trigger || 'boot');
@@ -6156,21 +6179,44 @@ function checkAsarHashAndAutoBuildPatch(opts = {}) {
       } catch(e) {}
     }
 
+    const inputHashes = getCurrentPatchInputHashes();
+    const inputSig = `${inputHashes.patcherSha256}:${inputHashes.locSha256}`;
+    const inputsOutdated = Boolean(
+      savedHash && (
+        (inputHashes.patcherSha256 && savedHash.patcherSha256 && savedHash.patcherSha256 !== inputHashes.patcherSha256)
+        || (inputHashes.locSha256 && savedHash.locSha256 && savedHash.locSha256 !== inputHashes.locSha256)
+      )
+    );
+
     const stats = fs.statSync(ASAR_PATH);
     const curSig = `${stats.size}:${Math.trunc(stats.mtimeMs)}`;
     __lastAsarStatSig = curSig;
-    if (savedHash && savedHash.size === stats.size) {
+    if (savedHash && savedHash.size === stats.size && !inputsOutdated) {
       pendingPatchToApply = false;
       __lastUnpatchedBuildSig = '';
+      __lastInputsRebuildSig = '';
+      return;
+    }
+
+    if (inputsOutdated && savedHash && savedHash.size === stats.size) {
+      pendingPatchToApply = false;
+      if (__lastInputsRebuildSig !== inputSig) {
+        __lastInputsRebuildSig = inputSig;
+        log(`Updated auto_patcher.cjs / localization_injected.js detected (trigger=${trigger}); rebuilding app.asar.patched in background...`);
+        rebuildPatchedAsarInBackground(false);
+      } else if (fs.existsSync(path.join(__dirname, 'app.asar.patched'))) {
+        spawnExitPatcher();
+      }
       return;
     }
 
     const currentBuffer = fs.readFileSync(ASAR_PATH);
     const currentHash = crypto.createHash('sha256').update(currentBuffer).digest('hex');
 
-    if (savedHash && savedHash.sha256 === currentHash) {
+    if (savedHash && savedHash.sha256 === currentHash && !inputsOutdated) {
       pendingPatchToApply = false;
       __lastUnpatchedBuildSig = '';
+      __lastInputsRebuildSig = '';
       return;
     }
 
@@ -6179,6 +6225,16 @@ function checkAsarHashAndAutoBuildPatch(opts = {}) {
       pendingPatchToApply = false;
       __lastUnpatchedBuildSig = '';
       const patchedPath = path.join(__dirname, 'app.asar.patched');
+      if (inputsOutdated) {
+        if (__lastInputsRebuildSig !== inputSig) {
+          __lastInputsRebuildSig = inputSig;
+          log(`Patched app.asar is behind updated auto_patcher.cjs / localization_injected.js (trigger=${trigger}); rebuilding app.asar.patched...`);
+          rebuildPatchedAsarInBackground(false);
+        } else if (fs.existsSync(patchedPath)) {
+          spawnExitPatcher();
+        }
+        return;
+      }
       if (fs.existsSync(patchedPath)) {
         if (trigger === 'boot') {
           log(`app.asar already contains localization patch; arming silent exit-patcher to sync latest app.asar.patched on close...`);

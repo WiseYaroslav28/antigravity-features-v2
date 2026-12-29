@@ -1092,6 +1092,7 @@ function initToolkitFeatures() {
     document.body.appendChild(bmPopover);
 
     let lastContextData = null;
+    let contextFetchFailed = false;
     let activeConvId = getActiveConversationId();
     let isLoadingContext = !!activeConvId;
     let ctxReqSeq = 0;
@@ -1104,19 +1105,45 @@ function initToolkitFeatures() {
         openSmartCompactPopover(document.getElementById('agy-ctx-mini-bar'));
     }, true);
 
+    function adoptCoreContextUsage(convId, cu) {
+        if (!convId || convId !== getActiveConversationId() || !cu || !cu.available) return false;
+        const used = Number(cu.tokensUsed ?? cu.contextUsed ?? 0);
+        const limit = Number(cu.contextLimit || 0);
+        const pct = Number.isFinite(Number(cu.percent))
+            ? Math.max(0, Math.min(100, Math.round(Number(cu.percent))))
+            : (limit > 0 ? Math.max(0, Math.min(100, Math.round((used / limit) * 100))) : 0);
+        lastContextData = {
+            available: true,
+            convId,
+            percent: pct,
+            contextUsed: used,
+            contextLimit: limit,
+            model: cu.modelName || cu.model || '',
+            limitEstimated: !!cu.limitEstimated,
+            limitUnknown: !!cu.limitUnknown,
+            hasExactTokens: cu.hasExactTokens !== false,
+        };
+        contextFetchFailed = false;
+        isLoadingContext = false;
+        renderContextMiniBar();
+        return true;
+    }
+
     function renderContextMiniBar() {
         const el = document.getElementById('agy-ctx-mini-bar');
         if (!el) return;
         const cfg = getToolkitSettings();
         const convId = getActiveConversationId();
         const data = lastContextData?.convId === convId && lastContextData;
-        const visible = !!(cfg.contextEnabled && cfg.contextShowMiniBar && convId && (isLoadingContext || data?.available));
+        const visible = !!(cfg.contextEnabled && cfg.contextShowMiniBar && convId && (isLoadingContext || data?.available || contextFetchFailed));
         el.classList.toggle('visible', visible);
         if (visible) {
             const chat = window.__agy_crossmem_panel?.knownTitle?.(convId);
-            const title = isLoadingContext ? tk('ctxLoading') : [
+            const title = isLoadingContext ? tk('ctxLoading') : data?.available ? [
                 chat, isViewingBtwBranch() && '/btw',
                 tk('ctxTitle') + ' ' + data.percent + '% (' + formatCompactTokens(data.contextUsed) + ' / ' + formatCompactTokens(data.contextLimit) + ')'
+            ].filter(Boolean).join(' · ') : [
+                chat, isViewingBtwBranch() && '/btw', tk('ctxTitle')
             ].filter(Boolean).join(' · ');
             desktop.paintMeter(el, { percent:data?.percent, threshold:cfg.contextThreshold, title,
                 loading:isLoadingContext, unavailable:!data?.available,
@@ -3011,10 +3038,41 @@ function initToolkitFeatures() {
         }
         const request = contextRequest = new AbortController();
         const startedAt = Date.now();
+        const tryCoreFallback = async () => {
+            try {
+                const coreResp = await fetch(getAgyCoreOrigin() + '/api/status?host=agy&session=' + encodeURIComponent('agy:' + convId), { cache: 'no-store', signal: request.signal });
+                if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return true;
+                if (!coreResp.ok) return false;
+                const coreData = await coreResp.json();
+                if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return true;
+                if (coreData?.runtimePorts && typeof window.__agy_adopt_runtime_ports === 'function') {
+                    window.__agy_adopt_runtime_ports(coreData.runtimePorts);
+                }
+                if (coreData?.contextUsage?.available) {
+                    adoptCoreContextUsage(convId, coreData.contextUsage);
+                    window.__agy_crossmem_panel?.refreshContext();
+                    maybeTriggerThresholdToast(lastContextData);
+                    return true;
+                }
+                if (coreData?.ok) {
+                    contextFetchFailed = false;
+                    isLoadingContext = false;
+                    lastContextData = { convId, available: false };
+                    renderContextMiniBar();
+                    window.__agy_crossmem_panel?.refreshContext();
+                    return true;
+                }
+                return false;
+            } catch {
+                return false;
+            }
+        };
         try {
             const resp = await fetch(getAgyHostOrigin() + '/context-usage?convId=' + encodeURIComponent(convId), { cache: 'no-store', signal: request.signal });
             if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return;
             if (!resp.ok) {
+                if (await tryCoreFallback()) return;
+                contextFetchFailed = true;
                 isLoadingContext = false;
                 renderContextMiniBar();
                 window.__agy_crossmem_panel?.refreshContext();
@@ -3028,6 +3086,7 @@ function initToolkitFeatures() {
                 }
             }
             if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return;
+            contextFetchFailed = false;
             isLoadingContext = false;
             lastContextData = data?.convId === convId ? data : null;
             renderContextMiniBar();
@@ -3040,6 +3099,9 @@ function initToolkitFeatures() {
             if (lastContextData) maybeScheduleQuotaOnContextGrowth(lastContextData);
         } catch (e) {
             if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return;
+            if (e && e.name === 'AbortError') return;
+            if (await tryCoreFallback()) return;
+            contextFetchFailed = true;
             isLoadingContext = false;
             renderContextMiniBar();
             window.__agy_crossmem_panel?.refreshContext();
@@ -3252,6 +3314,7 @@ function initToolkitFeatures() {
         window.__agy_crossmem_panel?.onRouteChange();
         activeConvId = nextConvId;
         lastContextData = null;
+        contextFetchFailed = false;
         ctxReqSeq++;
         hoveredMsgItem = null;
         bmHoverBtn.classList.remove('visible');
@@ -4856,6 +4919,7 @@ function initToolkitFeatures() {
     // Expose clean API for topbar-ui.js
     window.__agy_toolkit_api = {
         isChatBusy,
+        adoptCoreContextUsage,
         openSearchHit,
         canRevealCompact() {
             if (isAnyAgyPopupOpen() || hasVisibleBlockingModal()) return false;

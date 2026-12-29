@@ -168,6 +168,34 @@ if (typeof window !== 'undefined') {
             __agySyncRuntimePortsOut();
         }
     };
+    window.__agy_adopt_runtime_ports = (rp) => {
+        if (!rp || typeof rp !== 'object') return false;
+        const incomingOwner = typeof rp.ownerId === 'string' ? rp.ownerId.trim() : '';
+        if (__agyPortState.ownerId && __agyPortState.ownerId !== 'legacy-default'
+            && incomingOwner && incomingOwner !== 'legacy-default'
+            && incomingOwner !== __agyPortState.ownerId) {
+            return false;
+        }
+        let changed = false;
+        const nextAgy = Number(rp.agyPort);
+        if (Number.isInteger(nextAgy) && nextAgy >= 1024 && nextAgy <= 65535 && __agyPortState.agyPort !== nextAgy) {
+            __agyPortState.agyPort = nextAgy;
+            changed = true;
+        }
+        const nextCore = Number(rp.corePort);
+        if (Number.isInteger(nextCore) && nextCore >= 1024 && nextCore <= 65535 && __agyPortState.corePort !== nextCore) {
+            __agyPortState.corePort = nextCore;
+            changed = true;
+        }
+        if (incomingOwner && (!__agyPortState.ownerId || __agyPortState.ownerId === 'legacy-default')) {
+            __agyPortState.ownerId = incomingOwner;
+        }
+        if (changed) {
+            __agySyncRuntimePortsOut();
+            try { window.dispatchEvent(new Event('agy-host-changed')); } catch (e) {}
+        }
+        return changed;
+    };
     window.__agy_step_candidate_ports = __agyStepCandidatePorts;
     window.__agy_compute_user_ports = __agyComputeUserPortSet;
 }

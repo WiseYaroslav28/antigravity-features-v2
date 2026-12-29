@@ -1331,6 +1331,16 @@ function initLanguageSwitcher() {
 
     const panel = mountAgyCrossmemPanel({
         isChatBusy: () => window.__agy_toolkit_api?.isChatBusy?.(),
+        isHostOffline: () => !sshStatusBlocked && statusFailStreak >= 2,
+        reconnectHost: async () => {
+            statusFailStreak = 0;
+            await checkUpdateStatus();
+            if (!sshStatusBlocked && statusFailStreak === 0) {
+                window.__agy_toolkit_api?.refreshChatContext?.();
+                return true;
+            }
+            return false;
+        },
         toolkit: window.__agy_toolkit_api, getActiveConversationId, getUrlConversationId,
         getSavedLanguage, isViewingBtwBranch, exportActiveChatMarkdown, tk,
         openExternalUrl, selectLanguage, saveUpdatePrefs, updateState,
@@ -1679,6 +1689,23 @@ function initLanguageSwitcher() {
                     readUpdateStatus._retried = false;
                     if (stepped && !controlDisposed) return readUpdateStatus(signal);
                 }
+            }
+            if (!reachedHost && !readUpdateStatus._coreProbed && typeof getAgyCoreOrigin === 'function'
+                && typeof window !== 'undefined' && typeof window.__agy_adopt_runtime_ports === 'function') {
+                readUpdateStatus._coreProbed = true;
+                let adopted = false;
+                try {
+                    const cr = await fetch(getAgyCoreOrigin() + '/api/status?host=agy', { cache: 'no-store', signal });
+                    if (cr && cr.ok) {
+                        const coreSt = await cr.json().catch(() => null);
+                        if (coreSt && coreSt.runtimePorts) {
+                            adopted = Boolean(window.__agy_adopt_runtime_ports(coreSt.runtimePorts));
+                        }
+                    }
+                } catch {} finally {
+                    readUpdateStatus._coreProbed = false;
+                }
+                if (adopted && !controlDisposed) return readUpdateStatus(signal);
             }
             sshStatusBlocked = !reachedHost && !!panel.remoteSsh;
             if (sshStatusBlocked) panel.setHostReachable?.(false);

@@ -143,3 +143,17 @@ test('Issue #42: AntiGravity Features HTTP daemon steps past foreign OS user on 
   assert.ok(locText.includes(`"agyPort":${expectedRuntimeSlot1.agyPort}`));
   assert.ok(locText.includes(`"ownerId":"${expectedRuntimeSlot0.ownerId}"`));
 });
+
+test('Live upgrade resilience: checkAsarHashAndAutoBuildPatch tracks patcherSha256/locSha256, :39228 bridge stays active, and bundle supports runtime port adoption + Core context fallback', () => {
+  const indexSrc = fs.readFileSync(path.join(ROOT, 'index.js'), 'utf8');
+  assert.ok(indexSrc.includes('function getCurrentPatchInputHashes()'), 'index.js must hash auto_patcher.cjs and localization_injected.js');
+  assert.ok(indexSrc.includes('savedHash.patcherSha256 !== inputHashes.patcherSha256'), 'checkAsarHashAndAutoBuildPatch must detect updated auto_patcher.cjs');
+  assert.ok(indexSrc.includes('savedHash.locSha256 !== inputHashes.locSha256'), 'checkAsarHashAndAutoBuildPatch must detect updated localization_injected.js');
+  assert.ok(indexSrc.includes('EXPLICIT_CONTROL_PORT === USER_PORTS.agyPort') && indexSrc.includes('CONTROL_PORT !== 39228'), ':39228 compat bridge must not require AGY_HANDOFF_FROM_VER');
+
+  const bundleSrc = fs.readFileSync(path.join(ROOT, 'localization_injected.js'), 'utf8');
+  assert.ok(bundleSrc.includes('window.__agy_adopt_runtime_ports ='), 'bundle must expose __agy_adopt_runtime_ports');
+  assert.ok(bundleSrc.includes("'/api/status?host=agy&session='"), 'pollContextUsage must fall back to Core Daemon /api/status');
+  assert.ok(bundleSrc.includes('adoptCoreContextUsage'), 'toolkit API must expose adoptCoreContextUsage');
+  assert.ok(bundleSrc.includes('agyHostOfflineSum'), 'bundled CrossMem UI must include localized host-offline diagnostic message');
+});
