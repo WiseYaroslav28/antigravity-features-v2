@@ -79,8 +79,16 @@ import {
   stopCrossmemCoreDaemonLease,
   getCrossmemCoreDaemonInfo,
   getCrossmemBookmarks,
+  getCrossmemUiPort,
   mirrorBookmarksStoreToCrossmem
 } from "./crossmem_bridge.js";
+import {
+  getCandidateUserPortSets,
+  isForeignOwnerId,
+  resolveActiveAgyDaemonPort,
+  resolveUserPorts,
+  writeActiveUserPortsLock,
+} from "./user_ports.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -157,11 +165,19 @@ const IS_HTTP_DAEMON = (
 const IS_TEST_MINIMAL = CLI_ARGS.includes('--test-minimal') || process.env.AGY_TEST_MINIMAL === '1';
 const WATCH_PID = Math.max(0, parseInt(readCliArgValue('--watch-pid') || process.env.AGY_WATCH_PID || '0', 10) || 0);
 const watchedParentPids = new Set(WATCH_PID > 0 ? [WATCH_PID] : []);
-const CONTROL_PORT = Math.max(1024, Math.min(65535, parseInt(readCliArgValue('--port') || process.env.AGY_CONTROL_PORT || '39228', 10) || 39228));
+const USER_PORTS = resolveUserPorts();
+const CURRENT_OWNER_ID = USER_PORTS.ownerId;
+const EXPLICIT_CONTROL_PORT = parseInt(readCliArgValue('--port') || process.env.AGY_CONTROL_PORT || '0', 10) || 0;
+const CONTROL_PORT_CANDIDATES = EXPLICIT_CONTROL_PORT > 0
+  ? [Math.max(1024, Math.min(65535, EXPLICIT_CONTROL_PORT))]
+  : [...new Set([resolveActiveAgyDaemonPort(), ...getCandidateUserPortSets({}, 8).map((c) => c.agyPort)])];
+let __controlPortCandidateIdx = 0;
+let CONTROL_PORT = CONTROL_PORT_CANDIDATES[0] || 39228;
+let legacyCompatServer = null;
 const HOT_HANDOFF_NOTICE_FILE = path.join(__dirname, "backups", "hot-handoff-notice.json");
 const DAEMON_BOOT_AT = Date.now();
 
-const BACKEND_API_VERSION = 27; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
+const BACKEND_API_VERSION = 28; // Bump whenever index.js adds/changes HTTP routes or JSON fields consumed by the UI (must match version.json backendApiVersion!)
 const BOOT_CROSSMEM_VERSION = getDiskCrossmemVersion(__dirname);
 let bootLocalVersion = "";
 try { bootLocalVersion = String(JSON.parse(fs.readFileSync(VERSION_FILE, "utf8"))?.version || ""); } catch {}
@@ -424,7 +440,7 @@ async function fetchCrossmemDaemonJson(reqPathWithQuery, opts = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const resp = await fetch(`http://127.0.0.1:39229${reqPathWithQuery}`, {
+    const resp = await fetch(`http://127.0.0.1:${getCrossmemUiPort()}${reqPathWithQuery}`, {
       method: opts.method || "GET",
       headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
@@ -3313,8 +3329,9 @@ async function vectorStatusForHost(options) {
     return legacyVectors.getVectorStatus(MEMORY_VECTOR_RUNTIME_DIR, MEMORY_VECTORS_DB, options.model);
   }
   const status = await fetchCrossmemDaemonJson('/api/vectors/status?' + new URLSearchParams(options), { timeoutMs: 4000 });
+  const corePort = typeof getCrossmemUiPort === 'function' ? getCrossmemUiPort() : 39229;
   return status || { ok: false, embeddingProvider: options.provider, modelProfile: options.model,
-    modelReady: false, busy: false, phase: 'error', lastError: 'CrossMem Core Daemon offline (port 39229)' };
+    modelReady: false, busy: false, phase: 'error', lastError: `CrossMem Core Daemon offline (port ${corePort})` };
 }
 
 async function vectorAction(action, settings, params) {
@@ -3496,7 +3513,13 @@ const controlServer = http.createServer(async (req, res) => {
       'X-AG-Loc-Version': localInfo.version || '2.2.0',
       'X-AG-Loc-Hash': meta.hash || ''
     });
-    res.end(meta.content);
+    const runtimePortsBanner = `window.__AGY_RUNTIME_PORTS__ = ${JSON.stringify({
+      agyPort: CONTROL_PORT,
+      corePort: getCrossmemUiPort(),
+      ownerId: CURRENT_OWNER_ID,
+      userKey: USER_PORTS.userKey || '',
+    })};\n`;
+    res.end(runtimePortsBanner + meta.content);
     return;
   }
 
@@ -4999,8 +5022,11 @@ const controlServer = http.createServer(async (req, res) => {
       crossmemPanelHash: locMeta?.panelHash || null,
       crossmemPanelProvider: locMeta?.provider || null,
       contextEventClients: contextStreams.size,
+      ownerId: CURRENT_OWNER_ID,
+      port: CONTROL_PORT,
+      corePort: getCrossmemUiPort(),
       hotReloadTransport: 'http',
-      httpHotReloadUrl: 'http://127.0.0.1:39228/localization.js'
+      httpHotReloadUrl: `http://127.0.0.1:${CONTROL_PORT}/localization.js`
     }));
     return;
   }
@@ -5368,11 +5394,12 @@ const controlServer = http.createServer(async (req, res) => {
           .map((l) => `[agy] ${sanitizeAgyDiagText(l, 240)}`);
       }
     } catch {}
+    const corePortNow = getCrossmemUiPort();
     const checks = [
       {
         id: 'daemons',
         status: 'warn',
-        summary: `AGY daemon (:${CONTROL_PORT}) OK · CrossMem Core (:39229) offline`,
+        summary: `AGY daemon (:${CONTROL_PORT}) OK · CrossMem Core (:${corePortNow}) offline`,
         detail: 'CrossMem Core daemon is not running right now. Click Fix to start it.',
         fixable: true,
         repairAction: 'restart_daemon',
@@ -5480,7 +5507,7 @@ const controlServer = http.createServer(async (req, res) => {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 4500);
       try {
-        const r = await fetch('http://127.0.0.1:39229/api/diagnostics?hostSource=agy', { signal: ctrl.signal });
+        const r = await fetch(`http://127.0.0.1:${getCrossmemUiPort()}/api/diagnostics?hostSource=agy`, { signal: ctrl.signal });
         if (r.ok) {
           const data = await r.json();
           if (data && data.ok) {
@@ -5529,7 +5556,7 @@ const controlServer = http.createServer(async (req, res) => {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 3500);
       try {
-        const r = await fetch('http://127.0.0.1:39229/api/diagnostics/repair', {
+        const r = await fetch(`http://127.0.0.1:${getCrossmemUiPort()}/api/diagnostics/repair`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ hostSource: 'agy', reloadAgy: false }),
@@ -5550,7 +5577,7 @@ const controlServer = http.createServer(async (req, res) => {
       try {
         const wake = await ensureCrossmemWebUi(__dirname);
         if (wake?.ok) {
-          actions.push('Started CrossMem Core daemon (:39229)');
+          actions.push(`Started CrossMem Core daemon (:${getCrossmemUiPort()})`);
           await callCoreRepair();
         }
       } catch {}
@@ -5575,7 +5602,7 @@ const controlServer = http.createServer(async (req, res) => {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 2500);
       try {
-        const r = await fetch('http://127.0.0.1:39229/api/diagnostics/report-bundle', {
+        const r = await fetch(`http://127.0.0.1:${getCrossmemUiPort()}/api/diagnostics/report-bundle`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ hostSource: 'agy', diagnostics: body.diagnostics, userNote: body.userNote || '' }),
@@ -5610,7 +5637,7 @@ const controlServer = http.createServer(async (req, res) => {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 11000);
       try {
-        const r = await fetch('http://127.0.0.1:39229/api/diagnostics/submit', {
+        const r = await fetch(`http://127.0.0.1:${getCrossmemUiPort()}/api/diagnostics/submit`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ hostSource: 'agy', diagnostics: body.diagnostics, userNote: body.userNote || '' }),
@@ -5663,7 +5690,7 @@ const controlServer = http.createServer(async (req, res) => {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 9000);
       try {
-        const r = await fetch(`http://127.0.0.1:39229${reqPath}${qs}`, {
+        const r = await fetch(`http://127.0.0.1:${getCrossmemUiPort()}${reqPath}${qs}`, {
           method: isGet ? 'GET' : 'POST',
           headers: isGet ? undefined : { 'Content-Type': 'application/json' },
           body: isGet ? undefined : JSON.stringify(body || {}),
@@ -5876,10 +5903,15 @@ async function triggerHotBackendHandoff(reason = 'update', opts = {}) {
     };
     const hardTimer = setTimeout(() => {
       try { if (typeof controlServer.closeAllConnections === 'function') controlServer.closeAllConnections(); } catch {}
+      try { if (legacyCompatServer && typeof legacyCompatServer.closeAllConnections === 'function') legacyCompatServer.closeAllConnections(); } catch {}
       finish();
     }, 600);
     if (typeof hardTimer.unref === 'function') hardTimer.unref();
     try {
+      if (legacyCompatServer) {
+        try { legacyCompatServer.close(); } catch {}
+        legacyCompatServer = null;
+      }
       controlServer.close(() => {
         clearTimeout(hardTimer);
         finish();
@@ -5895,7 +5927,7 @@ async function triggerHotBackendHandoff(reason = 'update', opts = {}) {
 
   const daemonArgs = [__filename, '--http-daemon'];
   if (rootWatchPid > 0) daemonArgs.push('--watch-pid', String(rootWatchPid));
-  if (CONTROL_PORT !== 39228) daemonArgs.push('--port', String(CONTROL_PORT));
+  if (EXPLICIT_CONTROL_PORT > 0) daemonArgs.push('--port', String(EXPLICIT_CONTROL_PORT));
   if (IS_TEST_MINIMAL) daemonArgs.push('--test-minimal');
 
   try {
@@ -5908,7 +5940,7 @@ async function triggerHotBackendHandoff(reason = 'update', opts = {}) {
         ...process.env,
         AGY_HTTP_DAEMON: '1',
         ...(rootWatchPid > 0 ? { AGY_WATCH_PID: String(rootWatchPid) } : {}),
-        ...(CONTROL_PORT !== 39228 ? { AGY_CONTROL_PORT: String(CONTROL_PORT) } : {}),
+        ...(EXPLICIT_CONTROL_PORT > 0 ? { AGY_CONTROL_PORT: String(EXPLICIT_CONTROL_PORT) } : {}),
         ...(IS_TEST_MINIMAL ? { AGY_TEST_MINIMAL: '1' } : {}),
         AGY_HANDOFF_FROM_VER: bootLocalVersion || '',
       },
@@ -5939,7 +5971,33 @@ function onControlServerListening() {
   }
   isPrimaryUiInstance = true;
   hydrateHotHandoffNoticeIfFresh();
-  log(`Control HTTP server listening on 127.0.0.1:${CONTROL_PORT} (pid=${process.pid}, daemon=${IS_HTTP_DAEMON})`);
+  writeActiveUserPortsLock({
+    ownerId: CURRENT_OWNER_ID,
+    agyPort: CONTROL_PORT,
+    agyPid: process.pid,
+  });
+  log(`Control HTTP server listening on 127.0.0.1:${CONTROL_PORT} (pid=${process.pid}, daemon=${IS_HTTP_DAEMON}, owner=${CURRENT_OWNER_ID})`);
+  // Seamless one-session hot-reload bridge when upgrading live from <=5.8.26 (which polled :39228)
+  if (
+    !legacyCompatServer
+    && !IS_TEST_MINIMAL
+    && CONTROL_PORT !== 39228
+    && String(process.env.AGY_HANDOFF_FROM_VER || '').trim()
+  ) {
+    try {
+      const reqListener = controlServer.listeners('request')[0];
+      if (typeof reqListener === 'function') {
+        const compat = http.createServer(reqListener);
+        compat.on('error', () => {
+          if (legacyCompatServer === compat) legacyCompatServer = null;
+        });
+        compat.listen(39228, '127.0.0.1', () => {
+          legacyCompatServer = compat;
+          log(`[HotHandoff] Temporary legacy bridge active on 127.0.0.1:39228 -> ${CONTROL_PORT} for live upgrade.`);
+        });
+      }
+    } catch {}
+  }
   if (IS_HTTP_DAEMON) {
     startDaemonOrphanWatchdog();
   }
@@ -5966,64 +6024,113 @@ function onControlServerListening() {
   }
 }
 
+async function probeControlPortOwnership(port) {
+  const ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), 800);
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/status?internal=1`, { signal: ctrl.signal });
+    if (!res.ok) return { reachable: false, sameOwner: false, foreignOwner: true, status: null };
+    const st = await res.json().catch(() => null);
+    if (!st || typeof st.version !== 'string') {
+      return { reachable: true, sameOwner: false, foreignOwner: true, status: null };
+    }
+    if (isForeignOwnerId(st.ownerId, CURRENT_OWNER_ID)) {
+      return { reachable: true, sameOwner: false, foreignOwner: true, status: st };
+    }
+    return { reachable: true, sameOwner: true, foreignOwner: false, status: st };
+  } catch {
+    return { reachable: false, sameOwner: false, foreignOwner: false, status: null };
+  } finally {
+    clearTimeout(tm);
+  }
+}
+
+function tryStepToNextControlPort(reason) {
+  if (EXPLICIT_CONTROL_PORT > 0) return false;
+  if (__controlPortCandidateIdx + 1 >= CONTROL_PORT_CANDIDATES.length) return false;
+  __controlPortCandidateIdx += 1;
+  const nextPort = CONTROL_PORT_CANDIDATES[__controlPortCandidateIdx];
+  log(`[MultiUserPorts] Port ${CONTROL_PORT} unavailable (${reason}); stepping to 127.0.0.1:${nextPort}...`);
+  CONTROL_PORT = nextPort;
+  __daemonListenAttempts = 0;
+  setTimeout(() => {
+    try { controlServer.listen(CONTROL_PORT, '127.0.0.1', onControlServerListening); } catch {}
+  }, 40);
+  return true;
+}
+
 controlServer.on('error', (err) => {
-  if (err && err.code === 'EADDRINUSE') {
-    if (IS_HTTP_DAEMON && __daemonListenAttempts < 40) {
-      __daemonListenAttempts += 1;
-      setTimeout(() => {
-        try { controlServer.listen(CONTROL_PORT, '127.0.0.1', onControlServerListening); } catch {}
-      }, 80);
+  if (err && (err.code === 'EADDRINUSE' || err.code === 'EACCES')) {
+    if (err.code === 'EACCES') {
+      if (tryStepToNextControlPort('EACCES')) return;
+      if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
+        try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
+      }
+      if (!IS_HEADLESS_SUBAGENT_CALL) {
+        log(`Control HTTP server port ${CONTROL_PORT} notice: ${err.message}`);
+      }
       return;
     }
-    isPrimaryUiInstance = false;
-    if (IS_HTTP_DAEMON) {
-      log(`[HttpDaemon] Port ${CONTROL_PORT} remained occupied after ${__daemonListenAttempts} retries. Exiting duplicate daemon cleanly.`);
-      process.exit(0);
-    } else if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
-      // Secondary MCP instance:
-      // 1) Register our live PID with the running HTTP owner so --http-daemon never self-terminates after MCP reconnects!
-      // 2) If the owner runs an older version on disk, trigger seamless hot handoff.
-      // 3) Run a lightweight 15s failover watchdog: if the HTTP daemon ever exits/dies, immediately reclaim port 39228!
-      const syncOrReclaimControlPort = async (allowReload = false) => {
-        if (isPrimaryUiInstance || __handedOffToDaemon || __handoffInFlight) return;
-        try {
-          const stRes = await fetch(`http://127.0.0.1:${CONTROL_PORT}/status?internal=1`);
-          if (!stRes.ok) throw new Error(`HTTP ${stRes.status}`);
-          const st = await stRes.json();
-          const alreadyAdopted = Array.isArray(st?.watchedParentPids) && st.watchedParentPids.includes(process.pid);
-          if (st?.isHttpDaemon && !alreadyAdopted) {
-            await fetch(`http://127.0.0.1:${CONTROL_PORT}/api/adopt-parent`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ pid: process.pid }),
-            }).catch(() => {});
-          }
-          if (allowReload) {
-            const needVer = Boolean(st?.hotHandoffSupported && bootLocalVersion && st.bootVersion && st.bootVersion !== bootLocalVersion);
-            const needCm = Boolean(st?.hotHandoffSupported && BOOT_CROSSMEM_VERSION && st.bootCrossmemVersion && st.bootCrossmemVersion !== BOOT_CROSSMEM_VERSION);
-            if (needVer || needCm) {
-              await fetch(`http://127.0.0.1:${CONTROL_PORT}/api/reload-backend`, { method: 'POST' }).catch(() => {});
-            }
-          }
-        } catch {
-          // Port 39228 is unreachable -> reclaim it immediately so UI never gets stuck on "..."!
-          try {
-            log(`[Failover] Control HTTP port ${CONTROL_PORT} went silent; secondary MCP (pid=${process.pid}) reclaiming ownership...`);
-            controlServer.listen(CONTROL_PORT, '127.0.0.1', onControlServerListening);
-          } catch {}
-        }
-      };
-      setTimeout(() => { void syncOrReclaimControlPort(true); }, 600).unref?.();
-      if (!__secondaryFailoverTimer) {
-        __secondaryFailoverTimer = setInterval(() => { void syncOrReclaimControlPort(false); }, 15000);
-        if (typeof __secondaryFailoverTimer.unref === 'function') __secondaryFailoverTimer.unref();
+    void (async () => {
+      const probe = await probeControlPortOwnership(CONTROL_PORT);
+      if (probe.foreignOwner) {
+        if (tryStepToNextControlPort('foreign_owner')) return;
       }
-    }
+      if (IS_HTTP_DAEMON && __daemonListenAttempts < 40) {
+        __daemonListenAttempts += 1;
+        setTimeout(() => {
+          try { controlServer.listen(CONTROL_PORT, '127.0.0.1', onControlServerListening); } catch {}
+        }, 80);
+        return;
+      }
+      isPrimaryUiInstance = false;
+      if (IS_HTTP_DAEMON) {
+        log(`[HttpDaemon] Port ${CONTROL_PORT} remained occupied by same owner after ${__daemonListenAttempts} retries. Exiting duplicate daemon cleanly.`);
+        process.exit(0);
+      } else if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
+        const syncOrReclaimControlPort = async (allowReload = false) => {
+          if (isPrimaryUiInstance || __handedOffToDaemon || __handoffInFlight) return;
+          try {
+            const pNow = await probeControlPortOwnership(CONTROL_PORT);
+            if (pNow.foreignOwner) {
+              if (tryStepToNextControlPort('foreign_owner_failover')) return;
+            }
+            if (!pNow.sameOwner || !pNow.status) throw new Error('unreachable');
+            const st = pNow.status;
+            const alreadyAdopted = Array.isArray(st?.watchedParentPids) && st.watchedParentPids.includes(process.pid);
+            if (st?.isHttpDaemon && !alreadyAdopted) {
+              await fetch(`http://127.0.0.1:${CONTROL_PORT}/api/adopt-parent`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pid: process.pid }),
+              }).catch(() => {});
+            }
+            if (allowReload) {
+              const needVer = Boolean(st?.hotHandoffSupported && bootLocalVersion && st.bootVersion && st.bootVersion !== bootLocalVersion);
+              const needCm = Boolean(st?.hotHandoffSupported && BOOT_CROSSMEM_VERSION && st.bootCrossmemVersion && st.bootCrossmemVersion !== BOOT_CROSSMEM_VERSION);
+              if (needVer || needCm) {
+                await fetch(`http://127.0.0.1:${CONTROL_PORT}/api/reload-backend`, { method: 'POST' }).catch(() => {});
+              }
+            }
+          } catch {
+            try {
+              log(`[Failover] Control HTTP port ${CONTROL_PORT} went silent; secondary MCP (pid=${process.pid}) reclaiming ownership...`);
+              controlServer.listen(CONTROL_PORT, '127.0.0.1', onControlServerListening);
+            } catch {}
+          }
+        };
+        setTimeout(() => { void syncOrReclaimControlPort(true); }, 600).unref?.();
+        if (!__secondaryFailoverTimer) {
+          __secondaryFailoverTimer = setInterval(() => { void syncOrReclaimControlPort(false); }, 15000);
+          if (typeof __secondaryFailoverTimer.unref === 'function') __secondaryFailoverTimer.unref();
+        }
+      }
+    })();
   } else if (!IS_HEADLESS_SUBAGENT_CALL && !IS_TEST_MINIMAL) {
-    // Non-EADDRINUSE (e.g. Hyper-V/WinNAT EACCES): still allow primary hash check to run
+    // Non-EADDRINUSE: still allow primary hash check to run
     try { checkAsarHashAndAutoBuildPatch(); } catch (e) {}
   }
-  if (!IS_HEADLESS_SUBAGENT_CALL) {
+  if (!IS_HEADLESS_SUBAGENT_CALL && (!err || (err.code !== 'EADDRINUSE' && err.code !== 'EACCES'))) {
     log(`Control HTTP server port ${CONTROL_PORT} notice: ${err.message}`);
   }
 });

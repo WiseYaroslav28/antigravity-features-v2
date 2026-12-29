@@ -238,6 +238,8 @@ fi
 if echo "$POST_OUT" | grep -q '"wizardOpened"[[:space:]]*:[[:space:]]*true'; then
     WIZARD_OPENED=1
 fi
+CORE_PORT="$(printf '%s' "$POST_OUT" | sed -n 's/.*"corePort"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' | head -n1)"
+CORE_PORT="${CORE_PORT:-39229}"
 
 echo ""
 echo "================================================================"
@@ -249,9 +251,9 @@ else
 fi
 echo "  AntiGravity Features (Toolkit) with automatic OS language detection."
 if [ "$WIZARD_OPENED" -eq 1 ]; then
-    echo "  🧭 Opened 1-minute Setup Wizard: http://127.0.0.1:39229/?view=wizard"
+    echo "  🧭 Opened 1-minute Setup Wizard: http://127.0.0.1:${CORE_PORT}/?view=wizard"
 else
-    echo "  🧭 Setup Wizard: http://127.0.0.1:39229/?view=wizard"
+    echo "  🧭 Setup Wizard: http://127.0.0.1:${CORE_PORT}/?view=wizard"
 fi
 echo "  ⭐ Star on GitHub:"
 echo "     https://github.com/WiseYaroslav28/antigravity-features-v2"

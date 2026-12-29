@@ -1314,7 +1314,7 @@ function initLanguageSwitcher() {
         isBusyUpdating = true;
         renderVersionState();
         try {
-            const res = await fetch('http://127.0.0.1:39228/check-update');
+            const res = await fetch(getAgyHostOrigin() + '/check-update');
             const data = await res.json();
             if (!res.ok || !['updated', 'up_to_date'].includes(data.status)) return { ok: false, error: data.error || data.status };
             if (data.status === 'updated') {
@@ -1470,7 +1470,7 @@ function initLanguageSwitcher() {
         if (window.__antigravity_last_http_reload_at && (now - window.__antigravity_last_http_reload_at) < 2500) return false;
         window.__antigravity_http_reloading = true;
         try {
-            const url = 'http://127.0.0.1:39228/localization.js?v=' + encodeURIComponent(targetVersion || '') + '&cb=' + now;
+            const url = getAgyHostOrigin() + '/localization.js?v=' + encodeURIComponent(targetVersion || '') + '&cb=' + now;
             let resp = null;
             try {
                 resp = await fetch(url, { cache: 'no-store' });
@@ -1570,8 +1570,9 @@ function initLanguageSwitcher() {
     }
     async function readUpdateStatus(signal) {
         let reachedHost = false;
+        const hostBase = typeof getAgyHostOrigin === 'function' ? getAgyHostOrigin() : 'http://127.0.0.1:39228';
         try {
-            const resp = await fetch('http://127.0.0.1:39228/status?ver=' + encodeURIComponent(currentLocalVersion),
+            const resp = await fetch(hostBase + '/status?ver=' + encodeURIComponent(currentLocalVersion),
                 { cache: 'no-store', signal });
             reachedHost = true;
             sshStatusBlocked = false;
@@ -1580,6 +1581,19 @@ function initLanguageSwitcher() {
             if (!controlDisposed) {
                 const data = await resp.json();
                 if (controlDisposed) return;
+                const expectedOwner = typeof window.__agy_get_expected_owner_id === 'function' ? window.__agy_get_expected_owner_id() : '';
+                if (expectedOwner && expectedOwner !== 'legacy-default' && data.ownerId && data.ownerId !== 'legacy-default' && data.ownerId !== expectedOwner) {
+                    if (!readUpdateStatus._retried && typeof window.__agy_step_candidate_ports === 'function') {
+                        readUpdateStatus._retried = true;
+                        const stepped = await window.__agy_step_candidate_ports();
+                        readUpdateStatus._retried = false;
+                        if (stepped) return readUpdateStatus(signal);
+                    }
+                    throw Error('Foreign OS user daemon on port');
+                }
+                if (Number(data.corePort) >= 1024 && typeof window.__agy_set_core_port === 'function') {
+                    window.__agy_set_core_port(Number(data.corePort));
+                }
                 lastStatusAt = Date.now();
                 statusFailStreak = 0;
                 if (data.latestRemoteVersion && compareSemverClient(data.latestRemoteVersion, latestGithubVersion) > 0) {
@@ -1597,7 +1611,7 @@ function initLanguageSwitcher() {
                     let hasPendingLocalSync = false;
                     try { hasPendingLocalSync = localStorage.getItem('antigravity_auto_update_pending_sync') === '1'; } catch (e) {}
                     if (hasPendingLocalSync) {
-                        fetch('http://127.0.0.1:39228/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'))
+                        fetch(getAgyHostOrigin() + '/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'))
                             .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (e) {} } })
                             .catch(() => {});
                     } else {
@@ -1613,7 +1627,7 @@ function initLanguageSwitcher() {
                     // Protect user's local 'beta' choice if server settings.json has never explicitly stored updateChannel yet!
                     const shouldPushLocal = hasPendingChSync || (data.updateChannelExplicit === false && updateChannel === 'beta' && data.updateChannel === 'stable');
                     if (shouldPushLocal) {
-                        fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel))
+                        fetch(getAgyHostOrigin() + '/set-update-channel?channel=' + encodeURIComponent(updateChannel))
                             .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (e) {} } })
                             .catch(() => {});
                     } else {
@@ -1657,6 +1671,15 @@ function initLanguageSwitcher() {
             }
         } catch (e) {
             if (controlDisposed) return;
+            if (!reachedHost && !readUpdateStatus._retried && typeof window.__agy_step_candidate_ports === 'function') {
+                const expectedOwner = typeof window.__agy_get_expected_owner_id === 'function' ? window.__agy_get_expected_owner_id() : '';
+                if (expectedOwner && expectedOwner !== 'legacy-default') {
+                    readUpdateStatus._retried = true;
+                    const stepped = await window.__agy_step_candidate_ports(4);
+                    readUpdateStatus._retried = false;
+                    if (stepped && !controlDisposed) return readUpdateStatus(signal);
+                }
+            }
             sshStatusBlocked = !reachedHost && !!panel.remoteSsh;
             if (sshStatusBlocked) panel.setHostReachable?.(false);
             statusFailStreak++;

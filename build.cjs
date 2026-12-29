@@ -202,6 +202,11 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
         publishNativeSnapshot();
         publishNativeI18nState();
     }
+    if (typeof window.__AGY_RUNTIME_PORTS__ === 'object' && window.__AGY_RUNTIME_PORTS__ && document.documentElement) {
+        try { document.documentElement.dataset.agyRuntimePorts = JSON.stringify(window.__AGY_RUNTIME_PORTS__); } catch (e) {}
+    } else if (document.documentElement && document.documentElement.dataset.agyRuntimePorts) {
+        try { window.__AGY_RUNTIME_PORTS__ = JSON.parse(document.documentElement.dataset.agyRuntimePorts); } catch (e) {}
+    }
     document.documentElement.dataset.agyMainBridgeVer = '3';
     return;
 }

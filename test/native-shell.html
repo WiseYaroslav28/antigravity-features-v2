@@ -733,6 +733,14 @@ const check = (name, val) => { if (!val) throw Error(name); passed.push(name); r
     await pressBm('[data-bm-add-note]');
     toolkit.setBtwBranch(null);
     check('switch clears pending editor', !$('[data-cm-bm-surface]') && !only(side)?.note);
+    // Issue #42: verify per-OS-user runtime port helpers in live Chromium shell
+    const pAlice = window.__agy_compute_user_ports('win32:rds01\\alice', 0);
+    const pBob = window.__agy_compute_user_ports('win32:rds01\\bob', 0);
+    check('per-user ports isolate OS accounts in Chromium', pAlice.agyPort >= 39300 && pBob.agyPort >= 39300 &&
+        pAlice.agyPort !== pBob.agyPort && pAlice.corePort === pAlice.agyPort + 1 && pAlice.ownerId !== pBob.ownerId);
+    window.__agy_set_core_port(41551);
+    check('runtime core port update applies dynamically', window.__agy_get_core_origin() === 'http://127.0.0.1:41551');
+    window.__agy_set_core_port(39229);
     window.__antigravity_dispose_current();
     check('stream cleanup', activeContextStreams.size===0);
     check('handoff cleanup', !$('#agy-crossmem-panel') && !$('#agy-bm-popover') && !$('[data-cm-bm-surface]'));

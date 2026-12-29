@@ -143,12 +143,17 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' &&
         publishNativeSnapshot();
         publishNativeI18nState();
     }
+    if (typeof window.__AGY_RUNTIME_PORTS__ === 'object' && window.__AGY_RUNTIME_PORTS__ && document.documentElement) {
+        try { document.documentElement.dataset.agyRuntimePorts = JSON.stringify(window.__AGY_RUNTIME_PORTS__); } catch (e) {}
+    } else if (document.documentElement && document.documentElement.dataset.agyRuntimePorts) {
+        try { window.__AGY_RUNTIME_PORTS__ = JSON.parse(document.documentElement.dataset.agyRuntimePorts); } catch (e) {}
+    }
     document.documentElement.dataset.agyMainBridgeVer = '3';
     return;
 }
 
-const AGY_BUILD_VERSION = "5.8.26";
-const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.26 (со встроенным CrossMem v1.12.31). 1) Адаптация под встроенную локализацию AntiGravity 2.43.0/2.43.1: добавлена двусторонняя синхронизация с родным языком среды (agy.locale и chrome.i18n), дублирующая языковая капсула EN | RU по умолчанию скрыта из верхней панели в настройки (с возможностью вернуть её тумблером), а визуальный доперевод карточек плагинов Marketplace, навыков, плашек шагов агента и системного меню и трея Electron сохранён активным. 2) Принят PR #41 от @MrRay57: добавлен тумблер отключения DOM-доперевода интерфейса IDE (domTranslationEnabled) в меню капсулы и в настройки языка и чата CrossMem, усилено скрытие русскоязычных промо-баннеров Google AI Pro / AI Ultra. 3) Обновлён встроенный CrossMem v1.12.31: устранён бесконечный цикл всплытия окна Codex из трея при клике на ярлык Codex (CrossMem) в Windows, изолирована активация окон при прогоне тестов и добавлено автообновление кеша пути MSIX после апдейтов Microsoft Store.";
+const AGY_BUILD_VERSION = "5.8.27";
+const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.27 (со встроенным CrossMem v1.12.32). 1) Изоляция локальных портов по пользователям ОС (тикет #42): каждый аккаунт Windows, macOS и Linux получает собственный детерминированный блок портов (39300..49299) с проверкой ownerId и автоматическим сдвигом при коллизии, что устраняет конфликты на многопользовательских машинах и серверах (включая общий app.asar в /Applications и /usr/share). 2) Встроенный CrossMem обновлён до стабильной v1.12.32 (тикет #18): добавлены автопробуждение Core Daemon при диагностике и ремонте из MCP App, точная проверка локальной Ollama через /api/tags, извлечение reasoning_content и thinking, а также надёжное создание ярлыков Codex в Windows.";
 
 // ===== [MODULE: src/i18n-core.js] =====
 // ---------------------------------------------------------------------------
@@ -157,6 +162,173 @@ const AGY_DEFAULT_CHANGELOG = "AntiGravity Features v5.8.26 (со встроен
 const AGY_TOOLKIT_VERSION = (typeof AGY_BUILD_VERSION === 'string' && AGY_BUILD_VERSION) ? AGY_BUILD_VERSION : '5.4.0';
 const AGY_LOCALE_CACHE_REV = 16;
 const AGY_GITHUB_REPO = 'WiseYaroslav28/antigravity-features-v2';
+
+// Per-OS-user isolated localhost ports (Issue #42): bit-identical FNV-1a math to user_ports.js.
+// Falls back to legacy 39228/39229 in pure browser shells without Electron process.env or __AGY_RUNTIME_PORTS__.
+function __agyFnv1a32(input) {
+    const str = String(input || '');
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+}
+
+function __agyComputeOwnerId(userKey) {
+    const norm = String(userKey || '').trim();
+    if (!norm) return 'legacy-default';
+    return __agyFnv1a32('cm-owner-a:' + norm).toString(16).padStart(8, '0')
+        + __agyFnv1a32('cm-owner-b:' + norm).toString(16).padStart(8, '0');
+}
+
+function __agyComputeUserPortSet(userKey, step) {
+    const norm = String(userKey || '').trim();
+    if (!norm) {
+        return { agyPort: 39228, corePort: 39229, ownerId: 'legacy-default', userKey: '', step: 0, isLegacy: true };
+    }
+    const baseSlot = __agyFnv1a32('crossmem-ports-v1:' + norm) % 1000;
+    const cleanStep = Math.max(0, Math.floor(Number(step) || 0));
+    const slot = (baseSlot + (cleanStep % 1000)) % 1000;
+    const basePort = 39300 + slot * 10;
+    return {
+        agyPort: basePort,
+        corePort: basePort + 1,
+        ownerId: __agyComputeOwnerId(norm),
+        userKey: norm,
+        step: cleanStep,
+        isLegacy: false,
+    };
+}
+
+function __agyResolveBrowserUserKey() {
+    try {
+        if (typeof window !== 'undefined' && window.__AGY_RUNTIME_PORTS__ && typeof window.__AGY_RUNTIME_PORTS__.userKey === 'string' && window.__AGY_RUNTIME_PORTS__.userKey.trim()) {
+            return window.__AGY_RUNTIME_PORTS__.userKey.trim();
+        }
+        if (typeof process !== 'undefined' && process && process.env) {
+            const env = process.env;
+            if (env.CROSSMEM_FIXED_DEFAULT_PORTS === '1' || env.AGY_FIXED_DEFAULT_PORTS === '1') return '';
+            const plat = process.platform || '';
+            if (plat === 'win32') {
+                const up = String(env.USERPROFILE || '').replace(/[\\/]+$/, '');
+                const upBase = up.slice(Math.max(up.lastIndexOf('\\'), up.lastIndexOf('/')) + 1);
+                const u = String(env.USERNAME || upBase || '').trim().toLowerCase();
+                const d = String(env.USERDOMAIN || '').trim().toLowerCase();
+                if (u) return d ? ('win32:' + d + '\\' + u) : ('win32:' + u);
+            } else if (plat) {
+                const hp = String(env.HOME || '').replace(/\/+$/, '');
+                const hpBase = hp.slice(hp.lastIndexOf('/') + 1);
+                const u = String(env.USER || env.LOGNAME || hpBase || '').trim();
+                if (u) return plat + ':' + u;
+            }
+        }
+    } catch (e) {}
+    return '';
+}
+
+const __agyPortState = (() => {
+    let runtime = null;
+    try {
+        if (typeof window !== 'undefined' && window.__AGY_RUNTIME_PORTS__ && typeof window.__AGY_RUNTIME_PORTS__ === 'object') {
+            runtime = window.__AGY_RUNTIME_PORTS__;
+        } else if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.agyRuntimePorts) {
+            runtime = JSON.parse(document.documentElement.dataset.agyRuntimePorts);
+        }
+    } catch (e) {}
+    const userKey = (runtime && typeof runtime.userKey === 'string' && runtime.userKey.trim())
+        ? runtime.userKey.trim()
+        : __agyResolveBrowserUserKey();
+    const base = __agyComputeUserPortSet(userKey, 0);
+    let agyPort = (runtime && Number(runtime.agyPort) >= 1024 && Number(runtime.agyPort) <= 65535) ? Number(runtime.agyPort) : base.agyPort;
+    let corePort = (runtime && Number(runtime.corePort) >= 1024 && Number(runtime.corePort) <= 65535) ? Number(runtime.corePort) : base.corePort;
+    const ownerId = (runtime && typeof runtime.ownerId === 'string' && runtime.ownerId.trim()) ? runtime.ownerId.trim() : base.ownerId;
+    try {
+        if (typeof process !== 'undefined' && process && process.env) {
+            if (Number(process.env.AGY_CONTROL_PORT) >= 1024) agyPort = Number(process.env.AGY_CONTROL_PORT);
+            if (Number(process.env.CROSSMEM_DAEMON_PORT) >= 1024) corePort = Number(process.env.CROSSMEM_DAEMON_PORT);
+        }
+    } catch (e) {}
+    const state = { agyPort, corePort, ownerId, userKey, step: 0 };
+    try {
+        if (typeof window !== 'undefined') window.__AGY_RUNTIME_PORTS__ = Object.assign({}, state);
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.dataset.agyRuntimePorts = JSON.stringify(state);
+        }
+    } catch (e) {}
+    return state;
+})();
+
+function getAgyHostOrigin() {
+    return 'http://127.0.0.1:' + __agyPortState.agyPort;
+}
+
+function getAgyCoreOrigin() {
+    return 'http://127.0.0.1:' + __agyPortState.corePort;
+}
+
+function __agySyncRuntimePortsOut() {
+    try {
+        const snap = {
+            agyPort: __agyPortState.agyPort,
+            corePort: __agyPortState.corePort,
+            ownerId: __agyPortState.ownerId,
+            userKey: __agyPortState.userKey,
+        };
+        if (typeof window !== 'undefined') window.__AGY_RUNTIME_PORTS__ = snap;
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.dataset.agyRuntimePorts = JSON.stringify(snap);
+        }
+    } catch (e) {}
+}
+
+let __agyStepProbePromise = null;
+async function __agyStepCandidatePorts(maxProbes = 6) {
+    if (!__agyPortState.userKey || !__agyPortState.ownerId || __agyPortState.ownerId === 'legacy-default') return false;
+    if (__agyStepProbePromise) return __agyStepProbePromise;
+    __agyStepProbePromise = (async () => {
+        try {
+            for (let step = 0; step < maxProbes; step++) {
+                const cand = __agyComputeUserPortSet(__agyPortState.userKey, step);
+                try {
+                    const r = await fetch('http://127.0.0.1:' + cand.agyPort + '/status?internal=1', { cache: 'no-store' });
+                    if (!r.ok) continue;
+                    const data = await r.json().catch(() => null);
+                    if (!data || typeof data.version !== 'string') continue;
+                    if (data.ownerId && data.ownerId !== 'legacy-default' && data.ownerId !== __agyPortState.ownerId) continue;
+                    const changed = (__agyPortState.agyPort !== cand.agyPort)
+                        || (Number(data.corePort) >= 1024 && __agyPortState.corePort !== Number(data.corePort));
+                    __agyPortState.agyPort = cand.agyPort;
+                    __agyPortState.corePort = (Number(data.corePort) >= 1024 && Number(data.corePort) <= 65535)
+                        ? Number(data.corePort)
+                        : cand.corePort;
+                    __agyPortState.step = step;
+                    __agySyncRuntimePortsOut();
+                    return changed || step > 0;
+                } catch (e) {}
+            }
+            return false;
+        } finally {
+            __agyStepProbePromise = null;
+        }
+    })();
+    return __agyStepProbePromise;
+}
+
+if (typeof window !== 'undefined') {
+    window.__agy_get_host_origin = getAgyHostOrigin;
+    window.__agy_get_core_origin = getAgyCoreOrigin;
+    window.__agy_get_expected_owner_id = () => __agyPortState.ownerId;
+    window.__agy_set_core_port = (port) => {
+        const p = Number(port);
+        if (Number.isInteger(p) && p >= 1024 && p <= 65535 && __agyPortState.corePort !== p) {
+            __agyPortState.corePort = p;
+            __agySyncRuntimePortsOut();
+        }
+    };
+    window.__agy_step_candidate_ports = __agyStepCandidatePorts;
+    window.__agy_compute_user_ports = __agyComputeUserPortSet;
+}
 
 // Native AntiGravity Electron Disk Storage helpers (StorageManager in appStorage.json):
 // Survives random localhost ports, macOS & Windows restarts, and works even without HTTP/cookies.
@@ -552,7 +724,7 @@ function setSavedLanguage(lang, opts) {
             const payload = { uiLang: safeLang };
             if (safeLang !== 'en') payload.preferredLocale = safeLang;
             // Zero-preflight GET request (never blocked by Chromium Private Network Access / CORS preflight)
-            fetch('http://127.0.0.1:39228/set-toolkit-settings?data=' + encodeURIComponent(JSON.stringify(payload)), {
+            fetch(getAgyHostOrigin() + '/set-toolkit-settings?data=' + encodeURIComponent(JSON.stringify(payload)), {
                 cache: 'no-store'
             }).catch(() => {});
         } catch (e) {}
@@ -716,7 +888,7 @@ async function ensureLocaleLoaded(langCode, onFreshLoaded) {
 
         // Fetch fresh locale pack from local HTTP daemon first, then GitHub raw fallback
         const urls = [
-            `http://127.0.0.1:39228/locales/${encodeURIComponent(langCode)}.json?rev=${AGY_LOCALE_CACHE_REV}`,
+            `${getAgyHostOrigin()}/locales/${encodeURIComponent(langCode)}.json?rev=${AGY_LOCALE_CACHE_REV}`,
             `https://raw.githubusercontent.com/${AGY_GITHUB_REPO}/main/locales/${encodeURIComponent(langCode)}.json?rev=${AGY_LOCALE_CACHE_REV}`
         ];
         for (const url of urls) {
@@ -987,7 +1159,7 @@ async function ensurePackLoaded(langCode, onFreshLoaded) {
         // Fetch strictly through local HTTP daemon (which handles disk cache + release/raw download);
         // never poll githubusercontent.com directly from the renderer shell.
         const urls = [
-            `http://127.0.0.1:39228/locales/packs/${assetName}?rev=${AGY_LOCALE_CACHE_REV}`
+            `${getAgyHostOrigin()}/locales/packs/${assetName}?rev=${AGY_LOCALE_CACHE_REV}`
         ];
         for (const url of urls) {
             try {
@@ -29008,7 +29180,7 @@ function compareSemverClient(vA, vB) {
     return 0;
 }
 // ===== [CrossMem shared UI start v1] =====
-window.__agy_crossmem_panel_hash = "32dd42eb11d9dcba316af97346964ffad601e2a98caf574eae7e36d8ab022ed5";
+window.__agy_crossmem_panel_hash = "31642ecf9db5c5aca58dc96e8b7202f748a590078cf694ca860f785b6dbacf6f";
 // Shared by the desktop hosts. Each host owns its anchors, badges and positioning.
 window.bindCrossmemTopbar = function bindCrossmemTopbar({ buttons, handlers, signal }) {
   const events = new AbortController();
@@ -43879,7 +44051,8 @@ function createCrossmemHttpAdapter(api, origin = '') {
       if (typeof EventSource !== 'function') return () => {};
       let es = null;
       try {
-        es = new EventSource(origin + '/api/events');
+        const base = typeof origin === 'function' ? origin() : origin;
+        es = new EventSource(base + '/api/events');
         es.addEventListener('db_change', () => onEvent('db_change'));
         es.addEventListener('chronicle_change', () => onEvent('chronicle_change'));
         es.addEventListener('history_sync', () => onEvent('history_sync'));
@@ -43903,8 +44076,12 @@ function mountAgyCrossmemPanel(native) {
     const { toolkit, getActiveConversationId, getUrlConversationId, getSavedLanguage,
         isViewingBtwBranch, exportActiveChatMarkdown, tk } = native;
     const strings = () => window.CROSSMEM_I18N.strings[getSavedLanguage()] || window.CROSSMEM_I18N.strings.en;
-    const coreOrigin = 'http://127.0.0.1:39229';
-    const hostOrigin = 'http://127.0.0.1:39228';
+    const getCoreOrigin = () => (typeof window.__agy_get_core_origin === 'function'
+        ? window.__agy_get_core_origin()
+        : ('http://127.0.0.1:' + (Number(window.__AGY_RUNTIME_PORTS__?.corePort) || 39229)));
+    const getHostOrigin = () => (typeof window.__agy_get_host_origin === 'function'
+        ? window.__agy_get_host_origin()
+        : ('http://127.0.0.1:' + (Number(window.__AGY_RUNTIME_PORTS__?.agyPort) || 39228)));
     // AGY exposes sshRemote in BOTH local and SSH windows. The isolated
     // preload sees the Electron switch, the main world sees the API kind.
     const remoteSsh = window.sshRemote?.kind === 'ssh' ||
@@ -44085,7 +44262,7 @@ function mountAgyCrossmemPanel(native) {
         const data = await res.json();
         return res.ok ? data : { ok: false, error: data.error || ('HTTP ' + res.status) };
     }
-    const shared = createCrossmemHttpAdapter((...args) => request(coreOrigin, ...args), coreOrigin);
+    const shared = createCrossmemHttpAdapter((...args) => request(getCoreOrigin(), ...args), () => getCoreOrigin());
     // One Core event stream serves the badge and the currently visible panel.
     let onPanelChange;
     const stopEvents = shared.subscribeEvents(event => {
@@ -44096,7 +44273,7 @@ function mountAgyCrossmemPanel(native) {
             onPanelChange?.(event);
         }
     });
-    const hostApi = (path, data, onProgress) => request(hostOrigin, '/api/' + path, data ? 'POST' : 'GET', data, onProgress);
+    const hostApi = (path, data, onProgress) => request(getHostOrigin(), '/api/' + path, data ? 'POST' : 'GET', data, onProgress);
     const prefs = {
         showSearchButton:'showSearchButton', showMemoryButton:'showMemoryButton',
         showBookmarksButton:'showBookmarksButton', showContextButton:'showContextButton',
@@ -44340,7 +44517,7 @@ function mountAgyCrossmemPanel(native) {
 
     // Do not run extra receipt/job probes on the diagnostics page when the
     // Core bridge is blocked. Explicit navigation to memory still retries.
-    const coreDiagnosticsBlocked = () => unreachable.has(coreOrigin) &&
+    const coreDiagnosticsBlocked = () => unreachable.has(getCoreOrigin()) &&
         controller?.state.view === 'settings' && controller.state.settingsTab === 'maintenance';
     const adapter = {
         ...shared, getOverview, saveUiPrefs, saveConfig, renderAgyChatSettings,
@@ -44360,7 +44537,7 @@ function mountAgyCrossmemPanel(native) {
         },
         renderContextBranches, refreshChatContext: toolkit.refreshChatContext,
         openExternal: native.openExternalUrl,
-        openWrapped: ({ query }) => native.openExternalUrl((toolkit.usesCoreSettings() ? coreOrigin : hostOrigin) + '/wrapped?' + query),
+        openWrapped: ({ query }) => native.openExternalUrl((toolkit.usesCoreSettings() ? getCoreOrigin() : getHostOrigin()) + '/wrapped?' + query),
         openSearchResult: hit => toolkit.openSearchHit(hit, controller.state.searchQuery),
         exportChatMarkdown: () => exportActiveChatMarkdown({ returnData: true }),
         async getChatReceiptData() {
@@ -44373,7 +44550,7 @@ function mountAgyCrossmemPanel(native) {
                 turns: active?.turnCount || userMsgs + aiMsgs, userMsgs, aiMsgs, totalChars: out.markdown.length,
                 contextPct: toolkit.getLastContextData()?.percent || 0, generatedAt: new Date().toISOString() };
         },
-        mediaThumbUrl: sha => coreOrigin + shared.mediaThumbUrl(sha),
+        mediaThumbUrl: sha => getCoreOrigin() + shared.mediaThumbUrl(sha),
         async compactAnalyze(payload, onProgress) {
             const uid = sessionUid();
             if (!uid || activeUid !== uid || payload.sessionUid !== uid) return { ok: false, error: strings().cmCtxTitle };
@@ -44490,7 +44667,7 @@ function mountAgyCrossmemPanel(native) {
             return report;
         },
         get repairDiagnostics() {
-            return unreachable.has(hostOrigin) ? undefined : d => hostApi('diagnostics/repair', d);
+            return unreachable.has(getHostOrigin()) ? undefined : d => hostApi('diagnostics/repair', d);
         },
         buildBugReport: d => hostApi('diagnostics/report-bundle', d),
         submitBugReport: d => hostApi('diagnostics/submit', d),
@@ -44617,7 +44794,7 @@ function mountAgyCrossmemPanel(native) {
 
     window.addEventListener('resize', position, { signal: events.signal });
     return { open, close, isOpen, onRouteChange, syncLanguage, refreshContext,
-        remoteSsh: !!remoteSsh, setHostReachable: available => setReachable(hostOrigin, available),
+        remoteSsh: !!remoteSsh, setHostReachable: available => setReachable(getHostOrigin(), available),
         knownTitle: id => titleParent === getUrlConversationId() && knownTitles.get(id),
         settingsTab: () => controller?.state.settingsTab,
         refreshCompactAction: () => controller?.refreshCompactAction?.(),
@@ -44855,7 +45032,7 @@ function pushToolkitSettingsToServer(patch) {
     void flushWrite(AGY_TOOLKIT_PENDING_SYNC_KEY, pending => {
         const toolkitSettings = pending === 1 ? getToolkitSettings() : pending;
         const encoded = encodeURIComponent(JSON.stringify({ toolkitSettings }));
-        return fetch('http://127.0.0.1:39228/set-toolkit-settings?data=' + encoded, { cache: 'no-store' });
+        return fetch(getAgyHostOrigin() + '/set-toolkit-settings?data=' + encoded, { cache: 'no-store' });
     });
 }
 
@@ -45170,7 +45347,7 @@ async function exportActiveChatMarkdown(opts = {}) {
 
     if (convId) {
         try {
-            const resp = await fetch('http://127.0.0.1:39228/export-chat?convId=' + encodeURIComponent(convId), { cache: 'no-store' });
+            const resp = await fetch(getAgyHostOrigin() + '/export-chat?convId=' + encodeURIComponent(convId), { cache: 'no-store' });
             if (resp.ok) {
                 const txt = await resp.text();
                 if (txt && txt.trim().length > 20) md = txt;
@@ -45812,7 +45989,7 @@ function initToolkitFeatures() {
         }
         try {
             const query = new URLSearchParams({ host: 'agy', parentId, convId, since: String(Date.now()) });
-            const stream = sub.stream = new EventSource('http://127.0.0.1:39228/api/context-events?' + query);
+            const stream = sub.stream = new EventSource(getAgyHostOrigin() + '/api/context-events?' + query);
             stream.onopen = () => {
                 if (!current() || sub.retry) return;
                 sub.connected = true;
@@ -45932,7 +46109,7 @@ function initToolkitFeatures() {
         const request = sideRequest = new AbortController();
         lastSideChatsPollTs = now;
         try {
-            const r = await fetch('http://127.0.0.1:39228/api/side-chats?parentId=' + encodeURIComponent(mainId), { cache: 'no-store', signal: request.signal });
+            const r = await fetch(getAgyHostOrigin() + '/api/side-chats?parentId=' + encodeURIComponent(mainId), { cache: 'no-store', signal: request.signal });
             if (!r.ok) return;
             const data = await r.json();
             if (request !== sideRequest || getUrlConversationId() !== mainId || data?.ok === false ||
@@ -46378,8 +46555,8 @@ function initToolkitFeatures() {
         const reqPromise = (async () => {
             try {
                 const url = force
-                    ? 'http://127.0.0.1:39228/quota-usage?force=1&cb=' + Date.now()
-                    : 'http://127.0.0.1:39228/quota-usage?cb=' + Date.now();
+                    ? getAgyHostOrigin() + '/quota-usage?force=1&cb=' + Date.now()
+                    : getAgyHostOrigin() + '/quota-usage?cb=' + Date.now();
                 const resp = await fetch(url, { cache: 'no-store' });
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
                 const data = await resp.json();
@@ -46901,7 +47078,7 @@ function initToolkitFeatures() {
         ctxChrLastConvId = convId;
         try {
             const qs = '?convId=' + encodeURIComponent(convId) + '&projectKey=current&badge=1';
-            const r = await fetch('http://127.0.0.1:39228/api/crossmem/chronicle' + qs, { cache: 'no-store', signal:req.signal });
+            const r = await fetch(getAgyHostOrigin() + '/api/crossmem/chronicle' + qs, { cache: 'no-store', signal:req.signal });
             const d = await r.json();
             if (req !== chrRequest || contextDisposed) return;
             if (!r.ok || !d.ok) throw new Error(d?.error || ('HTTP ' + r.status));
@@ -46997,7 +47174,7 @@ function initToolkitFeatures() {
             try {
                 let code = typeof window.__antigravity_last_loc_code === 'string' ? window.__antigravity_last_loc_code : '';
                 if (!code || code.length < 50000 || !code.includes('agy-native-storage-write-v3')) {
-                    const resp = await fetch('http://127.0.0.1:39228/localization.js?bridge=3&cb=' + Date.now(), { cache: 'no-store' });
+                    const resp = await fetch(getAgyHostOrigin() + '/localization.js?bridge=3&cb=' + Date.now(), { cache: 'no-store' });
                     if (!resp.ok) return false;
                     code = await resp.text();
                 }
@@ -47199,7 +47376,7 @@ function initToolkitFeatures() {
         welcomeCard.hide();
         syncNativePortalOverlay();
         try {
-            fetch('http://127.0.0.1:39229/api/ui-prefs', {
+            fetch(getAgyCoreOrigin() + '/api/ui-prefs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -47232,7 +47409,7 @@ function initToolkitFeatures() {
         cancelStarPromptTimers();
         saveToolkitSettings({ starPromptDone: true });
         try {
-            fetch('http://127.0.0.1:39229/api/ui-prefs', {
+            fetch(getAgyCoreOrigin() + '/api/ui-prefs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ starPromptDone: true }),
@@ -47650,7 +47827,7 @@ function initToolkitFeatures() {
         const request = contextRequest = new AbortController();
         const startedAt = Date.now();
         try {
-            const resp = await fetch('http://127.0.0.1:39228/context-usage?convId=' + encodeURIComponent(convId), { cache: 'no-store', signal: request.signal });
+            const resp = await fetch(getAgyHostOrigin() + '/context-usage?convId=' + encodeURIComponent(convId), { cache: 'no-store', signal: request.signal });
             if (mySeq !== ctxReqSeq || getActiveConversationId() !== convId) return;
             if (!resp.ok) {
                 isLoadingContext = false;
@@ -47728,11 +47905,11 @@ function initToolkitFeatures() {
             try { localStorage.removeItem(AGY_BOOKMARKS_PENDING_SYNC_KEY); } catch {}
         },
         async receive() {
-            const res = await fetch('http://127.0.0.1:39228/bookmarks', { cache: 'no-store', signal: AbortSignal.timeout(3800) });
+            const res = await fetch(getAgyHostOrigin() + '/bookmarks', { cache: 'no-store', signal: AbortSignal.timeout(3800) });
             return res.ok ? res.json() : null;
         },
         async send(data) {
-            const res = await fetch('http://127.0.0.1:39228/bookmarks', {
+            const res = await fetch(getAgyHostOrigin() + '/bookmarks', {
                 method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(data), signal: AbortSignal.timeout(3800),
             });
@@ -49026,7 +49203,7 @@ function initToolkitFeatures() {
         let okAny = false;
         if (!settingsHydratedFromServer) {
             try {
-                const resp = await fetch('http://127.0.0.1:39228/toolkit-settings', { cache: 'no-store' });
+                const resp = await fetch(getAgyHostOrigin() + '/toolkit-settings', { cache: 'no-store' });
                 if (resp.ok) {
                     const data = await resp.json();
                     if (!settingsHydratedFromServer) reconcileToolkitSettingsFromServer(data.toolkitSettings, !!data.hasSaved, !!data.authoritative);
@@ -51181,7 +51358,7 @@ function initLanguageSwitcher() {
         isBusyUpdating = true;
         renderVersionState();
         try {
-            const res = await fetch('http://127.0.0.1:39228/check-update');
+            const res = await fetch(getAgyHostOrigin() + '/check-update');
             const data = await res.json();
             if (!res.ok || !['updated', 'up_to_date'].includes(data.status)) return { ok: false, error: data.error || data.status };
             if (data.status === 'updated') {
@@ -51337,7 +51514,7 @@ function initLanguageSwitcher() {
         if (window.__antigravity_last_http_reload_at && (now - window.__antigravity_last_http_reload_at) < 2500) return false;
         window.__antigravity_http_reloading = true;
         try {
-            const url = 'http://127.0.0.1:39228/localization.js?v=' + encodeURIComponent(targetVersion || '') + '&cb=' + now;
+            const url = getAgyHostOrigin() + '/localization.js?v=' + encodeURIComponent(targetVersion || '') + '&cb=' + now;
             let resp = null;
             try {
                 resp = await fetch(url, { cache: 'no-store' });
@@ -51437,8 +51614,9 @@ function initLanguageSwitcher() {
     }
     async function readUpdateStatus(signal) {
         let reachedHost = false;
+        const hostBase = typeof getAgyHostOrigin === 'function' ? getAgyHostOrigin() : 'http://127.0.0.1:39228';
         try {
-            const resp = await fetch('http://127.0.0.1:39228/status?ver=' + encodeURIComponent(currentLocalVersion),
+            const resp = await fetch(hostBase + '/status?ver=' + encodeURIComponent(currentLocalVersion),
                 { cache: 'no-store', signal });
             reachedHost = true;
             sshStatusBlocked = false;
@@ -51447,6 +51625,19 @@ function initLanguageSwitcher() {
             if (!controlDisposed) {
                 const data = await resp.json();
                 if (controlDisposed) return;
+                const expectedOwner = typeof window.__agy_get_expected_owner_id === 'function' ? window.__agy_get_expected_owner_id() : '';
+                if (expectedOwner && expectedOwner !== 'legacy-default' && data.ownerId && data.ownerId !== 'legacy-default' && data.ownerId !== expectedOwner) {
+                    if (!readUpdateStatus._retried && typeof window.__agy_step_candidate_ports === 'function') {
+                        readUpdateStatus._retried = true;
+                        const stepped = await window.__agy_step_candidate_ports();
+                        readUpdateStatus._retried = false;
+                        if (stepped) return readUpdateStatus(signal);
+                    }
+                    throw Error('Foreign OS user daemon on port');
+                }
+                if (Number(data.corePort) >= 1024 && typeof window.__agy_set_core_port === 'function') {
+                    window.__agy_set_core_port(Number(data.corePort));
+                }
                 lastStatusAt = Date.now();
                 statusFailStreak = 0;
                 if (data.latestRemoteVersion && compareSemverClient(data.latestRemoteVersion, latestGithubVersion) > 0) {
@@ -51464,7 +51655,7 @@ function initLanguageSwitcher() {
                     let hasPendingLocalSync = false;
                     try { hasPendingLocalSync = localStorage.getItem('antigravity_auto_update_pending_sync') === '1'; } catch (e) {}
                     if (hasPendingLocalSync) {
-                        fetch('http://127.0.0.1:39228/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'))
+                        fetch(getAgyHostOrigin() + '/set-auto-update?enabled=' + (autoUpdateEnabled ? '1' : '0'))
                             .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_auto_update_pending_sync'); } catch (e) {} } })
                             .catch(() => {});
                     } else {
@@ -51480,7 +51671,7 @@ function initLanguageSwitcher() {
                     // Protect user's local 'beta' choice if server settings.json has never explicitly stored updateChannel yet!
                     const shouldPushLocal = hasPendingChSync || (data.updateChannelExplicit === false && updateChannel === 'beta' && data.updateChannel === 'stable');
                     if (shouldPushLocal) {
-                        fetch('http://127.0.0.1:39228/set-update-channel?channel=' + encodeURIComponent(updateChannel))
+                        fetch(getAgyHostOrigin() + '/set-update-channel?channel=' + encodeURIComponent(updateChannel))
                             .then((r) => { if (r.ok) { try { localStorage.removeItem('antigravity_update_channel_pending_sync'); } catch (e) {} } })
                             .catch(() => {});
                     } else {
@@ -51524,6 +51715,15 @@ function initLanguageSwitcher() {
             }
         } catch (e) {
             if (controlDisposed) return;
+            if (!reachedHost && !readUpdateStatus._retried && typeof window.__agy_step_candidate_ports === 'function') {
+                const expectedOwner = typeof window.__agy_get_expected_owner_id === 'function' ? window.__agy_get_expected_owner_id() : '';
+                if (expectedOwner && expectedOwner !== 'legacy-default') {
+                    readUpdateStatus._retried = true;
+                    const stepped = await window.__agy_step_candidate_ports(4);
+                    readUpdateStatus._retried = false;
+                    if (stepped && !controlDisposed) return readUpdateStatus(signal);
+                }
+            }
             sshStatusBlocked = !reachedHost && !!panel.remoteSsh;
             if (sshStatusBlocked) panel.setHostReachable?.(false);
             statusFailStreak++;
