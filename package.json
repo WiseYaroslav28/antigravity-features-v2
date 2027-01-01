@@ -40,7 +40,7 @@
   },
   "dependencies": {
     "@electron/asar": "^4.3.0",
-    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "chrome-remote-interface": "^0.34.0",
     "zod": "^3.22.4"
   }
